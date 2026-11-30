@@ -1,13 +1,13 @@
-# Plano de testes — TASK-000
+# Test plan — TASK-000
 
-- Objetivo — comportamento sob verificação.
-- Ambiente — configuração, referência Git e dados sanitizados.
-- Pré-condições — dependências, versão e preparo dos dados.
+- Objective — behavior under test.
+- Environment — configuration, Git reference and sanitized data.
+- Prerequisites — dependencies, versions and data setup.
 
-| Critério | Cenário e comando | Resultado esperado | Resultado observado | Evidência |
+| Criterion | Scenario and command | Expected outcome | Observed outcome | Evidence |
 | --- | --- | --- | --- | --- |
-| Identificador do critério | A definir. | A definir. | Não executado. | Registrar razão ou link após executar. |
+| Criterion ID | Pending | Pending | Pending | Record a link or the reason it is pending. |
 
-## Encerramento
+## Closeout
 
-Registre data, cobertura dos critérios, regressões encontradas, riscos residuais e verificações pendentes com seus motivos.
+Record the date, criteria coverage, regressions, remaining risks and reasons for pending checks.

@@ -1,15 +1,14 @@
-# Estado do projeto
+# Project state
 
-| Campo | Estado inicial |
+| Field | Status |
 | --- | --- |
-| Fase atual | Inicialização. |
-| Última atualização | Preencher na criação do projeto derivado, em AAAA-MM-DD. |
-| Implementado | Estrutura de documentação e colaboração disponível. |
-| Em desenvolvimento | Nenhuma funcionalidade registrada. |
-| Pendente | Definir requisitos, tecnologias e verificações do projeto. |
-| Problemas conhecidos | Nenhum registrado. |
-| Débitos técnicos | Nenhum registrado. |
-| Bloqueios | Nenhum registrado. |
-| Próximas prioridades | Preencher o briefing e priorizar as primeiras tarefas. |
+| Current phase | Phase 01 — Repository Bootstrap |
+| Updated | 2026-11-30 |
+| Implemented | Installable Python package, version smoke test, locked development environment, architecture and contributor documentation, and GitHub Actions configuration. |
+| Validated | Local checks passed on CPython 3.12.14, 3.13.5 and 3.14.10. An isolated wheel install and static validation of both workflows passed. |
+| Integration | Pending private repository generation, push, GitHub Actions and independent human review. |
+| Known limitation | Phase 01 exposes package metadata only. Test coverage measures the version module. |
+| Blocker | GitHub's template generation API returned HTTP 403 for the authenticated integration. The code is preserved on the local bootstrap branch. |
+| Next priority | Finish TASK-001 integration. Once authorized, start Phase 02 by drafting the defect taxonomy, versioned knowledge contracts and acceptance criteria. |
 
-Consulte [tarefas](agents/TASKS.md), [roadmap](ROADMAP.md) e [decisões](decisions/README.md). Atualize este resumo quando o estado mudar de forma relevante. Use o Git para o histórico.
+See the [task board](agents/TASKS.md), [handoff](agents/HANDOFF.md), [roadmap](ROADMAP.md) and [decisions](decisions/README.md). Use Git for the history and update this summary when the state materially changes.

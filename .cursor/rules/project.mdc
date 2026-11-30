@@ -1,6 +1,6 @@
 ---
-description: Entrada para as instruções canônicas do projeto
+description: Entry point for BugAtlas agent instructions
 alwaysApply: true
 ---
 
-Leia e siga @AGENTS.md na raiz. Consulte os documentos referenciados conforme a tarefa.
+Read and follow @AGENTS.md at the repository root. Load the referenced documents that apply to the current task.

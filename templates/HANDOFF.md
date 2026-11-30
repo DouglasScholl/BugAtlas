@@ -1,15 +1,15 @@
 # Handoff — TASK-000
 
-- Tarefa — ID e link para a fonte canônica.
-- Agente responsável — autor e sucessor, se definido.
-- Data e hora — AAAA-MM-DDThh:mm:ss, com fuso.
-- Branch e worktree — caminhos e disponibilidade.
-- Commit de referência — SHA completo e localização remota, quando disponível.
-- Objetivo — referência ao critério e resumo curto.
-- Estado atual — implementação, validação, integração e alterações locais.
-- Alterações e arquivos modificados — resumo, caminhos ou diff.
-- Decisões — referências ou indicação de pendência.
-- Testes executados e resultados — comando, resultado, ambiente e evidência.
-- Erros e limitações — impacto e condições.
-- Trabalho pendente — itens ou dependências.
-- Próxima ação concreta — comando ou arquivo a abrir e resultado esperado.
+- Task — ID and canonical record.
+- Owner — author and successor, if assigned.
+- Time — timestamp with offset.
+- Branch and worktree — paths and availability.
+- Reference commit — full SHA and remote location, if available.
+- Objective — acceptance criteria or short summary.
+- Current state — implementation, validation, integration and local changes.
+- Changed files — paths or diff.
+- Decisions — links or pending items.
+- Tests — commands, observed results, environment and evidence.
+- Errors and limitations — conditions and impact.
+- Remaining work — items and dependencies.
+- Next action — command or document and expected outcome.

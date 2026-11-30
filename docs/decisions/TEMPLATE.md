@@ -1,3 +1,3 @@
-# Modelo de ADR
+# ADR template
 
-Use o [modelo canônico de ADR](../../templates/ADR.md) e siga a [convenção dos registros de decisões](README.md).
+Use the [canonical ADR template](../../templates/ADR.md) and follow the [decision record conventions](README.md).

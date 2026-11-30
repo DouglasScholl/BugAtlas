@@ -1,9 +1,7 @@
-# Histórico de versões
+# Changelog
 
-Registre mudanças relevantes por versão e data. Use links para PRs e ADRs quando ajudarem a rastrear uma mudança.
+## Unreleased
 
-## Em desenvolvimento
-
-- Estrutura inicial e documentação de colaboração multiagente.
-- Modelos para tarefas, handoffs, checkpoints, ADRs e planos de testes.
-- Validação de estrutura, documentação e evidências de PR no GitHub Actions.
+- Established the BugAtlas Python source package and development environment.
+- Added the Phase 01 smoke test, quality checks and Python GitHub Actions workflow.
+- Documented the architecture, testing methodology, roadmap and agent handoff workflow.

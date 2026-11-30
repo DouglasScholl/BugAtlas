@@ -1,8 +1,8 @@
-# Memória persistente
+# Persistent memory
 
-Registre conhecimento duradouro ainda sem fonte própria. Exemplos: particularidades do ambiente, restrições técnicas descobertas, comportamento inesperado de dependências, problemas recorrentes, soluções validadas, convenções e lições aprendidas.
+Keep durable observations that have no dedicated source, such as environment constraints, verified dependency behavior and recurring fixes.
 
-| Data | Conhecimento verificado | Origem | Condição de validade ou revisão |
+| Date | Verified knowledge | Source | Condition or review trigger |
 | --- | --- | --- | --- |
 
-Use links para evidências curtas e acessíveis. Registre a versão, ambiente ou condição de validade quando pertinente. Encaminhe padrões ou decisões formais ao documento correspondente. Mantenha fora da memória transcrições, raciocínio interno de modelos, logs extensos, credenciais, informações sensíveis, estados temporários, duplicações e hipóteses sem confirmação.
+Link short evidence and record the version or environment when relevant. Put formal decisions in ADRs and testing procedures in their own document. Keep credentials, logs, unverified claims and temporary status out of persistent memory.

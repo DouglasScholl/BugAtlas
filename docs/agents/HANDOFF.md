@@ -1,8 +1,21 @@
 # Handoffs
 
-Use o [modelo](../../templates/HANDOFF.md) ao encerrar ou transferir uma tarefa. Crie um registro por transferência ou atualize a entrada vigente com histórico no Git. Aponte aqui para o registro relevante por tarefa. Use links para checkpoints, ADRs, tarefas e evidências existentes.
+Use the [handoff template](../../templates/HANDOFF.md) to record a transfer. Keep the latest record per task here or link to its canonical location. The successor confirms the reference, next action and ownership on the [task board](TASKS.md).
 
-| Tarefa | Handoff mais recente | Referência Git | Data e hora |
+| Task | Latest handoff | Git reference | Date |
 | --- | --- | --- | --- |
+| TASK-001 | [Repository bootstrap](#task-001--repository-bootstrap) | `chore/repository-bootstrap` | 2026-11-30 |
 
-O agente de origem registra responsável, branch, worktree, commit recuperável e situação de alterações locais. O sucessor confere se consegue acessar o estado indicado, verifica a próxima ação e confirma a transferência no [quadro](TASKS.md).
+## TASK-001 — Repository bootstrap
+
+- Task — [TASK-001](TASKS.md#task-001--repository-bootstrap).
+- Owner — bootstrap session. The repository owner can unblock GitHub creation.
+- Worktree — `/workspace/bugatlas` on `chore/repository-bootstrap`. The `template` remote is fetch-only.
+- Reference — template base `fd8a3b45876899a40aded8dad469eb4d4eb95376`. The active branch contains the locally validated implementation.
+- State — package, tests, CI and documentation are implemented and locally validated. GitHub integration is pending.
+- Changes — review the branch against `template/main`. Key paths include `src/bugatlas/`, `tests/unit/`, `pyproject.toml`, `uv.lock`, `.github/workflows/python.yml`, and the template's documentation, adapter and review files.
+- Decisions — local-first module boundaries, Git-backed context and phased dependencies. [ADRs](../decisions/README.md)
+- Verification — see the [local validation checkpoint](CHECKPOINTS.md#task-001--local-validation) for commands and observed outcomes.
+- Blocker — the GitHub integration cannot generate a repository from the verified template. The operation returned HTTP 403, and the integration could not find `DouglasScholl/bugatlas` afterward.
+- Next action — obtain a private repository generated from `DouglasScholl/multi-agent-project-template` and verify its provenance, visibility and `main` before adding an `origin` remote. Check the generated base tree against `template/main` and replay only the bootstrap commits onto the generated history. Use the base branch validator's PR headings and attestation text for the bootstrap PR. Review and verify all checks under the [contribution workflow](../../CONTRIBUTING.md#commits-and-pull-requests).
+- Follow-up — mark TASK-001 `DONE` after integration. Leave [TASK-002](TASKS.md#task-002--define-the-knowledge-foundation) in the backlog pending Phase 02 authorization.

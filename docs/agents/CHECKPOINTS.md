@@ -1,8 +1,26 @@
 # Checkpoints
 
-Use o [modelo](../../templates/CHECKPOINT.md) após o plano, ao terminar uma etapa funcional, antes de mudanças arquiteturais relevantes, após encontrar bloqueios e antes da transferência. Registre o checkpoint assim que atingir o marco.
+Use the [checkpoint template](../../templates/CHECKPOINT.md) after planning, functional stages, architecture changes, blockers and before transfer.
 
-| Tarefa | Último checkpoint | Referência Git | Data e hora |
+| Task | Latest checkpoint | Git reference | Date |
 | --- | --- | --- | --- |
+| TASK-001 | [Local validation](#task-001--local-validation) | `chore/repository-bootstrap` | 2026-11-30 |
 
-Anote o SHA completo e a disponibilidade da branch. Se houver mudanças locais, descreva o estado de staged e unstaged e indique quem tem acesso à worktree. Publique o checkpoint na branch autorizada ou no rastreador acessível aos responsáveis. O checkpoint depende da adesão ao protocolo. Uma interrupção abrupta pode impedir a gravação ou publicação do progresso ainda local. Recupere a partir do último registro disponível com o [protocolo](PROTOCOL.md).
+Record the full SHA and branch availability. Describe staged and unstaged changes and worktree access. Publish the checkpoint on the authorized branch or in the official tracker. If a session stops unexpectedly, recover the most recent accessible checkpoint using the [protocol](PROTOCOL.md).
+
+## TASK-001 — Plan
+
+- Date and time — 2026-11-30T13:50:51-03:00.
+- Reference — `chore/repository-bootstrap` at template commit `fd8a3b45876899a40aded8dad469eb4d4eb95376`.
+- Scope — preserve template paths and Git conventions, create the Python scaffold and CI, validate the supported interpreters and prepare the handoff.
+- Verification — confirmed template identity and source tree through GitHub. Repository generation returned HTTP 403.
+- Next action — implement and validate locally while repository creation is pending.
+
+## TASK-001 — Local validation
+
+- Date and time — 2026-11-30T13:56:56-03:00.
+- Reference — `chore/repository-bootstrap` in the local checkout.
+- Completed stage — package scaffold, locked toolchain, architecture and contributor docs, roadmap, and Python CI configuration.
+- Validation — uv 0.13.9 installed from the lock on CPython 3.12.14, 3.13.5 and 3.14.10. On each, Pytest passed one test with coverage of both metadata statements, Ruff lint and formatting passed, and Mypy reported no issues. The wheel installed in a clean environment. The inherited and current structure validators passed, and actionlint 1.7.12 accepted both workflow files.
+- Remaining work — create and verify the private GitHub repository, push the branch, open the PR and complete hosted CI and review.
+- Next action — follow the recovery steps in the [handoff](HANDOFF.md#task-001--repository-bootstrap).

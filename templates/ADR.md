@@ -1,28 +1,28 @@
-# ADR NNNN — Título da decisão
+# ADR NNNN — Decision title
 
-- Data — AAAA-MM-DD.
+- Date — YYYY-MM-DD.
 - Status — `PROPOSED`.
 
-## Contexto
+## Context
 
-Registre restrições, evidências e decisões anteriores relevantes.
+Record constraints, evidence and relevant previous decisions.
 
-## Problema
+## Problem
 
-Qual decisão deve ser tomada e quais critérios orientam a escolha?
+State the decision and the criteria that inform it.
 
-## Alternativas consideradas
+## Alternatives considered
 
-Descreva custos, benefícios e riscos de cada opção.
+Describe the costs, benefits and risks of the options.
 
-## Decisão e justificativa
+## Decision and rationale
 
-Registre a opção escolhida e os motivos verificáveis.
+Record the chosen approach and the reasons it meets the criteria.
 
-## Consequências e impactos
+## Consequences and impact
 
-Indique efeitos positivos e negativos, migração, compatibilidade e condições de revisão.
+Describe tradeoffs, migration, compatibility and conditions that warrant review.
 
-## Referências
+## References
 
-Vincule tarefas, PRs, evidências e ADRs relacionados ou substituídos.
+Link tasks, PRs, evidence and related or superseded ADRs.
