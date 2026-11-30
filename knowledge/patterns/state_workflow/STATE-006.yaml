@@ -1,0 +1,63 @@
+id: STATE-006
+name: Expired Draft Finalizes Under Wrong Policy
+schema_version: '1.0'
+knowledge_version: 1.0.0
+status: active
+review_status: needs_human_review
+category: state_workflow
+secondary_categories:
+- business_logic
+description: A restored draft finalizes using a policy version it is no longer eligible to retain.
+failure_mechanism: Resume restores a policy snapshot without checking expiry or grandfathering.
+impact: A lapsed request may be processed under obsolete eligibility rules.
+risk:
+  default: high
+  rationale: The scenario can silently compromise a durable result or block an important task.
+applicability:
+  applies_when:
+  - The product distinguishes expired and grandfathered drafts.
+  does_not_apply_when:
+  - A contract explicitly freezes the old policy for all existing drafts.
+  components:
+  - workflow
+  - form
+  operations:
+  - restore
+  - submit
+  conditions:
+  - configuration_change
+  - historical_data
+  domains:
+  - saas
+signals:
+- A resumed expired draft gets different treatment from a new equivalent draft.
+hypotheses:
+- Policy version is latched to creation without the required recheck.
+exploration:
+- Create two fixtures with known ages under an injected clock.
+- Change the test policy and resume each using the documented route.
+oracles:
+- basis: documented_contract
+  check: Compare final eligibility with the effective-date and grandfathering rules.
+  uncertainty: Policy rollout timing needs confirmation before interpreting differences.
+expected_behavior: The effective policy follows the applicable draft status and date.
+evidence:
+- Fixture dates
+- Policy versions
+- Final decision
+false_positives:
+- Differences can be correct for grandfathered drafts.
+safety:
+- Use only authorized test environments and synthetic records. Retain sanitized evidence.
+related_patterns:
+- RULE-006
+- TIME-008
+related_heuristics:
+- HEUR-003
+- HEUR-014
+tags:
+- expired_draft_finalizes_under_wrong_policy
+references:
+- istqb
+- sfdpot
+- oracles

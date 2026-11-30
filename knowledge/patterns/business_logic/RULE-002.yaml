@@ -1,0 +1,62 @@
+id: RULE-002
+name: Overlapping Rules Apply in Wrong Precedence
+schema_version: '1.0'
+knowledge_version: 1.0.0
+status: active
+review_status: needs_human_review
+category: business_logic
+secondary_categories:
+- state_workflow
+description: The selected rule differs from the precedence defined for a feasible combination.
+failure_mechanism: Evaluation follows declaration order instead of business priority.
+impact: A request can receive the wrong price, status or eligibility under overlapping conditions.
+risk:
+  default: high
+  rationale: The scenario can silently compromise a durable result or block an important task.
+applicability:
+  applies_when:
+  - At least two active rules have documented precedence and can both match.
+  does_not_apply_when:
+  - The policy intentionally allows matching rules to stack.
+  components:
+  - workflow
+  - form
+  operations:
+  - submit
+  - approve
+  conditions:
+  - dependent_values
+  - configuration_change
+  domains:
+  - ecommerce
+signals:
+- Single-match cases work, while the double match takes the lower-priority action.
+hypotheses:
+- The rule engine stops at the first match rather than the highest-priority match.
+exploration:
+- Build a local decision table for rule A, rule B and their overlap.
+- Submit one synthetic case per feasible combination.
+oracles:
+- basis: documented_contract
+  check: Expected outcomes follow the documented precedence or combination rule.
+  uncertainty: Confirm whether one rule is a precondition, veto or stacked adjustment.
+expected_behavior: Overlapping rules resolve to the specified outcome consistently.
+evidence:
+- Rule versions and priorities
+- Condition rows
+- Decisions
+false_positives:
+- An exemption can supersede both rules when its conditions hold.
+safety:
+- Use only authorized test environments and synthetic records. Retain sanitized evidence.
+related_patterns:
+- RULE-007
+- SEARCH-004
+related_heuristics:
+- HEUR-016
+- HEUR-012
+tags:
+- overlapping_rules_apply_in_wrong_precedence
+references:
+- istqb
+- nist

@@ -1,0 +1,62 @@
+id: STATE-008
+name: Archive and Restore Ignore Partial Eligibility
+schema_version: '1.0'
+knowledge_version: 1.0.0
+status: active
+review_status: needs_human_review
+category: state_workflow
+secondary_categories:
+- data_integrity
+description: A mixed batch applies restore eligibility according to the first item only.
+failure_mechanism: A batch operation reuses a single transition decision for records with distinct states.
+impact: A batch can report completion while selected records are left in unexpected lifecycle states.
+risk:
+  default: medium
+  rationale: The mismatch can materially change a user decision or require rework.
+applicability:
+  applies_when:
+  - Batch restoration defines per-item rules or documented atomic rejection.
+  does_not_apply_when:
+  - The product sends incompatible items to a clearly reported separate job.
+  components:
+  - workflow
+  - data_table
+  operations:
+  - delete
+  - restore
+  conditions:
+  - partial_completion
+  - dependent_values
+  domains:
+  - document_management
+signals:
+- A mixed selection has different results depending on selection order.
+hypotheses:
+- The eligibility decision for item one leaks to later items.
+exploration:
+- Create one eligible and one ineligible disposable item.
+- Compare batch outcomes in reversed order using reset fixtures.
+oracles:
+- basis: equivalent_operation
+  check: Membership outcomes for independent items follow their own state rules regardless of order.
+  uncertainty: Some batches are deliberately atomic or define order-dependent dependencies.
+expected_behavior: Batch status reports the defined all-or-nothing or per-item outcome.
+evidence:
+- Initial states
+- Selection order
+- Final state and item diagnostics
+false_positives:
+- The whole batch may correctly fail when one item is ineligible.
+safety:
+- Use only authorized test environments and synthetic records. Retain sanitized evidence.
+related_patterns:
+- DATA-003
+- RECOV-005
+related_heuristics:
+- HEUR-017
+- HEUR-018
+tags:
+- archive_and_restore_ignore_partial_eligibility
+references:
+- crud
+- metamorphic

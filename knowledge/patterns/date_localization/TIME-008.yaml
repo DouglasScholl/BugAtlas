@@ -1,0 +1,64 @@
+id: TIME-008
+name: Effective Policy Uses Processing Instead of Event Date
+schema_version: '1.0'
+knowledge_version: 1.0.0
+status: active
+review_status: needs_human_review
+category: date_localization
+secondary_categories:
+- business_logic
+description: A delayed event receives a different policy because processing crossed an effective-date
+  boundary.
+failure_mechanism: Policy lookup uses execution time rather than the declared business event clock.
+impact: Near-cutoff transactions can be governed by the wrong approved policy.
+risk:
+  default: high
+  rationale: The scenario can silently compromise a durable result or block an important task.
+applicability:
+  applies_when:
+  - Rules are versioned and the authoritative effective-date clock is known.
+  does_not_apply_when:
+  - The policy explicitly uses processing or settlement date.
+  components:
+  - workflow
+  - background_job
+  operations:
+  - submit
+  - read
+  conditions:
+  - historical_data
+  - boundary_values
+  domains:
+  - erp
+signals:
+- An event from before cutoff is processed under the later policy after a fixture delay.
+hypotheses:
+- Deferred processing evaluates current policy instead of resolving policy at event time.
+exploration:
+- Use a test clock and create equivalent events on each side of a documented cutoff.
+- Delay the earlier event until after the change and observe both outcomes.
+oracles:
+- basis: documented_contract
+  check: Choose policy based on the declared time field, zone and cutoff inclusivity.
+  uncertainty: Quote, event, processing and settlement clocks may differ legitimately.
+expected_behavior: Delayed processing preserves the version specified for the applicable business time.
+evidence:
+- Event and processing times
+- Effective-date rule
+- Applied versions
+false_positives:
+- The contract can intentionally reevaluate unsettled work under current rules.
+safety:
+- Use only authorized test environments and synthetic records. Retain sanitized evidence.
+related_patterns:
+- RULE-006
+- STATE-006
+related_heuristics:
+- HEUR-014
+- HEUR-016
+tags:
+- effective_policy_uses_processing_instead_of_event_date
+references:
+- sfdpot
+- oracles
+- istqb

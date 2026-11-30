@@ -1,0 +1,58 @@
+id: INPUT-004
+name: Wrong Boundary Inclusivity
+schema_version: '1.0'
+knowledge_version: 1.0.0
+status: active
+review_status: needs_human_review
+category: input_validation
+secondary_categories:
+- business_logic
+description: A range rule treats its stated endpoint with the wrong inclusivity.
+failure_mechanism: The bounds use a comparison inconsistent with the specification.
+impact: Legitimate requests can be blocked at the limit.
+risk:
+  default: medium
+  rationale: The mismatch can materially change a user decision or require rework.
+applicability:
+  applies_when:
+  - The lower or upper bound and input granularity are known.
+  does_not_apply_when:
+  - The service has a dynamic bound that the fixture does not pin.
+  components:
+  - numeric_input
+  - form
+  operations:
+  - submit
+  conditions:
+  - boundary_values
+  domains:
+  - generic_web
+signals:
+- Only the exact endpoint differs from expected acceptance.
+hypotheses:
+- An exclusive comparison has replaced an inclusive check at one end.
+exploration:
+- Submit values at the endpoint and one supported increment to each side while holding all other fields
+  constant.
+oracles:
+- basis: documented_contract
+  check: Compare each outcome with the documented comparisons in the same units.
+  uncertainty: Confirm whether a normalization step runs before validating the bound.
+expected_behavior: Eligibility at the exact endpoint matches the published rule.
+evidence:
+- Bound and unit
+- Three values
+- Per-value result
+false_positives:
+- A step-size constraint can reject one neighbor independently of the range.
+safety:
+- Use only authorized test environments and synthetic records. Retain sanitized evidence.
+related_patterns:
+- RULE-003
+- TIME-003
+related_heuristics:
+- HEUR-007
+tags:
+- wrong_boundary_inclusivity
+references:
+- istqb

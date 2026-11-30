@@ -1,0 +1,63 @@
+id: ROLE-005
+name: Role View Applies Denial Instead of Field Redaction
+schema_version: '1.0'
+knowledge_version: 1.0.0
+status: active
+review_status: needs_human_review
+category: permissions_roles
+secondary_categories:
+- ui_accessibility
+description: A role loses access to a view when its contract only hides specified fields.
+failure_mechanism: View authorization is derived from a field-level decision instead of the row capability.
+impact: Roles entitled to a summary cannot complete routine lookup.
+risk:
+  default: medium
+  rationale: The mismatch can materially change a user decision or require rework.
+applicability:
+  applies_when:
+  - The matrix explicitly grants a limited projection to an assigned fixture role.
+  does_not_apply_when:
+  - The record requires all fields to be visible for this action.
+  components:
+  - data_table
+  - authentication_session
+  operations:
+  - read
+  - navigate
+  conditions:
+  - identity_change
+  - dependent_values
+  domains:
+  - crm
+signals:
+- The normal summary view fails for a role that is meant to receive a redacted presentation.
+hypotheses:
+- A single sensitive-field exclusion becomes whole-view denial.
+exploration:
+- Use a synthetic role assigned to the limited summary.
+- Open the summary through its permitted route and compare required visible fields with the fixture matrix.
+oracles:
+- basis: documented_contract
+  check: Required summary fields are available and prohibited fields are omitted per the matrix.
+  uncertainty: Some roles may have separate summary and detail routes.
+expected_behavior: The permitted projection remains usable while field boundaries are observed.
+evidence:
+- Assigned role
+- Documented view contract
+- Sanitized visible field labels
+false_positives:
+- A separate limited-report view can be the designated route.
+safety:
+- Use only authorized test environments and synthetic records. Retain sanitized evidence.
+- Use only assigned synthetic accounts through documented, permitted workflows.
+related_patterns:
+- ROLE-001
+- UI-008
+related_heuristics:
+- HEUR-025
+- HEUR-019
+tags:
+- role_view_applies_denial_instead_of_field_redaction
+references:
+- istqb
+- oracles

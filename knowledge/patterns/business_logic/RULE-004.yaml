@@ -1,0 +1,62 @@
+id: RULE-004
+name: Allocation Remainder Is Lost
+schema_version: '1.0'
+knowledge_version: 1.0.0
+status: active
+review_status: needs_human_review
+category: business_logic
+secondary_categories:
+- data_integrity
+description: An indivisible remainder disappears when amounts are split.
+failure_mechanism: Each share is rounded independently without distributing the remainder.
+impact: Allocated shares fail to reconcile to the source total.
+risk:
+  default: high
+  rationale: The scenario can silently compromise a durable result or block an important task.
+applicability:
+  applies_when:
+  - A split must preserve the source quantity in smallest permitted units.
+  does_not_apply_when:
+  - The contract explicitly sends residue to a separate account or bucket.
+  components:
+  - form
+  - data_table
+  operations:
+  - submit
+  - read
+  conditions:
+  - dependent_values
+  - boundary_values
+  domains:
+  - erp
+signals:
+- Sum of shares is lower than the amount allocated.
+hypotheses:
+- The allocator discards the difference after rounding constituent shares.
+exploration:
+- Allocate a small odd fixture total among equal recipients.
+- Sum the resulting shares and inspect any documented residue bucket.
+oracles:
+- basis: state_invariant
+  check: Shares plus any documented residue equal the original source quantity.
+  uncertainty: Conservation can be defined across different currencies or adjustment records.
+expected_behavior: The allocation conserves the amount and applies the specified tie-break.
+evidence:
+- Input amount
+- Share values
+- Residue record and recipient order
+false_positives:
+- A separate settlement record may hold the remainder legitimately.
+safety:
+- Use only authorized test environments and synthetic records. Retain sanitized evidence.
+related_patterns:
+- RULE-001
+- RULE-005
+related_heuristics:
+- HEUR-018
+- HEUR-019
+tags:
+- allocation_remainder_is_lost
+references:
+- metamorphic
+- oracles

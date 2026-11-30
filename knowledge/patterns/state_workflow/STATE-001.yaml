@@ -1,0 +1,61 @@
+id: STATE-001
+name: Approval Allowed From Terminal State
+schema_version: '1.0'
+knowledge_version: 1.0.0
+status: active
+review_status: needs_human_review
+category: state_workflow
+secondary_categories:
+- business_logic
+description: An approval action succeeds after the request enters a terminal state.
+failure_mechanism: The approval handler looks at event intent but ignores current phase.
+impact: A request closed by policy can resume processing by mistake.
+risk:
+  default: high
+  rationale: The scenario can silently compromise a durable result or block an important task.
+applicability:
+  applies_when:
+  - A transition table disallows approval after closure.
+  does_not_apply_when:
+  - The workflow supports reopening as part of approval.
+  components:
+  - workflow
+  - form
+  operations:
+  - approve
+  - read
+  conditions:
+  - invalid_transition
+  - stale_state
+  domains:
+  - helpdesk
+signals:
+- A closed fixture appears approved without a reopen event.
+hypotheses:
+- The action applies against a cached phase.
+exploration:
+- Open the same disposable request in two authorized views.
+- Close it through the documented action in one, then observe the still-open review view and attempt only
+  its ordinary approve action if offered.
+oracles:
+- basis: documented_contract
+  check: Compare the final phase and audit events with the allowed transition table.
+  uncertainty: Read the product's treatment of queued decisions and reopen permissions.
+expected_behavior: The transition is refused or follows a documented reopen flow.
+evidence:
+- Initial and terminal status
+- Action and audit sequence
+false_positives:
+- A separate reopen event may be collapsed into the displayed timeline.
+safety:
+- Use only authorized test environments and synthetic records. Retain sanitized evidence.
+related_patterns:
+- STATE-005
+- RACE-006
+related_heuristics:
+- HEUR-003
+- HEUR-016
+tags:
+- approval_allowed_from_terminal_state
+references:
+- istqb

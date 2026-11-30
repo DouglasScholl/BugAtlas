@@ -1,0 +1,63 @@
+id: RULE-005
+name: Aggregation Uses Wrong Effective Population
+schema_version: '1.0'
+knowledge_version: 1.0.0
+status: active
+review_status: needs_human_review
+category: business_logic
+secondary_categories:
+- data_integrity
+description: A calculation includes rows excluded by the metric definition.
+failure_mechanism: The metric groups by convenient display status rather than its specified numerator
+  or denominator criteria.
+impact: A reported KPI can overstate or understate actual performance.
+risk:
+  default: high
+  rationale: The scenario can silently compromise a durable result or block an important task.
+applicability:
+  applies_when:
+  - A metric has documented inclusion rules for a fixed period.
+  does_not_apply_when:
+  - The report explicitly estimates from a sample or uses an undisclosed source.
+  components:
+  - dashboard
+  - data_table
+  operations:
+  - read
+  - filter
+  conditions:
+  - dependent_values
+  - historical_data
+  domains:
+  - erp
+signals:
+- A nonqualifying test row changes the reported KPI.
+hypotheses:
+- The aggregate reads all visible records rather than just eligible records.
+exploration:
+- Create eligible and deliberately excluded fixture rows with distinct contributions.
+- Compare the published metric with an independent calculation before and after adding the excluded row.
+oracles:
+- basis: independent_calculation
+  check: Reconstruct the metric using the stated eligibility, units and denominator.
+  uncertainty: Record any snapshot lag and external adjustments before deciding.
+expected_behavior: The metric uses the declared eligible population over the requested period.
+evidence:
+- Population and period
+- Row flags
+- Expected and displayed values
+false_positives:
+- A visibility filter may differ legitimately from metric eligibility.
+safety:
+- Use only authorized test environments and synthetic records. Retain sanitized evidence.
+related_patterns:
+- DATA-004
+- SEARCH-007
+related_heuristics:
+- HEUR-019
+- HEUR-018
+tags:
+- aggregation_uses_wrong_effective_population
+references:
+- oracles
+- metamorphic

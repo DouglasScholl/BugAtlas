@@ -1,0 +1,62 @@
+id: SEARCH-005
+name: Null Sort Direction Violates Placement Policy
+schema_version: '1.0'
+knowledge_version: 1.0.0
+status: active
+review_status: needs_human_review
+category: search_filtering
+secondary_categories:
+- business_logic
+description: Toggling sort direction moves unknown values contrary to an explicit null-placement rule.
+failure_mechanism: The implementation reverses the whole ordering including a fixed null bucket.
+impact: Missing values can become difficult to find or distort a prioritized view.
+risk:
+  default: low
+  rationale: The scenario primarily disrupts presentation or creates recoverable friction.
+applicability:
+  applies_when:
+  - The product defines a fixed or direction-specific location for nulls.
+  does_not_apply_when:
+  - The location of nulls is unspecified and inconsequential.
+  components:
+  - data_table
+  - pagination
+  operations:
+  - sort
+  conditions:
+  - empty_data
+  - reordered_events
+  domains:
+  - generic_web
+signals:
+- Unknown rows lead descending results despite an explicit unknowns-last rule.
+hypotheses:
+- The sort reverses comparison of presence as well as value.
+exploration:
+- Place null, zero and distinct positive values in a fixture.
+- Sort in both directions and compare positions and displayed missing-value markers.
+oracles:
+- basis: documented_contract
+  check: Compare each direction against the declared null positioning independently of numeric comparison.
+  uncertainty: Confirm the blank-looking row is actually null rather than a special display value.
+expected_behavior: Unknown rows fall in their declared bucket in both directions.
+evidence:
+- Raw value kinds
+- Sort directions
+- Ordered identities
+false_positives:
+- Filtering, grouping and custom missing markers can alter the displayed ordering.
+safety:
+- Use only authorized test environments and synthetic records. Retain sanitized evidence.
+related_patterns:
+- SEARCH-003
+- INPUT-003
+related_heuristics:
+- HEUR-011
+- HEUR-015
+tags:
+- null_sort_direction_violates_placement_policy
+references:
+- oracles
+- sfdpot
+- istqb

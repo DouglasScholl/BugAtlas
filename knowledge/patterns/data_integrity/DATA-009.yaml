@@ -1,0 +1,62 @@
+id: DATA-009
+name: Restore Drops Required Metadata
+schema_version: '1.0'
+knowledge_version: 1.0.0
+status: active
+review_status: needs_human_review
+category: data_integrity
+secondary_categories:
+- file_handling
+description: An object restores with its primary content but without required metadata.
+failure_mechanism: The recovery path reconstructs the body and ignores metadata in the same snapshot.
+impact: A restored record loses context needed for retention or downstream processing.
+risk:
+  default: high
+  rationale: The scenario can silently compromise a durable result or block an important task.
+applicability:
+  applies_when:
+  - The restore contract covers content and the relevant metadata.
+  does_not_apply_when:
+  - The omitted fields are explicitly regenerated at restore.
+  components:
+  - workflow
+  - file_upload
+  operations:
+  - restore
+  - read
+  conditions:
+  - historical_data
+  - partial_completion
+  domains:
+  - document_management
+signals:
+- Labels or retention attributes are absent after a successful restore.
+hypotheses:
+- Only the blob portion of the restore snapshot is reapplied.
+exploration:
+- Archive a synthetic object with distinguishable metadata and restore it via the allowed operation.
+- Compare content and required metadata against the saved fixture.
+oracles:
+- basis: documented_contract
+  check: Each field in restore scope corresponds to the selected recovery point.
+  uncertainty: Creation time and actor can legitimately be newly assigned.
+expected_behavior: Restore preserves required snapshot metadata under the declared rules.
+evidence:
+- Snapshot identifier
+- Intended metadata
+- Restored values
+false_positives:
+- System-assigned fields may be regenerated as documented.
+safety:
+- Use only authorized test environments and synthetic records. Retain sanitized evidence.
+related_patterns:
+- DATA-003
+- FILE-005
+related_heuristics:
+- HEUR-001
+- HEUR-017
+tags:
+- restore_drops_required_metadata
+references:
+- sfdpot
+- crud

@@ -1,0 +1,64 @@
+id: RECOV-003
+name: Fallback Value Appears Authoritative
+schema_version: '1.0'
+knowledge_version: 1.0.0
+status: active
+review_status: needs_human_review
+category: resilience
+secondary_categories:
+- ui_accessibility
+description: A fallback is displayed with the same freshness and certainty indicators as a live read.
+failure_mechanism: The fallback route loses source and freshness metadata.
+impact: Users can make a decision based on an unmarked stale or estimated value.
+risk:
+  default: high
+  rationale: The scenario can silently compromise a durable result or block an important task.
+applicability:
+  applies_when:
+  - A documented fallback can use cached or estimated data during degradation.
+  does_not_apply_when:
+  - The same data source is available and meets the nominal freshness promise.
+  components:
+  - dashboard
+  - notification
+  operations:
+  - read
+  - refresh
+  conditions:
+  - fallback
+  - connection_interruption
+  domains:
+  - saas
+signals:
+- A new freshness indicator accompanies an old known value during simulated degradation.
+hypotheses:
+- The view sets current read time as if it were last successful source time.
+exploration:
+- Record a synthetic value and its source timestamp.
+- Make the test double unavailable and inspect value markers and status.
+oracles:
+- basis: documented_contract
+  check: Cached or estimated values are labeled according to the fallback and freshness contract.
+  uncertainty: Determine which timestamp indicates fetch time versus source time.
+expected_behavior: Fallback status and data age are distinguishable from nominal live data.
+evidence:
+- Last successful value and time
+- Trigger
+- Result and status indicators
+false_positives:
+- A fresh cached value can be within the declared service window.
+safety:
+- Use only authorized test environments and synthetic records. Retain sanitized evidence.
+- Bound activity to the fixture described. Use approved test controls for timing or failure.
+related_patterns:
+- DATA-004
+- UI-004
+related_heuristics:
+- HEUR-006
+- HEUR-013
+tags:
+- fallback_value_appears_authoritative
+references:
+- oracles
+- crud
+- sbtm

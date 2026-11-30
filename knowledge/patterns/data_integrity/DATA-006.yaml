@@ -1,0 +1,64 @@
+id: DATA-006
+name: History Attributed to Current Label
+schema_version: '1.0'
+knowledge_version: 1.0.0
+status: active
+review_status: needs_human_review
+category: data_integrity
+secondary_categories:
+- business_logic
+description: A history view represents an event using labels from the present.
+failure_mechanism: The audit display resolves mutable labels using current lookup values.
+impact: Reviewers can misunderstand what was true when an event occurred.
+risk:
+  default: medium
+  rationale: The mismatch can materially change a user decision or require rework.
+applicability:
+  applies_when:
+  - Historical reports promise event-time values for the field.
+  does_not_apply_when:
+  - The view clearly documents using current labels.
+  components:
+  - data_table
+  - workflow
+  operations:
+  - read
+  - update
+  conditions:
+  - historical_data
+  - identity_change
+  domains:
+  - erp
+signals:
+- Renaming a fixture category appears to rewrite the old event.
+hypotheses:
+- A historical event retains the ID but omits its event-time display value.
+exploration:
+- Create an event under a labeled fixture.
+- Rename that fixture.
+- Reopen the event and compare its display against recorded event-time values.
+oracles:
+- basis: documented_contract
+  check: Fields promised as historical snapshots display their event-time values.
+  uncertainty: A current-label hint may be legitimate beside historical values.
+expected_behavior: History preserves the promised point-in-time meaning.
+evidence:
+- Event ID and time
+- Old and new labels
+- History output
+false_positives:
+- A human-readable current alias can supplement stable event identity.
+safety:
+- Use only authorized test environments and synthetic records. Retain sanitized evidence.
+related_patterns:
+- TIME-008
+- DATA-009
+related_heuristics:
+- HEUR-001
+- HEUR-019
+tags:
+- history_attributed_to_current_label
+references:
+- sfdpot
+- crud
+- oracles

@@ -1,0 +1,32 @@
+id: HEUR-017
+name: Follow the record lifecycle
+schema_version: '1.0'
+knowledge_version: 1.0.0
+status: active
+review_status: needs_human_review
+description: Track one identity as it moves through creation, retrieval, updates and removal or restoration.
+reasoning_principle: Reading across stages detects orphan links and mistaken identity reuse.
+applicability:
+- Synthetic entities can complete the relevant lifecycle safely.
+exploration_questions:
+- What should remain observable across these operations, and to whom?
+compatible_categories:
+- data_integrity
+- state_workflow
+- permissions_roles
+components:
+- form
+- data_table
+- workflow
+operations:
+- create
+- read
+- update
+- delete
+- restore
+examples:
+- Archive and restore a disposable parent and compare its child references.
+limitations:
+- Physical deletion and archival can have different contracts.
+references:
+- crud

@@ -1,0 +1,32 @@
+id: HEUR-014
+name: Compare across configuration changes
+schema_version: '1.0'
+knowledge_version: 1.0.0
+status: active
+review_status: needs_human_review
+description: Measure a named behavior before and after changing a setting under test control.
+reasoning_principle: Settings may apply to new, existing or in-flight work on different schedules.
+applicability:
+- The applicability of a setting can be observed using disposable fixtures.
+exploration_questions:
+- Which records inherit the new policy, and at what point?
+compatible_categories:
+- business_logic
+- date_localization
+- state_workflow
+- integration
+components:
+- workflow
+- form
+- dashboard
+operations:
+- create
+- update
+- refresh
+examples:
+- Switch a test default and compare a saved draft with a newly created record.
+limitations:
+- Configuration propagation and migration policies may legitimately differ.
+references:
+- sfdpot
+- oracles

@@ -1,0 +1,64 @@
+id: RACE-005
+name: Overlapping Job Runs Duplicate Output
+schema_version: '1.0'
+knowledge_version: 1.0.0
+status: active
+review_status: needs_human_review
+category: concurrency_timing
+secondary_categories:
+- integration
+description: Two eligible runs process the same unit of scheduled fixture work.
+failure_mechanism: Both runs select an item before either marks its ownership or completion.
+impact: Overlapping processing can duplicate downstream records.
+risk:
+  default: high
+  rationale: The scenario can silently compromise a durable result or block an important task.
+applicability:
+  applies_when:
+  - The scheduler promises effective single processing for a work unit.
+  does_not_apply_when:
+  - The delivery model explicitly permits duplicates with consumer-side reconciliation.
+  components:
+  - background_job
+  - workflow
+  operations:
+  - submit
+  - read
+  conditions:
+  - multiple_sessions
+  - slow_response
+  domains:
+  - erp
+signals:
+- One work ID produces two distinguishable downstream effects.
+hypotheses:
+- The claim and read of pending work are separate across workers.
+exploration:
+- Run at most two coordinated fixture workers with one disposable work unit.
+- Compare claimed work and resulting sink records.
+oracles:
+- basis: state_invariant
+  check: Count durable effects per logical work ID at the boundary responsible for deduplication.
+  uncertainty: Duplicate internal attempts can be correct if effects are reconciled.
+expected_behavior: The boundary enforcing uniqueness delivers one effective result.
+evidence:
+- Work ID
+- Two run histories
+- Number of sink effects
+false_positives:
+- At-least-once processing can record more than one attempt legitimately.
+safety:
+- Use only authorized test environments and synthetic records. Retain sanitized evidence.
+- Bound activity to the fixture described. Use approved test controls for timing or failure.
+related_patterns:
+- RACE-002
+- SYNC-002
+related_heuristics:
+- HEUR-011
+- HEUR-013
+tags:
+- overlapping_job_runs_duplicate_output
+references:
+- oracles
+- sfdpot
+- sbtm

@@ -1,0 +1,62 @@
+id: RULE-003
+name: Tier Change Uses Whole Quantity Instead of Marginal Quantity
+schema_version: '1.0'
+knowledge_version: 1.0.0
+status: active
+review_status: needs_human_review
+category: business_logic
+secondary_categories:
+- data_integrity
+description: A tier threshold causes the new rate to apply to all units despite a marginal pricing rule.
+failure_mechanism: A single selected rate replaces a calculation over quantity bands.
+impact: A single extra unit can radically change the computed charge.
+risk:
+  default: high
+  rationale: The scenario can silently compromise a durable result or block an important task.
+applicability:
+  applies_when:
+  - Pricing defines a marginal tier schedule and a measurable boundary.
+  does_not_apply_when:
+  - Whole-quantity volume pricing is the documented rule.
+  components:
+  - numeric_input
+  - form
+  operations:
+  - submit
+  - read
+  conditions:
+  - boundary_values
+  - dependent_values
+  domains:
+  - ecommerce
+signals:
+- The first unit in the next tier reprices prior units unexpectedly.
+hypotheses:
+- The implementation finds a tier from total quantity and multiplies that rate by the full quantity.
+exploration:
+- Build synthetic quantities just below, at and above one threshold.
+- Independently calculate band allocations and compare the total difference.
+oracles:
+- basis: independent_calculation
+  check: Price each specified band separately and sum the amounts under the declared policy.
+  uncertainty: Check base fees, units and per-tier rounding before attributing a mismatch.
+expected_behavior: Only the quantity assigned to each marginal band uses that band's rate.
+evidence:
+- Pricing schedule
+- Three quantities
+- Per-band calculations and final totals
+false_positives:
+- The plan can clearly specify all-units repricing at each threshold.
+safety:
+- Use only authorized test environments and synthetic records. Retain sanitized evidence.
+related_patterns:
+- RULE-001
+- INPUT-004
+related_heuristics:
+- HEUR-007
+- HEUR-019
+tags:
+- tier_change_uses_whole_quantity_instead_of_marginal_quantity
+references:
+- istqb
+- oracles

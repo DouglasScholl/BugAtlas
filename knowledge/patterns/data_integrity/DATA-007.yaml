@@ -1,0 +1,63 @@
+id: DATA-007
+name: Explicit Clear Reverts on Reopen
+schema_version: '1.0'
+knowledge_version: 1.0.0
+status: active
+review_status: needs_human_review
+category: data_integrity
+secondary_categories:
+- input_validation
+description: A cleared field reopens with the preceding value after a successful save.
+failure_mechanism: Serialization omits empty values that should be explicit clears.
+impact: Users cannot remove obsolete optional information.
+risk:
+  default: medium
+  rationale: The mismatch can materially change a user decision or require rework.
+applicability:
+  applies_when:
+  - An editable optional field supports clearing a stored value.
+  does_not_apply_when:
+  - A documented fallback resolves a blank to an inherited value.
+  components:
+  - form
+  - text_input
+  operations:
+  - update
+  - read
+  conditions:
+  - empty_data
+  - partial_completion
+  domains:
+  - crm
+signals:
+- The value appears cleared until the next fresh read.
+hypotheses:
+- The update layer treats the explicit clear as no change.
+exploration:
+- Save a marker in a disposable optional field.
+- Clear it using the supported control and reopen after completion.
+oracles:
+- basis: documented_contract
+  check: An explicit clear follows the documented empty-value behavior for that field.
+  uncertainty: Inherited display values can appear although the override is absent.
+expected_behavior: The prior override is removed when clearing is supported.
+evidence:
+- Before value
+- Clear action
+- Fresh read or inheritance indicator
+false_positives:
+- A default or inherited value can legitimately appear after removing an override.
+safety:
+- Use only authorized test environments and synthetic records. Retain sanitized evidence.
+related_patterns:
+- DATA-002
+- INPUT-003
+related_heuristics:
+- HEUR-005
+- HEUR-001
+tags:
+- explicit_clear_reverts_on_reopen
+references:
+- crud
+- oracles
+- sfdpot

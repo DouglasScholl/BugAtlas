@@ -1,0 +1,63 @@
+id: TIME-006
+name: Localized Decimal Is Parsed With Different Separators
+schema_version: '1.0'
+knowledge_version: 1.0.0
+status: active
+review_status: needs_human_review
+category: date_localization
+secondary_categories:
+- input_validation
+description: A displayed locale format is accepted but parsed according to another locale.
+failure_mechanism: The input and write layers disagree on the decimal or grouping convention.
+impact: A quantity can be stored at the wrong magnitude.
+risk:
+  default: high
+  rationale: The scenario can silently compromise a durable result or block an important task.
+applicability:
+  applies_when:
+  - Localized numeric entry is explicitly supported.
+  does_not_apply_when:
+  - The field explicitly requires an invariant format and explains it.
+  components:
+  - numeric_input
+  - form
+  operations:
+  - update
+  - read
+  conditions:
+  - locale_variation
+  - equivalent_paths
+  domains:
+  - erp
+signals:
+- Reopening shows a value ten or one hundred times what the typed format represented.
+hypotheses:
+- A decimal separator is stripped as if it were a grouping separator.
+exploration:
+- Use a small fractional fixture value and the documented equivalent localized strings.
+- Save each through the matching configured locale and compare canonical amounts.
+oracles:
+- basis: equivalent_operation
+  check: Strings representing the same amount under each supported format lead to the same domain quantity.
+  uncertainty: Some ambiguous or individually unsupported forms should be rejected.
+expected_behavior: Each supported localized input maps to its intended numeric value.
+evidence:
+- Locales
+- Exact text
+- Persisted canonical amounts
+false_positives:
+- An unsupported grouping style can correctly produce validation feedback.
+safety:
+- Use only authorized test environments and synthetic records. Retain sanitized evidence.
+related_patterns:
+- RULE-008
+- FILE-003
+related_heuristics:
+- HEUR-009
+- HEUR-015
+tags:
+- localized_decimal_is_parsed_with_different_separators
+references:
+- metamorphic
+- oracles
+- istqb
