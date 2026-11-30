@@ -1,0 +1,23 @@
+name: Relato de defeito
+description: Registre um comportamento incorreto com evidências sanitizadas.
+title: "Defeito — "
+body:
+  - type: textarea
+    id: behavior
+    attributes:
+      label: Comportamento observado e esperado
+      description: Descreva o impacto e informe o que deveria acontecer.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Ambiente e passos
+      description: Informe a versão, as condições e os passos mínimos para observar o defeito.
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Evidências
+      description: Inclua resultados sanitizados. Use o canal privado para vulnerabilidades.

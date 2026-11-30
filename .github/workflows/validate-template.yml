@@ -1,0 +1,51 @@
+name: Validação do template
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+    types: [opened, reopened, synchronize, edited, ready_for_review]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  structure:
+    name: Estrutura do template
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Obter arquivos a validar
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          path: candidate
+          persist-credentials: false
+      - name: Obter o validador da base
+        if: github.event_name == 'pull_request'
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: trusted
+          persist-credentials: false
+      - name: Validar alterações propostas
+        if: github.event_name == 'pull_request'
+        run: python3 -I trusted/scripts/validate-template.py candidate
+      - name: Validar branch
+        if: github.event_name != 'pull_request'
+        run: python3 -I candidate/scripts/validate-template.py candidate
+
+  review-evidence:
+    name: Evidências da pull request
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Obter o validador da base
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          persist-credentials: false
+      - name: Verificar título e evidências
+        run: python3 -I scripts/validate-template.py --pull-request "$GITHUB_EVENT_PATH"

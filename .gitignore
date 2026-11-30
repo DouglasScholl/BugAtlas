@@ -1,0 +1,14 @@
+# Segredos e configuração local
+.env
+.env.*
+!.env.example
+!.env.*.example
+*.local
+*.pem
+*.key
+
+# Artefatos locais
+.DS_Store
+Thumbs.db
+.worktrees/
+__pycache__/

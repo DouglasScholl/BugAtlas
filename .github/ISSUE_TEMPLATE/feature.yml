@@ -1,0 +1,23 @@
+name: Proposta de funcionalidade
+description: Proponha uma mudança com resultado verificável.
+title: "Proposta — "
+body:
+  - type: textarea
+    id: objective
+    attributes:
+      label: Problema e objetivo
+      description: Descreva quem precisa da mudança e qual resultado espera.
+    validations:
+      required: true
+  - type: textarea
+    id: scope
+    attributes:
+      label: Escopo e dependências
+      description: Indique limites, riscos e referências a tarefas ou ADRs.
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Critérios de aceitação
+      description: Liste resultados verificáveis e a evidência esperada.
+    validations:
+      required: true
