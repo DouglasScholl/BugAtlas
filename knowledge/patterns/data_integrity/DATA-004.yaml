@@ -1,0 +1,63 @@
+id: DATA-004
+name: Derived Total Remains at Old Revision
+schema_version: '1.0'
+knowledge_version: 1.0.0
+status: active
+review_status: needs_human_review
+category: data_integrity
+secondary_categories:
+- business_logic
+description: The authoritative detail has changed while a related total remains stale.
+failure_mechanism: An update path fails to invalidate or rebuild a materialized total.
+impact: An outdated aggregate can drive incorrect downstream decisions.
+risk:
+  default: high
+  rationale: The scenario can silently compromise a durable result or block an important task.
+applicability:
+  applies_when:
+  - A summary has a defined freshness point and includes the edited row.
+  does_not_apply_when:
+  - The summary intentionally tracks a frozen reporting period.
+  components:
+  - dashboard
+  - data_table
+  operations:
+  - update
+  - refresh
+  conditions:
+  - stale_state
+  - dependent_values
+  domains:
+  - erp
+signals:
+- Details and totals disagree after the expected refresh completes.
+hypotheses:
+- The total is keyed to an earlier revision of the same record set.
+exploration:
+- Record a small fixture total.
+- Edit an eligible line and wait for the promised freshness signal.
+- Recompute from the eligible detail and compare.
+oracles:
+- basis: independent_calculation
+  check: Calculate the total from the authoritative eligible rows using the documented aggregation rule.
+  uncertainty: If the refresh deadline is unknown, record the gap and its observation time as uncertain.
+expected_behavior: At the defined freshness point the total reflects the eligible current data.
+evidence:
+- Before and after row versions
+- Recalculation
+- Freshness signal
+false_positives:
+- Different eligibility filters or report cutoffs can explain the mismatch.
+safety:
+- Use only authorized test environments and synthetic records. Retain sanitized evidence.
+related_patterns:
+- RULE-005
+- DATA-010
+related_heuristics:
+- HEUR-013
+- HEUR-019
+tags:
+- derived_total_remains_at_old_revision
+references:
+- oracles
+- sbtm

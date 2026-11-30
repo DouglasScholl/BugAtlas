@@ -1,0 +1,21 @@
+# Copy to heuristics/<id>.yaml and allocate a new unused ID.
+id: HEUR-000
+name: Find the Readiness Signal
+schema_version: "1.0"
+knowledge_version: "1.0.0"
+status: active
+review_status: needs_human_review
+description: Identify an observable readiness point before interpreting an intermediate result.
+reasoning_principle: The completion of one workflow stage can precede availability of its dependent result.
+applicability:
+  - A documented operation has a separate processing and availability phase.
+exploration_questions:
+  - Which documented signal or bound establishes readiness for the specific result?
+compatible_categories: [resilience, integration]
+components: [background_job, notification]
+operations: [read, refresh]
+examples:
+  - Observe a synthetic processing job and compare its completion signal with the later availability signal.
+limitations:
+  - An undocumented delay offers weak evidence about the final result.
+references: [oracles, sbtm]

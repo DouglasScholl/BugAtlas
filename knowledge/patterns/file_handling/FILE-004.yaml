@@ -1,0 +1,65 @@
+id: FILE-004
+name: Encoding Loss Is Reported as Successful Import
+schema_version: '1.0'
+knowledge_version: 1.0.0
+status: active
+review_status: needs_human_review
+category: file_handling
+secondary_categories:
+- data_integrity
+description: A supported encoded file imports with replacement characters or corrupted text.
+failure_mechanism: A decoder guesses the wrong encoding or silently replaces valid characters.
+impact: Imported names or labels can change without anyone realizing.
+risk:
+  default: high
+  rationale: The scenario can silently compromise a durable result or block an important task.
+applicability:
+  applies_when:
+  - The import contract lists the encoding and supports the fixture characters.
+  does_not_apply_when:
+  - The product explicitly rejects or transliterates unsupported characters.
+  components:
+  - file_upload
+  - text_input
+  operations:
+  - import
+  - read
+  conditions:
+  - locale_variation
+  - partial_completion
+  domains:
+  - document_management
+signals:
+- A success receipt accompanies unreadable text never present in the fixture.
+hypotheses:
+- The decoder substitutes unsupported sequences without preserving or reporting them.
+exploration:
+- Prepare a small valid file with known Unicode characters in the supported encoding.
+- Import and compare decoded code points with fresh reads of the records.
+oracles:
+- basis: equivalent_operation
+  check: The same supported text imported from the declared encoding retains its meaningful code points.
+  uncertainty: Canonical Unicode normalization can change code points while preserving declared equivalence.
+expected_behavior: The text survives within the defined normalization policy, or the import reports incompatibility.
+evidence:
+- Encoding and sample bytes
+- Receipt
+- Expected and persisted text
+false_positives:
+- A font problem can display bad glyphs while stored text remains correct.
+safety:
+- Use only authorized test environments and synthetic records. Retain sanitized evidence.
+- Use small synthetic files and an approved test destination.
+related_patterns:
+- INPUT-005
+- FILE-001
+related_heuristics:
+- HEUR-009
+- HEUR-001
+tags:
+- encoding_loss_is_reported_as_successful_import
+references:
+- metamorphic
+- oracles
+- sfdpot
+- crud

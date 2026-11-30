@@ -1,0 +1,64 @@
+id: DATA-001
+name: Silent Partial Persistence
+schema_version: '1.0'
+knowledge_version: 1.0.0
+status: active
+review_status: needs_human_review
+category: data_integrity
+secondary_categories:
+- resilience
+description: A write acknowledges success while only some required changes are durable.
+failure_mechanism: Related writes can finalize independently while acknowledgment reflects only the first
+  result.
+impact: A success message can hide missing changes and lead users to discard their original data.
+risk:
+  default: high
+  rationale: The scenario can silently compromise a durable result or block an important task.
+applicability:
+  applies_when:
+  - One operation promises to persist several supplied values together.
+  does_not_apply_when:
+  - The contract describes conditional fields or explicitly reports per-field outcomes.
+  components:
+  - form
+  - workflow
+  operations:
+  - create
+  - update
+  conditions:
+  - partial_completion
+  - dependent_values
+  domains:
+  - generic_web
+signals:
+- One reopened value reflects the old draft after final success.
+hypotheses:
+- An omitted write leaves one related field unchanged despite overall success.
+exploration:
+- Save two related fixture values with distinct markers.
+- Reopen after documented completion and compare both values with the submitted values.
+oracles:
+- basis: documented_contract
+  check: Every field covered by the successful operation is present after reopening.
+  uncertainty: If durability cannot be observed after the documented completion point, retain an uncertain
+    finding.
+expected_behavior: Under an atomic save contract the full update persists or the interface reports failure.
+evidence:
+- Submitted field markers
+- Success state and completion time
+- Reopened values
+false_positives:
+- Computed values, normalization and intentionally excluded draft fields can legitimately differ.
+safety:
+- Use only authorized test environments and synthetic records. Retain sanitized evidence.
+related_patterns:
+- DATA-004
+- SYNC-005
+related_heuristics:
+- HEUR-005
+- HEUR-006
+tags:
+- silent_partial_persistence
+references:
+- crud
+- oracles

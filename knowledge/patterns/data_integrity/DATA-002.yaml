@@ -1,0 +1,63 @@
+id: DATA-002
+name: Patch Clears Omitted Fields
+schema_version: '1.0'
+knowledge_version: 1.0.0
+status: active
+review_status: needs_human_review
+category: data_integrity
+secondary_categories:
+- input_validation
+description: A partial edit removes values outside the intended update.
+failure_mechanism: An omitted field is interpreted as an explicit clear by the update path.
+impact: An unrelated edit can erase information the editor did not intend to change.
+risk:
+  default: high
+  rationale: The scenario can silently compromise a durable result or block an important task.
+applicability:
+  applies_when:
+  - An inline or partial edit promises to preserve untouched fields.
+  does_not_apply_when:
+  - The operation is a documented full replacement.
+  components:
+  - form
+  - data_table
+  operations:
+  - update
+  - read
+  conditions:
+  - partial_completion
+  - empty_data
+  domains:
+  - crm
+signals:
+- A noneditable or hidden field disappears after a one-field edit.
+hypotheses:
+- An absent value is expanded into a clearing default.
+exploration:
+- Save a record with two marked fields.
+- Update one via the documented partial editor.
+- Reopen both fields in a full view.
+oracles:
+- basis: documented_contract
+  check: Fields omitted from a partial update retain their prior values.
+  uncertainty: Some fields may be deliberately invalidated when a dependency changes.
+expected_behavior: Writes affect the requested field and its documented side effects only.
+evidence:
+- Before and after values
+- Edited field and update route
+false_positives:
+- A documented derived field may be recalculated or cleared after the edit.
+safety:
+- Use only authorized test environments and synthetic records. Retain sanitized evidence.
+related_patterns:
+- DATA-001
+- INPUT-003
+related_heuristics:
+- HEUR-005
+- HEUR-010
+tags:
+- patch_clears_omitted_fields
+references:
+- crud
+- oracles
+- istqb

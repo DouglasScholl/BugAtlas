@@ -1,0 +1,63 @@
+id: STATE-004
+name: Cancel Publishes Uncommitted Edits
+schema_version: '1.0'
+knowledge_version: 1.0.0
+status: active
+review_status: needs_human_review
+category: state_workflow
+secondary_categories:
+- data_integrity
+description: Cancel exits an editor but publishes fields the user did not confirm.
+failure_mechanism: Auto-save of intermediate state writes to the public record instead of a draft.
+impact: An abandoned edit can become visible to other participants.
+risk:
+  default: high
+  rationale: The scenario can silently compromise a durable result or block an important task.
+applicability:
+  applies_when:
+  - Cancel promises to discard unpublished edits.
+  does_not_apply_when:
+  - The application clearly auto-saves changes and cancel only closes the editor.
+  components:
+  - modal
+  - form
+  operations:
+  - update
+  - cancel
+  conditions:
+  - interrupted_operation
+  - partial_completion
+  domains:
+  - generic_web
+signals:
+- A separate ordinary read shows a marker entered before cancel.
+hypotheses:
+- The draft and published views use the same write target.
+exploration:
+- Record the original marker.
+- Edit it without submitting, cancel as documented and use a fresh read of the published fixture.
+oracles:
+- basis: documented_contract
+  check: Published values stay at their prior revision for discarded edits.
+  uncertainty: A private recovery draft can legitimately survive cancellation.
+expected_behavior: Cancel preserves documented published state and applies the specified draft policy.
+evidence:
+- Initial and edited markers
+- Confirmation state
+- Fresh published read
+false_positives:
+- Autosave can be documented and already visible before cancel.
+safety:
+- Use only authorized test environments and synthetic records. Retain sanitized evidence.
+related_patterns:
+- STATE-010
+- DATA-001
+related_heuristics:
+- HEUR-003
+- HEUR-006
+tags:
+- cancel_publishes_uncommitted_edits
+references:
+- istqb
+- oracles
+- crud

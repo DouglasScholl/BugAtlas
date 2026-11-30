@@ -1,0 +1,61 @@
+id: RULE-007
+name: Dependent Eligibility Rule Ignores One Factor
+schema_version: '1.0'
+knowledge_version: 1.0.0
+status: active
+review_status: needs_human_review
+category: business_logic
+secondary_categories:
+- input_validation
+description: A gate evaluates one condition and omits another required condition.
+failure_mechanism: Validation checks a category while ignoring related item state or policy.
+impact: An ineligible combination can proceed even though each input is individually valid.
+risk:
+  default: high
+  rationale: The scenario can silently compromise a durable result or block an important task.
+applicability:
+  applies_when:
+  - Eligibility depends on a documented conjunction of two or more factors.
+  does_not_apply_when:
+  - One factor is guidance only according to the policy.
+  components:
+  - form
+  - workflow
+  operations:
+  - submit
+  - approve
+  conditions:
+  - dependent_values
+  - configuration_change
+  domains:
+  - erp
+signals:
+- Cases pass whenever one conspicuous condition holds.
+hypotheses:
+- A simplified predicate stands in for the compound business rule.
+exploration:
+- Prepare a small truth table with each factor individually true and both true.
+- Run the gate through one authorized route for each feasible row.
+oracles:
+- basis: documented_contract
+  check: Decisions match the documented combination rather than independent validity.
+  uncertainty: Confirm special exemptions and default values for each case.
+expected_behavior: Every mandatory condition is satisfied or the documented exception is shown.
+evidence:
+- Condition matrix
+- Rule version
+- Gate results
+false_positives:
+- A reviewer override may make an otherwise ineligible case valid.
+safety:
+- Use only authorized test environments and synthetic records. Retain sanitized evidence.
+related_patterns:
+- INPUT-002
+- RULE-002
+related_heuristics:
+- HEUR-016
+- HEUR-010
+tags:
+- dependent_eligibility_rule_ignores_one_factor
+references:
+- istqb

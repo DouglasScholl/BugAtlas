@@ -1,3 +1,7 @@
 # Heuristics
 
-This directory will contain human-editable definitions of testing dimensions and combinations. See the [Heuristic Engine boundary](../../docs/ARCHITECTURE.md#planned-module-boundaries).
+Heuristics guide the next observation or comparison. Use compatible categories, components and operations as applicability cues and check the text and limitations against the application context. A method can be useful in a related context beyond its listed categories.
+
+[HEUR-011](HEUR-011.yaml) examines ordering assumptions. [HEUR-018](HEUR-018.yaml) identifies a transformation with an observable outcome relationship. [HEUR-019](HEUR-019.yaml) compares independent sources for an oracle.
+
+Use the [heuristic template](../schemas/heuristic-template.yaml) and [schema guide](../schemas/README.md).

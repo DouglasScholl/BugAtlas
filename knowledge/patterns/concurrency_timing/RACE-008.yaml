@@ -1,0 +1,64 @@
+id: RACE-008
+name: Timeout Outcome Changes After User Is Told It Failed
+schema_version: '1.0'
+knowledge_version: 1.0.0
+status: active
+review_status: needs_human_review
+category: concurrency_timing
+secondary_categories:
+- resilience
+description: A timeout message asserts failure while work still commits in the background.
+failure_mechanism: The presentation conflates elapsed wait time with a negative final result.
+impact: An actor can make an irreversible follow-up decision on the wrong assumption.
+risk:
+  default: high
+  rationale: The scenario can silently compromise a durable result or block an important task.
+applicability:
+  applies_when:
+  - A timeout can occur after the fixture has accepted work.
+  does_not_apply_when:
+  - The product explicitly reports the result as unknown or pending.
+  components:
+  - workflow
+  - notification
+  operations:
+  - submit
+  - read
+  conditions:
+  - slow_response
+  - partial_completion
+  domains:
+  - erp
+signals:
+- A definitive failure notice is followed by a successful final status for the same operation.
+hypotheses:
+- The client marks work failed without receiving authoritative completion state.
+exploration:
+- Delay a controlled acknowledgment beyond the UI wait limit.
+- Allow the single test operation to finish and reconcile the message with status.
+oracles:
+- basis: documented_contract
+  check: On an ambiguous timeout, feedback matches the documented uncertain state or verified final outcome.
+  uncertainty: Measure the point at which acknowledgment was delayed versus execution was stopped.
+expected_behavior: A final failure message is reserved for confirmed failure under the contract.
+evidence:
+- Operation ID
+- Timeout wording
+- Completion state and clock
+false_positives:
+- An earlier attempt might fail while a distinct later attempt succeeds.
+safety:
+- Use only authorized test environments and synthetic records. Retain sanitized evidence.
+- Bound activity to the fixture described. Use approved test controls for timing or failure.
+related_patterns:
+- RECOV-001
+- STATE-010
+related_heuristics:
+- HEUR-013
+- HEUR-006
+tags:
+- timeout_outcome_changes_after_user_is_told_it_failed
+references:
+- oracles
+- sbtm
+- crud

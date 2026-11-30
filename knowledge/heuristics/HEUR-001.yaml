@@ -1,0 +1,31 @@
+id: HEUR-001
+name: Follow the data
+schema_version: '1.0'
+knowledge_version: 1.0.0
+status: active
+review_status: needs_human_review
+description: Trace a value through each representation it crosses.
+reasoning_principle: An independently recognizable value reveals the stage that changes its meaning.
+applicability:
+- A field can be observed at two or more stages.
+exploration_questions:
+- Where is the first stage at which the intended value changes?
+compatible_categories:
+- data_integrity
+- integration
+- file_handling
+components:
+- form
+- integration_adapter
+- file_export
+operations:
+- submit
+- read
+- synchronize
+examples:
+- Track a synthetic reference code from edit form to reopened record to export.
+limitations:
+- A remodelled representation may encode the same value differently.
+references:
+- sfdpot
+- crud

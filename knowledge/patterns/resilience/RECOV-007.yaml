@@ -1,0 +1,65 @@
+id: RECOV-007
+name: Resume Starts After the Wrong Checkpoint
+schema_version: '1.0'
+knowledge_version: 1.0.0
+status: active
+review_status: needs_human_review
+category: resilience
+secondary_categories:
+- state_workflow
+description: The resume offset advances before its associated result is durably committed.
+failure_mechanism: The checkpoint belongs to attempted work rather than committed work.
+impact: A resumed job can skip unprocessed records while reporting completion.
+risk:
+  default: high
+  rationale: The scenario can silently compromise a durable result or block an important task.
+applicability:
+  applies_when:
+  - The job promises resumption from the last successful checkpoint.
+  does_not_apply_when:
+  - The job intentionally restarts and reports partial results separately.
+  components:
+  - background_job
+  - workflow
+  operations:
+  - retry
+  - restore
+  conditions:
+  - interrupted_operation
+  - partial_completion
+  domains:
+  - erp
+signals:
+- A small resumed fixture reports complete despite a missing middle item.
+hypotheses:
+- A failed intent was checkpointed as completed before commit.
+exploration:
+- Use three distinguishable fixture items.
+- Stop at the approved hook before the middle item commits, then resume once and compare final item coverage.
+oracles:
+- basis: state_invariant
+  check: Completed coverage includes each required item once after recovery under the declared unit of
+    work.
+  uncertainty: A batch can explicitly quarantine an invalid item and still finish.
+expected_behavior: Resume reconciles attempted and confirmed work under the checkpoint contract.
+evidence:
+- Interruption hook
+- Checkpoint
+- Final status and item IDs
+false_positives:
+- Documented quarantined items may not be part of successful output.
+safety:
+- Use only authorized test environments and synthetic records. Retain sanitized evidence.
+- Bound activity to the fixture described. Use approved test controls for timing or failure.
+related_patterns:
+- RECOV-005
+- SYNC-005
+related_heuristics:
+- HEUR-008
+- HEUR-019
+tags:
+- resume_starts_after_the_wrong_checkpoint
+references:
+- sbtm
+- istqb
+- oracles

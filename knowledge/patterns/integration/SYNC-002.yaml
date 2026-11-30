@@ -1,0 +1,63 @@
+id: SYNC-002
+name: Delivery Replay Duplicates Downstream Effect
+schema_version: '1.0'
+knowledge_version: 1.0.0
+status: active
+review_status: needs_human_review
+category: integration
+secondary_categories:
+- data_integrity
+description: A redelivered event with the same stable identity creates an additional effective result.
+failure_mechanism: Producer and consumer disagree on the identity or retention window used for reconciliation.
+impact: One source action can lead to two external-facing effects in an integrated workflow.
+risk:
+  default: high
+  rationale: The scenario can silently compromise a durable result or block an important task.
+applicability:
+  applies_when:
+  - The integration contract promises one effective result despite a permitted replay.
+  does_not_apply_when:
+  - The consumer is explicitly responsible for deferred duplicate reconciliation.
+  components:
+  - integration_adapter
+  - notification
+  operations:
+  - synchronize
+  - retry
+  conditions:
+  - repeated_interaction
+  - partial_completion
+  domains:
+  - erp
+signals:
+- One fixture event ID corresponds to multiple final sink records.
+hypotheses:
+- The receiver treats a redelivery within the declared reconciliation window as new work.
+exploration:
+- Submit one synthetic event twice to an isolated integration fixture within the agreed test budget.
+- Compare final effects at the boundary enforcing deduplication.
+oracles:
+- basis: documented_contract
+  check: Final effect count matches the delivery and reconciliation contract for one source event ID.
+  uncertainty: Internal attempt records may legitimately include both deliveries.
+expected_behavior: Replay settles to the documented effective outcome within the agreed window.
+evidence:
+- Stable event ID
+- Delivery timestamps
+- Durable sink count
+false_positives:
+- Distinct event IDs for identical-looking inputs can represent different intents.
+safety:
+- Use only authorized test environments and synthetic records. Retain sanitized evidence.
+- Bound activity to the fixture described. Use approved test controls for timing or failure.
+related_patterns:
+- RACE-005
+- RECOV-005
+related_heuristics:
+- HEUR-013
+- HEUR-019
+tags:
+- delivery_replay_duplicates_downstream_effect
+references:
+- oracles
+- sbtm

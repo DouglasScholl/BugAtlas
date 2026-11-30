@@ -1,0 +1,61 @@
+id: INPUT-006
+name: Selection Limit Counts Duplicates
+schema_version: '1.0'
+knowledge_version: 1.0.0
+status: active
+review_status: needs_human_review
+category: input_validation
+secondary_categories:
+- business_logic
+description: An item chosen twice can count twice toward a distinct-selection cap.
+failure_mechanism: The validator measures the raw list before deduplication.
+impact: Users can exhaust a quota without selecting the permitted number of distinct items.
+risk:
+  default: medium
+  rationale: The mismatch can materially change a user decision or require rework.
+applicability:
+  applies_when:
+  - The cap applies to distinct selections and selections can be restored or toggled.
+  does_not_apply_when:
+  - Repeated items represent intentional quantities.
+  components:
+  - multi_select
+  - form
+  operations:
+  - submit
+  conditions:
+  - repeated_interaction
+  - boundary_values
+  domains:
+  - generic_web
+signals:
+- The chip count is below the cap but the form reports it is full.
+hypotheses:
+- An item that was removed and reselected leaves a redundant internal entry.
+exploration:
+- Toggle one synthetic selection off and on, then add distinct choices up to the cap.
+- Compare with a fresh draft that selects each choice once.
+oracles:
+- basis: equivalent_operation
+  check: The same effective set consumes the same selection quota through both routes.
+  uncertainty: Determine whether hidden selections from another group count toward the cap.
+expected_behavior: Selection count reflects the actual distinct items in scope.
+evidence:
+- Action sequence
+- Visible IDs
+- Count or validation outcome
+false_positives:
+- A selection may expand into multiple eligible items by design.
+safety:
+- Use only authorized test environments and synthetic records. Retain sanitized evidence.
+related_patterns:
+- SEARCH-006
+- RULE-004
+related_heuristics:
+- HEUR-004
+- HEUR-007
+tags:
+- selection_limit_counts_duplicates
+references:
+- metamorphic
+- istqb

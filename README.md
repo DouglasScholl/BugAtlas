@@ -6,7 +6,7 @@ BugAtlas is an open-source knowledge engine in development for AI-powered explor
 
 ## Planned architecture
 
-BugAtlas will provide a local knowledge catalog, contextual retrieval, heuristics and session context. A compatible agent will use that information to reason about where to test. Playwright MCP will drive the browser and return observations from an authorized application. The agent can use those observations to record evidence and revise its hypotheses.
+BugAtlas provides a local knowledge catalog of defect patterns and exploratory heuristics. The roadmap adds contextual retrieval and session context. A compatible agent will use that information to reason about where to test. Playwright MCP will drive the browser and return observations from an authorized application. The agent can use those observations to record evidence and revise its hypotheses.
 
 ```mermaid
 flowchart LR
@@ -22,9 +22,9 @@ Planned capabilities include defect pattern retrieval, heuristic combinations, s
 
 ## Current status
 
-Phase 01 establishes the Python package, smoke test, locked development environment, CI configuration and contributor workflow. The package exposes its development version, `0.1.0.dev0`. The knowledge engine, MCP interface and Playwright MCP workflow are planned. See the [project state](docs/PROJECT_STATE.md) for integration and validation status.
+Phase 02 provides 100 original defect patterns across 12 categories and 25 reusable testing heuristics. The catalog records applicability, expected behavior, observations, test oracles, uncertainty, evidence and false positives. Its versioned YAML is validated with Pydantic and checked for taxonomy and cross-reference consistency. All initial entries are marked for independent human QA review. [Catalog guide](knowledge/README.md) · [Project state](docs/PROJECT_STATE.md)
 
-The bootstrap uses Python 3.12+, uv, Pytest with coverage, Ruff, Mypy and GitHub Actions. Planned phases use human-editable YAML, Pydantic validation, SQLite with FTS5, FastMCP and the open Agent Skills specification. See the [architecture decisions](docs/decisions/README.md).
+The development environment uses Python 3.12+, uv, Pytest with coverage, Ruff, Mypy and GitHub Actions. The roadmap covers contextual retrieval, MCP and browser-driven workflows. [Architecture decisions](docs/decisions/README.md)
 
 ## Development
 
@@ -32,6 +32,8 @@ Install [uv](https://docs.astral.sh/uv/getting-started/installation/) and run th
 
 ```sh
 uv sync --locked
+uv run bugatlas knowledge validate
+uv run bugatlas knowledge stats
 uv run pytest
 uv run ruff check .
 uv run ruff format --check .

@@ -1,0 +1,64 @@
+id: RECOV-008
+name: Compensation Undoes a Previously Completed Step
+schema_version: '1.0'
+knowledge_version: 1.0.0
+status: active
+review_status: needs_human_review
+category: resilience
+secondary_categories:
+- data_integrity
+description: A compensating action affects data outside the failed intent.
+failure_mechanism: Compensation targets all related rows rather than those changed by this operation.
+impact: Rollback can remove a legitimate result established before the failed operation.
+risk:
+  default: high
+  rationale: The scenario can silently compromise a durable result or block an important task.
+applicability:
+  applies_when:
+  - The workflow documents which side effects it owns and reverses on failure.
+  does_not_apply_when:
+  - The contract defines a whole-group transaction encompassing all fixture rows.
+  components:
+  - workflow
+  - background_job
+  operations:
+  - submit
+  - restore
+  conditions:
+  - partial_completion
+  - conflicting_changes
+  domains:
+  - erp
+signals:
+- A preexisting synthetic marker disappears after recovery from a later failure.
+hypotheses:
+- Compensation selects by parent identity instead of the attempted change set.
+exploration:
+- Create a prior settled fixture result, then fail a separate related operation through controlled hooks.
+- Inspect retained and compensated effects.
+oracles:
+- basis: state_invariant
+  check: Compensation only reverses effects included in the failed operation's declared rollback scope.
+  uncertainty: A shared footprint can be deliberately recomputed as part of recovery.
+expected_behavior: Previously settled effects survive unless the transaction rule includes them.
+evidence:
+- Prior settled state
+- Failed operation scope
+- Post-recovery state
+false_positives:
+- Whole-group rollback may be correct if the initial effect was provisional.
+safety:
+- Use only authorized test environments and synthetic records. Retain sanitized evidence.
+- Bound activity to the fixture described. Use approved test controls for timing or failure.
+related_patterns:
+- DATA-002
+- STATE-010
+related_heuristics:
+- HEUR-008
+- HEUR-019
+tags:
+- compensation_undoes_a_previously_completed_step
+references:
+- sbtm
+- istqb
+- oracles

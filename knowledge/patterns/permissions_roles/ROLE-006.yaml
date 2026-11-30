@@ -1,0 +1,63 @@
+id: ROLE-006
+name: Read Only Role Loses Permitted Preview
+schema_version: '1.0'
+knowledge_version: 1.0.0
+status: active
+review_status: needs_human_review
+category: permissions_roles
+secondary_categories:
+- state_workflow
+description: A preview route is disabled whenever editing is disabled.
+failure_mechanism: Shared control state conflates a safe preview action with mutation capability.
+impact: A read-only participant cannot assess material before a legitimate decision elsewhere.
+risk:
+  default: medium
+  rationale: The mismatch can materially change a user decision or require rework.
+applicability:
+  applies_when:
+  - The matrix provides preview without edit for the assigned role.
+  does_not_apply_when:
+  - Preview necessarily establishes an editable draft that the role cannot create.
+  components:
+  - workflow
+  - modal
+  operations:
+  - read
+  - navigate
+  conditions:
+  - identity_change
+  - dependent_values
+  domains:
+  - document_management
+signals:
+- A participant can see a finalized item but cannot launch the authorized preview.
+hypotheses:
+- A blanket read-only flag disables the preview action along with editing.
+exploration:
+- As a synthetic read-only participant, open an assigned item and invoke its documented preview route.
+- Compare observable read-only behavior with the expected affordance.
+oracles:
+- basis: documented_contract
+  check: Preview availability follows its own capability and does not initiate a write.
+  uncertainty: Some preview operations require explicit additional capabilities.
+expected_behavior: The permitted preview is available through the documented read-only workflow.
+evidence:
+- Permission rule
+- Preview affordance
+- Result and any audit effects
+false_positives:
+- A downloadable rendition may be the role's only permitted preview format.
+safety:
+- Use only authorized test environments and synthetic records. Retain sanitized evidence.
+- Use only assigned synthetic accounts through documented, permitted workflows.
+related_patterns:
+- ROLE-001
+- ROLE-005
+related_heuristics:
+- HEUR-025
+- HEUR-003
+tags:
+- read_only_role_loses_permitted_preview
+references:
+- istqb
+- oracles

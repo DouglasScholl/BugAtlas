@@ -1,0 +1,30 @@
+id: HEUR-005
+name: Revisit saved information
+schema_version: '1.0'
+knowledge_version: 1.0.0
+status: active
+review_status: needs_human_review
+description: Read the result again through a fresh, ordinary view after the expected write completes.
+reasoning_principle: A fresh read can distinguish durable state from a temporary display.
+applicability:
+- A documented operation changes durable application data.
+exploration_questions:
+- What value should still be visible after reopening, and when should it become visible?
+compatible_categories:
+- data_integrity
+- state_workflow
+- resilience
+components:
+- form
+- data_table
+operations:
+- create
+- update
+- refresh
+examples:
+- Save a fictitious note and reopen it from its list to observe the durable body.
+limitations:
+- A fresh screen can still show cached or eventually consistent data.
+references:
+- crud
+- oracles

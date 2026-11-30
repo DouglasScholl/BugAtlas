@@ -1,0 +1,64 @@
+id: RACE-007
+name: Older Autosave Overwrites Newer Draft
+schema_version: '1.0'
+knowledge_version: 1.0.0
+status: active
+review_status: needs_human_review
+category: concurrency_timing
+secondary_categories:
+- data_integrity
+description: A delayed older autosave becomes the recovered draft after a newer save.
+failure_mechanism: Draft storage orders asynchronous writes by arrival rather than edit revision.
+impact: The most recent unsaved work can disappear during normal editing.
+risk:
+  default: high
+  rationale: The scenario can silently compromise a durable result or block an important task.
+applicability:
+  applies_when:
+  - Autosave promises recovery of the most recent completed draft revision.
+  does_not_apply_when:
+  - The product explicitly keeps an ordered history and prompts to choose revision.
+  components:
+  - form
+  - background_job
+  operations:
+  - update
+  - restore
+  conditions:
+  - slow_response
+  - reordered_events
+  domains:
+  - generic_web
+signals:
+- The autosave indicator says saved while recovery offers an earlier marker.
+hypotheses:
+- An older completion overwrites a newer draft payload.
+exploration:
+- Delay the first fixture autosave and complete the second containing a new marker.
+- Release the first and use the documented recovery flow.
+oracles:
+- basis: state_invariant
+  check: Recovery selects the newest eligible revision under the draft policy.
+  uncertainty: The policy may promise only the latest acknowledged checkpoint, with a delay.
+expected_behavior: Older drafts cannot supersede newer committed revisions implicitly.
+evidence:
+- Edit and completion order
+- Draft revision markers
+- Recovered value
+false_positives:
+- A restore picker can intentionally default to a user-selected older checkpoint.
+safety:
+- Use only authorized test environments and synthetic records. Retain sanitized evidence.
+- Bound activity to the fixture described. Use approved test controls for timing or failure.
+related_patterns:
+- RACE-003
+- DATA-005
+related_heuristics:
+- HEUR-011
+- HEUR-005
+tags:
+- older_autosave_overwrites_newer_draft
+references:
+- oracles
+- sfdpot
+- crud

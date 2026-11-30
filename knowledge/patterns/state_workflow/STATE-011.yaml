@@ -1,0 +1,61 @@
+id: STATE-011
+name: Navigation Guard Forgets Nested Dirty Edits
+schema_version: '1.0'
+knowledge_version: 1.0.0
+status: active
+review_status: needs_human_review
+category: state_workflow
+secondary_categories:
+- ui_accessibility
+description: Leaving a form with only a changed child fails to trigger the promised warning.
+failure_mechanism: Dirty tracking observes the parent reference but ignores edits inside a child.
+impact: Unsaved child changes may be lost silently.
+risk:
+  default: medium
+  rationale: The mismatch can materially change a user decision or require rework.
+applicability:
+  applies_when:
+  - The application warns or saves when any relevant unsaved field changes.
+  does_not_apply_when:
+  - Child edits are independently and immediately persisted.
+  components:
+  - navigation
+  - form
+  operations:
+  - navigate
+  - update
+  conditions:
+  - unexpected_navigation
+  - dependent_values
+  domains:
+  - generic_web
+signals:
+- Editing a top-level value warns while editing a child does not.
+hypotheses:
+- The guard compares only draft top-level fields.
+exploration:
+- Edit only a nested field on one fixture draft and a top-level field on another.
+- Use the same internal navigation action and observe recovery or warnings.
+oracles:
+- basis: documented_contract
+  check: Every dirty scope named by the safeguard triggers its documented protection.
+  uncertainty: Some subforms use their own save transaction and are already clean.
+expected_behavior: Supported navigation honors the unsaved-change policy for nested edits.
+evidence:
+- Edited paths
+- Navigation action
+- Warning or recovered value
+false_positives:
+- Child edits can be auto-saved before navigation.
+safety:
+- Use only authorized test environments and synthetic records. Retain sanitized evidence.
+related_patterns:
+- DATA-005
+- STATE-002
+related_heuristics:
+- HEUR-010
+- HEUR-003
+tags:
+- navigation_guard_forgets_nested_dirty_edits
+references:
+- istqb

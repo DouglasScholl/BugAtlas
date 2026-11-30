@@ -1,0 +1,64 @@
+id: SEARCH-008
+name: Pagination Drift After Deletion
+schema_version: '1.0'
+knowledge_version: 1.0.0
+status: active
+review_status: needs_human_review
+category: search_filtering
+secondary_categories:
+- concurrency_timing
+description: Page continuation becomes inconsistent with the declared mutation behavior.
+failure_mechanism: An offset is reused after an earlier row is removed, shifting its continuation point.
+impact: A record can be skipped while continuing through a list after a visible change.
+risk:
+  default: medium
+  rationale: The mismatch can materially change a user decision or require rework.
+applicability:
+  applies_when:
+  - The product promises cursor stability or explicit restart after result-set mutation.
+  does_not_apply_when:
+  - A live offset view declares that membership can shift and offers no stable walk guarantee.
+  components:
+  - pagination
+  - data_table
+  operations:
+  - delete
+  - navigate
+  conditions:
+  - stale_state
+  - conflicting_changes
+  domains:
+  - generic_web
+signals:
+- Continuing from an existing page skips the next expected fixture ID.
+hypotheses:
+- A deleted row changes the index of the first unvisited result.
+exploration:
+- Traverse sorted synthetic rows to a known boundary.
+- Archive one earlier disposable row through an allowed action, then continue according to the documented
+  handling.
+oracles:
+- basis: documented_contract
+  check: Verify continuation or restart behavior against the declared guarantee under mutation.
+  uncertainty: Distinguish snapshot traversal from a live offset list before filing.
+expected_behavior: The next view observes the documented continuation or reset rule.
+evidence:
+- Initial order
+- Archive target
+- Previously visited and next IDs
+false_positives:
+- Offset drift is expected in some explicitly live lists.
+safety:
+- Use only authorized test environments and synthetic records. Retain sanitized evidence.
+related_patterns:
+- SEARCH-003
+- SEARCH-002
+related_heuristics:
+- HEUR-011
+- HEUR-017
+tags:
+- pagination_drift_after_deletion
+references:
+- oracles
+- sfdpot
+- crud

@@ -1,0 +1,32 @@
+id: HEUR-008
+name: Interrupt at a phase boundary
+schema_version: '1.0'
+knowledge_version: 1.0.0
+status: active
+review_status: needs_human_review
+description: Choose an observable point to interrupt a multi-stage operation in an isolated fixture.
+reasoning_principle: Interruption before versus after a commitment point distinguishes recovery obligations.
+applicability:
+- A test double or approved local controls can interrupt a known phase.
+exploration_questions:
+- What was committed at interruption, and how can the result be resumed or reconciled?
+compatible_categories:
+- resilience
+- state_workflow
+- integration
+- file_handling
+components:
+- workflow
+- background_job
+- file_upload
+operations:
+- submit
+- retry
+- restore
+examples:
+- Pause a test import before finalization and inspect what its resume action preserves.
+limitations:
+- An uncontrolled interruption gives weak evidence about which stage was active.
+references:
+- sbtm
+- istqb

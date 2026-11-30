@@ -1,0 +1,65 @@
+id: RACE-002
+name: Duplicate Creation From Repeated Submit
+schema_version: '1.0'
+knowledge_version: 1.0.0
+status: active
+review_status: needs_human_review
+category: concurrency_timing
+secondary_categories:
+- data_integrity
+description: Two rapid activations of one pending submission create separate records.
+failure_mechanism: The front end or write boundary treats pending invocations as separate intentions.
+impact: A single intended request can create two billable or operational items.
+risk:
+  default: high
+  rationale: The scenario can silently compromise a durable result or block an important task.
+applicability:
+  applies_when:
+  - The user action is documented as producing one item per form intent.
+  does_not_apply_when:
+  - Each activation intentionally creates a separate item.
+  components:
+  - form
+  - background_job
+  operations:
+  - submit
+  - create
+  conditions:
+  - repeated_interaction
+  - slow_response
+  domains:
+  - generic_web
+signals:
+- Two fixture record IDs follow one pending user action.
+hypotheses:
+- Duplicate requests finalize independently before pending state is reflected.
+exploration:
+- Use one disposable draft with a delayed acknowledgment.
+- Perform two ordinary activations where the UI permits and count resulting records.
+oracles:
+- basis: documented_contract
+  check: One identified intent yields the number of records specified by the submission contract.
+  uncertainty: Distinguish a deliberately repeated new intent from a repeated action while pending.
+expected_behavior: The same pending intent yields a single creation where promised.
+evidence:
+- Action timing
+- Confirmation states
+- Resulting unique IDs
+false_positives:
+- The product may expose a clearly separate create-another action.
+safety:
+- Use only authorized test environments and synthetic records. Retain sanitized evidence.
+- Bound activity to the fixture described. Use approved test controls for timing or failure.
+related_patterns:
+- RECOV-001
+- RACE-005
+related_heuristics:
+- HEUR-022
+- HEUR-013
+tags:
+- duplicate_creation_from_repeated_submit
+references:
+- exploratory
+- istqb
+- oracles
+- sbtm

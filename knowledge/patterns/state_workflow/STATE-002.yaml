@@ -1,0 +1,63 @@
+id: STATE-002
+name: Back Navigation Resumes Wrong Step
+schema_version: '1.0'
+knowledge_version: 1.0.0
+status: active
+review_status: needs_human_review
+category: state_workflow
+secondary_categories:
+- data_integrity
+description: Resuming a wizard starts at a step incompatible with saved progress.
+failure_mechanism: Step indices are stored apart from the corresponding draft state.
+impact: A form can skip a required review or make users repeat completed work.
+risk:
+  default: medium
+  rationale: The mismatch can materially change a user decision or require rework.
+applicability:
+  applies_when:
+  - A resumable wizard documents back navigation and prerequisites.
+  does_not_apply_when:
+  - The application intentionally restarts every abandoned draft.
+  components:
+  - workflow
+  - navigation
+  operations:
+  - navigate
+  - restore
+  conditions:
+  - unexpected_navigation
+  - stale_state
+  domains:
+  - generic_web
+signals:
+- Resuming shows a confirmation panel with prerequisites missing.
+hypotheses:
+- Restoration retrieves an old progress marker with a new draft revision.
+exploration:
+- Complete two fixture stages, navigate back and change a prerequisite.
+- Leave and resume through the supported flow.
+oracles:
+- basis: state_invariant
+  check: The active step is consistent with the restored draft and declared prerequisites.
+  uncertainty: Some designs resume at a fixed safe checkpoint regardless of last step.
+expected_behavior: Resume begins at a step valid for the restored draft.
+evidence:
+- Step sequence
+- Draft markers
+- Restored step and prerequisites
+false_positives:
+- A completed checkpoint may take precedence over the most recently viewed step.
+safety:
+- Use only authorized test environments and synthetic records. Retain sanitized evidence.
+related_patterns:
+- DATA-005
+- STATE-003
+related_heuristics:
+- HEUR-003
+- HEUR-005
+tags:
+- back_navigation_resumes_wrong_step
+references:
+- istqb
+- crud
+- oracles

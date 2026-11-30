@@ -1,0 +1,64 @@
+id: SYNC-003
+name: Integration Echo Reverts Local Field Changes
+schema_version: '1.0'
+knowledge_version: 1.0.0
+status: active
+review_status: needs_human_review
+category: integration
+secondary_categories:
+- data_integrity
+description: A returning synchronization echo overwrites an independently owned field.
+failure_mechanism: The merge treats a whole returned object as authoritative despite field-specific ownership.
+impact: Legitimate edits can be replaced by a stale mirror of the system's own data.
+risk:
+  default: high
+  rationale: The scenario can silently compromise a durable result or block an important task.
+applicability:
+  applies_when:
+  - The integration assigns ownership separately to fields or ignores its own echoes.
+  does_not_apply_when:
+  - One system intentionally owns the entire object and overwrites local edits.
+  components:
+  - integration_adapter
+  - form
+  operations:
+  - synchronize
+  - update
+  conditions:
+  - conflicting_changes
+  - reordered_events
+  domains:
+  - crm
+signals:
+- A local-only fixture field reverts after a round trip through the second system.
+hypotheses:
+- The inbound adapter applies fields included in a prior outbound copy.
+exploration:
+- Use two local test adapters and edit one local-owned field after an outbound transfer.
+- Deliver the fixture echo and compare the resolved fields.
+oracles:
+- basis: documented_contract
+  check: Each reconciled value follows the declared write authority and echo policy for its field.
+  uncertainty: A documented conflict resolution rule can require one side to win.
+expected_behavior: A returned copy cannot implicitly replace an independent change outside its ownership.
+evidence:
+- Both field versions
+- Transfer and echo IDs
+- Final values
+false_positives:
+- A local display change may have been only a tentative draft.
+safety:
+- Use only authorized test environments and synthetic records. Retain sanitized evidence.
+- Bound activity to the fixture described. Use approved test controls for timing or failure.
+related_patterns:
+- SYNC-001
+- RACE-003
+related_heuristics:
+- HEUR-001
+- HEUR-019
+tags:
+- integration_echo_reverts_local_field_changes
+references:
+- sfdpot
+- crud
+- oracles

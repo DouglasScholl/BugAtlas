@@ -1,0 +1,162 @@
+schema_version: "1.0"
+knowledge_version: "1.0.0"
+categories:
+  input_validation:
+    label: Input and validation
+    prefix: INPUT
+    description: Interpretation, normalization and acceptance of values before use.
+  data_integrity:
+    label: Data integrity and persistence
+    prefix: DATA
+    description: Durability, identity and consistency of records or derived representations.
+  state_workflow:
+    label: State and workflow
+    prefix: STATE
+    description: Legal transitions, workflow continuity and state restoration.
+  concurrency_timing:
+    label: Concurrency and timing
+    prefix: RACE
+    description: Ordering, overlapping actions and completion timing.
+  search_filtering:
+    label: Search, filtering, and pagination
+    prefix: SEARCH
+    description: Membership, order and navigation through result sets.
+  business_logic:
+    label: Business logic
+    prefix: RULE
+    description: Application of domain-specific decision and calculation rules.
+  permissions_roles:
+    label: Permissions and user roles
+    prefix: ROLE
+    description: Functional behavior of authorized roles, ownership and delegation states.
+  resilience:
+    label: Error handling and resilience
+    prefix: RECOV
+    description: Observable failure, fallback and safe recovery.
+  ui_accessibility:
+    label: User interface and accessibility
+    prefix: UI
+    description: Perception, focus, semantics and operability of interactions.
+  date_localization:
+    label: Date, time, and localization
+    prefix: TIME
+    description: Calendar boundaries, time zones, language and regional conventions.
+  file_handling:
+    label: File handling and data exchange
+    prefix: FILE
+    description: Interpretation and fidelity of imported and exported files.
+  integration:
+    label: Integration and synchronization
+    prefix: SYNC
+    description: Delivery, mapping and reconciliation across system boundaries.
+components:
+  text_input: Text input
+  numeric_input: Numeric input
+  dropdown: Dropdown
+  multi_select: Multi-select
+  checkbox: Checkbox
+  date_picker: Date picker
+  modal: Modal
+  form: Form
+  data_table: Data table
+  search_field: Search field
+  pagination: Pagination
+  file_upload: File upload
+  file_export: File export
+  notification: Notification
+  dashboard: Dashboard
+  navigation: Navigation
+  authentication_session: Authentication session
+  workflow: Workflow
+  background_job: Background job
+  integration_adapter: Integration adapter
+operations:
+  create: Create
+  read: Read
+  update: Update
+  delete: Delete
+  submit: Submit
+  cancel: Cancel
+  approve: Approve
+  reject: Reject
+  search: Search
+  filter: Filter
+  sort: Sort
+  import: Import
+  export: Export
+  refresh: Refresh
+  navigate: Navigate
+  retry: Retry
+  restore: Restore
+  synchronize: Synchronize
+conditions:
+  empty_data: Empty data
+  boundary_values: Boundary values
+  large_data_sets: Large data sets within the agreed fixture budget
+  repeated_interaction: Repeated interaction
+  stale_state: Stale application state
+  interrupted_operation: Interrupted operation
+  multiple_sessions: Multiple authorized sessions
+  slow_response: Slow response
+  connection_interruption: Connection interruption simulated in a test fixture
+  partial_completion: Partial completion
+  conflicting_changes: Conflicting changes
+  unexpected_navigation: Unexpected navigation
+  invalid_transition: Invalid state transition
+  configuration_change: Configuration change
+  locale_variation: Different locales
+  timezone_variation: Different time zones
+  dependent_values: Dependent values
+  equivalent_paths: Equivalent operations or representations
+  reordered_events: Reordered events
+  assistive_input: Assistive input or output
+  identity_change: Change of permitted role, account or record identity
+  historical_data: Historical data
+  fallback: Fallback behavior
+domains:
+  generic_web: Generic web application
+  saas: Software as a service
+  helpdesk: Helpdesk
+  erp: Enterprise resource planning
+  ecommerce: E-commerce
+  crm: Customer relationship management
+  document_management: Document management
+  scheduling: Scheduling
+  inventory: Inventory management
+references:
+  exploratory:
+    title: Exploratory Testing Explained
+    url: https://www.satisfice.com/download/exploratory-testing-explained
+    scope: Learning during exploration and adapting the next investigation to the observation.
+  sbtm:
+    title: Session-Based Test Management
+    url: https://www.satisfice.com/download/session-based-test-management
+    scope: Charters, time boxes and evidence that can inform a debrief.
+  sfdpot:
+    title: Heuristic Test Strategy Model
+    url: https://www.satisfice.com/download/heuristic-test-strategy-model
+    scope: Product dimensions used to vary context and look beyond a feature list.
+  istqb:
+    title: ISTQB Certified Tester Foundation Level syllabus v4.0
+    url: https://www.istqb.org/certifications/certified-tester-foundation-level-ctfl-v4-0/
+    scope: Black-box techniques, experience-based techniques and product risk.
+  nist:
+    title: NIST SP 800-142, Practical Combinatorial Testing
+    url: https://doi.org/10.6028/NIST.SP.800-142
+    scope: Constrained interaction coverage and limitations of pairwise sampling.
+  crud:
+    title: What is CRUD?
+    url: https://www.ibm.com/think/topics/crud
+    scope: Create, read, update and delete as distinct record operations.
+  metamorphic:
+    title: A Survey on Metamorphic Testing
+    url: https://doi.org/10.1109/TSE.2016.2532875
+    scope: Relate outcomes after a transformation that should preserve or predictably change a property.
+  oracles:
+    title: The Oracle Problem in Software Testing, A Survey
+    url: https://doi.org/10.1109/TSE.2014.2372785
+    scope: Sources of expected results and uncertainty when judging correctness.
+  wcag:
+    title: Web Content Accessibility Guidelines 2.2
+    url: https://www.w3.org/TR/WCAG22/
+    scope: Relevant success criteria for perceived, operable and understandable interface behavior.

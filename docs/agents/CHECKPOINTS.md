@@ -5,6 +5,7 @@ Use the [checkpoint template](../../templates/CHECKPOINT.md) after planning, fun
 | Task | Latest checkpoint | Git reference | Date |
 | --- | --- | --- | --- |
 | TASK-001 | [Post-merge verification](#task-001--post-merge-verification) | `d72f632331b2c9783149d02bd0fa0760b2957a38` | 2026-11-30 |
+| TASK-002 | [Local verification](#task-002--local-verification) | `feat/knowledge-foundation` | 2026-11-30 |
 
 Record the full SHA and branch availability. Describe staged and unstaged changes and worktree access. Publish the checkpoint on the authorized branch or in the official tracker. If a session stops unexpectedly, recover the most recent accessible checkpoint using the [protocol](PROTOCOL.md).
 
@@ -49,3 +50,13 @@ Record the full SHA and branch availability. Describe staged and unstaged change
 - Validation — the PR's five checks passed on its final head. The push to `main` passed the template structure check and the three Python quality jobs. The PR evidence job applies to PR events. [Template run](https://github.com/DouglasScholl/BugAtlas/actions/runs/46469960307) · [Python run](https://github.com/DouglasScholl/BugAtlas/actions/runs/46469960472)
 - Remaining work — GitHub returned an empty PR review history and reported `main` as unprotected. Record the independent review and configure repository safeguards before marking TASK-001 complete.
 - Next action — follow the [handoff](HANDOFF.md#task-001--repository-bootstrap).
+
+## TASK-002 — Local verification
+
+- Base — `781c20ae5348d67ef09e547b278785807b46365d`. Phase 01 checks passed before editing.
+- Stages — `8b034c8` implements models, validation, and CLI. `be219e7` adds the source catalog. `48244a0` adds tests. `aa9ae89` adds the catalog validation step to the Python CI matrix.
+- Checks — locked installation, Ruff, strict Mypy, the standalone knowledge validator and 34 tests passed on Python 3.12.14, 3.13.18 and 3.14.10. Catalog statistics reported 100 active patterns and 25 active heuristics, all schema 1.0.
+- Coverage — 251 of 252 knowledge-layer statements (99.60%) and 297 of 298 package statements (99.66%) on Python 3.12.14.
+- Other verification — the template validator and actionlint 1.7.12 accepted the tree and workflow configuration. The built wheel installed in a clean virtual environment and its CLI validated the source catalog from outside the checkout with `--root`.
+- Integration attempt — push accepted on the feature branch. GitHub API access returned HTTP 403 during PR creation. The proposed PR evidence passed the base validator locally.
+- Open checks — PR creation, hosted CI, workflow approval and independent human review. Follow the [handoff](HANDOFF.md#task-002--knowledge-foundation).

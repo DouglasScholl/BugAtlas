@@ -1,0 +1,65 @@
+id: FILE-003
+name: Export Converts Text Identifiers Into Numbers
+schema_version: '1.0'
+knowledge_version: 1.0.0
+status: active
+review_status: needs_human_review
+category: file_handling
+secondary_categories:
+- data_integrity
+description: An export drops leading zeros or uses numeric notation for text identifiers.
+failure_mechanism: Type inference formats code-looking text as a number.
+impact: Identifiers can become irreversibly ambiguous in downstream reconciliation.
+risk:
+  default: high
+  rationale: The scenario can silently compromise a durable result or block an important task.
+applicability:
+  applies_when:
+  - The format promises a lossless representation of the declared text identifier.
+  does_not_apply_when:
+  - The export intentionally emits numeric quantities or documented shortened labels.
+  components:
+  - file_export
+  - data_table
+  operations:
+  - export
+  - read
+  conditions:
+  - equivalent_paths
+  - locale_variation
+  domains:
+  - inventory
+signals:
+- Raw exported identifiers differ from canonical fixture codes before any viewer opens the file.
+hypotheses:
+- The exporter uses numeric formatting for values whose schema declares text.
+exploration:
+- Export a few fixture codes with leading zeros and compare raw cells using the specified format reader.
+- Open in a viewer separately if needed to isolate the conversion stage.
+oracles:
+- basis: documented_contract
+  check: Compare the raw text code or declared cell type against the export contract.
+  uncertainty: Spreadsheet viewers can infer number types during display independently.
+expected_behavior: Export retains enough information to reproduce the intended identifier.
+evidence:
+- Canonical codes
+- Raw cell values and types
+- Viewer comparison if used
+false_positives:
+- A spreadsheet application can strip zeros even when the file correctly preserves them.
+safety:
+- Use only authorized test environments and synthetic records. Retain sanitized evidence.
+- Use small synthetic files and an approved test destination.
+related_patterns:
+- INPUT-009
+- TIME-006
+related_heuristics:
+- HEUR-001
+- HEUR-009
+tags:
+- export_converts_text_identifiers_into_numbers
+references:
+- sfdpot
+- crud
+- metamorphic
+- oracles

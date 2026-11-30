@@ -1,0 +1,31 @@
+id: HEUR-004
+name: Compare equivalent paths
+schema_version: '1.0'
+knowledge_version: 1.0.0
+status: active
+review_status: needs_human_review
+description: Find operations whose outcomes should be equivalent for the same inputs and context.
+reasoning_principle: A shared contract supports a comparison even when exact output is hard to predict.
+applicability:
+- Two routes promise the same business result.
+exploration_questions:
+- What should be equivalent across these routes, and which differences are allowed?
+compatible_categories:
+- input_validation
+- search_filtering
+- business_logic
+- file_handling
+components:
+- form
+- search_field
+- file_upload
+operations:
+- create
+- search
+- import
+examples:
+- Compare the record created by a form with the record created from one valid import row.
+limitations:
+- Some routes intentionally use different defaults or permissions.
+references:
+- metamorphic

@@ -1,0 +1,62 @@
+id: RULE-006
+name: Configuration Change Reprices Historical Records
+schema_version: '1.0'
+knowledge_version: 1.0.0
+status: active
+review_status: needs_human_review
+category: business_logic
+secondary_categories:
+- date_localization
+description: A historical record is recalculated using a current default policy.
+failure_mechanism: Price display retrieves policy by present date rather than effective record version.
+impact: Past transactions can appear to change after an unrelated new policy.
+risk:
+  default: high
+  rationale: The scenario can silently compromise a durable result or block an important task.
+applicability:
+  applies_when:
+  - Finalized records promise to retain their agreed terms.
+  does_not_apply_when:
+  - The product documents retroactive recalculation or restatement.
+  components:
+  - form
+  - dashboard
+  operations:
+  - update
+  - read
+  conditions:
+  - configuration_change
+  - historical_data
+  domains:
+  - ecommerce
+signals:
+- A previously finalized amount changes after editing a test pricing setting.
+hypotheses:
+- The historical read does not resolve the saved policy version.
+exploration:
+- Finalize one synthetic transaction, change a pricing setting, then create a second identical fixture.
+- Compare both with their applicable policies.
+oracles:
+- basis: documented_contract
+  check: Each finalized amount uses the policy applicable to its transaction under effective-date rules.
+  uncertainty: Determine whether viewing, re-estimating and amending have different contracts.
+expected_behavior: Historical and new records use their prescribed policy versions.
+evidence:
+- Record dates and status
+- Both rules
+- Numeric outputs before and after
+false_positives:
+- A current estimate may be displayed beside a protected historical amount.
+safety:
+- Use only authorized test environments and synthetic records. Retain sanitized evidence.
+related_patterns:
+- STATE-006
+- TIME-008
+related_heuristics:
+- HEUR-014
+- HEUR-019
+tags:
+- configuration_change_reprices_historical_records
+references:
+- sfdpot
+- oracles

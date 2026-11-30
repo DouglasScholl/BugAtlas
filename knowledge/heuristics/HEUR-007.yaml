@@ -1,0 +1,32 @@
+id: HEUR-007
+name: Explore boundaries
+schema_version: '1.0'
+knowledge_version: 1.0.0
+status: active
+review_status: needs_human_review
+description: Sample just below, at and just above a limit in the application's units.
+reasoning_principle: Transitions at inclusive or exclusive bounds expose off-by-one interpretations.
+applicability:
+- A range, quota, interval or eligibility threshold is known.
+exploration_questions:
+- Which unit defines the nearest meaningful neighbor on each side?
+compatible_categories:
+- input_validation
+- business_logic
+- date_localization
+- search_filtering
+- file_handling
+components:
+- numeric_input
+- date_picker
+- pagination
+operations:
+- submit
+- filter
+- import
+examples:
+- Use 9, 10 and 11 items around a documented limit of 10.
+limitations:
+- Safety and fixture budgets can make some boundaries inappropriate to exercise.
+references:
+- istqb
