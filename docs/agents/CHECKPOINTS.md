@@ -5,7 +5,7 @@ Use the [checkpoint template](../../templates/CHECKPOINT.md) after planning, fun
 | Task | Latest checkpoint | Git reference | Date |
 | --- | --- | --- | --- |
 | TASK-001 | [Post-merge verification](#task-001--post-merge-verification) | `d72f632331b2c9783149d02bd0fa0760b2957a38` | 2026-11-30 |
-| TASK-002 | [Local verification](#task-002--local-verification) | `feat/knowledge-foundation` | 2026-11-30 |
+| TASK-002 | [Integration and remediation](#task-002--integration-and-remediation) | `fix/knowledge-foundation-remediation` | 2026-11-30 |
 
 Record the full SHA and branch availability. Describe staged and unstaged changes and worktree access. Publish the checkpoint on the authorized branch or in the official tracker. If a session stops unexpectedly, recover the most recent accessible checkpoint using the [protocol](PROTOCOL.md).
 
@@ -59,4 +59,12 @@ Record the full SHA and branch availability. Describe staged and unstaged change
 - Coverage — 251 of 252 knowledge-layer statements (99.60%) and 297 of 298 package statements (99.66%) on Python 3.12.14.
 - Other verification — the template validator and actionlint 1.7.12 accepted the tree and workflow configuration. The built wheel installed in a clean virtual environment and its CLI validated the source catalog from outside the checkout with `--root`.
 - Integration attempt — push accepted on the feature branch. GitHub API access returned HTTP 403 during PR creation. The proposed PR evidence passed the base validator locally.
-- Open checks — PR creation, hosted CI, workflow approval and independent human review. Follow the [handoff](HANDOFF.md#task-002--knowledge-foundation).
+- Open at that checkpoint — PR creation, hosted CI, workflow approval and independent human review.
+
+## TASK-002 — Integration and remediation
+
+- Integrated reference — `27b07e557c4cf282f6f39217205a17f2ed942e06` on `main`, from [PR #3](https://github.com/DouglasScholl/BugAtlas/pull/3).
+- PR checks — [Python 3.12, 3.13 and 3.14 passed](https://github.com/DouglasScholl/BugAtlas/actions/runs/46487253581). The template structure check passed and the evidence check [failed before the merge](https://github.com/DouglasScholl/BugAtlas/actions/runs/46487253639) and [failed again later](https://github.com/DouglasScholl/BugAtlas/actions/runs/46488167321).
+- Post-merge checks — [Python passed on all three versions](https://github.com/DouglasScholl/BugAtlas/actions/runs/46487309258). [Template structure passed](https://github.com/DouglasScholl/BugAtlas/actions/runs/46487309516) and the PR-only evidence job was skipped on the push.
+- Remediation — record the compatibility rule, link dispositions and priority semantic observations in the [catalog contribution guide](../../knowledge/README.md#pattern-and-heuristic-links) and [review](../KNOWLEDGE_REVIEW.md#phase-021-review). A fresh run of the project suite is tracked on the corrective PR.
+- Open items — there was no submitted review on PR #3 and GitHub reported `main` unprotected when rechecked. The owner should confirm branch safeguards and arrange independent review. Phase 03 remains pending.

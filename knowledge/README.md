@@ -29,6 +29,16 @@ Both commands accept `--root /path/to/knowledge` after the subcommand. The defau
 
 The source catalog is managed in Git. The wheel contains the Python library and CLI. Point an installed CLI at a checkout or another catalog with the documented directory structure.
 
+## Pattern and heuristic links
+
+`compatible_categories` is advisory metadata for discovering additional heuristics. An explicit
+`related_heuristics` link is a curated association. A future consumer should preserve that link
+when the primary and secondary categories have no overlap, then apply the heuristic's own
+applicability criteria to the product context. The loader validates ID existence and vocabulary
+membership. Explain any explicit cross-category association in the PR with the pattern's contract
+and the different observation or comparison the heuristic adds. See the
+[Phase 02.1 review](../docs/KNOWLEDGE_REVIEW.md#phase-021-review) for examples.
+
 ## Lifecycle
 
 New records use `active` and `needs_human_review`. Reviewers may record `human_reviewed` after an independent human QA review with evidence in Git or the PR. Material changes should reset the review status and increment the knowledge version. For example, increment the patch for wording corrections and the minor version for compatible improvements to applicability, strategy or oracle.

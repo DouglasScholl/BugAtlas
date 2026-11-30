@@ -5,7 +5,7 @@ Allocate sequential IDs such as `TASK-001` in coordination with task owners. Use
 | ID | Title | Priority | Status | Owner | Branch or worktree | Updated |
 | --- | --- | --- | --- | --- | --- | --- |
 | [TASK-001](#task-001--repository-bootstrap) | Repository bootstrap | High | `BLOCKED` | Bootstrap session | `docs/TASK-001-record-integration` | 2026-11-30 |
-| [TASK-002](#task-002--define-the-knowledge-foundation) | Define the knowledge foundation | High | `BLOCKED` | Phase 02 session | `feat/knowledge-foundation` | 2026-11-30 |
+| [TASK-002](#task-002--define-the-knowledge-foundation) | Define the knowledge foundation | High | `REVIEW` | Phase 02.1 session | `fix/knowledge-foundation-remediation` | 2026-11-30 |
 
 ## TASK-001 — Repository bootstrap
 
@@ -27,7 +27,7 @@ Allocate sequential IDs such as `TASK-001` in coordination with task owners. Use
 ## TASK-002 — Define the knowledge foundation
 
 - Scope — Phase 02 implementation authorized by the requester. TASK-001's governance and independent review remain open.
-- Branch — `feat/knowledge-foundation` in the existing `/workspace/BugAtlas` checkout.
+- Branch — `fix/knowledge-foundation-remediation` based on the Phase 02 merge.
 - Related files — [catalog](../../knowledge/README.md), [methodologies](../EXPLORATORY_TESTING.md) and [review rubric](../KNOWLEDGE_REVIEW.md).
 
 ### Acceptance criteria
@@ -36,9 +36,11 @@ Allocate sequential IDs such as `TASK-001` in coordination with task owners. Use
 - [x] Add 100 distinct primary patterns across 12 categories and 25 reusable heuristics.
 - [x] Validate the catalog, cross-references and CLI behavior, with at least 80% measured Python knowledge-layer coverage.
 - [x] Extend the existing Python CI and document contributions, templates, sources and review limitations.
-- [ ] Open the PR from the pushed branch, record hosted checks and independent review, and integrate under the repository safeguards. The cloud environment denied the GitHub API request used by `gh pr create`.
+- [x] Record the integrated [Phase 02 PR](https://github.com/DouglasScholl/BugAtlas/pull/3) and its hosted checks.
+- [x] Document the compatibility rule, review all 17 flagged links, and document the priority fixture observations.
+- [ ] Verify the current corrective PR head, record independent approval, and integrate under the repository safeguards.
 
-[Handoff](HANDOFF.md#task-002--knowledge-foundation) · [Verification](CHECKPOINTS.md#task-002--local-verification)
+[Handoff](HANDOFF.md#task-002--knowledge-foundation) · [Verification](CHECKPOINTS.md#task-002--integration-and-remediation)
 
 ## States
 

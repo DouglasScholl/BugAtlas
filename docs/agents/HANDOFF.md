@@ -5,7 +5,7 @@ Use the [handoff template](../../templates/HANDOFF.md) to record a transfer. Kee
 | Task | Latest handoff | Git reference | Date |
 | --- | --- | --- | --- |
 | TASK-001 | [Repository bootstrap](#task-001--repository-bootstrap) | `d72f632331b2c9783149d02bd0fa0760b2957a38` | 2026-11-30 |
-| TASK-002 | [Knowledge foundation](#task-002--knowledge-foundation) | `feat/knowledge-foundation` | 2026-11-30 |
+| TASK-002 | [Knowledge foundation](#task-002--knowledge-foundation) | `fix/knowledge-foundation-remediation` | 2026-11-30 |
 
 ## TASK-001 — Repository bootstrap
 
@@ -24,9 +24,8 @@ Use the [handoff template](../../templates/HANDOFF.md) to record a transfer. Kee
 ## TASK-002 — Knowledge foundation
 
 - Task — [TASK-002](TASKS.md#task-002--define-the-knowledge-foundation).
-- Checkout — `/workspace/BugAtlas`, branch `feat/knowledge-foundation`, based on `781c20ae5348d67ef09e547b278785807b46365d` from `main`.
-- Deliverable — versioned taxonomy, 100 patterns, 25 heuristics, deterministic validation and statistics CLI, tests, CI and QA contribution guides. [Catalog](../../knowledge/README.md) · [ADR 0004](../decisions/0004-versioned-knowledge-catalog.md)
-- Verification — local Python matrix and workflow validation passed. [Checkpoint](CHECKPOINTS.md#task-002--local-verification)
-- Review — every pattern and heuristic has `needs_human_review`. Direct access to several source sites was restricted during authoring. [Review rubric](../KNOWLEDGE_REVIEW.md)
-- Integration — GitHub accepted the branch push. The cloud proxy denied `api.github.com` with HTTP 403 when the CLI tried to open the PR. The proposed title and body passed the base branch's PR evidence validator locally.
-- Next action — open the PR in an authenticated GitHub session. Then complete hosted checks and independent review of the workflow and catalog. Preserve private visibility and confirm branch safeguards before integration. [Open PR form](https://github.com/DouglasScholl/BugAtlas/pull/new/feat/knowledge-foundation)
+- Integrated reference — [PR #3](https://github.com/DouglasScholl/BugAtlas/pull/3), merged into `main` at `27b07e557c4cf282f6f39217205a17f2ed942e06`.
+- Verification — Python passed on the PR and on the merge commit. The inherited PR evidence check failed before and after the merge. The post-merge push ran the structure check. [Checkpoint](CHECKPOINTS.md#task-002--integration-and-remediation)
+- Corrective branch — `fix/knowledge-foundation-remediation`. Advisory heuristic categories and explicit links have a documented consumer rule. The [review](../KNOWLEDGE_REVIEW.md#phase-021-review) records each flagged link and the priority fixture observations.
+- Next action — confirm hosted checks on the corrective PR and arrange an authorized independent review. The owner should verify and configure the required checks and independent approval on `main`. The historical PR evidence gap remains recorded in the checkpoint.
+- Phase 03 — wait for corrective integration and priority review. Catalog records still carry `needs_human_review`.

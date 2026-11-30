@@ -1,7 +1,7 @@
 id: RECOV-001
 name: Retry After Lost Acknowledgment Creates Duplicate
 schema_version: '1.0'
-knowledge_version: 1.0.0
+knowledge_version: 1.1.0
 status: active
 review_status: needs_human_review
 category: resilience
@@ -12,7 +12,7 @@ failure_mechanism: Recovery does not preserve the identity of the original opera
 impact: Recovery can create a second durable item after the first succeeds.
 risk:
   default: high
-  rationale: The scenario can silently compromise a durable result or block an important task.
+  rationale: A retry after a committed write can repeat its effect while the user believes they are resuming it.
 applicability:
   applies_when:
   - The service provides a retry intended to resume one operation.

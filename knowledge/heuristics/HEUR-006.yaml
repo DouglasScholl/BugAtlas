@@ -1,7 +1,7 @@
 id: HEUR-006
 name: Compare visible and durable state
 schema_version: '1.0'
-knowledge_version: 1.0.0
+knowledge_version: 1.0.1
 status: active
 review_status: needs_human_review
 description: Compare feedback or summaries against a documented read of the authoritative state.
@@ -23,7 +23,8 @@ operations:
 - submit
 - refresh
 examples:
-- Compare a success notice with the values on the reopened synthetic record after completion.
+- A batch summary claims two synthetic rows were applied. After completion, reconcile their fixture IDs
+  against the authoritative item results. One skipped row contradicts the summary.
 limitations:
 - Visibility into the authoritative source may be limited by scope.
 references:
