@@ -4,7 +4,7 @@ Use the [checkpoint template](../../templates/CHECKPOINT.md) after planning, fun
 
 | Task | Latest checkpoint | Git reference | Date |
 | --- | --- | --- | --- |
-| TASK-001 | [Hosted validation](#task-001--hosted-validation) | `chore/repository-bootstrap` | 2026-11-30 |
+| TASK-001 | [Post-merge verification](#task-001--post-merge-verification) | `d72f632331b2c9783149d02bd0fa0760b2957a38` | 2026-11-30 |
 
 Record the full SHA and branch availability. Describe staged and unstaged changes and worktree access. Publish the checkpoint on the authorized branch or in the official tracker. If a session stops unexpectedly, recover the most recent accessible checkpoint using the [protocol](PROTOCOL.md).
 
@@ -41,3 +41,11 @@ Record the full SHA and branch availability. Describe staged and unstaged change
 - Completed stage — the remote branch was pushed and the PR opened against `main`. The structure and PR evidence checks passed. The lint, formatting, type and test steps passed on Python 3.12, 3.13 and 3.14. [Template run](https://github.com/DouglasScholl/BugAtlas/actions/runs/46469568902) · [Python run](https://github.com/DouglasScholl/BugAtlas/actions/runs/46469569017)
 - Remaining work — branch protection and independent human approval. A branch protection update returned HTTP 403. The PR author is the only collaborator registered.
 - Next action — verify checks on the current PR head and complete the [handoff steps](HANDOFF.md#task-001--repository-bootstrap).
+
+## TASK-001 — Post-merge verification
+
+- Merge time — 2026-11-30T14:08:41-03:00.
+- Reference — `d72f632331b2c9783149d02bd0fa0760b2957a38` on `main`. [PR #1](https://github.com/DouglasScholl/BugAtlas/pull/1)
+- Validation — the PR's five checks passed on its final head. The push to `main` passed the template structure check and the three Python quality jobs. The PR evidence job applies to PR events. [Template run](https://github.com/DouglasScholl/BugAtlas/actions/runs/46469960307) · [Python run](https://github.com/DouglasScholl/BugAtlas/actions/runs/46469960472)
+- Remaining work — GitHub returned an empty PR review history and reported `main` as unprotected. Record the independent review and configure repository safeguards before marking TASK-001 complete.
+- Next action — follow the [handoff](HANDOFF.md#task-001--repository-bootstrap).

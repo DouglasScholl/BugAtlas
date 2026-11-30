@@ -4,18 +4,18 @@ Use the [handoff template](../../templates/HANDOFF.md) to record a transfer. Kee
 
 | Task | Latest handoff | Git reference | Date |
 | --- | --- | --- | --- |
-| TASK-001 | [Repository bootstrap](#task-001--repository-bootstrap) | `chore/repository-bootstrap` | 2026-11-30 |
+| TASK-001 | [Repository bootstrap](#task-001--repository-bootstrap) | `d72f632331b2c9783149d02bd0fa0760b2957a38` | 2026-11-30 |
 
 ## TASK-001 — Repository bootstrap
 
 - Task — [TASK-001](TASKS.md#task-001--repository-bootstrap).
 - Owner — bootstrap session. The repository owner created the private repository.
-- Worktree — `/workspace/bugatlas-github` on `chore/repository-bootstrap` with the private BugAtlas repository as `origin`.
-- Reference — implementation commit `372d74a453d33bd655fd74dba7e1d6168b0ed15e`, replayed onto generated base `d40a45ef0f8e5f482d250c9c7303b0ca2ecb02b8`. Its base tree matches the verified template.
-- State — package, tests, CI and documentation are implemented and locally validated. The private repository and active inherited workflow are verified. The bootstrap PR is open. The five hosted checks passed on `d19e1430df6dcbbf77127467d4e613cabd498e7d`. Independent review and merge are pending. [PR #1](https://github.com/DouglasScholl/BugAtlas/pull/1)
-- Changes — review the branch against `origin/main`. Key paths include `src/bugatlas/`, `tests/unit/`, `pyproject.toml`, `uv.lock`, `.github/workflows/python.yml`, and the template's documentation, adapter and review files.
+- Worktree — `/workspace/bugatlas-github` on `docs/TASK-001-record-integration` with the private BugAtlas repository as `origin`. Local `main` was synchronized to the integrated commit.
+- Reference — integrated commit `d72f632331b2c9783149d02bd0fa0760b2957a38`, with successful checks on PR head `ff3f2307eafb81682b6a2a40d66ef8d85dc6eef8`.
+- State — package, tests, CI and documentation are implemented and locally validated. The private repository and active inherited workflow are verified. The bootstrap PR is merged. All five PR checks and both post-merge workflows passed. The PR has an empty review history, and the branch is unprotected. [PR #1](https://github.com/DouglasScholl/BugAtlas/pull/1)
+- Changes — the bootstrap changes are available in PR #1. Key paths include `src/bugatlas/`, `tests/unit/`, `pyproject.toml`, `uv.lock`, `.github/workflows/python.yml`, and the template's documentation, adapter and review files.
 - Decisions — local-first module boundaries, Git-backed context and phased dependencies. [ADRs](../decisions/README.md)
-- Verification — see the [local validation checkpoint](CHECKPOINTS.md#task-001--local-validation) for commands and observed outcomes.
+- Verification — see the [post-merge checkpoint](CHECKPOINTS.md#task-001--post-merge-verification) for the integrated SHA and Actions runs.
 - Repository administration — GitHub returned HTTP 403 for description, topics and the update that would require the five checks and an independent approval on `main`. The PR author is the only registered collaborator.
-- Next action — the owner should configure the repository safeguards and assign an independent human reviewer with access. Verify the current PR head, checks and review before merging. Follow the [contribution workflow](../../CONTRIBUTING.md#commits-and-pull-requests).
-- Follow-up — mark TASK-001 `DONE` after integration. Leave [TASK-002](TASKS.md#task-002--define-the-knowledge-foundation) in the backlog pending Phase 02 authorization.
+- Next action — the owner should configure the repository safeguards and arrange an independent review of the integrated bootstrap. Record the outcome and follow the review procedure for pending changes. Follow the [contribution workflow](../../CONTRIBUTING.md#commits-and-pull-requests).
+- Follow-up — keep TASK-001 `BLOCKED` until the governance and review items are resolved. Leave [TASK-002](TASKS.md#task-002--define-the-knowledge-foundation) in the backlog pending Phase 02 authorization.
