@@ -4,13 +4,13 @@ Allocate sequential IDs such as `TASK-001` in coordination with task owners. Use
 
 | ID | Title | Priority | Status | Owner | Branch or worktree | Updated |
 | --- | --- | --- | --- | --- | --- | --- |
-| [TASK-001](#task-001--repository-bootstrap) | Repository bootstrap | High | `BLOCKED` | Bootstrap session | `chore/repository-bootstrap` | 2026-11-30 |
+| [TASK-001](#task-001--repository-bootstrap) | Repository bootstrap | High | `REVIEW` | Bootstrap session | `chore/repository-bootstrap` | 2026-11-30 |
 | [TASK-002](#task-002--define-the-knowledge-foundation) | Define the knowledge foundation | High | `BACKLOG` | Unassigned | — | 2026-11-30 |
 
 ## TASK-001 — Repository bootstrap
 
 - Scope — Phase 01, on `chore/repository-bootstrap`. See the [roadmap](../ROADMAP.md).
-- Dependency — access to private repository generation and an authorized reviewer.
+- Dependency — repository safeguards and an authorized independent human reviewer.
 - Validation — see the [checkpoint](CHECKPOINTS.md#task-001--local-validation) and [handoff](HANDOFF.md#task-001--repository-bootstrap).
 
 ### Acceptance criteria
@@ -18,7 +18,8 @@ Allocate sequential IDs such as `TASK-001` in coordination with task owners. Use
 - [x] Preserve the multi-agent template conventions and record architecture, standards, QA methods, roadmap and handoff.
 - [x] Install the package from the lockfile and pass local linting, formatting, type checking and tests.
 - [x] Configure and statically validate the Actions workflows.
-- [ ] Verify the private GitHub repository's template provenance, `main`, Issues, Actions and protections.
+- [x] Verify the private GitHub repository's template provenance, `main`, Issues and active Actions workflow.
+- [ ] Verify or configure repository protections.
 - [ ] Push the branch, open the PR, observe successful CI and integrate after authorized review.
 
 ## TASK-002 — Define the knowledge foundation

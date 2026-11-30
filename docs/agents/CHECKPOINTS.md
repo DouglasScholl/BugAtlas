@@ -4,7 +4,7 @@ Use the [checkpoint template](../../templates/CHECKPOINT.md) after planning, fun
 
 | Task | Latest checkpoint | Git reference | Date |
 | --- | --- | --- | --- |
-| TASK-001 | [Local validation](#task-001--local-validation) | `chore/repository-bootstrap` | 2026-11-30 |
+| TASK-001 | [Repository verification](#task-001--repository-verification) | `chore/repository-bootstrap` | 2026-11-30 |
 
 Record the full SHA and branch availability. Describe staged and unstaged changes and worktree access. Publish the checkpoint on the authorized branch or in the official tracker. If a session stops unexpectedly, recover the most recent accessible checkpoint using the [protocol](PROTOCOL.md).
 
@@ -25,3 +25,11 @@ Record the full SHA and branch availability. Describe staged and unstaged change
 - PR evidence — the inherited validator accepted a populated bootstrap PR body, and the updated validator accepted its English equivalent. Both used local GitHub event fixtures.
 - Remaining work — create and verify the private GitHub repository, push the branch, open the PR and complete hosted CI and review.
 - Next action — follow the recovery steps in the [handoff](HANDOFF.md#task-001--repository-bootstrap).
+
+## TASK-001 — Repository verification
+
+- Date and time — 2026-11-30T14:05:05-03:00.
+- Reference — `chore/repository-bootstrap` at replayed commit `bdaba0727c911f98038ed2a9ce160801d033d36b`.
+- Completed stage — the owner created `DouglasScholl/BugAtlas` as a private repository from the verified template. Confirmed `main`, Issues and an active inherited Actions workflow. Verified that the generated base tree matches the source template and that the replayed branch tree matches the original local implementation.
+- Remaining work — push, PR, hosted CI and independent human review. The GitHub integration received HTTP 403 for administrative settings.
+- Next action — open and validate the bootstrap PR. See the [handoff](HANDOFF.md#task-001--repository-bootstrap).
