@@ -1,9 +1,15 @@
 # Roadmap
 
-Planeje resultados por horizonte. Registre progresso detalhado no [quadro](agents/TASKS.md) e mantenha o [estado do projeto](PROJECT_STATE.md) conciso.
+| Phase | Milestone | Scope |
+| --- | --- | --- |
+| 01 | Repository Bootstrap | Generate the repository, document architecture and standards, scaffold the Python package and validate local checks and CI. |
+| 02 | Knowledge Foundation | Define a defect taxonomy, knowledge schemas and validation rules. Add initial original patterns. |
+| 03 | Retrieval Engine | Add contextual indexing, filtering, ranking and retrieval. |
+| 04 | MCP Server | Expose the catalog and contextual retrieval through Model Context Protocol. |
+| 05 | Agent Skills | Implement exploratory testing skills using the open Agent Skills specification. |
+| 06 | Heuristic Engine | Combine compatible testing dimensions into contextual hypotheses. |
+| 07 | Session and Coverage Management | Track hypotheses, findings, progress and coverage gaps. Support reproducible evidence reporting. |
+| 08 | Benchmark Framework | Create an intentionally defective demo application and a reproducible evaluation procedure. |
+| 09 | Public Release Preparation | Finish documentation, security review, packaging, installation experience and release validation. |
 
-| Horizonte | Resultado esperado | Medida de sucesso | Dependências e referências |
-| --- | --- | --- | --- |
-| Agora | Definir o projeto e aprovar o primeiro recorte. | Briefing validado e tarefas iniciais priorizadas. | [Projeto](PROJECT.md) |
-| Depois | Definir após o planejamento inicial. | A definir. | A definir. |
-| Futuro | Registrar hipóteses de evolução. | A definir. | A definir. |
+The GitHub repository must stay private until the project owner explicitly authorizes publication. See [project state](PROJECT_STATE.md) for progress and the [task board](agents/TASKS.md) for work that can be claimed.

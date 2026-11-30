@@ -1,16 +1,16 @@
-# TASK-000 — Título
+# TASK-000 — Title
 
-- Descrição — problema, resultado esperado e limites.
-- Prioridade — combinar com o Orchestrator.
+- Description — problem, outcome and boundaries.
+- Priority — coordinate with the Orchestrator.
 - Status — `BACKLOG`.
-- Agente responsável — nome ou identificador da sessão.
-- Branch e worktree — referências, quando atribuídas.
-- Dependências — IDs ou links.
-- Arquivos relacionados — caminhos.
-- Última atualização — AAAA-MM-DD.
-- Checkpoints — referências.
-- Validação — comando, resultado observado, evidência ou motivo de pendência.
+- Owner — name or session identifier.
+- Branch and worktree — references when assigned.
+- Dependencies — IDs or links.
+- Related files — paths.
+- Updated — YYYY-MM-DD.
+- Checkpoints — references.
+- Validation — commands, observed results, evidence and reasons for pending checks.
 
-## Critérios de aceitação
+## Acceptance criteria
 
-- [ ] Resultado observável e forma de verificação.
+- [ ] Observable outcome and verification.

@@ -1,14 +1,16 @@
-# Decisões arquiteturais
+# Architecture decisions
 
-Crie um arquivo por decisão a partir do [modelo](TEMPLATE.md). Use sequência de quatro dígitos e nome em inglês, por exemplo `0001-database-selection.md`, `0002-authentication-strategy.md` ou `0003-module-organization.md`. Em paralelo, coordene os números e confira a sequência após sincronizar com `main`.
+Use one file per decision and start from the [ADR template](TEMPLATE.md). Name records with a four-digit sequence and English slug. Coordinate numbers when working in parallel and verify the sequence after syncing `main`.
 
-| Status | Uso |
+| Status | Meaning |
 | --- | --- |
-| `PROPOSED` | Proposta em avaliação. |
-| `ACCEPTED` | Decisão vigente. |
-| `DEPRECATED` | Decisão retirada de uso. |
-| `SUPERSEDED` | Decisão substituída por outro ADR. |
+| `PROPOSED` | Under consideration. |
+| `ACCEPTED` | Current decision. |
+| `DEPRECATED` | Retired without a replacement. |
+| `SUPERSEDED` | Replaced by another ADR. |
 
-Preserve os arquivos antigos. Ao substituir uma decisão, registre a referência nos dois ADRs e atualize a [arquitetura vigente](../ARCHITECTURE.md) após a integração correspondente. A pesquisa pelos arquivos é o índice inicial.
+Keep historical ADRs. Link old and new records when replacing a decision and update the [current architecture](../ARCHITECTURE.md) after integration.
 
-- [ADR 0001 — Git como base do contexto](0001-git-backed-context.md).
+- [ADR 0001 — Git-backed contributor context](0001-git-backed-context.md)
+- [ADR 0002 — Local-first architecture and integration boundaries](0002-local-first-architecture.md)
+- [ADR 0003 — Python bootstrap and dependency adoption](0003-python-bootstrap.md)

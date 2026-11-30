@@ -1,23 +1,23 @@
-name: Tarefa de projeto
-description: Registre trabalho técnico, operacional ou de documentação.
-title: "Tarefa — "
+name: Project task
+description: Record technical, operational or documentation work.
+title: "Task — "
 body:
   - type: textarea
     id: scope
     attributes:
-      label: Objetivo e escopo
-      description: Informe a entrega esperada e os arquivos ou módulos relacionados.
+      label: Objective and scope
+      description: Give the intended outcome and related files or modules.
     validations:
       required: true
   - type: textarea
     id: acceptance
     attributes:
-      label: Critérios de aceitação
-      description: Indique como verificar a entrega.
+      label: Acceptance criteria
+      description: Explain how to verify the outcome.
     validations:
       required: true
   - type: textarea
     id: coordination
     attributes:
-      label: Coordenação
-      description: Preencha prioridade, dependências, responsável e referências conhecidas.
+      label: Coordination
+      description: Record priority, dependencies, ownership and known references.

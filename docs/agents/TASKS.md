@@ -1,29 +1,54 @@
-# Quadro de tarefas
+# Task board
 
-Fonte inicial de gerenciamento. Aloque IDs sequenciais como `TASK-001` e `TASK-002` em coordenação com os responsáveis. Adicione um registro por tarefa usando o [modelo completo](../../templates/TASK.md), neste arquivo ou em arquivo individual ligado abaixo.
+Allocate sequential IDs such as `TASK-001` in coordination with task owners. Use the [full template](../../templates/TASK.md) for each record.
 
-| ID | Título | Prioridade | Status | Responsável | Branch ou worktree | Atualização |
+| ID | Title | Priority | Status | Owner | Branch or worktree | Updated |
 | --- | --- | --- | --- | --- | --- | --- |
+| [TASK-001](#task-001--repository-bootstrap) | Repository bootstrap | High | `REVIEW` | Bootstrap session | `chore/repository-bootstrap` | 2026-11-30 |
+| [TASK-002](#task-002--define-the-knowledge-foundation) | Define the knowledge foundation | High | `BACKLOG` | Unassigned | — | 2026-11-30 |
 
-## Estados
+## TASK-001 — Repository bootstrap
 
-| Status | Significado |
+- Scope — Phase 01, on `chore/repository-bootstrap`. See the [roadmap](../ROADMAP.md).
+- Dependency — repository safeguards and an authorized independent human reviewer.
+- Validation — see the [checkpoint](CHECKPOINTS.md#task-001--local-validation) and [handoff](HANDOFF.md#task-001--repository-bootstrap).
+
+### Acceptance criteria
+
+- [x] Preserve the multi-agent template conventions and record architecture, standards, QA methods, roadmap and handoff.
+- [x] Install the package from the lockfile and pass local linting, formatting, type checking and tests.
+- [x] Configure and statically validate the Actions workflows.
+- [x] Verify the private GitHub repository's template provenance, `main`, Issues and active Actions workflow.
+- [ ] Verify or configure repository protections.
+- [x] Push the branch, open the PR and observe successful hosted CI. [PR #1](https://github.com/DouglasScholl/BugAtlas/pull/1)
+- [ ] Obtain independent human approval and integrate through the protected branch.
+
+## TASK-002 — Define the knowledge foundation
+
+- Description — define a defect taxonomy, versioned YAML schemas and validation rules, then create the initial original pattern set once the Phase 02 scope is authorized.
+- Dependencies — complete TASK-001 and obtain authorization to begin Phase 02.
+- Related files — `knowledge/patterns/`, `knowledge/schemas/` and the [exploratory testing guide](../EXPLORATORY_TESTING.md).
+- Acceptance criteria — agree on stable identifiers and applicability fields, validate representative valid and invalid records, and require attributable sources and reproducible exploration guidance.
+
+## States
+
+| Status | Meaning |
 | --- | --- |
-| `BACKLOG` | Precisa de preparação ou priorização. |
-| `READY` | Escopo e critérios claros. Dependências atendidas. |
-| `IN_PROGRESS` | Reservada e em implementação. |
-| `BLOCKED` | Precisa de uma ação ou dependência para avançar. |
-| `TESTING` | Em validação técnica ou funcional. |
-| `REVIEW` | Em revisão ou aguardando integração após validação. |
-| `DONE` | Validada e integrada conforme a [Definition of Done](../TESTING.md#definition-of-done). |
-| `CANCELLED` | Encerrada por decisão registrada. |
+| `BACKLOG` | Needs preparation or prioritization. |
+| `READY` | Scope and criteria are clear. Dependencies are satisfied. |
+| `IN_PROGRESS` | Claimed and in implementation. |
+| `BLOCKED` | Needs an action or dependency to advance. |
+| `TESTING` | In technical or functional validation. |
+| `REVIEW` | Under review or awaiting integration after validation. |
+| `DONE` | Validated and integrated under the [Definition of Done](../TESTING.md#definition-of-done). |
+| `CANCELLED` | Closed by a recorded decision. |
 
-Antes de assumir, leia a versão mais recente da fonte, confirme que não há responsável ativo e registre responsável, branch ou worktree, data e `IN_PROGRESS`. Em caso de bloqueio, registre causa e próxima ação. Para liberar uma reserva, documente o estado e coordene a retomada com o sucessor.
+Before claiming a task, read the latest official record and check for an active owner. Record the owner, branch or worktree, date and `IN_PROGRESS`. For blockers, record the cause and the next action. For transfers, document the state and coordinate with the successor.
 
-Markdown não oferece reserva atômica. Enquanto usado, combine a ordem de reservas com um Orchestrator. Quando agentes concorrerem de fato, adote um rastreador com controle de concorrência adequado e confirme a exclusividade antes de começar.
+Markdown lacks atomic claiming. Coordinate claims through the Orchestrator. For concurrent agents, adopt a tracker that supports exclusive claims and confirm the claim before editing.
 
-## Migração do quadro
+## Board migration
 
-1. Escolha um único rastreador, como GitHub Issues ou Jira, e defina a política de atribuição e transições. Onde atribuições concorrentes puderem sobrescrever umas às outras, use um coordenador único ou um mecanismo que confirme a reserva condicionalmente.
-2. Migre registros ativos com responsáveis, estados, critérios e links. Preserve o mapeamento entre `TASK-xxx` e o identificador externo.
-3. Arquive o quadro local como histórico e substitua seu conteúdo ativo por um link ao rastreador. A partir da data da migração, atualize estados e responsáveis apenas nele. Handoffs, checkpoints e commits podem referenciar o ID.
+1. Choose one tracker and define its assignment and transition rules. Use a coordinator or conditional claims where concurrent updates could overwrite each other.
+2. Migrate active records with owners, states, criteria and links. Keep a mapping from `TASK-xxx` to external IDs.
+3. Archive this board and link to the official tracker. Update statuses and owners there after migration. Handoffs, checkpoints and commits may reference the task ID.

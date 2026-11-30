@@ -1,7 +1,5 @@
-# Validação do template
+# Template validation
 
-Da raiz, rode `python3 -I scripts/validate-template.py`. O verificador usa apenas a biblioteca padrão do Python 3 e Git. Esse utilitário atende à manutenção do template e pode ser substituído nos projetos derivados. A escolha da linguagem de aplicação continua livre.
+Run `python3 -I scripts/validate-template.py` at the repository root. The script uses the Python standard library and Git. It checks required template files, adapter references, UTF-8, whitespace, fenced code blocks, common local Markdown links and basic template keys. GitHub reads the workflow YAML. Reviewers check external links, diagram rendering and documentation accuracy.
 
-A validação confere arquivos obrigatórios, UTF-8, espaços finais, newline, fechamento de blocos de código, links Markdown locais comuns e âncoras de títulos ATX. Também verifica os adaptadores de instruções e aspectos básicos dos formulários e do workflow. No GitHub, o runner faz a leitura do YAML do workflow. Links externos, diagramas, casos avançados de Markdown, semântica e atualidade da documentação dependem de revisão.
-
-No GitHub Actions a validação estrutural roda na integração de PRs e em pushes na `main`. A checagem de evidências confere o formato do título e o preenchimento do modelo da PR. O corpo da PR é lido como dados do evento. O validador executado em PR vem da branch base. Alterações no workflow e no validador exigem revisão humana, inclusive para evitar alterações nas verificações obrigatórias. Parecer técnico, aprovação de código e merge seguem [Contribuição](../CONTRIBUTING.md).
+Actions runs structure validation on PRs and pushes to `main`. The PR evidence job checks the scoped Conventional Commit title and the required PR template sections and attestations. Both PR jobs use the base branch validator. For a PR that changes the required labels, populate the body according to the current base branch validator so its evidence check can run. The contribution procedure governs review and integration. [Contributing](../CONTRIBUTING.md)

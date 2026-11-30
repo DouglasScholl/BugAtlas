@@ -1,8 +1,43 @@
 # Checkpoints
 
-Use o [modelo](../../templates/CHECKPOINT.md) após o plano, ao terminar uma etapa funcional, antes de mudanças arquiteturais relevantes, após encontrar bloqueios e antes da transferência. Registre o checkpoint assim que atingir o marco.
+Use the [checkpoint template](../../templates/CHECKPOINT.md) after planning, functional stages, architecture changes, blockers and before transfer.
 
-| Tarefa | Último checkpoint | Referência Git | Data e hora |
+| Task | Latest checkpoint | Git reference | Date |
 | --- | --- | --- | --- |
+| TASK-001 | [Hosted validation](#task-001--hosted-validation) | `chore/repository-bootstrap` | 2026-11-30 |
 
-Anote o SHA completo e a disponibilidade da branch. Se houver mudanças locais, descreva o estado de staged e unstaged e indique quem tem acesso à worktree. Publique o checkpoint na branch autorizada ou no rastreador acessível aos responsáveis. O checkpoint depende da adesão ao protocolo. Uma interrupção abrupta pode impedir a gravação ou publicação do progresso ainda local. Recupere a partir do último registro disponível com o [protocolo](PROTOCOL.md).
+Record the full SHA and branch availability. Describe staged and unstaged changes and worktree access. Publish the checkpoint on the authorized branch or in the official tracker. If a session stops unexpectedly, recover the most recent accessible checkpoint using the [protocol](PROTOCOL.md).
+
+## TASK-001 — Plan
+
+- Date and time — 2026-11-30T13:50:51-03:00.
+- Reference — `chore/repository-bootstrap` at template commit `fd8a3b45876899a40aded8dad469eb4d4eb95376`.
+- Scope — preserve template paths and Git conventions, create the Python scaffold and CI, validate the supported interpreters and prepare the handoff.
+- Verification — confirmed template identity and source tree through GitHub. Repository generation returned HTTP 403.
+- Next action — implement and validate locally while repository creation is pending.
+
+## TASK-001 — Local validation
+
+- Date and time — 2026-11-30T13:56:56-03:00.
+- Reference — `1a040ad96608bc508631f451bc60c80ed7960f49` on `chore/repository-bootstrap` in the local checkout.
+- Completed stage — package scaffold, locked toolchain, architecture and contributor docs, roadmap, and Python CI configuration.
+- Validation — uv 0.13.9 installed from the lock on CPython 3.12.14, 3.13.5 and 3.14.10. On each, Pytest passed one test with coverage of both metadata statements, Ruff lint and formatting passed, and Mypy reported no issues. The wheel installed in a clean environment. The inherited and current structure validators passed, and actionlint 1.7.12 accepted both workflow files.
+- PR evidence — the inherited validator accepted a populated bootstrap PR body, and the updated validator accepted its English equivalent. Both used local GitHub event fixtures.
+- Remaining work — create and verify the private GitHub repository, push the branch, open the PR and complete hosted CI and review.
+- Next action — follow the recovery steps in the [handoff](HANDOFF.md#task-001--repository-bootstrap).
+
+## TASK-001 — Repository verification
+
+- Date and time — 2026-11-30T14:05:05-03:00.
+- Reference — `chore/repository-bootstrap` at replayed commit `bdaba0727c911f98038ed2a9ce160801d033d36b`.
+- Completed stage — the owner created `DouglasScholl/BugAtlas` as a private repository from the verified template. Confirmed `main`, Issues and an active inherited Actions workflow. Verified that the generated base tree matches the source template and that the replayed branch tree matches the original local implementation.
+- Remaining work — push, PR, hosted CI and independent human review. The GitHub integration received HTTP 403 for administrative settings.
+- Next action — open and validate the bootstrap PR. See the [handoff](HANDOFF.md#task-001--repository-bootstrap).
+
+## TASK-001 — Hosted validation
+
+- Date and time — 2026-11-30T14:07:49-03:00.
+- Reference — `d19e1430df6dcbbf77127467d4e613cabd498e7d` in [PR #1](https://github.com/DouglasScholl/BugAtlas/pull/1).
+- Completed stage — the remote branch was pushed and the PR opened against `main`. The structure and PR evidence checks passed. The lint, formatting, type and test steps passed on Python 3.12, 3.13 and 3.14. [Template run](https://github.com/DouglasScholl/BugAtlas/actions/runs/46469568902) · [Python run](https://github.com/DouglasScholl/BugAtlas/actions/runs/46469569017)
+- Remaining work — branch protection and independent human approval. A branch protection update returned HTTP 403. The PR author is the only collaborator registered.
+- Next action — verify checks on the current PR head and complete the [handoff steps](HANDOFF.md#task-001--repository-bootstrap).

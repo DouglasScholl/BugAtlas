@@ -1,23 +1,23 @@
-name: Proposta de funcionalidade
-description: Proponha uma mudança com resultado verificável.
-title: "Proposta — "
+name: Feature proposal
+description: Propose a change with a verifiable outcome.
+title: "Proposal — "
 body:
   - type: textarea
     id: objective
     attributes:
-      label: Problema e objetivo
-      description: Descreva quem precisa da mudança e qual resultado espera.
+      label: Problem and objective
+      description: Explain who needs the change and what outcome they expect.
     validations:
       required: true
   - type: textarea
     id: scope
     attributes:
-      label: Escopo e dependências
-      description: Indique limites, riscos e referências a tarefas ou ADRs.
+      label: Scope and dependencies
+      description: Describe boundaries, risks and related tasks or decisions.
   - type: textarea
     id: acceptance
     attributes:
-      label: Critérios de aceitação
-      description: Liste resultados verificáveis e a evidência esperada.
+      label: Acceptance criteria
+      description: List verifiable outcomes and the expected evidence.
     validations:
       required: true

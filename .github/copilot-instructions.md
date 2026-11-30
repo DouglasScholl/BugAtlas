@@ -1,1 +1,1 @@
-Ao iniciar uma tarefa, abra e siga [AGENTS.md](../AGENTS.md) na raiz. Use suas referências para carregar o contexto pertinente à tarefa.
+Read and follow the repository's [AGENTS.md](../AGENTS.md). Use its references to load the context for the current task.

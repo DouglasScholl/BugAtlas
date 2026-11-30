@@ -2,4 +2,4 @@
 
 @AGENTS.md
 
-Consulte os documentos citados nas instruções conforme o escopo da tarefa.
+Use the documents referenced in the agent instructions for the current task.

@@ -1,12 +1,17 @@
-# Glossário
+# Glossary
 
-| Termo | Significado |
+| Term | Meaning in BugAtlas |
 | --- | --- |
-| ADR | Registro de uma decisão de arquitetura e de seus impactos. |
-| Checkpoint | Registro durável de uma etapa que permite recuperar o trabalho. |
-| Handoff | Transferência de contexto e responsabilidade para continuidade. |
-| Worktree | Diretório de trabalho do Git com checkout e index próprios. |
-| Definition of Done | Condições necessárias para registrar uma tarefa como concluída. |
-| MCP | Model Context Protocol, interface opcional para acesso a contexto e operações. |
+| Agent Skill | A portable instruction package that guides a compatible agent and can refer to supporting material. |
+| Charter | A time-boxed session mission with an area of focus and testing objective. |
+| Defect pattern | A recurring kind of functional failure with applicability criteria and exploration guidance. |
+| Exploratory hypothesis | A testable expectation about a behavior that could reveal a defect. |
+| Evidence | A reproducible observation with sufficient context to support a finding. |
+| FTS5 | SQLite's full-text search extension, planned for local catalog retrieval. |
+| MCP | Model Context Protocol, the planned agent-facing interface. |
+| Playwright MCP | A separate browser automation interface that an agent can use to investigate hypotheses. |
+| QA | Quality assurance. |
+| SBTM | Session-Based Test Management. |
+| SFDPOT | Structure, Function, Data, Platform, Operations and Time. |
 
-Adicione termos do domínio somente quando o significado for específico ou ambíguo.
+See [testing methodologies](EXPLORATORY_TESTING.md) for planned uses of the testing terms.

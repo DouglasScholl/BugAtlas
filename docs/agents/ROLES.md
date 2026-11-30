@@ -1,12 +1,12 @@
-# Papéis dos agentes
+# Agent roles
 
-| Papel | Responsabilidades |
+| Role | Responsibilities |
 | --- | --- |
-| Orchestrator | Planejar, decompor requisitos, atribuir tarefas, gerir dependências, coordenar handoffs e identificar conflitos. |
-| Architect | Definir arquitetura, avaliar impactos, registrar ADRs e preservar consistência estrutural. |
-| Developer | Implementar, corrigir defeitos, seguir padrões, criar testes pertinentes e cumprir o fluxo de commits e PR. |
-| QA | Planejar cenários, verificar critérios, identificar regressões e relatar defeitos com evidências e falhas observadas. |
-| Reviewer | Revisar qualidade, escopo, segurança, manutenção e aderência à arquitetura. Registrar parecer sobre o SHA em revisão. |
-| Documentation | Manter documentação, identificar inconsistências e consolidar conhecimento duradouro. |
+| Orchestrator | Plan, decompose requirements, assign tasks, manage dependencies, coordinate handoffs and resolve ownership conflicts. |
+| Architect | Define architecture, evaluate impact and keep decisions and module boundaries consistent. |
+| Developer | Implement fixes and features, add relevant checks and follow the commit and PR workflow. |
+| QA | Plan scenarios, verify acceptance criteria, identify regressions and report observed defects with evidence. |
+| Reviewer | Review scope, quality, security and architecture for a specific Git SHA. |
+| Documentation | Preserve terminology, links, contributor instructions and durable project context. |
 
-Os papéis são independentes de modelo e ferramenta. Em projetos menores, uma sessão pode assumir vários papéis. Sempre que o GitHub exigir aprovação formal, use revisor autorizado distinto do autor. Mudanças críticas exigem aprovação humana. Siga o [fluxo de revisão e auto-merge](../../CONTRIBUTING.md#commits-e-pull-requests).
+Roles are independent of model and tool. A session can fill several roles. Use a distinct authorized identity for formal GitHub approval and a human reviewer for critical changes. [Review and integration procedure](../../CONTRIBUTING.md#commits-and-pull-requests)

@@ -1,22 +1,20 @@
-# Padrões técnicos
+# Technical standards
 
-Defina os padrões conforme o ecossistema escolhido. Registre comandos reais assim que configurados.
-
-| Tópico | Convenção a definir |
+| Topic | Convention |
 | --- | --- |
-| Nomenclatura | Formatos por tipo de símbolo, arquivo, módulo e interface. |
-| Organização | Fronteiras, visibilidade, reutilização e regras de dependência. |
-| Erros | Classes ou códigos, propagação, contexto seguro e comportamento de recuperação. |
-| Logging | Estrutura, níveis, destino, correlação e filtragem de dados sensíveis. |
-| Documentação | Contratos públicos, exemplos e manutenção no mesmo diff da mudança. |
-| Dependências | Origem, versão, lockfile quando aplicável, atualização e justificativa. |
-| Testes | Localização, nomes, dados de teste, comandos e critérios de cobertura do projeto. |
-| Qualidade | Formatação, análise estática, revisão, verificações obrigatórias e evidências. |
+| Naming | Use descriptive English names, `snake_case` for Python modules and functions and `PascalCase` for classes. |
+| Organization | Keep the `src` layout. Group code by the module boundaries and introduce explicit contracts when a use case needs them. |
+| Types and errors | Type public interfaces and keep Mypy strict for `src`. When services are introduced, give callers actionable error context and keep sensitive data out of errors. |
+| Logging | When needed, use standard-library logging and safe identifiers. Minimize data and secrets in logs, evidence and handoffs. |
+| Documentation | Write in English. Update contracts, instructions and task records with behavioral changes. Keep durable decisions in ADRs. |
+| Dependencies | Resolve through uv and commit `uv.lock` with dependency changes. Review compatibility, license and maintenance before adding dependencies. |
+| Tests | Use Pytest with deterministic fixtures, isolated state and authorized environments. See [testing procedures](TESTING.md). |
+| Quality | Use Ruff for linting and formatting and Mypy for type checks. Record observed outcomes and follow the review workflow. |
 
-Preserve as convenções do repositório. Justifique exceções no contexto da tarefa e registre um ADR quando afetarem a arquitetura.
+Justify exceptions in the task record. Record architectural exceptions in an [ADR](decisions/README.md).
 
 ## Commits
 
-Use `<type>(<scope>): <description>` em inglês, de forma concisa e no imperativo. Tipos permitidos: `feat`, `fix`, `refactor`, `docs`, `test`, `chore`, `perf`, `style`, `ci`, `build` e `revert`. Exemplo: `fix(api): handle invalid request parameters`. Associe a tarefa no corpo ou em um trailer como `Refs: TASK-001`.
+Use `<type>(<scope>): <description>` in concise, imperative English for commits and PR titles. The allowed types are `feat`, `fix`, `refactor`, `docs`, `test`, `chore`, `perf`, `style`, `ci`, `build` and `revert`. Link the task in the body or use `Refs: TASK-001`.
 
-Use commits atômicos e a identidade Git autorizada. Siga o [fluxo automático de commit, PR, revisão e merge](../CONTRIBUTING.md#commits-e-pull-requests).
+Make atomic commits using the authorized Git identity. See the [commit, PR, review and merge procedure](../CONTRIBUTING.md#commits-and-pull-requests).

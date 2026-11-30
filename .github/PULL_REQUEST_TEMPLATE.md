@@ -1,22 +1,22 @@
-## Tarefa
+## Task
 
-<!-- Informe TASK-001, #123 ou o identificador externo com link. -->
+<!-- Link TASK-001, #123 or an external task ID. -->
 
-## Alterações
+## Changes
 
-<!-- Resuma o diff, os arquivos relevantes e os limites do escopo. -->
+<!-- Summarize the changes, relevant files and scope. -->
 
-## Critérios de aceitação
+## Acceptance criteria
 
-<!-- Relacione cada critério à evidência correspondente. -->
+<!-- Tie each acceptance criterion to evidence. -->
 
-## Verificações
+## Verification
 
-<!-- Informe comando, ambiente e resultado observado. Indique o motivo e o impacto de verificações pendentes. -->
+<!-- Give commands, environment and observed results. Explain pending checks. -->
 
-## Riscos e contexto
+## Risks and context
 
-<!-- Indique riscos, segurança, regressões, decisões, mudanças críticas e links para ADR, checkpoint ou handoff. -->
+<!-- Describe risks, regressions, critical changes and links to decisions or handoffs. -->
 
-- [ ] Revisei o escopo e inspecionei o diff em busca de dados sensíveis.
-- [ ] Registrei os resultados reais das verificações pertinentes.
+- [ ] I reviewed the scope and inspected the diff for sensitive data.
+- [ ] I recorded the observed results of the relevant checks.

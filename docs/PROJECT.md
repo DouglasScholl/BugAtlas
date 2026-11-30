@@ -1,20 +1,12 @@
-# Projeto
+# Project
 
-Preencha os campos com o briefing aprovado e vincule tarefas aos requisitos aplicáveis.
+BugAtlas provides portable testing knowledge to AI agents doing exploratory software testing. The project is intended for QA engineers, developers and teams using agent-driven browser automation against applications they are authorized to test.
 
-| Campo | Preenchimento |
-| --- | --- |
-| Nome e responsável | A definir. |
-| Objetivo | Resultado que o projeto deve entregar. |
-| Problema | Situação atual, impacto e evidência disponível. |
-| Público-alvo | Perfis, contexto de uso e necessidades. |
-| Escopo | Entregas incluídas e fronteiras do projeto. |
-| Restrições | Prazos, orçamento, compatibilidade ou obrigações legais. |
-| Tecnologias | Linguagem, framework, versões e ferramentas após decisão. |
-| Critérios de sucesso | Indicador, meta, fonte da medição e momento de verificação. |
+Agents can execute obvious scenarios but often lack repeatable ways to investigate unusual state sequences, policy combinations and other contextual edges. BugAtlas will supply structured defect patterns, test heuristics and session context so an agent can select hypotheses and record evidence. Playwright MCP can carry out the browser actions the agent chooses.
 
-## Requisitos
+## Scope and success
 
-- **Funcional (RF-001)** — ator, ação e resultado observável. Exemplo: a pessoa responsável consegue consultar o estado de uma solicitação pelo identificador.
-- **Não funcional (RNF-001)** — condição, limite ou meta e forma de medir. Exemplo: a consulta atende ao tempo definido para a carga de referência.
-- Para cada item, registre prioridade, critérios de aceitação e referências para tarefas ou decisões. Substitua os exemplos na inicialização.
+- **Phase 01** delivers a private GitHub repository based on the multi-agent template, architecture and contributor documentation, an installable Python package, a locked development environment, local quality checks and CI.
+- **Later phases** define the knowledge catalog, context and retrieval, the MCP and Agent Skills surfaces, heuristic generation, sessions and coverage, evidence reporting and reproducible benchmarks.
+- **Evaluation** will compare observed functional defect discovery and evidence quality with a baseline agent on the same authorized fixture, using a documented setup and budget. See the [roadmap](ROADMAP.md) for delivery order.
+- **System boundary** keeps reasoning with the AI agent, testing knowledge with BugAtlas and browser interaction with Playwright MCP. Core BugAtlas features will run locally without external AI service credentials. See the [architecture](ARCHITECTURE.md).

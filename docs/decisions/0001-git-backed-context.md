@@ -1,25 +1,25 @@
-# ADR 0001 — Git como base do contexto
+# ADR 0001 — Git-backed contributor context
 
-- Data — 2026-11-24
+- Date — 2026-11-24
 - Status — `ACCEPTED`
 
-## Contexto e problema
+## Context and problem
 
-Sessões e ferramentas de agentes podem mudar durante uma tarefa. O projeto precisa recuperar contexto e identificar o estado exato do trabalho com as ferramentas que a equipe já utiliza.
+Agent tools and sessions may change during a task. The project needs a way to recover work and find its exact state using tools the team already uses.
 
-## Alternativas consideradas
+## Alternatives considered
 
-- Registrar o contexto em arquivos Markdown versionados.
-- Exigir um rastreador externo ou um serviço MCP desde a inicialização.
+- Store context in versioned Markdown.
+- Require an external tracker or MCP service from the outset.
 
-## Decisão e justificativa
+## Decision and rationale
 
-Adotar Markdown no Git como base portátil e separar requisitos, decisões e registros operacionais. Permitir que o rastreador externo substitua o quadro local quando for necessário coordenar reservas concorrentes.
+Use Git-backed Markdown as the portable foundation. Keep requirements, decisions and operational records in their existing canonical locations. An official external tracker can replace the board when coordination requires exclusive concurrent claims.
 
-## Consequências e impactos
+## Consequences and impact
 
-Agentes podem ler o conjunto relevante por tarefa, recuperar referências e auditar mudanças. As equipes precisam registrar checkpoints durante a execução. Projetos com reserva concorrente exigem coordenação externa para reservar com exclusividade.
+Agents can load relevant context on demand and recover work using Git references. Agents are responsible for writing checkpoints during execution. Concurrent claims require coordination beyond Markdown.
 
-## Referências
+## References
 
-[Protocolo](../agents/PROTOCOL.md) · [Quadro de tarefas](../agents/TASKS.md)
+[Collaboration protocol](../agents/PROTOCOL.md) · [Task board](../agents/TASKS.md)

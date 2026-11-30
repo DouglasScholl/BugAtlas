@@ -1,43 +1,52 @@
-# Template para desenvolvimento multiagente
+# BugAtlas
 
-O agente é substituível. O conhecimento do projeto permanece no repositório. Use este template para alternar entre Codex, Claude Code, Cursor, Gemini CLI, GitHub Copilot e outras ferramentas, ou trabalhar em paralelo com branches isoladas.
+**Give AI agents the instincts of a QA engineer.**
 
-## Inicialize um projeto
+BugAtlas is an open-source knowledge engine in development for AI-powered exploratory software testing. Agents with browser automation can exercise an application, but they often follow obvious paths and miss defects around boundary values, unusual state transitions and combinations of conditions. BugAtlas will help agents turn application context into exploratory hypotheses they can investigate and document.
 
-1. No GitHub, abra o template e selecione **Use this template → Create a new repository**. Confira proprietário e visibilidade antes de criar. Clone o repositório gerado e confirme `main` como branch padrão.
-2. Escolha linguagem, framework, ferramentas e comandos do projeto. Documente problema, público, escopo e sucesso em [PROJECT.md](docs/PROJECT.md) e preencha [ARCHITECTURE.md](docs/ARCHITECTURE.md), [STANDARDS.md](docs/STANDARDS.md) e [PROJECT_STATE.md](docs/PROJECT_STATE.md).
-3. Defina prioridades em [ROADMAP.md](docs/ROADMAP.md), crie as primeiras tarefas com o [modelo](templates/TASK.md) e registre-as no [quadro](docs/agents/TASKS.md). Descreva o vocabulário específico em [GLOSSARY.md](docs/GLOSSARY.md).
-4. Defina as verificações em [TESTING.md](docs/TESTING.md), os cuidados em [SECURITY.md](docs/SECURITY.md) e habilite as configurações de [integração](CONTRIBUTING.md#configuração-no-github). Confirme a identidade Git autorizada e as permissões do autor e do revisor.
-5. Abra o repositório na ferramenta e peça a leitura de [AGENTS.md](AGENTS.md). Os arquivos [Claude](CLAUDE.md), [Gemini](GEMINI.md), [Cursor](.cursor/rules/project.mdc) e [Copilot](.github/copilot-instructions.md) apontam para as mesmas instruções. Verifique se a ferramenta carregou as instruções e solicite leitura explícita quando necessário.
-6. Selecione uma tarefa `READY`, reserve-a, crie a branch e comece pelo [protocolo](docs/agents/PROTOCOL.md). Após cada etapa funcional, registre um checkpoint e faça commit. Conclua com push, PR, revisão, verificações e auto-merge quando as condições estiverem satisfeitas.
+## Planned architecture
 
-## Retome ou paralelize o trabalho
+BugAtlas will provide a local knowledge catalog, contextual retrieval, heuristics and session context. A compatible agent will use that information to reason about where to test. Playwright MCP will drive the browser and return observations from an authorized application. The agent can use those observations to record evidence and revise its hypotheses.
 
-Para substituir um agente, abra a tarefa, confirme a branch e o commit de referência, compare `git status` com o [handoff](docs/agents/HANDOFF.md) e leia o [checkpoint](docs/agents/CHECKPOINTS.md) mais recente que ainda corresponda ao estado. Depois de verificar alterações locais, retome pela próxima ação registrada.
+```mermaid
+flowchart LR
+    Skills["Agent Skills"] --> Agent["AI agent"]
+    Agent <-->|"Context, knowledge and evidence"| MCP["BugAtlas MCP interface"]
+    MCP <--> Engine["Retrieval, heuristics and session tools"]
+    Catalog["Local knowledge catalog"] --> Engine
+    Agent <-->|"Browser actions and observations"| Playwright["Playwright MCP"]
+    Playwright --> Application["Authorized application under test"]
+```
 
-Para trabalhar em paralelo, atribua tarefas distintas, combine a ordem de integração e use [Git Worktrees](CONTRIBUTING.md#git-worktrees). Use um responsável por tarefa e combine quem edita arquivos compartilhados. Com concorrência real, adote um [rastreador único](docs/agents/TASKS.md#migração-do-quadro).
+Planned capabilities include defect pattern retrieval, heuristic combinations, session tracking, coverage analysis, reproducible evidence reports and a benchmark for comparing agent testing effectiveness. BugAtlas is designed to run locally, with core capabilities independent of model providers and AI service API keys. See the [module boundaries](docs/ARCHITECTURE.md) and [testing methodologies](docs/EXPLORATORY_TESTING.md).
 
-## Estrutura
+## Current status
 
-- Raiz e `.cursor/` contêm instruções, contribuição, segurança, histórico e configuração editorial.
-- `.github/` contém formulários de issues, modelo de PR, instruções do Copilot e validação.
-- `docs/` descreve projeto, estado, padrões, arquitetura, segurança e testes. `docs/agents/` guarda o contexto operacional e `docs/decisions/` reúne os ADRs.
-- `templates/` oferece modelos reutilizáveis. `scripts/` contém o [validador](scripts/README.md). `src/` e `tests/` são pontos de partida para a estrutura escolhida pelo projeto.
+Phase 01 establishes the Python package, smoke test, locked development environment, CI configuration and contributor workflow. The package exposes its development version, `0.1.0.dev0`. The knowledge engine, MCP interface and Playwright MCP workflow are planned. See the [project state](docs/PROJECT_STATE.md) for integration and validation status.
 
-## Prompts reutilizáveis
+The bootstrap uses Python 3.12+, uv, Pytest with coverage, Ruff, Mypy and GitHub Actions. Planned phases use human-editable YAML, Pydantic validation, SQLite with FTS5, FastMCP and the open Agent Skills specification. See the [architecture decisions](docs/decisions/README.md).
 
-| Situação | Prompt |
-| --- | --- |
-| Inicializar | Leia AGENTS.md, transforme este briefing em requisitos verificáveis e preencha os documentos iniciais e o quadro. |
-| Iniciar tarefa | Assuma TASK-001 se estiver READY e sem responsável. Verifique Git e dependências, reserve a tarefa e registre o plano. |
-| Recuperar | Retome TASK-001 pela branch e pelo último handoff ou checkpoint. Confira o estado local e execute a próxima ação autorizada. |
-| Revisar | Revise o diff e o commit atual de TASK-001 segundo os critérios, padrões, arquitetura, riscos e regressões. Registre evidências e achados. |
-| Testar | Execute as verificações pertinentes a TASK-001. Registre comandos, resultados e o motivo de qualquer verificação pendente. |
-| Registrar ADR | Use o modelo de ADR para registrar contexto, opções consideradas, decisão, consequências e referências. |
-| Encerrar sessão | Atualize tarefa e handoff com estado do Git, arquivos, evidências e próxima ação. Distinga implementação, validação e integração. |
-| Transferir | Registre checkpoint e handoff de TASK-001 e confirme com o sucessor a referência Git, os riscos e a próxima ação. |
-| Auditar | Confira a hierarquia de fontes, valide a estrutura e aponte divergências com exemplos verificáveis. |
+## Development
 
-## Referências das ferramentas
+Install [uv](https://docs.astral.sh/uv/getting-started/installation/) and run these commands from the repository root.
 
-[Codex](https://developers.openai.com/codex/guides/agents-md/) · [Claude Code](https://docs.anthropic.com/en/docs/claude-code/memory) · [Gemini CLI](https://geminicli.com/docs/cli/gemini-md/) · [Cursor](https://cursor.com/docs/rules) · [GitHub Copilot](https://docs.github.com/en/copilot/how-tos/configure-custom-instructions/add-repository-instructions)
+```sh
+uv sync --locked
+uv run pytest
+uv run ruff check .
+uv run ruff format --check .
+uv run mypy src
+python3 -I scripts/validate-template.py
+```
+
+CI targets Python 3.12, 3.13 and 3.14. See [testing procedures](docs/TESTING.md) for coverage and review checks.
+
+## Roadmap
+
+The nine-phase roadmap starts with the repository bootstrap and knowledge foundation, then adds retrieval, MCP, Agent Skills, heuristic generation, session and coverage management, benchmarks and public release preparation. Repository publication requires explicit approval from the project owner. [Roadmap](docs/ROADMAP.md)
+
+## Contributing and license
+
+Start with the contributor workflow and agent instructions. Use authorized testing environments and submit original or appropriately licensed knowledge with source attribution. [Contributing](CONTRIBUTING.md) · [Agent instructions](AGENTS.md) · [Security](SECURITY.md)
+
+BugAtlas uses the MIT license. [License](LICENSE)

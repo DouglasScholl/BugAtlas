@@ -1,23 +1,23 @@
-name: Relato de defeito
-description: Registre um comportamento incorreto com evidências sanitizadas.
-title: "Defeito — "
+name: Defect report
+description: Record incorrect behavior with sanitized evidence.
+title: "Defect — "
 body:
   - type: textarea
     id: behavior
     attributes:
-      label: Comportamento observado e esperado
-      description: Descreva o impacto e informe o que deveria acontecer.
+      label: Observed and expected behavior
+      description: Describe the impact and what should happen.
     validations:
       required: true
   - type: textarea
     id: reproduction
     attributes:
-      label: Ambiente e passos
-      description: Informe a versão, as condições e os passos mínimos para observar o defeito.
+      label: Environment and steps
+      description: Give the version, conditions and minimum steps to observe the defect.
     validations:
       required: true
   - type: textarea
     id: evidence
     attributes:
-      label: Evidências
-      description: Inclua resultados sanitizados. Use o canal privado para vulnerabilidades.
+      label: Evidence
+      description: Include sanitized observations. Use a private channel for vulnerabilities.

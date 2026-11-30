@@ -1,23 +1,32 @@
-# Qualidade e testes
+# Testing
 
-Preencha o comando, o ambiente, os dados de teste e a política de execução por tipo. Selecione o menor conjunto que cubra o risco e os critérios de aceitação.
+## Local checks
 
-| Tipo | Aplicação | Comando ou roteiro |
-| --- | --- | --- |
-| Unitário | Comportamentos isolados e limites. | A definir. |
-| Integração | Contratos entre componentes ou serviços. | A definir. |
-| Ponta a ponta | Jornadas críticas em ambiente representativo. | A definir. |
-| Regressão | Reproduzir o defeito e confirmar sua correção. | A definir. |
-| Segurança | Permissões, entradas, exposição de dados e dependências. | A definir. |
-| Exploratório | Avaliar cenários ainda pouco conhecidos. | A definir. |
+Run from the repository root with Python 3.12 or newer and uv installed.
 
-Associe cada critério a um teste ou evidência no [plano de testes](../templates/TEST_PLAN.md). Registre comando, data, referência Git, ambiente relevante, resultado e local da evidência sanitizada. Declare `não executado` e indique motivo e impacto quando houver bloqueio. Registre `aprovado` somente após executar e observar o resultado.
+| Command | Purpose |
+| --- | --- |
+| `uv sync --locked` | Install the package and development tools using the committed resolution. |
+| `uv run pytest` | Run the installed-package smoke test and print line coverage with missing lines. |
+| `uv run ruff check .` | Lint the repository's Python code. |
+| `uv run ruff format --check .` | Validate formatting. |
+| `uv run mypy src` | Check source types using Python 3.12 compatibility settings. |
+| `python3 -I scripts/validate-template.py` | Check template files, documentation structure and local links. |
+
+The Python workflow runs on PRs and pushes to `main`, with Python 3.12, 3.13 and 3.14. The retained template workflow validates structure and reviews the PR title and evidence. Its PR jobs use the validator from the base commit.
+
+## Test organization
+
+- [Unit tests](../tests/unit) cover isolated functions and contracts. The package import and version test is the only test in Phase 01.
+- [Integration tests](../tests/integration) will cover cooperating modules using temporary files, databases and sanitized local fixtures.
+- [End-to-end tests](../tests/e2e) will cover supported entry points in controlled environments using documented setup and scope.
+- [Benchmarks](../benchmarks/README.md) will measure exploratory testing outcomes with pinned fixtures, configurations and budgets.
+
+Record commands, environment, Git reference, actual results and open checks in task or checkpoint records. Coverage is a report in Phase 01. The smoke test's coverage measures only the metadata module.
 
 ## Definition of Done
 
-- [ ] Implementação concluída e critérios de aceitação atendidos.
-- [ ] Testes pertinentes e verificações obrigatórias executados e aprovados.
-- [ ] Ausência de regressões conhecidas e de problemas críticos de segurança.
-- [ ] Diff revisado e documentação atualizada quando necessário.
-- [ ] Integração confirmada e status da tarefa atualizado.
-- [ ] Handoff registrado quando houver continuidade ou transferência.
+1. Meet the task's observable acceptance criteria and keep changes within scope.
+2. Pass relevant local and GitHub checks. Record the reason for any pending check. Preserve failure evidence while remediation is in progress.
+3. Update affected documentation, task state, decisions and handoff. Ensure a successor can recover the work from the referenced commit.
+4. Integrate through the authorized review process and mark the task `DONE` after confirming the merge. See [Contributing](../CONTRIBUTING.md#commits-and-pull-requests).

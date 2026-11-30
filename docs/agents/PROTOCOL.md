@@ -1,38 +1,36 @@
-# Protocolo de colaboração
+# Collaboration protocol
 
-1. **Inicialização.** Siga [AGENTS.md](../../AGENTS.md). Abra o estado do Git, o resumo do projeto, a tarefa e o handoff ou checkpoint pertinente. Carregue detalhes de módulos, padrões, ADRs, testes e memórias conforme a necessidade.
-2. **Seleção e reserva.** Escolha trabalho `READY` com dependências atendidas. Confira responsável e escopo de arquivos, reserve no [quadro oficial](TASKS.md), anuncie a worktree e confirme a reserva antes de editar. Coordene mudanças compartilhadas e a ordem de integração.
-3. **Planejamento.** Vincule critérios de aceitação às verificações, delimite os arquivos, alinhe interfaces e grave um checkpoint. Uma sessão pode cumprir vários papéis conforme [ROLES.md](ROLES.md).
-4. **Implementação.** Trabalhe na branch da tarefa. Em paralelo, prefira uma worktree por branch. Grave checkpoints nas transições relevantes e faça commits atômicos após revisar, validar e atualizar os registros.
-5. **Validação e integração.** Registre resultados observados no quadro e no checkpoint. Faça push, crie ou reutilize a PR e encaminhe a revisão. Siga as condições de [revisão e auto-merge](../../CONTRIBUTING.md#commits-e-pull-requests), com aprovação humana para mudanças críticas.
-6. **Transferência.** Publique o contexto no Git ou no rastreador oficial e guarde um [handoff](HANDOFF.md) com commit, estado local e próxima ação. Confirme com o sucessor a referência de recuperação e atualize a reserva no registro canônico.
-7. **Conflitos.** Pause a edição dos arquivos em conflito, compare a base e o diff das branches e coordene a solução com os responsáveis. Após conciliar, execute novamente os testes. Escale desacordos de escopo ou arquitetura ao mantenedor.
-8. **Recuperação.** Confirme branch, worktree, HEAD e alterações locais. Compare o último checkpoint com o estado observado, recupere o último ponto confiável e registre divergências e validações pendentes. Se trabalho local estiver inacessível, coordene com o dono antes de refazê-lo.
-9. **Encerramento.** Atualize tarefa, estado do projeto (se relevante), ADR e handoff conforme aplicável. Após merge confirmado, sincronize `main`, marque `DONE`, registre o SHA integrado e disponibilize a próxima prioridade.
+1. **Start.** Confirm Git state, project status, task and the relevant handoff or checkpoint. Load module details and decisions as needed. [Agent instructions](../../AGENTS.md)
+2. **Claim.** Choose a `READY` task with satisfied dependencies. Verify ownership, reserve it in the official board, announce the worktree and coordinate changes to shared files. [Task board](TASKS.md)
+3. **Plan.** Link acceptance criteria to checks, identify affected files and interfaces, and write a checkpoint. A session may perform multiple roles. [Agent roles](ROLES.md)
+4. **Implement.** Work on the task branch. Use separate worktrees for concurrent work. Record checkpoints at meaningful transitions and make atomic commits after review and validation.
+5. **Validate and integrate.** Record observed outcomes, push the branch and open or reuse a PR. Follow CI and independent review. Critical changes require human approval. [Contribution workflow](../../CONTRIBUTING.md#commits-and-pull-requests)
+6. **Transfer.** Preserve context in Git or the official tracker. Record a recoverable commit, worktree state and a concrete next action. Confirm the reference and ownership transfer with the successor. [Handoffs](HANDOFF.md)
+7. **Resolve conflicts.** Pause edits to conflicting files, compare their bases and diffs, coordinate with the owners and rerun checks after resolution. Escalate disagreements about scope or architecture to the maintainer.
+8. **Recover.** Verify branch, worktree, HEAD and pending changes. Compare them with the last checkpoint, identify the last reliable state and record discrepancies. If local changes are inaccessible, coordinate with the owner before recreating them.
+9. **Close.** Update the relevant task, state, ADR and handoff. After confirmed merge, synchronize `main`, record the integrated SHA, mark the task `DONE` and record the next priority.
 
-Em sessões sequenciais, o sucessor assume a reserva após o handoff. Em sessões simultâneas, mantenha reservas distintas e alinhe mudanças em interfaces antes de implementá-las. Worktrees isolam arquivos locais, mas alterações incompatíveis ainda podem conflitar no merge.
+In sequential sessions, the successor claims work after handoff. Concurrent sessions keep distinct reservations and coordinate interface changes and merge order.
 
-## Fontes de verdade
+## Sources of truth
 
-| Informação | Fonte |
+| Information | Source |
 | --- | --- |
-| Comportamento dos agentes | [AGENTS.md](../../AGENTS.md) |
-| Requisitos e escopo | [PROJECT.md](../PROJECT.md) |
-| Arquitetura atual | [ARCHITECTURE.md](../ARCHITECTURE.md) |
-| Padrões técnicos | [STANDARDS.md](../STANDARDS.md) |
-| Gerenciamento de tarefas | [TASKS.md](TASKS.md) ou o rastreador oficial |
-| Resumo atual | [PROJECT_STATE.md](../PROJECT_STATE.md) |
-| Transferência de contexto | [HANDOFF.md](HANDOFF.md) |
-| Progresso intermediário | [CHECKPOINTS.md](CHECKPOINTS.md) |
-| Conhecimento duradouro | [MEMORY.md](MEMORY.md) |
-| Motivações e escolhas arquiteturais | [ADRs](../decisions/README.md) |
-| Implementação existente | Código-fonte no commit de referência |
-| Evidência de comportamento | Testes e resultados verificáveis no commit e ambiente registrados |
+| Agent behavior | [AGENTS.md](../../AGENTS.md) |
+| Requirements and scope | [PROJECT.md](../PROJECT.md) |
+| Architecture | [ARCHITECTURE.md](../ARCHITECTURE.md) |
+| Technical standards | [STANDARDS.md](../STANDARDS.md) |
+| Task ownership and status | [TASKS.md](TASKS.md) or the official tracker |
+| Project summary | [PROJECT_STATE.md](../PROJECT_STATE.md) |
+| Handoffs | [HANDOFF.md](HANDOFF.md) |
+| Intermediate progress | [CHECKPOINTS.md](CHECKPOINTS.md) |
+| Durable operational knowledge | [MEMORY.md](MEMORY.md) |
+| Architecture decisions and rationale | [ADRs](../decisions/README.md) |
+| Implementation | Source at the referenced Git commit |
+| Evidence of behavior | Tests and observed results for the recorded commit and environment |
 
-Se documentos e implementação divergirem, confirme a referência Git, investigue o histórico e as evidências, e reporte a divergência antes de mudanças relevantes. Combine qual correção é necessária. Use links para evitar cópias de dados e atualize o documento responsável.
+If implementation and documents disagree, verify the commit, history and evidence before changing scope. Report the discrepancy and update the relevant source. Use links to reuse context.
 
-## Integração futura com MCP
+## Future MCP access to contributor context
 
-O fluxo funciona com Git e Markdown. Se houver um servidor MCP, ele poderá expor leituras sob demanda em `get_project_context`, `get_project_standards`, `get_current_task`, `get_last_checkpoint` e `get_project_summary`. As operações `claim_task`, `release_task`, `update_task_status`, `save_checkpoint`, `register_decision` e `handoff_task` podem escrever na fonte canônica.
-
-Mantenha IDs, autoria, datas, referências Git e permissões consistentes entre clientes. Modele reserva como operação atômica condicionada ao estado atual e use controle de versão dos registros para impedir sobrescritas concorrentes. Preserve rastreabilidade e trate novas tentativas de escrita com o mesmo identificador de requisição como uma única operação.
+The contributor workflow runs on Git and Markdown. A future contributor-context service could expose reads such as `get_project_context`, `get_project_standards`, `get_current_task`, `get_last_checkpoint` and `get_project_summary`. Writes such as `claim_task`, `release_task`, `update_task_status`, `save_checkpoint`, `register_decision` and `handoff_task` would have to use the canonical store and preserve IDs, authorship, timestamps, Git references and permissions. Concurrent claims would need atomic conditional writes with versioned records and idempotent request IDs. This template extension is independent of the product's planned MCP interface.

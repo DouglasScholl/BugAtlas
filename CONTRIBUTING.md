@@ -1,35 +1,32 @@
-# Contribuição
+# Contributing
 
-Leia [AGENTS.md](AGENTS.md) e o [protocolo](docs/agents/PROTOCOL.md). Trabalhe numa branch por tarefa. Exemplos: `feature/TASK-001-description`, `fix/TASK-002-description`, `refactor/TASK-003-description` e `docs/TASK-004-description`.
+Read the agent instructions and collaboration protocol. Use one branch per task, such as `feature/TASK-002-knowledge-taxonomy`, `fix/TASK-003-description` or `docs/TASK-004-description`. See [AGENTS.md](AGENTS.md) and the [protocol](docs/agents/PROTOCOL.md).
 
-## Commits e pull requests
+## Commits and pull requests
 
-1. A cada etapa funcional, revise o diff, execute as verificações pertinentes e atualize documentação, tarefa e checkpoint. Inspecione arquivos e saída com cuidado para evitar segredos. Use `git add -- <caminhos>` e confira `git diff --cached` antes do commit. Se houver staging de outra tarefa, separe o trabalho em uma worktree ou coordene o staging com o responsável.
-2. Faça o commit automaticamente no escopo da tarefa autorizada. Use [Conventional Commits](docs/STANDARDS.md#commits), identidade Git já configurada e autorizada, sem trailers `Co-authored-by` nem assinaturas promocionais. Preserve identidade, assinaturas e registros de autoria.
-3. Ao concluir a implementação, execute `git push -u origin <branch>`. Consulte `gh pr view` ou o GitHub para reutilizar a PR da branch. Se precisar criá-la, preencha o [modelo](.github/PULL_REQUEST_TEMPLATE.md), associe a tarefa e use um título em Conventional Commits. Via CLI, use `gh pr create --base main --head <branch> --title '<título>' --body-file <arquivo>`.
-4. Encaminhe a PR e o SHA atual a um revisor automatizado autorizado. Se o projeto tiver uma conta revisora configurada, solicite revisão com `gh pr edit <pr> --add-reviewer <login-autorizado>`. Acompanhe `gh pr checks <pr> --required --watch` ou a aba de verificações. O workflow faz triagem estrutural e verifica os campos de evidência. O revisor avalia o diff, os critérios, os resultados, o escopo, a arquitetura, a qualidade, a segurança e as regressões. Quando exigida aprovação formal, o revisor usa identidade distinta, com a permissão apropriada. Mudanças críticas, destrutivas ou fora do escopo exigem decisão humana.
-5. Depois da revisão, confirme que a PR está pronta, sem conflitos, com critérios atendidos, testes e CI aprovados, sem riscos críticos e em conformidade com a proteção de `main`. Confira a revisão e o SHA atuais com `gh pr view <pr> --json headRefOid,mergeStateStatus,reviewDecision,statusCheckRollup`. Use o GitHub ou `gh pr merge <pr> --auto --squash --match-head-commit <sha-revisado>` com a estratégia habilitada. Se aparecer novo commit, conflito ou falha, corrija dentro do escopo e repita as verificações e a revisão. Se alguma proteção ou recurso estiver indisponível, registre o bloqueio e mantenha a integração pendente até que haja uma via autorizada com as verificações e aprovações aplicáveis.
-6. Confirme `MERGED` e registre o SHA integrado (`gh pr view <pr> --json state,mergeCommit`). Sincronize `main` com `git pull --ff-only` na worktree de `main`, atualize a tarefa para `DONE` e registre o handoff e a próxima prioridade. Com rastreador externo, atualize nele. Com quadro em Markdown, integre a atualização pós-merge em uma PR curta de manutenção, identificada como registro da tarefa original. A atualização mantém as verificações e a revisão, sem iniciar outro ciclo de conclusão para o mesmo item. Remova a worktree e a branch integradas quando seguro.
+1. For each completed stage, review the diff, run checks, and update documentation, task records and checkpoints. Use `git add -- <paths>` and inspect `git diff --cached` for scope and sensitive content. Use a separate worktree or coordinate with the owner if staging contains another task's work.
+2. Commit the authorized changes using scoped Conventional Commits and the configured Git identity. Preserve authorship and signatures. Omit co-authorship trailers and promotional signatures. See the [commit standard](docs/STANDARDS.md#commits).
+3. Push the branch with `git push -u origin <branch>` and use `gh pr view` to check for an existing PR. If needed, fill in the [PR template](.github/PULL_REQUEST_TEMPLATE.md), reference the task and use `gh pr create --base main --head <branch> --title '<scoped title>' --body-file <file>`.
+4. Send the PR and head SHA for authorized independent review. If an authorized reviewer is configured, request review with `gh pr edit <pr> --add-reviewer <login>`. Follow `gh pr checks <pr> --watch` and check the configured required checks. The template validates structure and submission evidence. Reviewers check the diff, criteria, validation, architecture, security and regressions. Workflow, security, permission changes and destructive or out-of-scope changes require human approval. Formal GitHub approval requires a distinct authorized identity.
+5. Confirm the current head SHA, reviews and checks with `gh pr view <pr> --json headRefOid,mergeStateStatus,reviewDecision,statusCheckRollup`. With safeguards in place, queue the approved PR using `gh pr merge <pr> --auto --squash --match-head-commit <reviewed-sha>` when enabled. If the SHA changes or a check fails, review and validate again. Keep integration pending if required protection, checks or approvals are unavailable.
+6. Confirm `MERGED` and record the integrated SHA with `gh pr view <pr> --json state,mergeCommit`. Synchronize the `main` worktree with `git pull --ff-only`. Mark the task `DONE` in the official tracker or integrate a short maintenance PR for the Markdown board and handoff. Apply the same review and validation to that PR. Clean up the integrated branch and worktree when safe.
 
 ## Git Worktrees
 
 ```sh
 git fetch origin
 git worktree list
-git worktree add -b feature/TASK-001-description ../project-task-001 origin/main
+git worktree add -b feature/TASK-002-description ../bugatlas-task-002 origin/main
 ```
 
-Cada worktree tem seus próprios arquivos e index e compartilha refs Git. Registre a associação tarefa/branch/worktree no quadro. Para retomar uma branch existente, confirme que ela não está em uso e use `git worktree add ../project-task-001 feature/TASK-001-description`.
+Record the task, branch and worktree in the board. To resume an existing branch, check that it is free and use `git worktree add ../bugatlas-task-002 feature/TASK-002-description`. Coordinate conflicts, review the diff against `origin/main` and rerun checks after merging current changes from `origin/main`.
 
-Mantenha a base atual com `git fetch origin` e, na branch da tarefa, `git merge origin/main` quando necessário. Coordene conflitos com os donos dos arquivos e repita os testes. Revise o diff em relação a `origin/main` e integre pela PR. Após verificar que a worktree está limpa e a PR foi integrada, use `git worktree remove ../project-task-001`. Use `git branch -d <branch>` quando Git reconhecer a integração. Após squash, a recusa de `-d` é esperada. Preserve a branch local se a remoção exigir autorização adicional.
+After integration, verify that the worktree is clean before `git worktree remove ../bugatlas-task-002`. Use `git branch -d` only when Git recognizes the merge. Squash merges can leave the original branch unrecognized. Destructive commands, removing unmerged work and rewriting shared history require explicit authorization.
 
-Exigem autorização explícita `git reset --hard`, `git push --force`, `git clean -fd`, remoção de alterações locais, exclusão de branches com trabalho não integrado e reescrita de histórico compartilhado. Limite commits e pushes à autorização da tarefa.
+## GitHub configuration
 
-## Configuração no GitHub
-
-- Após gerar o repositório, confirme `main`, visibilidade, Actions habilitado e a conta autorizada para push e PR. Defina o destino de relatos privados em [SECURITY.md](SECURITY.md).
-- Proteja `main` com PR obrigatória, revisão independente, descarte de aprovações obsoletas, resolução de conversas, bloqueio de force-push e inclusão de administradores na regra. Após a primeira execução, configure os checks **Estrutura do template** e **Evidências da pull request**, além das verificações do projeto. Associe um responsável humano a mudanças críticas (por exemplo, via CODEOWNERS e revisão obrigatória onde houver suporte), incluindo mudanças em workflows, segurança e permissões.
-- Em **Settings → General → Pull Requests**, habilite **Allow auto-merge** e a estratégia de merge adotada. Se habilitar a remoção automática de branches, confirme que a equipe já registrou a referência integrada.
-- Considere os limites de Actions e os recursos disponíveis no plano. GitHub pode exigir Pro, Team ou Enterprise para proteção e auto-merge em repositórios privados. Quando as condições de proteção não puderem ser impostas, mantenha auto-merge desabilitado e encaminhe a integração para a revisão e autorização correspondentes.
-- Configure o revisor sem depender de um fornecedor específico. Uma sessão revisora é suficiente para produzir parecer técnico. Para aprovação formal, use conta distinta e autorizada com acesso ao repositório. Configure isso nos repositórios derivados, pois o template copia arquivos e a governança depende das configurações de cada repositório.
-- A validação da estrutura usa permissões de leitura. Autoria de commits, publicação, solicitação de revisão e auto-merge usam a identidade autorizada da sessão. Isso permite executar o fluxo sem segredos extras no CI.
+- Confirm private visibility, `main`, Issues, Actions and read/write access for the authorized actors. Keep the repository private until the project owner authorizes publication.
+- Protect `main` with required PRs, independent approval, dismissal of stale approvals, conversation resolution, blocked force pushes and protections that apply to administrators. Assign an authorized human reviewer for critical changes.
+- After the first run, configure the inherited **Estrutura do template** and **Evidências da pull request** checks and the **Python 3.12**, **Python 3.13** and **Python 3.14** checks. Use a private repository plan that supports the required safeguards.
+- Enable squash merging and auto-merge where supported by the repository and protections. Keep automatic integration disabled when the safeguards or authorized review cannot be established.
+- The template copies files. Configure governance in the derived repository. Workflows use read-only contents access and require no extra secrets.
