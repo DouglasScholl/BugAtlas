@@ -37,5 +37,7 @@ jobs:
         run: uv run --locked ruff format --check .
       - name: Check types
         run: uv run --locked mypy src
+      - name: Validate knowledge catalog
+        run: uv run --locked bugatlas knowledge validate
       - name: Run tests and report coverage
         run: uv run --locked pytest
