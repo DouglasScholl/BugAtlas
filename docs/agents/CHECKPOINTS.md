@@ -58,4 +58,5 @@ Record the full SHA and branch availability. Describe staged and unstaged change
 - Checks — locked installation, Ruff, strict Mypy, the standalone knowledge validator and 34 tests passed on Python 3.12.14, 3.13.18 and 3.14.10. Catalog statistics reported 100 active patterns and 25 active heuristics, all schema 1.0.
 - Coverage — 251 of 252 knowledge-layer statements (99.60%) and 297 of 298 package statements (99.66%) on Python 3.12.14.
 - Other verification — the template validator and actionlint 1.7.12 accepted the tree and workflow configuration. The built wheel installed in a clean virtual environment and its CLI validated the source catalog from outside the checkout with `--root`.
-- Open checks — hosted CI, workflow approval and independent human review. Follow the [handoff](HANDOFF.md#task-002--knowledge-foundation).
+- Integration attempt — push accepted on the feature branch. GitHub API access returned HTTP 403 during PR creation. The proposed PR evidence passed the base validator locally.
+- Open checks — PR creation, hosted CI, workflow approval and independent human review. Follow the [handoff](HANDOFF.md#task-002--knowledge-foundation).

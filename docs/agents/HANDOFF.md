@@ -28,4 +28,5 @@ Use the [handoff template](../../templates/HANDOFF.md) to record a transfer. Kee
 - Deliverable — versioned taxonomy, 100 patterns, 25 heuristics, deterministic validation and statistics CLI, tests, CI and QA contribution guides. [Catalog](../../knowledge/README.md) · [ADR 0004](../decisions/0004-versioned-knowledge-catalog.md)
 - Verification — local Python matrix and workflow validation passed. [Checkpoint](CHECKPOINTS.md#task-002--local-verification)
 - Review — every pattern and heuristic has `needs_human_review`. Direct access to several source sites was restricted during authoring. [Review rubric](../KNOWLEDGE_REVIEW.md)
-- Next action — complete PR creation, hosted checks and independent review of the workflow and catalog. Preserve private visibility and confirm branch safeguards before integration.
+- Integration — GitHub accepted the branch push. The cloud proxy denied `api.github.com` with HTTP 403 when the CLI tried to open the PR. The proposed title and body passed the base branch's PR evidence validator locally.
+- Next action — open the PR in an authenticated GitHub session. Then complete hosted checks and independent review of the workflow and catalog. Preserve private visibility and confirm branch safeguards before integration. [Open PR form](https://github.com/DouglasScholl/BugAtlas/pull/new/feat/knowledge-foundation)

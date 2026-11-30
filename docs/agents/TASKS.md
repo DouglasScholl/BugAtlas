@@ -5,7 +5,7 @@ Allocate sequential IDs such as `TASK-001` in coordination with task owners. Use
 | ID | Title | Priority | Status | Owner | Branch or worktree | Updated |
 | --- | --- | --- | --- | --- | --- | --- |
 | [TASK-001](#task-001--repository-bootstrap) | Repository bootstrap | High | `BLOCKED` | Bootstrap session | `docs/TASK-001-record-integration` | 2026-11-30 |
-| [TASK-002](#task-002--define-the-knowledge-foundation) | Define the knowledge foundation | High | `REVIEW` | Phase 02 session | `feat/knowledge-foundation` | 2026-11-30 |
+| [TASK-002](#task-002--define-the-knowledge-foundation) | Define the knowledge foundation | High | `BLOCKED` | Phase 02 session | `feat/knowledge-foundation` | 2026-11-30 |
 
 ## TASK-001 — Repository bootstrap
 
@@ -36,7 +36,7 @@ Allocate sequential IDs such as `TASK-001` in coordination with task owners. Use
 - [x] Add 100 distinct primary patterns across 12 categories and 25 reusable heuristics.
 - [x] Validate the catalog, cross-references and CLI behavior, with at least 80% measured Python knowledge-layer coverage.
 - [x] Extend the existing Python CI and document contributions, templates, sources and review limitations.
-- [ ] Record hosted checks and independent review, and integrate under the repository safeguards.
+- [ ] Open the PR from the pushed branch, record hosted checks and independent review, and integrate under the repository safeguards. The cloud environment denied the GitHub API request used by `gh pr create`.
 
 [Handoff](HANDOFF.md#task-002--knowledge-foundation) · [Verification](CHECKPOINTS.md#task-002--local-verification)
 
