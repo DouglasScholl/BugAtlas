@@ -4,7 +4,7 @@ Use the [checkpoint template](../../templates/CHECKPOINT.md) after planning, fun
 
 | Task | Latest checkpoint | Git reference | Date |
 | --- | --- | --- | --- |
-| TASK-001 | [Repository verification](#task-001--repository-verification) | `chore/repository-bootstrap` | 2026-11-30 |
+| TASK-001 | [Hosted validation](#task-001--hosted-validation) | `chore/repository-bootstrap` | 2026-11-30 |
 
 Record the full SHA and branch availability. Describe staged and unstaged changes and worktree access. Publish the checkpoint on the authorized branch or in the official tracker. If a session stops unexpectedly, recover the most recent accessible checkpoint using the [protocol](PROTOCOL.md).
 
@@ -33,3 +33,11 @@ Record the full SHA and branch availability. Describe staged and unstaged change
 - Completed stage — the owner created `DouglasScholl/BugAtlas` as a private repository from the verified template. Confirmed `main`, Issues and an active inherited Actions workflow. Verified that the generated base tree matches the source template and that the replayed branch tree matches the original local implementation.
 - Remaining work — push, PR, hosted CI and independent human review. The GitHub integration received HTTP 403 for administrative settings.
 - Next action — open and validate the bootstrap PR. See the [handoff](HANDOFF.md#task-001--repository-bootstrap).
+
+## TASK-001 — Hosted validation
+
+- Date and time — 2026-11-30T14:07:49-03:00.
+- Reference — `d19e1430df6dcbbf77127467d4e613cabd498e7d` in [PR #1](https://github.com/DouglasScholl/BugAtlas/pull/1).
+- Completed stage — the remote branch was pushed and the PR opened against `main`. The structure and PR evidence checks passed. The lint, formatting, type and test steps passed on Python 3.12, 3.13 and 3.14. [Template run](https://github.com/DouglasScholl/BugAtlas/actions/runs/46469568902) · [Python run](https://github.com/DouglasScholl/BugAtlas/actions/runs/46469569017)
+- Remaining work — branch protection and independent human approval. A branch protection update returned HTTP 403. The PR author is the only collaborator registered.
+- Next action — verify checks on the current PR head and complete the [handoff steps](HANDOFF.md#task-001--repository-bootstrap).

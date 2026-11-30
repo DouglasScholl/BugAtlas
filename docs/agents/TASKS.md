@@ -20,7 +20,8 @@ Allocate sequential IDs such as `TASK-001` in coordination with task owners. Use
 - [x] Configure and statically validate the Actions workflows.
 - [x] Verify the private GitHub repository's template provenance, `main`, Issues and active Actions workflow.
 - [ ] Verify or configure repository protections.
-- [ ] Push the branch, open the PR, observe successful CI and integrate after authorized review.
+- [x] Push the branch, open the PR and observe successful hosted CI. [PR #1](https://github.com/DouglasScholl/BugAtlas/pull/1)
+- [ ] Obtain independent human approval and integrate through the protected branch.
 
 ## TASK-002 — Define the knowledge foundation
 
