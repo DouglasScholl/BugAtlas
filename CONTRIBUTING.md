@@ -2,6 +2,10 @@
 
 Read the agent instructions and collaboration protocol. Use one branch per task, such as `feature/TASK-002-knowledge-taxonomy`, `fix/TASK-003-description` or `docs/TASK-004-description`. See [AGENTS.md](AGENTS.md) and the [protocol](docs/agents/PROTOCOL.md).
 
+## Knowledge contributions
+
+Patterns and heuristics are YAML records. Start with the [catalog contribution guide](knowledge/README.md), use its templates, and validate the full catalog from the repository root. Submit original guidance with appropriate references and review it against the [knowledge rubric](docs/KNOWLEDGE_REVIEW.md).
+
 ## Commits and pull requests
 
 1. For each completed stage, review the diff, run checks, and update documentation, task records and checkpoints. Use `git add -- <paths>` and inspect `git diff --cached` for scope and sensitive content. Use a separate worktree or coordinate with the owner if staging contains another task's work.

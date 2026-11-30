@@ -7,22 +7,23 @@ Run from the repository root with Python 3.12 or newer and uv installed.
 | Command | Purpose |
 | --- | --- |
 | `uv sync --locked` | Install the package and development tools using the committed resolution. |
-| `uv run pytest` | Run the installed-package smoke test and print line coverage with missing lines. |
+| `uv run bugatlas knowledge validate` | Validate every catalog file, taxonomy value and cross-reference. |
+| `uv run pytest` | Run package, catalog and CLI tests and report line coverage. |
 | `uv run ruff check .` | Lint the repository's Python code. |
 | `uv run ruff format --check .` | Validate formatting. |
 | `uv run mypy src` | Check source types using Python 3.12 compatibility settings. |
 | `python3 -I scripts/validate-template.py` | Check template files, documentation structure and local links. |
 
-The Python workflow runs on PRs and pushes to `main`, with Python 3.12, 3.13 and 3.14. The retained template workflow validates structure and reviews the PR title and evidence. Its PR jobs use the validator from the base commit.
+The Python workflow runs on PRs and pushes to `main`, with Python 3.12, 3.13 and 3.14. Each matrix job validates the complete catalog before running tests. The retained template workflow validates structure and reviews the PR title and evidence. Its PR jobs use the validator from the base commit.
 
 ## Test organization
 
-- [Unit tests](../tests/unit) cover isolated functions and contracts. The package import and version test is the only test in Phase 01.
-- [Integration tests](../tests/integration) will cover cooperating modules using temporary files, databases and sanitized local fixtures.
+- [Unit tests](../tests/unit) cover isolated functions and contracts. The package import and version test covers the installed package metadata.
+- [Integration tests](../tests/integration) exercise the complete source catalog, YAML errors in temporary fixtures, deterministic loading and CLI output and process status.
 - [End-to-end tests](../tests/e2e) will cover supported entry points in controlled environments using documented setup and scope.
 - [Benchmarks](../benchmarks/README.md) will measure exploratory testing outcomes with pinned fixtures, configurations and budgets.
 
-Record commands, environment, Git reference, actual results and open checks in task or checkpoint records. Coverage is a report in Phase 01. The smoke test's coverage measures only the metadata module.
+Record commands, environment, Git reference, actual results and open checks in task or checkpoint records. Phase 02 targets at least 80% line coverage of the Python knowledge layer. Apply the independent human review rubric to evaluate the substance of the entries. [Knowledge review](KNOWLEDGE_REVIEW.md)
 
 ## Definition of Done
 

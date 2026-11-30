@@ -1,20 +1,22 @@
 # Exploratory testing methodologies
 
-The following methods will guide BugAtlas catalog entries, agent instructions and evidence collection. Use them for functional testing in environments the tester has permission to assess.
+BugAtlas uses these methods to turn a suspected defect into an investigation with a scope, comparison and evidence. The source IDs in the catalog point to methodological foundations for original scenarios.
 
-| Method | Planned use in BugAtlas |
-| --- | --- |
-| Session-Based Test Management (SBTM) | Structure sessions around a time-boxed charter. Record areas explored, findings, obstacles and follow-up questions for debrief. |
-| SFDPOT | Describe scope by Structure, Function, Data, Platform, Operations and Time. Use the dimensions to notice influences that a feature list may miss. |
-| Boundary Value Analysis | Choose values at, just inside and just outside a meaningful limit. Record applicable bounds and inclusivity. |
-| Equivalence Partitioning | Group input values or conditions expected to behave alike and sample representative valid and invalid partitions. |
-| State Transition Testing | Model states, events and expected transitions. Examine legal transitions and invalid transitions with permission, timing or history constraints. |
-| Decision Table Testing | Link feasible combinations of conditions to expected outcomes and identify conflicts or uncovered rules. |
-| Risk-Based Testing | Prioritize charters and scenarios by likelihood and impact, and document the basis for the priority. |
-| Error Guessing | Use past defect mechanisms and product clues to derive testable hypotheses, then verify the outcomes with evidence. |
-| Pairwise Testing | For larger combinations, cover pairs of values across input factors while respecting constraints. Keep explicit higher-order scenarios where risk warrants them. |
-| CRUD lifecycle analysis | Trace create, read, update and delete behavior across permissions, views and related records. Consider persistence, archival and restore where the application supports them. |
+| Method | Influence on the catalog | Reference |
+| --- | --- | --- |
+| Exploratory testing | Treat a signal as a clue. Choose a follow-up shaped by what the first observation reveals. | James Bach, [Exploratory Testing Explained](https://www.satisfice.com/download/exploratory-testing-explained) |
+| Session-Based Test Management | Frame bounded experiments around a mission, a stop condition, evidence and questions for debrief. | Satisfice, [Session-Based Test Management](https://www.satisfice.com/download/session-based-test-management) |
+| SFDPOT | Consider Structure, Function, Data, Platform, Operations and Time when looking for useful changes in context. | James Bach, [Heuristic Test Strategy Model](https://www.satisfice.com/download/heuristic-test-strategy-model) |
+| Error guessing | Propose a plausible mechanism from experience and interpret it against observations that could disprove it. | ISTQB CTFL syllabus, section 4.4.1, [Certified Tester Foundation Level](https://www.istqb.org/certifications/certified-tester-foundation-level-ctfl-v4-0/) |
+| Risk-based testing | Treat default risk as a lead for investigation. Assess likelihood and consequences in the application under test. | ISTQB CTFL syllabus, section 5.2, [Certified Tester Foundation Level](https://www.istqb.org/certifications/certified-tester-foundation-level-ctfl-v4-0/) |
+| Boundary value analysis | Compare the meaningful neighbors of a limit using the product's granularity, units and inclusivity. | ISTQB CTFL syllabus, section 4.2.2, [Certified Tester Foundation Level](https://www.istqb.org/certifications/certified-tester-foundation-level-ctfl-v4-0/) |
+| Equivalence partitioning | Separate values into groups with the same contract and select a meaningful representative from each group. | ISTQB CTFL syllabus, section 4.2.1, [Certified Tester Foundation Level](https://www.istqb.org/certifications/certified-tester-foundation-level-ctfl-v4-0/) |
+| State transition testing | Relate events to current state, legal next state, and effects. Use revision or actor context when it changes the rule. | ISTQB CTFL syllabus, section 4.2.4, [Certified Tester Foundation Level](https://www.istqb.org/certifications/certified-tester-foundation-level-ctfl-v4-0/) |
+| Decision table testing | Use feasible combinations of inputs to expose missing factors and incorrect precedence. | ISTQB CTFL syllabus, section 4.2.3, [Certified Tester Foundation Level](https://www.istqb.org/certifications/certified-tester-foundation-level-ctfl-v4-0/) |
+| Pairwise testing | Sample feasible pairs of factor values in a bounded test matrix and explicitly add higher-order cases when risk warrants them. | Kuhn, Kacker and Lei, [NIST SP 800-142, Practical Combinatorial Testing](https://doi.org/10.6028/NIST.SP.800-142) |
+| CRUD lifecycle analysis | Trace a stable record identity across creation, reading, updates and removal. Extend this approach to archive and restore where the product supports them. | IBM, [What is CRUD?](https://www.ibm.com/think/topics/crud) |
+| Metamorphic testing | Compare a property across an input transformation with a predictable relationship, such as equivalent units yielding equal quantities. | Segura et al., [A Survey on Metamorphic Testing](https://doi.org/10.1109/TSE.2016.2532875) |
+| Test oracles | Describe how a tester can decide correctness, favor independent comparisons where practical, and retain uncertainty if the authoritative result is unclear. | Barr et al., [The Oracle Problem in Software Testing: A Survey](https://doi.org/10.1109/TSE.2014.2372785) |
+| Accessibility testing | Tie claims to relevant keyboard, focus, reflow, label, color, error and status-message criteria. Gather evidence from the experience and semantic output. | W3C, [Web Content Accessibility Guidelines 2.2](https://www.w3.org/TR/WCAG22/) |
 
-A knowledge contribution should state when a pattern applies, how to explore it, what a correct outcome looks like, and what evidence supports a finding. Include a reference and license where material is reused. Use original examples and avoid proprietary catalogs, copyrighted training materials and confidential information. Include scope, prerequisites, reproduction steps, expected and observed behavior, and sanitized evidence in defect reports. [Security policy](SECURITY.md)
-
-Further reading is available in the [ISTQB glossary](https://glossary.istqb.org/), [Session-Based Test Management](https://www.satisfice.com/download/session-based-test-management), [Heuristic Test Strategy Model](https://www.satisfice.com/download/heuristic-test-strategy-model), and the [NIST combinatorial testing project](https://csrc.nist.gov/projects/automated-combinatorial-testing-for-software).
+The links support methods and criteria. Catalog prose and examples are original under the repository license. Respect the source's terms for any proposed quotations, images or other reuse. Direct access to several reference sites was unavailable during initial authoring. The W3C criteria were cross-checked against the public WCAG source repository. Review the citations, including whether they support each entry's use, as part of independent QA. [Review rubric](KNOWLEDGE_REVIEW.md) · [Catalog references](../knowledge/taxonomy/vocabulary.yaml)

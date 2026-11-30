@@ -5,6 +5,7 @@ Use the [handoff template](../../templates/HANDOFF.md) to record a transfer. Kee
 | Task | Latest handoff | Git reference | Date |
 | --- | --- | --- | --- |
 | TASK-001 | [Repository bootstrap](#task-001--repository-bootstrap) | `d72f632331b2c9783149d02bd0fa0760b2957a38` | 2026-11-30 |
+| TASK-002 | [Knowledge foundation](#task-002--knowledge-foundation) | `feat/knowledge-foundation` | 2026-11-30 |
 
 ## TASK-001 — Repository bootstrap
 
@@ -19,3 +20,12 @@ Use the [handoff template](../../templates/HANDOFF.md) to record a transfer. Kee
 - Repository administration — GitHub returned HTTP 403 for description, topics and the update that would require the five checks and an independent approval on `main`. The PR author is the only registered collaborator.
 - Next action — the owner should configure the repository safeguards and arrange an independent review of the integrated bootstrap. Record the outcome and follow the review procedure for pending changes. Follow the [contribution workflow](../../CONTRIBUTING.md#commits-and-pull-requests).
 - Follow-up — keep TASK-001 `BLOCKED` until the governance and review items are resolved. Leave [TASK-002](TASKS.md#task-002--define-the-knowledge-foundation) in the backlog pending Phase 02 authorization.
+
+## TASK-002 — Knowledge foundation
+
+- Task — [TASK-002](TASKS.md#task-002--define-the-knowledge-foundation).
+- Checkout — `/workspace/BugAtlas`, branch `feat/knowledge-foundation`, based on `781c20ae5348d67ef09e547b278785807b46365d` from `main`.
+- Deliverable — versioned taxonomy, 100 patterns, 25 heuristics, deterministic validation and statistics CLI, tests, CI and QA contribution guides. [Catalog](../../knowledge/README.md) · [ADR 0004](../decisions/0004-versioned-knowledge-catalog.md)
+- Verification — local Python matrix and workflow validation passed. [Checkpoint](CHECKPOINTS.md#task-002--local-verification)
+- Review — every pattern and heuristic has `needs_human_review`. Direct access to several source sites was restricted during authoring. [Review rubric](../KNOWLEDGE_REVIEW.md)
+- Next action — complete PR creation, hosted checks and independent review of the workflow and catalog. Preserve private visibility and confirm branch safeguards before integration.

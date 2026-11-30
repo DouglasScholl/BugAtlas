@@ -1,0 +1,46 @@
+# Copy to patterns/<category>/<id>.yaml and allocate a new unused ID.
+id: DATA-000
+name: Disposable Note Reopens With Wrong Revision
+schema_version: "1.0"
+knowledge_version: "1.0.0"
+status: active
+review_status: needs_human_review
+category: data_integrity
+secondary_categories: []
+description: A confirmed edit can reopen at a prior revision.
+failure_mechanism: A fresh detail view can be keyed to an earlier committed revision.
+impact: A user can act on obsolete note content.
+risk:
+  default: medium
+  rationale: The stale value can affect the next decision even if the newer change remains recoverable.
+applicability:
+  applies_when:
+    - The detail view promises to read the latest committed revision after confirmation.
+  does_not_apply_when:
+    - The view explicitly opens the selected historical revision.
+  components: [form]
+  operations: [update, read]
+  conditions: [stale_state]
+  domains: []
+signals:
+  - Confirmation and reopened detail show different marked values.
+hypotheses:
+  - The fresh detail route loads an older revision after a confirmed change.
+exploration:
+  - Edit a synthetic note with a recognizable marker and wait for the documented confirmation.
+  - Reopen the normal detail view and observe the marker and revision indicator.
+oracles:
+  - basis: documented_contract
+    check: Compare the reopened revision with the latest committed revision promised for that view.
+    uncertainty: Confirm whether readback has a documented convergence interval.
+expected_behavior: The normal detail view reflects the promised revision at the defined freshness point.
+evidence:
+  - Capture the test note ID, markers, acknowledgment, revision and readback time.
+false_positives:
+  - The product is still within its documented refresh interval.
+safety:
+  - Use synthetic notes in an authorized environment and record only sanitized output.
+related_patterns: [DATA-001]
+related_heuristics: [HEUR-005]
+tags: [freshness]
+references: [oracles]
