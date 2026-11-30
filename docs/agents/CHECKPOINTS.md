@@ -19,8 +19,9 @@ Record the full SHA and branch availability. Describe staged and unstaged change
 ## TASK-001 — Local validation
 
 - Date and time — 2026-11-30T13:56:56-03:00.
-- Reference — `chore/repository-bootstrap` in the local checkout.
+- Reference — `1a040ad96608bc508631f451bc60c80ed7960f49` on `chore/repository-bootstrap` in the local checkout.
 - Completed stage — package scaffold, locked toolchain, architecture and contributor docs, roadmap, and Python CI configuration.
 - Validation — uv 0.13.9 installed from the lock on CPython 3.12.14, 3.13.5 and 3.14.10. On each, Pytest passed one test with coverage of both metadata statements, Ruff lint and formatting passed, and Mypy reported no issues. The wheel installed in a clean environment. The inherited and current structure validators passed, and actionlint 1.7.12 accepted both workflow files.
+- PR evidence — the inherited validator accepted a populated bootstrap PR body, and the updated validator accepted its English equivalent. Both used local GitHub event fixtures.
 - Remaining work — create and verify the private GitHub repository, push the branch, open the PR and complete hosted CI and review.
 - Next action — follow the recovery steps in the [handoff](HANDOFF.md#task-001--repository-bootstrap).
