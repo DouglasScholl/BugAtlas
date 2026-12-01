@@ -37,6 +37,10 @@ jobs:
         run: uv run --locked ruff format --check .
       - name: Check types
         run: uv run --locked mypy src
+      - name: Validate Agent Skills and local references
+        run: uv run --locked bugatlas skills validate
+      - name: Validate behavioral evaluation fixtures
+        run: uv run --locked bugatlas skills validate-evaluation
       - name: Validate knowledge catalog
         run: uv run --locked bugatlas knowledge validate
       - name: Build and validate derived index
