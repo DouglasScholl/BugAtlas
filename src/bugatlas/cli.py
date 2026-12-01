@@ -10,6 +10,7 @@ from pydantic import ValidationError
 from .context import SearchInputError
 from .knowledge import Catalog, CatalogValidationError, load_catalog
 from .knowledge.parsing import ParseError
+from .mcp_server import add_mcp_commands, run_server
 from .retrieval import EntryNotFoundError
 from .retrieval_cli import add_index_commands, add_search_commands, run_retrieval
 from .retrieval_index import IndexError
@@ -57,8 +58,11 @@ def main(argv: list[str] | None = None) -> int:
         )
     add_search_commands(commands)
     add_index_commands(modules)
+    add_mcp_commands(modules)
     args = parser.parse_args(argv)
 
+    if args.module == "mcp":
+        return run_server(args)
     try:
         if args.module == "index" or args.action in {"search", "get", "related"}:
             return run_retrieval(args)
