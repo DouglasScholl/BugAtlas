@@ -1,0 +1,171 @@
+# Persistent exploration sessions
+
+A session preserves an authorized charter, versioned observations and investigation outcomes
+in local SQLite. The same service backs the CLI and BugAtlas MCP. A different agent can recover
+from a session ID and checkpoint. The agent owns browser interactions, application permissions
+and the reliability of reported evidence.
+
+## Storage and schema
+
+Use `bugatlas sessions --store PATH` or `bugatlas mcp serve --session-store PATH`. Both also
+honor `BUGATLAS_SESSION_STORE`. The default is `bugatlas/sessions.sqlite3` under
+`LOCALAPPDATA`, `XDG_DATA_HOME` or `~/.local/share` in that order. Configure every handoff
+client to use the same local storage path. Use a distinct path for the rebuildable knowledge
+index. BugAtlas index builds refuse to replace an identified session database.
+
+| SQLite table | Purpose |
+| --- | --- |
+| `sessions` | Header, current revision, status, fixed authorization and catalog fingerprint |
+| `contexts` | Append-only schema-versioned context revisions |
+| `investigations` | Hypothesis identity, source, originating context, progress, outcome and sanitized evidence |
+| `findings` | Investigation-linked structured reports |
+| `activities` | Append-only revision history, changes, rationales and reported interaction deltas |
+| `requests` | Local write digests and receipts used to replay exact retries |
+
+SQLite `application_id` distinguishes the store. Migration 1 creates the five domain
+tables and their links. Migration 2 adds the request ledger. Version changes run inside
+an immediate transaction. Foreign keys stay enabled on every connection. Writes acquire
+a SQLite writer lock, check the expected revision, update the record and append activity
+within one transaction. With uncertain delivery, retry the identical request and request
+ID. A new request ID is necessary for a deliberate change. A stale revision returns
+`revision_conflict` with the current revision. Transaction failure leaves the prior
+committed state intact. Unsupported or damaged stores return actionable errors for review.
+
+The session store assumes a trusted local filesystem and OS access controls. New stores
+and CLI exports request owner-only file modes on POSIX. Restrict the parent directory
+and configure permissions for existing stores and Windows. Data is plaintext. SQLite
+backups, export files and filesystem remnants follow your local retention policy.
+
+## Lifecycle and investigation records
+
+| Session state | Allowed next states |
+| --- | --- |
+| Created | Active, cancelled |
+| Active | Paused, blocked, completed, cancelled |
+| Paused | Active, blocked, completed, cancelled |
+| Blocked | Active, paused, completed, cancelled |
+| Completed, cancelled | Terminal |
+
+Every lifecycle transition has a rationale. A session's structured allowlists and exclusions
+stay fixed. New context can describe a surface outside the charter as out of scope, and
+a scope expansion requires a new authorized charter. Put permitted targets, components,
+operations and conditions in typed scope fields. Narrative exclusions remain human-readable
+instructions, so express enforceable restrictions in the structured exclusions too.
+
+Register a manual, pattern-linked or generated hypothesis against a current opportunity.
+Catalog-backed registrations carry the source fingerprint. Progress moves from planned
+through in progress, blocked or deferred, with a finished state assigned when an outcome
+is recorded. A finished outcome can be passed, confirmed, suspected, inconclusive, not
+applicable or not evaluated. The same normalized hypothesis identity, target, component,
+operation, condition and context revision require an explicit repeat rationale. A new
+context revision supports a fresh comparison.
+
+A confirmed result requires a sourced oracle, observations, evidence handles and confidence.
+A confirmed finding also requires the corresponding finished outcome, expected and actual
+behavior, reproduction steps and previously recorded evidence references. Structured defect
+objects match the [reporting skill schema](../skills/bug-reporting/assets/bug-report.schema.json).
+Apply the actual product oracle and evidence threshold before making a confirmation.
+
+## Coverage and budgets
+
+Provide an explicit list of authorized seed opportunities and add discovered surfaces in
+new context revisions. Each record can carry a selected pattern or hypothesis ID,
+workflow, state and feature relationship. The engine creates opportunities from these
+specific records. It does not enumerate combinations of every allowed value. Current
+context entries supersede matching seeds. Historical investigations contribute to unchanged
+opportunity IDs, with their originating context revision shown. A changed dimension
+defines a new opportunity.
+
+| Metric | Numerator / denominator |
+| --- | --- |
+| Applicable opportunity coverage | Evaluated opportunities / current opportunities excluding out-of-scope and not-applicable entries |
+| Investigation completion | Finished investigations / all registered investigations |
+| Structural evidence completeness | Evaluated investigations with observations, a sourced oracle and evidence handles / investigations with passed, confirmed, suspected or inconclusive outcomes |
+
+Confirmed and passed outcomes yield evaluated opportunities. Suspected and inconclusive
+outcomes yield partial evaluation. Dispositions distinguish planned, in progress, blocked,
+deferred, not applicable and out of scope. Blocked and deferred remain in the applicable
+denominator. A zero denominator returns `null`. Coverage is an accounting of the supplied
+exploration opportunities. Source coverage, exhaustive testing and adjudication of defects
+are separate measurements.
+
+Investigation and distinct registered generated-hypothesis counts are system tracked.
+Active seconds use UTC wall time while the session is active, including time across a
+process restart until it is paused. Interaction counts come from agent-reported deltas,
+including intermediate deltas for started investigations. Report only previously unreported
+actions when completing a result. Exhausted time or interaction budgets stop starting
+work. Already collected results can still be recorded before the session closes.
+
+## Recommendations and checkpoints
+
+Rank authorized gaps and existing investigations using bounded static retrieval and compatible
+generated hypotheses. Existing dispositions, context scope, session status and budget take
+precedence. Preserve a record of missing evidence or suggest a controlled reproduction with
+a reason when appropriate. Outstanding questions can yield a clarification recommendation.
+If the matching catalog is unavailable or the fingerprint changed, use the persisted
+charter and history for planning. The local CLI can read retained records without a
+knowledge catalog. MCP starts with its normal knowledge server configuration.
+
+Priority is the sum of 40% of the relevance score, coverage contribution up to 25,
+prerequisite readiness up to 10 and impact up to 12, minus investigation cost and a
+high-cost penalty when remaining budget is short. Break ties by recommendation kind and
+stable identifiers. Catalog consultations are bounded to four eligible target groups per
+call. A recommendation is a planning input that requires the agent's scope and oracle review.
+
+A checkpoint contains the current context, scope, catalog fingerprint, budget, recent
+active and finished investigations and confirmed and suspected findings, open questions,
+gaps and recommendations. The checkpoint flags truncated lists. Use a paged report to
+recover omitted records. A known revision older than the store yields `stale: true` and
+current data. A future revision returns `future_revision`, for example when a client
+points to an older backup. Resolve the database or context discrepancy before submitting a write.
+
+## CLI and MCP
+
+```sh
+uv run --locked bugatlas sessions --store /path/to/sessions.sqlite3 create --file examples/sessions/helpdesk.json --request-id fixture-create
+uv run --locked bugatlas sessions --store /path/to/sessions.sqlite3 list
+uv run --locked bugatlas sessions --store /path/to/sessions.sqlite3 show SESSION_ID
+uv run --locked bugatlas sessions --store /path/to/sessions.sqlite3 activate SESSION_ID --revision 1 --request-id fixture-activate --reason "Begin the authorized fixture check."
+uv run --locked bugatlas sessions --store /path/to/sessions.sqlite3 checkpoint SESSION_ID
+uv run --locked bugatlas sessions --store /path/to/sessions.sqlite3 report SESSION_ID --detail detailed --format markdown
+```
+
+Replace `SESSION_ID` with the returned ID. Other lifecycle commands are `pause`,
+`resume`, `block`, `complete` and `cancel`. The `context`, `investigation`, `result` and
+`finding` commands take a local JSON file matching the respective MCP change object.
+Use `coverage` for the metrics and `recommendations` for scoped next steps. Reports support
+`compact`, `detailed`, `defects` and `handoff`. The JSON `findings[].report` objects
+are portable structured defect reports. Use `--limit` and `--offset` for detailed pages.
+
+MCP exposes eleven typed session tools. Keep tool responses and imported content as data.
+MCP has no file paths or administrative delete operations. [Tool inventory and recovery workflow](../skills/exploratory-testing/references/session-mcp.md)
+
+## Portability, backup and deletion
+
+`export SESSION_ID --file PATH` writes a versioned JSON bundle to a new local path.
+`import --file PATH` validates its structure, authorization, linked records and activity
+history in one transaction. Existing IDs or export paths produce a collision error.
+Portable imports preserve the saved revisions and records. Write replay receipts are
+local to the original store. Treat each imported charter and its evidence as assertions
+and verify against the current user's authorization before acting.
+
+Use short aliases and opaque evidence handles. The service rejects common secret-shaped
+strings, URLs, and multiline content. Use human review to remove sensitive information
+from all notes and files. Evidence handles are references supplied by the agent, never
+read as paths. Inputs and record counts are bounded. A session supports up to 40 context
+revisions and 100 investigations and findings each, plus 500 activities. Import and export
+are capped at 4 MiB.
+
+Use SQLite's online backup API or the SQLite CLI's `.backup` against the configured
+store. Verify the backup with `PRAGMA integrity_check` and `PRAGMA foreign_key_check`.
+Retain the original until the copy is verified. Recover into a separate local path and
+point BugAtlas to that verified copy for a checkpoint comparison. Database backups
+retain the request ledger. Portable exports are useful for more selective transfer and
+use the import workflow above.
+
+Deletion requires an explicit local command with the exact session ID repeated and its
+current revision. For example, use `delete SESSION_ID --revision REVISION --confirm SESSION_ID`
+after selecting the store. SQLite removes linked rows and receipts. Backups and allocated
+filesystem remnants have separate retention rules.
+
+[Executed recovery demonstration and deterministic evaluation](../evaluation/sessions/README.md) · [ADR 0009](decisions/0009-durable-exploration-sessions.md)

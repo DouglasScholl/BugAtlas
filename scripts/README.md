@@ -5,3 +5,5 @@ Run `python3 -I scripts/validate-template.py` at the repository root. The script
 Actions runs structure validation on PRs and pushes to `main`. The PR evidence job checks the scoped Conventional Commit title and the required PR template sections and attestations. Both PR jobs use the base branch validator. For a PR that changes the required labels, populate the body according to the current base branch validator so its evidence check can run. The contribution procedure governs review and integration. [Contributing](../CONTRIBUTING.md)
 
 Run `uv run --locked python scripts/evaluate-hypotheses.py --scale` for the Phase 06 offline comparison and synthetic scaling sample. [Evaluation protocol](../evaluation/hypotheses/README.md)
+
+Run `uv run --locked python scripts/demo-sessions.py` for the Phase 07 recovery demonstration. [Evaluation](../evaluation/sessions/README.md)

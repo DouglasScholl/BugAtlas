@@ -28,3 +28,23 @@ coverage was 0/1 and reached 1/1. Discovery of a second authorized surface chang
 supplied by the fictional fixture. The run exercised session mechanics through MCP.
 
 [Executed STDIO results and timings](stdio-demo.json) · [Deterministic scenario outcomes](invariants.json)
+
+## Observed measurements
+
+All 74 deterministic session cases passed. The complete suite passed 219 tests.
+The new Python modules and adapters reached 93.41% statement coverage.
+
+The recorded run used Linux, Python 3.12.14 and SQLite 3.53.1. The compact
+checkpoint was 2,797 UTF-8 bytes, measured as serialized structured content.
+Both processes negotiated MCP 2025-11-25.
+
+| Measurement | Observed |
+| --- | ---: |
+| Create, including first store initialization | 22.21 ms |
+| Durable writes after creation, median of 11 | 6.36 ms |
+| Recommendations, median of 5 | 16.63 ms |
+| New process through recovered checkpoint | 1114.27 ms |
+| Checkpoint tool call after the new handshake | 76.62 ms |
+
+Timings include local STDIO round trips. The end-to-end recovery sample also includes
+server startup, knowledge loading and the handshake. CI asserts outcomes and invariants.

@@ -2,7 +2,7 @@
 
 | Field | Status |
 | --- | --- |
-| Current phase | Phase 06 — heuristic engine, in integration review |
+| Current phase | Phase 07 — persistent sessions and coverage, in integration review |
 | Updated | 2026-12-01 |
 | Integrated in Phase 02 | YAML taxonomy, 100 defect patterns across 12 categories, 25 heuristics, typed catalog loading, validation and statistics CLI, and a catalog validation step in the Python CI matrix. |
 | Local verification | On CPython 3.12.14, 3.13.18 and 3.14.10, 34 tests passed on each version, along with catalog validation, Ruff and strict Mypy. Template validation, actionlint and a clean wheel install passed. Python 3.12 line coverage for the knowledge layer was 99.60% (251 of 252 statements). |
@@ -14,6 +14,8 @@
 | Phase 05 | Six Agent Skills, independent directory validation, 24 behavior fixtures, offline report generation and CI steps on `feat/agent-skills`. On Linux with CPython 3.12.14, 3.13.5 and 3.14.10, 102 tests passed on each version. On 3.12, the new utilities covered 301 of 304 statements (99.01%). [Architecture and examples](AGENT_SKILLS.md) |
 | Phase 05 integration | [PR #7](https://github.com/DouglasScholl/BugAtlas/pull/7) merged at `60d98da` after passing PR CI. Independent review evidence and live agent trials remain pending. |
 | Phase 06 | 32 versioned combination rules, bounded generation, three new read-only MCP tools, CLI integration, skill guidance, and a 44-case offline comparison. The local suite passed 145 tests with full engine statement coverage. [Engine](HEURISTIC_ENGINE.md) · [Measured results](../evaluation/hypotheses/README.md) |
-| Next priority | Complete Phase 06 hosted checks and independent human review, then consider separately authorized session and coverage management. |
+| Phase 06 integration | [PR #8](https://github.com/DouglasScholl/BugAtlas/pull/8) merged at `06ee288` with passing PR checks. Independent semantic review remains open. |
+| Phase 07 | Dedicated SQLite sessions, scoped opportunity coverage, persistent investigations and findings, portable reports and two-process MCP handoff. Locally, 219 tests passed and new session code reached 93.41% statement coverage. [Sessions](SESSIONS.md) · [Evaluation](../evaluation/sessions/README.md) |
+| Next priority | Complete Phase 07 hosted CI and independent human review. Phase 08 requires separate authorization. |
 
 See the [task board](agents/TASKS.md), [handoff](agents/HANDOFF.md), [roadmap](ROADMAP.md) and [decisions](decisions/README.md). Use Git for the history and update this summary when the state materially changes.
