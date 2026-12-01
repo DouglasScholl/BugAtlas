@@ -38,6 +38,9 @@ Phase 06 tests exercise rule schemas, exclusions and compatibility, generation l
 and deduplication, CLI output and real MCP STDIO. The Python matrix also validates the rule
 catalog and runs the offline hypothesis evaluation smoke. [Evaluation protocol](../evaluation/hypotheses/README.md)
 
+Phase 07 adds SQLite migration, revision conflict, lifecycle, portable import, reporting and
+coverage tests and a two-process STDIO recovery smoke test. [Session evaluation](../evaluation/sessions/README.md)
+
 ## Definition of Done
 
 1. Meet the task's observable acceptance criteria and keep changes within scope.

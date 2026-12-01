@@ -19,3 +19,4 @@ Keep historical ADRs. Link old and new records when replacing a decision and upd
 - [ADR 0006 — Local MCP STDIO adapter](0006-local-mcp-stdio.md)
 - [ADR 0007 — Portable Agent Skills and offline evaluation](0007-portable-agent-skills.md)
 - [ADR 0008 — Bounded contextual hypothesis generation](0008-bounded-contextual-hypotheses.md)
+- [ADR 0009 — Durable local exploration sessions](0009-durable-exploration-sessions.md)

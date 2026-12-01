@@ -1,0 +1,565 @@
+"""Typed session requests, records and portable reports."""
+
+import re
+from typing import Annotated, Literal, Self
+
+from pydantic import (
+    AfterValidator,
+    AwareDatetime,
+    BaseModel,
+    ConfigDict,
+    Field,
+    StringConstraints,
+    model_validator,
+)
+
+from ..hypothesis_models import HypothesisID, Origin
+from ..knowledge.models import Cost, Fact, RiskLevel
+
+SECRET_SHAPE = re.compile(
+    r"://|\b(?:authorization|cookie|set-cookie|password|secret|api[-_ ]?key|access[-_ ]?token)\s*[:=]"
+    r"|\bbearer\s+[\w.\-]{12,}|-----BEGIN .*PRIVATE KEY-----",
+    re.IGNORECASE,
+)
+
+
+def sanitized(value: str) -> str:
+    if (
+        "\n" in value
+        or "\r" in value
+        or any(ord(char) < 32 for char in value)
+        or SECRET_SHAPE.search(value)
+    ):
+        raise ValueError(
+            "Use a single sanitized note without URLs, credentials or raw logs."
+        )
+    return value
+
+
+Text = Annotated[
+    str,
+    StringConstraints(strip_whitespace=True, min_length=1, max_length=500),
+    AfterValidator(sanitized),
+]
+Label = Annotated[
+    str,
+    StringConstraints(strip_whitespace=True, min_length=1, max_length=100),
+    AfterValidator(sanitized),
+]
+Key = Annotated[str, StringConstraints(pattern=r"^[a-z][a-z0-9_]{0,63}$")]
+EvidenceID = Annotated[
+    str, StringConstraints(pattern=r"^[A-Za-z0-9][A-Za-z0-9_-]{0,79}$")
+]
+RequestID = Annotated[
+    str, StringConstraints(pattern=r"^[A-Za-z0-9][A-Za-z0-9_-]{0,99}$")
+]
+SessionID = Annotated[str, StringConstraints(pattern=r"^SES-[0-9a-f]{32}$")]
+InvestigationID = Annotated[str, StringConstraints(pattern=r"^INV-[0-9a-f]{32}$")]
+FindingID = Annotated[str, StringConstraints(pattern=r"^FND-[0-9a-f]{32}$")]
+OpportunityID = Annotated[str, StringConstraints(pattern=r"^OPP-[0-9a-f]{20}$")]
+KnowledgeID = Annotated[
+    str, StringConstraints(pattern=r"^[A-Z][A-Z0-9]+-[0-9]{3}$", max_length=20)
+]
+Fingerprint = Annotated[str, StringConstraints(pattern=r"^[0-9a-f]{64}$")]
+Revision = Annotated[int, Field(strict=True, ge=1, le=501)]
+PositiveCount = Annotated[int, Field(strict=True, ge=1, le=100_000)]
+CounterValue = Annotated[int, Field(strict=True, ge=0, le=100_000)]
+PageLimit = Annotated[int, Field(strict=True, ge=1, le=20)]
+PageOffset = Annotated[int, Field(strict=True, ge=0, le=500)]
+Notes = Annotated[tuple[Text, ...], Field(max_length=8)]
+KnowledgeIDs = Annotated[tuple[KnowledgeID, ...], Field(max_length=12)]
+Keys = Annotated[tuple[Key, ...], Field(max_length=16)]
+SessionStatus = Literal[
+    "created", "active", "paused", "blocked", "completed", "cancelled"
+]
+InvestigationStatus = Literal[
+    "planned", "in_progress", "blocked", "deferred", "finished"
+]
+Outcome = Literal[
+    "passed",
+    "confirmed_defect",
+    "suspected_defect",
+    "inconclusive",
+    "not_applicable",
+    "not_evaluated",
+]
+OpportunityStatus = Literal[
+    "unexplored",
+    "planned",
+    "in_progress",
+    "evaluated",
+    "partially_evaluated",
+    "blocked",
+    "deferred",
+    "not_applicable",
+    "out_of_scope",
+]
+Confidence = Literal["low", "medium", "high"]
+Classification = Literal[
+    "confirmed_defect",
+    "suspected_defect",
+    "requirement_ambiguity",
+    "usability_observation",
+    "environment_failure",
+    "inconclusive",
+    "not_a_defect",
+]
+Detail = Literal["compact", "detailed", "handoff", "defects"]
+
+
+class Record(BaseModel):
+    model_config = ConfigDict(extra="forbid", frozen=True, hide_input_in_errors=True)
+
+
+class Target(Record):
+    id: Key
+    label: Label
+    components: Keys
+    operations: Keys
+    conditions: Keys = ()
+
+
+class Surface(Record):
+    target: Key
+    component: Key
+    operation: Key
+    condition: Key | None = None
+    workflow: Key | None = None
+    state: Key | None = None
+    relationship: Key | None = None
+    hypothesis_id: HypothesisID | None = None
+    knowledge_ids: KnowledgeIDs = ()
+    disposition: Literal["unexplored", "blocked", "deferred", "not_applicable"] = (
+        "unexplored"
+    )
+    rationale: Text | None = None
+
+    @model_validator(mode="after")
+    def disposition_rationale(self) -> Self:
+        if self.disposition != "unexplored" and self.rationale is None:
+            raise ValueError("A non-default disposition requires a rationale.")
+        return self
+
+
+Surfaces = Annotated[tuple[Surface, ...], Field(max_length=30)]
+
+
+def surface_key(surface: Surface) -> tuple[str | None, ...]:
+    return (
+        surface.target,
+        surface.component,
+        surface.operation,
+        surface.condition,
+        surface.workflow,
+        surface.state,
+        surface.relationship,
+        surface.hypothesis_id,
+    )
+
+
+class SessionScope(Record):
+    environment: Label
+    targets: Annotated[tuple[Target, ...], Field(max_length=12)] = ()
+    exclusions: Notes = ()
+    excluded_targets: Keys = ()
+    excluded_operations: Keys = ()
+    excluded_conditions: Keys = ()
+    seeds: Surfaces = ()
+
+    def permits(self, surface: Surface) -> bool:
+        if (
+            surface.target in self.excluded_targets
+            or surface.operation in self.excluded_operations
+            or (
+                surface.condition is not None
+                and surface.condition in self.excluded_conditions
+            )
+        ):
+            return False
+        return any(
+            target.id == surface.target
+            and surface.component in target.components
+            and surface.operation in target.operations
+            and (surface.condition is None or surface.condition in target.conditions)
+            for target in self.targets
+        )
+
+    @model_validator(mode="after")
+    def validate_scope(self) -> Self:
+        if len({item.id for item in self.targets}) != len(self.targets):
+            raise ValueError("Target identifiers must be distinct.")
+        if len({surface_key(item) for item in self.seeds}) != len(self.seeds):
+            raise ValueError("Seed opportunities must be distinct.")
+        if any(not self.permits(item) for item in self.seeds):
+            raise ValueError("Seed opportunities must be within scope.")
+        return self
+
+
+class SessionContext(Record):
+    schema_version: Literal["1.0"] = "1.0"
+    summary: Text
+    surfaces: Surfaces = ()
+    facts: dict[Fact, Origin] = Field(default_factory=dict)
+    questions: Notes = ()
+
+    @model_validator(mode="after")
+    def distinct_surfaces(self) -> Self:
+        if len({surface_key(item) for item in self.surfaces}) != len(self.surfaces):
+            raise ValueError("Context opportunity dimensions must be distinct.")
+        return self
+
+
+class Budget(Record):
+    investigations: PositiveCount | None = None
+    hypotheses: PositiveCount | None = None
+    active_seconds: PositiveCount | None = None
+    interactions: PositiveCount | None = None
+
+
+class BudgetMeter(Record):
+    limit: int | None
+    used: int
+    remaining: int | None
+    source: Literal["system", "agent"]
+
+
+class BudgetStatus(Record):
+    investigations: BudgetMeter
+    hypotheses: BudgetMeter
+    active_seconds: BudgetMeter
+    interactions: BudgetMeter
+    exhausted: tuple[str, ...]
+
+
+class CreateSession(Record):
+    objective: Text
+    charter: Text
+    scope: SessionScope
+    context: SessionContext
+    constraints: Notes = ()
+    budget: Budget = Field(default_factory=Budget)
+
+
+class Write(Record):
+    expected_revision: Revision
+    request_id: RequestID
+
+
+class ContextChange(Write):
+    context: SessionContext
+
+
+class StatusChange(Write):
+    status: SessionStatus
+    rationale: Text
+
+
+class Receipt(Record):
+    session_id: SessionID
+    revision: Revision
+    entity_id: str | None = None
+
+
+class Header(Record):
+    id: SessionID
+    objective: Text
+    charter: Text
+    scope: SessionScope
+    constraints: Notes
+    budget: Budget
+    catalog_fingerprint: Fingerprint
+    status: SessionStatus
+    revision: Revision
+    context_revision: Revision
+    created_at: AwareDatetime
+    updated_at: AwareDatetime
+    active_since: AwareDatetime | None = None
+    elapsed_seconds: Annotated[float, Field(ge=0, allow_inf_nan=False)] = 0
+    completion_rationale: Text | None = None
+
+
+class ContextVersion(Record):
+    revision: Revision
+    session_revision: Revision
+    context: SessionContext
+    created_at: AwareDatetime
+
+
+class Evidence(Record):
+    reference: EvidenceID
+    observation: Text
+
+
+EvidenceNotes = Annotated[tuple[Evidence, ...], Field(max_length=8)]
+
+
+class HypothesisSource(Record):
+    kind: Literal["manual", "pattern", "generated"] = "manual"
+    hypothesis_id: HypothesisID | None = None
+    pattern_id: KnowledgeID | None = None
+    knowledge_ids: KnowledgeIDs = ()
+    catalog_fingerprint: Fingerprint | None = None
+
+    @model_validator(mode="after")
+    def source_identity(self) -> Self:
+        if (self.kind == "generated") != (self.hypothesis_id is not None) or (
+            self.kind == "pattern"
+        ) != (self.pattern_id is not None):
+            raise ValueError(
+                "Supply the matching source ID for a pattern or generated hypothesis."
+            )
+        if self.kind != "manual" and self.catalog_fingerprint is None:
+            raise ValueError(
+                "Catalog-backed hypotheses require the source fingerprint."
+            )
+        return self
+
+
+class InvestigationSpec(Record):
+    opportunity_id: OpportunityID
+    hypothesis: Text
+    source: HypothesisSource = Field(default_factory=HypothesisSource)
+    oracle: Text | None = None
+    oracle_source: Text | None = None
+    preconditions: Notes = ()
+    potential_impact: Text | None = None
+    cost: Cost = "unknown"
+    repeat_rationale: Text | None = None
+
+
+class RegisterInvestigation(Write):
+    action: Literal["register"]
+    investigation: InvestigationSpec
+
+
+class ProgressInvestigation(Write):
+    action: Literal["progress"]
+    investigation_id: InvestigationID
+    status: InvestigationStatus
+    rationale: Text
+
+
+class ReportInteractions(Write):
+    action: Literal["account_interactions"]
+    investigation_id: InvestigationID
+    interactions: PositiveCount
+
+
+ManageInvestigation = Annotated[
+    RegisterInvestigation | ProgressInvestigation | ReportInteractions,
+    Field(discriminator="action"),
+]
+
+
+class TestResult(Write):
+    investigation_id: InvestigationID
+    outcome: Outcome
+    observations: Annotated[tuple[Text, ...], Field(min_length=1, max_length=8)]
+    evidence: EvidenceNotes = ()
+    confidence: Confidence | None = None
+    interactions: CounterValue = 0
+
+
+class Investigation(Record):
+    id: InvestigationID
+    context_revision: Revision
+    spec: InvestigationSpec
+    surface: Surface
+    identity: Annotated[str, StringConstraints(pattern=r"^[0-9a-f]{64}$")]
+    status: InvestigationStatus = "planned"
+    outcome: Outcome = "not_evaluated"
+    observations: Notes = ()
+    evidence: EvidenceNotes = ()
+    confidence: Confidence | None = None
+    interactions: Annotated[int, Field(strict=True, ge=0)] = 0
+    progress_rationale: Text | None = None
+    created_at: AwareDatetime
+    updated_at: AwareDatetime
+
+
+class FindingReport(Record):
+    title: Text
+    classification: Classification
+    environment: Text | None = None
+    preconditions: Notes = ()
+    test_data: Notes = ()
+    steps: Notes = ()
+    expected_behavior: Text | None = None
+    oracle_source: Text | None = None
+    actual_behavior: Text
+    evidence: EvidenceNotes = ()
+    reproducibility: Text | None = None
+    potential_impact: Text | None = None
+    severity: RiskLevel | None = None
+    severity_rationale: Text | None = None
+    confidence: Confidence
+    confidence_rationale: Text
+    knowledge_ids: KnowledgeIDs = ()
+    limitations: Notes = ()
+    business_questions: Notes = ()
+
+    @model_validator(mode="after")
+    def report_evidence(self) -> Self:
+        if self.classification == "confirmed_defect" and not (
+            self.expected_behavior
+            and self.oracle_source
+            and self.reproducibility
+            and self.steps
+            and self.evidence
+        ):
+            raise ValueError(
+                "Confirmed findings require an oracle, reproduction steps and evidence references."
+            )
+        if self.severity and not self.severity_rationale:
+            raise ValueError("A severity requires a rationale.")
+        if len(set(self.knowledge_ids)) != len(self.knowledge_ids):
+            raise ValueError("Finding knowledge IDs must be distinct.")
+        if len({item.reference for item in self.evidence}) != len(self.evidence):
+            raise ValueError("Finding evidence handles must be distinct.")
+        return self
+
+
+class FindingWrite(Write):
+    investigation_id: InvestigationID
+    report: FindingReport
+
+
+class Finding(Record):
+    id: FindingID
+    investigation_id: InvestigationID
+    report: FindingReport
+    created_at: AwareDatetime
+
+
+EventKind = Literal[
+    "created",
+    "context_updated",
+    "status_changed",
+    "investigation_registered",
+    "investigation_progressed",
+    "interactions_reported",
+    "result_recorded",
+    "finding_recorded",
+]
+
+
+class Activity(Record):
+    revision: Revision
+    kind: EventKind
+    entity_id: Label | None = None
+    progress_status: InvestigationStatus | None = None
+    interaction_delta: CounterValue = 0
+    note: Text | None = None
+    timestamp: AwareDatetime
+
+
+class SessionExport(Record):
+    schema_version: Literal["1.0"] = "1.0"
+    session: Header
+    contexts: Annotated[tuple[ContextVersion, ...], Field(min_length=1, max_length=40)]
+    investigations: Annotated[tuple[Investigation, ...], Field(max_length=100)] = ()
+    findings: Annotated[tuple[Finding, ...], Field(max_length=100)] = ()
+    activities: Annotated[tuple[Activity, ...], Field(min_length=1, max_length=500)]
+
+
+class Opportunity(Record):
+    id: OpportunityID
+    surface: Surface
+    status: OpportunityStatus
+    evaluated_context_revision: Revision | None = None
+
+
+class Metric(Record):
+    numerator: int
+    denominator: int
+    ratio: float | None
+
+
+class Coverage(Record):
+    session_revision: Revision
+    context_revision: Revision
+    applicable_opportunities: Metric
+    investigation_completion: Metric
+    structural_evidence: Metric
+    counts: dict[OpportunityStatus, int]
+    distribution: dict[str, dict[str, dict[OpportunityStatus, int]]]
+    opportunities: tuple[Opportunity, ...]
+
+
+class Recommendation(Record):
+    kind: Literal[
+        "investigate",
+        "underexplored",
+        "missing_evidence",
+        "reproduce",
+        "resume",
+        "clarify",
+        "stop",
+        "hypothesis",
+    ]
+    reason: Text
+    opportunity_id: OpportunityID | None = None
+    investigation_id: InvestigationID | None = None
+    hypothesis_id: HypothesisID | None = None
+    knowledge_ids: KnowledgeIDs = ()
+    cost: Cost = "unknown"
+    impact: RiskLevel | None = None
+    relevance: float
+    contributions: dict[str, float]
+    priority: float
+
+
+class InvestigationSummary(Record):
+    id: InvestigationID
+    opportunity_id: OpportunityID
+    context_revision: Revision
+    hypothesis: Text
+    status: InvestigationStatus
+    outcome: Outcome
+
+
+class FindingSummary(Record):
+    id: FindingID
+    investigation_id: InvestigationID
+    title: Text
+    classification: Classification
+
+
+class SessionSummary(Record):
+    id: SessionID
+    revision: Revision
+    context_revision: Revision
+    status: SessionStatus
+    objective: Text
+    updated_at: AwareDatetime
+
+
+class Checkpoint(Record):
+    session: SessionSummary
+    charter: Text
+    scope: SessionScope
+    constraints: Notes
+    current_context: ContextVersion
+    catalog_fingerprint: Fingerprint
+    completion_rationale: Text | None = None
+    catalog_state: Literal["matched", "changed", "unavailable"]
+    active: tuple[InvestigationSummary, ...]
+    completed: tuple[InvestigationSummary, ...]
+    findings: tuple[FindingSummary, ...]
+    gaps: tuple[Opportunity, ...]
+    unresolved_questions: Notes
+    budget: BudgetStatus
+    recommendations: tuple[Recommendation, ...]
+    stale: bool
+    truncated: bool
+
+
+class SessionReport(Record):
+    checkpoint: Checkpoint
+    coverage: Coverage
+    detail: Detail
+    investigations: tuple[Investigation, ...] = ()
+    findings: tuple[Finding, ...] = ()
+    activities: tuple[Activity, ...] = ()
+    offset: int = 0
+    has_more: bool = False

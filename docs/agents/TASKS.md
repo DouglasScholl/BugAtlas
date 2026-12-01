@@ -10,6 +10,7 @@ Allocate sequential IDs such as `TASK-001` in coordination with task owners. Use
 | [TASK-004](#task-004--mcp-stdio-adapter) | MCP STDIO adapter | High | `REVIEW` | Phase 04 session | `feat/mcp-server` | 2026-12-01 |
 | [TASK-005](#task-005--agent-skills) | Portable Agent Skills | High | `REVIEW` | Phase 05 session | `feat/agent-skills` | 2026-12-01 |
 | [TASK-006](#task-006--heuristic-engine) | Contextual hypothesis generation | High | `REVIEW` | Phase 06 session | `feat/heuristic-engine` | 2026-12-01 |
+| [TASK-007](#task-007--persistent-sessions-and-coverage) | Persistent sessions and coverage | High | `REVIEW` | Phase 07 session | `feat/session-coverage-management` | 2026-12-01 |
 
 ## TASK-001 — Repository bootstrap
 
@@ -70,7 +71,14 @@ Allocate sequential IDs such as `TASK-001` in coordination with task owners. Use
 - Scope — source rule schema and initial catalog, deterministic generation engine, CLI and MCP contracts, skills integration, offline comparisons, measurements and CI.
 - Dependencies — Phase 05 integrated on `main` at `60d98da`. The baseline passed.
 - Evidence — [engine guide](../HEURISTIC_ENGINE.md), [offline evaluation](../../evaluation/hypotheses/README.md) and [checkpoint](CHECKPOINTS.md#task-006--heuristic-engine-verification).
-- Integration — Review the current head, confirm safeguards and obtain independent human workflow approval. Rule and evaluation semantic review should precede any efficacy claims. [Handoff](HANDOFF.md#task-006--heuristic-engine)
+- Integration — [PR #8](https://github.com/DouglasScholl/BugAtlas/pull/8) merged at `06ee288` with passing PR checks. The review history was empty when checked at Phase 07 entry. Rule and evaluation semantic review remain open.
+
+## TASK-007 — Persistent sessions and coverage
+
+- Scope — separate revisioned SQLite store, lifecycle, investigation and finding records, scoped coverage, recommendations, budgets, recoverable checkpoints, reports and local transfer.
+- Dependencies — integrated Phase 06 at `06ee288`. The baseline passed.
+- Evidence — [session guide](../SESSIONS.md), [offline evaluation](../../evaluation/sessions/README.md), [checkpoint](CHECKPOINTS.md#task-007--session-verification) and [handoff](HANDOFF.md#task-007--persistent-sessions).
+- Integration — confirm current-head hosted checks, required safeguards and independent human approval of workflow changes.
 
 ## States
 

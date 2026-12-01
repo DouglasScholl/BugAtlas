@@ -10,6 +10,7 @@ Use the [checkpoint template](../../templates/CHECKPOINT.md) after planning, fun
 | TASK-004 | [MCP verification](#task-004--mcp-verification) | `feat/mcp-server` | 2026-12-01 |
 | TASK-005 | [Skill validation](#task-005--skill-validation) | `feat/agent-skills` | 2026-12-01 |
 | TASK-006 | [Heuristic engine verification](#task-006--heuristic-engine-verification) | `feat/heuristic-engine` | 2026-12-01 |
+| TASK-007 | [Session verification](#task-007--session-verification) | `feat/session-coverage-management` | 2026-12-01 |
 
 Record the full SHA and branch availability. Describe staged and unstaged changes and worktree access. Publish the checkpoint on the authorized branch or in the official tracker. If a session stops unexpectedly, recover the most recent accessible checkpoint using the [protocol](PROTOCOL.md).
 
@@ -106,3 +107,11 @@ Record the full SHA and branch availability. Describe staged and unstaged change
 - Local checks — 145 tests passed. Linux CPython 3.12.14 recorded 403 of 403 statements covered in the engine, hypothesis contracts and rule validator. The complete package covered 1,838 of 1,879 statements (97.82%). Ruff, strict Mypy, actionlint, repository template validation and all smoke checks passed. The official SDK negotiated STDIO and exercised all three new tools and sanitized errors.
 - Evidence — the [evaluation](../../evaluation/hypotheses/README.md) reports three executed arms on 44 authored cases, including 30 held out. The [worked CLI records](../../evaluation/hypotheses/examples.json) include full provenance and rejected and incomplete outcomes.
 - Integration — pending the current head's hosted checks and independent human workflow review. Rule quality and fixture judgments need semantic review.
+
+## TASK-007 — Session verification
+
+- Base — `06ee2888ce30c9178f52ee822546a9fc9dded12f` on private `main`. GitHub confirmed the Phase 06 merge and returned an empty review history for [PR #8](https://github.com/DouglasScholl/BugAtlas/pull/8).
+- Baseline — 145 tests passed on CPython 3.12.14 with catalog, skills, behavioral fixture, rule, index, retrieval, heuristic and STDIO checks, plus Ruff, Mypy and template validation.
+- Local validation — 219 tests passed on Linux with CPython 3.12.14. New session modules and adapters covered 1,119 of 1,198 statements (93.41%). The complete package covered 2,973 of 3,095 (96.06%). Existing checks, strict Mypy, Ruff and actionlint passed.
+- Evidence — the [evaluation](../../evaluation/sessions/README.md) records lifecycle and portability checks and an executed two-process official SDK recovery of a fictional session.
+- Integration — current-head hosted checks and independent workflow approval remain required. Recommendation usefulness still needs independent QA judgment.

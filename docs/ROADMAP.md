@@ -8,7 +8,7 @@
 | 04 | MCP Server | Expose the catalog and contextual retrieval through local MCP STDIO. [MCP guide](MCP.md) |
 | 05 | Agent Skills | Six portable exploratory QA skills, offline validation and behavioral evaluation fixtures. [Agent Skills](AGENT_SKILLS.md) |
 | 06 | Heuristic Engine | Combine compatible testing dimensions into contextual hypotheses with explainable ranking and offline evaluation. [Heuristic engine](HEURISTIC_ENGINE.md) |
-| 07 | Session and Coverage Management | Track hypotheses, findings, progress and coverage gaps. Support reproducible evidence reporting. |
+| 07 | Session and Coverage Management | Persist hypotheses, findings and context, measure scoped opportunity coverage and recover across agents. [Sessions](SESSIONS.md) |
 | 08 | Benchmark Framework | Create an intentionally defective demo application and a reproducible evaluation procedure. |
 | 09 | Public Release Preparation | Finish documentation, security review, packaging, installation experience and release validation. |
 

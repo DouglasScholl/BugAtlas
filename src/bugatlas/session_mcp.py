@@ -1,0 +1,132 @@
+"""Typed local session tools over the shared domain service."""
+
+from collections.abc import Callable, Iterator
+from contextlib import contextmanager
+from functools import cache
+
+from mcp.server.fastmcp import FastMCP
+from mcp.server.fastmcp.exceptions import ToolError
+from mcp.types import ToolAnnotations
+from pydantic import ValidationError
+
+from .sessions.models import (
+    Checkpoint,
+    ContextChange,
+    Coverage,
+    CreateSession,
+    Detail,
+    FindingWrite,
+    ManageInvestigation,
+    PageLimit,
+    PageOffset,
+    Receipt,
+    Recommendation,
+    RequestID,
+    Revision,
+    SessionID,
+    SessionReport,
+    SessionSummary,
+    StatusChange,
+    TestResult,
+)
+from .sessions.service import SessionService
+from .sessions.store import SessionError
+
+READ = ToolAnnotations(
+    readOnlyHint=True, destructiveHint=False, idempotentHint=True, openWorldHint=False
+)
+WRITE = ToolAnnotations(
+    readOnlyHint=False, destructiveHint=False, idempotentHint=True, openWorldHint=False
+)
+
+
+def register_session_tools(app: FastMCP, factory: Callable[[], SessionService]) -> None:
+    service = cache(factory)
+
+    @contextmanager
+    def configured_session() -> Iterator[SessionService]:
+        try:
+            yield service()
+        except SessionError as error:
+            raise ToolError(f"{error.code}: {error}") from None
+        except ValidationError:
+            raise ToolError(
+                "invalid_session_data: Check the argument schema or verify the stored data."
+            ) from None
+
+    @app.tool(annotations=WRITE)
+    def create_test_session(session: CreateSession, request_id: RequestID) -> Receipt:
+        """Create a durable charter using sanitized data and explicit scope."""
+        with configured_session() as service:
+            return service.create(session, request_id)
+
+    @app.tool(annotations=READ)
+    def get_test_session(session_id: SessionID) -> SessionSummary:
+        """Read the status and revision for one session."""
+        with configured_session() as service:
+            return service.show(session_id)
+
+    @app.tool(annotations=WRITE)
+    def update_session_context(session_id: SessionID, change: ContextChange) -> Receipt:
+        """Append a context revision within the original authorization."""
+        with configured_session() as service:
+            return service.update_context(session_id, change)
+
+    @app.tool(annotations=WRITE)
+    def manage_investigation(
+        session_id: SessionID, change: ManageInvestigation
+    ) -> Receipt:
+        """Register a scoped investigation or change its progress state."""
+        with configured_session() as service:
+            return service.manage_investigation(session_id, change)
+
+    @app.tool(annotations=WRITE)
+    def record_test_result(session_id: SessionID, result: TestResult) -> Receipt:
+        """Record an outcome and sanitized evidence handles for a started investigation."""
+        with configured_session() as service:
+            return service.record_result(session_id, result)
+
+    @app.tool(annotations=WRITE)
+    def record_finding(session_id: SessionID, finding: FindingWrite) -> Receipt:
+        """Store one structured finding backed by its linked investigation."""
+        with configured_session() as service:
+            return service.record_finding(session_id, finding)
+
+    @app.tool(annotations=READ)
+    def get_exploration_coverage(session_id: SessionID) -> Coverage:
+        """Read current opportunity coverage and explicit denominators."""
+        with configured_session() as service:
+            return service.coverage(session_id)
+
+    @app.tool(annotations=READ)
+    def suggest_next_investigation(
+        session_id: SessionID, limit: PageLimit = 5
+    ) -> tuple[Recommendation, ...]:
+        """Rank scoped opportunities, follow-ups and stopping conditions."""
+        with configured_session() as service:
+            return service.recommendations(session_id, limit)
+
+    @app.tool(annotations=WRITE)
+    def manage_session_status(session_id: SessionID, change: StatusChange) -> Receipt:
+        """Move the session to an allowed lifecycle state with a rationale."""
+        with configured_session() as service:
+            return service.change_status(session_id, change)
+
+    @app.tool(annotations=READ)
+    def get_session_checkpoint(
+        session_id: SessionID, known_revision: Revision | None = None
+    ) -> Checkpoint:
+        """Recover current context and identify a stale checkpoint after reconnecting."""
+        with configured_session() as service:
+            return service.checkpoint(session_id, known_revision)
+
+    @app.tool(annotations=READ)
+    def generate_session_report(
+        session_id: SessionID,
+        detail: Detail = "compact",
+        limit: PageLimit = 5,
+        offset: PageOffset = 0,
+    ) -> SessionReport:
+        """Return a structured compact, detailed, defect or handoff report."""
+        with configured_session() as service:
+            return service.report(session_id, detail, limit=limit, offset=offset)

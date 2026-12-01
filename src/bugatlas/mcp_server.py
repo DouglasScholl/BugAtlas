@@ -30,6 +30,9 @@ from .knowledge import CatalogValidationError
 from .knowledge.models import CombinationRule, DefectPattern, Heuristic, RuleID
 from .retrieval import EntryNotFoundError, Match, Relation, Retrieval
 from .retrieval_index import IndexError, fingerprint
+from .session_mcp import register_session_tools
+from .sessions.service import SessionService
+from .sessions.store import default_store
 
 INSTRUCTIONS = (
     "Use BugAtlas to discover QA knowledge for authorized test environments. "
@@ -56,6 +59,7 @@ class ServerConfig(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True, hide_input_in_errors=True)
     root: Path = Path("knowledge")
     index: Path | None = None
+    session_store: Path | None = None
     log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR"] = "WARNING"
     default_limit: Limit = 5
     max_limit: Limit = 20
@@ -168,6 +172,9 @@ def create_server(config: ServerConfig) -> FastMCP:
     if config.default_limit > config.max_limit:
         raise ValueError("Default result limit exceeds maximum.")
     engine = Retrieval(config.root, config.index)
+    session_path = config.session_store or default_store()
+    if session_path.resolve() == engine.index:
+        raise ValueError("Choose separate session and knowledge database paths.")
     if engine.get_index_status().state != "valid":
         if config.freshness == "require":
             engine.validate_index()
@@ -488,6 +495,12 @@ def create_server(config: ServerConfig) -> FastMCP:
         """Explain a short evidence-driven workflow for authorized functional QA."""
         return INSTRUCTIONS
 
+    register_session_tools(
+        app,
+        lambda: SessionService(
+            session_path, catalog_fingerprint, retrieval=engine, planner=planner
+        ),
+    )
     return app
 
 
@@ -500,6 +513,7 @@ def add_mcp_commands(
     serve.add_argument("--transport", choices=("stdio",), default="stdio")
     serve.add_argument("--root", type=Path)
     serve.add_argument("--index", type=Path)
+    serve.add_argument("--session-store", type=Path)
     serve.add_argument("--log-level", choices=("DEBUG", "INFO", "WARNING", "ERROR"))
     serve.add_argument("--freshness", choices=("rebuild", "require"))
     for field in ("default-limit", "max-limit", "max-context-bytes"):

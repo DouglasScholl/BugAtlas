@@ -14,3 +14,5 @@ Use when an observation already exists. If the user asks what to test next, begi
 5. Return a concise finding with observation, oracle, attempts, evidence references, classification, confidence, impact, limits and follow-up. Keep root cause unassigned without separate evidence. Severity reflects impact and may be uncertain even when the symptom is well evidenced.
 
 Stop when attempts no longer change the diagnosis, the budget ends, or the next action exceeds scope. Keep related symptoms together when they share the demonstrated violation.
+
+When using a persistent session, register the intended opportunity and start progress before acting. Record observations and their provenance as a result, with sanitized evidence handles and previously unreported interactions. Capture the result you actually observed even when execution must stop.

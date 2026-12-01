@@ -13,6 +13,7 @@ MAX_INSTRUCTION_LINES = 500
 REQUIRED_FILES = {
     "exploratory-testing": (
         "references/methodology.md",
+        "references/session-mcp.md",
         "references/workflow.md",
         "references/stopping-criteria.md",
         "assets/exploration-charter.md",

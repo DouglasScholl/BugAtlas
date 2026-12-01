@@ -59,3 +59,11 @@ Use the [handoff template](../../templates/HANDOFF.md) to record a transfer. Kee
 - Evidence — [checkpoint](CHECKPOINTS.md#task-006--heuristic-engine-verification), [offline measurements](../../evaluation/hypotheses/README.md) and [ADR 0008](../decisions/0008-bounded-contextual-hypotheses.md).
 - Open review — verify current-head CI and repository safeguards and obtain independent human workflow approval. Independently review the new rule catalog and fixture judgments before interpreting them as measures of practical QA quality.
 - Next action — integrate Phase 06 through the contribution workflow. Session and coverage management is the next implementation phase and requires separate authorization.
+
+## TASK-007 — Persistent sessions
+
+- Branch — `feat/session-coverage-management`, based on integrated Phase 06 at `06ee288`.
+- Changes — independent SQLite migrations and revisions, append-only history, exact write replay, explicit coverage, scoped recommendations and portable QA reports. CLI and MCP share the domain service. Six Agent Skills can recover and continue sessions. [Architecture and procedures](../SESSIONS.md)
+- Evidence — [local results](CHECKPOINTS.md#task-007--session-verification) and the [executed recovery demonstration](../../evaluation/sessions/stdio-demo.json).
+- Open review — verify hosted checks and repository safeguards on the current PR, then obtain independent workflow approval. Recorded measurements describe local fixture mechanics and latency.
+- Next action — integrate Phase 07 through the established review workflow. The Phase 08 autonomous benchmark needs separate authorization.

@@ -21,7 +21,7 @@ from bugatlas.retrieval import Retrieval
 from bugatlas.retrieval_index import IndexError
 
 ROOT = Path(__file__).resolve().parents[2] / "knowledge"
-TOOLS = {
+KNOWLEDGE_TOOLS = {
     "get_catalog_info",
     "get_taxonomy",
     "search_bug_patterns",
@@ -33,6 +33,19 @@ TOOLS = {
     "generate_test_hypotheses",
     "explain_test_hypothesis",
     "get_combination_rule",
+}
+TOOLS = KNOWLEDGE_TOOLS | {
+    "create_test_session",
+    "get_test_session",
+    "update_session_context",
+    "manage_investigation",
+    "record_test_result",
+    "record_finding",
+    "get_exploration_coverage",
+    "suggest_next_investigation",
+    "manage_session_status",
+    "get_session_checkpoint",
+    "generate_session_report",
 }
 
 
@@ -111,7 +124,9 @@ def test_mcp_tools(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
                 for item in available
             )
             assert all(
-                item.annotations and item.annotations.readOnlyHint for item in available
+                item.annotations and item.annotations.readOnlyHint
+                for item in available
+                if item.name in KNOWLEDGE_TOOLS
             )
 
             async def call(name: str, arguments: dict | None = None) -> dict:

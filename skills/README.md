@@ -13,6 +13,10 @@ The [catalog](../knowledge/README.md) holds patterns and heuristics. [Retrieval]
 
 Only the matching skill needs to load at first. For full sessions, the primary skill hands summaries to the relevant named skills as the workflow progresses. Each skill remains usable independently. If skill composition is unavailable in a host, use the primary workflow's concise guidance or invoke individual skills where the host allows. Supporting references and templates are linked within their own skill folder. The descriptions fit the portable two-field frontmatter and the skills use no client-specific hooks, preapproved tools or required scripts.
 
+For shared or interrupted work, use the optional persistent session tools. The primary skill
+links their live-schema workflow. Keep one-off requests lightweight and use session-local notes
+when durable tools are unavailable. [Session architecture](../docs/SESSIONS.md)
+
 ## Install from a private checkout
 
 1. Use the authenticated private checkout at a chosen revision. Choose the project or user skills directory in the table, then create the parent directory if needed. Use one location per client to avoid duplicate names.

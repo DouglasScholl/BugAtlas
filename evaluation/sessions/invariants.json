@@ -1,0 +1,377 @@
+{
+  "method": "Deterministic structural evaluation with isolated fixtures",
+  "passed": 74,
+  "scenarios": [
+    {
+      "scenario": "test_session_tool_contracts_and_safe_errors",
+      "status": "passed",
+      "suite": "tests.integration.test_session_mcp"
+    },
+    {
+      "scenario": "test_all_session_lifecycle_edges[created-created]",
+      "status": "passed",
+      "suite": "tests.integration.test_sessions"
+    },
+    {
+      "scenario": "test_all_session_lifecycle_edges[created-active]",
+      "status": "passed",
+      "suite": "tests.integration.test_sessions"
+    },
+    {
+      "scenario": "test_all_session_lifecycle_edges[created-paused]",
+      "status": "passed",
+      "suite": "tests.integration.test_sessions"
+    },
+    {
+      "scenario": "test_all_session_lifecycle_edges[created-blocked]",
+      "status": "passed",
+      "suite": "tests.integration.test_sessions"
+    },
+    {
+      "scenario": "test_all_session_lifecycle_edges[created-completed]",
+      "status": "passed",
+      "suite": "tests.integration.test_sessions"
+    },
+    {
+      "scenario": "test_all_session_lifecycle_edges[created-cancelled]",
+      "status": "passed",
+      "suite": "tests.integration.test_sessions"
+    },
+    {
+      "scenario": "test_all_session_lifecycle_edges[active-created]",
+      "status": "passed",
+      "suite": "tests.integration.test_sessions"
+    },
+    {
+      "scenario": "test_all_session_lifecycle_edges[active-active]",
+      "status": "passed",
+      "suite": "tests.integration.test_sessions"
+    },
+    {
+      "scenario": "test_all_session_lifecycle_edges[active-paused]",
+      "status": "passed",
+      "suite": "tests.integration.test_sessions"
+    },
+    {
+      "scenario": "test_all_session_lifecycle_edges[active-blocked]",
+      "status": "passed",
+      "suite": "tests.integration.test_sessions"
+    },
+    {
+      "scenario": "test_all_session_lifecycle_edges[active-completed]",
+      "status": "passed",
+      "suite": "tests.integration.test_sessions"
+    },
+    {
+      "scenario": "test_all_session_lifecycle_edges[active-cancelled]",
+      "status": "passed",
+      "suite": "tests.integration.test_sessions"
+    },
+    {
+      "scenario": "test_all_session_lifecycle_edges[paused-created]",
+      "status": "passed",
+      "suite": "tests.integration.test_sessions"
+    },
+    {
+      "scenario": "test_all_session_lifecycle_edges[paused-active]",
+      "status": "passed",
+      "suite": "tests.integration.test_sessions"
+    },
+    {
+      "scenario": "test_all_session_lifecycle_edges[paused-paused]",
+      "status": "passed",
+      "suite": "tests.integration.test_sessions"
+    },
+    {
+      "scenario": "test_all_session_lifecycle_edges[paused-blocked]",
+      "status": "passed",
+      "suite": "tests.integration.test_sessions"
+    },
+    {
+      "scenario": "test_all_session_lifecycle_edges[paused-completed]",
+      "status": "passed",
+      "suite": "tests.integration.test_sessions"
+    },
+    {
+      "scenario": "test_all_session_lifecycle_edges[paused-cancelled]",
+      "status": "passed",
+      "suite": "tests.integration.test_sessions"
+    },
+    {
+      "scenario": "test_all_session_lifecycle_edges[blocked-created]",
+      "status": "passed",
+      "suite": "tests.integration.test_sessions"
+    },
+    {
+      "scenario": "test_all_session_lifecycle_edges[blocked-active]",
+      "status": "passed",
+      "suite": "tests.integration.test_sessions"
+    },
+    {
+      "scenario": "test_all_session_lifecycle_edges[blocked-paused]",
+      "status": "passed",
+      "suite": "tests.integration.test_sessions"
+    },
+    {
+      "scenario": "test_all_session_lifecycle_edges[blocked-blocked]",
+      "status": "passed",
+      "suite": "tests.integration.test_sessions"
+    },
+    {
+      "scenario": "test_all_session_lifecycle_edges[blocked-completed]",
+      "status": "passed",
+      "suite": "tests.integration.test_sessions"
+    },
+    {
+      "scenario": "test_all_session_lifecycle_edges[blocked-cancelled]",
+      "status": "passed",
+      "suite": "tests.integration.test_sessions"
+    },
+    {
+      "scenario": "test_all_session_lifecycle_edges[completed-created]",
+      "status": "passed",
+      "suite": "tests.integration.test_sessions"
+    },
+    {
+      "scenario": "test_all_session_lifecycle_edges[completed-active]",
+      "status": "passed",
+      "suite": "tests.integration.test_sessions"
+    },
+    {
+      "scenario": "test_all_session_lifecycle_edges[completed-paused]",
+      "status": "passed",
+      "suite": "tests.integration.test_sessions"
+    },
+    {
+      "scenario": "test_all_session_lifecycle_edges[completed-blocked]",
+      "status": "passed",
+      "suite": "tests.integration.test_sessions"
+    },
+    {
+      "scenario": "test_all_session_lifecycle_edges[completed-completed]",
+      "status": "passed",
+      "suite": "tests.integration.test_sessions"
+    },
+    {
+      "scenario": "test_all_session_lifecycle_edges[completed-cancelled]",
+      "status": "passed",
+      "suite": "tests.integration.test_sessions"
+    },
+    {
+      "scenario": "test_all_session_lifecycle_edges[cancelled-created]",
+      "status": "passed",
+      "suite": "tests.integration.test_sessions"
+    },
+    {
+      "scenario": "test_all_session_lifecycle_edges[cancelled-active]",
+      "status": "passed",
+      "suite": "tests.integration.test_sessions"
+    },
+    {
+      "scenario": "test_all_session_lifecycle_edges[cancelled-paused]",
+      "status": "passed",
+      "suite": "tests.integration.test_sessions"
+    },
+    {
+      "scenario": "test_all_session_lifecycle_edges[cancelled-blocked]",
+      "status": "passed",
+      "suite": "tests.integration.test_sessions"
+    },
+    {
+      "scenario": "test_all_session_lifecycle_edges[cancelled-completed]",
+      "status": "passed",
+      "suite": "tests.integration.test_sessions"
+    },
+    {
+      "scenario": "test_all_session_lifecycle_edges[cancelled-cancelled]",
+      "status": "passed",
+      "suite": "tests.integration.test_sessions"
+    },
+    {
+      "scenario": "test_sqlite_schema_migrates_and_keeps_data",
+      "status": "passed",
+      "suite": "tests.integration.test_sessions"
+    },
+    {
+      "scenario": "test_non_session_db_and_future_version_are_preserved",
+      "status": "passed",
+      "suite": "tests.integration.test_sessions"
+    },
+    {
+      "scenario": "test_index_cannot_rebuild_over_durable_sessions",
+      "status": "passed",
+      "suite": "tests.integration.test_sessions"
+    },
+    {
+      "scenario": "test_context_revision_staleness_and_coverage_denominator",
+      "status": "passed",
+      "suite": "tests.integration.test_sessions"
+    },
+    {
+      "scenario": "test_missing_denominator_and_dispositions",
+      "status": "passed",
+      "suite": "tests.integration.test_sessions"
+    },
+    {
+      "scenario": "test_outcome_is_independent_of_finished_progress[passed-evaluated]",
+      "status": "passed",
+      "suite": "tests.integration.test_sessions"
+    },
+    {
+      "scenario": "test_outcome_is_independent_of_finished_progress[suspected_defect-partially_evaluated]",
+      "status": "passed",
+      "suite": "tests.integration.test_sessions"
+    },
+    {
+      "scenario": "test_outcome_is_independent_of_finished_progress[inconclusive-partially_evaluated]",
+      "status": "passed",
+      "suite": "tests.integration.test_sessions"
+    },
+    {
+      "scenario": "test_outcome_is_independent_of_finished_progress[not_applicable-not_applicable]",
+      "status": "passed",
+      "suite": "tests.integration.test_sessions"
+    },
+    {
+      "scenario": "test_outcome_is_independent_of_finished_progress[not_evaluated-unexplored]",
+      "status": "passed",
+      "suite": "tests.integration.test_sessions"
+    },
+    {
+      "scenario": "test_outcome_is_independent_of_finished_progress[confirmed_defect-evaluated]",
+      "status": "passed",
+      "suite": "tests.integration.test_sessions"
+    },
+    {
+      "scenario": "test_replays_duplicates_and_deliberate_regression",
+      "status": "passed",
+      "suite": "tests.integration.test_sessions"
+    },
+    {
+      "scenario": "test_progress_reset_and_context_prevents_stale_start",
+      "status": "passed",
+      "suite": "tests.integration.test_sessions"
+    },
+    {
+      "scenario": "test_budget_counts_actual_reports_and_time",
+      "status": "passed",
+      "suite": "tests.integration.test_sessions"
+    },
+    {
+      "scenario": "test_distinct_hypothesis_budget_and_catalog_fingerprint",
+      "status": "passed",
+      "suite": "tests.integration.test_sessions"
+    },
+    {
+      "scenario": "test_confirmed_findings_and_skill_schema",
+      "status": "passed",
+      "suite": "tests.integration.test_sessions"
+    },
+    {
+      "scenario": "test_recommendations_missing_evidence_and_reproduction",
+      "status": "passed",
+      "suite": "tests.integration.test_sessions"
+    },
+    {
+      "scenario": "test_actual_retrieval_and_heuristic_recommendations",
+      "status": "passed",
+      "suite": "tests.integration.test_sessions"
+    },
+    {
+      "scenario": "test_export_import_collision_roundtrip_and_tamper",
+      "status": "passed",
+      "suite": "tests.integration.test_sessions"
+    },
+    {
+      "scenario": "test_append_only_history_and_explicit_deletion",
+      "status": "passed",
+      "suite": "tests.integration.test_sessions"
+    },
+    {
+      "scenario": "test_concurrent_clients_contend_on_one_revision",
+      "status": "passed",
+      "suite": "tests.integration.test_sessions"
+    },
+    {
+      "scenario": "test_sensitive_shape_rejected[Cookie: fixture]",
+      "status": "passed",
+      "suite": "tests.integration.test_sessions"
+    },
+    {
+      "scenario": "test_sensitive_shape_rejected[https://example.invalid/secret]",
+      "status": "passed",
+      "suite": "tests.integration.test_sessions"
+    },
+    {
+      "scenario": "test_sensitive_shape_rejected[api_key=fixture]",
+      "status": "passed",
+      "suite": "tests.integration.test_sessions"
+    },
+    {
+      "scenario": "test_sensitive_shape_rejected[Authorization: bearer fixture]",
+      "status": "passed",
+      "suite": "tests.integration.test_sessions"
+    },
+    {
+      "scenario": "test_sensitive_shape_rejected[Multiline\\nraw log fixture]",
+      "status": "passed",
+      "suite": "tests.integration.test_sessions"
+    },
+    {
+      "scenario": "test_sensitive_shape_rejected[Bearer longopaque987654321]",
+      "status": "passed",
+      "suite": "tests.integration.test_sessions"
+    },
+    {
+      "scenario": "test_cli_local_portability_and_markdown",
+      "status": "passed",
+      "suite": "tests.integration.test_sessions"
+    },
+    {
+      "scenario": "test_revisions_separate_legitimate_contextual_comparisons",
+      "status": "passed",
+      "suite": "tests.integration.test_sessions"
+    },
+    {
+      "scenario": "test_uncommitted_process_exit_preserves_last_revision",
+      "status": "passed",
+      "suite": "tests.integration.test_sessions"
+    },
+    {
+      "scenario": "test_portable_header_cannot_disagree_with_activity[status]",
+      "status": "passed",
+      "suite": "tests.integration.test_sessions"
+    },
+    {
+      "scenario": "test_portable_header_cannot_disagree_with_activity[active_since]",
+      "status": "passed",
+      "suite": "tests.integration.test_sessions"
+    },
+    {
+      "scenario": "test_portable_header_cannot_disagree_with_activity[elapsed_seconds]",
+      "status": "passed",
+      "suite": "tests.integration.test_sessions"
+    },
+    {
+      "scenario": "test_portable_header_cannot_disagree_with_activity[context_revision]",
+      "status": "passed",
+      "suite": "tests.integration.test_sessions"
+    },
+    {
+      "scenario": "test_portable_header_cannot_disagree_with_activity[completion_rationale]",
+      "status": "passed",
+      "suite": "tests.integration.test_sessions"
+    },
+    {
+      "scenario": "test_reporting_sections_and_logical_deletion_of_linked_data",
+      "status": "passed",
+      "suite": "tests.integration.test_sessions"
+    },
+    {
+      "scenario": "test_active_time_exhaustion_survives_restart",
+      "status": "passed",
+      "suite": "tests.integration.test_sessions"
+    }
+  ],
+  "schema_version": "1.0"
+}

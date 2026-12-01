@@ -42,6 +42,10 @@ reasoning strategies, and the new engine combines rules and supplied context to 
 explainable functional investigations. These hypotheses guide QA planning and require separate
 product oracles and observed evidence before a defect can be confirmed.
 
+Phase 07 adds [persistent exploration sessions](docs/SESSIONS.md) with revisioned
+investigations and findings, scoped coverage, ranked next steps and recoverable handoff
+checkpoints. The session database is separate from the derived knowledge index.
+
 The development environment uses Python 3.12+, uv, Pytest with coverage, Ruff, Mypy and GitHub Actions. [Architecture decisions](docs/decisions/README.md)
 
 ## Development

@@ -1,0 +1,24 @@
+{
+  "objective": "Explore persistence and reopen behavior for a fictional helpdesk ticket.",
+  "charter": "Use dedicated synthetic tickets and inspect only the editor and reopen view.",
+  "scope": {
+    "environment": "Fictional Helpdesk staging fixture",
+    "targets": [
+      {
+        "id": "tickets",
+        "label": "Dedicated synthetic tickets",
+        "components": ["form", "dropdown"],
+        "operations": ["update", "read"],
+        "conditions": ["dependent_values"]
+      }
+    ],
+    "exclusions": ["Production, deletion and customer records are outside this charter."],
+    "excluded_operations": ["delete"],
+    "seeds": [
+      {"target": "tickets", "component": "form", "operation": "update", "condition": "dependent_values"}
+    ]
+  },
+  "context": {"summary": "The fictional editor and one controlled ticket are available."},
+  "constraints": ["Use only synthetic records and sanitized evidence handles."],
+  "budget": {"investigations": 4, "hypotheses": 3, "interactions": 10}
+}

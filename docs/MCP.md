@@ -105,6 +105,18 @@ directory keeps the original tools and returns `rules_unavailable` on hypothesis
 A malformed installed rule catalog fails startup validation. The new tools use the same
 server result ceiling, serialized input checks and sanitized errors. [Requests and examples](HEURISTIC_ENGINE.md)
 
+### Persistent session tools
+
+Configure the dedicated database with `--session-store` or `BUGATLAS_SESSION_STORE`.
+It is opened lazily when the first session tool is called. The original knowledge tools
+continue to use the independent derived index.
+
+The eleven session tools support charter creation, context and status mutations,
+investigations, results and findings, coverage, recommendations, checkpoints and reports.
+Read and write hints are distinct. Use the current revision for a new write and the same
+request ID for an exact retry. File transfer and deletion use the local CLI.
+[Tool names and arguments](../skills/exploratory-testing/references/session-mcp.md) · [Storage and contracts](SESSIONS.md)
+
 ## Client setup
 
 | Client | Setup | Verification |
