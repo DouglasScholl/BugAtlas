@@ -30,6 +30,12 @@ Phase 04 serves the catalog and retrieval tools over local MCP STDIO. Start with
 `uv run --locked bugatlas mcp serve`. The [MCP guide](docs/MCP.md) covers client
 configuration, tool contracts and the official SDK demonstration.
 
+Phase 05 adds six portable [Agent Skills](skills/README.md). The catalog supplies patterns
+and heuristics, retrieval ranks them for the application context, and BugAtlas MCP delivers
+the knowledge. The agent uses the skills to plan bounded functional QA, interpret observations
+and report evidence. Optional Playwright MCP supplies browser interaction. See the
+[workflow examples](docs/AGENT_SKILLS.md) and [behavioral evaluation fixtures](evaluation/skills/README.md).
+
 The development environment uses Python 3.12+, uv, Pytest with coverage, Ruff, Mypy and GitHub Actions. [Architecture decisions](docs/decisions/README.md)
 
 ## Development

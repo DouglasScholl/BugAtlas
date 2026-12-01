@@ -6,7 +6,7 @@
 | 02 | Knowledge Foundation | Define a defect taxonomy and versioned knowledge schemas. Add original patterns and heuristics, catalog validation, statistics and contribution guidance. |
 | 03 | Retrieval Engine | Contextual indexing, filtering, ranking and retrieval with reproducible evaluation. See the [retrieval guide](RETRIEVAL.md). |
 | 04 | MCP Server | Expose the catalog and contextual retrieval through local MCP STDIO. [MCP guide](MCP.md) |
-| 05 | Agent Skills | Implement exploratory testing skills using the open Agent Skills specification. |
+| 05 | Agent Skills | Six portable exploratory QA skills, offline validation and behavioral evaluation fixtures. [Agent Skills](AGENT_SKILLS.md) |
 | 06 | Heuristic Engine | Combine compatible testing dimensions into contextual hypotheses. |
 | 07 | Session and Coverage Management | Track hypotheses, findings, progress and coverage gaps. Support reproducible evidence reporting. |
 | 08 | Benchmark Framework | Create an intentionally defective demo application and a reproducible evaluation procedure. |
