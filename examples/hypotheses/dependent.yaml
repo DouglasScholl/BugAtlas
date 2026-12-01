@@ -1,0 +1,37 @@
+{
+  "objective": "For a controlled functional QA fixture, dependent choice after a parent update.",
+  "context": {
+    "components": [
+      "form",
+      "dropdown",
+      "notification"
+    ],
+    "operations": [
+      "update",
+      "read"
+    ],
+    "conditions": [
+      "dependent_values"
+    ],
+    "origins": {
+      "components": "observed",
+      "operations": "specified",
+      "conditions": "observed"
+    },
+    "state": "saved"
+  },
+  "facts": {
+    "editable_record": "observed",
+    "feature_dependency": "specified",
+    "documented_rule": "specified"
+  },
+  "limit": 3,
+  "allowed_operations": [
+    "update",
+    "read"
+  ],
+  "allowed_conditions": [
+    "dependent_values"
+  ],
+  "entity": "Synthetic ticket"
+}

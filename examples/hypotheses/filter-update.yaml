@@ -1,0 +1,31 @@
+{
+  "objective": "For a controlled functional QA fixture, edited record remains in an ineligible filtered view.",
+  "context": {
+    "components": [
+      "data_table",
+      "form"
+    ],
+    "operations": [
+      "filter",
+      "update"
+    ],
+    "conditions": [
+      "stale_state"
+    ],
+    "origins": {
+      "components": "observed",
+      "operations": "specified",
+      "conditions": "specified"
+    }
+  },
+  "facts": {
+    "existing_record": "observed",
+    "editable_record": "specified",
+    "feature_dependency": "inferred"
+  },
+  "limit": 3,
+  "allowed_operations": [
+    "filter",
+    "update"
+  ]
+}
