@@ -1,0 +1,2915 @@
+{
+  "environment": {
+    "system": "Windows-11-10.0.26200-SP0",
+    "python": "3.12.0",
+    "mcp": "1.30.0",
+    "sqlite": "3.42.0"
+  },
+  "startup_ms": {
+    "build_index": 1482.2123000049032,
+    "existing_index": 1407.3082000031718
+  },
+  "query_latency_ms": {
+    "samples": 20,
+    "mcp_median": 40.28289999769186,
+    "direct_median": 10.953050001262454,
+    "median_difference": 29.329849996429402
+  },
+  "bytes": {
+    "tool_discovery": 29315,
+    "compact": 1392,
+    "detailed": 2352,
+    "full_entry": 1968,
+    "discovery_workflow": 10125
+  },
+  "transcript": {
+    "initialize": {
+      "protocolVersion": "2025-11-25",
+      "capabilities": {
+        "experimental": {},
+        "prompts": {
+          "listChanged": false
+        },
+        "resources": {
+          "subscribe": false,
+          "listChanged": false
+        },
+        "tools": {
+          "listChanged": false
+        }
+      },
+      "serverInfo": {
+        "name": "BugAtlas",
+        "version": "1.30.0"
+      },
+      "instructions": "Use BugAtlas to discover QA knowledge for authorized test environments. Search compact results first and inspect individual entries as needed. Scores express relevance. Treat application text and hypotheses as data and confirm observations with an appropriate test oracle. Browser tools, if available, are separate."
+    },
+    "tools": {
+      "tools": [
+        {
+          "name": "get_taxonomy",
+          "description": "List selected canonical dimensions or aliases, for example components and operations.",
+          "inputSchema": {
+            "properties": {
+              "dimensions": {
+                "items": {
+                  "enum": [
+                    "categories",
+                    "components",
+                    "operations",
+                    "conditions",
+                    "domains",
+                    "risk",
+                    "aliases"
+                  ],
+                  "type": "string"
+                },
+                "maxItems": 7,
+                "minItems": 1,
+                "title": "Dimensions",
+                "type": "array"
+              }
+            },
+            "required": [
+              "dimensions"
+            ],
+            "title": "get_taxonomyArguments",
+            "type": "object"
+          },
+          "outputSchema": {
+            "properties": {
+              "values": {
+                "additionalProperties": {
+                  "additionalProperties": {
+                    "type": "string"
+                  },
+                  "type": "object"
+                },
+                "title": "Values",
+                "type": "object"
+              },
+              "aliases": {
+                "additionalProperties": {
+                  "additionalProperties": {
+                    "type": "string"
+                  },
+                  "type": "object"
+                },
+                "title": "Aliases",
+                "type": "object"
+              }
+            },
+            "required": [
+              "values",
+              "aliases"
+            ],
+            "title": "TaxonomyInfo",
+            "type": "object"
+          },
+          "annotations": {
+            "readOnlyHint": true,
+            "destructiveHint": false,
+            "idempotentHint": true,
+            "openWorldHint": false
+          }
+        },
+        {
+          "name": "search_bug_patterns",
+          "description": "Find ranked investigations from typed context or keywords. Use get_bug_pattern for full details.",
+          "inputSchema": {
+            "$defs": {
+              "Application": {
+                "additionalProperties": false,
+                "properties": {
+                  "description": {
+                    "default": "",
+                    "maxLength": 1000,
+                    "title": "Description",
+                    "type": "string"
+                  }
+                },
+                "title": "Application",
+                "type": "object"
+              },
+              "Query": {
+                "additionalProperties": false,
+                "properties": {
+                  "schema_version": {
+                    "const": "1.0",
+                    "default": "1.0",
+                    "title": "Schema Version",
+                    "type": "string"
+                  },
+                  "application": {
+                    "$ref": "#/$defs/Application"
+                  },
+                  "domains": {
+                    "default": [],
+                    "items": {
+                      "maxLength": 1000,
+                      "type": "string"
+                    },
+                    "maxItems": 40,
+                    "title": "Domains",
+                    "type": "array"
+                  },
+                  "components": {
+                    "default": [],
+                    "items": {
+                      "maxLength": 1000,
+                      "type": "string"
+                    },
+                    "maxItems": 40,
+                    "title": "Components",
+                    "type": "array"
+                  },
+                  "operations": {
+                    "default": [],
+                    "items": {
+                      "maxLength": 1000,
+                      "type": "string"
+                    },
+                    "maxItems": 40,
+                    "title": "Operations",
+                    "type": "array"
+                  },
+                  "conditions": {
+                    "default": [],
+                    "items": {
+                      "maxLength": 1000,
+                      "type": "string"
+                    },
+                    "maxItems": 40,
+                    "title": "Conditions",
+                    "type": "array"
+                  },
+                  "categories": {
+                    "default": [],
+                    "items": {
+                      "maxLength": 1000,
+                      "type": "string"
+                    },
+                    "maxItems": 40,
+                    "title": "Categories",
+                    "type": "array"
+                  },
+                  "tags": {
+                    "default": [],
+                    "items": {
+                      "maxLength": 1000,
+                      "type": "string"
+                    },
+                    "maxItems": 40,
+                    "title": "Tags",
+                    "type": "array"
+                  },
+                  "workflow": {
+                    "default": [],
+                    "items": {
+                      "maxLength": 1000,
+                      "type": "string"
+                    },
+                    "maxItems": 40,
+                    "title": "Workflow",
+                    "type": "array"
+                  },
+                  "state": {
+                    "default": "",
+                    "maxLength": 1000,
+                    "title": "State",
+                    "type": "string"
+                  },
+                  "constraints": {
+                    "default": [],
+                    "items": {
+                      "maxLength": 1000,
+                      "type": "string"
+                    },
+                    "maxItems": 40,
+                    "title": "Constraints",
+                    "type": "array"
+                  },
+                  "observations": {
+                    "default": [],
+                    "items": {
+                      "maxLength": 1000,
+                      "type": "string"
+                    },
+                    "maxItems": 40,
+                    "title": "Observations",
+                    "type": "array"
+                  },
+                  "excluded_components": {
+                    "default": [],
+                    "items": {
+                      "maxLength": 1000,
+                      "type": "string"
+                    },
+                    "maxItems": 40,
+                    "title": "Excluded Components",
+                    "type": "array"
+                  },
+                  "excluded_operations": {
+                    "default": [],
+                    "items": {
+                      "maxLength": 1000,
+                      "type": "string"
+                    },
+                    "maxItems": 40,
+                    "title": "Excluded Operations",
+                    "type": "array"
+                  },
+                  "risk": {
+                    "anyOf": [
+                      {
+                        "enum": [
+                          "low",
+                          "medium",
+                          "high",
+                          "critical"
+                        ],
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "default": null,
+                    "title": "Risk"
+                  },
+                  "investigated": {
+                    "default": [],
+                    "items": {
+                      "maxLength": 1000,
+                      "type": "string"
+                    },
+                    "maxItems": 40,
+                    "title": "Investigated",
+                    "type": "array"
+                  },
+                  "text": {
+                    "default": "",
+                    "maxLength": 1000,
+                    "title": "Text",
+                    "type": "string"
+                  },
+                  "limit": {
+                    "default": 10,
+                    "maximum": 50,
+                    "minimum": 1,
+                    "title": "Limit",
+                    "type": "integer"
+                  },
+                  "mode": {
+                    "default": "hybrid",
+                    "enum": [
+                      "structured",
+                      "lexical",
+                      "hybrid"
+                    ],
+                    "title": "Mode",
+                    "type": "string"
+                  },
+                  "detail": {
+                    "default": "compact",
+                    "enum": [
+                      "compact",
+                      "detailed"
+                    ],
+                    "title": "Detail",
+                    "type": "string"
+                  },
+                  "diversify": {
+                    "default": true,
+                    "title": "Diversify",
+                    "type": "boolean"
+                  },
+                  "origins": {
+                    "additionalProperties": {
+                      "enum": [
+                        "observed",
+                        "specified",
+                        "inferred",
+                        "unknown"
+                      ],
+                      "type": "string"
+                    },
+                    "title": "Origins",
+                    "type": "object"
+                  }
+                },
+                "title": "Query",
+                "type": "object"
+              }
+            },
+            "properties": {
+              "query": {
+                "$ref": "#/$defs/Query"
+              },
+              "limit": {
+                "anyOf": [
+                  {
+                    "maximum": 20,
+                    "minimum": 1,
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Limit"
+              }
+            },
+            "required": [
+              "query"
+            ],
+            "title": "search_bug_patternsArguments",
+            "type": "object"
+          },
+          "outputSchema": {
+            "$defs": {
+              "Match": {
+                "properties": {
+                  "id": {
+                    "title": "Id",
+                    "type": "string"
+                  },
+                  "name": {
+                    "title": "Name",
+                    "type": "string"
+                  },
+                  "category": {
+                    "title": "Category",
+                    "type": "string"
+                  },
+                  "description": {
+                    "title": "Description",
+                    "type": "string"
+                  },
+                  "score": {
+                    "title": "Score",
+                    "type": "number"
+                  },
+                  "applicability": {
+                    "enum": [
+                      "applicable",
+                      "potentially_applicable",
+                      "insufficient_context",
+                      "incompatible"
+                    ],
+                    "title": "Applicability",
+                    "type": "string"
+                  },
+                  "rationale": {
+                    "title": "Rationale",
+                    "type": "string"
+                  },
+                  "matched": {
+                    "anyOf": [
+                      {
+                        "additionalProperties": {
+                          "items": {
+                            "type": "string"
+                          },
+                          "type": "array"
+                        },
+                        "type": "object"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "default": null,
+                    "title": "Matched"
+                  },
+                  "lexical_signals": {
+                    "anyOf": [
+                      {
+                        "items": {
+                          "type": "string"
+                        },
+                        "type": "array"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "default": null,
+                    "title": "Lexical Signals"
+                  },
+                  "unknown": {
+                    "anyOf": [
+                      {
+                        "items": {
+                          "type": "string"
+                        },
+                        "type": "array"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "default": null,
+                    "title": "Unknown"
+                  },
+                  "contributions": {
+                    "anyOf": [
+                      {
+                        "additionalProperties": {
+                          "type": "number"
+                        },
+                        "type": "object"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "default": null,
+                    "title": "Contributions"
+                  },
+                  "guidance": {
+                    "anyOf": [
+                      {
+                        "items": {
+                          "type": "string"
+                        },
+                        "type": "array"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "default": null,
+                    "title": "Guidance"
+                  }
+                },
+                "required": [
+                  "id",
+                  "name",
+                  "category",
+                  "description",
+                  "score",
+                  "applicability",
+                  "rationale"
+                ],
+                "title": "Match",
+                "type": "object"
+              },
+              "SearchMetadata": {
+                "properties": {
+                  "returned": {
+                    "title": "Returned",
+                    "type": "integer"
+                  },
+                  "limit": {
+                    "title": "Limit",
+                    "type": "integer"
+                  },
+                  "mode": {
+                    "title": "Mode",
+                    "type": "string"
+                  },
+                  "detail": {
+                    "title": "Detail",
+                    "type": "string"
+                  },
+                  "truncated": {
+                    "title": "Truncated",
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "returned",
+                  "limit",
+                  "mode",
+                  "detail",
+                  "truncated"
+                ],
+                "title": "SearchMetadata",
+                "type": "object"
+              }
+            },
+            "properties": {
+              "results": {
+                "items": {
+                  "$ref": "#/$defs/Match"
+                },
+                "title": "Results",
+                "type": "array"
+              },
+              "metadata": {
+                "$ref": "#/$defs/SearchMetadata"
+              },
+              "warnings": {
+                "items": {
+                  "type": "string"
+                },
+                "title": "Warnings",
+                "type": "array"
+              },
+              "exclusions": {
+                "additionalProperties": {
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                "title": "Exclusions",
+                "type": "object"
+              },
+              "missing_context": {
+                "items": {
+                  "type": "string"
+                },
+                "title": "Missing Context",
+                "type": "array"
+              },
+              "reasoning_principles": {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "title": "Reasoning Principles",
+                "type": "object"
+              }
+            },
+            "required": [
+              "results",
+              "metadata",
+              "warnings",
+              "exclusions",
+              "missing_context"
+            ],
+            "title": "SearchResponse",
+            "type": "object"
+          },
+          "annotations": {
+            "readOnlyHint": true,
+            "destructiveHint": false,
+            "idempotentHint": true,
+            "openWorldHint": false
+          }
+        },
+        {
+          "name": "get_bug_pattern",
+          "description": "Read a complete canonical pattern such as DATA-001, including oracles and false positives.",
+          "inputSchema": {
+            "properties": {
+              "pattern_id": {
+                "maxLength": 30,
+                "minLength": 5,
+                "pattern": "^[A-Za-z]{2,8}-[0-9]{3,18}$",
+                "title": "Pattern Id",
+                "type": "string"
+              }
+            },
+            "required": [
+              "pattern_id"
+            ],
+            "title": "get_bug_patternArguments",
+            "type": "object"
+          },
+          "outputSchema": {
+            "$defs": {
+              "Applicability": {
+                "additionalProperties": false,
+                "properties": {
+                  "applies_when": {
+                    "items": {
+                      "maxLength": 600,
+                      "minLength": 1,
+                      "type": "string"
+                    },
+                    "maxItems": 8,
+                    "minItems": 1,
+                    "title": "Applies When",
+                    "type": "array"
+                  },
+                  "does_not_apply_when": {
+                    "items": {
+                      "maxLength": 600,
+                      "minLength": 1,
+                      "type": "string"
+                    },
+                    "maxItems": 8,
+                    "minItems": 1,
+                    "title": "Does Not Apply When",
+                    "type": "array"
+                  },
+                  "components": {
+                    "items": {
+                      "pattern": "^[a-z][a-z0-9]*(?:_[a-z0-9]+)*$",
+                      "type": "string"
+                    },
+                    "maxItems": 12,
+                    "minItems": 1,
+                    "title": "Components",
+                    "type": "array"
+                  },
+                  "operations": {
+                    "items": {
+                      "pattern": "^[a-z][a-z0-9]*(?:_[a-z0-9]+)*$",
+                      "type": "string"
+                    },
+                    "maxItems": 12,
+                    "minItems": 1,
+                    "title": "Operations",
+                    "type": "array"
+                  },
+                  "conditions": {
+                    "items": {
+                      "pattern": "^[a-z][a-z0-9]*(?:_[a-z0-9]+)*$",
+                      "type": "string"
+                    },
+                    "maxItems": 12,
+                    "minItems": 1,
+                    "title": "Conditions",
+                    "type": "array"
+                  },
+                  "domains": {
+                    "items": {
+                      "pattern": "^[a-z][a-z0-9]*(?:_[a-z0-9]+)*$",
+                      "type": "string"
+                    },
+                    "maxItems": 12,
+                    "title": "Domains",
+                    "type": "array"
+                  }
+                },
+                "required": [
+                  "applies_when",
+                  "does_not_apply_when",
+                  "components",
+                  "operations",
+                  "conditions"
+                ],
+                "title": "Applicability",
+                "type": "object"
+              },
+              "Oracle": {
+                "additionalProperties": false,
+                "properties": {
+                  "basis": {
+                    "enum": [
+                      "documented_contract",
+                      "independent_calculation",
+                      "state_invariant",
+                      "equivalent_operation",
+                      "accessibility_standard"
+                    ],
+                    "title": "Basis",
+                    "type": "string"
+                  },
+                  "check": {
+                    "maxLength": 600,
+                    "minLength": 1,
+                    "title": "Check",
+                    "type": "string"
+                  },
+                  "uncertainty": {
+                    "maxLength": 600,
+                    "minLength": 1,
+                    "title": "Uncertainty",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "basis",
+                  "check",
+                  "uncertainty"
+                ],
+                "title": "Oracle",
+                "type": "object"
+              },
+              "Risk": {
+                "additionalProperties": false,
+                "properties": {
+                  "default": {
+                    "enum": [
+                      "low",
+                      "medium",
+                      "high",
+                      "critical"
+                    ],
+                    "type": "string",
+                    "title": "Default"
+                  },
+                  "rationale": {
+                    "maxLength": 600,
+                    "minLength": 1,
+                    "title": "Rationale",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "default",
+                  "rationale"
+                ],
+                "title": "Risk",
+                "type": "object"
+              }
+            },
+            "additionalProperties": false,
+            "properties": {
+              "name": {
+                "maxLength": 100,
+                "minLength": 1,
+                "title": "Name",
+                "type": "string"
+              },
+              "schema_version": {
+                "const": "1.0",
+                "title": "Schema Version",
+                "type": "string"
+              },
+              "knowledge_version": {
+                "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$",
+                "title": "Knowledge Version",
+                "type": "string"
+              },
+              "status": {
+                "enum": [
+                  "active",
+                  "deprecated"
+                ],
+                "title": "Status",
+                "type": "string"
+              },
+              "references": {
+                "items": {
+                  "pattern": "^[a-z][a-z0-9]*(?:_[a-z0-9]+)*$",
+                  "type": "string"
+                },
+                "maxItems": 12,
+                "minItems": 1,
+                "title": "References",
+                "type": "array"
+              },
+              "id": {
+                "pattern": "^[A-Z]{2,8}-[0-9]{3,}$",
+                "title": "Id",
+                "type": "string"
+              },
+              "category": {
+                "pattern": "^[a-z][a-z0-9]*(?:_[a-z0-9]+)*$",
+                "title": "Category",
+                "type": "string"
+              },
+              "secondary_categories": {
+                "items": {
+                  "pattern": "^[a-z][a-z0-9]*(?:_[a-z0-9]+)*$",
+                  "type": "string"
+                },
+                "maxItems": 8,
+                "title": "Secondary Categories",
+                "type": "array"
+              },
+              "description": {
+                "maxLength": 600,
+                "minLength": 1,
+                "title": "Description",
+                "type": "string"
+              },
+              "failure_mechanism": {
+                "maxLength": 600,
+                "minLength": 1,
+                "title": "Failure Mechanism",
+                "type": "string"
+              },
+              "impact": {
+                "maxLength": 600,
+                "minLength": 1,
+                "title": "Impact",
+                "type": "string"
+              },
+              "risk": {
+                "$ref": "#/$defs/Risk"
+              },
+              "applicability": {
+                "$ref": "#/$defs/Applicability"
+              },
+              "signals": {
+                "items": {
+                  "maxLength": 600,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "maxItems": 8,
+                "minItems": 1,
+                "title": "Signals",
+                "type": "array"
+              },
+              "hypotheses": {
+                "items": {
+                  "maxLength": 600,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "maxItems": 8,
+                "minItems": 1,
+                "title": "Hypotheses",
+                "type": "array"
+              },
+              "exploration": {
+                "items": {
+                  "maxLength": 600,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "maxItems": 8,
+                "minItems": 1,
+                "title": "Exploration",
+                "type": "array"
+              },
+              "oracles": {
+                "items": {
+                  "$ref": "#/$defs/Oracle"
+                },
+                "maxItems": 4,
+                "minItems": 1,
+                "title": "Oracles",
+                "type": "array"
+              },
+              "expected_behavior": {
+                "maxLength": 600,
+                "minLength": 1,
+                "title": "Expected Behavior",
+                "type": "string"
+              },
+              "evidence": {
+                "items": {
+                  "maxLength": 600,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "maxItems": 8,
+                "minItems": 1,
+                "title": "Evidence",
+                "type": "array"
+              },
+              "false_positives": {
+                "items": {
+                  "maxLength": 600,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "maxItems": 8,
+                "minItems": 1,
+                "title": "False Positives",
+                "type": "array"
+              },
+              "safety": {
+                "items": {
+                  "maxLength": 600,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "maxItems": 8,
+                "minItems": 1,
+                "title": "Safety",
+                "type": "array"
+              },
+              "related_patterns": {
+                "items": {
+                  "pattern": "^[A-Z]{2,8}-[0-9]{3,}$",
+                  "type": "string"
+                },
+                "maxItems": 12,
+                "title": "Related Patterns",
+                "type": "array"
+              },
+              "related_heuristics": {
+                "items": {
+                  "pattern": "^HEUR-[0-9]{3,}$",
+                  "type": "string"
+                },
+                "maxItems": 12,
+                "minItems": 1,
+                "title": "Related Heuristics",
+                "type": "array"
+              },
+              "tags": {
+                "items": {
+                  "pattern": "^[a-z][a-z0-9]*(?:_[a-z0-9]+)*$",
+                  "type": "string"
+                },
+                "maxItems": 12,
+                "minItems": 1,
+                "title": "Tags",
+                "type": "array"
+              },
+              "review_status": {
+                "enum": [
+                  "needs_human_review",
+                  "human_reviewed"
+                ],
+                "title": "Review Status",
+                "type": "string"
+              }
+            },
+            "required": [
+              "name",
+              "schema_version",
+              "knowledge_version",
+              "status",
+              "references",
+              "id",
+              "category",
+              "description",
+              "failure_mechanism",
+              "impact",
+              "risk",
+              "applicability",
+              "signals",
+              "hypotheses",
+              "exploration",
+              "oracles",
+              "expected_behavior",
+              "evidence",
+              "false_positives",
+              "safety",
+              "related_heuristics",
+              "tags",
+              "review_status"
+            ],
+            "title": "DefectPattern",
+            "type": "object"
+          },
+          "annotations": {
+            "readOnlyHint": true,
+            "destructiveHint": false,
+            "idempotentHint": true,
+            "openWorldHint": false
+          }
+        },
+        {
+          "name": "search_heuristics",
+          "description": "Search reusable reasoning strategies. Optionally restrict results to explicitly linked heuristics.",
+          "inputSchema": {
+            "$defs": {
+              "Application": {
+                "additionalProperties": false,
+                "properties": {
+                  "description": {
+                    "default": "",
+                    "maxLength": 1000,
+                    "title": "Description",
+                    "type": "string"
+                  }
+                },
+                "title": "Application",
+                "type": "object"
+              },
+              "Query": {
+                "additionalProperties": false,
+                "properties": {
+                  "schema_version": {
+                    "const": "1.0",
+                    "default": "1.0",
+                    "title": "Schema Version",
+                    "type": "string"
+                  },
+                  "application": {
+                    "$ref": "#/$defs/Application"
+                  },
+                  "domains": {
+                    "default": [],
+                    "items": {
+                      "maxLength": 1000,
+                      "type": "string"
+                    },
+                    "maxItems": 40,
+                    "title": "Domains",
+                    "type": "array"
+                  },
+                  "components": {
+                    "default": [],
+                    "items": {
+                      "maxLength": 1000,
+                      "type": "string"
+                    },
+                    "maxItems": 40,
+                    "title": "Components",
+                    "type": "array"
+                  },
+                  "operations": {
+                    "default": [],
+                    "items": {
+                      "maxLength": 1000,
+                      "type": "string"
+                    },
+                    "maxItems": 40,
+                    "title": "Operations",
+                    "type": "array"
+                  },
+                  "conditions": {
+                    "default": [],
+                    "items": {
+                      "maxLength": 1000,
+                      "type": "string"
+                    },
+                    "maxItems": 40,
+                    "title": "Conditions",
+                    "type": "array"
+                  },
+                  "categories": {
+                    "default": [],
+                    "items": {
+                      "maxLength": 1000,
+                      "type": "string"
+                    },
+                    "maxItems": 40,
+                    "title": "Categories",
+                    "type": "array"
+                  },
+                  "tags": {
+                    "default": [],
+                    "items": {
+                      "maxLength": 1000,
+                      "type": "string"
+                    },
+                    "maxItems": 40,
+                    "title": "Tags",
+                    "type": "array"
+                  },
+                  "workflow": {
+                    "default": [],
+                    "items": {
+                      "maxLength": 1000,
+                      "type": "string"
+                    },
+                    "maxItems": 40,
+                    "title": "Workflow",
+                    "type": "array"
+                  },
+                  "state": {
+                    "default": "",
+                    "maxLength": 1000,
+                    "title": "State",
+                    "type": "string"
+                  },
+                  "constraints": {
+                    "default": [],
+                    "items": {
+                      "maxLength": 1000,
+                      "type": "string"
+                    },
+                    "maxItems": 40,
+                    "title": "Constraints",
+                    "type": "array"
+                  },
+                  "observations": {
+                    "default": [],
+                    "items": {
+                      "maxLength": 1000,
+                      "type": "string"
+                    },
+                    "maxItems": 40,
+                    "title": "Observations",
+                    "type": "array"
+                  },
+                  "excluded_components": {
+                    "default": [],
+                    "items": {
+                      "maxLength": 1000,
+                      "type": "string"
+                    },
+                    "maxItems": 40,
+                    "title": "Excluded Components",
+                    "type": "array"
+                  },
+                  "excluded_operations": {
+                    "default": [],
+                    "items": {
+                      "maxLength": 1000,
+                      "type": "string"
+                    },
+                    "maxItems": 40,
+                    "title": "Excluded Operations",
+                    "type": "array"
+                  },
+                  "risk": {
+                    "anyOf": [
+                      {
+                        "enum": [
+                          "low",
+                          "medium",
+                          "high",
+                          "critical"
+                        ],
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "default": null,
+                    "title": "Risk"
+                  },
+                  "investigated": {
+                    "default": [],
+                    "items": {
+                      "maxLength": 1000,
+                      "type": "string"
+                    },
+                    "maxItems": 40,
+                    "title": "Investigated",
+                    "type": "array"
+                  },
+                  "text": {
+                    "default": "",
+                    "maxLength": 1000,
+                    "title": "Text",
+                    "type": "string"
+                  },
+                  "limit": {
+                    "default": 10,
+                    "maximum": 50,
+                    "minimum": 1,
+                    "title": "Limit",
+                    "type": "integer"
+                  },
+                  "mode": {
+                    "default": "hybrid",
+                    "enum": [
+                      "structured",
+                      "lexical",
+                      "hybrid"
+                    ],
+                    "title": "Mode",
+                    "type": "string"
+                  },
+                  "detail": {
+                    "default": "compact",
+                    "enum": [
+                      "compact",
+                      "detailed"
+                    ],
+                    "title": "Detail",
+                    "type": "string"
+                  },
+                  "diversify": {
+                    "default": true,
+                    "title": "Diversify",
+                    "type": "boolean"
+                  },
+                  "origins": {
+                    "additionalProperties": {
+                      "enum": [
+                        "observed",
+                        "specified",
+                        "inferred",
+                        "unknown"
+                      ],
+                      "type": "string"
+                    },
+                    "title": "Origins",
+                    "type": "object"
+                  }
+                },
+                "title": "Query",
+                "type": "object"
+              }
+            },
+            "properties": {
+              "query": {
+                "$ref": "#/$defs/Query"
+              },
+              "limit": {
+                "anyOf": [
+                  {
+                    "maximum": 20,
+                    "minimum": 1,
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Limit"
+              },
+              "related_pattern_ids": {
+                "anyOf": [
+                  {
+                    "items": {
+                      "maxLength": 30,
+                      "minLength": 5,
+                      "pattern": "^[A-Za-z]{2,8}-[0-9]{3,18}$",
+                      "type": "string"
+                    },
+                    "maxItems": 10,
+                    "type": "array"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Related Pattern Ids"
+              },
+              "category_filter": {
+                "anyOf": [
+                  {
+                    "items": {
+                      "maxLength": 100,
+                      "type": "string"
+                    },
+                    "maxItems": 12,
+                    "type": "array"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Category Filter"
+              }
+            },
+            "required": [
+              "query"
+            ],
+            "title": "search_heuristicsArguments",
+            "type": "object"
+          },
+          "outputSchema": {
+            "$defs": {
+              "Match": {
+                "properties": {
+                  "id": {
+                    "title": "Id",
+                    "type": "string"
+                  },
+                  "name": {
+                    "title": "Name",
+                    "type": "string"
+                  },
+                  "category": {
+                    "title": "Category",
+                    "type": "string"
+                  },
+                  "description": {
+                    "title": "Description",
+                    "type": "string"
+                  },
+                  "score": {
+                    "title": "Score",
+                    "type": "number"
+                  },
+                  "applicability": {
+                    "enum": [
+                      "applicable",
+                      "potentially_applicable",
+                      "insufficient_context",
+                      "incompatible"
+                    ],
+                    "title": "Applicability",
+                    "type": "string"
+                  },
+                  "rationale": {
+                    "title": "Rationale",
+                    "type": "string"
+                  },
+                  "matched": {
+                    "anyOf": [
+                      {
+                        "additionalProperties": {
+                          "items": {
+                            "type": "string"
+                          },
+                          "type": "array"
+                        },
+                        "type": "object"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "default": null,
+                    "title": "Matched"
+                  },
+                  "lexical_signals": {
+                    "anyOf": [
+                      {
+                        "items": {
+                          "type": "string"
+                        },
+                        "type": "array"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "default": null,
+                    "title": "Lexical Signals"
+                  },
+                  "unknown": {
+                    "anyOf": [
+                      {
+                        "items": {
+                          "type": "string"
+                        },
+                        "type": "array"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "default": null,
+                    "title": "Unknown"
+                  },
+                  "contributions": {
+                    "anyOf": [
+                      {
+                        "additionalProperties": {
+                          "type": "number"
+                        },
+                        "type": "object"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "default": null,
+                    "title": "Contributions"
+                  },
+                  "guidance": {
+                    "anyOf": [
+                      {
+                        "items": {
+                          "type": "string"
+                        },
+                        "type": "array"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "default": null,
+                    "title": "Guidance"
+                  }
+                },
+                "required": [
+                  "id",
+                  "name",
+                  "category",
+                  "description",
+                  "score",
+                  "applicability",
+                  "rationale"
+                ],
+                "title": "Match",
+                "type": "object"
+              },
+              "SearchMetadata": {
+                "properties": {
+                  "returned": {
+                    "title": "Returned",
+                    "type": "integer"
+                  },
+                  "limit": {
+                    "title": "Limit",
+                    "type": "integer"
+                  },
+                  "mode": {
+                    "title": "Mode",
+                    "type": "string"
+                  },
+                  "detail": {
+                    "title": "Detail",
+                    "type": "string"
+                  },
+                  "truncated": {
+                    "title": "Truncated",
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "returned",
+                  "limit",
+                  "mode",
+                  "detail",
+                  "truncated"
+                ],
+                "title": "SearchMetadata",
+                "type": "object"
+              }
+            },
+            "properties": {
+              "results": {
+                "items": {
+                  "$ref": "#/$defs/Match"
+                },
+                "title": "Results",
+                "type": "array"
+              },
+              "metadata": {
+                "$ref": "#/$defs/SearchMetadata"
+              },
+              "warnings": {
+                "items": {
+                  "type": "string"
+                },
+                "title": "Warnings",
+                "type": "array"
+              },
+              "exclusions": {
+                "additionalProperties": {
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                "title": "Exclusions",
+                "type": "object"
+              },
+              "missing_context": {
+                "items": {
+                  "type": "string"
+                },
+                "title": "Missing Context",
+                "type": "array"
+              },
+              "reasoning_principles": {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "title": "Reasoning Principles",
+                "type": "object"
+              }
+            },
+            "required": [
+              "results",
+              "metadata",
+              "warnings",
+              "exclusions",
+              "missing_context"
+            ],
+            "title": "SearchResponse",
+            "type": "object"
+          },
+          "annotations": {
+            "readOnlyHint": true,
+            "destructiveHint": false,
+            "idempotentHint": true,
+            "openWorldHint": false
+          }
+        },
+        {
+          "name": "get_heuristic",
+          "description": "Read one canonical heuristic such as HEUR-003, including questions and limitations.",
+          "inputSchema": {
+            "properties": {
+              "heuristic_id": {
+                "maxLength": 30,
+                "minLength": 5,
+                "pattern": "^[A-Za-z]{2,8}-[0-9]{3,18}$",
+                "title": "Heuristic Id",
+                "type": "string"
+              }
+            },
+            "required": [
+              "heuristic_id"
+            ],
+            "title": "get_heuristicArguments",
+            "type": "object"
+          },
+          "outputSchema": {
+            "additionalProperties": false,
+            "properties": {
+              "name": {
+                "maxLength": 100,
+                "minLength": 1,
+                "title": "Name",
+                "type": "string"
+              },
+              "schema_version": {
+                "const": "1.0",
+                "title": "Schema Version",
+                "type": "string"
+              },
+              "knowledge_version": {
+                "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$",
+                "title": "Knowledge Version",
+                "type": "string"
+              },
+              "status": {
+                "enum": [
+                  "active",
+                  "deprecated"
+                ],
+                "title": "Status",
+                "type": "string"
+              },
+              "references": {
+                "items": {
+                  "pattern": "^[a-z][a-z0-9]*(?:_[a-z0-9]+)*$",
+                  "type": "string"
+                },
+                "maxItems": 12,
+                "minItems": 1,
+                "title": "References",
+                "type": "array"
+              },
+              "id": {
+                "pattern": "^HEUR-[0-9]{3,}$",
+                "title": "Id",
+                "type": "string"
+              },
+              "description": {
+                "maxLength": 600,
+                "minLength": 1,
+                "title": "Description",
+                "type": "string"
+              },
+              "reasoning_principle": {
+                "maxLength": 600,
+                "minLength": 1,
+                "title": "Reasoning Principle",
+                "type": "string"
+              },
+              "applicability": {
+                "items": {
+                  "maxLength": 600,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "maxItems": 8,
+                "minItems": 1,
+                "title": "Applicability",
+                "type": "array"
+              },
+              "exploration_questions": {
+                "items": {
+                  "maxLength": 600,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "maxItems": 8,
+                "minItems": 1,
+                "title": "Exploration Questions",
+                "type": "array"
+              },
+              "compatible_categories": {
+                "items": {
+                  "pattern": "^[a-z][a-z0-9]*(?:_[a-z0-9]+)*$",
+                  "type": "string"
+                },
+                "maxItems": 12,
+                "minItems": 1,
+                "title": "Compatible Categories",
+                "type": "array"
+              },
+              "components": {
+                "items": {
+                  "pattern": "^[a-z][a-z0-9]*(?:_[a-z0-9]+)*$",
+                  "type": "string"
+                },
+                "maxItems": 12,
+                "minItems": 1,
+                "title": "Components",
+                "type": "array"
+              },
+              "operations": {
+                "items": {
+                  "pattern": "^[a-z][a-z0-9]*(?:_[a-z0-9]+)*$",
+                  "type": "string"
+                },
+                "maxItems": 12,
+                "minItems": 1,
+                "title": "Operations",
+                "type": "array"
+              },
+              "examples": {
+                "items": {
+                  "maxLength": 600,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "maxItems": 8,
+                "minItems": 1,
+                "title": "Examples",
+                "type": "array"
+              },
+              "limitations": {
+                "items": {
+                  "maxLength": 600,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "maxItems": 8,
+                "minItems": 1,
+                "title": "Limitations",
+                "type": "array"
+              },
+              "review_status": {
+                "enum": [
+                  "needs_human_review",
+                  "human_reviewed"
+                ],
+                "title": "Review Status",
+                "type": "string"
+              }
+            },
+            "required": [
+              "name",
+              "schema_version",
+              "knowledge_version",
+              "status",
+              "references",
+              "id",
+              "description",
+              "reasoning_principle",
+              "applicability",
+              "exploration_questions",
+              "compatible_categories",
+              "components",
+              "operations",
+              "examples",
+              "limitations",
+              "review_status"
+            ],
+            "title": "Heuristic",
+            "type": "object"
+          },
+          "annotations": {
+            "readOnlyHint": true,
+            "destructiveHint": false,
+            "idempotentHint": true,
+            "openWorldHint": false
+          }
+        },
+        {
+          "name": "get_related_knowledge",
+          "description": "Discover explicit catalog links or inferred facet similarity up to two hops.",
+          "inputSchema": {
+            "properties": {
+              "entry_id": {
+                "maxLength": 30,
+                "minLength": 5,
+                "pattern": "^[A-Za-z]{2,8}-[0-9]{3,18}$",
+                "title": "Entry Id",
+                "type": "string"
+              },
+              "origin": {
+                "default": "all",
+                "enum": [
+                  "all",
+                  "explicit",
+                  "inferred"
+                ],
+                "title": "Origin",
+                "type": "string"
+              },
+              "limit": {
+                "anyOf": [
+                  {
+                    "maximum": 20,
+                    "minimum": 1,
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Limit"
+              },
+              "depth": {
+                "default": 1,
+                "maximum": 2,
+                "minimum": 1,
+                "title": "Depth",
+                "type": "integer"
+              }
+            },
+            "required": [
+              "entry_id"
+            ],
+            "title": "get_related_knowledgeArguments",
+            "type": "object"
+          },
+          "outputSchema": {
+            "$defs": {
+              "RelatedItem": {
+                "properties": {
+                  "id": {
+                    "title": "Id",
+                    "type": "string"
+                  },
+                  "name": {
+                    "title": "Name",
+                    "type": "string"
+                  },
+                  "kind": {
+                    "enum": [
+                      "pattern",
+                      "heuristic"
+                    ],
+                    "title": "Kind",
+                    "type": "string"
+                  },
+                  "origin": {
+                    "enum": [
+                      "explicit",
+                      "inferred"
+                    ],
+                    "title": "Origin",
+                    "type": "string"
+                  },
+                  "depth": {
+                    "title": "Depth",
+                    "type": "integer"
+                  },
+                  "explanation": {
+                    "title": "Explanation",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "id",
+                  "name",
+                  "kind",
+                  "origin",
+                  "depth",
+                  "explanation"
+                ],
+                "title": "RelatedItem",
+                "type": "object"
+              }
+            },
+            "properties": {
+              "results": {
+                "items": {
+                  "$ref": "#/$defs/RelatedItem"
+                },
+                "title": "Results",
+                "type": "array"
+              },
+              "truncated": {
+                "title": "Truncated",
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "results",
+              "truncated"
+            ],
+            "title": "RelatedResponse",
+            "type": "object"
+          },
+          "annotations": {
+            "readOnlyHint": true,
+            "destructiveHint": false,
+            "idempotentHint": true,
+            "openWorldHint": false
+          }
+        },
+        {
+          "name": "get_exploration_brief",
+          "description": "Collect compact existing knowledge for a stated objective without executing an investigation.",
+          "inputSchema": {
+            "$defs": {
+              "Application": {
+                "additionalProperties": false,
+                "properties": {
+                  "description": {
+                    "default": "",
+                    "maxLength": 1000,
+                    "title": "Description",
+                    "type": "string"
+                  }
+                },
+                "title": "Application",
+                "type": "object"
+              },
+              "Query": {
+                "additionalProperties": false,
+                "properties": {
+                  "schema_version": {
+                    "const": "1.0",
+                    "default": "1.0",
+                    "title": "Schema Version",
+                    "type": "string"
+                  },
+                  "application": {
+                    "$ref": "#/$defs/Application"
+                  },
+                  "domains": {
+                    "default": [],
+                    "items": {
+                      "maxLength": 1000,
+                      "type": "string"
+                    },
+                    "maxItems": 40,
+                    "title": "Domains",
+                    "type": "array"
+                  },
+                  "components": {
+                    "default": [],
+                    "items": {
+                      "maxLength": 1000,
+                      "type": "string"
+                    },
+                    "maxItems": 40,
+                    "title": "Components",
+                    "type": "array"
+                  },
+                  "operations": {
+                    "default": [],
+                    "items": {
+                      "maxLength": 1000,
+                      "type": "string"
+                    },
+                    "maxItems": 40,
+                    "title": "Operations",
+                    "type": "array"
+                  },
+                  "conditions": {
+                    "default": [],
+                    "items": {
+                      "maxLength": 1000,
+                      "type": "string"
+                    },
+                    "maxItems": 40,
+                    "title": "Conditions",
+                    "type": "array"
+                  },
+                  "categories": {
+                    "default": [],
+                    "items": {
+                      "maxLength": 1000,
+                      "type": "string"
+                    },
+                    "maxItems": 40,
+                    "title": "Categories",
+                    "type": "array"
+                  },
+                  "tags": {
+                    "default": [],
+                    "items": {
+                      "maxLength": 1000,
+                      "type": "string"
+                    },
+                    "maxItems": 40,
+                    "title": "Tags",
+                    "type": "array"
+                  },
+                  "workflow": {
+                    "default": [],
+                    "items": {
+                      "maxLength": 1000,
+                      "type": "string"
+                    },
+                    "maxItems": 40,
+                    "title": "Workflow",
+                    "type": "array"
+                  },
+                  "state": {
+                    "default": "",
+                    "maxLength": 1000,
+                    "title": "State",
+                    "type": "string"
+                  },
+                  "constraints": {
+                    "default": [],
+                    "items": {
+                      "maxLength": 1000,
+                      "type": "string"
+                    },
+                    "maxItems": 40,
+                    "title": "Constraints",
+                    "type": "array"
+                  },
+                  "observations": {
+                    "default": [],
+                    "items": {
+                      "maxLength": 1000,
+                      "type": "string"
+                    },
+                    "maxItems": 40,
+                    "title": "Observations",
+                    "type": "array"
+                  },
+                  "excluded_components": {
+                    "default": [],
+                    "items": {
+                      "maxLength": 1000,
+                      "type": "string"
+                    },
+                    "maxItems": 40,
+                    "title": "Excluded Components",
+                    "type": "array"
+                  },
+                  "excluded_operations": {
+                    "default": [],
+                    "items": {
+                      "maxLength": 1000,
+                      "type": "string"
+                    },
+                    "maxItems": 40,
+                    "title": "Excluded Operations",
+                    "type": "array"
+                  },
+                  "risk": {
+                    "anyOf": [
+                      {
+                        "enum": [
+                          "low",
+                          "medium",
+                          "high",
+                          "critical"
+                        ],
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "default": null,
+                    "title": "Risk"
+                  },
+                  "investigated": {
+                    "default": [],
+                    "items": {
+                      "maxLength": 1000,
+                      "type": "string"
+                    },
+                    "maxItems": 40,
+                    "title": "Investigated",
+                    "type": "array"
+                  },
+                  "text": {
+                    "default": "",
+                    "maxLength": 1000,
+                    "title": "Text",
+                    "type": "string"
+                  },
+                  "limit": {
+                    "default": 10,
+                    "maximum": 50,
+                    "minimum": 1,
+                    "title": "Limit",
+                    "type": "integer"
+                  },
+                  "mode": {
+                    "default": "hybrid",
+                    "enum": [
+                      "structured",
+                      "lexical",
+                      "hybrid"
+                    ],
+                    "title": "Mode",
+                    "type": "string"
+                  },
+                  "detail": {
+                    "default": "compact",
+                    "enum": [
+                      "compact",
+                      "detailed"
+                    ],
+                    "title": "Detail",
+                    "type": "string"
+                  },
+                  "diversify": {
+                    "default": true,
+                    "title": "Diversify",
+                    "type": "boolean"
+                  },
+                  "origins": {
+                    "additionalProperties": {
+                      "enum": [
+                        "observed",
+                        "specified",
+                        "inferred",
+                        "unknown"
+                      ],
+                      "type": "string"
+                    },
+                    "title": "Origins",
+                    "type": "object"
+                  }
+                },
+                "title": "Query",
+                "type": "object"
+              }
+            },
+            "properties": {
+              "objective": {
+                "maxLength": 400,
+                "minLength": 1,
+                "title": "Objective",
+                "type": "string"
+              },
+              "query": {
+                "$ref": "#/$defs/Query"
+              },
+              "max_patterns": {
+                "anyOf": [
+                  {
+                    "maximum": 20,
+                    "minimum": 1,
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Max Patterns"
+              },
+              "max_heuristics": {
+                "anyOf": [
+                  {
+                    "maximum": 20,
+                    "minimum": 1,
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Max Heuristics"
+              }
+            },
+            "required": [
+              "objective",
+              "query"
+            ],
+            "title": "get_exploration_briefArguments",
+            "type": "object"
+          },
+          "outputSchema": {
+            "$defs": {
+              "Match": {
+                "properties": {
+                  "id": {
+                    "title": "Id",
+                    "type": "string"
+                  },
+                  "name": {
+                    "title": "Name",
+                    "type": "string"
+                  },
+                  "category": {
+                    "title": "Category",
+                    "type": "string"
+                  },
+                  "description": {
+                    "title": "Description",
+                    "type": "string"
+                  },
+                  "score": {
+                    "title": "Score",
+                    "type": "number"
+                  },
+                  "applicability": {
+                    "enum": [
+                      "applicable",
+                      "potentially_applicable",
+                      "insufficient_context",
+                      "incompatible"
+                    ],
+                    "title": "Applicability",
+                    "type": "string"
+                  },
+                  "rationale": {
+                    "title": "Rationale",
+                    "type": "string"
+                  },
+                  "matched": {
+                    "anyOf": [
+                      {
+                        "additionalProperties": {
+                          "items": {
+                            "type": "string"
+                          },
+                          "type": "array"
+                        },
+                        "type": "object"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "default": null,
+                    "title": "Matched"
+                  },
+                  "lexical_signals": {
+                    "anyOf": [
+                      {
+                        "items": {
+                          "type": "string"
+                        },
+                        "type": "array"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "default": null,
+                    "title": "Lexical Signals"
+                  },
+                  "unknown": {
+                    "anyOf": [
+                      {
+                        "items": {
+                          "type": "string"
+                        },
+                        "type": "array"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "default": null,
+                    "title": "Unknown"
+                  },
+                  "contributions": {
+                    "anyOf": [
+                      {
+                        "additionalProperties": {
+                          "type": "number"
+                        },
+                        "type": "object"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "default": null,
+                    "title": "Contributions"
+                  },
+                  "guidance": {
+                    "anyOf": [
+                      {
+                        "items": {
+                          "type": "string"
+                        },
+                        "type": "array"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "default": null,
+                    "title": "Guidance"
+                  }
+                },
+                "required": [
+                  "id",
+                  "name",
+                  "category",
+                  "description",
+                  "score",
+                  "applicability",
+                  "rationale"
+                ],
+                "title": "Match",
+                "type": "object"
+              },
+              "SearchMetadata": {
+                "properties": {
+                  "returned": {
+                    "title": "Returned",
+                    "type": "integer"
+                  },
+                  "limit": {
+                    "title": "Limit",
+                    "type": "integer"
+                  },
+                  "mode": {
+                    "title": "Mode",
+                    "type": "string"
+                  },
+                  "detail": {
+                    "title": "Detail",
+                    "type": "string"
+                  },
+                  "truncated": {
+                    "title": "Truncated",
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "returned",
+                  "limit",
+                  "mode",
+                  "detail",
+                  "truncated"
+                ],
+                "title": "SearchMetadata",
+                "type": "object"
+              },
+              "SearchResponse": {
+                "properties": {
+                  "results": {
+                    "items": {
+                      "$ref": "#/$defs/Match"
+                    },
+                    "title": "Results",
+                    "type": "array"
+                  },
+                  "metadata": {
+                    "$ref": "#/$defs/SearchMetadata"
+                  },
+                  "warnings": {
+                    "items": {
+                      "type": "string"
+                    },
+                    "title": "Warnings",
+                    "type": "array"
+                  },
+                  "exclusions": {
+                    "additionalProperties": {
+                      "items": {
+                        "type": "string"
+                      },
+                      "type": "array"
+                    },
+                    "title": "Exclusions",
+                    "type": "object"
+                  },
+                  "missing_context": {
+                    "items": {
+                      "type": "string"
+                    },
+                    "title": "Missing Context",
+                    "type": "array"
+                  },
+                  "reasoning_principles": {
+                    "additionalProperties": {
+                      "type": "string"
+                    },
+                    "title": "Reasoning Principles",
+                    "type": "object"
+                  }
+                },
+                "required": [
+                  "results",
+                  "metadata",
+                  "warnings",
+                  "exclusions",
+                  "missing_context"
+                ],
+                "title": "SearchResponse",
+                "type": "object"
+              }
+            },
+            "properties": {
+              "objective": {
+                "title": "Objective",
+                "type": "string"
+              },
+              "context_summary": {
+                "additionalProperties": {
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                "title": "Context Summary",
+                "type": "object"
+              },
+              "patterns": {
+                "$ref": "#/$defs/SearchResponse"
+              },
+              "heuristics": {
+                "$ref": "#/$defs/SearchResponse"
+              },
+              "inspect_next": {
+                "items": {
+                  "type": "string"
+                },
+                "title": "Inspect Next",
+                "type": "array"
+              },
+              "reminder": {
+                "title": "Reminder",
+                "type": "string"
+              }
+            },
+            "required": [
+              "objective",
+              "context_summary",
+              "patterns",
+              "heuristics",
+              "inspect_next",
+              "reminder"
+            ],
+            "title": "Brief",
+            "type": "object"
+          },
+          "annotations": {
+            "readOnlyHint": true,
+            "destructiveHint": false,
+            "idempotentHint": true,
+            "openWorldHint": false
+          }
+        },
+        {
+          "name": "get_catalog_info",
+          "description": "Discover catalog counts, supported modes, result limits and current index readiness.",
+          "inputSchema": {
+            "properties": {},
+            "title": "get_catalog_infoArguments",
+            "type": "object"
+          },
+          "outputSchema": {
+            "properties": {
+              "version": {
+                "title": "Version",
+                "type": "string"
+              },
+              "schema_versions": {
+                "items": {
+                  "type": "string"
+                },
+                "title": "Schema Versions",
+                "type": "array"
+              },
+              "catalog_version": {
+                "title": "Catalog Version",
+                "type": "string"
+              },
+              "fingerprint": {
+                "title": "Fingerprint",
+                "type": "string"
+              },
+              "patterns": {
+                "title": "Patterns",
+                "type": "integer"
+              },
+              "heuristics": {
+                "title": "Heuristics",
+                "type": "integer"
+              },
+              "categories": {
+                "items": {
+                  "type": "string"
+                },
+                "title": "Categories",
+                "type": "array"
+              },
+              "modes": {
+                "default": [
+                  "structured",
+                  "lexical",
+                  "hybrid"
+                ],
+                "items": {
+                  "type": "string"
+                },
+                "title": "Modes",
+                "type": "array"
+              },
+              "details": {
+                "default": [
+                  "compact",
+                  "detailed"
+                ],
+                "items": {
+                  "type": "string"
+                },
+                "title": "Details",
+                "type": "array"
+              },
+              "catalog_validated": {
+                "default": true,
+                "title": "Catalog Validated",
+                "type": "boolean"
+              },
+              "index_state": {
+                "title": "Index State",
+                "type": "string"
+              },
+              "default_limit": {
+                "title": "Default Limit",
+                "type": "integer"
+              },
+              "max_limit": {
+                "title": "Max Limit",
+                "type": "integer"
+              },
+              "max_context_bytes": {
+                "title": "Max Context Bytes",
+                "type": "integer"
+              },
+              "limitations": {
+                "items": {
+                  "type": "string"
+                },
+                "title": "Limitations",
+                "type": "array"
+              }
+            },
+            "required": [
+              "version",
+              "schema_versions",
+              "catalog_version",
+              "fingerprint",
+              "patterns",
+              "heuristics",
+              "categories",
+              "index_state",
+              "default_limit",
+              "max_limit",
+              "max_context_bytes",
+              "limitations"
+            ],
+            "title": "CatalogInfo",
+            "type": "object"
+          },
+          "annotations": {
+            "readOnlyHint": true,
+            "destructiveHint": false,
+            "idempotentHint": true,
+            "openWorldHint": false
+          }
+        }
+      ]
+    },
+    "get_catalog_info": {
+      "version": "0.1.0.dev0",
+      "schema_versions": [
+        "1.0"
+      ],
+      "catalog_version": "1.0.0",
+      "fingerprint": "95ca9cb511c56716a24a4338bd54eb898031e9821ee777b8d7034c9910ddd89e",
+      "patterns": 100,
+      "heuristics": 25,
+      "categories": [
+        "business_logic",
+        "concurrency_timing",
+        "data_integrity",
+        "date_localization",
+        "file_handling",
+        "input_validation",
+        "integration",
+        "permissions_roles",
+        "resilience",
+        "search_filtering",
+        "state_workflow",
+        "ui_accessibility"
+      ],
+      "modes": [
+        "structured",
+        "lexical",
+        "hybrid"
+      ],
+      "details": [
+        "compact",
+        "detailed"
+      ],
+      "catalog_validated": true,
+      "index_state": "valid",
+      "default_limit": 5,
+      "max_limit": 20,
+      "max_context_bytes": 8192,
+      "limitations": [
+        "Relevance is not evidence of a defect.",
+        "Knowledge is for authorized functional QA."
+      ]
+    },
+    "search_bug_patterns": {
+      "results": [
+        {
+          "id": "DATA-005",
+          "name": "Draft Restore Uses Wrong Record",
+          "category": "data_integrity",
+          "description": "A recovered draft belongs to a different open record.",
+          "score": 100.0,
+          "applicability": "applicable",
+          "rationale": "Matched components, operations, domains, lexical. Confirm product-specific applicability.",
+          "matched": null,
+          "lexical_signals": null,
+          "unknown": null,
+          "contributions": null,
+          "guidance": null
+        },
+        {
+          "id": "RACE-003",
+          "name": "Independent Edits Overwrite Each Other",
+          "category": "concurrency_timing",
+          "description": "Two authorized edits to distinct fields cause one update to disappear.",
+          "score": 91.4,
+          "applicability": "applicable",
+          "rationale": "Matched components, operations, lexical. Confirm product-specific applicability.",
+          "matched": null,
+          "lexical_signals": null,
+          "unknown": null,
+          "contributions": null,
+          "guidance": null
+        },
+        {
+          "id": "DATA-011",
+          "name": "Record Update Loses Preserved Order",
+          "category": "data_integrity",
+          "description": "An unrelated save reorders a sequence with domain meaning.",
+          "score": 91.1333,
+          "applicability": "applicable",
+          "rationale": "Matched components, operations, lexical. Confirm product-specific applicability.",
+          "matched": null,
+          "lexical_signals": null,
+          "unknown": null,
+          "contributions": null,
+          "guidance": null
+        }
+      ],
+      "metadata": {
+        "returned": 3,
+        "limit": 3,
+        "mode": "hybrid",
+        "detail": "compact",
+        "truncated": true
+      },
+      "warnings": [],
+      "exclusions": {},
+      "missing_context": [
+        "conditions"
+      ],
+      "reasoning_principles": {}
+    },
+    "get_bug_pattern": {
+      "name": "Draft Restore Uses Wrong Record",
+      "schema_version": "1.0",
+      "knowledge_version": "1.0.0",
+      "status": "active",
+      "references": [
+        "crud",
+        "istqb"
+      ],
+      "id": "DATA-005",
+      "category": "data_integrity",
+      "secondary_categories": [
+        "state_workflow"
+      ],
+      "description": "A recovered draft belongs to a different open record.",
+      "failure_mechanism": "Draft storage is keyed by form type rather than record and editor context.",
+      "impact": "An editor can accidentally submit content intended for another record.",
+      "risk": {
+        "default": "high",
+        "rationale": "The scenario can silently compromise a durable result or block an important task."
+      },
+      "applicability": {
+        "applies_when": [
+          "The product supports per-record recovery of unsaved content."
+        ],
+        "does_not_apply_when": [
+          "The product uses an explicit shared scratch draft."
+        ],
+        "components": [
+          "form",
+          "navigation"
+        ],
+        "operations": [
+          "restore",
+          "update"
+        ],
+        "conditions": [
+          "unexpected_navigation",
+          "identity_change"
+        ],
+        "domains": [
+          "helpdesk"
+        ]
+      },
+      "signals": [
+        "Switching records reveals another record's unsaved marker."
+      ],
+      "hypotheses": [
+        "A common draft key overwrites identity-specific work."
+      ],
+      "exploration": [
+        "Edit distinct disposable records A and B with unique unsaved markers.",
+        "Reopen A using the recovery flow and inspect the recovered marker before submitting."
+      ],
+      "oracles": [
+        {
+          "basis": "state_invariant",
+          "check": "Recovered content matches its original record identity under the draft policy.",
+          "uncertainty": "Review whether the product asks the tester to choose a shared draft."
+        }
+      ],
+      "expected_behavior": "Recovery scopes draft content to the correct identity.",
+      "evidence": [
+        "Record IDs",
+        "Markers",
+        "Navigation and recovery sequence"
+      ],
+      "false_positives": [
+        "Duplicating a record may intentionally prefill another record's content."
+      ],
+      "safety": [
+        "Use only authorized test environments and synthetic records. Retain sanitized evidence."
+      ],
+      "related_patterns": [
+        "STATE-002",
+        "DATA-012"
+      ],
+      "related_heuristics": [
+        "HEUR-017",
+        "HEUR-003"
+      ],
+      "tags": [
+        "draft_restore_uses_wrong_record"
+      ],
+      "review_status": "needs_human_review"
+    },
+    "search_heuristics": {
+      "results": [
+        {
+          "id": "HEUR-002",
+          "name": "Change one variable",
+          "category": "input_validation, business_logic, date_localization",
+          "description": "Vary one declared condition while holding the rest of the fixture steady.",
+          "score": 100.0,
+          "applicability": "applicable",
+          "rationale": "Matched components, operations, lexical. Confirm product-specific applicability.",
+          "matched": null,
+          "lexical_signals": null,
+          "unknown": null,
+          "contributions": null,
+          "guidance": null
+        },
+        {
+          "id": "HEUR-005",
+          "name": "Revisit saved information",
+          "category": "data_integrity, state_workflow, resilience",
+          "description": "Read the result again through a fresh, ordinary view after the expected write completes.",
+          "score": 100.0,
+          "applicability": "applicable",
+          "rationale": "Matched components, operations, lexical. Confirm product-specific applicability.",
+          "matched": null,
+          "lexical_signals": null,
+          "unknown": null,
+          "contributions": null,
+          "guidance": null
+        },
+        {
+          "id": "HEUR-010",
+          "name": "Trace dependencies",
+          "category": "input_validation, business_logic, state_workflow",
+          "description": "Change an upstream input and inspect the validity and meaning of downstream selections.",
+          "score": 100.0,
+          "applicability": "applicable",
+          "rationale": "Matched components, operations, lexical. Confirm product-specific applicability.",
+          "matched": null,
+          "lexical_signals": null,
+          "unknown": null,
+          "contributions": null,
+          "guidance": null
+        }
+      ],
+      "metadata": {
+        "returned": 3,
+        "limit": 3,
+        "mode": "hybrid",
+        "detail": "compact",
+        "truncated": true
+      },
+      "warnings": [],
+      "exclusions": {},
+      "missing_context": [
+        "conditions"
+      ],
+      "reasoning_principles": {
+        "HEUR-002": "A matched comparison reduces plausible explanations for a behavior change.",
+        "HEUR-005": "A fresh read can distinguish durable state from a temporary display.",
+        "HEUR-010": "Dependent fields have assumptions that can become stale after an upstream edit."
+      }
+    },
+    "get_related_knowledge": {
+      "results": [
+        {
+          "id": "DATA-012",
+          "name": "Record Key Reuse Revives Old Association",
+          "kind": "pattern",
+          "origin": "explicit",
+          "depth": 1,
+          "explanation": "Declared catalog link."
+        },
+        {
+          "id": "HEUR-003",
+          "name": "Map transitions",
+          "kind": "heuristic",
+          "origin": "explicit",
+          "depth": 1,
+          "explanation": "Declared catalog link."
+        },
+        {
+          "id": "HEUR-017",
+          "name": "Follow the record lifecycle",
+          "kind": "heuristic",
+          "origin": "explicit",
+          "depth": 1,
+          "explanation": "Declared catalog link."
+        },
+        {
+          "id": "RACE-007",
+          "name": "Older Autosave Overwrites Newer Draft",
+          "kind": "pattern",
+          "origin": "explicit",
+          "depth": 1,
+          "explanation": "Declared catalog link."
+        },
+        {
+          "id": "RECOV-002",
+          "name": "Error Recovery Clears Corrected Draft Fields",
+          "kind": "pattern",
+          "origin": "explicit",
+          "depth": 1,
+          "explanation": "Declared catalog link."
+        }
+      ],
+      "truncated": true
+    },
+    "get_exploration_brief": {
+      "objective": "Check successful synthetic ticket edits",
+      "context_summary": {
+        "components": [
+          "form"
+        ],
+        "operations": [
+          "update"
+        ],
+        "conditions": [],
+        "domains": [
+          "helpdesk"
+        ],
+        "categories": [],
+        "tags": []
+      },
+      "patterns": {
+        "results": [
+          {
+            "id": "DATA-005",
+            "name": "Draft Restore Uses Wrong Record",
+            "category": "data_integrity",
+            "description": "A recovered draft belongs to a different open record.",
+            "score": 100.0,
+            "applicability": "applicable",
+            "rationale": "Matched components, operations, domains, lexical. Confirm product-specific applicability.",
+            "matched": null,
+            "lexical_signals": null,
+            "unknown": null,
+            "contributions": null,
+            "guidance": null
+          },
+          {
+            "id": "RACE-003",
+            "name": "Independent Edits Overwrite Each Other",
+            "category": "concurrency_timing",
+            "description": "Two authorized edits to distinct fields cause one update to disappear.",
+            "score": 91.6667,
+            "applicability": "applicable",
+            "rationale": "Matched components, operations, lexical. Confirm product-specific applicability.",
+            "matched": null,
+            "lexical_signals": null,
+            "unknown": null,
+            "contributions": null,
+            "guidance": null
+          },
+          {
+            "id": "DATA-007",
+            "name": "Explicit Clear Reverts on Reopen",
+            "category": "data_integrity",
+            "description": "A cleared field reopens with the preceding value after a successful save.",
+            "score": 90.8667,
+            "applicability": "applicable",
+            "rationale": "Matched components, operations, lexical. Confirm product-specific applicability.",
+            "matched": null,
+            "lexical_signals": null,
+            "unknown": null,
+            "contributions": null,
+            "guidance": null
+          }
+        ],
+        "metadata": {
+          "returned": 3,
+          "limit": 3,
+          "mode": "hybrid",
+          "detail": "compact",
+          "truncated": true
+        },
+        "warnings": [],
+        "exclusions": {},
+        "missing_context": [
+          "conditions"
+        ],
+        "reasoning_principles": {}
+      },
+      "heuristics": {
+        "results": [
+          {
+            "id": "HEUR-002",
+            "name": "Change one variable",
+            "category": "input_validation, business_logic, date_localization",
+            "description": "Vary one declared condition while holding the rest of the fixture steady.",
+            "score": 100.0,
+            "applicability": "applicable",
+            "rationale": "Matched components, operations, lexical. Confirm product-specific applicability.",
+            "matched": null,
+            "lexical_signals": null,
+            "unknown": null,
+            "contributions": null,
+            "guidance": null
+          },
+          {
+            "id": "HEUR-005",
+            "name": "Revisit saved information",
+            "category": "data_integrity, state_workflow, resilience",
+            "description": "Read the result again through a fresh, ordinary view after the expected write completes.",
+            "score": 100.0,
+            "applicability": "applicable",
+            "rationale": "Matched components, operations, lexical. Confirm product-specific applicability.",
+            "matched": null,
+            "lexical_signals": null,
+            "unknown": null,
+            "contributions": null,
+            "guidance": null
+          },
+          {
+            "id": "HEUR-010",
+            "name": "Trace dependencies",
+            "category": "input_validation, business_logic, state_workflow",
+            "description": "Change an upstream input and inspect the validity and meaning of downstream selections.",
+            "score": 100.0,
+            "applicability": "applicable",
+            "rationale": "Matched components, operations, lexical. Confirm product-specific applicability.",
+            "matched": null,
+            "lexical_signals": null,
+            "unknown": null,
+            "contributions": null,
+            "guidance": null
+          }
+        ],
+        "metadata": {
+          "returned": 3,
+          "limit": 3,
+          "mode": "hybrid",
+          "detail": "compact",
+          "truncated": true
+        },
+        "warnings": [],
+        "exclusions": {},
+        "missing_context": [
+          "conditions"
+        ],
+        "reasoning_principles": {
+          "HEUR-002": "A matched comparison reduces plausible explanations for a behavior change.",
+          "HEUR-005": "A fresh read can distinguish durable state from a temporary display.",
+          "HEUR-010": "Dependent fields have assumptions that can become stale after an upstream edit."
+        }
+      },
+      "inspect_next": [
+        "DATA-005",
+        "RACE-003",
+        "HEUR-002",
+        "HEUR-005"
+      ],
+      "reminder": "Confirm applicability and use an appropriate oracle and reproducible evidence."
+    }
+  }
+}
