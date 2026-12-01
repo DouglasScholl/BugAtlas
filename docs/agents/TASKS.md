@@ -7,6 +7,7 @@ Allocate sequential IDs such as `TASK-001` in coordination with task owners. Use
 | [TASK-001](#task-001--repository-bootstrap) | Repository bootstrap | High | `BLOCKED` | Bootstrap session | `docs/TASK-001-record-integration` | 2026-11-30 |
 | [TASK-002](#task-002--define-the-knowledge-foundation) | Define the knowledge foundation | High | `REVIEW` | Phase 02.1 session | `fix/knowledge-foundation-remediation` | 2026-11-30 |
 | [TASK-003](#task-003--contextual-knowledge-retrieval) | Contextual knowledge retrieval | High | `REVIEW` | Phase 03 session | `feat/contextual-retrieval-engine` | 2026-11-30 |
+| [TASK-004](#task-004--mcp-stdio-adapter) | MCP STDIO adapter | High | `REVIEW` | Phase 04 session | `feat/mcp-server` | 2026-12-01 |
 
 ## TASK-001 — Repository bootstrap
 
@@ -48,6 +49,12 @@ Allocate sequential IDs such as `TASK-001` in coordination with task owners. Use
 - Scope — Context contracts, derived FTS5 index, structured, lexical and hybrid ranking, Python and CLI, evaluation and CI.
 - Evidence — [retrieval guide](../RETRIEVAL.md), [evaluation](../RETRIEVAL_EVALUATION.md) and [handoff](HANDOFF.md#task-003--contextual-knowledge-retrieval).
 - Integration — Verify hosted checks, independent human review of the current head including workflow changes, and required safeguards before merging. Phase 04 is outside this task.
+
+## TASK-004 — MCP STDIO adapter
+
+- Scope — Local STDIO server, eight tools, resources, official SDK demonstration and CI.
+- Evidence — [MCP guide](../MCP.md) and [handoff](HANDOFF.md#task-004--mcp-stdio-adapter).
+- Integration — Confirm the current checks and arrange independent human review before merge.
 
 ## States
 

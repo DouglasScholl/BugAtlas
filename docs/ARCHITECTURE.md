@@ -19,7 +19,7 @@ The catalog, caller-supplied context and retrieval boundaries are implemented. T
 | Session Management | Persist session charters, hypotheses, observations, findings and unresolved scenarios through explicit local operations. Retain stable identifiers for repeatable recording. |
 | Coverage Analysis | Compare session observations against scoped features, risks, states and test dimensions. Report investigated and unexplored areas with their evidence. |
 | Reporting | Convert session observations and findings into structured reports with prerequisites, steps, expected and observed behavior and references to sanitized evidence. |
-| MCP Interface | Validate protocol inputs and delegate to application services. Return structured results and actionable errors. Domain modules remain usable through local Python interfaces. |
+| MCP Interface | Validate STDIO tool inputs and delegate to the retrieval service. Return schema-backed knowledge results and sanitized tool errors. [MCP guide](MCP.md) |
 | Agent Skills | Provide short portable instructions with references loaded as needed, following the open Agent Skills specification. |
 | Benchmark Framework | Run controlled comparisons on authorized, intentionally defective fixtures. Record versions, budgets, scenarios, matching rules and observed outcomes. The benchmark consumes the supported interfaces. |
 

@@ -7,6 +7,7 @@ Use the [checkpoint template](../../templates/CHECKPOINT.md) after planning, fun
 | TASK-001 | [Post-merge verification](#task-001--post-merge-verification) | `d72f632331b2c9783149d02bd0fa0760b2957a38` | 2026-11-30 |
 | TASK-002 | [Integration and remediation](#task-002--integration-and-remediation) | `fix/knowledge-foundation-remediation` | 2026-11-30 |
 | TASK-003 | [Retrieval verification](#task-003--retrieval-verification) | `feat/contextual-retrieval-engine` | 2026-11-30 |
+| TASK-004 | [MCP verification](#task-004--mcp-verification) | `feat/mcp-server` | 2026-12-01 |
 
 Record the full SHA and branch availability. Describe staged and unstaged changes and worktree access. Publish the checkpoint on the authorized branch or in the official tracker. If a session stops unexpectedly, recover the most recent accessible checkpoint using the [protocol](PROTOCOL.md).
 
@@ -77,3 +78,10 @@ Record the full SHA and branch availability. Describe staged and unstaged change
 - Stages — context normalization, local index, retrieval and CLI, isolated tests, evaluation and CI. See the [evaluation results](../RETRIEVAL_EVALUATION.md).
 - Local verification — 44 tests passed on Windows with CPython 3.12.0. The four new retrieval modules covered 441 of 455 statements. The installed wheel successfully built and queried the index from outside the checkout with explicit locations.
 - Next action — confirm hosted checks and applicable safeguards on the reviewed head. See the [handoff](HANDOFF.md#task-003--contextual-knowledge-retrieval).
+
+## TASK-004 — MCP verification
+
+- Base — Phase 03 merged through [PR #5](https://github.com/DouglasScholl/BugAtlas/pull/5).
+- Local evidence — validated 100 patterns and 25 heuristics and ran the official SDK STDIO demonstration with MCP 2025-11-25. See [actual responses and timings](../../evaluation/mcp-stdio.json).
+- Tests — 49 passed on Windows with CPython 3.12.0. MCP adapter coverage was 221 of 230 statements (96.09%). The repository-root server and installed local wheel both negotiated the same protocol over STDIO. Wheel packaging requires an explicit external YAML catalog.
+- Review — use the [handoff](HANDOFF.md#task-004--mcp-stdio-adapter) and the current PR checks.
