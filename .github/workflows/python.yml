@@ -39,5 +39,11 @@ jobs:
         run: uv run --locked mypy src
       - name: Validate knowledge catalog
         run: uv run --locked bugatlas knowledge validate
+      - name: Build and validate derived index
+        run: |
+          uv run --locked bugatlas index build --index "${RUNNER_TEMP}/bugatlas.sqlite3"
+          uv run --locked bugatlas index validate --index "${RUNNER_TEMP}/bugatlas.sqlite3"
+      - name: Smoke test retrieval evaluation
+        run: uv run --locked python scripts/evaluate-retrieval.py --smoke
       - name: Run tests and report coverage
         run: uv run --locked pytest
