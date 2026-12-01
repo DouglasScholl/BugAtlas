@@ -9,6 +9,8 @@ Run from the repository root with Python 3.12 or newer and uv installed.
 | `uv sync --locked` | Install the package and development tools using the committed resolution. |
 | `uv run bugatlas skills validate` | Validate frontmatter, portable local references and required files for all six skills. |
 | `uv run bugatlas skills validate-evaluation` | Validate Phase 05 behavioral scenarios and scoring anchors. |
+| `uv run bugatlas knowledge rules validate` | Validate combination rules and their references. |
+| `uv run --locked python scripts/evaluate-hypotheses.py --smoke` | Validate all hypothesis fixtures and compare representative cases without model or browser services. |
 | `uv run bugatlas knowledge validate` | Validate every catalog file, taxonomy value and cross-reference. |
 | `uv run pytest` | Run package, catalog and CLI tests and report line coverage. |
 | `uv run ruff check .` | Lint the repository's Python code. |
@@ -31,6 +33,10 @@ Phase 05 tests exercise standalone skill directories, CLI exit statuses, the fin
 Schema, deterministic evaluation reports and documented tool inputs against live BugAtlas
 MCP schemas. The unit tests have no agent or browser dependency. Use the
 [behavioral evaluation procedure](../evaluation/skills/README.md) for separate human-reviewed trials.
+
+Phase 06 tests exercise rule schemas, exclusions and compatibility, generation limits, ranking
+and deduplication, CLI output and real MCP STDIO. The Python matrix also validates the rule
+catalog and runs the offline hypothesis evaluation smoke. [Evaluation protocol](../evaluation/hypotheses/README.md)
 
 ## Definition of Done
 

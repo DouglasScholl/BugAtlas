@@ -7,7 +7,7 @@
 | 03 | Retrieval Engine | Contextual indexing, filtering, ranking and retrieval with reproducible evaluation. See the [retrieval guide](RETRIEVAL.md). |
 | 04 | MCP Server | Expose the catalog and contextual retrieval through local MCP STDIO. [MCP guide](MCP.md) |
 | 05 | Agent Skills | Six portable exploratory QA skills, offline validation and behavioral evaluation fixtures. [Agent Skills](AGENT_SKILLS.md) |
-| 06 | Heuristic Engine | Combine compatible testing dimensions into contextual hypotheses. |
+| 06 | Heuristic Engine | Combine compatible testing dimensions into contextual hypotheses with explainable ranking and offline evaluation. [Heuristic engine](HEURISTIC_ENGINE.md) |
 | 07 | Session and Coverage Management | Track hypotheses, findings, progress and coverage gaps. Support reproducible evidence reporting. |
 | 08 | Benchmark Framework | Create an intentionally defective demo application and a reproducible evaluation procedure. |
 | 09 | Public Release Preparation | Finish documentation, security review, packaging, installation experience and release validation. |

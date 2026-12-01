@@ -44,7 +44,7 @@ are limited to observed handshakes and documented client configuration.
 
 ## Tools and resources
 
-All eight tools advertise read-only, non-destructive, idempotent and closed-world
+The eight original tools below advertise read-only, non-destructive, idempotent and closed-world
 hints. Their Pydantic-generated input and output schemas are discoverable in the protocol.
 
 | Tool | Input and result |
@@ -71,6 +71,39 @@ Resources are `bugatlas://catalog/overview`, `bugatlas://docs/interpretation` an
 The optional `exploratory_testing_brief` prompt has no arguments and describes the
 authorized, evidence-driven workflow. Catalog discovery and full knowledge are also
 available through tools for clients that omit resources or prompts.
+
+### Contextual hypothesis tools
+
+These three read-only tools complement the existing eight tools. The `query` object for
+generation and explanation is the Phase 06 request. Its `context` field contains the same
+Phase 03 search query. Inspect the live schemas before calling.
+
+| Tool | Input and result |
+| --- | --- |
+| `generate_test_hypotheses` | `query` with `objective`, structured `context`, optional facts, allowlists, exclusions, budgets and preferences. Returns hypotheses, applicability, source IDs, constraints, missing inputs, limited rejection examples and generation statistics. |
+| `explain_test_hypothesis` | `hypothesis_id` and original generation `query`. Reproduces a result with detailed provenance, expected evidence, oracle and assumptions. |
+| `get_combination_rule` | Canonical `rule_id`, such as COMB-001. Returns the rule's structured authoring record. |
+
+Send a generation request with the argument shape below. To explain a result, reuse the same
+`query` and supply the returned `hypothesis_id` as the other tool argument.
+
+```json
+{
+  "query": {
+    "objective": "Explore an observed dependency during a permitted fixture edit",
+    "context": {"components": ["form", "dropdown"], "operations": ["update"]},
+    "facts": {"editable_record": "specified", "feature_dependency": "observed"},
+    "allowed_operations": ["update"],
+    "limit": 2
+  }
+}
+```
+
+Use compact results first. Supply the original request to reproduce an ID from its
+returned page, including the same scope and limits. A legacy catalog without a rules
+directory keeps the original tools and returns `rules_unavailable` on hypothesis tools.
+A malformed installed rule catalog fails startup validation. The new tools use the same
+server result ceiling, serialized input checks and sanitized errors. [Requests and examples](HEURISTIC_ENGINE.md)
 
 ## Client setup
 
