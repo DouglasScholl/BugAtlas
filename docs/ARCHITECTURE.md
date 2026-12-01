@@ -6,9 +6,14 @@ The installable package includes a local YAML knowledge catalog loader and devel
 
 `bugatlas.knowledge.load_catalog(Path(...))` takes a knowledge directory and returns the taxonomy and tuples of typed patterns and heuristics. If validation fails it raises `CatalogValidationError` with sorted `CatalogIssue` records. The CLI and the retrieval service call this interface. The retrieval service indexes the validated snapshot by stable IDs and facets in a disposable SQLite FTS5 file. It computes ranking, exclusions, explanations and related knowledge through a typed API. [Retrieval guide](RETRIEVAL.md)
 
-## Planned module boundaries
+The Phase 05 [Agent Skills](AGENT_SKILLS.md) compose a scoped exploration, retrieval,
+investigation and reporting workflow from portable files. The agent maintains temporary
+notes and coordinates optional BugAtlas MCP and Playwright MCP connections independently.
+The Python CLI validates skill distribution and offline evaluation inputs.
 
-The catalog, caller-supplied context and retrieval boundaries are implemented. The roadmap determines when the remaining interfaces become part of the package.
+## Module boundaries
+
+The catalog, caller-supplied context, retrieval, MCP and skills boundaries are implemented. The roadmap determines when the remaining interfaces become part of the package.
 
 | Module | Responsibility and planned contract |
 | --- | --- |
@@ -20,7 +25,7 @@ The catalog, caller-supplied context and retrieval boundaries are implemented. T
 | Coverage Analysis | Compare session observations against scoped features, risks, states and test dimensions. Report investigated and unexplored areas with their evidence. |
 | Reporting | Convert session observations and findings into structured reports with prerequisites, steps, expected and observed behavior and references to sanitized evidence. |
 | MCP Interface | Validate STDIO tool inputs and delegate to the retrieval service. Return schema-backed knowledge results and sanitized tool errors. [MCP guide](MCP.md) |
-| Agent Skills | Provide short portable instructions with references loaded as needed, following the open Agent Skills specification. |
+| Agent Skills | Provide six portable procedures for bounded functional QA and on-demand references. Validate source distributions and offline behavioral evaluation records. [ADR 0007](decisions/0007-portable-agent-skills.md) |
 | Benchmark Framework | Run controlled comparisons on authorized, intentionally defective fixtures. Record versions, budgets, scenarios, matching rules and observed outcomes. The benchmark consumes the supported interfaces. |
 
 ## Planned data flow

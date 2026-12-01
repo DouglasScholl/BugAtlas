@@ -6,6 +6,13 @@ Read the agent instructions and collaboration protocol. Use one branch per task,
 
 Patterns and heuristics are YAML records. Start with the [catalog contribution guide](knowledge/README.md), use its templates, and validate the full catalog from the repository root. Submit original guidance with appropriate references and review it against the [knowledge rubric](docs/KNOWLEDGE_REVIEW.md).
 
+## Agent Skills contributions
+
+Follow the [skill contribution guide](skills/README.md#contribute) and review
+changed instructions for activation, context size, scope, evidence quality,
+tool fallbacks and standalone distribution. Run the skill and fixture validators.
+Use the [behavioral evaluation rubric](evaluation/skills/README.md) for claims about agent execution.
+
 ## Commits and pull requests
 
 1. For each completed stage, review the diff, run checks, and update documentation, task records and checkpoints. Use `git add -- <paths>` and inspect `git diff --cached` for scope and sensitive content. Use a separate worktree or coordinate with the owner if staging contains another task's work.

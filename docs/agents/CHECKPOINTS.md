@@ -8,6 +8,7 @@ Use the [checkpoint template](../../templates/CHECKPOINT.md) after planning, fun
 | TASK-002 | [Integration and remediation](#task-002--integration-and-remediation) | `fix/knowledge-foundation-remediation` | 2026-11-30 |
 | TASK-003 | [Retrieval verification](#task-003--retrieval-verification) | `feat/contextual-retrieval-engine` | 2026-11-30 |
 | TASK-004 | [MCP verification](#task-004--mcp-verification) | `feat/mcp-server` | 2026-12-01 |
+| TASK-005 | [Skill validation](#task-005--skill-validation) | `feat/agent-skills` | 2026-12-01 |
 
 Record the full SHA and branch availability. Describe staged and unstaged changes and worktree access. Publish the checkpoint on the authorized branch or in the official tracker. If a session stops unexpectedly, recover the most recent accessible checkpoint using the [protocol](PROTOCOL.md).
 
@@ -85,3 +86,13 @@ Record the full SHA and branch availability. Describe staged and unstaged change
 - Local evidence — validated 100 patterns and 25 heuristics and ran the official SDK STDIO demonstration with MCP 2025-11-25. See [actual responses and timings](../../evaluation/mcp-stdio.json).
 - Tests — 49 passed on Windows with CPython 3.12.0. MCP adapter coverage was 221 of 230 statements (96.09%). The repository-root server and installed local wheel both negotiated the same protocol over STDIO. Wheel packaging requires an explicit external YAML catalog.
 - Review — use the [handoff](HANDOFF.md#task-004--mcp-stdio-adapter) and the current PR checks.
+
+## TASK-005 — Skill validation
+
+- Base — `5f2aef1ec59526ecdf576731fc08dee5ddbc7102` on the private repository's `main`, with a clean checkout before the changes. [Phase 04 PR](https://github.com/DouglasScholl/BugAtlas/pull/6)
+- Baseline — Linux, CPython 3.12.14, SQLite 3.53.1. All 49 original tests passed. Ruff lint and format, strict Mypy, repository template validation, catalog validation, index build and validation, retrieval smoke and official MCP SDK STDIO smoke passed.
+- Audit context — Phase 02 catalog entries retain their independent review requirement. Phase 03's author-labeled hybrid result tied lexical recall at five, with lower MRR. Phase 04's PR was merged and its review history was empty when checked. These limits inform the skills' guidance on applicability and evidence. [Catalog review](../KNOWLEDGE_REVIEW.md) · [Retrieval evaluation](../RETRIEVAL_EVALUATION.md)
+- Phase 05 — 102 tests passed on CPython 3.12.14 with 301 of 304 utility lines covered (99.01%) and 1,287 of 1,312 statements overall (98.09%). Ruff, formatting, Mypy, template validation and both skill CLI checks passed. Upstream `skills-ref` at `83021e2` accepted six of six skill directories.
+- Additional checks — 102 tests also passed on CPython 3.13.5 and 3.14.10. Actionlint 1.7.12 accepted both workflows. A clean wheel install validated the suite, a standalone skill, evaluation fixtures and the catalog from outside the checkout.
+- Behavioral status — fixtures and rubric validated, with 68 applicable reviews pending and four inapplicable comparisons. The three documented workflows are illustrative. Agent and Playwright execution remain unverified.
+- Follow-up — check the hosted current-head CI and independent human review before integration. See the [handoff](HANDOFF.md#task-005--agent-skills).

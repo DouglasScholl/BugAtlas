@@ -8,6 +8,7 @@ Allocate sequential IDs such as `TASK-001` in coordination with task owners. Use
 | [TASK-002](#task-002--define-the-knowledge-foundation) | Define the knowledge foundation | High | `REVIEW` | Phase 02.1 session | `fix/knowledge-foundation-remediation` | 2026-11-30 |
 | [TASK-003](#task-003--contextual-knowledge-retrieval) | Contextual knowledge retrieval | High | `REVIEW` | Phase 03 session | `feat/contextual-retrieval-engine` | 2026-11-30 |
 | [TASK-004](#task-004--mcp-stdio-adapter) | MCP STDIO adapter | High | `REVIEW` | Phase 04 session | `feat/mcp-server` | 2026-12-01 |
+| [TASK-005](#task-005--agent-skills) | Portable Agent Skills | High | `REVIEW` | Phase 05 session | `feat/agent-skills` | 2026-12-01 |
 
 ## TASK-001 — Repository bootstrap
 
@@ -54,7 +55,14 @@ Allocate sequential IDs such as `TASK-001` in coordination with task owners. Use
 
 - Scope — Local STDIO server, eight tools, resources, official SDK demonstration and CI.
 - Evidence — [MCP guide](../MCP.md) and [handoff](HANDOFF.md#task-004--mcp-stdio-adapter).
-- Integration — Confirm the current checks and arrange independent human review before merge.
+- Integration — [PR #6](https://github.com/DouglasScholl/BugAtlas/pull/6) merged at `5f2aef1`. Its review history was empty when checked in Phase 05.
+
+## TASK-005 — Agent Skills
+
+- Scope — six source-distributed Agent Skills, skill and evaluation validators, illustrative examples, portable installation, and Python CI checks.
+- Dependencies — integrated local MCP adapter. Phase 05 began on `main` at `5f2aef1`.
+- Evidence — [workflow and measurements](../AGENT_SKILLS.md), [evaluation](../../evaluation/skills/README.md), [validation checkpoint](CHECKPOINTS.md#task-005--skill-validation) and [handoff](HANDOFF.md#task-005--agent-skills).
+- Implementation and local checks passed. Hosted verification and independent human review of workflow changes remain integration criteria. Host-specific discovery and supervised behavioral trials remain pending.
 
 ## States
 

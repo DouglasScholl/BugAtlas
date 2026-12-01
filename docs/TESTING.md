@@ -7,6 +7,8 @@ Run from the repository root with Python 3.12 or newer and uv installed.
 | Command | Purpose |
 | --- | --- |
 | `uv sync --locked` | Install the package and development tools using the committed resolution. |
+| `uv run bugatlas skills validate` | Validate frontmatter, portable local references and required files for all six skills. |
+| `uv run bugatlas skills validate-evaluation` | Validate Phase 05 behavioral scenarios and scoring anchors. |
 | `uv run bugatlas knowledge validate` | Validate every catalog file, taxonomy value and cross-reference. |
 | `uv run pytest` | Run package, catalog and CLI tests and report line coverage. |
 | `uv run ruff check .` | Lint the repository's Python code. |
@@ -14,7 +16,7 @@ Run from the repository root with Python 3.12 or newer and uv installed.
 | `uv run mypy src` | Check source types using Python 3.12 compatibility settings. |
 | `python3 -I scripts/validate-template.py` | Check template files, documentation structure and local links. |
 
-The Python workflow runs on PRs and pushes to `main`, with Python 3.12, 3.13 and 3.14. Each matrix job validates the complete catalog before running tests. The retained template workflow validates structure and reviews the PR title and evidence. Its PR jobs use the validator from the base commit.
+The Python workflow runs on PRs and pushes to `main`, with Python 3.12, 3.13 and 3.14. Each matrix job validates the complete catalog, skill distribution and behavioral evaluation fixtures before running tests. The retained template workflow validates structure and reviews the PR title and evidence. Its PR jobs use the validator from the base commit.
 
 ## Test organization
 
@@ -24,6 +26,11 @@ The Python workflow runs on PRs and pushes to `main`, with Python 3.12, 3.13 and
 - [Benchmarks](../benchmarks/README.md) will measure exploratory testing outcomes with pinned fixtures, configurations and budgets.
 
 Record commands, environment, Git reference, actual results and open checks in task or checkpoint records. Phase 02 targets at least 80% line coverage of the Python knowledge layer. Apply the independent human review rubric to evaluate the substance of the entries. [Knowledge review](KNOWLEDGE_REVIEW.md)
+
+Phase 05 tests exercise standalone skill directories, CLI exit statuses, the finding JSON
+Schema, deterministic evaluation reports and documented tool inputs against live BugAtlas
+MCP schemas. The unit tests have no agent or browser dependency. Use the
+[behavioral evaluation procedure](../evaluation/skills/README.md) for separate human-reviewed trials.
 
 ## Definition of Done
 

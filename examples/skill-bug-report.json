@@ -1,0 +1,30 @@
+{
+  "title": "Saved ticket title reverts after reopening",
+  "classification": "confirmed_defect",
+  "environment": "Fictional Helpdesk staging, example build 0.5",
+  "preconditions": ["Dedicated QA ticket T-12 exists with title Printer setup."],
+  "test_data": ["Replace Printer setup with Printer setup upstairs."],
+  "steps": [
+    "Open T-12 from the ticket list.",
+    "Change the title and select Save.",
+    "After the save completes, return to the list and reopen T-12."
+  ],
+  "expected_behavior": "T-12 shows Printer setup upstairs after reopening.",
+  "oracle_source": "Illustrative Helpdesk Save contract QA-17.",
+  "actual_behavior": "The open editor showed the new title, but the reopened ticket showed Printer setup.",
+  "evidence": [
+    {
+      "reference": "Illustrative session record I-02",
+      "observation": "The editor showed the updated title after save and the old title after reopening the same ticket."
+    }
+  ],
+  "reproducibility": "Illustrative result, two of two save-and-reopen attempts on T-12.",
+  "potential_impact": "Users may lose saved ticket title edits.",
+  "severity": "medium",
+  "severity_rationale": "Users may need to repeat or recover edits. Other fields and records were outside this finding.",
+  "confidence": "high",
+  "confidence_rationale": "Both attempts contradict the stated save contract for the same record.",
+  "knowledge_ids": ["DATA-001"],
+  "limitations": ["Fictional example. No live application execution or artifacts."],
+  "business_questions": []
+}

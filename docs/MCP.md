@@ -102,6 +102,9 @@ args = ["--directory", "/absolute/path/to/BugAtlas", "run", "--locked", "bugatla
 
 [Codex configuration](https://learn.chatgpt.com/docs/extend/mcp) · [Claude Code MCP](https://code.claude.com/docs/en/mcp) · [Cursor MCP](https://cursor.com/docs/mcp)
 
+For portable instructions and combined client configuration examples, see
+[BugAtlas Agent Skills](../skills/README.md#optional-mcp-connections).
+
 ### Playwright coexistence
 
 Playwright MCP is a separate optional host entry. The official setup uses

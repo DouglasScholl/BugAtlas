@@ -43,3 +43,11 @@ Use the [handoff template](../../templates/HANDOFF.md) to record a transfer. Kee
 - Base — [PR #5](https://github.com/DouglasScholl/BugAtlas/pull/5) merged at `7deecc24f55a4a7a8a5f44701a14fc1bb1d4da77`.
 - Delivery — `feat/mcp-server`, official SDK, tool contracts, local demo and CI checks. [MCP guide](../MCP.md)
 - Next action — Check the current PR head, obtain human review of the workflow change and confirm repository safeguards before merging. Phase 05 requires separate authorization.
+
+## TASK-005 — Agent Skills
+
+- Owner and branch — Phase 05 session on `feat/agent-skills`, based on the integrated Phase 04 main at `5f2aef1`.
+- Changes — six self-contained skill directories with local resources, validation and evaluation CLI, example report and three workflow walkthroughs, 24 behavioral cases, and CI validation for the source suite. [Installation](../../skills/README.md) · [Architecture](../AGENT_SKILLS.md)
+- Evidence — baseline, structural validation, upstream spec validator, local MCP contract validation and test coverage are in the [checkpoint](CHECKPOINTS.md#task-005--skill-validation). The [evaluation report](../../evaluation/skills/report.json) records pending trials.
+- Remaining review — the current PR head needs passing hosted checks, confirmed safeguards and independent human review for the CI changes. Local validation does not establish agent activation or behavioral improvements.
+- Next action — review and integrate Phase 05 using the existing contribution procedure. Use pinned host setups for optional supervised trials. Keep Phase 06 pending separate authorization.
