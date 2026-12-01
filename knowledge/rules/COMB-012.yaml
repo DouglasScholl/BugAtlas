@@ -1,0 +1,35 @@
+id: "COMB-012"
+name: "Historical view after a label rename"
+schema_version: "1.0"
+knowledge_version: "1.0.0"
+status: "active"
+review_status: "needs_human_review"
+category: "data_integrity"
+mechanism: "historical_label_attribution"
+description: "Renaming a label may change how earlier records are attributed in a separate historical view."
+reasoning_principle: "Use the specified historical attribution policy for each view."
+requires:
+  components: ["form","data_table"]
+  operations: ["update","read"]
+  facts: ["existing_record","multiple_views"]
+optional_signals:
+  facts: ["supported_configuration","documented_rule"]
+conditions: ["historical_data"]
+patterns: ["DATA-006"]
+heuristics: ["HEUR-014","HEUR-017"]
+hypothesis: "During {operations} on {components}, consider {condition}. Renaming a label may change how earlier records are attributed in a separate historical view."
+investigation: "Rename a synthetic label in an approved fixture and compare the referenced historical entry and its current reference."
+oracle:
+  basis: "documented_contract"
+  check: "Use the specified historical attribution policy for each view."
+  uncertainty: "Audit summaries may intentionally show the latest label alongside the original stable identity."
+evidence: ["Label versions, historical record alias and both visible representations."]
+prerequisites: ["A permitted fixture rename and two views that reference the same label."]
+impact: "Historical reports may describe actions under a misleading label."
+risk:
+  default: "medium"
+  rationale: "Historical reports may describe actions under a misleading label."
+alternatives: ["Audit summaries may intentionally show the latest label alongside the original stable identity."]
+safety: ["Use only authorized functional workflows and dedicated synthetic data. Confirm prerequisites and scope before taking any action."]
+cost: "medium"
+references: ["oracles","exploratory"]

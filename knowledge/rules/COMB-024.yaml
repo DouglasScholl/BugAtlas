@@ -1,0 +1,35 @@
+id: "COMB-024"
+name: "Recurring local time across an offset boundary"
+schema_version: "1.0"
+knowledge_version: "1.0.0"
+status: "active"
+review_status: "needs_human_review"
+category: "date_localization"
+mechanism: "recurrence_offset_alignment"
+description: "A recurring schedule may move its local wall-clock time after a supported offset transition."
+reasoning_principle: "Calculate expected occurrence times using the recurrence and time-zone contract."
+requires:
+  components: ["date_picker","workflow"]
+  operations: ["create","read"]
+  facts: ["supported_configuration","documented_rule"]
+optional_signals:
+  facts: ["existing_record"]
+conditions: ["boundary_values","timezone_variation"]
+patterns: ["TIME-004"]
+heuristics: ["HEUR-007","HEUR-019"]
+hypothesis: "During {operations} on {components}, consider {condition}. A recurring schedule may move its local wall-clock time after a supported offset transition."
+investigation: "Create one authorized synthetic schedule covering two occurrences on opposite sides of the documented offset change."
+oracle:
+  basis: "independent_calculation"
+  check: "Calculate expected occurrence times using the recurrence and time-zone contract."
+  uncertainty: "Some recurrence modes deliberately hold UTC constant instead of local time."
+evidence: ["Recurrence rule, zone and observed calendar and instant representations."]
+prerequisites: ["An approved scheduling fixture and a documented recurrence mode."]
+impact: "Users may receive schedule information for an unintended local time."
+risk:
+  default: "medium"
+  rationale: "Users may receive schedule information for an unintended local time."
+alternatives: ["Some recurrence modes deliberately hold UTC constant instead of local time."]
+safety: ["Use only authorized functional workflows and dedicated synthetic data. Confirm prerequisites and scope before taking any action."]
+cost: "medium"
+references: ["oracles","exploratory","nist"]

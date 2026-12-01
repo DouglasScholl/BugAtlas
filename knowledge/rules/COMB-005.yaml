@@ -1,0 +1,35 @@
+id: "COMB-005"
+name: "Page position after narrowing a search"
+schema_version: "1.0"
+knowledge_version: "1.0.0"
+status: "active"
+review_status: "needs_human_review"
+category: "search_filtering"
+mechanism: "page_cursor_after_filter_change"
+description: "A position from the old result set may skip matching records after the search is narrowed."
+reasoning_principle: "Compare the page indicator and IDs against the specified reset or position retention rule."
+requires:
+  components: ["data_table","pagination","search_field"]
+  operations: ["search","filter"]
+  facts: ["existing_record"]
+optional_signals:
+  facts: ["documented_rule"]
+conditions: ["stale_state","empty_data"]
+patterns: ["SEARCH-002","SEARCH-001"]
+heuristics: ["HEUR-003","HEUR-011"]
+hypothesis: "During {operations} on {components}, consider {condition}. A position from the old result set may skip matching records after the search is narrowed."
+investigation: "Use the second page of a small fixed fixture, change the filter and inspect the first documented position of the new set."
+oracle:
+  basis: "documented_contract"
+  check: "Compare the page indicator and IDs against the specified reset or position retention rule."
+  uncertainty: "The product may intentionally preserve position when it is still meaningful."
+evidence: ["Old and new query, page indicators and synthetic IDs."]
+prerequisites: ["A fixed fixture result set with at least two pages and a narrower filter."]
+impact: "Matching records may be hard to reach."
+risk:
+  default: "medium"
+  rationale: "Matching records may be hard to reach."
+alternatives: ["The product may intentionally preserve position when it is still meaningful."]
+safety: ["Use only authorized functional workflows and dedicated synthetic data. Confirm prerequisites and scope before taking any action."]
+cost: "low"
+references: ["oracles","exploratory","nist"]

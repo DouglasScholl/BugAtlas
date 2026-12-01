@@ -1,0 +1,35 @@
+id: "COMB-030"
+name: "Equivalent visible and accessible completion status"
+schema_version: "1.0"
+knowledge_version: "1.0.0"
+status: "active"
+review_status: "needs_human_review"
+category: "ui_accessibility"
+mechanism: "async_status_output_equivalence"
+description: "A completed fixture operation may convey progress or completion differently to supported accessible output."
+reasoning_principle: "Identify the applicable accessibility requirement and which changes should be communicated without altering the user's focus."
+requires:
+  components: ["form","notification"]
+  operations: ["submit","read"]
+  facts: ["documented_rule"]
+optional_signals:
+  facts: ["durable_read"]
+conditions: ["assistive_input","slow_response"]
+patterns: ["UI-004"]
+heuristics: ["HEUR-020","HEUR-009"]
+hypothesis: "During {operations} on {components}, consider {condition}. A completed fixture operation may convey progress or completion differently to supported accessible output."
+investigation: "On an approved fixture, observe one ordinary submission in a supported assistive mode and compare meaningful status changes with the visible completion."
+oracle:
+  basis: "accessibility_standard"
+  check: "Identify the applicable accessibility requirement and which changes should be communicated without altering the user's focus."
+  uncertainty: "A mode or platform configuration may intentionally present an equivalent message by another accessible route."
+evidence: ["Visible status, appropriate accessible output and supported environment details."]
+prerequisites: ["An applicable accessibility requirement and a supported configured fixture."]
+impact: "Some users may be unable to determine whether the operation completed."
+risk:
+  default: "medium"
+  rationale: "Some users may be unable to determine whether the operation completed."
+alternatives: ["A mode or platform configuration may intentionally present an equivalent message by another accessible route."]
+safety: ["Use only authorized functional workflows and dedicated synthetic data. Confirm prerequisites and scope before taking any action."]
+cost: "medium"
+references: ["wcag","exploratory","nist"]

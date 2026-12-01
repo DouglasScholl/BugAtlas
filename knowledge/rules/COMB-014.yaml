@@ -1,0 +1,35 @@
+id: "COMB-014"
+name: "Preserve independent fields during coordinated edits"
+schema_version: "1.0"
+knowledge_version: "1.0.0"
+status: "active"
+review_status: "needs_human_review"
+category: "concurrency_timing"
+mechanism: "independent_field_conflict_policy"
+description: "An ordinary save from an older open copy may discard a disjoint change made by a second authorized editor."
+reasoning_principle: "Compare the final values and notices with the documented conflict or merge policy."
+requires:
+  components: ["form"]
+  operations: ["update","read"]
+  facts: ["approved_second_session","editable_record"]
+optional_signals:
+  facts: ["durable_read","documented_rule"]
+conditions: ["multiple_sessions","conflicting_changes"]
+patterns: ["RACE-003","DATA-002"]
+heuristics: ["HEUR-002","HEUR-006"]
+hypothesis: "During {operations} on {components}, consider {condition}. An ordinary save from an older open copy may discard a disjoint change made by a second authorized editor."
+investigation: "Coordinate a single pair of ordinary fixture edits through two approved sessions and read the settled record."
+oracle:
+  basis: "documented_contract"
+  check: "Compare the final values and notices with the documented conflict or merge policy."
+  uncertainty: "A deliberate last-writer policy can permit replacement when it clearly discloses that behavior."
+evidence: ["Save order, revision markers, conflict notice and final values."]
+prerequisites: ["Two approved sessions and one synthetic editable record."]
+impact: "A user's saved work may disappear following legitimate concurrent editing."
+risk:
+  default: "high"
+  rationale: "A user's saved work may disappear following legitimate concurrent editing."
+alternatives: ["A deliberate last-writer policy can permit replacement when it clearly discloses that behavior."]
+safety: ["Use only authorized functional workflows and dedicated synthetic data. Confirm prerequisites and scope before taking any action."]
+cost: "high"
+references: ["oracles","exploratory","nist"]

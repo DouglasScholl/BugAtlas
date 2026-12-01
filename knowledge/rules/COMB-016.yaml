@@ -1,0 +1,35 @@
+id: "COMB-016"
+name: "Preserve the distinction between missing and zero"
+schema_version: "1.0"
+knowledge_version: "1.0.0"
+status: "active"
+review_status: "needs_human_review"
+category: "input_validation"
+mechanism: "missing_numeric_value_semantics"
+description: "A persisted blank may become zero or an explicit zero may be treated as missing."
+reasoning_principle: "Check the field's missing-value and zero semantics after completion."
+requires:
+  components: ["form","numeric_input"]
+  operations: ["update","read"]
+  facts: ["editable_record"]
+optional_signals:
+  facts: ["durable_read","documented_rule"]
+conditions: ["empty_data","boundary_values"]
+patterns: ["INPUT-003"]
+heuristics: ["HEUR-007","HEUR-005"]
+hypothesis: "During {operations} on {components}, consider {condition}. A persisted blank may become zero or an explicit zero may be treated as missing."
+investigation: "Save one permitted blank and one zero in separate controlled fixture conditions and compare reopened values."
+oracle:
+  basis: "documented_contract"
+  check: "Check the field's missing-value and zero semantics after completion."
+  uncertainty: "A published default policy may legitimately substitute zero when unspecified."
+evidence: ["Input markers, applicable default rule and reopened values."]
+prerequisites: ["A field whose contract distinguishes missing numeric input and explicit zero."]
+impact: "Reports may miscount unset values as measurements."
+risk:
+  default: "medium"
+  rationale: "Reports may miscount unset values as measurements."
+alternatives: ["A published default policy may legitimately substitute zero when unspecified."]
+safety: ["Use only authorized functional workflows and dedicated synthetic data. Confirm prerequisites and scope before taking any action."]
+cost: "low"
+references: ["oracles","exploratory","nist"]

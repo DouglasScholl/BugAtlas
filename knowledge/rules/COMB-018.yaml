@@ -1,0 +1,35 @@
+id: "COMB-018"
+name: "Earlier validation after a prerequisite changes"
+schema_version: "1.0"
+knowledge_version: "1.0.0"
+status: "active"
+review_status: "needs_human_review"
+category: "state_workflow"
+mechanism: "downstream_step_revalidation"
+description: "A previously accepted workflow stage may remain eligible after its controlling prerequisite changes."
+reasoning_principle: "Compare the valid state and available next step with the documented prerequisite table."
+requires:
+  components: ["form","workflow"]
+  operations: ["update","submit"]
+  facts: ["feature_dependency","documented_rule"]
+optional_signals:
+  facts: ["editable_record"]
+conditions: ["dependent_values","invalid_transition"]
+patterns: ["STATE-003","RULE-007"]
+heuristics: ["HEUR-010","HEUR-016"]
+hypothesis: "During {operations} on {components}, consider {condition}. A previously accepted workflow stage may remain eligible after its controlling prerequisite changes."
+investigation: "In a disposable workflow, revise one controlling value and inspect the prior completion status before any authorized final step."
+oracle:
+  basis: "documented_contract"
+  check: "Compare the valid state and available next step with the documented prerequisite table."
+  uncertainty: "Policy might lock the prerequisite at an earlier stage instead of recalculating it."
+evidence: ["Initial and changed prerequisite, stage status and applicable rule row."]
+prerequisites: ["A verified workflow dependency and documented revalidation policy."]
+impact: "An incomplete workflow could be presented as ready."
+risk:
+  default: "high"
+  rationale: "An incomplete workflow could be presented as ready."
+alternatives: ["Policy might lock the prerequisite at an earlier stage instead of recalculating it."]
+safety: ["Use only authorized functional workflows and dedicated synthetic data. Confirm prerequisites and scope before taking any action."]
+cost: "medium"
+references: ["oracles","exploratory","nist"]

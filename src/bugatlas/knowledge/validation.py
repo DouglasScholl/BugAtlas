@@ -65,7 +65,7 @@ def check_values(
 
 
 def check_taxonomy(path: str, taxonomy: Taxonomy) -> Iterator[CatalogIssue]:
-    used = {"HEUR"}
+    used = {"COMB", "HEUR"}
     for key, category in sorted(taxonomy.categories.items()):
         if category.prefix in used:
             yield CatalogIssue(

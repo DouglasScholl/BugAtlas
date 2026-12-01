@@ -8,8 +8,15 @@ from pathlib import Path
 from pydantic import ValidationError
 
 from .context import SearchInputError
+from .hypothesis_cli import (
+    add_hypothesis_commands,
+    add_rule_commands,
+    run_hypothesis_command,
+    run_rule_command,
+)
 from .knowledge import Catalog, CatalogValidationError, load_catalog
 from .knowledge.parsing import ParseError
+from .knowledge.rules import validate_combination_rules
 from .mcp_server import add_mcp_commands, run_server
 from .retrieval import EntryNotFoundError
 from .retrieval_cli import add_index_commands, add_search_commands, run_retrieval
@@ -58,6 +65,8 @@ def main(argv: list[str] | None = None) -> int:
             "--root", type=Path, default=Path("knowledge"), help="knowledge directory"
         )
     add_search_commands(commands)
+    add_rule_commands(commands)
+    add_hypothesis_commands(modules)
     add_index_commands(modules)
     add_mcp_commands(modules)
     add_skill_commands(modules)
@@ -68,9 +77,17 @@ def main(argv: list[str] | None = None) -> int:
     if args.module == "mcp":
         return run_server(args)
     try:
+        if args.module == "hypotheses":
+            return run_hypothesis_command(args)
+        if args.action == "rules":
+            return run_rule_command(args)
         if args.module == "index" or args.action in {"search", "get", "related"}:
             return run_retrieval(args)
         catalog = load_catalog(args.root)
+        if args.action == "validate" and (
+            (args.root / "rules").exists() or (args.root / "rules").is_symlink()
+        ):
+            validate_combination_rules(args.root, catalog)
     except CatalogValidationError as error:
         for issue in error.issues:
             location = f"{issue.file}:{issue.field}" if issue.field else issue.file
@@ -85,7 +102,12 @@ def main(argv: list[str] | None = None) -> int:
         IndexError,
         OSError,
     ) as error:
-        print(f"Retrieval failed: {error}", file=sys.stderr)
+        operation = (
+            "Hypothesis planning"
+            if args.module == "hypotheses" or args.action == "rules"
+            else "Retrieval"
+        )
+        print(f"{operation} failed: {error}", file=sys.stderr)
         return 1
 
     if args.action == "stats":
