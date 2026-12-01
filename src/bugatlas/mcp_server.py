@@ -19,8 +19,15 @@ from mcp.types import ContentBlock, ToolAnnotations
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 from .context import ALIASES, Query, SearchInputError, normalize
+from .heuristic_engine import HeuristicEngine
+from .hypothesis_models import (
+    Hypothesis,
+    HypothesisID,
+    HypothesisQuery,
+    HypothesisResult,
+)
 from .knowledge import CatalogValidationError
-from .knowledge.models import DefectPattern, Heuristic
+from .knowledge.models import CombinationRule, DefectPattern, Heuristic, RuleID
 from .retrieval import EntryNotFoundError, Match, Relation, Retrieval
 from .retrieval_index import IndexError, fingerprint
 
@@ -166,6 +173,11 @@ def create_server(config: ServerConfig) -> FastMCP:
             engine.validate_index()
         else:
             engine.build_index()
+    planner = (
+        HeuristicEngine(config.root, engine)
+        if (config.root / "rules").exists() or (config.root / "rules").is_symlink()
+        else None
+    )
     app = BugAtlasMCP("BugAtlas", instructions=INSTRUCTIONS, log_level=config.log_level)
     release = version("bugatlas")
     catalog_fingerprint = fingerprint(engine.catalog)
@@ -410,6 +422,48 @@ def create_server(config: ServerConfig) -> FastMCP:
             )
 
     app.tool(annotations=READ_ONLY)(get_catalog_info)
+
+    def require_planner() -> HeuristicEngine:
+        if planner is None:
+            raise ToolError(
+                "rules_unavailable: Supply a validated combination rule catalog."
+            )
+        return planner
+
+    def check_hypotheses(query: HypothesisQuery) -> HypothesisQuery:
+        limit = (
+            query.limit if "limit" in query.model_fields_set else config.default_limit
+        )
+        if (
+            limit > config.max_limit
+            or len(query.model_dump_json(exclude_defaults=True).encode())
+            > config.max_context_bytes
+        ):
+            raise SearchInputError("Hypothesis request exceeds server bounds.")
+        return query.model_copy(update={"limit": limit})
+
+    @app.tool(annotations=READ_ONLY)
+    def generate_test_hypotheses(query: HypothesisQuery) -> HypothesisResult:
+        """Generate bounded functional QA hypotheses with prerequisites and provenance."""
+        service = require_planner()
+        with safe_call():
+            return service.generate_hypotheses(check_hypotheses(query))
+
+    @app.tool(annotations=READ_ONLY)
+    def explain_test_hypothesis(
+        hypothesis_id: HypothesisID, query: HypothesisQuery
+    ) -> Hypothesis:
+        """Reproduce a returned hypothesis in detail from its original generation request."""
+        service = require_planner()
+        with safe_call():
+            return service.explain_hypothesis(hypothesis_id, check_hypotheses(query))
+
+    @app.tool(annotations=READ_ONLY)
+    def get_combination_rule(rule_id: RuleID) -> CombinationRule:
+        """Read one validated authored rule, including its constraints and oracle."""
+        service = require_planner()
+        with safe_call():
+            return service.get_combination_rule(rule_id)
 
     @app.resource("bugatlas://catalog/overview", mime_type="application/json")
     def catalog_overview() -> str:
