@@ -1,0 +1,884 @@
+import json
+import sqlite3
+from concurrent.futures import ThreadPoolExecutor
+from dataclasses import dataclass
+from datetime import UTC, datetime, timedelta
+from pathlib import Path
+from threading import Barrier
+
+import pytest
+from jsonschema import Draft202012Validator
+from pydantic import ValidationError
+
+from bugatlas.cli import main
+from bugatlas.heuristic_engine import HeuristicEngine
+from bugatlas.retrieval import Retrieval
+from bugatlas.retrieval_index import IndexError as RetrievalIndexError
+from bugatlas.retrieval_index import fingerprint
+from bugatlas.sessions.analysis import opportunity_id
+from bugatlas.sessions.models import (
+    Budget,
+    ContextChange,
+    CreateSession,
+    FindingReport,
+    FindingWrite,
+    HypothesisSource,
+    InvestigationSpec,
+    ProgressInvestigation,
+    Receipt,
+    RegisterInvestigation,
+    ReportInteractions,
+    SessionContext,
+    SessionScope,
+    StatusChange,
+    Surface,
+    Target,
+)
+from bugatlas.sessions.models import TestResult as ResultWrite
+from bugatlas.sessions.service import SessionService
+from bugatlas.sessions.store import SCHEMA_VERSION, SessionError, SessionStore
+
+ROOT = Path(__file__).resolve().parents[2]
+DIGEST = "a" * 64
+EDIT = Surface(
+    target="tickets",
+    component="form",
+    operation="update",
+    condition="dependent_values",
+    workflow="ticket_edit",
+    relationship="category_options",
+)
+DROPDOWN = Surface(
+    target="tickets",
+    component="dropdown",
+    operation="update",
+    condition="dependent_values",
+)
+READ = Surface(target="tickets", component="form", operation="read", state="saved")
+OUT = Surface(target="production", component="form", operation="read")
+OBSERVATION = {
+    "reference": "fixture-reopen-1",
+    "observation": "The dedicated ticket showed its previous title.",
+}
+
+
+@dataclass
+class Clock:
+    now: datetime = datetime(2026, 12, 1, 13, tzinfo=UTC)
+
+    def __call__(self) -> datetime:
+        return self.now
+
+
+def charter(
+    *,
+    budget: Budget | None = None,
+    seeds: tuple[Surface, ...] = (EDIT,),
+    observed: tuple[Surface, ...] = (),
+) -> CreateSession:
+    return CreateSession(
+        objective="Explore synthetic ticket editing",
+        charter="Check authorized field dependencies on disposable tickets.",
+        scope=SessionScope(
+            environment="Fictional helpdesk fixture",
+            targets=(
+                Target(
+                    id="tickets",
+                    label="Dedicated tickets",
+                    components=("form", "dropdown"),
+                    operations=("update", "read", "delete"),
+                    conditions=("dependent_values",),
+                ),
+            ),
+            excluded_operations=("delete",),
+            exclusions=("Production records are excluded.",),
+            seeds=seeds,
+        ),
+        context=SessionContext(
+            summary="A ticket editor was supplied.",
+            surfaces=observed,
+            facts={"feature_dependency": "observed", "editable_record": "specified"},
+        ),
+        budget=budget or Budget(),
+    )
+
+
+@pytest.fixture
+def clock() -> Clock:
+    return Clock()
+
+
+@pytest.fixture
+def service(tmp_path: Path, clock: Clock) -> SessionService:
+    return SessionService(tmp_path / "sessions.db", DIGEST, clock=clock)
+
+
+def status(
+    service: SessionService, receipt: Receipt, target: str, key: str = "status"
+) -> Receipt:
+    return service.change_status(
+        receipt.session_id,
+        StatusChange.model_validate(
+            {
+                "expected_revision": receipt.revision,
+                "request_id": f"{key}-{receipt.revision}",
+                "status": target,
+                "rationale": "Session fixture transition.",
+            }
+        ),
+    )
+
+
+def active(service: SessionService, setup: CreateSession | None = None) -> Receipt:
+    return status(service, service.create(setup or charter(), "setup"), "active")
+
+
+def register(
+    service: SessionService,
+    session: Receipt,
+    *,
+    scope: Surface = EDIT,
+    oracle: bool = True,
+    hypothesis: str = "An updated title may revert when reopened.",
+    repeat: str | None = None,
+    source: HypothesisSource | None = None,
+    request: str = "register",
+) -> Receipt:
+    return service.manage_investigation(
+        session.session_id,
+        RegisterInvestigation(
+            action="register",
+            expected_revision=session.revision,
+            request_id=f"{request}-{session.revision}",
+            investigation=InvestigationSpec(
+                opportunity_id=opportunity_id(scope),
+                hypothesis=hypothesis,
+                source=source or HypothesisSource(),
+                oracle="The title persists after successful save." if oracle else None,
+                oracle_source="Fictional charter save contract" if oracle else None,
+                repeat_rationale=repeat,
+                cost="low",
+            ),
+        ),
+    )
+
+
+def progress(
+    service: SessionService,
+    session: Receipt,
+    target: str = "in_progress",
+    key: str | None = None,
+) -> Receipt:
+    return service.manage_investigation(
+        session.session_id,
+        ProgressInvestigation.model_validate(
+            {
+                "action": "progress",
+                "expected_revision": session.revision,
+                "request_id": f"progress-{session.revision}",
+                "investigation_id": key or session.entity_id,
+                "status": target,
+                "rationale": "Fixture progress.",
+            }
+        ),
+    )
+
+
+def finish(
+    service: SessionService,
+    session: Receipt,
+    outcome: str = "passed",
+    *,
+    evidence: bool = True,
+    interactions: int = 1,
+) -> Receipt:
+    return service.record_result(
+        session.session_id,
+        ResultWrite.model_validate(
+            {
+                "expected_revision": session.revision,
+                "request_id": f"result-{session.revision}",
+                "investigation_id": session.entity_id,
+                "outcome": outcome,
+                "observations": ["Observed the synthetic ticket after reopen."],
+                "evidence": [OBSERVATION] if evidence else [],
+                "confidence": "high",
+                "interactions": interactions,
+            }
+        ),
+    )
+
+
+def error_code(code: str) -> pytest.RaisesExc[SessionError]:
+    return pytest.raises(SessionError, check=lambda error: error.code == code)
+
+
+STATES = ("created", "active", "paused", "blocked", "completed", "cancelled")
+LEGAL = {
+    "created": {"active", "cancelled"},
+    "active": {"paused", "blocked", "completed", "cancelled"},
+    "paused": {"active", "blocked", "completed", "cancelled"},
+    "blocked": {"active", "paused", "completed", "cancelled"},
+    "completed": set(),
+    "cancelled": set(),
+}
+
+
+@pytest.mark.parametrize("old", STATES)
+@pytest.mark.parametrize("new", STATES)
+def test_all_session_lifecycle_edges(
+    service: SessionService, old: str, new: str
+) -> None:
+    record = service.create(charter(), "setup")
+    if old != "created":
+        record = status(service, record, "active", "prep")
+        if old != "active":
+            record = status(service, record, old, "prep")
+    if new in LEGAL[old]:
+        updated = status(service, record, new)
+        assert service.show(record.session_id).status == new
+        assert updated.revision == record.revision + 1
+    else:
+        code = (
+            "session_closed"
+            if old in {"completed", "cancelled"}
+            else "invalid_transition"
+        )
+        with error_code(code):
+            status(service, record, new)
+        assert service.show(record.session_id).revision == record.revision
+
+
+def test_sqlite_schema_migrates_and_keeps_data(
+    service: SessionService, clock: Clock
+) -> None:
+    record = service.create(charter(), "before-migration")
+    path = service.store.path
+    with sqlite3.connect(path) as db:
+        db.execute("DROP TABLE requests")
+        db.execute("PRAGMA user_version = 1")
+    recovered = SessionService(path, DIGEST, clock=clock)
+    assert recovered.show(record.session_id).revision == 1
+    assert status(recovered, record, "active").revision == 2
+    with recovered.store.transaction() as db:
+        assert db.execute("PRAGMA user_version").fetchone() == (SCHEMA_VERSION,)
+        assert db.execute("PRAGMA foreign_key_check").fetchall() == []
+
+
+def test_non_session_db_and_future_version_are_preserved(tmp_path: Path) -> None:
+    path = tmp_path / "foreign.db"
+    with sqlite3.connect(path) as db:
+        db.execute("CREATE TABLE elsewhere(value INTEGER)")
+        db.execute("INSERT INTO elsewhere VALUES (7)")
+    before = path.read_bytes()
+    with error_code("invalid_store"):
+        SessionStore(path)
+    assert path.read_bytes() == before
+    future = tmp_path / "future.db"
+    SessionStore(future)
+    with sqlite3.connect(future) as db:
+        db.execute("PRAGMA user_version = 99")
+    with error_code("invalid_store"):
+        SessionStore(future)
+    bad = tmp_path / "corrupt.db"
+    bad.write_bytes(b"unreadable data fixture")
+    with error_code("storage_error"):
+        SessionStore(bad)
+    assert bad.read_bytes() == b"unreadable data fixture"
+
+
+def test_index_cannot_rebuild_over_durable_sessions(service: SessionService) -> None:
+    record = service.create(charter(), "durable")
+    retrieval = Retrieval(ROOT / "knowledge", service.store.path)
+    before = service.store.path.read_bytes()
+    with pytest.raises(RetrievalIndexError, match="separate"):
+        retrieval.build_index()
+    assert service.store.path.read_bytes() == before
+    assert service.show(record.session_id).status == "created"
+
+
+def test_context_revision_staleness_and_coverage_denominator(
+    service: SessionService,
+) -> None:
+    running = active(service)
+    result = finish(service, progress(service, register(service, running)))
+    prior = service.coverage(result.session_id)
+    assert prior.applicable_opportunities.model_dump() == {
+        "numerator": 1,
+        "denominator": 1,
+        "ratio": 1,
+    }
+    changed = service.update_context(
+        result.session_id,
+        ContextChange(
+            expected_revision=result.revision,
+            request_id="discover",
+            context=SessionContext(
+                summary="Discovered a supported reopen view.", surfaces=(READ, OUT)
+            ),
+        ),
+    )
+    coverage = service.coverage(result.session_id)
+    assert coverage.applicable_opportunities.ratio == 0.5
+    assert coverage.counts == {"evaluated": 1, "out_of_scope": 1, "unexplored": 1}
+    assert coverage.distribution["workflow"]["ticket_edit"]["evaluated"] == 1
+    assert coverage.distribution["state"]["saved"]["unexplored"] == 1
+    evaluated = next(
+        item for item in coverage.opportunities if item.status == "evaluated"
+    )
+    assert evaluated.evaluated_context_revision == 1
+    checkpoint = service.checkpoint(result.session_id, result.revision)
+    assert checkpoint.stale and checkpoint.session.revision == changed.revision
+    assert checkpoint.current_context.revision == 2
+    with error_code("future_revision"):
+        service.checkpoint(result.session_id, changed.revision + 1)
+    with error_code("out_of_scope"):
+        register(service, changed, scope=OUT)
+    assert len(service.snapshot(result.session_id).contexts) == 2
+
+
+def test_missing_denominator_and_dispositions(service: SessionService) -> None:
+    setup = charter(seeds=(), observed=(OUT,))
+    first = active(service, setup)
+    coverage = service.coverage(first.session_id)
+    assert coverage.applicable_opportunities.ratio is None
+    assert coverage.structural_evidence.ratio is None
+    blocked = EDIT.model_copy(
+        update={"disposition": "blocked", "rationale": "Fixture unavailable."}
+    )
+    deferred = READ.model_copy(
+        update={"disposition": "deferred", "rationale": "Outside this timebox."}
+    )
+    service.update_context(
+        first.session_id,
+        ContextChange(
+            context=SessionContext(
+                summary="Two unresolved opportunities.", surfaces=(blocked, deferred)
+            ),
+            expected_revision=first.revision,
+            request_id="defer",
+        ),
+    )
+    coverage = service.coverage(first.session_id)
+    assert coverage.counts == {"deferred": 1, "blocked": 1}
+    assert coverage.applicable_opportunities.denominator == 2
+    assert coverage.applicable_opportunities.ratio == 0
+    assert service.recommendations(first.session_id)[0].kind == "stop"
+
+
+@pytest.mark.parametrize(
+    "outcome,expected",
+    [
+        ("passed", "evaluated"),
+        ("suspected_defect", "partially_evaluated"),
+        ("inconclusive", "partially_evaluated"),
+        ("not_applicable", "not_applicable"),
+        ("not_evaluated", "unexplored"),
+        ("confirmed_defect", "evaluated"),
+    ],
+)
+def test_outcome_is_independent_of_finished_progress(
+    service: SessionService, outcome: str, expected: str
+) -> None:
+    first = active(service)
+    record = register(service, first)
+    assert service.coverage(first.session_id).counts == {"planned": 1}
+    started = progress(service, record)
+    assert service.coverage(first.session_id).counts == {"in_progress": 1}
+    finish(service, started, outcome)
+    result = service.coverage(first.session_id)
+    assert result.investigation_completion.ratio == 1
+    assert result.counts == {expected: 1}
+
+
+def test_replays_duplicates_and_deliberate_regression(service: SessionService) -> None:
+    first = active(service)
+    assert service.create(charter(), "setup").revision == 1
+    with error_code("request_conflict"):
+        service.create(charter(seeds=()), "setup")
+    original = register(service, first)
+    assert register(service, first) == original
+    with error_code("request_conflict"):
+        register(service, first, hypothesis="A different hypothesis.")
+    with error_code("duplicate_investigation"):
+        register(
+            service,
+            original,
+            hypothesis="  AN updated title may revert when reopened. ",
+        )
+    repeat = register(
+        service, original, repeat="Reproduce on the second controlled fixture."
+    )
+    assert original.entity_id != repeat.entity_id
+    with error_code("revision_conflict"):
+        status(service, first, "paused")
+    bundle = service.snapshot(first.session_id)
+    assert len(bundle.activities) == repeat.revision == 4
+    assert bundle.investigations[0].identity == bundle.investigations[1].identity
+
+
+def test_progress_reset_and_context_prevents_stale_start(
+    service: SessionService,
+) -> None:
+    running = active(service, charter(seeds=(), observed=(EDIT,)))
+    registered = register(service, running)
+    with error_code("invalid_transition"):
+        finish(service, registered)
+    blocked = progress(service, registered, "blocked")
+    assert service.coverage(running.session_id).counts == {"blocked": 1}
+    planned = progress(service, blocked, "planned")
+    updated = service.update_context(
+        running.session_id,
+        ContextChange(
+            expected_revision=planned.revision,
+            context=SessionContext(summary="The observed edit entry is gone."),
+            request_id="remove-surface",
+        ),
+    )
+    with error_code("out_of_scope"):
+        progress(service, updated, key=registered.entity_id)
+    assert service.coverage(running.session_id).applicable_opportunities.ratio is None
+
+
+def test_budget_counts_actual_reports_and_time(
+    service: SessionService, clock: Clock
+) -> None:
+    running = active(
+        service,
+        charter(budget=Budget(active_seconds=12, interactions=2, investigations=1)),
+    )
+    registered = register(service, running)
+    started = progress(service, registered)
+    clock.now += timedelta(seconds=5)
+    delta = ReportInteractions(
+        action="account_interactions",
+        request_id="actual-count",
+        expected_revision=started.revision,
+        investigation_id=started.entity_id,
+        interactions=2,
+    )
+    count = service.manage_investigation(started.session_id, delta)
+    assert service.manage_investigation(started.session_id, delta) == count
+    budget = service.checkpoint(started.session_id).budget
+    assert budget.active_seconds.used == 5 and budget.active_seconds.source == "system"
+    assert budget.interactions.used == 2 and budget.interactions.source == "agent"
+    assert service.recommendations(started.session_id)[0].kind == "stop"
+    with error_code("budget_exhausted"):
+        register(service, count)
+    paused = status(service, count, "paused")
+    clock.now += timedelta(seconds=40)
+    assert service.checkpoint(started.session_id).budget.active_seconds.used == 5
+    with error_code("budget_exhausted"):
+        status(service, paused, "active")
+    continued = count.model_copy(update={"revision": paused.revision})
+    finish(service, continued, interactions=0)
+    assert service.snapshot(started.session_id).investigations[0].interactions == 2
+
+
+def test_distinct_hypothesis_budget_and_catalog_fingerprint(
+    service: SessionService,
+) -> None:
+    running = active(service, charter(budget=Budget(hypotheses=1)))
+    first = HypothesisSource(
+        kind="generated", hypothesis_id="HYP-" + "a" * 24, catalog_fingerprint=DIGEST
+    )
+    second = HypothesisSource(
+        kind="generated", hypothesis_id="HYP-" + "b" * 24, catalog_fingerprint=DIGEST
+    )
+    with error_code("catalog_mismatch"):
+        register(
+            service,
+            running,
+            source=first.model_copy(update={"catalog_fingerprint": "b" * 64}),
+        )
+    register_one = register(service, running, source=first)
+    with error_code("budget_exhausted"):
+        register(service, register_one, source=second)
+    repeat = register(
+        service, register_one, source=first, repeat="Controlled reproduction."
+    )
+    assert service.checkpoint(repeat.session_id).budget.hypotheses.used == 1
+
+
+def finding() -> FindingReport:
+    return FindingReport.model_validate(
+        {
+            "title": "Ticket title reverts after save",
+            "classification": "confirmed_defect",
+            "steps": ["Open the disposable ticket.", "Save and reopen it."],
+            "expected_behavior": "The new title is visible.",
+            "actual_behavior": "The old title is visible.",
+            "oracle_source": "Fictional charter save contract",
+            "evidence": [OBSERVATION],
+            "reproducibility": "One controlled fixture.",
+            "confidence": "high",
+            "confidence_rationale": "The saved and reopened values differed.",
+        }
+    )
+
+
+def test_confirmed_findings_and_skill_schema(service: SessionService) -> None:
+    running = active(service)
+    started = progress(service, register(service, running))
+    with error_code("invalid_result"):
+        finish(service, started, "confirmed_defect", evidence=False)
+    result = finish(service, started, "confirmed_defect")
+    report = finding()
+    schema = json.loads(
+        (ROOT / "skills/bug-reporting/assets/bug-report.schema.json").read_text()
+    )
+    Draft202012Validator(schema).validate(report.model_dump(mode="json"))
+    invalid = FindingWrite(
+        expected_revision=result.revision,
+        request_id="bad-oracle",
+        investigation_id=result.entity_id,
+        report=report.model_copy(update={"oracle_source": "Other requirement"}),
+    )
+    with error_code("invalid_finding"):
+        service.record_finding(running.session_id, invalid)
+    good = invalid.model_copy(update={"request_id": "finding", "report": report})
+    assert service.record_finding(running.session_id, good).entity_id.startswith("FND-")
+    report_result = service.report(running.session_id, "defects")
+    assert report_result.findings[0].report == report
+    assert report_result.coverage.structural_evidence.ratio == 1
+
+
+def test_recommendations_missing_evidence_and_reproduction(
+    service: SessionService,
+) -> None:
+    running = active(service, charter(seeds=(EDIT, READ)))
+    done = finish(
+        service,
+        progress(service, register(service, running)),
+        "suspected_defect",
+        evidence=False,
+    )
+    kinds = {item.kind for item in service.recommendations(running.session_id, 20)}
+    assert {"missing_evidence", "underexplored"} <= kinds
+    finish(
+        service,
+        progress(service, register(service, done, scope=READ)),
+        "suspected_defect",
+    )
+    recommendations = service.recommendations(running.session_id, 20)
+    assert "reproduce" in {item.kind for item in recommendations}
+    assert all(
+        item.priority == pytest.approx(sum(item.contributions.values()))
+        for item in recommendations
+    )
+
+
+def test_actual_retrieval_and_heuristic_recommendations(
+    tmp_path: Path, clock: Clock
+) -> None:
+    retrieval = Retrieval(ROOT / "knowledge", tmp_path / "index.db")
+    retrieval.build_index()
+    planner = HeuristicEngine(ROOT / "knowledge", retrieval)
+    subject = SessionService(
+        tmp_path / "sessions.db",
+        fingerprint(retrieval.catalog),
+        retrieval=retrieval,
+        planner=planner,
+        clock=clock,
+    )
+    running = active(subject, charter(seeds=(EDIT, DROPDOWN), observed=(OUT,)))
+    recommendations = subject.recommendations(running.session_id, 20)
+    assert any(
+        item.kind == "hypothesis" and "COMB-001" in item.knowledge_ids
+        for item in recommendations
+    )
+    assert any(
+        item.kind == "underexplored" and item.knowledge_ids for item in recommendations
+    )
+    assert all(item.opportunity_id != opportunity_id(OUT) for item in recommendations)
+    changed = SessionService(
+        subject.store.path, DIGEST, retrieval=retrieval, planner=planner, clock=clock
+    )
+    assert changed.checkpoint(running.session_id).catalog_state == "changed"
+    assert not any(
+        item.hypothesis_id for item in changed.recommendations(running.session_id)
+    )
+
+
+def test_export_import_collision_roundtrip_and_tamper(
+    service: SessionService, tmp_path: Path, clock: Clock
+) -> None:
+    running = active(service)
+    done = finish(
+        service, progress(service, register(service, running)), "confirmed_defect"
+    )
+    record = service.record_finding(
+        done.session_id,
+        FindingWrite(
+            expected_revision=done.revision,
+            request_id="finding",
+            investigation_id=done.entity_id,
+            report=finding(),
+        ),
+    )
+    closed = status(service, record, "completed")
+    data = service.export(closed.session_id)
+    other = SessionService(tmp_path / "restored.db", DIGEST, clock=clock)
+    assert other.import_bundle(data).revision == closed.revision
+    assert other.export(closed.session_id) == data
+    with error_code("session_collision"):
+        other.import_bundle(data)
+    forged = json.loads(data)
+    forged["investigations"][0]["interactions"] = 900
+    fresh = SessionService(tmp_path / "fresh.db", DIGEST, clock=clock)
+    with error_code("invalid_import"):
+        fresh.import_bundle(json.dumps(forged).encode())
+    assert not fresh.list()
+    with pytest.raises(ValidationError):
+        fresh.import_bundle(b"not json")
+
+
+def test_append_only_history_and_explicit_deletion(service: SessionService) -> None:
+    record = active(service)
+    for table in ("activities", "contexts"):
+        with error_code("storage_error"), service.store.transaction(write=True) as db:
+            db.execute(
+                f"UPDATE {table} SET document = 'invalid' WHERE session_id = ?",
+                (record.session_id,),
+            )
+    with error_code("confirmation_required"):
+        service.delete(record.session_id, record.revision, "incorrect")
+    with error_code("revision_conflict"):
+        service.delete(record.session_id, 1, record.session_id)
+    service.delete(record.session_id, record.revision, record.session_id)
+    with error_code("session_not_found"):
+        service.show(record.session_id)
+    with service.store.transaction() as db:
+        assert db.execute("SELECT COUNT(*) FROM activities").fetchone() == (0,)
+        assert db.execute("SELECT COUNT(*) FROM requests").fetchone() == (0,)
+
+
+def test_concurrent_clients_contend_on_one_revision(service: SessionService) -> None:
+    record = active(service)
+    barrier = Barrier(2)
+
+    def write(target: str) -> str:
+        other = SessionService(service.store.path, DIGEST)
+        barrier.wait(timeout=5)
+        try:
+            status(other, record, target, target)
+        except SessionError as error:
+            return error.code
+        return "written"
+
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        assert sorted(pool.map(write, ("paused", "blocked"))) == [
+            "revision_conflict",
+            "written",
+        ]
+    assert service.show(record.session_id).revision == 3
+
+
+@pytest.mark.parametrize(
+    "value",
+    [
+        "Cookie: fixture",
+        "https://example.invalid/secret",
+        "api_key=fixture",
+        "Authorization: bearer fixture",
+        "Multiline\nraw log fixture",
+        "Bearer longopaque987654321",
+    ],
+)
+def test_sensitive_shape_rejected(value: str) -> None:
+    with pytest.raises(ValidationError):
+        SessionContext(summary=value)
+
+
+def test_cli_local_portability_and_markdown(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    db = tmp_path / "cli.db"
+    script = [
+        "sessions",
+        "--store",
+        str(db),
+        "--root",
+        str(ROOT / "knowledge"),
+        "--index",
+        str(tmp_path / "index.db"),
+    ]
+    setup = tmp_path / "setup.json"
+    setup.write_text(charter().model_dump_json())
+    assert (
+        main([*script, "create", "--file", str(setup), "--request-id", "cli-create"])
+        == 0
+    )
+    key = json.loads(capsys.readouterr().out)["session_id"]
+    assert main([*script, "list"]) == 0
+    assert json.loads(capsys.readouterr().out)[0]["id"] == key
+    assert (
+        main(
+            [
+                *script,
+                "resume",
+                key,
+                "--revision",
+                "1",
+                "--request-id",
+                "cli-active",
+                "--reason",
+                "Begin fixture QA.",
+            ]
+        )
+        == 0
+    )
+    capsys.readouterr()
+    assert (
+        main([*script, "report", key, "--detail", "detailed", "--format", "markdown"])
+        == 0
+    )
+    assert "## Activity page" in capsys.readouterr().out
+    destination = tmp_path / "portable.json"
+    assert main([*script, "export", key, "--file", str(destination)]) == 0
+    capsys.readouterr()
+    assert main([*script, "export", key, "--file", str(destination)]) == 1
+    assert "file_collision" in capsys.readouterr().err
+    imported = [
+        "sessions",
+        "--store",
+        str(tmp_path / "restored.db"),
+        "--root",
+        str(tmp_path / "missing-catalog"),
+    ]
+    assert main([*imported, "import", "--file", str(destination)]) == 0
+    capsys.readouterr()
+    assert main([*imported, "checkpoint", key, "--known-revision", "1"]) == 0
+    assert json.loads(capsys.readouterr().out)["stale"]
+    assert main([*imported, "delete", key, "--revision", "2", "--confirm", key]) == 0
+    capsys.readouterr()
+    assert main([*imported, "show", key]) == 1
+    assert "session_not_found" in capsys.readouterr().err
+
+
+def test_revisions_separate_legitimate_contextual_comparisons(
+    service: SessionService,
+) -> None:
+    first = active(service)
+    old = register(service, first)
+    changed = service.update_context(
+        first.session_id,
+        ContextChange(
+            expected_revision=old.revision,
+            request_id="changed-context",
+            context=SessionContext(
+                summary="New fixture version and saved state observed."
+            ),
+        ),
+    )
+    new = register(service, changed)
+    records = service.snapshot(new.session_id).investigations
+    assert [item.context_revision for item in records] == [1, 2]
+    assert records[0].identity != records[1].identity
+    assert records[0].spec.opportunity_id == records[1].spec.opportunity_id
+
+
+def test_uncommitted_process_exit_preserves_last_revision(
+    service: SessionService,
+) -> None:
+    import subprocess
+    import sys
+
+    record = active(service)
+    child = subprocess.run(
+        [
+            sys.executable,
+            "-c",
+            """import os, sqlite3, sys
+db = sqlite3.connect(sys.argv[1], isolation_level=None)
+db.execute("BEGIN IMMEDIATE")
+db.execute("UPDATE sessions SET revision=99")
+os._exit(0)
+""",
+            str(service.store.path),
+        ],
+        check=True,
+        capture_output=True,
+        timeout=10,
+    )
+    assert child.returncode == 0
+    reopened = SessionService(service.store.path, DIGEST)
+    assert reopened.show(record.session_id).revision == 2
+    with reopened.store.transaction() as db:
+        assert db.execute("SELECT revision FROM sessions").fetchone() == (2,)
+
+
+@pytest.mark.parametrize(
+    "field",
+    [
+        "status",
+        "active_since",
+        "elapsed_seconds",
+        "context_revision",
+        "completion_rationale",
+    ],
+)
+def test_portable_header_cannot_disagree_with_activity(
+    service: SessionService,
+    field: str,
+) -> None:
+    started = active(service)
+    payload = json.loads(service.export(started.session_id))
+    overrides = {
+        "status": "paused",
+        "active_since": "2026-01-01T00:00:00Z",
+        "elapsed_seconds": 45,
+        "context_revision": 2,
+        "completion_rationale": "Unexpected completion rationale.",
+    }
+    payload["session"][field] = overrides[field]
+    with error_code("invalid_import"):
+        service.import_bundle(json.dumps(payload).encode())
+
+
+def test_reporting_sections_and_logical_deletion_of_linked_data(
+    service: SessionService,
+) -> None:
+    from bugatlas.session_cli import markdown_report
+
+    running = active(service)
+    finished = finish(
+        service, progress(service, register(service, running)), "confirmed_defect"
+    )
+    recorded = service.record_finding(
+        finished.session_id,
+        FindingWrite(
+            expected_revision=finished.revision,
+            request_id="finding",
+            investigation_id=finished.entity_id,
+            report=finding(),
+        ),
+    )
+    detailed = service.report(running.session_id, "detailed", limit=1)
+    assert detailed.has_more
+    assert "Fixture" in markdown_report(detailed) or "Fictional" in markdown_report(
+        detailed
+    )
+    assert "## Findings" in markdown_report(detailed)
+    assert "synthetic ticket" in markdown_report(detailed)
+    assert service.report(running.session_id, "handoff").findings == ()
+    service.delete(recorded.session_id, recorded.revision, recorded.session_id)
+    with service.store.transaction() as db:
+        assert db.execute("SELECT COUNT(*) FROM investigations").fetchone() == (0,)
+        assert db.execute("SELECT COUNT(*) FROM findings").fetchone() == (0,)
+
+
+def test_active_time_exhaustion_survives_restart(
+    service: SessionService, clock: Clock
+) -> None:
+    running = active(service, charter(budget=Budget(active_seconds=3)))
+    clock.now += timedelta(seconds=4)
+    other = SessionService(service.store.path, DIGEST, clock=clock)
+    assert other.checkpoint(running.session_id).budget.exhausted == ("active_seconds",)
+    with error_code("budget_exhausted"):
+        register(other, running)
+    paused = status(other, running, "paused")
+    with error_code("budget_exhausted"):
+        status(other, paused, "active")
+    completed = status(other, paused, "completed")
+    assert other.checkpoint(running.session_id).session.revision == completed.revision

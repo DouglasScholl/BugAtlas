@@ -21,6 +21,7 @@ from .mcp_server import add_mcp_commands, run_server
 from .retrieval import EntryNotFoundError
 from .retrieval_cli import add_index_commands, add_search_commands, run_retrieval
 from .retrieval_index import IndexError
+from .session_cli import add_session_commands, run_sessions
 from .skills_cli import add_skill_commands, run_skills
 
 
@@ -70,8 +71,11 @@ def main(argv: list[str] | None = None) -> int:
     add_index_commands(modules)
     add_mcp_commands(modules)
     add_skill_commands(modules)
+    add_session_commands(modules)
     args = parser.parse_args(argv)
 
+    if args.module == "sessions":
+        return run_sessions(args)
     if args.module == "skills":
         return run_skills(args)
     if args.module == "mcp":
