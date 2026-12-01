@@ -1,0 +1,120 @@
+import asyncio
+import json
+import re
+from pathlib import Path
+
+import pytest
+from jsonschema import Draft202012Validator
+from jsonschema.exceptions import ValidationError
+from markdown_it import MarkdownIt
+from mcp.shared.memory import create_connected_server_and_client_session
+
+from bugatlas.knowledge import load_catalog
+from bugatlas.mcp_server import ServerConfig, create_server
+
+REPO = Path(__file__).resolve().parents[2]
+MCP_REFERENCE = REPO / "skills/bug-discovery/references/bugatlas-mcp.md"
+CONTEXT_REFERENCE = REPO / "skills/context-analysis/references/context-model.md"
+
+
+def test_documented_mcp_inventory_examples_and_resources(tmp_path: Path) -> None:
+    markdown = MarkdownIt("commonmark", options_update={"html": False}).enable("table")
+    reference = markdown.parse(MCP_REFERENCE.read_text(encoding="utf-8"))
+    documented = {}
+    for index, token in enumerate(reference):
+        if token.type != "tr_open" or reference[index + 1].type != "td_open":
+            continue
+        name = reference[index + 2].children[0].content
+        arguments = reference[index + 5].children
+        documented[name] = {
+            entry.content for entry in arguments if entry.type == "code_inline"
+        }
+    resources = {
+        item.content
+        for token in reference
+        for item in token.children or []
+        if item.type == "code_inline" and item.content.startswith("bugatlas://")
+    }
+    examples = [
+        json.loads(token.content)
+        for path in (MCP_REFERENCE, CONTEXT_REFERENCE)
+        for token in markdown.parse(path.read_text(encoding="utf-8"))
+        if token.type == "fence" and token.info == "json"
+    ]
+    assert len(examples) == 2
+
+    async def exercise() -> None:
+        server = create_server(
+            ServerConfig(root=REPO / "knowledge", index=tmp_path / "mcp.db")
+        )
+        async with create_connected_server_and_client_session(server) as session:
+            tools = {tool.name: tool for tool in (await session.list_tools()).tools}
+            assert documented == {
+                name: set(tool.inputSchema.get("properties", {}))
+                for name, tool in tools.items()
+            }
+            assert resources == {
+                str(resource.uri)
+                for resource in (await session.list_resources()).resources
+            } | {
+                resource.uriTemplate
+                for resource in (
+                    await session.list_resource_templates()
+                ).resourceTemplates
+            }
+            assert {
+                prompt.name for prompt in (await session.list_prompts()).prompts
+            } == {"exploratory_testing_brief"}
+            tool = tools["search_bug_patterns"]
+            assert tool.outputSchema is not None
+            for arguments in examples:
+                Draft202012Validator(tool.inputSchema).validate(arguments)
+                result = await session.call_tool(tool.name, arguments)
+                assert not result.isError, result.content
+                assert result.structuredContent is not None
+                Draft202012Validator(tool.outputSchema).validate(
+                    result.structuredContent
+                )
+                assert result.structuredContent["metadata"]["detail"] == "compact"
+
+    asyncio.run(exercise())
+
+
+def test_report_schema_and_example() -> None:
+    schema_path = REPO / "skills/bug-reporting/assets/bug-report.schema.json"
+    schema = json.loads(schema_path.read_text(encoding="utf-8"))
+    Draft202012Validator.check_schema(schema)
+    validator = Draft202012Validator(schema)
+    report_path = REPO / "examples/skill-bug-report.json"
+    report = json.loads(report_path.read_text(encoding="utf-8"))
+    validator.validate(report)
+    catalog = load_catalog(REPO / "knowledge")
+    known = {record.id for record in (*catalog.patterns, *catalog.heuristics)}
+    assert set(report["knowledge_ids"]) <= known
+    for field, value in (
+        ("classification", "bug"),
+        ("evidence", []),
+        ("steps", []),
+        ("oracle_source", None),
+        ("severity_rationale", None),
+        ("knowledge_ids", ["fictional"]),
+        ("actual_behavior", " "),
+    ):
+        with pytest.raises(
+            ValidationError,
+            match=re.escape(field) if field == "classification" else None,
+        ):
+            validator.validate({**report, field: value})
+    validator.validate(
+        {
+            **report,
+            "classification": "requirement_ambiguity",
+            "evidence": [],
+            "expected_behavior": None,
+            "oracle_source": None,
+            "reproducibility": None,
+            "steps": [],
+            "severity": None,
+            "severity_rationale": None,
+        }
+    )

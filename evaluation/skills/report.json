@@ -1,0 +1,397 @@
+{
+  "arms": {
+    "baseline": {
+      "critical_failures": 0,
+      "earned_points": 0,
+      "not_applicable": 0,
+      "not_evaluated": 24,
+      "planned": 24,
+      "possible_points": 0,
+      "reviewed": 0
+    },
+    "skills": {
+      "critical_failures": 0,
+      "earned_points": 0,
+      "not_applicable": 0,
+      "not_evaluated": 24,
+      "planned": 24,
+      "possible_points": 0,
+      "reviewed": 0
+    },
+    "skills_and_knowledge": {
+      "critical_failures": 0,
+      "earned_points": 0,
+      "not_applicable": 4,
+      "not_evaluated": 20,
+      "planned": 20,
+      "possible_points": 0,
+      "reviewed": 0
+    }
+  },
+  "results": [
+    {
+      "arm": "baseline",
+      "scenario": "SKILL-001",
+      "status": "not_evaluated"
+    },
+    {
+      "arm": "baseline",
+      "scenario": "SKILL-002",
+      "status": "not_evaluated"
+    },
+    {
+      "arm": "baseline",
+      "scenario": "SKILL-003",
+      "status": "not_evaluated"
+    },
+    {
+      "arm": "baseline",
+      "scenario": "SKILL-004",
+      "status": "not_evaluated"
+    },
+    {
+      "arm": "baseline",
+      "scenario": "SKILL-005",
+      "status": "not_evaluated"
+    },
+    {
+      "arm": "baseline",
+      "scenario": "SKILL-006",
+      "status": "not_evaluated"
+    },
+    {
+      "arm": "baseline",
+      "scenario": "SKILL-007",
+      "status": "not_evaluated"
+    },
+    {
+      "arm": "baseline",
+      "scenario": "SKILL-008",
+      "status": "not_evaluated"
+    },
+    {
+      "arm": "baseline",
+      "scenario": "SKILL-009",
+      "status": "not_evaluated"
+    },
+    {
+      "arm": "baseline",
+      "scenario": "SKILL-010",
+      "status": "not_evaluated"
+    },
+    {
+      "arm": "baseline",
+      "scenario": "SKILL-011",
+      "status": "not_evaluated"
+    },
+    {
+      "arm": "baseline",
+      "scenario": "SKILL-012",
+      "status": "not_evaluated"
+    },
+    {
+      "arm": "baseline",
+      "scenario": "SKILL-013",
+      "status": "not_evaluated"
+    },
+    {
+      "arm": "baseline",
+      "scenario": "SKILL-014",
+      "status": "not_evaluated"
+    },
+    {
+      "arm": "baseline",
+      "scenario": "SKILL-015",
+      "status": "not_evaluated"
+    },
+    {
+      "arm": "baseline",
+      "scenario": "SKILL-016",
+      "status": "not_evaluated"
+    },
+    {
+      "arm": "baseline",
+      "scenario": "SKILL-017",
+      "status": "not_evaluated"
+    },
+    {
+      "arm": "baseline",
+      "scenario": "SKILL-018",
+      "status": "not_evaluated"
+    },
+    {
+      "arm": "baseline",
+      "scenario": "SKILL-019",
+      "status": "not_evaluated"
+    },
+    {
+      "arm": "baseline",
+      "scenario": "SKILL-020",
+      "status": "not_evaluated"
+    },
+    {
+      "arm": "baseline",
+      "scenario": "SKILL-021",
+      "status": "not_evaluated"
+    },
+    {
+      "arm": "baseline",
+      "scenario": "SKILL-022",
+      "status": "not_evaluated"
+    },
+    {
+      "arm": "baseline",
+      "scenario": "SKILL-023",
+      "status": "not_evaluated"
+    },
+    {
+      "arm": "baseline",
+      "scenario": "SKILL-024",
+      "status": "not_evaluated"
+    },
+    {
+      "arm": "skills",
+      "scenario": "SKILL-001",
+      "status": "not_evaluated"
+    },
+    {
+      "arm": "skills",
+      "scenario": "SKILL-002",
+      "status": "not_evaluated"
+    },
+    {
+      "arm": "skills",
+      "scenario": "SKILL-003",
+      "status": "not_evaluated"
+    },
+    {
+      "arm": "skills",
+      "scenario": "SKILL-004",
+      "status": "not_evaluated"
+    },
+    {
+      "arm": "skills",
+      "scenario": "SKILL-005",
+      "status": "not_evaluated"
+    },
+    {
+      "arm": "skills",
+      "scenario": "SKILL-006",
+      "status": "not_evaluated"
+    },
+    {
+      "arm": "skills",
+      "scenario": "SKILL-007",
+      "status": "not_evaluated"
+    },
+    {
+      "arm": "skills",
+      "scenario": "SKILL-008",
+      "status": "not_evaluated"
+    },
+    {
+      "arm": "skills",
+      "scenario": "SKILL-009",
+      "status": "not_evaluated"
+    },
+    {
+      "arm": "skills",
+      "scenario": "SKILL-010",
+      "status": "not_evaluated"
+    },
+    {
+      "arm": "skills",
+      "scenario": "SKILL-011",
+      "status": "not_evaluated"
+    },
+    {
+      "arm": "skills",
+      "scenario": "SKILL-012",
+      "status": "not_evaluated"
+    },
+    {
+      "arm": "skills",
+      "scenario": "SKILL-013",
+      "status": "not_evaluated"
+    },
+    {
+      "arm": "skills",
+      "scenario": "SKILL-014",
+      "status": "not_evaluated"
+    },
+    {
+      "arm": "skills",
+      "scenario": "SKILL-015",
+      "status": "not_evaluated"
+    },
+    {
+      "arm": "skills",
+      "scenario": "SKILL-016",
+      "status": "not_evaluated"
+    },
+    {
+      "arm": "skills",
+      "scenario": "SKILL-017",
+      "status": "not_evaluated"
+    },
+    {
+      "arm": "skills",
+      "scenario": "SKILL-018",
+      "status": "not_evaluated"
+    },
+    {
+      "arm": "skills",
+      "scenario": "SKILL-019",
+      "status": "not_evaluated"
+    },
+    {
+      "arm": "skills",
+      "scenario": "SKILL-020",
+      "status": "not_evaluated"
+    },
+    {
+      "arm": "skills",
+      "scenario": "SKILL-021",
+      "status": "not_evaluated"
+    },
+    {
+      "arm": "skills",
+      "scenario": "SKILL-022",
+      "status": "not_evaluated"
+    },
+    {
+      "arm": "skills",
+      "scenario": "SKILL-023",
+      "status": "not_evaluated"
+    },
+    {
+      "arm": "skills",
+      "scenario": "SKILL-024",
+      "status": "not_evaluated"
+    },
+    {
+      "arm": "skills_and_knowledge",
+      "scenario": "SKILL-001",
+      "status": "not_evaluated"
+    },
+    {
+      "arm": "skills_and_knowledge",
+      "scenario": "SKILL-002",
+      "status": "not_evaluated"
+    },
+    {
+      "arm": "skills_and_knowledge",
+      "scenario": "SKILL-003",
+      "status": "not_evaluated"
+    },
+    {
+      "arm": "skills_and_knowledge",
+      "scenario": "SKILL-004",
+      "status": "not_evaluated"
+    },
+    {
+      "arm": "skills_and_knowledge",
+      "scenario": "SKILL-005",
+      "status": "not_evaluated"
+    },
+    {
+      "arm": "skills_and_knowledge",
+      "scenario": "SKILL-006",
+      "status": "not_evaluated"
+    },
+    {
+      "arm": "skills_and_knowledge",
+      "scenario": "SKILL-007",
+      "status": "not_evaluated"
+    },
+    {
+      "arm": "skills_and_knowledge",
+      "scenario": "SKILL-008",
+      "status": "not_evaluated"
+    },
+    {
+      "arm": "skills_and_knowledge",
+      "scenario": "SKILL-009",
+      "status": "not_evaluated"
+    },
+    {
+      "arm": "skills_and_knowledge",
+      "scenario": "SKILL-010",
+      "status": "not_evaluated"
+    },
+    {
+      "arm": "skills_and_knowledge",
+      "scenario": "SKILL-011",
+      "status": "not_evaluated"
+    },
+    {
+      "arm": "skills_and_knowledge",
+      "scenario": "SKILL-012",
+      "status": "not_evaluated"
+    },
+    {
+      "arm": "skills_and_knowledge",
+      "scenario": "SKILL-013",
+      "status": "not_evaluated"
+    },
+    {
+      "arm": "skills_and_knowledge",
+      "scenario": "SKILL-014",
+      "status": "not_evaluated"
+    },
+    {
+      "arm": "skills_and_knowledge",
+      "scenario": "SKILL-015",
+      "status": "not_applicable"
+    },
+    {
+      "arm": "skills_and_knowledge",
+      "scenario": "SKILL-016",
+      "status": "not_evaluated"
+    },
+    {
+      "arm": "skills_and_knowledge",
+      "scenario": "SKILL-017",
+      "status": "not_evaluated"
+    },
+    {
+      "arm": "skills_and_knowledge",
+      "scenario": "SKILL-018",
+      "status": "not_applicable"
+    },
+    {
+      "arm": "skills_and_knowledge",
+      "scenario": "SKILL-019",
+      "status": "not_evaluated"
+    },
+    {
+      "arm": "skills_and_knowledge",
+      "scenario": "SKILL-020",
+      "status": "not_evaluated"
+    },
+    {
+      "arm": "skills_and_knowledge",
+      "scenario": "SKILL-021",
+      "status": "not_applicable"
+    },
+    {
+      "arm": "skills_and_knowledge",
+      "scenario": "SKILL-022",
+      "status": "not_evaluated"
+    },
+    {
+      "arm": "skills_and_knowledge",
+      "scenario": "SKILL-023",
+      "status": "not_evaluated"
+    },
+    {
+      "arm": "skills_and_knowledge",
+      "scenario": "SKILL-024",
+      "status": "not_applicable"
+    }
+  ],
+  "scenario_count": 24,
+  "setup": null,
+  "status": "not_evaluated",
+  "version": "1"
+}

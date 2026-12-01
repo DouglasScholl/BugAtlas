@@ -31,11 +31,16 @@ class CatalogLoader(yaml.SafeLoader):
 
 
 def parse_yaml(path: Path) -> object:
+    with path.open("rb") as stream:
+        content = stream.read(MAX_FILE_BYTES + 1)
+    return parse_yaml_bytes(content)
+
+
+def parse_yaml_bytes(content: bytes) -> object:
+    """Parse bounded UTF-8 YAML data, rejecting duplicate keys and aliases."""
+    if len(content) > MAX_FILE_BYTES:
+        raise ParseError(f"YAML file exceeds {MAX_FILE_BYTES} bytes")
     try:
-        with path.open("rb") as stream:
-            content = stream.read(MAX_FILE_BYTES + 1)
-        if len(content) > MAX_FILE_BYTES:
-            raise ParseError(f"YAML file exceeds {MAX_FILE_BYTES} bytes")
         source = content.decode("utf-8")
         for token in yaml.scan(source, Loader=CatalogLoader):
             if isinstance(token, (AliasToken, AnchorToken)):
