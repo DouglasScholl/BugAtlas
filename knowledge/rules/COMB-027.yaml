@@ -1,0 +1,35 @@
+id: "COMB-027"
+name: "Repeated submission bounded to one intended record"
+schema_version: "1.0"
+knowledge_version: "1.0.0"
+status: "active"
+review_status: "needs_human_review"
+category: "concurrency_timing"
+mechanism: "repeated_submit_effect_cardinality"
+description: "One synthetic submission intent may be recorded twice after a single approved repeated interaction."
+reasoning_principle: "Check record cardinality under the published intent and disabled-control contract."
+requires:
+  components: ["form"]
+  operations: ["submit","read"]
+  facts: ["durable_read","documented_rule"]
+optional_signals:
+  facts: ["editable_record"]
+conditions: ["repeated_interaction"]
+patterns: ["RACE-002"]
+heuristics: ["HEUR-002","HEUR-006"]
+hypothesis: "During {operations} on {components}, consider {condition}. One synthetic submission intent may be recorded twice after a single approved repeated interaction."
+investigation: "Use a disposable fixture and one authorized pair of ordinary submissions only if the documented interaction allows it."
+oracle:
+  basis: "state_invariant"
+  check: "Check record cardinality under the published intent and disabled-control contract."
+  uncertainty: "Separate confirmations can legitimately create distinct records."
+evidence: ["Visible controls and status, intent marker and durable record IDs."]
+prerequisites: ["A dedicated fixture, a single approved pair, and documented effects per intent."]
+impact: "Duplicate entries may trigger extra work."
+risk:
+  default: "high"
+  rationale: "Duplicate entries may trigger extra work."
+alternatives: ["Separate confirmations can legitimately create distinct records."]
+safety: ["Use only authorized functional workflows and dedicated synthetic data. Confirm prerequisites and scope before taking any action."]
+cost: "medium"
+references: ["istqb","exploratory"]

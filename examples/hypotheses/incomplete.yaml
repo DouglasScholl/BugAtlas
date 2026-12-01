@@ -1,0 +1,13 @@
+{
+  "objective": "Plan ordinary functional QA for an unfamiliar form",
+  "context": {
+    "components": [
+      "form"
+    ]
+  },
+  "limit": 3,
+  "allowed_conditions": [
+    "dependent_values"
+  ],
+  "preferred_cost": "low"
+}

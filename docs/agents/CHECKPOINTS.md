@@ -9,6 +9,7 @@ Use the [checkpoint template](../../templates/CHECKPOINT.md) after planning, fun
 | TASK-003 | [Retrieval verification](#task-003--retrieval-verification) | `feat/contextual-retrieval-engine` | 2026-11-30 |
 | TASK-004 | [MCP verification](#task-004--mcp-verification) | `feat/mcp-server` | 2026-12-01 |
 | TASK-005 | [Skill validation](#task-005--skill-validation) | `feat/agent-skills` | 2026-12-01 |
+| TASK-006 | [Heuristic engine verification](#task-006--heuristic-engine-verification) | `feat/heuristic-engine` | 2026-12-01 |
 
 Record the full SHA and branch availability. Describe staged and unstaged changes and worktree access. Publish the checkpoint on the authorized branch or in the official tracker. If a session stops unexpectedly, recover the most recent accessible checkpoint using the [protocol](PROTOCOL.md).
 
@@ -96,3 +97,12 @@ Record the full SHA and branch availability. Describe staged and unstaged change
 - Additional checks — 102 tests also passed on CPython 3.13.5 and 3.14.10. Actionlint 1.7.12 accepted both workflows. A clean wheel install validated the suite, a standalone skill, evaluation fixtures and the catalog from outside the checkout.
 - Behavioral status — fixtures and rubric validated, with 68 applicable reviews pending and four inapplicable comparisons. The three documented workflows are illustrative. Agent and Playwright execution remain unverified.
 - Follow-up — check the hosted current-head CI and independent human review before integration. See the [handoff](HANDOFF.md#task-005--agent-skills).
+
+## TASK-006 — Heuristic engine verification
+
+- Base — `60d98da7a9d4feaa3a3f584061b61306fe884ac6` on the private repository's `main`. GitHub confirmed the Phase 05 merge. Its PR review history was empty at entry.
+- Predecessor validation — Linux CPython 3.12.14, SQLite 3.53.1. All 102 baseline tests passed, along with catalog, skill and fixture validation, retrieval and official SDK STDIO smoke tests, Ruff, strict Mypy and template validation. The Phase 02 review and Phase 03 retrieval limitations remain recorded. [Catalog audit](../KNOWLEDGE_REVIEW.md) · [Retrieval results](../RETRIEVAL_EVALUATION.md)
+- Implementation — separate declarative catalog of 32 rules, deterministic candidate admission, ranking and explanation, CLI and MCP integration. The existing indexes and skills fallback paths remain available through their normal entry points.
+- Local checks — 145 tests passed. Linux CPython 3.12.14 recorded 403 of 403 statements covered in the engine, hypothesis contracts and rule validator. The complete package covered 1,838 of 1,879 statements (97.82%). Ruff, strict Mypy, actionlint, repository template validation and all smoke checks passed. The official SDK negotiated STDIO and exercised all three new tools and sanitized errors.
+- Evidence — the [evaluation](../../evaluation/hypotheses/README.md) reports three executed arms on 44 authored cases, including 30 held out. The [worked CLI records](../../evaluation/hypotheses/examples.json) include full provenance and rejected and incomplete outcomes.
+- Integration — pending the current head's hosted checks and independent human workflow review. Rule quality and fixture judgments need semantic review.

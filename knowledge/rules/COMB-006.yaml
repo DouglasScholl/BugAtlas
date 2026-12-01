@@ -1,0 +1,35 @@
+id: "COMB-006"
+name: "Tie ordering at a page boundary"
+schema_version: "1.0"
+knowledge_version: "1.0.0"
+status: "active"
+review_status: "needs_human_review"
+category: "search_filtering"
+mechanism: "stable_tie_ordering"
+description: "Equal visible sort keys at a page boundary may make records disappear or appear twice."
+reasoning_principle: "Check unique membership over adjacent pages under the documented tie-breaking contract."
+requires:
+  components: ["data_table","pagination"]
+  operations: ["sort","read"]
+  facts: ["existing_record"]
+optional_signals:
+  facts: ["documented_rule"]
+conditions: ["boundary_values"]
+patterns: ["SEARCH-003"]
+heuristics: ["HEUR-011","HEUR-018"]
+hypothesis: "During {operations} on {components}, consider {condition}. Equal visible sort keys at a page boundary may make records disappear or appear twice."
+investigation: "Read adjacent pages of a static small fixture with tied keys and compare stable record identities."
+oracle:
+  basis: "state_invariant"
+  check: "Check unique membership over adjacent pages under the documented tie-breaking contract."
+  uncertainty: "Live replacements or a documented non-stable order can explain the difference."
+evidence: ["Sort keys, page size, stable IDs and collection revision."]
+prerequisites: ["A fixed dataset with ties straddling the selected page boundary."]
+impact: "Operators may miss items when walking pages."
+risk:
+  default: "medium"
+  rationale: "Operators may miss items when walking pages."
+alternatives: ["Live replacements or a documented non-stable order can explain the difference."]
+safety: ["Use only authorized functional workflows and dedicated synthetic data. Confirm prerequisites and scope before taking any action."]
+cost: "medium"
+references: ["istqb","exploratory"]

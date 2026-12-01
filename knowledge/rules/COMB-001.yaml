@@ -1,0 +1,35 @@
+id: "COMB-001"
+name: "Dependent choice after a parent update"
+schema_version: "1.0"
+knowledge_version: "1.0.0"
+status: "active"
+review_status: "needs_human_review"
+category: "input_validation"
+mechanism: "dependent_selection_validity"
+description: "A previously valid dependent choice may remain selected after its controlling value changes."
+reasoning_principle: "Compare the retained pair with the rule for the new controlling value after completion."
+requires:
+  components: ["form","dropdown"]
+  operations: ["update"]
+  facts: ["editable_record","feature_dependency"]
+optional_signals:
+  facts: ["documented_rule","durable_read"]
+conditions: ["dependent_values"]
+patterns: ["INPUT-002","DATA-001"]
+heuristics: ["HEUR-010","HEUR-005"]
+hypothesis: "During {operations} on {components}, consider {condition}. A previously valid dependent choice may remain selected after its controlling value changes."
+investigation: "Use one synthetic record with a known valid pair. Change the controlling option, inspect the offered choices and reopen if a durable read is permitted."
+oracle:
+  basis: "documented_contract"
+  check: "Compare the retained pair with the rule for the new controlling value after completion."
+  uncertainty: "The product may intentionally discard the old choice or preserve it under a legacy exception."
+evidence: ["Before and after option membership and the persisted pair."]
+prerequisites: ["A dedicated editable record and a verified controlling-to-dependent relationship."]
+impact: "An ineligible choice may be saved or shown to users."
+risk:
+  default: "medium"
+  rationale: "An ineligible choice may be saved or shown to users."
+alternatives: ["The product may intentionally discard the old choice or preserve it under a legacy exception."]
+safety: ["Use only authorized functional workflows and dedicated synthetic data. Confirm prerequisites and scope before taking any action."]
+cost: "low"
+references: ["oracles","exploratory"]

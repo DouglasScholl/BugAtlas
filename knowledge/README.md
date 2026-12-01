@@ -8,6 +8,7 @@ BugAtlas reads original, versioned YAML records for exploratory functional testi
 | [heuristics](heuristics/README.md) | One reusable reasoning strategy per file. |
 | [taxonomy](taxonomy/README.md) | Versioned categories, controlled vocabularies and methodological references. |
 | [domains](domains/README.md) | Guidance for optional business-domain annotations. |
+| [rules](rules/README.md) | Authored combination mechanisms and contextual QA guidance. |
 | [schemas](schemas/README.md) | Pattern, heuristic and taxonomy contracts with contribution templates. |
 
 ## Contribute

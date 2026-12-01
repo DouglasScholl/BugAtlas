@@ -18,3 +18,4 @@ Keep historical ADRs. Link old and new records when replacing a decision and upd
 - [ADR 0005 — Derived SQLite retrieval index](0005-derived-retrieval-index.md)
 - [ADR 0006 — Local MCP STDIO adapter](0006-local-mcp-stdio.md)
 - [ADR 0007 — Portable Agent Skills and offline evaluation](0007-portable-agent-skills.md)
+- [ADR 0008 — Bounded contextual hypothesis generation](0008-bounded-contextual-hypotheses.md)

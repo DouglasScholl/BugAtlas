@@ -39,3 +39,5 @@ Oracle bases are `documented_contract`, `independent_calculation`, `state_invari
 The taxonomy contains `schema_version`, `knowledge_version`, `categories`, `components`, `operations`, `conditions`, `domains` and `references`. [Taxonomy guide](../taxonomy/README.md)
 
 Schema changes need an architecture decision and explicit loader support or migration for older records. Preserve stable IDs across format changes. The loader accepts one UTF-8 YAML document per file, up to 64 KiB, with string mapping keys. It rejects duplicate keys, custom object tags, YAML anchors and aliases. Use concise entries and quote strings YAML would interpret as numbers, dates or booleans. An error anywhere invalidates the catalog snapshot.
+
+[Combination rule source template](combination-rule-template.yaml) · [Rule schema and contribution guide](../rules/README.md)

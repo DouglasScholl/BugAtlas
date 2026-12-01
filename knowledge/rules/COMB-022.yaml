@@ -1,0 +1,35 @@
+id: "COMB-022"
+name: "Historical charges after pricing configuration changes"
+schema_version: "1.0"
+knowledge_version: "1.0.0"
+status: "active"
+review_status: "needs_human_review"
+category: "business_logic"
+mechanism: "historic_pricing_policy_version"
+description: "Updating fixture pricing may change an older charge whose contract uses the original effective configuration."
+reasoning_principle: "Compare each charge with the documented applicable policy version and effective date."
+requires:
+  components: ["form","dashboard"]
+  operations: ["update","read"]
+  facts: ["existing_record","supported_configuration","documented_rule"]
+optional_signals:
+  facts: ["feature_dependency"]
+conditions: ["configuration_change","historical_data"]
+patterns: ["RULE-006","TIME-008"]
+heuristics: ["HEUR-014","HEUR-017"]
+hypothesis: "During {operations} on {components}, consider {condition}. Updating fixture pricing may change an older charge whose contract uses the original effective configuration."
+investigation: "Change one allowed price setting for a dedicated dataset, then compare a historical and new synthetic charge."
+oracle:
+  basis: "independent_calculation"
+  check: "Compare each charge with the documented applicable policy version and effective date."
+  uncertainty: "A preview or recalculation view can legitimately apply current terms to historical data."
+evidence: ["Policy versions, dates, synthetic amounts and independent arithmetic."]
+prerequisites: ["An approved fixture configuration change and documented historical pricing policy."]
+impact: "Historical totals may become inconsistent with prior records."
+risk:
+  default: "high"
+  rationale: "Historical totals may become inconsistent with prior records."
+alternatives: ["A preview or recalculation view can legitimately apply current terms to historical data."]
+safety: ["Use only authorized functional workflows and dedicated synthetic data. Confirm prerequisites and scope before taking any action."]
+cost: "high"
+references: ["oracles","exploratory","nist"]

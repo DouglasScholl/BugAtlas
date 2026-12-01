@@ -11,20 +11,24 @@ investigation and reporting workflow from portable files. The agent maintains te
 notes and coordinates optional BugAtlas MCP and Playwright MCP connections independently.
 The Python CLI validates skill distribution and offline evaluation inputs.
 
+The Phase 06 [heuristic engine](HEURISTIC_ENGINE.md) validates source YAML rules against the
+same catalog and composes hypotheses from normalized context and compatible authored variants.
+The agent retains control of investigations. The engine and new MCP tools are stateless.
+
 ## Module boundaries
 
-The catalog, caller-supplied context, retrieval, MCP and skills boundaries are implemented. The roadmap determines when the remaining interfaces become part of the package.
+The catalog, caller-supplied context, retrieval, heuristic engine, MCP and skills boundaries are implemented. The roadmap determines when the remaining interfaces become part of the package.
 
 | Module | Responsibility and planned contract |
 | --- | --- |
 | Knowledge Catalog | Load and validate versioned YAML taxonomy, patterns and heuristics. Expose typed records with stable IDs and structured diagnostics. |
 | Context Analysis | Represent agent-supplied features, roles, states and constraints as typed application context. Preserve unknowns explicitly. |
 | Retrieval Engine | Accept validated context and filters. Index catalog records locally and return ranked matches with reasons, source IDs and stable tie-breaking. |
-| Heuristic Engine | Combine compatible testing dimensions using catalog rules and context. Return traceable hypotheses with their inputs and constraints. |
+| Heuristic Engine | Compose bounded authored variants, enforce scope and constraints, rank and diversify hypotheses, and return traceable sources and context. [ADR 0008](decisions/0008-bounded-contextual-hypotheses.md) |
 | Session Management | Persist session charters, hypotheses, observations, findings and unresolved scenarios through explicit local operations. Retain stable identifiers for repeatable recording. |
 | Coverage Analysis | Compare session observations against scoped features, risks, states and test dimensions. Report investigated and unexplored areas with their evidence. |
 | Reporting | Convert session observations and findings into structured reports with prerequisites, steps, expected and observed behavior and references to sanitized evidence. |
-| MCP Interface | Validate STDIO tool inputs and delegate to the retrieval service. Return schema-backed knowledge results and sanitized tool errors. [MCP guide](MCP.md) |
+| MCP Interface | Validate STDIO tool inputs and delegate to retrieval and bounded hypothesis generation. Return schema-backed knowledge results and sanitized tool errors. [MCP guide](MCP.md) |
 | Agent Skills | Provide six portable procedures for bounded functional QA and on-demand references. Validate source distributions and offline behavioral evaluation records. [ADR 0007](decisions/0007-portable-agent-skills.md) |
 | Benchmark Framework | Run controlled comparisons on authorized, intentionally defective fixtures. Record versions, budgets, scenarios, matching rules and observed outcomes. The benchmark consumes the supported interfaces. |
 
@@ -32,7 +36,7 @@ The catalog, caller-supplied context, retrieval, MCP and skills boundaries are i
 
 1. Contributors author human-readable YAML. Catalog validation checks schemas, controlled vocabularies and referential integrity before returning the source snapshot. The retrieval phase can then build a local index.
 2. An agent supplies application characteristics. Context Analysis validates the input and preserves unknowns for filtering and ranking.
-3. Retrieval returns explainable matches. The Heuristic Engine can combine compatible dimensions into hypotheses with source IDs.
+3. Retrieval returns explainable matches. The Heuristic Engine combines compatible dimensions into hypotheses with source IDs.
 4. The agent chooses hypotheses and uses Playwright MCP for browser interactions. Session Management records scoped, sanitized observations supplied by the agent.
 5. Coverage Analysis and Reporting consume session records. The benchmark measures outcomes using pinned fixtures, agent configuration and documented budgets.
 

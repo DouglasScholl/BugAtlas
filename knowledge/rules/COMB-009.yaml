@@ -1,0 +1,35 @@
+id: "COMB-009"
+name: "Round-trip a text identifier through exchange"
+schema_version: "1.0"
+knowledge_version: "1.0.0"
+status: "active"
+review_status: "needs_human_review"
+category: "file_handling"
+mechanism: "text_identifier_exchange_roundtrip"
+description: "A text identifier may lose its significant representation between an allowed import and export."
+reasoning_principle: "Use the field type contract and inspect raw exported text with a suitable reader."
+requires:
+  components: ["file_upload","file_export"]
+  operations: ["import","export"]
+  facts: ["synthetic_file"]
+optional_signals:
+  facts: ["documented_rule"]
+conditions: ["equivalent_paths","boundary_values"]
+patterns: ["FILE-003","INPUT-009"]
+heuristics: ["HEUR-009","HEUR-018"]
+hypothesis: "During {operations} on {components}, consider {condition}. A text identifier may lose its significant representation between an allowed import and export."
+investigation: "Use a small synthetic file containing a text identifier with a significant leading zero, then compare the imported and exported representations."
+oracle:
+  basis: "documented_contract"
+  check: "Use the field type contract and inspect raw exported text with a suitable reader."
+  uncertainty: "A viewer can coerce displayed values while the file itself keeps them intact."
+evidence: ["Synthetic input and raw export excerpts showing the same identifier."]
+prerequisites: ["An approved exchange fixture, explicit text identifier contract and both operations."]
+impact: "Subsequent systems may be unable to reconcile identifiers."
+risk:
+  default: "high"
+  rationale: "Subsequent systems may be unable to reconcile identifiers."
+alternatives: ["A viewer can coerce displayed values while the file itself keeps them intact."]
+safety: ["Use only authorized functional workflows and dedicated synthetic data. Confirm prerequisites and scope before taking any action."]
+cost: "medium"
+references: ["oracles","exploratory","nist"]

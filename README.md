@@ -36,6 +36,12 @@ the knowledge. The agent uses the skills to plan bounded functional QA, interpre
 and report evidence. Optional Playwright MCP supplies browser interaction. See the
 [workflow examples](docs/AGENT_SKILLS.md) and [behavioral evaluation fixtures](evaluation/skills/README.md).
 
+Phase 06 adds [contextual hypothesis generation](docs/HEURISTIC_ENGINE.md).
+Static pattern retrieval finds descriptions of known failure mechanisms, heuristic retrieval finds
+reasoning strategies, and the new engine combines rules and supplied context to propose bounded,
+explainable functional investigations. These hypotheses guide QA planning and require separate
+product oracles and observed evidence before a defect can be confirmed.
+
 The development environment uses Python 3.12+, uv, Pytest with coverage, Ruff, Mypy and GitHub Actions. [Architecture decisions](docs/decisions/README.md)
 
 ## Development

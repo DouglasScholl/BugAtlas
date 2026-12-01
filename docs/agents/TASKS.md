@@ -9,6 +9,7 @@ Allocate sequential IDs such as `TASK-001` in coordination with task owners. Use
 | [TASK-003](#task-003--contextual-knowledge-retrieval) | Contextual knowledge retrieval | High | `REVIEW` | Phase 03 session | `feat/contextual-retrieval-engine` | 2026-11-30 |
 | [TASK-004](#task-004--mcp-stdio-adapter) | MCP STDIO adapter | High | `REVIEW` | Phase 04 session | `feat/mcp-server` | 2026-12-01 |
 | [TASK-005](#task-005--agent-skills) | Portable Agent Skills | High | `REVIEW` | Phase 05 session | `feat/agent-skills` | 2026-12-01 |
+| [TASK-006](#task-006--heuristic-engine) | Contextual hypothesis generation | High | `REVIEW` | Phase 06 session | `feat/heuristic-engine` | 2026-12-01 |
 
 ## TASK-001 — Repository bootstrap
 
@@ -62,7 +63,14 @@ Allocate sequential IDs such as `TASK-001` in coordination with task owners. Use
 - Scope — six source-distributed Agent Skills, skill and evaluation validators, illustrative examples, portable installation, and Python CI checks.
 - Dependencies — integrated local MCP adapter. Phase 05 began on `main` at `5f2aef1`.
 - Evidence — [workflow and measurements](../AGENT_SKILLS.md), [evaluation](../../evaluation/skills/README.md), [validation checkpoint](CHECKPOINTS.md#task-005--skill-validation) and [handoff](HANDOFF.md#task-005--agent-skills).
-- Implementation and local checks passed. Hosted verification and independent human review of workflow changes remain integration criteria. Host-specific discovery and supervised behavioral trials remain pending.
+- Integration — [PR #7](https://github.com/DouglasScholl/BugAtlas/pull/7) merged at `60d98da` with passing PR checks. The review history was empty when checked at Phase 06 entry. Host discovery and supervised behavioral trials remain pending.
+
+## TASK-006 — Heuristic engine
+
+- Scope — source rule schema and initial catalog, deterministic generation engine, CLI and MCP contracts, skills integration, offline comparisons, measurements and CI.
+- Dependencies — Phase 05 integrated on `main` at `60d98da`. The baseline passed.
+- Evidence — [engine guide](../HEURISTIC_ENGINE.md), [offline evaluation](../../evaluation/hypotheses/README.md) and [checkpoint](CHECKPOINTS.md#task-006--heuristic-engine-verification).
+- Integration — Review the current head, confirm safeguards and obtain independent human workflow approval. Rule and evaluation semantic review should precede any efficacy claims. [Handoff](HANDOFF.md#task-006--heuristic-engine)
 
 ## States
 

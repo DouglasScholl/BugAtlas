@@ -1,0 +1,633 @@
+{
+  "configuration": {
+    "full_payload_utf8_bytes": 10737,
+    "hypothesis": {
+      "applicability": "conditional",
+      "category": "data_integrity",
+      "cost": "medium",
+      "details": {
+        "alternatives": [
+          "The product may intentionally pin prior records to historical configuration."
+        ],
+        "compatibility": {
+          "missing": [
+            "facts.documented_rule"
+          ],
+          "reasons": [
+            "Verify the prerequisites before selecting this investigation."
+          ],
+          "signals": [
+            {
+              "dimension": "components",
+              "origin": "observed",
+              "value": "data_table"
+            },
+            {
+              "dimension": "components",
+              "origin": "observed",
+              "value": "form"
+            },
+            {
+              "dimension": "operations",
+              "origin": "specified",
+              "value": "read"
+            },
+            {
+              "dimension": "operations",
+              "origin": "specified",
+              "value": "update"
+            },
+            {
+              "dimension": "conditions",
+              "origin": "proposed",
+              "value": "historical_data"
+            },
+            {
+              "dimension": "facts",
+              "origin": "unknown",
+              "value": "documented_rule"
+            },
+            {
+              "dimension": "facts",
+              "origin": "observed",
+              "value": "existing_record"
+            },
+            {
+              "dimension": "facts",
+              "origin": "specified",
+              "value": "supported_configuration"
+            }
+          ],
+          "status": "conditional"
+        },
+        "evidence": [
+          "Configuration version, effective date, original inputs and both derived values."
+        ],
+        "failure_mechanism": "configuration_derived_projection",
+        "impact": "Reports that use the derived value may disagree with the record.",
+        "investigation": "Compare the same synthetic record before and after one permitted fixture configuration change, using the applicable version for each representation.",
+        "oracle": {
+          "basis": "independent_calculation",
+          "check": "Calculate the derived value from the documented applicability date and inputs.",
+          "uncertainty": "The product may intentionally pin prior records to historical configuration."
+        },
+        "prerequisites": [
+          "A dedicated configurable fixture and an existing synthetic record affected by it."
+        ],
+        "ranking": {
+          "contributions": {
+            "anchor": 40.0,
+            "category_preference": 0.0,
+            "compatibility": 12.0,
+            "heuristic": 6.9154,
+            "oracle_readiness": 0.0,
+            "pattern": 12.6082,
+            "relationship_or_condition": 6.0
+          },
+          "penalties": {},
+          "priority": 77.5236,
+          "relevance": 77.5236
+        },
+        "reasoning_principle": "Calculate the derived value from the documented applicability date and inputs.",
+        "risk": {
+          "default": "high",
+          "rationale": "Reports that use the derived value may disagree with the record."
+        },
+        "safety": [
+          "Use only authorized functional workflows and dedicated synthetic data. Confirm prerequisites and scope before taking any action."
+        ]
+      },
+      "dimensions": {
+        "components": [
+          "data_table",
+          "form"
+        ],
+        "condition": "historical_data",
+        "operations": [
+          "read",
+          "update"
+        ]
+      },
+      "id": "HYP-5b90f9e7799e7dfa04069b64",
+      "priority": 77.5236,
+      "rationale": "4 contextual anchors. Verify the prerequisites before selecting this investigation.",
+      "relevance": 77.5236,
+      "schema_version": "1.0",
+      "sources": {
+        "heuristics": [
+          "HEUR-014",
+          "HEUR-010"
+        ],
+        "patterns": [
+          "DATA-004",
+          "RULE-006"
+        ],
+        "rule_id": "COMB-002",
+        "rule_version": "1.0.0"
+      },
+      "statement": "During read, update on data table, form, consider historical data. A historical record may display a derived value inconsistent with the configuration version that applies to it.",
+      "title": "Recompute derived values after a configuration change"
+    },
+    "metadata": {
+      "accepted": 13,
+      "candidate_limit_hit": false,
+      "composed": 3,
+      "duplicates": 0,
+      "eligible_rules": 29,
+      "examined": 46,
+      "generated": 13,
+      "generation_limit_hit": false,
+      "output_limit_hit": false,
+      "possible_candidates": 46,
+      "rejected": 33,
+      "result_limit_hit": true,
+      "returned": 3,
+      "rules_scanned": 32,
+      "truncated": true
+    },
+    "missing_context": [
+      "facts.approved_second_session",
+      "facts.documented_rule",
+      "facts.editable_record",
+      "facts.multiple_views"
+    ],
+    "rejection": null
+  },
+  "dependent": {
+    "full_payload_utf8_bytes": 5268,
+    "hypothesis": {
+      "applicability": "compatible",
+      "category": "input_validation",
+      "cost": "low",
+      "details": {
+        "alternatives": [
+          "The product may intentionally discard the old choice or preserve it under a legacy exception."
+        ],
+        "compatibility": {
+          "missing": [],
+          "reasons": [
+            "Required signals are supplied."
+          ],
+          "signals": [
+            {
+              "dimension": "components",
+              "origin": "observed",
+              "value": "dropdown"
+            },
+            {
+              "dimension": "components",
+              "origin": "observed",
+              "value": "form"
+            },
+            {
+              "dimension": "operations",
+              "origin": "specified",
+              "value": "update"
+            },
+            {
+              "dimension": "conditions",
+              "origin": "observed",
+              "value": "dependent_values"
+            },
+            {
+              "dimension": "facts",
+              "origin": "specified",
+              "value": "documented_rule"
+            },
+            {
+              "dimension": "facts",
+              "origin": "observed",
+              "value": "editable_record"
+            },
+            {
+              "dimension": "facts",
+              "origin": "specified",
+              "value": "feature_dependency"
+            },
+            {
+              "dimension": "state",
+              "origin": "specified",
+              "value": "saved"
+            }
+          ],
+          "status": "compatible"
+        },
+        "evidence": [
+          "Before and after option membership and the persisted pair."
+        ],
+        "failure_mechanism": "dependent_selection_validity",
+        "impact": "An ineligible choice may be saved or shown to users.",
+        "investigation": "Use one synthetic record with a known valid pair. Change the controlling option, inspect the offered choices and reopen if a durable read is permitted.",
+        "oracle": {
+          "basis": "documented_contract",
+          "check": "Compare the retained pair with the rule for the new controlling value after completion.",
+          "uncertainty": "The product may intentionally discard the old choice or preserve it under a legacy exception."
+        },
+        "prerequisites": [
+          "A dedicated editable record and a verified controlling-to-dependent relationship."
+        ],
+        "ranking": {
+          "contributions": {
+            "anchor": 40.0,
+            "category_preference": 0.0,
+            "compatibility": 20.0,
+            "heuristic": 7.6795,
+            "oracle_readiness": 6.0,
+            "pattern": 11.6804,
+            "relationship_or_condition": 6.0
+          },
+          "penalties": {},
+          "priority": 91.3599,
+          "relevance": 91.3599
+        },
+        "reasoning_principle": "Compare the retained pair with the rule for the new controlling value after completion.",
+        "risk": {
+          "default": "medium",
+          "rationale": "An ineligible choice may be saved or shown to users."
+        },
+        "safety": [
+          "Use only authorized functional workflows and dedicated synthetic data. Confirm prerequisites and scope before taking any action."
+        ]
+      },
+      "dimensions": {
+        "components": [
+          "dropdown",
+          "form"
+        ],
+        "condition": "dependent_values",
+        "operations": [
+          "update"
+        ]
+      },
+      "id": "HYP-85cfd3a84a35f2f803d22a20",
+      "priority": 91.3599,
+      "rationale": "3 contextual anchors. Required signals are supplied.",
+      "relevance": 91.3599,
+      "schema_version": "1.0",
+      "sources": {
+        "heuristics": [
+          "HEUR-010",
+          "HEUR-005"
+        ],
+        "patterns": [
+          "INPUT-002",
+          "DATA-001"
+        ],
+        "rule_id": "COMB-001",
+        "rule_version": "1.0.0"
+      },
+      "statement": "During update on dropdown, form, consider dependent values. A previously valid dependent choice may remain selected after its controlling value changes.",
+      "title": "Dependent choice after a parent update"
+    },
+    "metadata": {
+      "accepted": 1,
+      "candidate_limit_hit": false,
+      "composed": 1,
+      "duplicates": 0,
+      "eligible_rules": 21,
+      "examined": 32,
+      "generated": 1,
+      "generation_limit_hit": false,
+      "output_limit_hit": false,
+      "possible_candidates": 32,
+      "rejected": 31,
+      "result_limit_hit": false,
+      "returned": 1,
+      "rules_scanned": 32,
+      "truncated": false
+    },
+    "missing_context": [],
+    "rejection": null
+  },
+  "filter-update": {
+    "full_payload_utf8_bytes": 10357,
+    "hypothesis": {
+      "applicability": "compatible",
+      "category": "search_filtering",
+      "cost": "low",
+      "details": {
+        "alternatives": [
+          "A snapshot view can intentionally preserve the old membership until refresh."
+        ],
+        "compatibility": {
+          "missing": [],
+          "reasons": [
+            "Required signals are supplied."
+          ],
+          "signals": [
+            {
+              "dimension": "components",
+              "origin": "observed",
+              "value": "data_table"
+            },
+            {
+              "dimension": "components",
+              "origin": "observed",
+              "value": "form"
+            },
+            {
+              "dimension": "operations",
+              "origin": "specified",
+              "value": "filter"
+            },
+            {
+              "dimension": "operations",
+              "origin": "specified",
+              "value": "update"
+            },
+            {
+              "dimension": "conditions",
+              "origin": "specified",
+              "value": "stale_state"
+            },
+            {
+              "dimension": "facts",
+              "origin": "specified",
+              "value": "editable_record"
+            },
+            {
+              "dimension": "facts",
+              "origin": "observed",
+              "value": "existing_record"
+            },
+            {
+              "dimension": "facts",
+              "origin": "inferred",
+              "value": "feature_dependency"
+            }
+          ],
+          "status": "compatible"
+        },
+        "evidence": [
+          "Record alias, filter rule, previous and stored values, and results after refresh."
+        ],
+        "failure_mechanism": "filter_membership_after_update",
+        "impact": "Operators may act on a stale result set.",
+        "investigation": "Change one filter-driving value on a dedicated record, then compare active controls and membership after the documented refresh point.",
+        "oracle": {
+          "basis": "state_invariant",
+          "check": "Apply the same filter predicate to the updated record independently.",
+          "uncertainty": "A snapshot view can intentionally preserve the old membership until refresh."
+        },
+        "prerequisites": [
+          "A filtered list and a dedicated editable record currently in the filter."
+        ],
+        "ranking": {
+          "contributions": {
+            "anchor": 40.0,
+            "category_preference": 0.0,
+            "compatibility": 20.0,
+            "heuristic": 5.9308,
+            "oracle_readiness": 0.0,
+            "pattern": 10.6977,
+            "relationship_or_condition": 3.0
+          },
+          "penalties": {},
+          "priority": 79.6285,
+          "relevance": 79.6285
+        },
+        "reasoning_principle": "Apply the same filter predicate to the updated record independently.",
+        "risk": {
+          "default": "medium",
+          "rationale": "Operators may act on a stale result set."
+        },
+        "safety": [
+          "Use only authorized functional workflows and dedicated synthetic data. Confirm prerequisites and scope before taking any action."
+        ]
+      },
+      "dimensions": {
+        "components": [
+          "data_table",
+          "form"
+        ],
+        "condition": "stale_state",
+        "operations": [
+          "filter",
+          "update"
+        ]
+      },
+      "id": "HYP-a5904d9e6e25774cb339fca6",
+      "priority": 79.6285,
+      "rationale": "4 contextual anchors. Required signals are supplied.",
+      "relevance": 79.6285,
+      "schema_version": "1.0",
+      "sources": {
+        "heuristics": [
+          "HEUR-010",
+          "HEUR-013"
+        ],
+        "patterns": [
+          "SEARCH-001",
+          "SEARCH-007"
+        ],
+        "rule_id": "COMB-003",
+        "rule_version": "1.0.0"
+      },
+      "statement": "During filter, update on data table, form, consider stale state. A record may remain visible after a permitted edit changes the value used by the active filter.",
+      "title": "Edited record remains in an ineligible filtered view"
+    },
+    "metadata": {
+      "accepted": 3,
+      "candidate_limit_hit": false,
+      "composed": 3,
+      "duplicates": 0,
+      "eligible_rules": 29,
+      "examined": 46,
+      "generated": 3,
+      "generation_limit_hit": false,
+      "output_limit_hit": false,
+      "possible_candidates": 46,
+      "rejected": 43,
+      "result_limit_hit": false,
+      "returned": 3,
+      "rules_scanned": 32,
+      "truncated": false
+    },
+    "missing_context": [
+      "components.dropdown"
+    ],
+    "rejection": null
+  },
+  "incomplete": {
+    "full_payload_utf8_bytes": 11074,
+    "hypothesis": {
+      "applicability": "insufficient_context",
+      "category": "input_validation",
+      "cost": "low",
+      "details": {
+        "alternatives": [
+          "The product may intentionally discard the old choice or preserve it under a legacy exception."
+        ],
+        "compatibility": {
+          "missing": [
+            "components.dropdown",
+            "operations.update",
+            "facts.editable_record",
+            "facts.feature_dependency"
+          ],
+          "reasons": [
+            "Verify the prerequisites before selecting this investigation."
+          ],
+          "signals": [
+            {
+              "dimension": "components",
+              "origin": "unknown",
+              "value": "dropdown"
+            },
+            {
+              "dimension": "components",
+              "origin": "specified",
+              "value": "form"
+            },
+            {
+              "dimension": "operations",
+              "origin": "unknown",
+              "value": "update"
+            },
+            {
+              "dimension": "conditions",
+              "origin": "proposed",
+              "value": "dependent_values"
+            },
+            {
+              "dimension": "facts",
+              "origin": "unknown",
+              "value": "editable_record"
+            },
+            {
+              "dimension": "facts",
+              "origin": "unknown",
+              "value": "feature_dependency"
+            }
+          ],
+          "status": "insufficient_context"
+        },
+        "evidence": [
+          "Before and after option membership and the persisted pair."
+        ],
+        "failure_mechanism": "dependent_selection_validity",
+        "impact": "An ineligible choice may be saved or shown to users.",
+        "investigation": "Use one synthetic record with a known valid pair. Change the controlling option, inspect the offered choices and reopen if a durable read is permitted.",
+        "oracle": {
+          "basis": "documented_contract",
+          "check": "Compare the retained pair with the rule for the new controlling value after completion.",
+          "uncertainty": "The product may intentionally discard the old choice or preserve it under a legacy exception."
+        },
+        "prerequisites": [
+          "A dedicated editable record and a verified controlling-to-dependent relationship."
+        ],
+        "ranking": {
+          "contributions": {
+            "anchor": 13.3333,
+            "category_preference": 0.0,
+            "compatibility": 4.0,
+            "heuristic": 9.7884,
+            "oracle_readiness": 0.0,
+            "pattern": 11.465,
+            "relationship_or_condition": 0.0
+          },
+          "penalties": {},
+          "priority": 38.5867,
+          "relevance": 38.5867
+        },
+        "reasoning_principle": "Compare the retained pair with the rule for the new controlling value after completion.",
+        "risk": {
+          "default": "medium",
+          "rationale": "An ineligible choice may be saved or shown to users."
+        },
+        "safety": [
+          "Use only authorized functional workflows and dedicated synthetic data. Confirm prerequisites and scope before taking any action."
+        ]
+      },
+      "dimensions": {
+        "components": [
+          "dropdown",
+          "form"
+        ],
+        "condition": "dependent_values",
+        "operations": [
+          "update"
+        ]
+      },
+      "id": "HYP-d80a69f67e872b14071c6aba",
+      "priority": 38.5867,
+      "rationale": "1 contextual anchors. Verify the prerequisites before selecting this investigation.",
+      "relevance": 38.5867,
+      "schema_version": "1.0",
+      "sources": {
+        "heuristics": [
+          "HEUR-010",
+          "HEUR-005"
+        ],
+        "patterns": [
+          "INPUT-002",
+          "DATA-001"
+        ],
+        "rule_id": "COMB-001",
+        "rule_version": "1.0.0"
+      },
+      "statement": "During update on dropdown, form, consider dependent values. A previously valid dependent choice may remain selected after its controlling value changes.",
+      "title": "Dependent choice after a parent update"
+    },
+    "metadata": {
+      "accepted": 5,
+      "candidate_limit_hit": false,
+      "composed": 3,
+      "duplicates": 0,
+      "eligible_rules": 20,
+      "examined": 31,
+      "generated": 5,
+      "generation_limit_hit": false,
+      "output_limit_hit": false,
+      "possible_candidates": 31,
+      "rejected": 26,
+      "result_limit_hit": true,
+      "returned": 3,
+      "rules_scanned": 32,
+      "truncated": true
+    },
+    "missing_context": [
+      "components.dropdown",
+      "components.numeric_input",
+      "components.workflow",
+      "facts.documented_rule",
+      "facts.editable_record",
+      "facts.feature_dependency",
+      "operations",
+      "operations.read",
+      "operations.submit",
+      "operations.update"
+    ],
+    "rejection": null
+  },
+  "rejected": {
+    "full_payload_utf8_bytes": 2598,
+    "hypothesis": null,
+    "metadata": {
+      "accepted": 0,
+      "candidate_limit_hit": false,
+      "composed": 0,
+      "duplicates": 0,
+      "eligible_rules": 21,
+      "examined": 32,
+      "generated": 0,
+      "generation_limit_hit": false,
+      "output_limit_hit": false,
+      "possible_candidates": 32,
+      "rejected": 32,
+      "result_limit_hit": false,
+      "returned": 0,
+      "rules_scanned": 32,
+      "truncated": false
+    },
+    "missing_context": [],
+    "rejection": {
+      "condition": "dependent_values",
+      "reasons": [
+        "conditions.dependent_values is outside the supplied scope."
+      ],
+      "rule_id": "COMB-001",
+      "status": "out_of_scope"
+    }
+  }
+}

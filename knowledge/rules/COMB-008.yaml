@@ -1,0 +1,35 @@
+id: "COMB-008"
+name: "Localized decimal versus the saved numeric value"
+schema_version: "1.0"
+knowledge_version: "1.0.0"
+status: "active"
+review_status: "needs_human_review"
+category: "date_localization"
+mechanism: "locale_decimal_roundtrip"
+description: "A supported locale may parse a displayed decimal into a different persisted number."
+reasoning_principle: "Compare numeric magnitudes and precision after the authoritative read."
+requires:
+  components: ["form","numeric_input"]
+  operations: ["update","read"]
+  facts: ["supported_configuration","editable_record"]
+optional_signals:
+  facts: ["durable_read","documented_rule"]
+conditions: ["locale_variation"]
+patterns: ["TIME-006","INPUT-010"]
+heuristics: ["HEUR-002","HEUR-009"]
+hypothesis: "During {operations} on {components}, consider {condition}. A supported locale may parse a displayed decimal into a different persisted number."
+investigation: "Use a dedicated record and compare the same numeric value entered through documented decimal conventions in supported configurations."
+oracle:
+  basis: "equivalent_operation"
+  check: "Compare numeric magnitudes and precision after the authoritative read."
+  uncertainty: "Display formatting and storage rounding may intentionally differ."
+evidence: ["Active locale, input representation and authoritative numeric result."]
+prerequisites: ["Two supported locale configurations and an editable synthetic numeric field."]
+impact: "Numeric totals may change while displayed input appears reasonable."
+risk:
+  default: "high"
+  rationale: "Numeric totals may change while displayed input appears reasonable."
+alternatives: ["Display formatting and storage rounding may intentionally differ."]
+safety: ["Use only authorized functional workflows and dedicated synthetic data. Confirm prerequisites and scope before taking any action."]
+cost: "medium"
+references: ["metamorphic","exploratory"]

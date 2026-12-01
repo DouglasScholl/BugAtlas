@@ -1,0 +1,35 @@
+id: "COMB-021"
+name: "Rounding before or after aggregation"
+schema_version: "1.0"
+knowledge_version: "1.0.0"
+status: "active"
+review_status: "needs_human_review"
+category: "business_logic"
+mechanism: "aggregate_rounding_stage"
+description: "Values near a rounding threshold may produce a total inconsistent with the required calculation stage."
+reasoning_principle: "Calculate both totals and compare the observed one to the specified rounding stage."
+requires:
+  components: ["numeric_input","dashboard"]
+  operations: ["update","read"]
+  facts: ["documented_rule"]
+optional_signals:
+  facts: ["editable_record"]
+conditions: ["boundary_values"]
+patterns: ["RULE-001"]
+heuristics: ["HEUR-007","HEUR-019"]
+hypothesis: "During {operations} on {components}, consider {condition}. Values near a rounding threshold may produce a total inconsistent with the required calculation stage."
+investigation: "Use a small synthetic population chosen to yield different totals under per-item and final rounding."
+oracle:
+  basis: "independent_calculation"
+  check: "Calculate both totals and compare the observed one to the specified rounding stage."
+  uncertainty: "Line rounding can be intentionally different for display and downstream totals."
+evidence: ["Raw synthetic input, displayed lines, precision and both calculated totals."]
+prerequisites: ["Known rounding policy and a controllable fixture population."]
+impact: "Balances and totals can differ by accumulated rounding."
+risk:
+  default: "high"
+  rationale: "Balances and totals can differ by accumulated rounding."
+alternatives: ["Line rounding can be intentionally different for display and downstream totals."]
+safety: ["Use only authorized functional workflows and dedicated synthetic data. Confirm prerequisites and scope before taking any action."]
+cost: "medium"
+references: ["oracles","exploratory"]

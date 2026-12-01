@@ -4,7 +4,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 
-from .models import DefectPattern, Heuristic, Taxonomy
+from .models import CombinationRule, DefectPattern, Heuristic, Taxonomy
 from .validation import (
     CatalogIssue,
     check_heuristic,
@@ -61,15 +61,32 @@ def discover(directory: Path, issues: list[CatalogIssue]) -> list[Path]:
     return sorted(files)
 
 
-def collect[Entry: (DefectPattern, Heuristic)](
+def collect[Entry: (DefectPattern, Heuristic, CombinationRule)](
     directory: Path,
     model: type[Entry],
     expected_path: Callable[[Entry], Path],
     issues: list[CatalogIssue],
+    *,
+    max_records: int | None = None,
 ) -> list[tuple[str, Entry]]:
     entries: list[tuple[str, Entry]] = []
     seen: dict[str, str] = {}
-    for path in discover(directory, issues):
+    paths = discover(directory, issues)
+    if max_records is not None and len(paths) > max_records:
+        issues.append(
+            CatalogIssue(
+                directory.as_posix(), "", "rule_limit", f"maximum {max_records} rules"
+            )
+        )
+        return []
+    for path in paths:
+        if max_records is not None and (path.is_symlink() or not path.is_file()):
+            issues.append(
+                CatalogIssue(
+                    path.as_posix(), "", "rule_path", "expected a direct rule file"
+                )
+            )
+            continue
         record = read_record(path, model, issues)
         if record is None:
             continue

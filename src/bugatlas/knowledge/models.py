@@ -117,3 +117,54 @@ class Heuristic(Entry):
     examples: Prompts
     limitations: Prompts
     review_status: Literal["needs_human_review", "human_reviewed"]
+
+
+RuleID = Annotated[str, StringConstraints(pattern=r"^COMB-[0-9]{3,8}$")]
+Cost = Literal["low", "medium", "high", "unknown"]
+Fact = Literal[
+    "approved_second_session",
+    "controlled_interruption",
+    "documented_rule",
+    "durable_read",
+    "editable_record",
+    "existing_record",
+    "feature_dependency",
+    "multiple_views",
+    "supported_configuration",
+    "synthetic_file",
+]
+FactList = Annotated[list[Fact], Field(max_length=10)]
+TermsOrEmpty = Annotated[list[Slug], Field(max_length=12)]
+
+
+class RuleClause(KnowledgeModel):
+    components: TermsOrEmpty = Field(default_factory=list)
+    operations: TermsOrEmpty = Field(default_factory=list)
+    conditions: TermsOrEmpty = Field(default_factory=list)
+    domains: TermsOrEmpty = Field(default_factory=list)
+    facts: FactList = Field(default_factory=list)
+
+
+class CombinationRule(Entry):
+    id: RuleID
+    category: Slug
+    mechanism: Slug
+    description: Text
+    reasoning_principle: Text
+    requires: RuleClause
+    optional_signals: RuleClause = Field(default_factory=RuleClause)
+    prohibits: list[RuleClause] = Field(default_factory=list, max_length=6)
+    conditions: Annotated[list[Slug], Field(min_length=1, max_length=4)]
+    patterns: Annotated[list[PatternID], Field(min_length=1, max_length=4)]
+    heuristics: Annotated[list[HeuristicID], Field(min_length=1, max_length=4)]
+    hypothesis: Text
+    investigation: Text
+    oracle: Oracle
+    evidence: Prompts
+    prerequisites: Prompts
+    impact: Text
+    risk: Risk
+    alternatives: Prompts
+    safety: Prompts
+    cost: Cost
+    review_status: Literal["needs_human_review", "human_reviewed"]

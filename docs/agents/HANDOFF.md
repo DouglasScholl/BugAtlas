@@ -51,3 +51,11 @@ Use the [handoff template](../../templates/HANDOFF.md) to record a transfer. Kee
 - Evidence — baseline, structural validation, upstream spec validator, local MCP contract validation and test coverage are in the [checkpoint](CHECKPOINTS.md#task-005--skill-validation). The [evaluation report](../../evaluation/skills/report.json) records pending trials.
 - Remaining review — the current PR head needs passing hosted checks, confirmed safeguards and independent human review for the CI changes. Local validation does not establish agent activation or behavioral improvements.
 - Next action — review and integrate Phase 05 using the existing contribution procedure. Use pinned host setups for optional supervised trials. Keep Phase 06 pending separate authorization.
+
+## TASK-006 — Heuristic engine
+
+- Branch — `feat/heuristic-engine`, based on integrated Phase 05 at `60d98da`.
+- Changes — 32 rules and a reusable template, scoped compatibility and generation, compact and detailed explanations, Python and CLI entry points, 3 new MCP tools, and updates to four Agent Skills. [Architecture and examples](../HEURISTIC_ENGINE.md)
+- Evidence — [checkpoint](CHECKPOINTS.md#task-006--heuristic-engine-verification), [offline measurements](../../evaluation/hypotheses/README.md) and [ADR 0008](../decisions/0008-bounded-contextual-hypotheses.md).
+- Open review — verify current-head CI and repository safeguards and obtain independent human workflow approval. Independently review the new rule catalog and fixture judgments before interpreting them as measures of practical QA quality.
+- Next action — integrate Phase 06 through the contribution workflow. Session and coverage management is the next implementation phase and requires separate authorization.

@@ -1,0 +1,31 @@
+{
+  "objective": "For a controlled functional QA fixture, recompute derived values after a configuration change.",
+  "context": {
+    "components": [
+      "form",
+      "data_table"
+    ],
+    "operations": [
+      "update",
+      "read"
+    ],
+    "conditions": [
+      "configuration_change"
+    ],
+    "origins": {
+      "components": "observed",
+      "operations": "specified",
+      "conditions": "specified"
+    }
+  },
+  "facts": {
+    "existing_record": "observed",
+    "supported_configuration": "specified",
+    "documented_rule": "unknown"
+  },
+  "limit": 3,
+  "allowed_operations": [
+    "update",
+    "read"
+  ]
+}

@@ -70,7 +70,7 @@ All three examples use fictional application data and outcomes. No live Helpdesk
 
 ## Context measurements
 
-UTF-8 sizes below include frontmatter and LF newlines from the repository files. The file line counts are substantially below the 500-line project ceiling. The measurements exclude client prompts, protocol envelopes, tool schemas, browser observations and tokenization.
+The following Phase 05 snapshot records the original delivery. UTF-8 sizes below include frontmatter and LF newlines from the repository files. The file line counts are substantially below the 500-line project ceiling. The measurements exclude client prompts, protocol envelopes, tool schemas, browser observations and tokenization.
 
 | Skill | Lines | Bytes |
 | --- | ---: | ---: |

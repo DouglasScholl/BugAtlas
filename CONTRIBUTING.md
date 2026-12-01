@@ -6,6 +6,12 @@ Read the agent instructions and collaboration protocol. Use one branch per task,
 
 Patterns and heuristics are YAML records. Start with the [catalog contribution guide](knowledge/README.md), use its templates, and validate the full catalog from the repository root. Submit original guidance with appropriate references and review it against the [knowledge rubric](docs/KNOWLEDGE_REVIEW.md).
 
+## Combination rule contributions
+
+Use the [rule authoring guide](knowledge/rules/README.md) and the supplied template. Link actual
+knowledge IDs, exercise one meaningful mechanism, document the prerequisites and alternatives,
+and run the rule and hypothesis evaluation checks.
+
 ## Agent Skills contributions
 
 Follow the [skill contribution guide](skills/README.md#contribute) and review

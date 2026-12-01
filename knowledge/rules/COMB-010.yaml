@@ -1,0 +1,35 @@
+id: "COMB-010"
+name: "Column reordering in a header-mapped import"
+schema_version: "1.0"
+knowledge_version: "1.0.0"
+status: "active"
+review_status: "needs_human_review"
+category: "file_handling"
+mechanism: "header_order_invariance"
+description: "Reordering accepted headers may move a value into another field."
+reasoning_principle: "When import is header-mapped, the resulting field mapping is invariant under column order."
+requires:
+  components: ["file_upload","data_table"]
+  operations: ["import","read"]
+  facts: ["synthetic_file","documented_rule"]
+optional_signals:
+  facts: ["durable_read"]
+conditions: ["reordered_events"]
+patterns: ["FILE-002"]
+heuristics: ["HEUR-011","HEUR-018"]
+hypothesis: "During {operations} on {components}, consider {condition}. Reordering accepted headers may move a value into another field."
+investigation: "Prepare two small synthetic files with the same labeled fields and swap two columns in one permitted import fixture."
+oracle:
+  basis: "equivalent_operation"
+  check: "When import is header-mapped, the resulting field mapping is invariant under column order."
+  uncertainty: "Position-based formats can require a fixed column order by design."
+evidence: ["Header order, small synthetic data excerpt and observed field mapping."]
+prerequisites: ["An approved import fixture and a documented header-based schema."]
+impact: "Imported records may associate values with the wrong fields."
+risk:
+  default: "high"
+  rationale: "Imported records may associate values with the wrong fields."
+alternatives: ["Position-based formats can require a fixed column order by design."]
+safety: ["Use only authorized functional workflows and dedicated synthetic data. Confirm prerequisites and scope before taking any action."]
+cost: "medium"
+references: ["metamorphic","exploratory"]
