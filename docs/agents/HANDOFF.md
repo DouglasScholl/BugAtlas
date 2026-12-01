@@ -6,6 +6,7 @@ Use the [handoff template](../../templates/HANDOFF.md) to record a transfer. Kee
 | --- | --- | --- | --- |
 | TASK-001 | [Repository bootstrap](#task-001--repository-bootstrap) | `d72f632331b2c9783149d02bd0fa0760b2957a38` | 2026-11-30 |
 | TASK-002 | [Knowledge foundation](#task-002--knowledge-foundation) | `fix/knowledge-foundation-remediation` | 2026-11-30 |
+| TASK-003 | [Contextual knowledge retrieval](#task-003--contextual-knowledge-retrieval) | `feat/contextual-retrieval-engine` | 2026-11-30 |
 
 ## TASK-001 — Repository bootstrap
 
@@ -28,4 +29,10 @@ Use the [handoff template](../../templates/HANDOFF.md) to record a transfer. Kee
 - Verification — Python passed on the PR and on the merge commit. The inherited PR evidence check failed before and after the merge. The post-merge push ran the structure check. [Checkpoint](CHECKPOINTS.md#task-002--integration-and-remediation)
 - Corrective branch — `fix/knowledge-foundation-remediation`. Advisory heuristic categories and explicit links have a documented consumer rule. The [review](../KNOWLEDGE_REVIEW.md#phase-021-review) records each flagged link and the priority fixture observations.
 - Next action — confirm hosted checks on the corrective PR and arrange an authorized independent review. The owner should verify and configure the required checks and independent approval on `main`. The historical PR evidence gap remains recorded in the checkpoint.
-- Phase 03 — wait for corrective integration and priority review. Catalog records still carry `needs_human_review`.
+- Follow-up — [PR #4](https://github.com/DouglasScholl/BugAtlas/pull/4) integrated at `91a78124d37db25fdf894888f4701196f5b16767` with passing push workflows. The latest PR #3 evidence check passed after a retrospective description correction. Catalog records still carry `needs_human_review`.
+
+## TASK-003 — Contextual knowledge retrieval
+
+- Reference — `feat/contextual-retrieval-engine`, from Phase 02.1 merge `91a78124d37db25fdf894888f4701196f5b16767`.
+- Deliverable — local catalog index, explainable retrieval API and CLI, 36 judged evaluation contexts, tests and CI smoke checks. [Retrieval](../RETRIEVAL.md) · [Evaluation](../RETRIEVAL_EVALUATION.md)
+- Next action — verify the corrective evidence and Phase 03 hosted checks, obtain an independent human review and confirm the repository safeguards. Integrate under the contribution procedure. Phase 04 needs separate authorization.

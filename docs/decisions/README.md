@@ -15,3 +15,4 @@ Keep historical ADRs. Link old and new records when replacing a decision and upd
 - [ADR 0002 — Local-first architecture and integration boundaries](0002-local-first-architecture.md)
 - [ADR 0003 — Python bootstrap and dependency adoption](0003-python-bootstrap.md)
 - [ADR 0004 — Versioned knowledge catalog](0004-versioned-knowledge-catalog.md)
+- [ADR 0005 — Derived SQLite retrieval index](0005-derived-retrieval-index.md)

@@ -4,11 +4,11 @@
 
 The installable package includes a local YAML knowledge catalog loader and developer CLI. Contributors edit records in `knowledge/`. The Python loader separates discovery, bounded safe parsing, strict Pydantic contracts and catalog-wide validation. It exposes an ID-ordered snapshot and field-specific diagnostics. [Catalog guide](../knowledge/README.md) · [Schemas](../knowledge/schemas/README.md)
 
-`bugatlas.knowledge.load_catalog(Path(...))` takes a knowledge directory and returns the taxonomy and tuples of typed patterns and heuristics. If validation fails it raises `CatalogValidationError` with sorted `CatalogIssue` records. The CLI calls this same interface. A future retrieval engine can index that validated snapshot by stable ID and controlled dimensions, while a future heuristic engine can use the relationships, applicability and limitations to select reasoning strategies.
+`bugatlas.knowledge.load_catalog(Path(...))` takes a knowledge directory and returns the taxonomy and tuples of typed patterns and heuristics. If validation fails it raises `CatalogValidationError` with sorted `CatalogIssue` records. The CLI and the retrieval service call this interface. The retrieval service indexes the validated snapshot by stable IDs and facets in a disposable SQLite FTS5 file. It computes ranking, exclusions, explanations and related knowledge through a typed API. [Retrieval guide](RETRIEVAL.md)
 
 ## Planned module boundaries
 
-The catalog boundary is implemented in Phase 02. The roadmap determines when the remaining interfaces become part of the package.
+The catalog, caller-supplied context and retrieval boundaries are implemented. The roadmap determines when the remaining interfaces become part of the package.
 
 | Module | Responsibility and planned contract |
 | --- | --- |

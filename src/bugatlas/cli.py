@@ -5,7 +5,14 @@ import sys
 from collections import Counter
 from pathlib import Path
 
+from pydantic import ValidationError
+
+from .context import SearchInputError
 from .knowledge import Catalog, CatalogValidationError, load_catalog
+from .knowledge.parsing import ParseError
+from .retrieval import EntryNotFoundError
+from .retrieval_cli import add_index_commands, add_search_commands, run_retrieval
+from .retrieval_index import IndexError
 
 
 def print_stats(catalog: Catalog) -> None:
@@ -48,15 +55,29 @@ def main(argv: list[str] | None = None) -> int:
         command.add_argument(
             "--root", type=Path, default=Path("knowledge"), help="knowledge directory"
         )
+    add_search_commands(commands)
+    add_index_commands(modules)
     args = parser.parse_args(argv)
 
     try:
+        if args.module == "index" or args.action in {"search", "get", "related"}:
+            return run_retrieval(args)
         catalog = load_catalog(args.root)
     except CatalogValidationError as error:
         for issue in error.issues:
             location = f"{issue.file}:{issue.field}" if issue.field else issue.file
             print(f"{location}: [{issue.code}] {issue.message}", file=sys.stderr)
         print(f"Validation: failed ({len(error.issues)} issues)", file=sys.stderr)
+        return 1
+    except (
+        SearchInputError,
+        ValidationError,
+        ParseError,
+        EntryNotFoundError,
+        IndexError,
+        OSError,
+    ) as error:
+        print(f"Retrieval failed: {error}", file=sys.stderr)
         return 1
 
     if args.action == "stats":

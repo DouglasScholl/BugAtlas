@@ -1,0 +1,464 @@
+"""Typed contextual search service for Python and CLI consumers."""
+
+import os
+import sqlite3
+from contextlib import closing
+from pathlib import Path
+from typing import Literal
+
+from pydantic import BaseModel
+
+from .context import (
+    DIMENSIONS,
+    Facets,
+    Kind,
+    Query,
+    SearchInputError,
+    normalize,
+    tokens,
+)
+from .knowledge import load_catalog
+from .knowledge.models import DefectPattern, Heuristic
+from .retrieval_index import (
+    Entry,
+    IndexError,
+    IndexStatus,
+    connect,
+    facets,
+    inspect_index,
+    make_index,
+)
+
+Applicability = Literal[
+    "applicable", "potentially_applicable", "insufficient_context", "incompatible"
+]
+WEIGHTS = {
+    "components": 25,
+    "operations": 20,
+    "conditions": 20,
+    "lexical": 20,
+    "domains": 10,
+    "risk": 5,
+}
+
+
+class EntryNotFoundError(LookupError):
+    """No canonical record exists for the supplied ID."""
+
+
+class Match(BaseModel):
+    id: str
+    name: str
+    category: str
+    description: str
+    score: float
+    applicability: Applicability
+    rationale: str
+    matched: Facets | None = None
+    lexical_signals: tuple[str, ...] | None = None
+    unknown: tuple[str, ...] | None = None
+    contributions: dict[str, float] | None = None
+    guidance: tuple[str, ...] | None = None
+
+
+class Results(BaseModel):
+    results: list[Match]
+    diagnostics: tuple[str, ...] = ()
+
+
+class Relation(BaseModel):
+    id: str
+    name: str
+    kind: Kind
+    origin: Literal["explicit", "inferred"]
+    depth: int
+
+
+def default_index(root: Path) -> Path:
+    import hashlib
+
+    cache = os.environ.get("LOCALAPPDATA") or os.environ.get("XDG_CACHE_HOME")
+    parent = Path(cache) if cache else Path.home() / ".cache"
+    key = hashlib.sha256(str(root.resolve()).encode()).hexdigest()[:16]
+    return parent / "bugatlas" / f"{key}.sqlite3"
+
+
+class Retrieval:
+    """Operate on a validated catalog snapshot and its corresponding index."""
+
+    def __init__(
+        self,
+        root: Path,
+        index: Path | None = None,
+        *,
+        weights: dict[str, int] | None = None,
+    ) -> None:
+        self.catalog = load_catalog(root)
+        self.index = (index if index is not None else default_index(root)).resolve()
+        self.patterns = {entry.id: entry for entry in self.catalog.patterns}
+        self.heuristics = {entry.id: entry for entry in self.catalog.heuristics}
+        self.entries: dict[str, Entry] = {**self.patterns, **self.heuristics}
+        self.weights = dict(WEIGHTS if weights is None else weights)
+        if self.weights.keys() != WEIGHTS.keys() or any(
+            weight <= 0 for weight in self.weights.values()
+        ):
+            raise SearchInputError(
+                "Provide positive weights for all documented ranking dimensions."
+            )
+
+    def build_index(self) -> IndexStatus:
+        return make_index(self.index, self.catalog)
+
+    def get_index_status(self) -> IndexStatus:
+        return inspect_index(self.index, self.catalog)
+
+    def validate_index(self) -> IndexStatus:
+        status = self.get_index_status()
+        if status.state != "valid":
+            raise IndexError(status.reason)
+        return status
+
+    def get_pattern(self, pattern_id: str) -> DefectPattern:
+        record = self.patterns.get(pattern_id.strip().upper())
+        if record is None:
+            raise EntryNotFoundError(f"Unknown pattern ID: {pattern_id}")
+        return record
+
+    def get_heuristic(self, heuristic_id: str) -> Heuristic:
+        record = self.heuristics.get(heuristic_id.strip().upper())
+        if record is None:
+            raise EntryNotFoundError(f"Unknown heuristic ID: {heuristic_id}")
+        return record
+
+    def get_related_knowledge(
+        self, entry_id: str, *, limit: int = 10, depth: int = 1
+    ) -> list[Relation]:
+        if not 1 <= limit <= 50 or not 1 <= depth <= 2:
+            raise SearchInputError("Related limits are 1–50 entries and 1–2 levels.")
+        key = entry_id.strip().upper()
+        if key not in self.entries:
+            raise EntryNotFoundError(f"Unknown knowledge ID: {entry_id}")
+        self.validate_index()
+        seen = {key}
+        frontier = [key]
+        result: list[Relation] = []
+        with closing(connect(self.index)) as db:
+            for level in range(1, depth + 1):
+                next_frontier: set[str] = set()
+                for origin in sorted(frontier):
+                    rows = db.execute(
+                        "SELECT target FROM relations WHERE source=? UNION SELECT source FROM relations WHERE target=?",
+                        (origin, origin),
+                    )
+                    next_frontier.update(row[0] for row in rows)
+                for target in sorted(next_frontier - seen):
+                    entry = self.entries[target]
+                    result.append(
+                        Relation(
+                            id=target,
+                            name=entry.name,
+                            kind=_kind(entry),
+                            origin="explicit",
+                            depth=level,
+                        )
+                    )
+                    seen.add(target)
+                frontier = sorted(next_frontier)
+                if len(result) >= limit:
+                    return result[:limit]
+        base = facets(self.entries[key])
+        similar = sorted(
+            (
+                -sum(
+                    bool(set(values).intersection(dimensions.get(dimension, ())))
+                    for dimension, values in base.items()
+                ),
+                target,
+            )
+            for target, entry in self.entries.items()
+            if target not in seen
+            for dimensions in (facets(entry),)
+        )
+        for overlap, target in similar:
+            if overlap > -2 or len(result) >= limit:
+                break
+            entry = self.entries[target]
+            result.append(
+                Relation(
+                    id=target,
+                    name=entry.name,
+                    kind=_kind(entry),
+                    origin="inferred",
+                    depth=1,
+                )
+            )
+        return result
+
+    def search_patterns(self, query: Query) -> Results:
+        return self._search(query, "pattern")
+
+    def search_heuristics(self, query: Query) -> Results:
+        return self._search(query, "heuristic")
+
+    def _search(self, query: Query, kind: Kind) -> Results:
+        self.validate_index()
+        wanted, excluded, diagnostics = normalize(query, self.catalog.taxonomy)
+        lexical_terms = tokens(
+            " ".join(
+                (
+                    query.text,
+                    *query.observations,
+                    query.application.description,
+                    *query.workflow,
+                    query.state,
+                    *query.constraints,
+                    *(
+                        value.replace("_", " ")
+                        for values in wanted.values()
+                        for value in values
+                    ),
+                )
+            )
+        )
+        relevant: set[str] = set()
+        lexical: dict[str, float] = {}
+        try:
+            with closing(connect(self.index)) as db:
+                if query.mode != "lexical":
+                    pairs = [
+                        (dimension, value)
+                        for dimension, values in wanted.items()
+                        for value in values
+                    ]
+                    for dimension, value in pairs:
+                        relevant.update(
+                            row[0]
+                            for row in db.execute(
+                                "SELECT f.id FROM facets f JOIN entries e ON e.id=f.id WHERE e.kind=? AND dimension=? AND value=?",
+                                (kind, dimension, value),
+                            )
+                        )
+                if lexical_terms and query.mode != "structured":
+                    literal = " OR ".join(f'"{token}"' for token in lexical_terms)
+                    rows = db.execute(
+                        "SELECT search.id, bm25(search, 0, 4, 2, 1) FROM search JOIN entries e ON e.id=search.id "
+                        "WHERE search MATCH ? AND e.kind=? ORDER BY 2, 1",
+                        (literal, kind),
+                    ).fetchall()
+                    if rows:
+                        previous: float | None = None
+                        ordinal = 0
+                        for index, (key, raw_score) in enumerate(rows):
+                            if raw_score != previous:
+                                ordinal = index
+                                previous = raw_score
+                            lexical[key] = (len(rows) - ordinal) / len(rows)
+        except sqlite3.Error as error:
+            raise IndexError(
+                f"Cannot search index: {error}. Rebuild the index."
+            ) from error
+        if not relevant and not lexical:
+            return Results(
+                results=[], diagnostics=(*diagnostics, "No matching retrieval signals.")
+            )
+        matches: list[Match] = []
+        detailed = query.detail == "detailed"
+        skipped: list[str] = []
+        for key in sorted(relevant | lexical.keys()):
+            entry = self.entries[key]
+            available = facets(entry)
+            conflicts = [
+                f"{dimension}={value}"
+                for dimension, values in excluded.items()
+                for value in sorted(
+                    set(values).intersection(available.get(dimension, ()))
+                )
+            ]
+            if conflicts:
+                if len(skipped) < 10:
+                    skipped.append(f"{key}: incompatible ({', '.join(conflicts)})")
+                continue
+            matched: Facets = {
+                dimension: tuple(
+                    sorted(set(values).intersection(available.get(dimension, ())))
+                )
+                for dimension, values in wanted.items()
+                if values
+            }
+            status, contributions = self._score(
+                query,
+                entry,
+                wanted,
+                available,
+                matched,
+                lexical.get(key),
+                bool(lexical_terms),
+            )
+            signals = [dimension for dimension, values in matched.items() if values]
+            if key in lexical:
+                signals.append("lexical")
+            category = (
+                entry.category
+                if isinstance(entry, DefectPattern)
+                else ", ".join(entry.compatible_categories)
+            )
+            matches.append(
+                Match(
+                    id=key,
+                    name=entry.name,
+                    category=category,
+                    description=entry.description
+                    if detailed
+                    else _compact(entry.description),
+                    score=round(sum(contributions.values()), 4),
+                    applicability=status,
+                    rationale="Matched "
+                    + ", ".join(signals)
+                    + ". Confirm product-specific applicability.",
+                    matched=matched if detailed else None,
+                    lexical_signals=tuple(
+                        term for term in lexical_terms if term in _entry_tokens(entry)
+                    )
+                    if detailed and key in lexical
+                    else None,
+                    unknown=tuple(
+                        dimension
+                        for dimension in DIMENSIONS
+                        if not wanted.get(dimension)
+                    )
+                    if detailed
+                    else None,
+                    contributions=contributions if detailed else None,
+                    guidance=tuple(
+                        entry.hypotheses
+                        if isinstance(entry, DefectPattern)
+                        else entry.exploration_questions
+                    )
+                    if detailed
+                    else None,
+                )
+            )
+        matches.sort(key=lambda match: (-match.score, match.id))
+        if query.diversify and len(matches) > 1:
+            matches = self._diversify(
+                matches, query.limit, len(wanted.get("categories", ())) == 1
+            )
+        return Results(
+            results=matches[: query.limit], diagnostics=(*diagnostics, *skipped)
+        )
+
+    def _score(
+        self,
+        query: Query,
+        entry: Entry,
+        wanted: Facets,
+        available: Facets,
+        matched: Facets,
+        lexical: float | None,
+        lexical_active: bool,
+    ) -> tuple[Applicability, dict[str, float]]:
+        structured = ("components", "operations", "conditions", "domains")
+        positives = sum(bool(matched.get(dimension)) for dimension in structured)
+        status: Applicability = "insufficient_context"
+        if positives or lexical is not None:
+            status = "potentially_applicable"
+        if matched.get("components") and matched.get("operations"):
+            status = "applicable"
+        if query.mode == "lexical":
+            return status, {"lexical": (lexical or 0) * 100}
+        factors = {
+            dimension: len(matched.get(dimension, ())) / len(wanted[dimension])
+            for dimension in structured
+            if wanted.get(dimension) and available.get(dimension)
+        }
+        if query.mode != "structured" and lexical_active:
+            factors["lexical"] = lexical or 0
+        if query.risk and isinstance(entry, DefectPattern):
+            factors["risk"] = float(entry.risk.default == query.risk)
+        total = sum(self.weights[dimension] for dimension in factors) or 1
+        contributions = {
+            dimension: factor * self.weights[dimension] * 100 / total
+            for dimension, factor in factors.items()
+        }
+        raw = sum(contributions.values())
+        adjusted = (
+            raw
+            + {
+                "applicable": 5,
+                "potentially_applicable": 0,
+                "insufficient_context": -5,
+            }[status]
+        )
+        if matched.get("categories"):
+            adjusted += 3
+        if matched.get("tags"):
+            adjusted += 5
+        if entry.id in {item.strip().upper() for item in query.investigated}:
+            adjusted -= 10
+        contributions["adjustments"] = min(100, max(0, adjusted)) - raw
+        return status, contributions
+
+    def _diversify(self, ranked: list[Match], limit: int, narrow: bool) -> list[Match]:
+        def similarity(left: Match, right: Match) -> float:
+            first, second = self.entries[left.id], self.entries[right.id]
+            a = {
+                (k, v)
+                for k, values in facets(first).items()
+                for v in values
+                if k != "categories" or not narrow
+            }
+            b = {
+                (k, v)
+                for k, values in facets(second).items()
+                for v in values
+                if k != "categories" or not narrow
+            }
+            overlap = len(a & b) / max(1, len(a | b))
+            category = 0 if narrow or left.category != right.category else 2
+            if isinstance(first, DefectPattern) and isinstance(second, DefectPattern):
+                related = (
+                    second.id in first.related_patterns
+                    or first.id in second.related_patterns
+                )
+                mechanism_a, mechanism_b = (
+                    set(tokens(first.failure_mechanism)),
+                    set(tokens(second.failure_mechanism)),
+                )
+                overlap += len(mechanism_a & mechanism_b) / max(
+                    1, len(mechanism_a | mechanism_b)
+                )
+                return min(10, category + 4 * overlap + 3 * related)
+            return min(10, category + 4 * overlap)
+
+        selected = [ranked.pop(0)]
+        while ranked and len(selected) < limit:
+            best = min(
+                ranked,
+                key=lambda item: (
+                    -(item.score - max(similarity(item, prior) for prior in selected)),
+                    item.id,
+                ),
+            )
+            selected.append(best)
+            ranked.remove(best)
+        return selected
+
+
+def _kind(entry: Entry) -> Kind:
+    return "pattern" if isinstance(entry, DefectPattern) else "heuristic"
+
+
+def _compact(description: str) -> str:
+    return (
+        description
+        if len(description) <= 180
+        else description[:177].rsplit(" ", 1)[0] + "…"
+    )
+
+
+def _entry_tokens(entry: Entry) -> set[str]:
+    from .retrieval_index import _text
+
+    return set(tokens(entry.name + " " + entry.description)) | {
+        term for word in _text(entry, facets(entry)).split() for term in tokens(word)
+    }

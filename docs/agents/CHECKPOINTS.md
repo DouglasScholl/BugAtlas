@@ -6,6 +6,7 @@ Use the [checkpoint template](../../templates/CHECKPOINT.md) after planning, fun
 | --- | --- | --- | --- |
 | TASK-001 | [Post-merge verification](#task-001--post-merge-verification) | `d72f632331b2c9783149d02bd0fa0760b2957a38` | 2026-11-30 |
 | TASK-002 | [Integration and remediation](#task-002--integration-and-remediation) | `fix/knowledge-foundation-remediation` | 2026-11-30 |
+| TASK-003 | [Retrieval verification](#task-003--retrieval-verification) | `feat/contextual-retrieval-engine` | 2026-11-30 |
 
 Record the full SHA and branch availability. Describe staged and unstaged changes and worktree access. Publish the checkpoint on the authorized branch or in the official tracker. If a session stops unexpectedly, recover the most recent accessible checkpoint using the [protocol](PROTOCOL.md).
 
@@ -68,3 +69,11 @@ Record the full SHA and branch availability. Describe staged and unstaged change
 - Post-merge checks — [Python passed on all three versions](https://github.com/DouglasScholl/BugAtlas/actions/runs/46487309258). [Template structure passed](https://github.com/DouglasScholl/BugAtlas/actions/runs/46487309516) and the PR-only evidence job was skipped on the push.
 - Remediation — record the compatibility rule, link dispositions and priority semantic observations in the [catalog contribution guide](../../knowledge/README.md#pattern-and-heuristic-links) and [review](../KNOWLEDGE_REVIEW.md#phase-021-review). A fresh run of the project suite is tracked on the corrective PR.
 - Open items — there was no submitted review on PR #3 and GitHub reported `main` unprotected when rechecked. The owner should confirm branch safeguards and arrange independent review. Phase 03 remains pending.
+
+## TASK-003 — Retrieval verification
+
+- Base — `91a78124d37db25fdf894888f4701196f5b16767` from PR #4. The source catalog validated with 100 active patterns and 25 active heuristics across 12 categories.
+- Baseline portability — corrected two test expectations for the existing POSIX-style diagnostic paths. All 35 Phase 02 tests passed on Windows after the correction.
+- Stages — context normalization, local index, retrieval and CLI, isolated tests, evaluation and CI. See the [evaluation results](../RETRIEVAL_EVALUATION.md).
+- Local verification — 44 tests passed on Windows with CPython 3.12.0. The four new retrieval modules covered 441 of 455 statements. The installed wheel successfully built and queried the index from outside the checkout with explicit locations.
+- Next action — confirm hosted checks and applicable safeguards on the reviewed head. See the [handoff](HANDOFF.md#task-003--contextual-knowledge-retrieval).

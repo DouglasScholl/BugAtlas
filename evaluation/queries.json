@@ -1,0 +1,638 @@
+[
+  {
+    "id": "RET-001",
+    "split": "development",
+    "rationale": "Both fields must survive a successful atomic save.",
+    "query": {
+      "components": [
+        "form"
+      ],
+      "operations": [
+        "update"
+      ],
+      "text": "A helpdesk saves the subject and assignee together, but after reopening one field shows its original value.",
+      "domains": [
+        "helpdesk"
+      ]
+    },
+    "relevant": {
+      "DATA-001": 2
+    }
+  },
+  {
+    "id": "RET-002",
+    "split": "development",
+    "rationale": "The child choice is constrained by its parent.",
+    "query": {
+      "components": [
+        "dropdown"
+      ],
+      "operations": [
+        "update"
+      ],
+      "text": "Moving a ticket to another queue leaves the old queue's subtype selected.",
+      "domains": [
+        "helpdesk"
+      ]
+    },
+    "relevant": {
+      "INPUT-002": 2
+    }
+  },
+  {
+    "id": "RET-003",
+    "split": "development",
+    "rationale": "One pending user intent should create one record.",
+    "query": {
+      "components": [
+        "form"
+      ],
+      "operations": [
+        "submit"
+      ],
+      "text": "A slow ticket creation makes the operator click twice and two records appear."
+    },
+    "relevant": {
+      "RACE-002": 2
+    }
+  },
+  {
+    "id": "RET-004",
+    "split": "development",
+    "rationale": "A result-set change invalidates the old cursor.",
+    "query": {
+      "components": [
+        "pagination"
+      ],
+      "operations": [
+        "filter"
+      ],
+      "text": "After narrowing a long list, the user stays on a page that has no rows."
+    },
+    "relevant": {
+      "SEARCH-002": 2
+    }
+  },
+  {
+    "id": "RET-005",
+    "split": "development",
+    "rationale": "Calendar membership follows the local day.",
+    "query": {
+      "components": [
+        "date_picker"
+      ],
+      "operations": [
+        "filter"
+      ],
+      "text": "An evening record is omitted when viewing its calendar date in the configured zone."
+    },
+    "relevant": {
+      "TIME-001": 2
+    }
+  },
+  {
+    "id": "RET-006",
+    "split": "development",
+    "rationale": "Identifier text should survive export.",
+    "query": {
+      "components": [
+        "file_export"
+      ],
+      "operations": [
+        "export"
+      ],
+      "text": "A downloaded roster drops leading zeroes from staff identifiers."
+    },
+    "relevant": {
+      "FILE-003": 2
+    }
+  },
+  {
+    "id": "RET-007",
+    "split": "development",
+    "rationale": "Check where focus goes after closing an overlay.",
+    "query": {
+      "components": [
+        "modal"
+      ],
+      "operations": [
+        "navigate"
+      ],
+      "text": "Closing the editor with a keyboard lands focus at the top of the page."
+    },
+    "relevant": {
+      "UI-001": 2
+    }
+  },
+  {
+    "id": "RET-008",
+    "split": "development",
+    "rationale": "Replaying an acknowledged intent should preserve one effect.",
+    "query": {
+      "components": [
+        "workflow"
+      ],
+      "operations": [
+        "retry"
+      ],
+      "text": "A confirmation disappears after a write. A retry creates a second item."
+    },
+    "relevant": {
+      "RECOV-001": 2
+    }
+  },
+  {
+    "id": "RET-009",
+    "split": "development",
+    "rationale": "Independent partial edits should merge or report a conflict.",
+    "query": {
+      "components": [
+        "form"
+      ],
+      "operations": [
+        "update"
+      ],
+      "text": "Two authorized agents change separate ticket fields. Saving later loses the first change.",
+      "domains": [
+        "helpdesk"
+      ]
+    },
+    "relevant": {
+      "RACE-003": 2
+    }
+  },
+  {
+    "id": "RET-010",
+    "split": "development",
+    "rationale": "Historical amounts should retain their original terms.",
+    "query": {
+      "components": [
+        "workflow"
+      ],
+      "operations": [
+        "update"
+      ],
+      "text": "Changing a rate today changes the totals on last month's finalized bills."
+    },
+    "relevant": {
+      "RULE-006": 2
+    }
+  },
+  {
+    "id": "RET-011",
+    "split": "development",
+    "rationale": "Conjunctive filters should match the intersection.",
+    "query": {
+      "components": [
+        "search_field"
+      ],
+      "operations": [
+        "filter"
+      ],
+      "text": "Combining two filters shows rows that satisfy just one."
+    },
+    "relevant": {
+      "SEARCH-004": 2
+    }
+  },
+  {
+    "id": "RET-012",
+    "split": "development",
+    "rationale": "Select a strategy for reasoning about states and transitions.",
+    "query": {
+      "components": [
+        "workflow"
+      ],
+      "operations": [
+        "approve"
+      ],
+      "text": "Several approvals are legal only after specific earlier steps."
+    },
+    "relevant": {
+      "HEUR-003": 2
+    },
+    "kind": "heuristic"
+  },
+  {
+    "id": "RET-013",
+    "split": "held_out",
+    "rationale": "An omitted value should survive a partial write.",
+    "query": {
+      "components": [
+        "form"
+      ],
+      "operations": [
+        "update"
+      ],
+      "text": "An inline title edit erases notes that were never displayed in the editor."
+    },
+    "relevant": {
+      "DATA-002": 2
+    }
+  },
+  {
+    "id": "RET-014",
+    "split": "held_out",
+    "rationale": "Unanswered input and numeric zero have different meanings.",
+    "query": {
+      "components": [
+        "form"
+      ],
+      "operations": [
+        "update"
+      ],
+      "text": "Leaving a numeric answer blank later shows a recorded zero."
+    },
+    "relevant": {
+      "INPUT-003": 2
+    }
+  },
+  {
+    "id": "RET-015",
+    "split": "held_out",
+    "rationale": "Draft and submit transitions have different effects.",
+    "query": {
+      "components": [
+        "form"
+      ],
+      "operations": [
+        "submit"
+      ],
+      "text": "Saving a work-in-progress ticket moves it into the triage inbox.",
+      "domains": [
+        "helpdesk"
+      ]
+    },
+    "relevant": {
+      "STATE-009": 2
+    }
+  },
+  {
+    "id": "RET-016",
+    "split": "held_out",
+    "rationale": "Traversal must handle ties deterministically.",
+    "query": {
+      "text": "A report sorts by status. Equal-status rows disappear when stepping through pages."
+    },
+    "relevant": {
+      "SEARCH-003": 2
+    }
+  },
+  {
+    "id": "RET-017",
+    "split": "held_out",
+    "rationale": "A repeated wall-clock hour can identify two instants.",
+    "query": {
+      "components": [
+        "date_picker"
+      ],
+      "operations": [
+        "create"
+      ],
+      "text": "Two selectable 01:30 appointments reopen at the same offset after the clock change."
+    },
+    "relevant": {
+      "TIME-002": 2
+    }
+  },
+  {
+    "id": "RET-018",
+    "split": "held_out",
+    "rationale": "Newlines inside quotes belong to the same field.",
+    "query": {
+      "components": [
+        "file_upload"
+      ],
+      "operations": [
+        "import"
+      ],
+      "text": "Importing a CSV with quoted notes containing line breaks creates extra records."
+    },
+    "relevant": {
+      "FILE-001": 2
+    }
+  },
+  {
+    "id": "RET-019",
+    "split": "held_out",
+    "rationale": "Export scope can exceed the preview.",
+    "query": {
+      "components": [
+        "file_export"
+      ],
+      "operations": [
+        "export"
+      ],
+      "text": "A download contains only the rows rendered in the preview."
+    },
+    "relevant": {
+      "FILE-005": 2
+    }
+  },
+  {
+    "id": "RET-020",
+    "split": "held_out",
+    "rationale": "Completed status should be conveyed without moving focus.",
+    "query": {
+      "components": [
+        "notification"
+      ],
+      "operations": [
+        "read"
+      ],
+      "text": "A screen reader user gets no feedback after background processing finishes."
+    },
+    "relevant": {
+      "UI-004": 2
+    }
+  },
+  {
+    "id": "RET-021",
+    "split": "held_out",
+    "rationale": "Required functionality must stay reachable under reflow.",
+    "query": {
+      "components": [
+        "modal"
+      ],
+      "operations": [
+        "navigate"
+      ],
+      "text": "At a narrow viewport the main action is outside the scrollable area."
+    },
+    "relevant": {
+      "UI-006": 2
+    }
+  },
+  {
+    "id": "RET-022",
+    "split": "held_out",
+    "rationale": "The retry should scope work to failed row IDs.",
+    "query": {
+      "components": [
+        "background_job"
+      ],
+      "operations": [
+        "retry"
+      ],
+      "text": "After one imported row fails, retrying failed rows applies successful updates again."
+    },
+    "relevant": {
+      "RECOV-005": 2
+    }
+  },
+  {
+    "id": "RET-023",
+    "split": "held_out",
+    "rationale": "A temporary failure should not become a durable empty state.",
+    "query": {
+      "components": [
+        "dashboard"
+      ],
+      "operations": [
+        "refresh"
+      ],
+      "text": "The first request fails briefly. Even after service recovery the empty dashboard persists."
+    },
+    "relevant": {
+      "RECOV-004": 2
+    }
+  },
+  {
+    "id": "RET-024",
+    "split": "held_out",
+    "rationale": "An earlier autosave must not win against a newer revision.",
+    "query": {
+      "components": [
+        "form"
+      ],
+      "operations": [
+        "update"
+      ],
+      "text": "The user types a second draft version before the first autosave returns. Reopening shows the older text."
+    },
+    "relevant": {
+      "RACE-007": 2
+    }
+  },
+  {
+    "id": "RET-025",
+    "split": "held_out",
+    "rationale": "Displayed filters must agree with the effective query.",
+    "query": {
+      "components": [
+        "search_field"
+      ],
+      "operations": [
+        "filter"
+      ],
+      "text": "Returning to a result page restores the selected filters visually, but not in the actual data."
+    },
+    "relevant": {
+      "SEARCH-001": 2
+    }
+  },
+  {
+    "id": "RET-026",
+    "split": "held_out",
+    "rationale": "Check the inclusive end-day boundary.",
+    "query": {
+      "components": [
+        "date_picker"
+      ],
+      "operations": [
+        "filter"
+      ],
+      "text": "A date-only report consistently leaves out activity on the selected last day."
+    },
+    "relevant": {
+      "TIME-003": 2
+    }
+  },
+  {
+    "id": "RET-027",
+    "split": "held_out",
+    "rationale": "A reversal should use the original contract.",
+    "query": {
+      "components": [
+        "workflow"
+      ],
+      "operations": [
+        "update"
+      ],
+      "text": "Reversing a confirmed transaction applies the current fee instead of the fee at purchase."
+    },
+    "relevant": {
+      "RULE-009": 2
+    }
+  },
+  {
+    "id": "RET-028",
+    "split": "held_out",
+    "rationale": "Authoritative version order should survive delivery order.",
+    "query": {
+      "components": [
+        "background_job"
+      ],
+      "operations": [
+        "synchronize"
+      ],
+      "text": "A delayed integration event arrives after a newer one and changes the status back."
+    },
+    "relevant": {
+      "SYNC-001": 2
+    }
+  },
+  {
+    "id": "RET-029",
+    "split": "held_out",
+    "rationale": "An explicit clear must stay distinct from omission.",
+    "query": {
+      "components": [
+        "form"
+      ],
+      "operations": [
+        "update"
+      ],
+      "text": "Deleting the contents of an optional field appears to work until the old value returns after reopening."
+    },
+    "relevant": {
+      "DATA-007": 2
+    }
+  },
+  {
+    "id": "RET-030",
+    "split": "held_out",
+    "rationale": "Focus must follow the modal interaction scope.",
+    "query": {
+      "components": [
+        "modal"
+      ],
+      "operations": [
+        "navigate"
+      ]
+    },
+    "relevant": {
+      "UI-002": 2
+    }
+  },
+  {
+    "id": "RET-031",
+    "split": "held_out",
+    "rationale": "Cancel should preserve the committed state.",
+    "query": {
+      "components": [
+        "form"
+      ],
+      "operations": [
+        "cancel"
+      ],
+      "text": "Discarding edits still changes the record shown in a new session."
+    },
+    "relevant": {
+      "STATE-004": 2
+    }
+  },
+  {
+    "id": "RET-032",
+    "split": "held_out",
+    "rationale": "The guard should include nested dirty state.",
+    "query": {
+      "components": [
+        "form"
+      ],
+      "operations": [
+        "navigate"
+      ],
+      "text": "Leaving a page warns about edits to the parent form but misses an unsaved nested edit."
+    },
+    "relevant": {
+      "STATE-011": 2
+    }
+  },
+  {
+    "id": "RET-033",
+    "split": "held_out",
+    "rationale": "Use an independent view to challenge the acknowledgment.",
+    "query": {
+      "components": [
+        "notification"
+      ],
+      "operations": [
+        "read"
+      ],
+      "text": "A success summary claims two rows were applied. The item-level results can verify that claim independently."
+    },
+    "relevant": {
+      "HEUR-006": 2
+    },
+    "kind": "heuristic"
+  },
+  {
+    "id": "RET-034",
+    "split": "held_out",
+    "rationale": "Look for a reasoning strategy about dependent state.",
+    "query": {
+      "components": [
+        "dropdown"
+      ],
+      "operations": [
+        "update"
+      ],
+      "text": "The legal values of a child control depend on upstream choices."
+    },
+    "relevant": {
+      "HEUR-010": 2
+    },
+    "kind": "heuristic"
+  },
+  {
+    "id": "RET-035",
+    "split": "held_out",
+    "rationale": "Reposition the page without using removal.",
+    "query": {
+      "components": [
+        "pagination"
+      ],
+      "operations": [
+        "filter"
+      ],
+      "text": "A narrowed list opens on a now-invalid page. Deletion is out of scope.",
+      "excluded_operations": [
+        "delete"
+      ]
+    },
+    "relevant": {
+      "SEARCH-002": 2
+    },
+    "excluded": [
+      "SEARCH-008"
+    ]
+  },
+  {
+    "id": "RET-036",
+    "split": "held_out",
+    "rationale": "Apply the exclusion before lexical matches.",
+    "query": {
+      "components": [
+        "form"
+      ],
+      "operations": [
+        "update",
+        "search"
+      ],
+      "text": "The ticket title and description should be saved together. Search is mentioned but explicitly out of scope.",
+      "domains": [
+        "helpdesk"
+      ],
+      "excluded_operations": [
+        "search"
+      ]
+    },
+    "relevant": {
+      "DATA-001": 2
+    },
+    "excluded": [
+      "RACE-001"
+    ]
+  }
+]
