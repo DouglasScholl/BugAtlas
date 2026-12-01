@@ -6,7 +6,7 @@ from contextlib import closing
 from pathlib import Path
 from typing import Literal
 
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from .context import (
     DIMENSIONS,
@@ -64,6 +64,7 @@ class Match(BaseModel):
 class Results(BaseModel):
     results: list[Match]
     diagnostics: tuple[str, ...] = ()
+    truncated: bool = Field(default=False, exclude=True)
 
 
 class Relation(BaseModel):
@@ -339,12 +340,15 @@ class Retrieval:
                 )
             )
         matches.sort(key=lambda match: (-match.score, match.id))
+        truncated = len(matches) > query.limit
         if query.diversify and len(matches) > 1:
             matches = self._diversify(
                 matches, query.limit, len(wanted.get("categories", ())) == 1
             )
         return Results(
-            results=matches[: query.limit], diagnostics=(*diagnostics, *skipped)
+            results=matches[: query.limit],
+            diagnostics=(*diagnostics, *skipped),
+            truncated=truncated,
         )
 
     def _score(

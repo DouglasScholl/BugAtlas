@@ -7,6 +7,7 @@ Use the [handoff template](../../templates/HANDOFF.md) to record a transfer. Kee
 | TASK-001 | [Repository bootstrap](#task-001--repository-bootstrap) | `d72f632331b2c9783149d02bd0fa0760b2957a38` | 2026-11-30 |
 | TASK-002 | [Knowledge foundation](#task-002--knowledge-foundation) | `fix/knowledge-foundation-remediation` | 2026-11-30 |
 | TASK-003 | [Contextual knowledge retrieval](#task-003--contextual-knowledge-retrieval) | `feat/contextual-retrieval-engine` | 2026-11-30 |
+| TASK-004 | [MCP STDIO adapter](#task-004--mcp-stdio-adapter) | `feat/mcp-server` | 2026-12-01 |
 
 ## TASK-001 — Repository bootstrap
 
@@ -36,3 +37,9 @@ Use the [handoff template](../../templates/HANDOFF.md) to record a transfer. Kee
 - Reference — `feat/contextual-retrieval-engine`, from Phase 02.1 merge `91a78124d37db25fdf894888f4701196f5b16767`.
 - Deliverable — local catalog index, explainable retrieval API and CLI, 36 judged evaluation contexts, tests and CI smoke checks. [Retrieval](../RETRIEVAL.md) · [Evaluation](../RETRIEVAL_EVALUATION.md)
 - Next action — verify the corrective evidence and Phase 03 hosted checks, obtain an independent human review and confirm the repository safeguards. Integrate under the contribution procedure. Phase 04 needs separate authorization.
+
+## TASK-004 — MCP STDIO adapter
+
+- Base — [PR #5](https://github.com/DouglasScholl/BugAtlas/pull/5) merged at `7deecc24f55a4a7a8a5f44701a14fc1bb1d4da77`.
+- Delivery — `feat/mcp-server`, official SDK, tool contracts, local demo and CI checks. [MCP guide](../MCP.md)
+- Next action — Check the current PR head, obtain human review of the workflow change and confirm repository safeguards before merging. Phase 05 requires separate authorization.

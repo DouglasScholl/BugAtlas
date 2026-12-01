@@ -45,5 +45,7 @@ jobs:
           uv run --locked bugatlas index validate --index "${RUNNER_TEMP}/bugatlas.sqlite3"
       - name: Smoke test retrieval evaluation
         run: uv run --locked python scripts/evaluate-retrieval.py --smoke
+      - name: Smoke test real MCP STDIO
+        run: uv run --locked python scripts/demo-mcp.py --smoke --output "${RUNNER_TEMP}/bugatlas-mcp.json"
       - name: Run tests and report coverage
         run: uv run --locked pytest

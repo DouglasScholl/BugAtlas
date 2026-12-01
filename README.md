@@ -26,6 +26,10 @@ Phase 02 provides 100 original defect patterns across 12 categories and 25 reusa
 
 Phase 03 adds structured, lexical and hybrid retrieval, a derived SQLite FTS5 index, contextual explanations and related knowledge lookup. See the [retrieval guide](docs/RETRIEVAL.md) for examples and the [evaluation summary](docs/RETRIEVAL_EVALUATION.md) for measured results.
 
+Phase 04 serves the catalog and retrieval tools over local MCP STDIO. Start with
+`uv run --locked bugatlas mcp serve`. The [MCP guide](docs/MCP.md) covers client
+configuration, tool contracts and the official SDK demonstration.
+
 The development environment uses Python 3.12+, uv, Pytest with coverage, Ruff, Mypy and GitHub Actions. [Architecture decisions](docs/decisions/README.md)
 
 ## Development
