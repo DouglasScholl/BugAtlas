@@ -75,4 +75,5 @@ Record the full SHA and branch availability. Describe staged and unstaged change
 - Base — `91a78124d37db25fdf894888f4701196f5b16767` from PR #4. The source catalog validated with 100 active patterns and 25 active heuristics across 12 categories.
 - Baseline portability — corrected two test expectations for the existing POSIX-style diagnostic paths. All 35 Phase 02 tests passed on Windows after the correction.
 - Stages — context normalization, local index, retrieval and CLI, isolated tests, evaluation and CI. See the [evaluation results](../RETRIEVAL_EVALUATION.md).
+- Local verification — 44 tests passed on Windows with CPython 3.12.0. The four new retrieval modules covered 441 of 455 statements. The installed wheel successfully built and queried the index from outside the checkout with explicit locations.
 - Next action — confirm hosted checks and applicable safeguards on the reviewed head. See the [handoff](HANDOFF.md#task-003--contextual-knowledge-retrieval).

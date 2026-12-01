@@ -17,7 +17,8 @@
     "domains": 10,
     "risk": 5
   },
-  "index_build_ms": 69.68699999924866,
+  "catalog_fingerprint": "95ca9cb511c56716a24a4338bd54eb898031e9821ee777b8d7034c9910ddd89e",
+  "index_build_ms": 66.26949999917997,
   "index_bytes": 385024,
   "response_bytes": {
     "compact": 1630,
@@ -39,8 +40,8 @@
           "duplicate_rate": 0.0,
           "category_count": 2.1666666666666665
         },
-        "median_ms": 7.922599999801605,
-        "p95_ms": 9.29780000114988,
+        "median_ms": 8.400149999943096,
+        "p95_ms": 9.74550000137242,
         "samples": 36,
         "cases": [
           {
@@ -296,8 +297,8 @@
           "duplicate_rate": 0.0,
           "category_count": 3.5833333333333335
         },
-        "median_ms": 8.145150000018475,
-        "p95_ms": 10.618099999192054,
+        "median_ms": 8.25055000041175,
+        "p95_ms": 9.637299999667448,
         "samples": 36,
         "cases": [
           {
@@ -600,14 +601,14 @@
         "averages": {
           "precision": 0.18333333333333335,
           "recall": 0.9166666666666666,
-          "reciprocal_rank": 0.7638888888888888,
-          "ndcg": 0.8025774794642881,
+          "reciprocal_rank": 0.7708333333333334,
+          "ndcg": 0.8077113387680256,
           "exclusion_violation": 0.0,
           "duplicate_rate": 0.0,
-          "category_count": 3.25
+          "category_count": 3.1666666666666665
         },
-        "median_ms": 9.446950000892684,
-        "p95_ms": 10.67709999915678,
+        "median_ms": 9.451950000766374,
+        "p95_ms": 10.719699999754084,
         "samples": 36,
         "cases": [
           {
@@ -616,16 +617,16 @@
               "DATA-001"
             ],
             "returned": [
-              "DATA-001",
               "ROLE-004",
-              "STATE-011",
               "TIME-006",
-              "RECOV-001"
+              "RECOV-001",
+              "DATA-001",
+              "STATE-012"
             ],
             "precision": 0.2,
             "recall": 1.0,
-            "reciprocal_rank": 1.0,
-            "ndcg": 1.0,
+            "reciprocal_rank": 0.25,
+            "ndcg": 0.4306765580733931,
             "exclusion_violation": 0,
             "duplicate_rate": 0.0,
             "category_count": 5
@@ -656,19 +657,19 @@
               "RACE-002"
             ],
             "returned": [
-              "INPUT-002",
-              "INPUT-006",
               "RACE-002",
-              "STATE-006",
-              "RACE-006"
+              "INPUT-006",
+              "RACE-006",
+              "RACE-005",
+              "INPUT-002"
             ],
             "precision": 0.2,
             "recall": 1.0,
-            "reciprocal_rank": 0.3333333333333333,
-            "ndcg": 0.5,
+            "reciprocal_rank": 1.0,
+            "ndcg": 1.0,
             "exclusion_violation": 0,
             "duplicate_rate": 0.0,
-            "category_count": 3
+            "category_count": 2
           },
           {
             "id": "RET-004",
@@ -697,8 +698,8 @@
             ],
             "returned": [
               "TIME-001",
-              "TIME-003",
               "TIME-007",
+              "TIME-003",
               "TIME-004",
               "INPUT-007"
             ],
@@ -717,8 +718,8 @@
             ],
             "returned": [
               "FILE-003",
-              "FILE-005",
               "DATA-009",
+              "FILE-005",
               "TIME-002",
               "FILE-004"
             ],
@@ -739,8 +740,8 @@
               "UI-001",
               "UI-002",
               "SEARCH-003",
-              "UI-006",
-              "UI-008"
+              "UI-008",
+              "STATE-011"
             ],
             "precision": 0.2,
             "recall": 1.0,
@@ -748,7 +749,7 @@
             "ndcg": 1.0,
             "exclusion_violation": 0,
             "duplicate_rate": 0.0,
-            "category_count": 2
+            "category_count": 3
           },
           {
             "id": "RET-008",
@@ -758,9 +759,9 @@
             "returned": [
               "RECOV-001",
               "RECOV-005",
-              "RECOV-007",
               "SYNC-002",
-              "RACE-003"
+              "RACE-003",
+              "RECOV-007"
             ],
             "precision": 0.2,
             "recall": 1.0,
@@ -777,10 +778,10 @@
             ],
             "returned": [
               "RACE-003",
-              "STATE-009",
-              "DATA-011",
               "ROLE-006",
-              "ROLE-004"
+              "STATE-009",
+              "ROLE-004",
+              "RACE-002"
             ],
             "precision": 0.2,
             "recall": 1.0,
@@ -788,7 +789,7 @@
             "ndcg": 1.0,
             "exclusion_violation": 0,
             "duplicate_rate": 0.0,
-            "category_count": 4
+            "category_count": 3
           },
           {
             "id": "RET-010",
@@ -797,15 +798,15 @@
             ],
             "returned": [
               "RULE-009",
-              "DATA-008",
               "RULE-006",
               "TIME-003",
-              "RULE-003"
+              "RULE-003",
+              "RACE-003"
             ],
             "precision": 0.2,
             "recall": 1.0,
-            "reciprocal_rank": 0.3333333333333333,
-            "ndcg": 0.5,
+            "reciprocal_rank": 0.5,
+            "ndcg": 0.6309297535714574,
             "exclusion_violation": 0,
             "duplicate_rate": 0.0,
             "category_count": 3
@@ -819,8 +820,8 @@
               "SEARCH-001",
               "SEARCH-004",
               "TIME-001",
-              "SEARCH-002",
-              "RULE-005"
+              "RULE-005",
+              "SEARCH-002"
             ],
             "precision": 0.2,
             "recall": 1.0,
@@ -859,14 +860,14 @@
         "averages": {
           "precision": 0.09166666666666667,
           "recall": 0.9166666666666666,
-          "reciprocal_rank": 0.7638888888888888,
-          "ndcg": 0.8025774794642881,
+          "reciprocal_rank": 0.7708333333333334,
+          "ndcg": 0.8077113387680256,
           "exclusion_violation": 0.0,
           "duplicate_rate": 0.0,
           "category_count": 5.5
         },
-        "median_ms": 9.395300000505813,
-        "p95_ms": 10.769300000902149,
+        "median_ms": 9.503299999778392,
+        "p95_ms": 10.541199999352102,
         "samples": 36,
         "cases": [
           {
@@ -875,21 +876,21 @@
               "DATA-001"
             ],
             "returned": [
-              "DATA-001",
               "ROLE-004",
-              "STATE-011",
               "TIME-006",
               "RECOV-001",
-              "INPUT-002",
-              "DATA-007",
+              "DATA-001",
               "STATE-012",
-              "DATA-002",
-              "STATE-005"
+              "STATE-011",
+              "STATE-005",
+              "STATE-007",
+              "INPUT-002",
+              "DATA-007"
             ],
             "precision": 0.1,
             "recall": 1.0,
-            "reciprocal_rank": 1.0,
-            "ndcg": 1.0,
+            "reciprocal_rank": 0.25,
+            "ndcg": 0.4306765580733931,
             "exclusion_violation": 0,
             "duplicate_rate": 0.0,
             "category_count": 6
@@ -925,24 +926,24 @@
               "RACE-002"
             ],
             "returned": [
-              "INPUT-002",
-              "INPUT-006",
               "RACE-002",
-              "STATE-006",
+              "INPUT-006",
               "RACE-006",
               "RACE-005",
+              "INPUT-002",
+              "STATE-006",
               "RACE-001",
-              "STATE-009",
               "RULE-008",
-              "RULE-006"
+              "RULE-006",
+              "UI-004"
             ],
             "precision": 0.1,
             "recall": 1.0,
-            "reciprocal_rank": 0.3333333333333333,
-            "ndcg": 0.5,
+            "reciprocal_rank": 1.0,
+            "ndcg": 1.0,
             "exclusion_violation": 0,
             "duplicate_rate": 0.0,
-            "category_count": 4
+            "category_count": 5
           },
           {
             "id": "RET-004",
@@ -976,8 +977,8 @@
             ],
             "returned": [
               "TIME-001",
-              "TIME-003",
               "TIME-007",
+              "TIME-003",
               "TIME-004",
               "INPUT-007",
               "TIME-002",
@@ -1001,8 +1002,8 @@
             ],
             "returned": [
               "FILE-003",
-              "FILE-005",
               "DATA-009",
+              "FILE-005",
               "TIME-002",
               "FILE-004",
               "FILE-001",
@@ -1028,13 +1029,13 @@
               "UI-001",
               "UI-002",
               "SEARCH-003",
-              "UI-006",
               "UI-008",
               "STATE-011",
               "SEARCH-008",
-              "ROLE-006",
               "STATE-004",
-              "SEARCH-002"
+              "SEARCH-002",
+              "UI-006",
+              "UI-005"
             ],
             "precision": 0.1,
             "recall": 1.0,
@@ -1042,7 +1043,7 @@
             "ndcg": 1.0,
             "exclusion_violation": 0,
             "duplicate_rate": 0.0,
-            "category_count": 4
+            "category_count": 3
           },
           {
             "id": "RET-008",
@@ -1052,9 +1053,9 @@
             "returned": [
               "RECOV-001",
               "RECOV-005",
-              "RECOV-007",
               "SYNC-002",
               "RACE-003",
+              "RECOV-007",
               "DATA-001",
               "RULE-004",
               "RACE-002",
@@ -1076,12 +1077,12 @@
             ],
             "returned": [
               "RACE-003",
-              "STATE-009",
-              "DATA-011",
               "ROLE-006",
+              "STATE-009",
               "ROLE-004",
               "RACE-002",
               "ROLE-002",
+              "DATA-011",
               "STATE-008",
               "TIME-003",
               "TIME-007"
@@ -1101,20 +1102,20 @@
             ],
             "returned": [
               "RULE-009",
-              "DATA-008",
               "RULE-006",
               "TIME-003",
               "RULE-003",
               "RACE-003",
-              "ROLE-004",
               "RULE-001",
+              "DATA-008",
               "TIME-005",
-              "DATA-004"
+              "DATA-004",
+              "ROLE-004"
             ],
             "precision": 0.1,
             "recall": 1.0,
-            "reciprocal_rank": 0.3333333333333333,
-            "ndcg": 0.5,
+            "reciprocal_rank": 0.5,
+            "ndcg": 0.6309297535714574,
             "exclusion_violation": 0,
             "duplicate_rate": 0.0,
             "category_count": 5
@@ -1128,13 +1129,13 @@
               "SEARCH-001",
               "SEARCH-004",
               "TIME-001",
-              "SEARCH-002",
               "RULE-005",
+              "SEARCH-002",
               "INPUT-001",
               "RACE-001",
               "FILE-005",
               "SEARCH-003",
-              "SEARCH-007"
+              "RACE-003"
             ],
             "precision": 0.1,
             "recall": 1.0,
@@ -1184,8 +1185,8 @@
           "duplicate_rate": 0.0,
           "category_count": 3.0833333333333335
         },
-        "median_ms": 10.135199999240285,
-        "p95_ms": 15.971699998772237,
+        "median_ms": 10.852450000129465,
+        "p95_ms": 17.26269999926444,
         "samples": 36,
         "cases": [
           {
@@ -1443,8 +1444,8 @@
           "duplicate_rate": 0.0,
           "category_count": 5.083333333333333
         },
-        "median_ms": 10.350649999963935,
-        "p95_ms": 15.547099999821512,
+        "median_ms": 10.220600000138802,
+        "p95_ms": 16.468700001496472,
         "samples": 36,
         "cases": [
           {
@@ -1764,8 +1765,8 @@
           "duplicate_rate": 0.0,
           "category_count": 2.2916666666666665
         },
-        "median_ms": 8.256800000708608,
-        "p95_ms": 9.882700000162004,
+        "median_ms": 8.563800000047195,
+        "p95_ms": 13.223500000094646,
         "samples": 72,
         "cases": [
           {
@@ -2255,8 +2256,8 @@
           "duplicate_rate": 0.0,
           "category_count": 3.875
         },
-        "median_ms": 7.941050000226824,
-        "p95_ms": 9.828300000663148,
+        "median_ms": 8.349649999217945,
+        "p95_ms": 12.7505000000383,
         "samples": 72,
         "cases": [
           {
@@ -2842,14 +2843,14 @@
         "averages": {
           "precision": 0.17500000000000002,
           "recall": 0.875,
-          "reciprocal_rank": 0.7395833333333334,
-          "ndcg": 0.7743885552471116,
+          "reciprocal_rank": 0.7465277777777778,
+          "ndcg": 0.7788556693840128,
           "exclusion_violation": 0.0,
           "duplicate_rate": 0.0,
-          "category_count": 3.6666666666666665
+          "category_count": 3.7083333333333335
         },
-        "median_ms": 9.333449999758159,
-        "p95_ms": 12.017999999443418,
+        "median_ms": 12.954650000210677,
+        "p95_ms": 15.737800000351854,
         "samples": 72,
         "cases": [
           {
@@ -2858,16 +2859,16 @@
               "DATA-002"
             ],
             "returned": [
-              "DATA-002",
-              "RACE-003",
               "TIME-006",
-              "STATE-004",
-              "SYNC-005"
+              "RACE-003",
+              "DATA-002",
+              "SYNC-005",
+              "RECOV-003"
             ],
             "precision": 0.2,
             "recall": 1.0,
-            "reciprocal_rank": 1.0,
-            "ndcg": 1.0,
+            "reciprocal_rank": 0.3333333333333333,
+            "ndcg": 0.5,
             "exclusion_violation": 0,
             "duplicate_rate": 0.0,
             "category_count": 5
@@ -2879,10 +2880,10 @@
             ],
             "returned": [
               "INPUT-003",
-              "RACE-003",
               "STATE-011",
               "TIME-006",
-              "STATE-003"
+              "INPUT-001",
+              "RACE-003"
             ],
             "precision": 0.2,
             "recall": 1.0,
@@ -2938,16 +2939,16 @@
               "TIME-002"
             ],
             "returned": [
-              "TIME-002",
               "TIME-004",
+              "TIME-002",
               "TIME-007",
               "TIME-008",
               "SEARCH-002"
             ],
             "precision": 0.2,
             "recall": 1.0,
-            "reciprocal_rank": 1.0,
-            "ndcg": 1.0,
+            "reciprocal_rank": 0.5,
+            "ndcg": 0.6309297535714574,
             "exclusion_violation": 0,
             "duplicate_rate": 0.0,
             "category_count": 2
@@ -2959,8 +2960,8 @@
             ],
             "returned": [
               "FILE-001",
-              "FILE-002",
               "FILE-004",
+              "FILE-002",
               "INPUT-005",
               "SYNC-002"
             ],
@@ -2978,16 +2979,16 @@
               "FILE-005"
             ],
             "returned": [
-              "FILE-003",
               "FILE-005",
               "ROLE-006",
+              "FILE-003",
               "DATA-009",
               "RECOV-005"
             ],
             "precision": 0.2,
             "recall": 1.0,
-            "reciprocal_rank": 0.5,
-            "ndcg": 0.6309297535714574,
+            "reciprocal_rank": 1.0,
+            "ndcg": 1.0,
             "exclusion_violation": 0,
             "duplicate_rate": 0.0,
             "category_count": 4
@@ -2999,15 +3000,15 @@
             ],
             "returned": [
               "RACE-008",
-              "UI-004",
               "TIME-008",
               "STATE-006",
+              "UI-004",
               "RACE-005"
             ],
             "precision": 0.2,
             "recall": 1.0,
-            "reciprocal_rank": 0.5,
-            "ndcg": 0.6309297535714574,
+            "reciprocal_rank": 0.25,
+            "ndcg": 0.4306765580733931,
             "exclusion_violation": 0,
             "duplicate_rate": 0.0,
             "category_count": 4
@@ -3018,16 +3019,16 @@
               "UI-006"
             ],
             "returned": [
-              "ROLE-006",
-              "UI-001",
-              "UI-002",
               "UI-006",
+              "UI-001",
+              "ROLE-006",
+              "UI-002",
               "RECOV-008"
             ],
             "precision": 0.2,
             "recall": 1.0,
-            "reciprocal_rank": 0.25,
-            "ndcg": 0.4306765580733931,
+            "reciprocal_rank": 1.0,
+            "ndcg": 1.0,
             "exclusion_violation": 0,
             "duplicate_rate": 0.0,
             "category_count": 3
@@ -3040,9 +3041,9 @@
             "returned": [
               "RECOV-005",
               "RECOV-007",
-              "SYNC-005",
               "RACE-008",
-              "RECOV-008"
+              "RECOV-008",
+              "SYNC-005"
             ],
             "precision": 0.2,
             "recall": 1.0,
@@ -3058,19 +3059,19 @@
               "RECOV-004"
             ],
             "returned": [
-              "RACE-004",
-              "RECOV-004",
               "RECOV-006",
-              "RULE-010",
-              "DATA-004"
+              "RECOV-001",
+              "RECOV-004",
+              "RACE-004",
+              "INPUT-003"
             ],
             "precision": 0.2,
             "recall": 1.0,
-            "reciprocal_rank": 0.5,
-            "ndcg": 0.6309297535714574,
+            "reciprocal_rank": 0.3333333333333333,
+            "ndcg": 0.5,
             "exclusion_violation": 0,
             "duplicate_rate": 0.0,
-            "category_count": 4
+            "category_count": 3
           },
           {
             "id": "RET-024",
@@ -3080,9 +3081,9 @@
             "returned": [
               "RACE-007",
               "STATE-004",
-              "TIME-006",
               "STATE-006",
-              "DATA-001"
+              "INPUT-009",
+              "RACE-001"
             ],
             "precision": 0.2,
             "recall": 1.0,
@@ -3090,7 +3091,7 @@
             "ndcg": 1.0,
             "exclusion_violation": 0,
             "duplicate_rate": 0.0,
-            "category_count": 4
+            "category_count": 3
           },
           {
             "id": "RET-025",
@@ -3101,8 +3102,8 @@
               "SEARCH-001",
               "SEARCH-002",
               "SEARCH-004",
-              "SEARCH-007",
-              "TIME-001"
+              "TIME-001",
+              "FILE-005"
             ],
             "precision": 0.2,
             "recall": 1.0,
@@ -3110,7 +3111,7 @@
             "ndcg": 1.0,
             "exclusion_violation": 0,
             "duplicate_rate": 0.0,
-            "category_count": 2
+            "category_count": 3
           },
           {
             "id": "RET-026",
@@ -3118,16 +3119,16 @@
               "TIME-003"
             ],
             "returned": [
-              "TIME-001",
               "TIME-003",
+              "TIME-001",
               "TIME-007",
               "TIME-002",
               "SYNC-001"
             ],
             "precision": 0.2,
             "recall": 1.0,
-            "reciprocal_rank": 0.5,
-            "ndcg": 0.6309297535714574,
+            "reciprocal_rank": 1.0,
+            "ndcg": 1.0,
             "exclusion_violation": 0,
             "duplicate_rate": 0.0,
             "category_count": 2
@@ -3160,9 +3161,9 @@
             "returned": [
               "SYNC-001",
               "RACE-007",
-              "SYNC-005",
               "TIME-008",
-              "SYNC-002"
+              "SYNC-002",
+              "SYNC-004"
             ],
             "precision": 0.2,
             "recall": 1.0,
@@ -3179,10 +3180,10 @@
             ],
             "returned": [
               "DATA-007",
-              "DATA-001",
               "RECOV-003",
               "DATA-006",
-              "INPUT-003"
+              "INPUT-007",
+              "STATE-007"
             ],
             "precision": 0.2,
             "recall": 1.0,
@@ -3190,7 +3191,7 @@
             "ndcg": 1.0,
             "exclusion_violation": 0,
             "duplicate_rate": 0.0,
-            "category_count": 3
+            "category_count": 4
           },
           {
             "id": "RET-030",
@@ -3318,11 +3319,11 @@
               "DATA-001"
             ],
             "returned": [
-              "DATA-008",
               "SEARCH-006",
               "SYNC-001",
-              "DATA-007",
-              "FILE-005"
+              "FILE-005",
+              "ROLE-004",
+              "DATA-008"
             ],
             "precision": 0.0,
             "recall": 0.0,
@@ -3330,7 +3331,7 @@
             "ndcg": 0.0,
             "exclusion_violation": 0,
             "duplicate_rate": 0.0,
-            "category_count": 4
+            "category_count": 5
           }
         ]
       },
@@ -3339,16 +3340,16 @@
         "k": 10,
         "diversify": false,
         "averages": {
-          "precision": 0.09583333333333334,
-          "recall": 0.9583333333333334,
-          "reciprocal_rank": 0.7488425925925926,
-          "ndcg": 0.7994743882191101,
+          "precision": 0.09166666666666667,
+          "recall": 0.9166666666666666,
+          "reciprocal_rank": 0.7511574074074074,
+          "ndcg": 0.7913985858700121,
           "exclusion_violation": 0.0,
           "duplicate_rate": 0.0,
-          "category_count": 6.375
+          "category_count": 6.333333333333333
         },
-        "median_ms": 9.406500000295637,
-        "p95_ms": 10.603300001093885,
+        "median_ms": 11.755549999179493,
+        "p95_ms": 15.017200001238962,
         "samples": 72,
         "cases": [
           {
@@ -3357,21 +3358,21 @@
               "DATA-002"
             ],
             "returned": [
-              "DATA-002",
-              "RACE-003",
               "TIME-006",
-              "STATE-004",
+              "RACE-003",
+              "DATA-002",
               "SYNC-005",
-              "DATA-005",
               "RECOV-003",
               "SEARCH-001",
-              "STATE-003",
-              "INPUT-010"
+              "STATE-004",
+              "INPUT-005",
+              "INPUT-007",
+              "DATA-005"
             ],
             "precision": 0.1,
             "recall": 1.0,
-            "reciprocal_rank": 1.0,
-            "ndcg": 1.0,
+            "reciprocal_rank": 0.3333333333333333,
+            "ndcg": 0.5,
             "exclusion_violation": 0,
             "duplicate_rate": 0.0,
             "category_count": 8
@@ -3383,15 +3384,15 @@
             ],
             "returned": [
               "INPUT-003",
-              "RACE-003",
               "STATE-011",
               "TIME-006",
-              "STATE-003",
               "INPUT-001",
+              "RACE-003",
+              "STATE-003",
+              "STATE-010",
+              "STATE-012",
               "STATE-004",
-              "INPUT-010",
-              "RULE-008",
-              "STATE-010"
+              "INPUT-010"
             ],
             "precision": 0.1,
             "recall": 1.0,
@@ -3399,7 +3400,7 @@
             "ndcg": 1.0,
             "exclusion_violation": 0,
             "duplicate_rate": 0.0,
-            "category_count": 5
+            "category_count": 4
           },
           {
             "id": "RET-015",
@@ -3413,10 +3414,10 @@
               "SYNC-005",
               "TIME-007",
               "ROLE-004",
-              "RULE-002",
               "STATE-002",
               "ROLE-002",
-              "INPUT-003"
+              "INPUT-003",
+              "DATA-005"
             ],
             "precision": 0.1,
             "recall": 1.0,
@@ -3457,8 +3458,8 @@
               "TIME-002"
             ],
             "returned": [
-              "TIME-002",
               "TIME-004",
+              "TIME-002",
               "TIME-007",
               "TIME-008",
               "SEARCH-002",
@@ -3470,8 +3471,8 @@
             ],
             "precision": 0.1,
             "recall": 1.0,
-            "reciprocal_rank": 1.0,
-            "ndcg": 1.0,
+            "reciprocal_rank": 0.5,
+            "ndcg": 0.6309297535714574,
             "exclusion_violation": 0,
             "duplicate_rate": 0.0,
             "category_count": 5
@@ -3483,8 +3484,8 @@
             ],
             "returned": [
               "FILE-001",
-              "FILE-002",
               "FILE-004",
+              "FILE-002",
               "INPUT-005",
               "SYNC-002",
               "DATA-009",
@@ -3507,9 +3508,9 @@
               "FILE-005"
             ],
             "returned": [
-              "FILE-003",
               "FILE-005",
               "ROLE-006",
+              "FILE-003",
               "DATA-009",
               "RECOV-005",
               "RECOV-004",
@@ -3520,8 +3521,8 @@
             ],
             "precision": 0.1,
             "recall": 1.0,
-            "reciprocal_rank": 0.5,
-            "ndcg": 0.6309297535714574,
+            "reciprocal_rank": 1.0,
+            "ndcg": 1.0,
             "exclusion_violation": 0,
             "duplicate_rate": 0.0,
             "category_count": 6
@@ -3533,9 +3534,9 @@
             ],
             "returned": [
               "RACE-008",
-              "UI-004",
               "TIME-008",
               "STATE-006",
+              "UI-004",
               "RACE-005",
               "UI-007",
               "RACE-002",
@@ -3545,8 +3546,8 @@
             ],
             "precision": 0.1,
             "recall": 1.0,
-            "reciprocal_rank": 0.5,
-            "ndcg": 0.6309297535714574,
+            "reciprocal_rank": 0.25,
+            "ndcg": 0.4306765580733931,
             "exclusion_violation": 0,
             "duplicate_rate": 0.0,
             "category_count": 6
@@ -3557,10 +3558,10 @@
               "UI-006"
             ],
             "returned": [
-              "ROLE-006",
-              "UI-001",
-              "UI-002",
               "UI-006",
+              "UI-001",
+              "ROLE-006",
+              "UI-002",
               "RECOV-008",
               "SEARCH-002",
               "UI-008",
@@ -3570,8 +3571,8 @@
             ],
             "precision": 0.1,
             "recall": 1.0,
-            "reciprocal_rank": 0.25,
-            "ndcg": 0.4306765580733931,
+            "reciprocal_rank": 1.0,
+            "ndcg": 1.0,
             "exclusion_violation": 0,
             "duplicate_rate": 0.0,
             "category_count": 5
@@ -3584,9 +3585,9 @@
             "returned": [
               "RECOV-005",
               "RECOV-007",
-              "SYNC-005",
               "RACE-008",
               "RECOV-008",
+              "SYNC-005",
               "ROLE-005",
               "UI-004",
               "UI-008",
@@ -3607,21 +3608,21 @@
               "RECOV-004"
             ],
             "returned": [
-              "RACE-004",
-              "RECOV-004",
               "RECOV-006",
+              "RECOV-001",
+              "RECOV-004",
+              "RACE-004",
+              "INPUT-003",
               "RULE-010",
               "DATA-004",
-              "RECOV-001",
-              "INPUT-003",
               "STATE-003",
               "INPUT-007",
               "STATE-001"
             ],
             "precision": 0.1,
             "recall": 1.0,
-            "reciprocal_rank": 0.5,
-            "ndcg": 0.6309297535714574,
+            "reciprocal_rank": 0.3333333333333333,
+            "ndcg": 0.5,
             "exclusion_violation": 0,
             "duplicate_rate": 0.0,
             "category_count": 6
@@ -3634,14 +3635,14 @@
             "returned": [
               "RACE-007",
               "STATE-004",
-              "TIME-006",
               "STATE-006",
-              "DATA-001",
               "INPUT-009",
-              "DATA-005",
               "RACE-001",
-              "INPUT-008",
-              "SYNC-001"
+              "TIME-006",
+              "SYNC-001",
+              "STATE-002",
+              "DATA-001",
+              "DATA-005"
             ],
             "precision": 0.1,
             "recall": 1.0,
@@ -3660,9 +3661,9 @@
               "SEARCH-001",
               "SEARCH-002",
               "SEARCH-004",
-              "SEARCH-007",
               "TIME-001",
               "FILE-005",
+              "SEARCH-007",
               "SYNC-003",
               "SEARCH-008",
               "UI-004",
@@ -3682,8 +3683,8 @@
               "TIME-003"
             ],
             "returned": [
-              "TIME-001",
               "TIME-003",
+              "TIME-001",
               "TIME-007",
               "TIME-002",
               "SYNC-001",
@@ -3695,8 +3696,8 @@
             ],
             "precision": 0.1,
             "recall": 1.0,
-            "reciprocal_rank": 0.5,
-            "ndcg": 0.6309297535714574,
+            "reciprocal_rank": 1.0,
+            "ndcg": 1.0,
             "exclusion_violation": 0,
             "duplicate_rate": 0.0,
             "category_count": 5
@@ -3714,9 +3715,9 @@
               "FILE-005",
               "TIME-004",
               "RECOV-005",
-              "DATA-006",
               "RULE-002",
-              "RULE-008"
+              "RULE-008",
+              "DATA-004"
             ],
             "precision": 0.0,
             "recall": 0.0,
@@ -3734,11 +3735,11 @@
             "returned": [
               "SYNC-001",
               "RACE-007",
-              "SYNC-005",
               "TIME-008",
               "SYNC-002",
               "SYNC-004",
               "UI-004",
+              "SYNC-005",
               "STATE-005",
               "SYNC-003",
               "RACE-001"
@@ -3758,15 +3759,15 @@
             ],
             "returned": [
               "DATA-007",
-              "DATA-001",
               "RECOV-003",
               "DATA-006",
-              "INPUT-003",
               "INPUT-007",
               "STATE-007",
-              "TIME-006",
-              "DATA-002",
-              "SYNC-001"
+              "SYNC-001",
+              "DATA-001",
+              "INPUT-003",
+              "DATA-004",
+              "TIME-006"
             ],
             "precision": 0.1,
             "recall": 1.0,
@@ -3863,10 +3864,10 @@
               "HEUR-009",
               "HEUR-022",
               "HEUR-023",
-              "HEUR-024",
               "HEUR-012",
+              "HEUR-024",
               "HEUR-002",
-              "HEUR-019"
+              "HEUR-010"
             ],
             "precision": 0.1,
             "recall": 1.0,
@@ -3932,21 +3933,21 @@
               "DATA-001"
             ],
             "returned": [
-              "DATA-008",
               "SEARCH-006",
               "SYNC-001",
-              "DATA-007",
               "FILE-005",
               "ROLE-004",
+              "DATA-008",
               "STATE-012",
-              "TIME-006",
-              "DATA-001",
-              "INPUT-005"
+              "INPUT-005",
+              "DATA-007",
+              "TIME-002",
+              "STATE-005"
             ],
-            "precision": 0.1,
-            "recall": 1.0,
-            "reciprocal_rank": 0.1111111111111111,
-            "ndcg": 0.3010299956639812,
+            "precision": 0.0,
+            "recall": 0.0,
+            "reciprocal_rank": 0,
+            "ndcg": 0.0,
             "exclusion_violation": 0,
             "duplicate_rate": 0.0,
             "category_count": 8
@@ -3966,8 +3967,8 @@
           "duplicate_rate": 0.0,
           "category_count": 3.2083333333333335
         },
-        "median_ms": 9.793750000426371,
-        "p95_ms": 14.82180000130029,
+        "median_ms": 10.115699999914796,
+        "p95_ms": 16.25650000096357,
         "samples": 72,
         "cases": [
           {
@@ -4465,8 +4466,8 @@
           "duplicate_rate": 0.0,
           "category_count": 5.708333333333333
         },
-        "median_ms": 9.80970000000525,
-        "p95_ms": 11.416800000006333,
+        "median_ms": 14.008699999067176,
+        "p95_ms": 16.579399998590816,
         "samples": 72,
         "cases": [
           {
@@ -5086,8 +5087,8 @@
       "duplicate_rate": 0.0,
       "category_count": 3.6666666666666665
     },
-    "median_ms": 23.517950000496057,
-    "p95_ms": 24.771800000962685,
+    "median_ms": 32.343450000553275,
+    "p95_ms": 42.01429999920947,
     "samples": 72,
     "cases": [
       {
@@ -5571,5 +5572,13 @@
         "category_count": 3
       }
     ]
+  },
+  "synthetic_scale": {
+    "entries": 1250,
+    "index_build_ms": 206.8504999988363,
+    "index_bytes": 3223552,
+    "median_ms": 66.11694999901374,
+    "p95_ms": 100.1020999992761,
+    "samples": 30
   }
 }

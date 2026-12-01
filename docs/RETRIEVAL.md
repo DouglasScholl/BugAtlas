@@ -86,7 +86,8 @@ condition, lexical, domain and risk weights are 25, 20, 20, 20, 10 and 5. Facets
 fraction of query values matched. A missing facet on either side is omitted from the
 weighted mean. An FTS match at zero-based ordinal `r` among `n` matches receives
 `(n-r)/n`, with tied BM25 values sharing the first ordinal. A lexical miss contributes zero
-when that mode has tokens. A supplied risk preference contributes 1 on an exact match
+when that mode has tokens. The lexical baseline reports only the normalized FTS rank,
+with the shared exclusions applied. A supplied risk preference contributes 1 on an exact match
 and 0 otherwise for patterns. Adjustments are +5 for applicability, −5 for insufficient
 context, +3 for a matching category, +5 for a matching tag and −10 for a previously
 investigated ID. The returned breakdown incorporates clipping to 0–100. Ties use stable IDs.
@@ -101,7 +102,7 @@ levels and deduplicated by entry ID.
 
 ## Evaluation
 
-Run `uv run --locked python scripts/evaluate-retrieval.py --output evaluation/results.json`.
+Run `uv run --locked python scripts/evaluate-retrieval.py --scale --output evaluation/results.json`.
 The [evaluation cases](../evaluation/queries.json) contain stable IDs, split, query,
 rationale, expected knowledge, graded judgments and applicable exclusions. Add a realistic
 scenario and a rationale for the label. Use actual IDs and maintain the development/held-out

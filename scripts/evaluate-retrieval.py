@@ -11,10 +11,12 @@ from pathlib import Path
 from time import perf_counter
 from typing import Literal
 
+import yaml
 from pydantic import BaseModel
 
 from bugatlas.context import Kind, Mode, Query
 from bugatlas.retrieval import Retrieval
+from bugatlas.retrieval_index import fingerprint
 
 ROOT = Path(__file__).resolve().parents[1]
 MODES: tuple[Mode, ...] = ("structured", "lexical", "hybrid")
@@ -32,6 +34,54 @@ class Case(BaseModel):
 
 def percentile(samples: list[float], fraction: float) -> float:
     return sorted(samples)[math.ceil(len(samples) * fraction) - 1]
+
+
+def measure_scale(service: Retrieval, directory: Path, query: Query) -> dict:
+    """Measure repeated record shapes with distinct IDs and valid internal references."""
+    source = directory / "synthetic-knowledge"
+    (source / "taxonomy").mkdir(parents=True)
+
+    def write(path: Path, payload: dict) -> None:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(yaml.safe_dump(payload, sort_keys=False), encoding="utf-8")
+
+    write(
+        source / "taxonomy" / "vocabulary.yaml",
+        service.catalog.taxonomy.model_dump(mode="json"),
+    )
+    for replica in range(10):
+        ids = {}
+        for key in service.entries:
+            prefix, number = key.split("-")
+            ids[key] = f"{prefix}-{int(number) + 1000 * replica:03d}"
+        for key, entry in service.entries.items():
+            row = entry.model_dump(mode="json")
+            row["id"] = ids[key]
+            path = source / "heuristics"
+            if key in service.patterns:
+                path = source / "patterns" / row["category"]
+                for field in ("related_patterns", "related_heuristics"):
+                    row[field] = [ids[reference] for reference in row[field]]
+            write(path / f"{row['id']}.yaml", row)
+    scaled = Retrieval(source, directory / "scale.sqlite3")
+    start = perf_counter()
+    scaled.build_index()
+    build_ms = (perf_counter() - start) * 1000
+    sample = query.model_copy(update={"diversify": False})
+    scaled.search_patterns(sample)
+    latencies = []
+    for _ in range(30):
+        start = perf_counter()
+        scaled.search_patterns(sample)
+        latencies.append((perf_counter() - start) * 1000)
+    return {
+        "entries": len(scaled.entries),
+        "index_build_ms": build_ms,
+        "index_bytes": scaled.index.stat().st_size,
+        "median_ms": statistics.median(latencies),
+        "p95_ms": percentile(latencies, 0.95),
+        "samples": len(latencies),
+    }
 
 
 def evaluate(
@@ -110,6 +160,7 @@ def evaluate(
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--smoke", action="store_true")
+    parser.add_argument("--scale", action="store_true")
     parser.add_argument("--output", type=Path)
     parser.add_argument("--root", type=Path, default=ROOT / "knowledge")
     args = parser.parse_args()
@@ -177,12 +228,17 @@ def main() -> None:
             },
             "case_counts": {split: len(group) for split, group in splits.items()},
             "weights": service.weights,
+            "catalog_fingerprint": fingerprint(service.catalog),
             "index_build_ms": build_ms,
             "index_bytes": service.index.stat().st_size,
             "response_bytes": sizes,
             "configurations": configurations,
             "diversity_comparison": diversity,
         }
+        if args.scale:
+            result["synthetic_scale"] = measure_scale(
+                service, Path(folder), cases[0].query
+            )
     if any(
         row["averages"]["exclusion_violation"] or row["averages"]["duplicate_rate"]
         for group in (*configurations.values(), [diversity])

@@ -108,6 +108,8 @@ def test_search_modes(engine: Retrieval, mode: str) -> None:
     for item in result.results:
         assert 0 <= item.score <= 100
         assert item.contributions is not None
+        if mode == "lexical":
+            assert set(item.contributions) == {"lexical"}
         assert item.score == pytest.approx(sum(item.contributions.values()), abs=0.0001)
         assert "delete" not in engine.get_pattern(item.id).applicability.operations
     assert not engine.search_patterns(Query()).results

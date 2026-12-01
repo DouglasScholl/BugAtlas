@@ -364,12 +364,12 @@ class Retrieval:
             status = "potentially_applicable"
         if matched.get("components") and matched.get("operations"):
             status = "applicable"
+        if query.mode == "lexical":
+            return status, {"lexical": (lexical or 0) * 100}
         factors = {
             dimension: len(matched.get(dimension, ())) / len(wanted[dimension])
             for dimension in structured
-            if query.mode != "lexical"
-            and wanted.get(dimension)
-            and available.get(dimension)
+            if wanted.get(dimension) and available.get(dimension)
         }
         if query.mode != "structured" and lexical_active:
             factors["lexical"] = lexical or 0
@@ -389,9 +389,9 @@ class Retrieval:
                 "insufficient_context": -5,
             }[status]
         )
-        if matched.get("categories") and query.mode != "lexical":
+        if matched.get("categories"):
             adjusted += 3
-        if matched.get("tags") and query.mode != "lexical":
+        if matched.get("tags"):
             adjusted += 5
         if entry.id in {item.strip().upper() for item in query.investigated}:
             adjusted -= 10
