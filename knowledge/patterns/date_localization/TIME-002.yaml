@@ -1,7 +1,7 @@
 id: TIME-002
 name: Ambiguous Local Time Loses Chosen Occurrence
 schema_version: '1.0'
-knowledge_version: 1.0.0
+knowledge_version: 1.1.0
 status: active
 review_status: needs_human_review
 category: date_localization
@@ -12,7 +12,7 @@ failure_mechanism: The model persists the clock label without the disambiguating
 impact: An appointment can fire at the other occurrence of the same wall time.
 risk:
   default: high
-  rationale: The scenario can silently compromise a durable result or block an important task.
+  rationale: The wrong offset can move a scheduled action to a different instant without changing its visible clock label.
 applicability:
   applies_when:
   - The selected zone repeats a local hour and the product supports choosing an occurrence.

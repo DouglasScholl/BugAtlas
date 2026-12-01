@@ -1,7 +1,7 @@
 id: RECOV-005
 name: Partial Batch Retry Reprocesses Successful Items
 schema_version: '1.0'
-knowledge_version: 1.0.0
+knowledge_version: 1.1.0
 status: active
 review_status: needs_human_review
 category: resilience
@@ -12,7 +12,7 @@ failure_mechanism: Recovery reconstructs work from the whole batch rather than f
 impact: Retrying failed parts can repeat already completed effects.
 risk:
   default: high
-  rationale: The scenario can silently compromise a durable result or block an important task.
+  rationale: A failed-items retry can replay effects on rows the user already saw complete.
 applicability:
   applies_when:
   - The batch exposes item outcomes and a failed-item retry.
@@ -55,7 +55,7 @@ related_patterns:
 - SYNC-002
 related_heuristics:
 - HEUR-008
-- HEUR-011
+- HEUR-013
 tags:
 - partial_batch_retry_reprocesses_successful_items
 references:

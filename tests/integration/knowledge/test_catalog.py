@@ -55,6 +55,20 @@ def test_valid_fixture(knowledge: Path) -> None:
     assert catalog.taxonomy.categories[pattern.category].prefix == "DATA"
 
 
+def test_explicit_heuristic_link_survives_category_mismatch(knowledge: Path) -> None:
+    edit_yaml(
+        knowledge / HEURISTIC,
+        lambda heuristic: heuristic.update(compatible_categories=["search_filtering"]),
+    )
+
+    catalog = load_catalog(knowledge)
+    (pattern,) = catalog.patterns
+    (heuristic,) = catalog.heuristics
+    pattern_categories = {pattern.category, *pattern.secondary_categories}
+    assert pattern_categories.isdisjoint(heuristic.compatible_categories)
+    assert pattern.related_heuristics == [heuristic.id]
+
+
 @pytest.mark.parametrize(
     ("filename", "patch", "field", "code"),
     [

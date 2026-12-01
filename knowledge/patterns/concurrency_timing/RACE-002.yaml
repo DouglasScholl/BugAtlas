@@ -1,7 +1,7 @@
 id: RACE-002
 name: Duplicate Creation From Repeated Submit
 schema_version: '1.0'
-knowledge_version: 1.0.0
+knowledge_version: 1.1.0
 status: active
 review_status: needs_human_review
 category: concurrency_timing
@@ -12,7 +12,7 @@ failure_mechanism: The front end or write boundary treats pending invocations as
 impact: A single intended request can create two billable or operational items.
 risk:
   default: high
-  rationale: The scenario can silently compromise a durable result or block an important task.
+  rationale: Two pending activations for one intent can create extra durable records and downstream work.
 applicability:
   applies_when:
   - The user action is documented as producing one item per form intent.

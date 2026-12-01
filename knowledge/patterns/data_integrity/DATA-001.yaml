@@ -1,7 +1,7 @@
 id: DATA-001
 name: Silent Partial Persistence
 schema_version: '1.0'
-knowledge_version: 1.0.0
+knowledge_version: 1.1.0
 status: active
 review_status: needs_human_review
 category: data_integrity
@@ -13,7 +13,7 @@ failure_mechanism: Related writes can finalize independently while acknowledgmen
 impact: A success message can hide missing changes and lead users to discard their original data.
 risk:
   default: high
-  rationale: The scenario can silently compromise a durable result or block an important task.
+  rationale: A successful atomic save can hide a missing field after the user discards the source data.
 applicability:
   applies_when:
   - One operation promises to persist several supplied values together.
@@ -36,7 +36,8 @@ hypotheses:
 - An omitted write leaves one related field unchanged despite overall success.
 exploration:
 - Save two related fixture values with distinct markers.
-- Reopen after documented completion and compare both values with the submitted values.
+- Record the contract's final completion signal and any documented read lag.
+- After that point, compare both submitted values against an authoritative fresh read.
 oracles:
 - basis: documented_contract
   check: Every field covered by the successful operation is present after reopening.
@@ -48,6 +49,7 @@ evidence:
 - Success state and completion time
 - Reopened values
 false_positives:
+- A read before the final completion signal or within documented read lag can show stale values.
 - Computed values, normalization and intentionally excluded draft fields can legitimately differ.
 safety:
 - Use only authorized test environments and synthetic records. Retain sanitized evidence.
