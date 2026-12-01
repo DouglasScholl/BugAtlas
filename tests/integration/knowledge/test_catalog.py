@@ -147,7 +147,7 @@ def test_reports_file_field_and_issue(
         load_catalog(knowledge)
     assert any(
         (issue.file, issue.field, issue.code)
-        == (str(knowledge / filename), field, code)
+        == ((knowledge / filename).as_posix(), field, code)
         for issue in raised.value.issues
     )
 
@@ -235,7 +235,7 @@ def test_invalid_yaml_is_rejected(knowledge: Path, source: bytes) -> None:
         load_catalog(knowledge)
     (issue,) = raised.value.issues
     assert issue.code == "yaml"
-    assert issue.file == str(knowledge / PATTERN)
+    assert issue.file == (knowledge / PATTERN).as_posix()
 
 
 def test_missing_taxonomy_and_empty_collections_are_reported(knowledge: Path) -> None:
