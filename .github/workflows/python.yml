@@ -43,6 +43,10 @@ jobs:
         run: uv run --locked bugatlas skills validate-evaluation
       - name: Validate knowledge catalog
         run: uv run --locked bugatlas knowledge validate
+      - name: Validate combination rules
+        run: uv run --locked bugatlas knowledge rules validate
+      - name: Validate hypothesis fixtures and smoke test the engine
+        run: uv run --locked python scripts/evaluate-hypotheses.py --smoke --output "${RUNNER_TEMP}/bugatlas-hypotheses.json"
       - name: Build and validate derived index
         run: |
           uv run --locked bugatlas index build --index "${RUNNER_TEMP}/bugatlas.sqlite3"
