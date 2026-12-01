@@ -6,7 +6,7 @@ BugAtlas is an open-source knowledge engine in development for AI-powered explor
 
 ## Planned architecture
 
-BugAtlas provides a local knowledge catalog of defect patterns and exploratory heuristics. The roadmap adds contextual retrieval and session context. A compatible agent will use that information to reason about where to test. Playwright MCP will drive the browser and return observations from an authorized application. The agent can use those observations to record evidence and revise its hypotheses.
+BugAtlas provides a local knowledge catalog of defect patterns and exploratory heuristics and an explainable contextual retrieval engine. Session context and browser-driven agent workflows remain on the roadmap.
 
 ```mermaid
 flowchart LR
@@ -18,13 +18,15 @@ flowchart LR
     Playwright --> Application["Authorized application under test"]
 ```
 
-Planned capabilities include defect pattern retrieval, heuristic combinations, session tracking, coverage analysis, reproducible evidence reports and a benchmark for comparing agent testing effectiveness. BugAtlas is designed to run locally, with core capabilities independent of model providers and AI service API keys. See the [module boundaries](docs/ARCHITECTURE.md) and [testing methodologies](docs/EXPLORATORY_TESTING.md).
+Planned capabilities include heuristic combinations, session tracking, coverage analysis, reproducible evidence reports and a benchmark for comparing agent testing effectiveness. BugAtlas runs locally, with core capabilities independent of model providers and AI service API keys. See the [module boundaries](docs/ARCHITECTURE.md) and [testing methodologies](docs/EXPLORATORY_TESTING.md).
 
 ## Current status
 
 Phase 02 provides 100 original defect patterns across 12 categories and 25 reusable testing heuristics. The catalog records applicability, expected behavior, observations, test oracles, uncertainty, evidence and false positives. Its versioned YAML is validated with Pydantic and checked for taxonomy and cross-reference consistency. All initial entries are marked for independent human QA review. [Catalog guide](knowledge/README.md) · [Project state](docs/PROJECT_STATE.md)
 
-The development environment uses Python 3.12+, uv, Pytest with coverage, Ruff, Mypy and GitHub Actions. The roadmap covers contextual retrieval, MCP and browser-driven workflows. [Architecture decisions](docs/decisions/README.md)
+Phase 03 adds structured, lexical and hybrid retrieval, a derived SQLite FTS5 index, contextual explanations and related knowledge lookup. See the [retrieval guide](docs/RETRIEVAL.md) for examples and the [evaluation summary](docs/RETRIEVAL_EVALUATION.md) for measured results.
+
+The development environment uses Python 3.12+, uv, Pytest with coverage, Ruff, Mypy and GitHub Actions. [Architecture decisions](docs/decisions/README.md)
 
 ## Development
 
@@ -34,6 +36,8 @@ Install [uv](https://docs.astral.sh/uv/getting-started/installation/) and run th
 uv sync --locked
 uv run bugatlas knowledge validate
 uv run bugatlas knowledge stats
+uv run bugatlas index build
+uv run bugatlas knowledge search --context examples/contexts/helpdesk.yaml
 uv run pytest
 uv run ruff check .
 uv run ruff format --check .

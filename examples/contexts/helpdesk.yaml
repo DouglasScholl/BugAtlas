@@ -1,0 +1,12 @@
+schema_version: '1.0'
+application:
+  description: Helpdesk ticket management
+domains: [helpdesk, saas]
+components: [form, dropdown, data_table, workflow]
+operations: [create, update, search, filter]
+conditions: [repeated_interaction, dependent_values]
+observations:
+- Changing a ticket category can invalidate the selected subtype.
+- A successful edit should retain both the title and assignee after reopening.
+excluded_operations: [delete]
+limit: 5

@@ -4,7 +4,7 @@
 | --- | --- | --- |
 | 01 | Repository Bootstrap | Generate the repository, document architecture and standards, scaffold the Python package and validate local checks and CI. |
 | 02 | Knowledge Foundation | Define a defect taxonomy and versioned knowledge schemas. Add original patterns and heuristics, catalog validation, statistics and contribution guidance. |
-| 03 | Retrieval Engine | Add contextual indexing, filtering, ranking and retrieval. |
+| 03 | Retrieval Engine | Contextual indexing, filtering, ranking and retrieval with reproducible evaluation. See the [retrieval guide](RETRIEVAL.md). |
 | 04 | MCP Server | Expose the catalog and contextual retrieval through Model Context Protocol. |
 | 05 | Agent Skills | Implement exploratory testing skills using the open Agent Skills specification. |
 | 06 | Heuristic Engine | Combine compatible testing dimensions into contextual hypotheses. |
