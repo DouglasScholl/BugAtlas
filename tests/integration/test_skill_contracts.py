@@ -14,6 +14,7 @@ from bugatlas.mcp_server import ServerConfig, create_server
 
 REPO = Path(__file__).resolve().parents[2]
 MCP_REFERENCE = REPO / "skills/bug-discovery/references/bugatlas-mcp.md"
+SESSION_REFERENCE = REPO / "skills/exploratory-testing/references/session-mcp.md"
 CONTEXT_REFERENCE = REPO / "skills/context-analysis/references/context-model.md"
 
 
@@ -21,11 +22,14 @@ def test_documented_mcp_inventory_examples_and_resources(tmp_path: Path) -> None
     markdown = MarkdownIt("commonmark", options_update={"html": False}).enable("table")
     reference = markdown.parse(MCP_REFERENCE.read_text(encoding="utf-8"))
     documented = {}
-    for index, token in enumerate(reference):
-        if token.type != "tr_open" or reference[index + 1].type != "td_open":
+    inventory = reference + markdown.parse(
+        SESSION_REFERENCE.read_text(encoding="utf-8")
+    )
+    for index, token in enumerate(inventory):
+        if token.type != "tr_open" or inventory[index + 1].type != "td_open":
             continue
-        name = reference[index + 2].children[0].content
-        arguments = reference[index + 5].children
+        name = inventory[index + 2].children[0].content
+        arguments = inventory[index + 5].children
         documented[name] = {
             entry.content for entry in arguments if entry.type == "code_inline"
         }

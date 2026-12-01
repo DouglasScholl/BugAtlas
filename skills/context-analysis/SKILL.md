@@ -13,3 +13,5 @@ Use before selecting scenarios when scope or product behavior needs clarificatio
 4. Produce the [context summary and query](references/context-model.md). Include only supported taxonomy facets and relevant free text. List uncertainties separately so later decisions can account for them.
 
 Use [Playwright inspection](references/playwright-inspection.md) when inspecting with the browser. Without it, label the summary's sources and distinguish a documentation-based map from direct observation.
+
+When resuming a persistent session, read the current checkpoint before relying on earlier observations. Append newly observed surfaces and questions as a context revision. Keep the charter's authorization fixed and record out-of-scope observations without acting on them.

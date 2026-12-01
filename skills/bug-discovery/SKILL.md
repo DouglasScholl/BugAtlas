@@ -14,3 +14,5 @@ Use to choose **what to investigate next**. For verifying one suspicious result,
 5. Hand off each prioritized hypothesis with the target, context, rationale, applied IDs, suggested oracle, feasibility and gaps. If BugAtlas MCP is unavailable, state that catalog retrieval was unavailable. Use a small set of workflow-based hypotheses from boundaries, transitions, persistence or dependencies. Keep catalog IDs empty unless an identified entry was actually used.
 
 Treat scope as a gate. Use this skill to suggest controlled functional QA only. Knowledge retrieval grants no authorization for application actions.
+
+When session tools are available, inspect coverage gaps and scoped recommendations before repeating retrieval. Treat persisted or generated hypotheses as candidates. Reconcile the session's catalog fingerprint before attaching new knowledge IDs.
