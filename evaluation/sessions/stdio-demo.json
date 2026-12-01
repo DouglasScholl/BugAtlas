@@ -1,0 +1,49 @@
+{
+  "checkpoint_utf8_bytes": 2797,
+  "coverage": {
+    "after_discovery": {
+      "denominator": 2,
+      "numerator": 1,
+      "ratio": 0.5
+    },
+    "evaluated": {
+      "denominator": 1,
+      "numerator": 1,
+      "ratio": 1.0
+    },
+    "initial": {
+      "denominator": 1,
+      "numerator": 0,
+      "ratio": 0.0
+    }
+  },
+  "duplicate": {
+    "rejected": true,
+    "repeat_registered": true
+  },
+  "final_revision": 12,
+  "final_status": "completed",
+  "findings": 1,
+  "latency_ms": {
+    "checkpoint_call": 76.622,
+    "create": 22.213,
+    "post_creation_write_median": 6.36,
+    "post_creation_write_samples": 11,
+    "recommendation_median": 16.628,
+    "recommendation_samples": 5,
+    "restart_through_checkpoint": 1114.273
+  },
+  "original_revision": 4,
+  "platform": "Linux",
+  "protocols": [
+    "2025-11-25",
+    "2025-11-25"
+  ],
+  "python": "3.12.14",
+  "recovered_investigations": 1,
+  "recovered_revision": 5,
+  "run": "Executed two official SDK STDIO processes with fictional observations",
+  "session_id": "SES-897e4dccaa8a4118a24309cdd4793f9f",
+  "sqlite": "3.53.1",
+  "stale_checkpoint": true
+}

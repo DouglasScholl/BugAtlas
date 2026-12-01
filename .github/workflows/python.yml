@@ -55,5 +55,7 @@ jobs:
         run: uv run --locked python scripts/evaluate-retrieval.py --smoke
       - name: Smoke test real MCP STDIO
         run: uv run --locked python scripts/demo-mcp.py --smoke --output "${RUNNER_TEMP}/bugatlas-mcp.json"
+      - name: Smoke test cross-process session recovery over MCP
+        run: uv run --locked python scripts/demo-sessions.py --output "${RUNNER_TEMP}/bugatlas-session-demo.json"
       - name: Run tests and report coverage
         run: uv run --locked pytest
