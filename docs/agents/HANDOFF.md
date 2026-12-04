@@ -67,3 +67,17 @@ Use the [handoff template](../../templates/HANDOFF.md) to record a transfer. Kee
 - Evidence — [local results](CHECKPOINTS.md#task-007--session-verification) and the [executed recovery demonstration](../../evaluation/sessions/stdio-demo.json).
 - Open review — verify hosted checks and repository safeguards on the current PR, then obtain independent workflow approval. Recorded measurements describe local fixture mechanics and latency.
 - Next action — integrate Phase 07 through the established review workflow. The Phase 08 autonomous benchmark needs separate authorization.
+
+## TASK-008 — GitHub presentation and visual identity
+
+- Task — [TASK-008](TASKS.md#task-008--github-presentation-and-visual-identity), Phase 09.2 only.
+- Branch — `docs/github-presentation-and-branding`.
+- Scope — README and README.pt-BR, vector identity, README banner, exact-size social preview, architecture diagram, fixture-based demo explanation, contribution form and repository configuration review. Do not proceed to Phase 09.3.
+- Prior state reviewed — AGENTS.md, project state, task board, handoff, checkpoints, architecture, standards, decisions, tests, and roadmap. Repository is private. Phase 07 merge commit is the checked-out base. Previous installation docs describe locked checkout setup and a clean wheel install; a wheel needs an explicit external knowledge root.
+- Verified companion — `https://github.com/DouglasScholl/almost-works` resolves to the owner's private repository; its access remains governed separately.
+- Current evidence — see README and [DEMO.md](../DEMO.md). The MCP protocol fixture and session transfer are separate fictional demonstrations; browser execution and a discovered defect are not claimed.
+- Cleanup — no deletion is justified by the repository audit so far. Preserve tests, knowledge, evaluation data, handoff and decisions.
+- Local validation — 219 tests passed (96% package coverage), Ruff lint/format, strict Mypy, all workflow catalog/skills/evaluation/hypothesis/retrieval/MCP/session/index checks, repository validator, issue YAML and SVG/PNG validation passed. See [checkpoint](CHECKPOINTS.md#task-008--phase-092-local-validation-2026-12-04).
+- GitHub settings — description/topics/social preview remain for manual configuration after a 403. Exact values and paths are in [GITHUB_SETTINGS.md](../GITHUB_SETTINGS.md).
+- Size — checkout 152 MB before cache cleanup, 142 MB after; `.git` 1.6 MB before and after. No tracked files were removed.
+- Next action — inspect final diff, commit, push and open a PR. Hosted CI, independent review, and merge remain pending. Do not begin Phase 09.3.

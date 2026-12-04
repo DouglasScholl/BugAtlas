@@ -18,6 +18,9 @@ The agent retains control of investigations. The engine and new MCP tools are st
 The Phase 07 [session service](SESSIONS.md) persists charters, versioned context and
 evidence-linked outcomes in a dedicated SQLite store. It derives coverage and recommendations
 from recorded scope and opportunities and uses the retrieval and heuristic engines when available.
+The agent coordinates BugAtlas Skills, BugAtlas MCP and optional Playwright MCP: BugAtlas provides
+exploratory intelligence, while Playwright supplies browser automation. Browser interaction remains
+outside the BugAtlas runtime.
 
 ## Module boundaries
 

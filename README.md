@@ -1,78 +1,120 @@
-# BugAtlas
+<p align="center"><img src="assets/brand/readme-banner.png" alt="BugAtlas — Give AI agents the instincts of a QA engineer" width="100%"></p>
+<h1 align="center">BugAtlas</h1>
+<p align="center"><strong>Give AI agents the instincts of a QA engineer.</strong><br>An open-source knowledge engine for AI-powered exploratory software testing.</p>
+<p align="center">
+<a href="https://github.com/DouglasScholl/BugAtlas/actions/workflows/python.yml"><img alt="Python CI" src="https://github.com/DouglasScholl/BugAtlas/actions/workflows/python.yml/badge.svg?branch=main"></a>
+<a href="https://github.com/DouglasScholl/BugAtlas/actions/workflows/validate-template.yml"><img alt="Structure checks" src="https://github.com/DouglasScholl/BugAtlas/actions/workflows/validate-template.yml/badge.svg?branch=main"></a>
+<a href="LICENSE"><img alt="MIT License" src="https://img.shields.io/badge/license-MIT-55D6BE.svg"></a>
+<a href="https://python.org"><img alt="Python 3.12+" src="https://img.shields.io/badge/python-3.12%2B-102338.svg"></a>
+</p>
 
-**Give AI agents the instincts of a QA engineer.**
+AI agents can operate a browser, but browser automation alone does not give them a testing strategy. BugAtlas adds a structured catalog of defect patterns and QA heuristics, contextual retrieval, explainable hypotheses, and session coverage. The agent decides what to investigate; BugAtlas supplies exploratory intelligence; Playwright performs browser actions.
 
-BugAtlas is an open-source knowledge engine in development for AI-powered exploratory software testing. Agents with browser automation can exercise an application, but they often follow obvious paths and miss defects around boundary values, unusual state transitions and combinations of conditions. BugAtlas will help agents turn application context into exploratory hypotheses they can investigate and document.
+## Quick Start
 
-## Planned architecture
-
-BugAtlas provides a local knowledge catalog of defect patterns and exploratory heuristics and an explainable contextual retrieval engine. Session context and browser-driven agent workflows remain on the roadmap.
-
-```mermaid
-flowchart LR
-    Skills["Agent Skills"] --> Agent["AI agent"]
-    Agent <-->|"Context, knowledge and evidence"| MCP["BugAtlas MCP interface"]
-    MCP <--> Engine["Retrieval, heuristics and session tools"]
-    Catalog["Local knowledge catalog"] --> Engine
-    Agent <-->|"Browser actions and observations"| Playwright["Playwright MCP"]
-    Playwright --> Application["Authorized application under test"]
-```
-
-Planned capabilities include heuristic combinations, session tracking, coverage analysis, reproducible evidence reports and a benchmark for comparing agent testing effectiveness. BugAtlas runs locally, with core capabilities independent of model providers and AI service API keys. See the [module boundaries](docs/ARCHITECTURE.md) and [testing methodologies](docs/EXPLORATORY_TESTING.md).
-
-## Current status
-
-Phase 02 provides 100 original defect patterns across 12 categories and 25 reusable testing heuristics. The catalog records applicability, expected behavior, observations, test oracles, uncertainty, evidence and false positives. Its versioned YAML is validated with Pydantic and checked for taxonomy and cross-reference consistency. All initial entries are marked for independent human QA review. [Catalog guide](knowledge/README.md) · [Project state](docs/PROJECT_STATE.md)
-
-Phase 03 adds structured, lexical and hybrid retrieval, a derived SQLite FTS5 index, contextual explanations and related knowledge lookup. See the [retrieval guide](docs/RETRIEVAL.md) for examples and the [evaluation summary](docs/RETRIEVAL_EVALUATION.md) for measured results.
-
-Phase 04 serves the catalog and retrieval tools over local MCP STDIO. Start with
-`uv run --locked bugatlas mcp serve`. The [MCP guide](docs/MCP.md) covers client
-configuration, tool contracts and the official SDK demonstration.
-
-Phase 05 adds six portable [Agent Skills](skills/README.md). The catalog supplies patterns
-and heuristics, retrieval ranks them for the application context, and BugAtlas MCP delivers
-the knowledge. The agent uses the skills to plan bounded functional QA, interpret observations
-and report evidence. Optional Playwright MCP supplies browser interaction. See the
-[workflow examples](docs/AGENT_SKILLS.md) and [behavioral evaluation fixtures](evaluation/skills/README.md).
-
-Phase 06 adds [contextual hypothesis generation](docs/HEURISTIC_ENGINE.md).
-Static pattern retrieval finds descriptions of known failure mechanisms, heuristic retrieval finds
-reasoning strategies, and the new engine combines rules and supplied context to propose bounded,
-explainable functional investigations. These hypotheses guide QA planning and require separate
-product oracles and observed evidence before a defect can be confirmed.
-
-Phase 07 adds [persistent exploration sessions](docs/SESSIONS.md) with revisioned
-investigations and findings, scoped coverage, ranked next steps and recoverable handoff
-checkpoints. The session database is separate from the derived knowledge index.
-
-The development environment uses Python 3.12+, uv, Pytest with coverage, Ruff, Mypy and GitHub Actions. [Architecture decisions](docs/decisions/README.md)
-
-## Development
-
-Install [uv](https://docs.astral.sh/uv/getting-started/installation/) and run these commands from the repository root.
+BugAtlas runs from its private source repository. Install Python 3.12+ and [uv](https://docs.astral.sh/uv/getting-started/installation/), then use an authenticated checkout:
 
 ```sh
 uv sync --locked
-uv run bugatlas knowledge validate
-uv run bugatlas knowledge stats
-uv run bugatlas index build
-uv run bugatlas knowledge search --context examples/contexts/helpdesk.yaml
-uv run pytest
-uv run ruff check .
-uv run ruff format --check .
-uv run mypy src
-python3 -I scripts/validate-template.py
+uv run --locked bugatlas knowledge validate
+uv run --locked bugatlas knowledge search --context examples/contexts/helpdesk.yaml
 ```
 
-CI targets Python 3.12, 3.13 and 3.14. See [testing procedures](docs/TESTING.md) for coverage and review checks.
+Start the local MCP server:
 
-## Roadmap
+```sh
+uv run --locked bugatlas mcp serve --transport stdio
+```
 
-The nine-phase roadmap starts with the repository bootstrap and knowledge foundation, then adds retrieval, MCP, Agent Skills, heuristic generation, session and coverage management, benchmarks and public release preparation. Repository publication requires explicit approval from the project owner. [Roadmap](docs/ROADMAP.md)
+See the [MCP guide](docs/MCP.md) for configuration. The wheel contains Python code and the CLI; catalog YAML is supplied separately using `--root`.
 
-## Contributing and license
+## How It Works
 
-Start with the contributor workflow and agent instructions. Use authorized testing environments and submit original or appropriately licensed knowledge with source attribution. [Contributing](CONTRIBUTING.md) · [Agent instructions](AGENTS.md) · [Security](SECURITY.md)
+```mermaid
+flowchart LR
+    Skills[BugAtlas Agent Skills] --> Agent[AI agent - coordinates decisions]
+    Agent <-->|search, hypotheses, session records| MCP[BugAtlas MCP]
+    MCP --> Catalog[Knowledge catalog]
+    Catalog --> Retrieval[Retrieval engine]
+    Catalog --> Heuristics[Heuristic engine]
+    MCP <--> Retrieval
+    MCP <--> Heuristics
+    MCP <--> Sessions[Session and coverage management]
+    Sessions -. uses when available .-> Retrieval
+    Sessions -. uses when available .-> Heuristics
+    Agent <-->|browser actions and observations| PW[Playwright MCP - browser automation]
+    PW <--> AUT[Application under test]
+```
 
-BugAtlas uses the MIT license. [License](LICENSE)
+**BugAtlas provides exploratory intelligence. Playwright provides browser automation. The agent coordinates both.** BugAtlas does not control the browser or decide whether an observation is a defect; the agent uses product-specific oracles and evidence.
+
+## Key Features
+
+- Versioned YAML catalog of defect patterns, QA heuristics, and combination rules, with validation and contribution templates.
+- Structured, lexical, and hybrid retrieval with match explanations and related knowledge.
+- Bounded contextual hypotheses with source IDs, scope checks, and explicit unknowns.
+- Local MCP STDIO tools for knowledge, hypothesis, and session workflows.
+- Six portable Agent Skills for context analysis, discovery, exploration, investigation, edge-case analysis, and reporting.
+- Persistent local sessions with revisioned investigations, evidence-linked findings, scoped coverage, recommendations, and reports.
+- Local-first operation; the core package requires no model-provider API key or hosted BugAtlas service.
+
+## Agent Skills and MCP
+
+Install only the skills that fit your workflow, or use all six. See the [skill catalog and host instructions](skills/README.md). Connect BugAtlas MCP and, separately, an optional Playwright MCP server. The [MCP guide](docs/MCP.md) lists tools, schemas, configuration, and boundaries. Client skill activation and documented Playwright client combinations are not claimed as independently verified here.
+
+## Practical Usage
+
+```sh
+uv run --locked bugatlas knowledge search --context examples/contexts/helpdesk.yaml
+uv run --locked bugatlas hypotheses generate --context examples/hypotheses/dependent.yaml
+```
+
+For an ongoing investigation, see the [session guide](docs/SESSIONS.md). Use only authorized test environments and synthetic or sanitized data.
+
+## Demonstration: exploratory workflow
+
+This workflow is **illustrative**, not a single captured browser run. MCP and session fixtures are real sanitized protocol demonstrations with fictional context. They report no discovered application defect.
+
+1. Identify context: a fictional helpdesk form and update operation.
+2. Retrieve patterns: the recorded MCP fixture returned `DATA-005` (draft restore across records) among ranked results.
+3. Generate bounded hypotheses with the contextual engine.
+4. Investigate using authorized steps and Playwright MCP if browser access is available.
+5. Record agent-supplied observations separately from confirmed findings.
+6. Analyze session coverage against declared opportunities and evidence.
+7. Produce a portable report and handoff checkpoint.
+
+See the [captured MCP exchange](evaluation/mcp-stdio.json), the [session transfer](evaluation/sessions/stdio-demo.json), and [workflow notes](docs/DEMO.md).
+
+## Evaluation and Benchmarks
+
+Evaluation files are reproducible fixtures and measurements, not claims that BugAtlas improves real-world defect discovery. Retrieval and hypothesis results document authored cases, comparisons, limits, and pending human review. The session fixture records an executed two-process MCP recovery. See [retrieval evaluation](docs/RETRIEVAL_EVALUATION.md), [hypothesis evaluation](evaluation/hypotheses/README.md), and [session evaluation](evaluation/sessions/README.md).
+
+A controlled benchmark against an intentionally defective application remains a separate roadmap milestone.
+
+<details>
+<summary><strong>Documentation</strong></summary>
+
+- [Architecture](docs/ARCHITECTURE.md)
+- [Agent Skills workflow](docs/AGENT_SKILLS.md)
+- [MCP interface and configuration](docs/MCP.md)
+- [Knowledge catalog](knowledge/README.md)
+- [Contextual retrieval](docs/RETRIEVAL.md)
+- [Heuristic engine](docs/HEURISTIC_ENGINE.md)
+- [Sessions and coverage](docs/SESSIONS.md)
+- [Testing](docs/TESTING.md)
+- [Project state](docs/PROJECT_STATE.md) · [Roadmap](docs/ROADMAP.md) · [Decisions](docs/decisions/README.md)
+- [GitHub settings and manual steps](docs/GITHUB_SETTINGS.md) · [Demonstration notes](docs/DEMO.md)
+
+</details>
+
+## Contributing
+
+QA professionals can propose knowledge without writing Python. Use the forms for a [knowledge contribution](.github/ISSUE_TEMPLATE/knowledge.yml), [defect report](.github/ISSUE_TEMPLATE/bug.yml), or [feature proposal](.github/ISSUE_TEMPLATE/feature.yml). See the [contribution guide](CONTRIBUTING.md). Do not include secrets or personal data.
+
+### Companion demonstration environment
+
+[Almost Works](https://github.com/DouglasScholl/almost-works) is an independent, intentionally defective demo application. It is separate from BugAtlas's knowledge tools; neither repository has a runtime dependency on the other. Access follows the companion repository's visibility and permissions.
+
+## License
+
+BugAtlas is released under the [MIT License](LICENSE). Knowledge entries remain subject to cited sources and [review guidance](docs/KNOWLEDGE_REVIEW.md).

@@ -13,3 +13,8 @@
 | 09 | Public Release Preparation | Finish documentation, security review, packaging, installation experience and release validation. |
 
 The GitHub repository must stay private until the project owner explicitly authorizes publication. See [project state](PROJECT_STATE.md) for progress and the [task board](agents/TASKS.md) for work that can be claimed.
+
+## Phase 09 work tracking
+
+Phase 09.2, GitHub presentation and visual identity, is recorded as TASK-008 on
+[the task board](agents/TASKS.md). Phase 09.3 is outside the scope of that task.

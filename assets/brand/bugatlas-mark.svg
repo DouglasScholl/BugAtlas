@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" role="img" aria-labelledby="title desc">
+  <title id="title">BugAtlas mark</title>
+  <desc id="desc">A map pin containing a focused discovery point and route.</desc>
+  <path d="M48 5C27 5 11 21 11 42c0 26 37 49 37 49s37-23 37-49C85 21 69 5 48 5Z" fill="#102338"/>
+  <path d="M48 17c-14 0-25 11-25 25 0 17 25 34 25 34s25-17 25-34c0-14-11-25-25-25Z" fill="none" stroke="#55D6BE" stroke-width="4"/>
+  <circle cx="48" cy="42" r="8" fill="#FF826E"/>
+  <path d="M48 27v7m0 16v7m-15-15h7m16 0h7" stroke="#F3F6FA" stroke-width="3" stroke-linecap="round"/>
+  <path d="m44 42 3 3 6-7" fill="none" stroke="#102338" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

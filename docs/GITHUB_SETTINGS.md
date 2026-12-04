@@ -1,0 +1,25 @@
+# GitHub repository settings for Phase 09.2
+
+The repository was confirmed `PRIVATE` on 2026-12-04. Do not change its visibility.
+
+The connected GitHub integration returned HTTP 403 (`Resource not accessible by integration`) for the repository metadata update. Description and topics remain unchanged until a repository owner applies them in GitHub settings.
+
+## Description
+
+Open **Settings → General → About → Edit** and set the description to:
+
+> An open-source knowledge engine for AI-powered exploratory software testing.
+
+## Topics
+
+In the **About** panel, choose **Edit topics** and add:
+
+`quality-assurance`, `exploratory-testing`, `software-testing`, `ai-agents`, `agent-skills`, `mcp`, `playwright`, `test-automation`, `knowledge-engineering`, `python`.
+
+## Social preview
+
+In **Settings → General → Social preview**, upload [`assets/brand/github-social-preview.png`](../assets/brand/github-social-preview.png) (1280 × 640). The local asset is prepared; GitHub has no metadata write path available through the connected integration in this environment.
+
+## Already present in the repository
+
+The repository already contains GitHub issue forms for defect reports, feature proposals, and project tasks; a pull request template; `SECURITY.md`; `CONTRIBUTING.md`; `CODE_OF_CONDUCT.md`; and the MIT `LICENSE`. The Phase 09.2 change adds a knowledge contribution form. Repository privacy was rechecked after the attempted metadata update and remains private.

@@ -11,6 +11,7 @@ Allocate sequential IDs such as `TASK-001` in coordination with task owners. Use
 | [TASK-005](#task-005--agent-skills) | Portable Agent Skills | High | `REVIEW` | Phase 05 session | `feat/agent-skills` | 2026-12-01 |
 | [TASK-006](#task-006--heuristic-engine) | Contextual hypothesis generation | High | `REVIEW` | Phase 06 session | `feat/heuristic-engine` | 2026-12-01 |
 | [TASK-007](#task-007--persistent-sessions-and-coverage) | Persistent sessions and coverage | High | `REVIEW` | Phase 07 session | `feat/session-coverage-management` | 2026-12-01 |
+| [TASK-008](#task-008--github-presentation-and-visual-identity) | GitHub presentation and visual identity | High | `IN_PROGRESS` | Phase 09.2 session | `docs/github-presentation-and-branding` | 2026-12-04 |
 
 ## TASK-001 — Repository bootstrap
 
@@ -102,3 +103,12 @@ Markdown lacks atomic claiming. Coordinate claims through the Orchestrator. For 
 1. Choose one tracker and define its assignment and transition rules. Use a coordinator or conditional claims where concurrent updates could overwrite each other.
 2. Migrate active records with owners, states, criteria and links. Keep a mapping from `TASK-xxx` to external IDs.
 3. Archive this board and link to the official tracker. Update statuses and owners there after migration. Handoffs, checkpoints and commits may reference the task ID.
+
+## TASK-008 — GitHub presentation and visual identity
+
+- Scope — Phase 09.2: brand assets, README landing page and bilingual summary, architecture visualization, evidence-labeled demonstration notes, contribution templates, GitHub repository metadata review, documentation consistency, and cleanup audit. Keep the repository private. Do not start Phase 09.3.
+- Branch — `docs/github-presentation-and-branding`.
+- Dependencies — prior documentation, installation, architecture, decisions and handoff reviewed before editing.
+- Evidence — [demo notes](../DEMO.md), [project state](../PROJECT_STATE.md), [handoff](HANDOFF.md#task-008--github-presentation-and-visual-identity).
+- Status — `IN_PROGRESS`; local quality gates passed on 2026-12-04. Hosted CI and the authorized review workflow remain pending.
+- Acceptance — verify README commands, Mermaid architecture, local links, light/dark brand variants and preview dimensions; keep factual demonstration limits explicit; audit removals and private repository settings; record exact outcomes.
