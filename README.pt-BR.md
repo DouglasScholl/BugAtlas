@@ -2,53 +2,58 @@
 
 # BugAtlas
 
-**Dê aos agentes de IA os instintos de um engenheiro de QA.** Um mecanismo de conhecimento de código aberto para testes exploratórios de software com IA.
+**Dê aos agentes de IA os instintos de um engenheiro de QA.**
 
-O BugAtlas complementa a automação de navegador com padrões de defeitos, heurísticas de QA, recuperação contextual, hipóteses explicáveis e cobertura de sessões. O agente decide o que investigar; o BugAtlas oferece inteligência exploratória; o Playwright executa ações no navegador.
+BugAtlas é um mecanismo de conhecimento de código aberto para testes exploratórios de software com IA. Ele ajuda agentes a planejar e documentar investigações. Ele reúne padrões de defeitos, heurísticas, busca contextual, geração de hipóteses, Agent Skills portáveis, ferramentas MCP e sessões recuperáveis. Para interagir com um aplicativo, o agente pode usar um servidor de navegador separado, como Playwright MCP.
 
-## Início rápido
+## O que ele resolve
 
-O BugAtlas é executado atualmente a partir do repositório privado. Com Python 3.12 ou superior e [uv](https://docs.astral.sh/uv/getting-started/installation/) instalados, use um checkout autenticado:
-
-```sh
-uv sync --locked
-uv run --locked bugatlas knowledge validate
-uv run --locked bugatlas knowledge search --context examples/contexts/helpdesk.yaml
-uv run --locked bugatlas mcp serve --transport stdio
-```
-
-## Como funciona
-
-```mermaid
-flowchart LR
-    Skills[BugAtlas Agent Skills] --> Agent[Agente de IA - coordena decisões]
-    Agent <-->|buscas, hipóteses e sessões| MCP[BugAtlas MCP]
-    MCP --> Catalog[Catálogo de conhecimento]
-    Catalog --> Retrieval[Mecanismo de recuperação]
-    Catalog --> Heuristics[Mecanismo de heurísticas]
-    MCP <--> Retrieval
-    MCP <--> Heuristics
-    MCP <--> Sessions[Sessões e cobertura]
-    Agent <-->|ações e observações| PW[Playwright MCP - automação de navegador]
-    PW <--> AUT[Aplicação em teste]
-```
-
-**O BugAtlas oferece inteligência exploratória. O Playwright oferece automação de navegador. O agente coordena os dois.**
+Agentes que automatizam navegadores podem seguir o caminho feliz e deixar passar limites, mudanças de estado, problemas de persistência e combinações entre funcionalidades. BugAtlas sugere caminhos de investigação e ajuda a registrar evidências. A pessoa responsável define o escopo autorizado, fornece dados controlados e revisa as conclusões.
 
 ## Recursos
 
-- Catálogo YAML versionado de padrões de defeitos, heurísticas e regras de combinação.
-- Recuperação contextual estruturada, lexical e híbrida, com explicações.
-- Hipóteses limitadas e contextualizadas, com referências às fontes.
-- Ferramentas MCP locais por STDIO e seis Agent Skills portáveis.
-- Sessões locais persistentes, cobertura com escopo, recomendações e relatórios.
+- 100 padrões de defeitos em 12 categorias e 25 heurísticas de teste reutilizáveis.
+- Busca contextual explicável e geração de hipóteses delimitadas.
+- Seis Agent Skills para exploração, análise de contexto, descoberta, investigação e relatórios.
+- Servidor MCP local para conhecimento, hipóteses e sessões persistentes.
+- Índice SQLite recriável e banco SQLite separado para sessões.
 
-## Demonstração
+## Início rápido
 
-O fluxo demonstrativo no README em inglês é **ilustrativo**. Os exemplos MCP e de sessões são fixtures reais, sanitizadas e baseadas em contexto fictício. Não documentam execução de navegador nem um defeito descoberto. Veja as [notas da demonstração](docs/DEMO.md), o [guia de arquitetura](docs/ARCHITECTURE.md), a [configuração MCP](docs/MCP.md), o [guia das skills](skills/README.md) e as [sessões](docs/SESSIONS.md).
+O repositório do BugAtlas está **privado**. É necessário ter acesso ao GitHub, Git, Python 3.12 ou superior e uv. No PowerShell, Linux ou macOS:
+
+```sh
+git clone https://github.com/DouglasScholl/BugAtlas.git
+cd BugAtlas
+uv sync --locked
+uv run --locked bugatlas knowledge validate
+uv run --locked bugatlas index build
+```
+
+Depois, configure BugAtlas MCP e, se necessário, Playwright MCP no seu agente. As skills devem ser copiadas por inteiro para a pasta de descoberta do cliente.
+
+## Como instalar e começar
+
+- [Como instalar](docs/installation.md) — requisitos, Windows/Linux/macOS, instalação privada, skills, MCP e armazenamento.
+- [Primeiros passos](docs/getting-started.md) — fluxo completo de uma sessão exploratória.
+- [Integração com OpenAI Codex](docs/agents/codex.md) — configuração recomendada.
+- [Outros clientes MCP](docs/agents/README.md) — Claude Code, Cursor e clientes genéricos.
+- [Receitas de prompts](docs/prompt-cookbook.md) — exemplos para copiar e adaptar.
+- [Demonstração Almost Works](docs/almost-works.md) — aplicativo fictício independente em Blind Mode.
+- [Solução de problemas](docs/troubleshooting.md).
+
+Não há instalação pelo PyPI ou outro registro público. O caminho atual usa o checkout privado do GitHub.
+
+## Documentação e avaliação
+
+[Arquitetura](docs/ARCHITECTURE.md) · [MCP](docs/MCP.md) · [Agent Skills](docs/AGENT_SKILLS.md) · [Sessões](docs/SESSIONS.md) · [Avaliação de recuperação](docs/RETRIEVAL_EVALUATION.md) · [Roteiro](docs/ROADMAP.md) · [Contribuição](CONTRIBUTING.md)
+
+As avaliações incluídas são verificações locais e cenários escritos para o projeto; ainda não são um benchmark público da eficácia de agentes. O catálogo também precisa de revisão humana independente.
 
 ## Contribuir
 
-É possível propor padrões de defeitos, heurísticas e regras de combinação sem programar em Python. Comece pelo [guia de contribuição](CONTRIBUTING.md) e use o [formulário de contribuições de conhecimento](.github/ISSUE_TEMPLATE/knowledge.yml). Também há formulários para [relatar defeitos](.github/ISSUE_TEMPLATE/bug.yml) e [propor recursos](.github/ISSUE_TEMPLATE/feature.yml). Confira as demais instruções no [README em inglês](README.md).
+Profissionais de QA podem propor padrões de defeitos, heurísticas e regras de combinação sem programar em Python pelo [formulário de contribuição de conhecimento](.github/ISSUE_TEMPLATE/knowledge.yml). Também há formulários para [relatar defeitos](.github/ISSUE_TEMPLATE/bug.yml) e [propor recursos](.github/ISSUE_TEMPLATE/feature.yml).
 
-[Licença MIT](LICENSE) · [Estado do projeto](docs/PROJECT_STATE.md) · [Roteiro](docs/ROADMAP.md)
+## Licença
+
+O repositório contém a licença [MIT](LICENSE) e permanece privado.

@@ -116,9 +116,9 @@ Record the full SHA and branch availability. Describe staged and unstaged change
 - Evidence — the [evaluation](../../evaluation/sessions/README.md) records lifecycle and portability checks and an executed two-process official SDK recovery of a fictional session.
 - Integration — current-head hosted checks and independent workflow approval remain required. Recommendation usefulness still needs independent QA judgment.
 
-## TASK-008 — Phase 09.2 local validation (2026-12-04)
+## TASK-009 — Phase 09.2 local validation (2026-12-04)
 
-- Base — private `DouglasScholl/BugAtlas`, merge commit for Phase 07 PR #9; work branch `docs/github-presentation-and-branding`.
+- Base — private `DouglasScholl/BugAtlas`, merged Phase 09.1 onboarding commit `6fd55d5`; work branch `docs/github-presentation-and-branding`.
 - Assets — original SVG mark, light/dark wordmarks, README banner SVG/PNG, and social preview PNG. Verified SVG XML parses and PNG sizes are 1280 × 320 and 1280 × 640. The preview was visually inspected after correcting tagline spacing.
 - Documentation — README, README.pt-BR, architecture diagram, fixture-labeled demo notes, contribution guidance, project state, roadmap, handoff, and GitHub manual settings guide.
 - Local checks — `uv sync --locked`, Ruff lint and format, strict Mypy, skill validation (6 skills), behavioral fixture validation (24 scenarios), catalog validation (100 patterns and 25 heuristics), combination rules (32), hypothesis smoke (44 fixtures, 7 cases), retrieval smoke, official MCP STDIO smoke, two-process session recovery, index build/validation, template validation, issue YAML parse, XML parse for four SVGs, and `pytest` (219 passed; 96% package coverage).
