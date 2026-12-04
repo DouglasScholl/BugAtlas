@@ -11,6 +11,7 @@ Allocate sequential IDs such as `TASK-001` in coordination with task owners. Use
 | [TASK-005](#task-005--agent-skills) | Portable Agent Skills | High | `REVIEW` | Phase 05 session | `feat/agent-skills` | 2026-12-01 |
 | [TASK-006](#task-006--heuristic-engine) | Contextual hypothesis generation | High | `REVIEW` | Phase 06 session | `feat/heuristic-engine` | 2026-12-01 |
 | [TASK-007](#task-007--persistent-sessions-and-coverage) | Persistent sessions and coverage | High | `REVIEW` | Phase 07 session | `feat/session-coverage-management` | 2026-12-01 |
+| [TASK-008](#task-008--installation-and-onboarding-documentation) | Installation and onboarding documentation | High | `REVIEW` | Current session | `docs/installation-and-onboarding` | 2026-12-04 |
 
 ## TASK-001 — Repository bootstrap
 
@@ -79,6 +80,14 @@ Allocate sequential IDs such as `TASK-001` in coordination with task owners. Use
 - Dependencies — integrated Phase 06 at `06ee288`. The baseline passed.
 - Evidence — [session guide](../SESSIONS.md), [offline evaluation](../../evaluation/sessions/README.md), [checkpoint](CHECKPOINTS.md#task-007--session-verification) and [handoff](HANDOFF.md#task-007--persistent-sessions).
 - Integration — confirm current-head hosted checks, required safeguards and independent human approval of workflow changes.
+
+## TASK-008 — Installation and onboarding documentation
+
+- Scope — Installation audit, concise English and Brazilian Portuguese READMEs, OS-specific source-checkout instructions, MCP/skills host guides, first-session tutorial, prompt cookbook, Almost Works demonstration guidance, troubleshooting, and clean-install verification.
+- Branch — `docs/installation-and-onboarding`, based on local `work` at `6c1d020`.
+- Evidence — [installation guide](../../docs/installation.md), [Getting Started](../../docs/getting-started.md), [client integration status](../../docs/agents/README.md), and [handoff](HANDOFF.md#task-008--installation-and-onboarding-documentation).
+- Decisions — [ADR 0010](../decisions/0010-private-checkout-distribution.md) documents why source checkout is the supported installation while the wheel lacks the companion catalog and skills.
+- Integration — [draft PR #10](https://github.com/DouglasScholl/BugAtlas/pull/10) is open and private. The template structure and PR evidence checks passed on the corrected PR; Python 3.12, 3.13 and 3.14 matrix checks passed. No review is submitted. Current branch protection could not be read with the available GitHub integration (HTTP 403). Do not merge until an authorized independent review and repository merge requirements are confirmed.
 
 ## States
 

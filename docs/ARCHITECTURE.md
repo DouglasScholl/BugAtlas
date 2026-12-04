@@ -23,7 +23,7 @@ from recorded scope and opportunities and uses the retrieval and heuristic engin
 
 The catalog, caller-supplied context, retrieval, heuristic engine, MCP, skills and session boundaries are implemented. The roadmap determines when the remaining interfaces become part of the package.
 
-| Module | Responsibility and planned contract |
+| Module | Responsibility and current implementation |
 | --- | --- |
 | Knowledge Catalog | Load and validate versioned YAML taxonomy, patterns and heuristics. Expose typed records with stable IDs and structured diagnostics. |
 | Context Analysis | Represent agent-supplied features, roles, states and constraints as typed application context. Preserve unknowns explicitly. |
@@ -36,7 +36,7 @@ The catalog, caller-supplied context, retrieval, heuristic engine, MCP, skills a
 | Agent Skills | Provide six portable procedures for bounded functional QA and on-demand references. Validate source distributions and offline behavioral evaluation records. [ADR 0007](decisions/0007-portable-agent-skills.md) |
 | Benchmark Framework | Run controlled comparisons on authorized, intentionally defective fixtures. Record versions, budgets, scenarios, matching rules and observed outcomes. The benchmark consumes the supported interfaces. |
 
-## Planned data flow
+## Data flow
 
 1. Contributors author human-readable YAML. Catalog validation checks schemas, controlled vocabularies and referential integrity before returning the source snapshot. The retrieval phase can then build a local index.
 2. An agent supplies application characteristics. Context Analysis validates the input and preserves unknowns for filtering and ranking.
