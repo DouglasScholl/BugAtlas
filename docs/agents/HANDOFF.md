@@ -91,6 +91,9 @@ Use the [handoff template](../../templates/HANDOFF.md) to record a transfer. Kee
 - Constraints — only Linux with CPython 3.12 is available locally. Check current GitHub
   permissions and safeguards before PR creation. Do not bypass them. Do not publish a package,
   marketplace listing or public release. Do not start Phase 09.4.
-- Next action — inspect the complete diff, commit the validated work, push the feature branch,
-  and open a private PR if repository access and safeguards allow. Review hosted Linux,
-  Windows and macOS checks and obtain the required independent approval before merge.
+- PR — [private PR #12](https://github.com/DouglasScholl/BugAtlas/pull/12) is open from commit
+  `837ee289947129f29dd365301b03003682651cfc`. GitHub had not reported hosted runs at the
+  checkpoint. Review Linux, Windows and macOS checks and obtain required independent approval
+  before merge.
+- Next action — monitor PR checks, address failures, and wait for independent workflow and
+  storage migration review. Do not merge around required safeguards.

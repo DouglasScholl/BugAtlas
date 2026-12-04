@@ -99,7 +99,9 @@ Allocate sequential IDs such as `TASK-001` in coordination with task owners. Use
 - Local validation — 227 tests passed; Ruff, formatting and Mypy passed. Current wheel and
   sdist were installed in isolated paths with spaces and Unicode; pip, pipx, uv tool install,
   uvx, doctor, storage initialization and SDK MCP handshake passed. See checkpoint.
-- Integration — hosted matrix and PR remain pending. No publication or merge is authorized.
+- Integration — [private PR #12](https://github.com/DouglasScholl/BugAtlas/pull/12) is open;
+  hosted runs have not appeared yet. No publication occurred, and merge is pending checks and
+  independent review.
 
 ## States
 

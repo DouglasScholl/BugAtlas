@@ -143,5 +143,7 @@ Record the full SHA and branch availability. Describe staged and unstaged change
   25 heuristics, six skills, SQLite FTS5 3.53.1 and session schema 2.
 - Hosted validation — pending. Only Linux was exercised locally; do not claim Windows or macOS
   until the matrix completes.
-- Integration — PR pending; no merge or public package/release occurred. PyPI lookup for
-  `bugatlas` returned 404 on 2026-12-04, which does not reserve the name.
+- Integration — [private PR #12](https://github.com/DouglasScholl/BugAtlas/pull/12) is open;
+  GitHub had not reported workflow runs at checkpoint time. Merge is pending required checks
+  and independent review. No public package/release occurred. PyPI lookup for `bugatlas`
+  returned 404 on 2026-12-04, which does not reserve the name.
