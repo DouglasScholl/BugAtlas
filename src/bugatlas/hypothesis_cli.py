@@ -10,6 +10,7 @@ from .context import Query, SearchInputError
 from .heuristic_engine import HeuristicEngine
 from .hypothesis_models import HypothesisQuery
 from .knowledge.parsing import parse_yaml
+from .paths import knowledge_dir
 from .retrieval import Retrieval
 from .retrieval_cli import _locations, _output
 
@@ -21,7 +22,7 @@ def add_rule_commands(
     commands = rules.add_subparsers(dest="rule_action", required=True)
     for action in ("validate", "list", "get"):
         parser = commands.add_parser(action)
-        parser.add_argument("--root", type=Path, default=Path("knowledge"))
+        parser.add_argument("--root", type=Path, default=knowledge_dir())
         parser.add_argument("--format", choices=("text", "json"), default="text")
         if action == "list":
             parser.add_argument("--category")

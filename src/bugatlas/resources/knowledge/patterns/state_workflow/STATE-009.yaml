@@ -1,0 +1,62 @@
+id: STATE-009
+name: Submit and Save Draft Use Same Transition
+schema_version: '1.0'
+knowledge_version: 1.0.0
+status: active
+review_status: needs_human_review
+category: state_workflow
+secondary_categories:
+- business_logic
+description: A save-only action moves a draft to the submitted state.
+failure_mechanism: Two actions dispatch a shared transition without preserving intent.
+impact: Unreviewed material can enter a processing queue.
+risk:
+  default: high
+  rationale: The scenario can silently compromise a durable result or block an important task.
+applicability:
+  applies_when:
+  - The product distinguishes retaining a draft from submitting it.
+  does_not_apply_when:
+  - The documented button saves and submits together.
+  components:
+  - form
+  - workflow
+  operations:
+  - submit
+  - update
+  conditions:
+  - equivalent_paths
+  - dependent_values
+  domains:
+  - generic_web
+signals:
+- Saving an incomplete item starts review or sends a notification.
+hypotheses:
+- The workflow handler interprets every save as a submit event.
+exploration:
+- Use separate disposable copies to exercise Save and Submit from the same starting state.
+- Compare status and test notification records.
+oracles:
+- basis: documented_contract
+  check: Each control triggers only the side effects promised for its action.
+  uncertainty: Auto-submit can be intended under a stated workflow rule.
+expected_behavior: Save retains a draft and submit changes it according to the transition table.
+evidence:
+- Action labels
+- Both final states
+- Any queued effects
+false_positives:
+- A private draft notification may be allowed without review submission.
+safety:
+- Use only authorized test environments and synthetic records. Retain sanitized evidence.
+related_patterns:
+- STATE-004
+- STATE-005
+related_heuristics:
+- HEUR-003
+- HEUR-002
+tags:
+- submit_and_save_draft_use_same_transition
+references:
+- istqb
+- exploratory

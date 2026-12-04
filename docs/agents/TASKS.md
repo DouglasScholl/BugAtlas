@@ -13,6 +13,7 @@ Allocate sequential IDs such as `TASK-001` in coordination with task owners. Use
 | [TASK-007](#task-007--persistent-sessions-and-coverage) | Persistent sessions and coverage | High | `REVIEW` | Phase 07 session | `feat/session-coverage-management` | 2026-12-01 |
 | [TASK-008](#task-008--installation-and-onboarding-documentation) | Installation and onboarding documentation | High | `REVIEW` | Current session | `docs/installation-and-onboarding` | 2026-12-04 |
 | [TASK-009](#task-009--github-presentation-and-visual-identity) | GitHub presentation and visual identity | High | `REVIEW` | Phase 09.2 session | `docs/github-presentation-and-branding` | 2026-12-04 |
+| [TASK-010](#task-010--packaging-and-installation-experience) | Packaging and installation experience (Phase 09.3) | High | `REVIEW` | Phase 09.3 session | `feat/distribution-and-installation` | 2026-12-04 |
 
 ## TASK-001 — Repository bootstrap
 
@@ -115,9 +116,30 @@ Markdown lacks atomic claiming. Coordinate claims through the Orchestrator. For 
 
 ## TASK-009 — GitHub presentation and visual identity
 
-- Scope — Phase 09.2: brand assets, README landing page, architecture diagram, fixture-labeled demo notes, knowledge contribution form, GitHub metadata audit, and cleanup audit. Keep the repository private. Do not start Phase 09.3.
+- Scope — Phase 09.2: brand assets, README landing page, architecture diagram, fixture-labeled demo notes, knowledge contribution form, GitHub metadata audit, and cleanup audit. Keep the repository private. Phase 09.3 is tracked separately as TASK-010.
 - Branch — `docs/github-presentation-and-branding`, merged from current `main` without rewriting history.
 - Dependencies — installation and onboarding delivery TASK-008 reviewed; docs and implementation state verified.
 - Evidence — [demo notes](../DEMO.md), [project state](../PROJECT_STATE.md), [handoff](HANDOFF.md#task-009--github-presentation-and-visual-identity), and [checkpoint](CHECKPOINTS.md#task-009--phase-092-local-validation-2026-12-04).
 - Status — `REVIEW`; local gates and all hosted checks passed on PR #11 head `aaf362f`. Independent review and branch safeguards are pending.
 - GitHub settings — write attempt for description and topics returned HTTP 403; use [manual steps](../GITHUB_SETTINGS.md). Privacy was rechecked and remains `PRIVATE`.
+
+## TASK-010 — Packaging and installation experience
+
+- Scope — Phase 09.3: complete runtime resources in wheel/sdist, cross-platform storage,
+  startup initialization, explicit-destination Agent Skills management, doctor diagnostics,
+  MCP configuration guidance, private distribution CI, installation documentation and
+  artifact verification.
+- Base — current `main` includes the Phase 09.1 and 09.2 integration records from PRs #10 and
+  #11. Phase 09.3 builds on that installation and onboarding work.
+- Branch — `feat/distribution-and-installation`.
+- Evidence — [installation guide](../INSTALLATION.md), [ADR 0011](../decisions/0011-portable-package-and-user-storage.md), [handoff](HANDOFF.md#task-010--packaging-and-installation-experience), and [checkpoint](CHECKPOINTS.md#task-010--packaging-and-installation-experience).
+- Acceptance criteria — build wheel and sdist with complete runtime resources; install and run
+  from an unrelated path; preserve existing quality gates; validate diagnostics, session
+  migration and skill ownership behavior; record actual sizes and platform results; keep
+  package publishing disabled.
+- Local validation — 227 tests passed; Ruff, formatting and Mypy passed. Current wheel and
+  sdist were installed in isolated paths with spaces and Unicode; pip, pipx, uv tool install,
+  uvx, doctor, storage initialization and SDK MCP handshake passed. See checkpoint.
+- Integration — [private PR #12](https://github.com/DouglasScholl/BugAtlas/pull/12) is open;
+  hosted runs had not appeared when recorded. No publication occurred, and merge is pending
+  checks and independent review.

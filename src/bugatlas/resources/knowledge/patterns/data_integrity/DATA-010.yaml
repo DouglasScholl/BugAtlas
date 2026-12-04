@@ -1,0 +1,62 @@
+id: DATA-010
+name: Summary Uses Inconsistent Snapshot
+schema_version: '1.0'
+knowledge_version: 1.0.0
+status: active
+review_status: needs_human_review
+category: data_integrity
+secondary_categories:
+- concurrency_timing
+description: Fields in one promised snapshot come from different versions.
+failure_mechanism: Independent reads are stitched together without a shared version boundary.
+impact: A displayed balance or progress view can combine states that never coexisted.
+risk:
+  default: high
+  rationale: The scenario can silently compromise a durable result or block an important task.
+applicability:
+  applies_when:
+  - A report promises a coherent as-of snapshot under concurrent edits.
+  does_not_apply_when:
+  - Sections are documented as independently refreshed views.
+  components:
+  - dashboard
+  - data_table
+  operations:
+  - read
+  - refresh
+  conditions:
+  - conflicting_changes
+  - reordered_events
+  domains:
+  - erp
+signals:
+- The published total and constituent rows cannot describe the same revision.
+hypotheses:
+- One report section reads before a committed change while another reads after it.
+exploration:
+- Use a controlled fixture to publish a record change between two known read stages.
+- Compare the rendered report's version and contents.
+oracles:
+- basis: state_invariant
+  check: All fields in a promised snapshot refer to the same logical cut.
+  uncertainty: A display may process snapshot updates independently if each is labeled.
+expected_behavior: Snapshot members agree on the stated revision or as-of point.
+evidence:
+- Controlled ordering
+- Section version markers
+- Rendered rows and totals
+false_positives:
+- A report with separate freshness labels may intentionally show different cuts.
+safety:
+- Use only authorized test environments and synthetic records. Retain sanitized evidence.
+related_patterns:
+- DATA-004
+- RACE-004
+related_heuristics:
+- HEUR-011
+- HEUR-019
+tags:
+- summary_uses_inconsistent_snapshot
+references:
+- oracles
+- sfdpot

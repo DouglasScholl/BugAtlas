@@ -1,0 +1,64 @@
+id: ROLE-004
+name: Reassignment Omits Reviewer Queue Membership
+schema_version: '1.0'
+knowledge_version: 1.0.0
+status: active
+review_status: needs_human_review
+category: permissions_roles
+secondary_categories:
+- state_workflow
+description: The active assignee is updated but the work is missing from the required queue.
+failure_mechanism: Queue membership depends on a routing projection that does not consume reassignment.
+impact: Assigned work can miss its service deadline.
+risk:
+  default: medium
+  rationale: The mismatch can materially change a user decision or require rework.
+applicability:
+  applies_when:
+  - Reassignment should surface a pending item in its new authorized queue.
+  does_not_apply_when:
+  - The new reviewer must accept assignment before queue membership.
+  components:
+  - workflow
+  - dashboard
+  operations:
+  - update
+  - read
+  conditions:
+  - identity_change
+  - stale_state
+  domains:
+  - helpdesk
+signals:
+- The detail and queue disagree after the published refresh bound.
+hypotheses:
+- Assignment changes update metadata while routing remains tied to the previous owner.
+exploration:
+- Reassign a disposable item between two authorized participants.
+- Inspect the new actor's ordinary queue after settlement.
+oracles:
+- basis: documented_contract
+  check: Queue membership agrees with the policy for assignment and workflow phase.
+  uncertainty: Account for personal queue filters and delayed projections.
+expected_behavior: The eligible pending item is discoverable to its new reviewer.
+evidence:
+- Before and after assignment
+- Queue criteria
+- New authorized queue membership
+false_positives:
+- A team queue can require a separate claim step.
+safety:
+- Use only authorized test environments and synthetic records. Retain sanitized evidence.
+- Use only assigned synthetic accounts through documented, permitted workflows.
+related_patterns:
+- STATE-012
+- ROLE-003
+related_heuristics:
+- HEUR-025
+- HEUR-013
+tags:
+- reassignment_omits_reviewer_queue_membership
+references:
+- istqb
+- oracles
+- sbtm

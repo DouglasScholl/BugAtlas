@@ -1,0 +1,65 @@
+id: FILE-005
+name: Generated Export Uses Preview Rather Than Requested Scope
+schema_version: '1.0'
+knowledge_version: 1.0.0
+status: active
+review_status: needs_human_review
+category: file_handling
+secondary_categories:
+- search_filtering
+description: An all-matches export uses the rows loaded in the current preview.
+failure_mechanism: The exporter receives a rendered page instead of the active query or explicit export
+  scope.
+impact: A supposedly complete export can omit records beyond the visible page.
+risk:
+  default: medium
+  rationale: The mismatch can materially change a user decision or require rework.
+applicability:
+  applies_when:
+  - The command promises all matching items across pages.
+  does_not_apply_when:
+  - The action explicitly exports only visible rows.
+  components:
+  - file_export
+  - data_table
+  operations:
+  - export
+  - filter
+  conditions:
+  - partial_completion
+  - dependent_values
+  domains:
+  - document_management
+signals:
+- The file row count equals the visible page instead of all known matches.
+hypotheses:
+- The export consumes the current client page as its data source.
+exploration:
+- Use a small matching fixture spanning two pages.
+- Run the documented all-matches export from the later page and compare its IDs with the intended scope.
+oracles:
+- basis: documented_contract
+  check: Export membership reflects the requested scope, with any documented limits disclosed.
+  uncertainty: Some jobs freeze scope at initiation or apply a stated row cap.
+expected_behavior: The file contains the declared record population without unexplained omissions.
+evidence:
+- Applied criteria and export option
+- Expected fixture IDs
+- Exported IDs
+false_positives:
+- A documented visible-page option intentionally exports a subset.
+safety:
+- Use only authorized test environments and synthetic records. Retain sanitized evidence.
+- Use small synthetic files and an approved test destination.
+related_patterns:
+- SEARCH-006
+- DATA-009
+related_heuristics:
+- HEUR-001
+- HEUR-019
+tags:
+- generated_export_uses_preview_rather_than_requested_scope
+references:
+- sfdpot
+- crud
+- oracles

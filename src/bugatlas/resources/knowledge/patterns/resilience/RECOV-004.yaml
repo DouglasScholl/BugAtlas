@@ -1,0 +1,65 @@
+id: RECOV-004
+name: Temporary Failure Becomes Permanent Empty State
+schema_version: '1.0'
+knowledge_version: 1.0.0
+status: active
+review_status: needs_human_review
+category: resilience
+secondary_categories:
+- search_filtering
+description: An error response is cached or rendered as a successful empty collection.
+failure_mechanism: The handling path normalizes unavailable results into an empty list.
+impact: Users cannot distinguish unavailable data from absence of records.
+risk:
+  default: medium
+  rationale: The mismatch can materially change a user decision or require rework.
+applicability:
+  applies_when:
+  - The view is expected to distinguish retrieval failure from zero matches.
+  does_not_apply_when:
+  - The product explicitly replaces unavailable optional sections with a disclosed placeholder.
+  components:
+  - dashboard
+  - data_table
+  operations:
+  - refresh
+  - retry
+  conditions:
+  - connection_interruption
+  - empty_data
+  domains:
+  - generic_web
+signals:
+- The table says no records during a simulated failure and remains empty after recovery.
+hypotheses:
+- Failure is stored as a valid empty result and suppresses the next fetch.
+exploration:
+- Observe a fixture with known rows, inject one recoverable read error, then restore the source and refresh
+  normally.
+oracles:
+- basis: documented_contract
+  check: Unavailable data and known empty results have distinct stable meanings.
+  uncertainty: The cached result may be intentionally empty if a successful prior query found none.
+expected_behavior: Failure is discernible and recovery can display eligible records again.
+evidence:
+- Known rows
+- Failure timing
+- Text and rows before and after recovery
+false_positives:
+- A legitimate filter change can cause a successful empty result.
+safety:
+- Use only authorized test environments and synthetic records. Retain sanitized evidence.
+- Bound activity to the fixture described. Use approved test controls for timing or failure.
+related_patterns:
+- SEARCH-001
+- RECOV-003
+related_heuristics:
+- HEUR-013
+- HEUR-022
+tags:
+- temporary_failure_becomes_permanent_empty_state
+references:
+- oracles
+- sbtm
+- exploratory
+- istqb

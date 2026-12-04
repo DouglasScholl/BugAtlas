@@ -1,0 +1,63 @@
+id: INPUT-005
+name: Different Length Units Across Entry Points
+schema_version: '1.0'
+knowledge_version: 1.0.0
+status: active
+review_status: needs_human_review
+category: input_validation
+secondary_categories:
+- file_handling
+description: Equivalent title entry paths enforce different length units.
+failure_mechanism: One layer counts encoded bytes while another counts characters.
+impact: A title that users can save manually may fail or change during import.
+risk:
+  default: medium
+  rationale: The mismatch can materially change a user decision or require rework.
+applicability:
+  applies_when:
+  - Both entry paths promise the same text limit and support multilingual text.
+  does_not_apply_when:
+  - The import format documents its own byte limit.
+  components:
+  - text_input
+  - form
+  - file_upload
+  operations:
+  - submit
+  - import
+  conditions:
+  - boundary_values
+  - equivalent_paths
+  domains:
+  - document_management
+signals:
+- Short multilingual titles fail where same-length ASCII titles pass.
+hypotheses:
+- A byte-based validator disagrees with the common field contract.
+exploration:
+- Pick synthetic titles of similar visible length with different UTF-8 byte counts.
+- Submit each through both documented entry paths within the agreed fixture budget.
+oracles:
+- basis: equivalent_operation
+  check: Equivalent input paths enforce the same documented length criterion.
+  uncertainty: Identify whether characters, graphemes or bytes are the intended unit.
+expected_behavior: Each path uses its documented length unit and reports any differing constraint.
+evidence:
+- Exact test strings or code points
+- Counts by unit
+- Results by path
+false_positives:
+- Some formats reserve bytes for metadata or escape characters.
+safety:
+- Use only authorized test environments and synthetic records. Retain sanitized evidence.
+related_patterns:
+- FILE-004
+- TIME-005
+related_heuristics:
+- HEUR-004
+- HEUR-007
+tags:
+- different_length_units_across_entry_points
+references:
+- metamorphic
+- istqb

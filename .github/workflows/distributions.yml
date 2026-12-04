@@ -1,0 +1,48 @@
+name: Python distributions
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-install:
+    name: ${{ matrix.os }} package install
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    steps:
+      - name: Check out the private repository
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Set up uv and Python
+        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          version: "0.13.9"
+          python-version: "3.12"
+          enable-cache: false
+      - name: Verify bundled resources
+        run: uv run --locked python scripts/validate-package-resources.py
+      - name: Build source and wheel distributions
+        run: uv build --clear --out-dir dist
+      - name: Check archive contents and integrity
+        run: python scripts/validate-distributions.py
+      - name: Install and smoke test outside the repository
+        run: python scripts/smoke-distributions.py
+      - name: Upload private CI build artifacts
+        if: matrix.os == 'ubuntu-latest'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: bugatlas-distributions-${{ github.sha }}
+          path: dist/
+          if-no-files-found: error
+          retention-days: 30

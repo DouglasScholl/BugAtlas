@@ -1,0 +1,65 @@
+id: RECOV-006
+name: Recovered Service Keeps Disabled Control
+schema_version: '1.0'
+knowledge_version: 1.0.0
+status: active
+review_status: needs_human_review
+category: resilience
+secondary_categories:
+- ui_accessibility
+description: A disable flag set during degradation persists after readiness is restored.
+failure_mechanism: The success path updates data but omits clearing the degraded-action gate.
+impact: Users can remain blocked after a dependency recovers.
+risk:
+  default: medium
+  rationale: The mismatch can materially change a user decision or require rework.
+applicability:
+  applies_when:
+  - A dependent action can safely resume after the product's defined readiness signal.
+  does_not_apply_when:
+  - The action deliberately requires a new session or explicit re-enable.
+  components:
+  - form
+  - dashboard
+  operations:
+  - refresh
+  - retry
+  conditions:
+  - fallback
+  - stale_state
+  domains:
+  - generic_web
+signals:
+- Fresh data loads but the normal action stays disabled.
+hypotheses:
+- A stale failure flag survives the transition to healthy state.
+exploration:
+- Disable the fixture dependency temporarily and record the response.
+- Re-enable it, observe readiness and compare the action with a fresh healthy session.
+oracles:
+- basis: equivalent_operation
+  check: Once readiness is satisfied, recovered and continuously healthy views expose the same documented
+    action.
+  uncertainty: A cooldown or handshake may be required before the action resumes.
+expected_behavior: Documented recovery restores eligible actions or explains why they are still blocked.
+evidence:
+- Failure and recovery timestamps
+- Readiness signal
+- Action state
+false_positives:
+- An unrelated form validation rule can keep the action disabled.
+safety:
+- Use only authorized test environments and synthetic records. Retain sanitized evidence.
+- Bound activity to the fixture described. Use approved test controls for timing or failure.
+related_patterns:
+- RECOV-004
+- STATE-003
+related_heuristics:
+- HEUR-013
+- HEUR-004
+tags:
+- recovered_service_keeps_disabled_control
+references:
+- oracles
+- sbtm
+- metamorphic

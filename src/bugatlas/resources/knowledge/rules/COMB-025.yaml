@@ -1,0 +1,35 @@
+id: "COMB-025"
+name: "A later search should own the settled result view"
+schema_version: "1.0"
+knowledge_version: "1.0.0"
+status: "active"
+review_status: "needs_human_review"
+category: "concurrency_timing"
+mechanism: "latest_search_view_ownership"
+description: "A delayed earlier response may replace the result for the field's latest query."
+reasoning_principle: "Match settled results to the latest documented query and known fixture membership."
+requires:
+  components: ["search_field","data_table"]
+  operations: ["search","read"]
+  facts: ["controlled_interruption"]
+optional_signals:
+  facts: ["documented_rule"]
+conditions: ["slow_response","reordered_events"]
+patterns: ["RACE-001"]
+heuristics: ["HEUR-011","HEUR-013"]
+hypothesis: "During {operations} on {components}, consider {condition}. A delayed earlier response may replace the result for the field's latest query."
+investigation: "Use one preconfigured fixture with different response times and two ordinary authorized searches, then inspect after both settle."
+oracle:
+  basis: "state_invariant"
+  check: "Match settled results to the latest documented query and known fixture membership."
+  uncertainty: "An explicitly pinned search or history view may intentionally show an older result set."
+evidence: ["Input query order, visible completion points and resulting fixture IDs."]
+prerequisites: ["A deterministic slow-response fixture and two distinct allowed searches."]
+impact: "Operators may act on results for a different query than the one shown."
+risk:
+  default: "medium"
+  rationale: "Operators may act on results for a different query than the one shown."
+alternatives: ["An explicitly pinned search or history view may intentionally show an older result set."]
+safety: ["Use only authorized functional workflows and dedicated synthetic data. Confirm prerequisites and scope before taking any action."]
+cost: "medium"
+references: ["istqb","exploratory","nist"]

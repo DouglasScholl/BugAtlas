@@ -1,0 +1,65 @@
+id: SYNC-001
+name: Out Of Order Events Reinstate Old Projection
+schema_version: '1.0'
+knowledge_version: 1.0.0
+status: active
+review_status: needs_human_review
+category: integration
+secondary_categories:
+- concurrency_timing
+description: An earlier source version overwrites a newer version already applied downstream.
+failure_mechanism: The consumer orders updates by delivery time despite source ordering metadata.
+impact: A downstream system can settle on obsolete fixture state after synchronization.
+risk:
+  default: high
+  rationale: The scenario can silently compromise a durable result or block an important task.
+applicability:
+  applies_when:
+  - The integration promises monotonically current state for a source identity.
+  does_not_apply_when:
+  - The integration defines a different authority or conflict policy.
+  components:
+  - integration_adapter
+  - data_table
+  operations:
+  - synchronize
+  - read
+  conditions:
+  - reordered_events
+  - stale_state
+  domains:
+  - crm
+signals:
+- A downstream value regresses after receiving a delayed test event.
+hypotheses:
+- The adapter does not compare source versions before applying projections.
+exploration:
+- In an approved local adapter fixture, deliver two successive source revisions newer-first.
+- Observe final projection and reconciliation status.
+oracles:
+- basis: state_invariant
+  check: The effective version follows documented source authority and ordering after settlement.
+  uncertainty: A compensating source event can intentionally represent an older business value with a
+    new version.
+expected_behavior: Obsolete events do not supersede a more recent authoritative revision.
+evidence:
+- Event IDs and versions
+- Delivery order
+- Final downstream values
+false_positives:
+- A legitimate new reversal can return the data to an older-looking value.
+safety:
+- Use only authorized test environments and synthetic records. Retain sanitized evidence.
+- Bound activity to the fixture described. Use approved test controls for timing or failure.
+related_patterns:
+- RACE-004
+- SYNC-003
+related_heuristics:
+- HEUR-011
+- HEUR-013
+tags:
+- out_of_order_events_reinstate_old_projection
+references:
+- oracles
+- sfdpot
+- sbtm

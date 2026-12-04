@@ -1,0 +1,64 @@
+id: DATA-011
+name: Record Update Loses Preserved Order
+schema_version: '1.0'
+knowledge_version: 1.0.0
+status: active
+review_status: needs_human_review
+category: data_integrity
+secondary_categories:
+- business_logic
+description: An unrelated save reorders a sequence with domain meaning.
+failure_mechanism: The persistence layer serializes an ordered collection through an unordered or sorted
+  representation.
+impact: A priority list may drive actions in a different order than the editor set.
+risk:
+  default: medium
+  rationale: The mismatch can materially change a user decision or require rework.
+applicability:
+  applies_when:
+  - Order is user-editable and has a documented effect.
+  does_not_apply_when:
+  - The field is a set whose display order is incidental.
+  components:
+  - form
+  - multi_select
+  operations:
+  - update
+  - read
+  conditions:
+  - reordered_events
+  - dependent_values
+  domains:
+  - generic_web
+signals:
+- A reopened list becomes alphabetic after a metadata edit.
+hypotheses:
+- A save path rebuilds list members without retaining their positions.
+exploration:
+- Save a short ordered fixture with nonalphabetic priorities.
+- Edit unrelated metadata and reopen the ordering control.
+oracles:
+- basis: state_invariant
+  check: The sequence retains its specified order when only unrelated metadata is edited.
+  uncertainty: The read view may have a display sort separate from saved execution order.
+expected_behavior: The order used by the domain remains intact.
+evidence:
+- Original order
+- Edit performed
+- Reopened execution order
+false_positives:
+- A sorted overview may preserve ordering in the actual execution configuration.
+safety:
+- Use only authorized test environments and synthetic records. Retain sanitized evidence.
+related_patterns:
+- RULE-002
+- SEARCH-003
+related_heuristics:
+- HEUR-011
+- HEUR-005
+tags:
+- record_update_loses_preserved_order
+references:
+- oracles
+- sfdpot
+- crud

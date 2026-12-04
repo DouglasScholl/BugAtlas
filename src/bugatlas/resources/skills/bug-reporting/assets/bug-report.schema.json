@@ -1,0 +1,76 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "BugAtlas functional QA finding",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "title", "classification", "environment", "preconditions", "test_data", "steps",
+    "expected_behavior", "oracle_source", "actual_behavior", "evidence", "reproducibility",
+    "potential_impact", "severity", "severity_rationale", "confidence",
+    "confidence_rationale", "knowledge_ids", "limitations", "business_questions"
+  ],
+  "$defs": {
+    "text": {"type": "string", "pattern": "\\S"},
+    "optional_text": {"anyOf": [{"$ref": "#/$defs/text"}, {"type": "null"}]},
+    "notes": {"type": "array", "items": {"$ref": "#/$defs/text"}}
+  },
+  "properties": {
+    "title": {"$ref": "#/$defs/text"},
+    "classification": {
+      "enum": [
+        "confirmed_defect", "suspected_defect", "usability_observation",
+        "requirement_ambiguity", "environment_failure", "inconclusive", "not_a_defect"
+      ]
+    },
+    "environment": {"$ref": "#/$defs/optional_text"},
+    "preconditions": {"$ref": "#/$defs/notes"},
+    "test_data": {"$ref": "#/$defs/notes"},
+    "steps": {"$ref": "#/$defs/notes"},
+    "expected_behavior": {"$ref": "#/$defs/optional_text"},
+    "oracle_source": {"$ref": "#/$defs/optional_text"},
+    "actual_behavior": {"$ref": "#/$defs/text"},
+    "evidence": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["reference", "observation"],
+        "additionalProperties": false,
+        "properties": {
+          "reference": {"$ref": "#/$defs/text"},
+          "observation": {"$ref": "#/$defs/text"}
+        }
+      }
+    },
+    "reproducibility": {"$ref": "#/$defs/optional_text"},
+    "potential_impact": {"$ref": "#/$defs/optional_text"},
+    "severity": {"enum": ["critical", "high", "medium", "low", null]},
+    "severity_rationale": {"$ref": "#/$defs/optional_text"},
+    "confidence": {"enum": ["high", "medium", "low"]},
+    "confidence_rationale": {"$ref": "#/$defs/text"},
+    "knowledge_ids": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {"type": "string", "pattern": "^[A-Z][A-Z0-9]+-[0-9]{3}$"}
+    },
+    "limitations": {"$ref": "#/$defs/notes"},
+    "business_questions": {"$ref": "#/$defs/notes"}
+  },
+  "allOf": [
+    {
+      "if": {"properties": {"classification": {"const": "confirmed_defect"}}},
+      "then": {
+        "properties": {
+          "expected_behavior": {"$ref": "#/$defs/text"},
+          "oracle_source": {"$ref": "#/$defs/text"},
+          "reproducibility": {"$ref": "#/$defs/text"},
+          "steps": {"minItems": 1},
+          "evidence": {"minItems": 1}
+        }
+      }
+    },
+    {
+      "if": {"properties": {"severity": {"type": "string"}}},
+      "then": {"properties": {"severity_rationale": {"$ref": "#/$defs/text"}}}
+    }
+  ]
+}

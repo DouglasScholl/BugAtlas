@@ -8,6 +8,7 @@ from pathlib import Path
 from pydantic import ValidationError
 
 from .context import SearchInputError
+from .doctor import run_doctor
 from .hypothesis_cli import (
     add_hypothesis_commands,
     add_rule_commands,
@@ -18,6 +19,7 @@ from .knowledge import Catalog, CatalogValidationError, load_catalog
 from .knowledge.parsing import ParseError
 from .knowledge.rules import validate_combination_rules
 from .mcp_server import add_mcp_commands, run_server
+from .paths import knowledge_dir
 from .retrieval import EntryNotFoundError
 from .retrieval_cli import add_index_commands, add_search_commands, run_retrieval
 from .retrieval_index import IndexError
@@ -53,6 +55,8 @@ def print_stats(catalog: Catalog) -> None:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="bugatlas")
     modules = parser.add_subparsers(dest="module", required=True)
+    doctor = modules.add_parser("doctor", help="Check the local BugAtlas installation")
+    doctor.add_argument("--format", choices=("text", "json"), default="text")
     knowledge = modules.add_parser(
         "knowledge", help="Inspect the source knowledge catalog"
     )
@@ -63,7 +67,7 @@ def main(argv: list[str] | None = None) -> int:
     ):
         command = commands.add_parser(action, help=help_text)
         command.add_argument(
-            "--root", type=Path, default=Path("knowledge"), help="knowledge directory"
+            "--root", type=Path, default=knowledge_dir(), help="knowledge directory"
         )
     add_search_commands(commands)
     add_rule_commands(commands)
@@ -76,6 +80,8 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.module == "sessions":
         return run_sessions(args)
+    if args.module == "doctor":
+        return run_doctor(args.format)
     if args.module == "skills":
         return run_skills(args)
     if args.module == "mcp":

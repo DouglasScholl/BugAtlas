@@ -1,0 +1,63 @@
+id: TIME-005
+name: Locale Switch Changes Identifier Comparison
+schema_version: '1.0'
+knowledge_version: 1.0.0
+status: active
+review_status: needs_human_review
+category: date_localization
+secondary_categories:
+- input_validation
+description: Identifier matching varies with the presentation locale despite an invariant identity rule.
+failure_mechanism: Case normalization uses the current language's folding behavior.
+impact: Lookup can stop finding the same logical item when the display language changes.
+risk:
+  default: medium
+  rationale: The mismatch can materially change a user decision or require rework.
+applicability:
+  applies_when:
+  - The identifier specification defines locale-invariant comparison.
+  does_not_apply_when:
+  - Search intentionally uses linguistic collation rather than exact identifier lookup.
+  components:
+  - text_input
+  - search_field
+  operations:
+  - read
+  - search
+  conditions:
+  - locale_variation
+  - configuration_change
+  domains:
+  - inventory
+signals:
+- A documented exact-code lookup finds different IDs after a language switch.
+hypotheses:
+- A locale-sensitive normalizer feeds a stable-key query.
+exploration:
+- Choose fixture codes whose case comparison distinguishes the configured locales under the agreed test
+  alphabet.
+- Compare documented exact lookup in both locales.
+oracles:
+- basis: equivalent_operation
+  check: Exact lookup preserves the namespace's declared identity relation across display locales.
+  uncertainty: Locale-sensitive fuzzy search may intentionally produce different matches.
+expected_behavior: Stable identifier lookup applies the namespace's comparison rules.
+evidence:
+- Locale settings
+- Fixture code variants
+- Match IDs per lookup
+false_positives:
+- Translated display search can legitimately produce inconsistent sets across languages.
+safety:
+- Use only authorized test environments and synthetic records. Retain sanitized evidence.
+related_patterns:
+- INPUT-009
+- SEARCH-004
+related_heuristics:
+- HEUR-002
+- HEUR-023
+tags:
+- locale_switch_changes_identifier_comparison
+references:
+- exploratory
+- sfdpot

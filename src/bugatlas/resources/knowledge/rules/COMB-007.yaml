@@ -1,0 +1,35 @@
+id: "COMB-007"
+name: "Inclusive last business date in a filtered list"
+schema_version: "1.0"
+knowledge_version: "1.0.0"
+status: "active"
+review_status: "needs_human_review"
+category: "date_localization"
+mechanism: "local_date_interval_membership"
+description: "A record near the last local day boundary may fall outside the requested date range."
+reasoning_principle: "Convert the business date interval to instants and compare fixture membership."
+requires:
+  components: ["date_picker","data_table"]
+  operations: ["filter","read"]
+  facts: ["documented_rule"]
+optional_signals:
+  facts: ["supported_configuration"]
+conditions: ["boundary_values","timezone_variation"]
+patterns: ["TIME-001","TIME-003"]
+heuristics: ["HEUR-007","HEUR-019"]
+hypothesis: "During {operations} on {components}, consider {condition}. A record near the last local day boundary may fall outside the requested date range."
+investigation: "Use fixtures just before, within and just after the final documented business date in one supported zone."
+oracle:
+  basis: "independent_calculation"
+  check: "Convert the business date interval to instants and compare fixture membership."
+  uncertainty: "A UI can legitimately use an exclusive end or a different documented business zone."
+evidence: ["Zone, raw fixture instants, date range and returned IDs."]
+prerequisites: ["A specified business zone and documented date-range inclusivity."]
+impact: "Date-based reviews may omit qualifying records."
+risk:
+  default: "high"
+  rationale: "Date-based reviews may omit qualifying records."
+alternatives: ["A UI can legitimately use an exclusive end or a different documented business zone."]
+safety: ["Use only authorized functional workflows and dedicated synthetic data. Confirm prerequisites and scope before taking any action."]
+cost: "medium"
+references: ["oracles","exploratory","nist"]

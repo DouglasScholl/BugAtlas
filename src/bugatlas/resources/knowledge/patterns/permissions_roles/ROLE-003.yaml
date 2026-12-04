@@ -1,0 +1,64 @@
+id: ROLE-003
+name: Delegated Reviewer Does Not Count Toward Quorum
+schema_version: '1.0'
+knowledge_version: 1.0.0
+status: active
+review_status: needs_human_review
+category: permissions_roles
+secondary_categories:
+- business_logic
+description: A valid delegated approval records a vote but does not count it.
+failure_mechanism: Quorum calculation groups by normal reviewer identities and omits eligible delegates.
+impact: A request can remain blocked despite receiving the required eligible decisions.
+risk:
+  default: high
+  rationale: The scenario can silently compromise a durable result or block an important task.
+applicability:
+  applies_when:
+  - Delegation explicitly permits substitution for a required slot.
+  does_not_apply_when:
+  - The delegate may act but cannot satisfy quorum under the policy.
+  components:
+  - workflow
+  - authentication_session
+  operations:
+  - approve
+  - read
+  conditions:
+  - identity_change
+  - dependent_values
+  domains:
+  - erp
+signals:
+- The delegated action is acknowledged while the expected slot remains pending.
+hypotheses:
+- The quorum ignores a valid delegation relationship.
+exploration:
+- Assign one synthetic reviewer slot by delegation.
+- Have its authorized delegate act through the normal queue and compare the slot's resulting state.
+oracles:
+- basis: documented_contract
+  check: An eligible delegated decision satisfies only the slot and duration permitted by the delegation
+    policy.
+  uncertainty: Check whether delegate and delegator count as a single slot.
+expected_behavior: Quorum reflects valid delegated participation under the documented substitution rules.
+evidence:
+- Role fixture and delegation term
+- Vote
+- Slot and workflow indicators
+false_positives:
+- The decision may be one of several required votes.
+safety:
+- Use only authorized test environments and synthetic records. Retain sanitized evidence.
+- Use only assigned synthetic accounts through documented, permitted workflows.
+related_patterns:
+- STATE-007
+- ROLE-004
+related_heuristics:
+- HEUR-025
+- HEUR-016
+tags:
+- delegated_reviewer_does_not_count_toward_quorum
+references:
+- istqb
+- oracles

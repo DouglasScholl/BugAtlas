@@ -1,0 +1,64 @@
+id: RECOV-001
+name: Retry After Lost Acknowledgment Creates Duplicate
+schema_version: '1.0'
+knowledge_version: 1.1.0
+status: active
+review_status: needs_human_review
+category: resilience
+secondary_categories:
+- data_integrity
+description: Retry creates another effect when the first effect committed but its receipt was lost.
+failure_mechanism: Recovery does not preserve the identity of the original operation.
+impact: Recovery can create a second durable item after the first succeeds.
+risk:
+  default: high
+  rationale: A retry after a committed write can repeat its effect while the user believes they are resuming it.
+applicability:
+  applies_when:
+  - The service provides a retry intended to resume one operation.
+  does_not_apply_when:
+  - The control clearly starts a separate operation after confirmation.
+  components:
+  - workflow
+  - notification
+  operations:
+  - submit
+  - retry
+  conditions:
+  - connection_interruption
+  - partial_completion
+  domains:
+  - generic_web
+signals:
+- One logical intent now has multiple fixture effects and one apparent timeout.
+hypotheses:
+- The retry route constructs a new identity even when the original is reconcilable.
+exploration:
+- In a local test double, suppress the acknowledgment for one successful fixture write.
+- Use the official retry once and check the durable fixture effects.
+oracles:
+- basis: documented_contract
+  check: The retry reconciles the same intent according to the stated duplicate-prevention rule.
+  uncertainty: Distinguish a lost acknowledgment from work rejected before acceptance.
+expected_behavior: Recovery confirms or resumes the original intent without additional effects where promised.
+evidence:
+- Operation IDs
+- Lost response point
+- Final effects
+false_positives:
+- A new submission may be correct when the user explicitly chose to start again.
+safety:
+- Use only authorized test environments and synthetic records. Retain sanitized evidence.
+- Bound activity to the fixture described. Use approved test controls for timing or failure.
+related_patterns:
+- RACE-002
+- RACE-008
+related_heuristics:
+- HEUR-008
+- HEUR-013
+tags:
+- retry_after_lost_acknowledgment_creates_duplicate
+references:
+- sbtm
+- istqb
+- oracles

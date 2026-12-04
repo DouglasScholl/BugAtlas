@@ -1,0 +1,64 @@
+id: TIME-002
+name: Ambiguous Local Time Loses Chosen Occurrence
+schema_version: '1.0'
+knowledge_version: 1.1.0
+status: active
+review_status: needs_human_review
+category: date_localization
+secondary_categories:
+- data_integrity
+description: An explicitly chosen repeated-hour occurrence is lost between save and reload.
+failure_mechanism: The model persists the clock label without the disambiguating offset or instant.
+impact: An appointment can fire at the other occurrence of the same wall time.
+risk:
+  default: high
+  rationale: The wrong offset can move a scheduled action to a different instant without changing its visible clock label.
+applicability:
+  applies_when:
+  - The selected zone repeats a local hour and the product supports choosing an occurrence.
+  does_not_apply_when:
+  - The policy always selects one documented occurrence and gives no alternate choice.
+  components:
+  - date_picker
+  - workflow
+  operations:
+  - create
+  - read
+  conditions:
+  - timezone_variation
+  - boundary_values
+  domains:
+  - scheduling
+signals:
+- A saved late occurrence reopens with the earlier offset.
+hypotheses:
+- Serialization drops the occurrence metadata and reconstructs a default.
+exploration:
+- Use a fixed synthetic date in a repeat-hour interval.
+- Save each supported occurrence separately and compare their resolved instants after reopening.
+oracles:
+- basis: documented_contract
+  check: Each explicitly selectable occurrence maps to its designated instant.
+  uncertainty: Check the version of time zone rules and whether the earlier or later choice is exposed.
+expected_behavior: The chosen supported occurrence survives round-trip or the product applies its disclosed
+  policy.
+evidence:
+- Zone and date
+- Chosen occurrence
+- Reopened offset and instant
+false_positives:
+- Identical displayed wall time can be correct when the actual offset differs.
+safety:
+- Use only authorized test environments and synthetic records. Retain sanitized evidence.
+related_patterns:
+- TIME-004
+- TIME-007
+related_heuristics:
+- HEUR-009
+- HEUR-023
+tags:
+- ambiguous_local_time_loses_chosen_occurrence
+references:
+- metamorphic
+- oracles
+- sfdpot

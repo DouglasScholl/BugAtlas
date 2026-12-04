@@ -1,0 +1,31 @@
+id: HEUR-024
+name: Time-box an investigation
+schema_version: '1.0'
+knowledge_version: 1.0.0
+status: active
+review_status: needs_human_review
+description: State a mission, evidence goal and stop condition before an exploratory session.
+reasoning_principle: A charter keeps an adaptive investigation tied to scope and produces a debrief record.
+applicability:
+- A potentially broad behavior can be explored with a small authorized fixture.
+exploration_questions:
+- What evidence can be gathered within scope, and what deserves a follow-up charter?
+compatible_categories:
+- resilience
+- concurrency_timing
+- integration
+- state_workflow
+components:
+- workflow
+- background_job
+- notification
+operations:
+- retry
+- read
+- refresh
+examples:
+- Spend one bounded session comparing reconciliation outcomes from two fixture event sequences.
+limitations:
+- A completed charter gives bounded evidence rather than exhaustive assurance.
+references:
+- sbtm

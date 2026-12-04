@@ -1,0 +1,31 @@
+id: HEUR-019
+name: Triangulate the oracle
+schema_version: '1.0'
+knowledge_version: 1.0.0
+status: active
+review_status: needs_human_review
+description: Compare observations with more than one independent explanation or source.
+reasoning_principle: Independent checks reduce reliance on a single implementation's output.
+applicability:
+- A known contract, independent calculation or alternate view is available.
+exploration_questions:
+- Which source could distinguish a defect from a documented exception?
+compatible_categories:
+- data_integrity
+- business_logic
+- ui_accessibility
+- integration
+components:
+- dashboard
+- data_table
+- notification
+operations:
+- read
+- refresh
+- export
+examples:
+- Compare a displayed total with a calculation from the eligible synthetic line items.
+limitations:
+- Two views backed by the same flawed calculation are weak independent evidence.
+references:
+- oracles

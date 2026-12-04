@@ -1,0 +1,31 @@
+id: HEUR-025
+name: Compare authorized role expectations
+schema_version: '1.0'
+knowledge_version: 1.0.0
+status: active
+review_status: needs_human_review
+description: Use role fixtures and an agreed permission matrix to compare ordinary user workflows.
+reasoning_principle: Ownership and assignment can change the affordances expected for a legitimate participant.
+applicability:
+- The test team has documented roles and authorized synthetic accounts.
+exploration_questions:
+- Which legitimate action and feedback should each assigned actor see?
+compatible_categories:
+- permissions_roles
+- state_workflow
+- ui_accessibility
+components:
+- authentication_session
+- workflow
+- navigation
+operations:
+- read
+- approve
+- navigate
+examples:
+- Confirm that a fixture's designated reviewer receives its review action after reassignment.
+limitations:
+- Some changes are intentionally effective only after a new session begins.
+references:
+- istqb
+- oracles

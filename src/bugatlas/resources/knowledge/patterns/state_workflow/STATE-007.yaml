@@ -1,0 +1,62 @@
+id: STATE-007
+name: Reopened Review Carries Old Decision
+schema_version: '1.0'
+knowledge_version: 1.0.0
+status: active
+review_status: needs_human_review
+category: state_workflow
+secondary_categories:
+- permissions_roles
+description: A reopened review counts a former decision as current.
+failure_mechanism: Approval flags persist across review cycles while content receives a new revision.
+impact: Revised requests can proceed without the newly required review.
+risk:
+  default: high
+  rationale: The scenario can silently compromise a durable result or block an important task.
+applicability:
+  applies_when:
+  - Reopening under the test rule requires a new decision.
+  does_not_apply_when:
+  - The previous approval intentionally carries forward for unchanged scope.
+  components:
+  - workflow
+  - form
+  operations:
+  - restore
+  - approve
+  conditions:
+  - historical_data
+  - stale_state
+  domains:
+  - helpdesk
+signals:
+- A changed reopen can complete while its new review is untouched.
+hypotheses:
+- Decision identity omits the review iteration.
+exploration:
+- Approve a disposable version, reopen and make a change that mandates reapproval.
+- Inspect the current decision indicators and allowed progression.
+oracles:
+- basis: state_invariant
+  check: Every required current approval applies to the current revision or documented carryover scope.
+  uncertainty: Confirm material-change criteria for the fixture.
+expected_behavior: The new cycle waits for required decisions and retains earlier ones as history.
+evidence:
+- Revision and cycle IDs
+- Old approval
+- New progression state
+false_positives:
+- An old decision may be shown as history without satisfying the current gate.
+safety:
+- Use only authorized test environments and synthetic records. Retain sanitized evidence.
+related_patterns:
+- ROLE-003
+- STATE-003
+related_heuristics:
+- HEUR-003
+- HEUR-019
+tags:
+- reopened_review_carries_old_decision
+references:
+- istqb
+- oracles

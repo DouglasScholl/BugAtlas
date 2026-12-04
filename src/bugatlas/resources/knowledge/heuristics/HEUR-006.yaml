@@ -1,0 +1,32 @@
+id: HEUR-006
+name: Compare visible and durable state
+schema_version: '1.0'
+knowledge_version: 1.0.1
+status: active
+review_status: needs_human_review
+description: Compare feedback or summaries against a documented read of the authoritative state.
+reasoning_principle: An acknowledgment and a durable write are separate observations.
+applicability:
+- A UI presents a confirmation or summary for a persistent resource.
+exploration_questions:
+- Which observable result verifies the claim made by the interface?
+compatible_categories:
+- data_integrity
+- resilience
+- ui_accessibility
+components:
+- notification
+- dashboard
+- data_table
+operations:
+- read
+- submit
+- refresh
+examples:
+- A batch summary claims two synthetic rows were applied. After completion, reconcile their fixture IDs
+  against the authoritative item results. One skipped row contradicts the summary.
+limitations:
+- Visibility into the authoritative source may be limited by scope.
+references:
+- oracles
+- crud

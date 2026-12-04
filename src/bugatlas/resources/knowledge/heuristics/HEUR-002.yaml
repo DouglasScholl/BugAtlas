@@ -1,0 +1,29 @@
+id: HEUR-002
+name: Change one variable
+schema_version: '1.0'
+knowledge_version: 1.0.0
+status: active
+review_status: needs_human_review
+description: Vary one declared condition while holding the rest of the fixture steady.
+reasoning_principle: A matched comparison reduces plausible explanations for a behavior change.
+applicability:
+- Two runs can share a reproducible baseline.
+exploration_questions:
+- Which one difference accounts for the outcome, and can the result be reversed?
+compatible_categories:
+- input_validation
+- business_logic
+- date_localization
+components:
+- form
+- numeric_input
+- date_picker
+operations:
+- submit
+- update
+examples:
+- Hold the amount fixed while switching only the rounding policy in a test configuration.
+limitations:
+- Isolating variables can miss interaction effects.
+references:
+- exploratory

@@ -10,6 +10,7 @@ Use the [handoff template](../../templates/HANDOFF.md) to record a transfer. Kee
 | TASK-004 | [MCP STDIO adapter](#task-004--mcp-stdio-adapter) | `feat/mcp-server` | 2026-12-01 |
 | TASK-008 | [Installation and onboarding documentation](#task-008--installation-and-onboarding-documentation) | `docs/installation-and-onboarding` | 2026-12-04 |
 | TASK-009 | [GitHub presentation and visual identity](#task-009--github-presentation-and-visual-identity) | `docs/github-presentation-and-branding` | 2026-12-04 |
+| TASK-010 | [Packaging and installation experience](#task-010--packaging-and-installation-experience) | `feat/distribution-and-installation` | 2026-12-04 |
 
 ## TASK-001 — Repository bootstrap
 
@@ -81,11 +82,11 @@ Use the [handoff template](../../templates/HANDOFF.md) to record a transfer. Kee
 - Platform and integration limits — only Linux execution was available. Windows PowerShell and macOS commands were documented but not run. Codex, Claude Code, Cursor and Playwright MCP host execution and activation remain unverified. Almost Works repository instructions were reviewed and a separate local Blind Mode Compose build was attempted; it failed before launch because the container's uv could not verify the package-index certificate (`UnknownIssuer`). The separate clone was removed; no app source, data, image, or hidden evaluation material was copied into BugAtlas.
 - Distribution finding — the runtime package installs from the private source checkout using `uv sync --locked`. The wheel does not bundle the catalog/rules or skill directories, so `uvx`, `pipx`, and registry installation are not complete user paths. See [ADR 0010](../decisions/0010-private-checkout-distribution.md).
 - Repository workflow — [PR #10](https://github.com/DouglasScholl/BugAtlas/pull/10) merged to `main` at `6fd55d5`; all three Python matrix checks and both template checks passed. The review decision was empty at merge. Branch-protection inspection remains unavailable after HTTP 403. The repository remains private.
-- Next action — preserve the recorded governance gap; keep repository visibility unchanged.
+- Next action — Phase 09.1 is integrated. Phase 09.3 distribution work is tracked separately as TASK-010; keep repository visibility unchanged.
 
 ## TASK-009 — GitHub presentation and visual identity
 
-- Task — [TASK-009](TASKS.md#task-009--github-presentation-and-visual-identity), Phase 09.2 only. Do not proceed to Phase 09.3.
+- Task — [TASK-009](TASKS.md#task-009--github-presentation-and-visual-identity), Phase 09.2 only. Phase 09.3 is tracked separately as TASK-010.
 - Branch — `docs/github-presentation-and-branding`, based on merged installation and onboarding PR #10. The branch syncs `main` by merge; no history rewrite.
 - Changes — English and Portuguese landing pages, original SVG/PNG assets, accurate architecture diagram, fixture-labeled demo notes, knowledge issue form, contribution and project records.
 - Companion — [Almost Works](https://github.com/DouglasScholl/almost-works) was verified as a separate private repository. No source or challenge solutions were copied.
@@ -93,4 +94,27 @@ Use the [handoff template](../../templates/HANDOFF.md) to record a transfer. Kee
 - GitHub settings — metadata writes returned HTTP 403 from the integration. Description, topics and social preview need manual application; exact values are in [GITHUB_SETTINGS.md](../GITHUB_SETTINGS.md). Repository privacy is verified.
 - Size and cleanup — 152 MB before and 142 MB after removing validation caches; `.git` remained 1.6 MB. No tracked files were removed.
 - Integration — commits `bf621e5`, `d3385d2`, and `aaf362f` are on PR #11. The merge sync includes the latest `main`. All five hosted checks passed on head `aaf362f`: Python 3.12/3.13/3.14, structure, and PR evidence. The PR is mergeable but no independent review is recorded. The base reports `protected: false`; see [required manual safeguards](../GITHUB_SETTINGS.md#branch-safeguards).
-- Next action — obtain authorized independent review and have the repository owner configure safeguards before any merge. Do not begin Phase 09.3.
+- Next action — obtain authorized independent review and have the repository owner configure safeguards before future merges. Phase 09.3 is tracked separately as TASK-010.
+
+## TASK-010 — Packaging and installation experience
+
+- Authorization — the user requested Phase 09.3 implementation, private distribution
+  preparation, validation and documentation. Package publication is expressly prohibited.
+- Base and branch — Phase 09.3 is on `feat/distribution-and-installation`, based on Phase 07;
+  current `main` now includes the Phase 09.1 and 09.2 records merged by PRs #10 and #11.
+- Implementation — bundled catalog and skills, `importlib.resources` discovery, platform
+  cache/data/config/log paths, automatic index and session initialization, `doctor`, skills
+  list/install/uninstall, package resource checks, artifact validation and isolated smoke
+  scripts, private three-OS distribution workflow, manual private release-preparation workflow,
+  and bilingual installation guides. See [ADR 0011](../decisions/0011-portable-package-and-user-storage.md).
+- Validation — 227 tests passed on Linux/CPython 3.12.14; lint, formatting, Mypy, pip/pipx/uv
+  local installs, source and wheel smoke checks, and MCP SDK handshake/tool invocation passed.
+  Actual sizes and smoke timings are recorded in the [checkpoint](CHECKPOINTS.md#task-010--packaging-and-installation-experience).
+  Do not report unobserved hosted platform results as successful.
+- Constraints — only Linux with CPython 3.12 is available locally. Do not bypass required
+  checks or independent review. Do not publish a package, marketplace listing or public
+  release. Do not start Phase 09.4.
+- PR — [private PR #12](https://github.com/DouglasScholl/BugAtlas/pull/12) remains open from head `4a08a283`.
+  Review Linux, Windows and macOS checks and obtain required independent approval before merge.
+- Next action — monitor PR checks, address failures, and wait for independent workflow and
+  storage migration review. Do not merge around required safeguards.

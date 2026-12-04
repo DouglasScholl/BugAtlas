@@ -1,0 +1,63 @@
+id: TIME-003
+name: Date Range Excludes the Last Local Day
+schema_version: '1.0'
+knowledge_version: 1.0.0
+status: active
+review_status: needs_human_review
+category: date_localization
+secondary_categories:
+- search_filtering
+description: An inclusive end date is interpreted as the first instant of that day.
+failure_mechanism: A date-only bound is directly converted to midnight and used as the cutoff.
+impact: A requested report can silently omit records from the final day.
+risk:
+  default: high
+  rationale: The scenario can silently compromise a durable result or block an important task.
+applicability:
+  applies_when:
+  - The date range promises inclusive calendar end dates.
+  does_not_apply_when:
+  - The range explicitly uses an exclusive end date or a precise end time.
+  components:
+  - date_picker
+  - data_table
+  operations:
+  - filter
+  - export
+  conditions:
+  - boundary_values
+  - timezone_variation
+  domains:
+  - scheduling
+signals:
+- Records later on the selected last day are missing while earlier days work.
+hypotheses:
+- The end boundary omits the rest of its calendar date.
+exploration:
+- Place single fixture records at the start, middle and end vicinity of the last date and on the next
+  date.
+- Run the report.
+oracles:
+- basis: independent_calculation
+  check: Translate an inclusive end date into an exclusive start-of-next-day bound in the report zone.
+  uncertainty: Confirm inclusivity, zone and input granularity in the report contract.
+expected_behavior: The selected calendar day membership matches the published interval.
+evidence:
+- Range inputs
+- Report zone
+- Fixture and result IDs
+false_positives:
+- A disclosure that the end date is exclusive changes the expected set.
+safety:
+- Use only authorized test environments and synthetic records. Retain sanitized evidence.
+related_patterns:
+- TIME-001
+- INPUT-004
+related_heuristics:
+- HEUR-007
+- HEUR-019
+tags:
+- date_range_excludes_the_last_local_day
+references:
+- istqb
+- oracles

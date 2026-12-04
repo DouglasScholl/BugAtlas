@@ -1,0 +1,62 @@
+id: INPUT-003
+name: Empty Value Collapses Into Zero
+schema_version: '1.0'
+knowledge_version: 1.0.0
+status: active
+review_status: needs_human_review
+category: input_validation
+secondary_categories:
+- business_logic
+description: Clearing a numeric field silently persists zero.
+failure_mechanism: Conversion defaults empty text to a numeric zero before checking optionality.
+impact: An unknown quantity becomes a measured absence and can affect summaries.
+risk:
+  default: high
+  rationale: The scenario can silently compromise a durable result or block an important task.
+applicability:
+  applies_when:
+  - The domain distinguishes unknown from measured zero.
+  does_not_apply_when:
+  - The field contract explicitly defaults blanks to zero.
+  components:
+  - numeric_input
+  - form
+  operations:
+  - update
+  conditions:
+  - empty_data
+  - dependent_values
+  domains:
+  - erp
+signals:
+- An untouched empty field and an explicitly entered zero reopen identically.
+hypotheses:
+- The input conversion merges values that the record model distinguishes.
+exploration:
+- Prepare drafts with an omitted value and explicit zero.
+- Save and compare their reopened values and any documented summary membership.
+oracles:
+- basis: state_invariant
+  check: An unknown and a measured zero retain distinct meanings across a read.
+  uncertainty: The display can use a placeholder for either state. Read a representation exposing meaning.
+expected_behavior: The optional field preserves the documented distinction.
+evidence:
+- Submitted values
+- Reopened values
+- Summary inclusion
+false_positives:
+- A UI can display a zero-like placeholder without storing zero.
+safety:
+- Use only authorized test environments and synthetic records. Retain sanitized evidence.
+related_patterns:
+- DATA-007
+- RULE-010
+related_heuristics:
+- HEUR-015
+- HEUR-005
+tags:
+- empty_value_collapses_into_zero
+references:
+- istqb
+- crud
+- oracles

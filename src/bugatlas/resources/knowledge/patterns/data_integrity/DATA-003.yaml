@@ -1,0 +1,63 @@
+id: DATA-003
+name: Restore Reassigns Child Links
+schema_version: '1.0'
+knowledge_version: 1.0.0
+status: active
+review_status: needs_human_review
+category: data_integrity
+secondary_categories:
+- state_workflow
+description: A restored parent has different children than its retained identity requires.
+failure_mechanism: Restoration rebuilds links using a reused display name instead of stable IDs.
+impact: Restoration can associate documents or children with the wrong record.
+risk:
+  default: high
+  rationale: The scenario can silently compromise a durable result or block an important task.
+applicability:
+  applies_when:
+  - Restore is intended to preserve pre-archive relationships.
+  does_not_apply_when:
+  - New links are deliberately omitted or remapped during restoration.
+  components:
+  - workflow
+  - data_table
+  operations:
+  - restore
+  - read
+  conditions:
+  - historical_data
+  - identity_change
+  domains:
+  - document_management
+signals:
+- The restored record displays children from another same-named object.
+hypotheses:
+- A descriptive key is incorrectly used during link reconstruction.
+exploration:
+- Archive one disposable record with marked children.
+- Create a second allowed record with the same label.
+- Restore the first and compare identities and links.
+oracles:
+- basis: state_invariant
+  check: Children remain attached to the documented durable identity through archive and restore.
+  uncertainty: A restore operation may create a new identity and define explicit link migration.
+expected_behavior: A restored record retains or remaps only its intended relationships.
+evidence:
+- Original and restored IDs
+- Child IDs
+- Archive and restore outcome
+false_positives:
+- An archived child may be visible only when its own status is restored.
+safety:
+- Use only authorized test environments and synthetic records. Retain sanitized evidence.
+related_patterns:
+- DATA-012
+- STATE-008
+related_heuristics:
+- HEUR-017
+- HEUR-019
+tags:
+- restore_reassigns_child_links
+references:
+- crud
+- oracles

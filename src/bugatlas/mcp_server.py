@@ -28,6 +28,7 @@ from .hypothesis_models import (
 )
 from .knowledge import CatalogValidationError
 from .knowledge.models import CombinationRule, DefectPattern, Heuristic, RuleID
+from .paths import knowledge_dir
 from .retrieval import EntryNotFoundError, Match, Relation, Retrieval
 from .retrieval_index import IndexError, fingerprint
 from .session_mcp import register_session_tools
@@ -57,7 +58,7 @@ Objective = Annotated[str, Field(min_length=1, max_length=400)]
 
 class ServerConfig(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True, hide_input_in_errors=True)
-    root: Path = Path("knowledge")
+    root: Path = Field(default_factory=knowledge_dir)
     index: Path | None = None
     session_store: Path | None = None
     log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR"] = "WARNING"
@@ -188,6 +189,9 @@ def create_server(config: ServerConfig) -> FastMCP:
     app = BugAtlasMCP("BugAtlas", instructions=INSTRUCTIONS, log_level=config.log_level)
     release = version("bugatlas")
     catalog_fingerprint = fingerprint(engine.catalog)
+    session_service = SessionService(
+        session_path, catalog_fingerprint, retrieval=engine, planner=planner
+    )
 
     def check(query: Query, limit: int | None) -> Query:
         effective = (
@@ -497,9 +501,7 @@ def create_server(config: ServerConfig) -> FastMCP:
 
     register_session_tools(
         app,
-        lambda: SessionService(
-            session_path, catalog_fingerprint, retrieval=engine, planner=planner
-        ),
+        lambda: session_service,
     )
     return app
 

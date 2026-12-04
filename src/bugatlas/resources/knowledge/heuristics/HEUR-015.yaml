@@ -1,0 +1,29 @@
+id: HEUR-015
+name: Partition by contract
+schema_version: '1.0'
+knowledge_version: 1.0.0
+status: active
+review_status: needs_human_review
+description: Sample a suitable example from each class that shares an expected outcome.
+reasoning_principle: Representative cases test distinct behavior without exhausting all possible values.
+applicability:
+- Acceptance rules imply meaningful equivalent groups.
+exploration_questions:
+- Which classes are genuinely equivalent, and which one example could disprove that claim?
+compatible_categories:
+- input_validation
+- business_logic
+- file_handling
+components:
+- text_input
+- numeric_input
+- file_upload
+operations:
+- submit
+- import
+examples:
+- Compare an omitted optional identifier with a valid supplied identifier and an invalid format.
+limitations:
+- Badly drawn partitions can hide important boundaries.
+references:
+- istqb

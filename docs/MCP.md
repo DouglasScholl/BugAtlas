@@ -7,15 +7,18 @@ and evidence. BugAtlas operates without application connectivity.
 
 ## Installation and configuration
 
-From an authenticated private checkout, install the locked environment with
-`uv sync --locked`. Start with `uv run --locked bugatlas mcp serve --transport stdio`.
-The process uses stdout for JSON-RPC and stderr for startup errors and logs.
-Use a client or the [SDK demo](../scripts/demo-mcp.py) to connect.
+Install a private wheel or use the developer checkout instructions in the
+[installation guide](INSTALLATION.md). For an installed package, start with
+`bugatlas mcp serve`. BugAtlas locates its bundled catalog, validates resources, creates or
+rebuilds the writable derived index, and applies session database migrations automatically.
+The process reserves stdout for JSON-RPC and sends startup errors and logs to stderr. Use a
+client or the [SDK demo](../scripts/demo-mcp.py) to connect.
 
 | Startup flag | Environment variable | Default |
 | --- | --- | --- |
-| `--root` | `BUGATLAS_ROOT` | `knowledge` relative to the working directory |
-| `--index` | `BUGATLAS_INDEX` | Phase 03 user cache, namespaced by root |
+| `--root` | `BUGATLAS_ROOT` | bundled read-only catalog |
+| `--index` | `BUGATLAS_INDEX` | platform user cache, namespaced by catalog |
+| `--session-store` | `BUGATLAS_SESSION_STORE` | platform user data directory |
 | `--log-level` | `BUGATLAS_LOG_LEVEL` | `WARNING` |
 | `--default-limit` | `BUGATLAS_DEFAULT_LIMIT` | 5 |
 | `--max-limit` | `BUGATLAS_MAX_LIMIT` | 20 |
@@ -29,12 +32,10 @@ missing, stale, incompatible or corrupt derived index at startup. `require` exit
 diagnostic if the index is invalid. The process uses a validated catalog snapshot.
 Restart after changing the catalog. Index failures during a session surface as errors.
 
-From another directory or an installed local wheel, specify absolute `--root` and
-`--index` paths. The wheel includes Python and entry points. Supply canonical YAML from
-the private checkout. Keep the cache writable and outside the canonical catalog.
-On Windows, JSON strings can use forward slashes such as `C:/qa/BugAtlas/knowledge`.
-On Linux and macOS, use a path such as `/home/qa/BugAtlas/knowledge`. Supply each argument
-as a separate array element, including paths with spaces.
+The installed wheel includes Python modules, catalog, schemas, rules, and skill assets.
+No path override is needed for ordinary use. Set explicit `--root`, `--index`, or
+`--session-store` paths only for advanced configuration. See the platform-specific writable
+locations and migration contract in the [installation guide](INSTALLATION.md).
 
 The dependency is the official Python SDK's bundled FastMCP. The lockfile resolves
 `mcp==1.30.0`. The separate FastMCP distribution has its own release line.
@@ -129,8 +130,8 @@ request ID for an exact retry. File transfer and deletion use the local CLI.
 
 ```toml
 [mcp_servers.bugatlas]
-command = "uv"
-args = ["--directory", "/absolute/path/to/BugAtlas", "run", "--locked", "bugatlas", "mcp", "serve"]
+command = "bugatlas"
+args = ["mcp", "serve"]
 ```
 
 ```json
@@ -138,8 +139,8 @@ args = ["--directory", "/absolute/path/to/BugAtlas", "run", "--locked", "bugatla
   "mcpServers": {
     "bugatlas": {
       "type": "stdio",
-      "command": "uv",
-      "args": ["--directory", "/absolute/path/to/BugAtlas", "run", "--locked", "bugatlas", "mcp", "serve"]
+      "command": "bugatlas",
+      "args": ["mcp", "serve"]
     }
   }
 }
@@ -152,11 +153,10 @@ For portable instructions and combined client configuration examples, see
 
 ### Playwright coexistence
 
-Playwright MCP is a separate optional host entry. The official setup uses
-`npx -y @playwright/mcp` with Node.js installed. Add it independently if the user
-authorizes browser testing. Pin a version for future reproducible demonstrations
-and record the version actually executed. This phase ran the Python SDK demonstration.
-The Playwright desktop integration remains illustrative. [Playwright MCP](https://github.com/microsoft/playwright-mcp)
+Playwright MCP is a separate optional host entry. Its current official setup requires
+Node.js 20 or newer and uses `npx @playwright/mcp@latest`; the browser downloads on first use.
+Add it independently if the user authorizes browser testing. The Playwright desktop
+integration remains unverified. [Playwright MCP installation](https://playwright.dev/mcp/installation)
 
 For hosts using `mcpServers`, add this property alongside the `bugatlas` entry.
 
@@ -164,7 +164,7 @@ For hosts using `mcpServers`, add this property alongside the `bugatlas` entry.
 "playwright": {
   "type": "stdio",
   "command": "npx",
-  "args": ["-y", "@playwright/mcp"]
+  "args": ["@playwright/mcp@latest"]
 }
 ```
 

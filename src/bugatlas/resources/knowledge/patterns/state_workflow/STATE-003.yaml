@@ -1,0 +1,61 @@
+id: STATE-003
+name: Changed Prerequisite Leaves Step Validated
+schema_version: '1.0'
+knowledge_version: 1.0.0
+status: active
+review_status: needs_human_review
+category: state_workflow
+secondary_categories:
+- input_validation
+description: A previously validated stage stays green after one of its prerequisites changes.
+failure_mechanism: Validation flags are cached by step rather than input version.
+impact: Submission can preserve a certification based on data the user changed.
+risk:
+  default: high
+  rationale: The scenario can silently compromise a durable result or block an important task.
+applicability:
+  applies_when:
+  - An earlier answer is part of a downstream validation decision.
+  does_not_apply_when:
+  - The later check intentionally freezes its original inputs.
+  components:
+  - workflow
+  - form
+  operations:
+  - update
+  - submit
+  conditions:
+  - dependent_values
+  - stale_state
+  domains:
+  - generic_web
+signals:
+- A review step appears complete even though its displayed prerequisites differ.
+hypotheses:
+- The update path fails to invalidate the prior conclusion.
+exploration:
+- Validate a fixture stage, go back and change a relevant upstream answer.
+- Inspect whether the next stage revalidates before submitting.
+oracles:
+- basis: documented_contract
+  check: Changing a prerequisite reopens validation wherever that prerequisite governs acceptance.
+  uncertainty: Some validations apply only at final submission.
+expected_behavior: The workflow rechecks the decision at the required point before acceptance.
+evidence:
+- Prior result
+- Changed answer
+- Updated result or final gate
+false_positives:
+- A preview can remain marked complete if final acceptance still revalidates.
+safety:
+- Use only authorized test environments and synthetic records. Retain sanitized evidence.
+related_patterns:
+- INPUT-002
+- INPUT-008
+related_heuristics:
+- HEUR-003
+- HEUR-010
+tags:
+- changed_prerequisite_leaves_step_validated
+references:
+- istqb

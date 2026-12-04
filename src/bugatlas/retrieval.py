@@ -1,6 +1,5 @@
 """Typed contextual search service for Python and CLI consumers."""
 
-import os
 import sqlite3
 from contextlib import closing
 from pathlib import Path
@@ -19,6 +18,7 @@ from .context import (
 )
 from .knowledge import load_catalog
 from .knowledge.models import DefectPattern, Heuristic
+from .paths import knowledge_dir, writable_dir
 from .retrieval_index import (
     Entry,
     IndexError,
@@ -75,13 +75,12 @@ class Relation(BaseModel):
     depth: int
 
 
-def default_index(root: Path) -> Path:
+def default_index(root: Path | None = None) -> Path:
     import hashlib
 
-    cache = os.environ.get("LOCALAPPDATA") or os.environ.get("XDG_CACHE_HOME")
-    parent = Path(cache) if cache else Path.home() / ".cache"
-    key = hashlib.sha256(str(root.resolve()).encode()).hexdigest()[:16]
-    return parent / "bugatlas" / f"{key}.sqlite3"
+    source = root or knowledge_dir()
+    key = hashlib.sha256(str(source.resolve()).encode()).hexdigest()[:16]
+    return writable_dir("cache") / "indexes" / f"{key}.sqlite3"
 
 
 class Retrieval:
@@ -89,11 +88,12 @@ class Retrieval:
 
     def __init__(
         self,
-        root: Path,
+        root: Path | None = None,
         index: Path | None = None,
         *,
         weights: dict[str, int] | None = None,
     ) -> None:
+        root = root or knowledge_dir()
         self.catalog = load_catalog(root)
         self.index = (index if index is not None else default_index(root)).resolve()
         self.patterns = {entry.id: entry for entry in self.catalog.patterns}

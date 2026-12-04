@@ -1,0 +1,62 @@
+id: UI-002
+name: Keyboard Focus Enters Inactive Background
+schema_version: '1.0'
+knowledge_version: 1.0.0
+status: active
+review_status: needs_human_review
+category: ui_accessibility
+secondary_categories:
+- state_workflow
+description: Focus traverses background controls while an active modal blocks their use.
+failure_mechanism: The visual overlay blocks pointer input but the background remains in the focus sequence.
+impact: A keyboard user can unknowingly operate a hidden or unavailable view.
+risk:
+  default: medium
+  rationale: The mismatch can materially change a user decision or require rework.
+applicability:
+  applies_when:
+  - The UI declares a genuinely modal interaction.
+  does_not_apply_when:
+  - The panel is deliberately modeless and background interaction is supported.
+  components:
+  - modal
+  - navigation
+  operations:
+  - navigate
+  - cancel
+  conditions:
+  - assistive_input
+  - dependent_values
+  domains:
+  - generic_web
+signals:
+- Tab order reaches a covered control while the dialog is active.
+hypotheses:
+- Focus management applies pointer affordance without equivalent keyboard isolation.
+exploration:
+- Open a modal in an authorized fixture using keyboard controls.
+- Traverse a bounded sequence and record any focus outside the active interaction.
+oracles:
+- basis: accessibility_standard
+  check: Compare focus order and operability with the intended modal scope and applicable WCAG criteria.
+  uncertainty: Opening temporary nested controls can legitimately extend the active focus scope.
+expected_behavior: Focus sequence remains within the usable active context until the modal closes.
+evidence:
+- Dialog mode
+- Focus sequence
+- Visible focus and interaction context
+false_positives:
+- A floating nonmodal panel need not restrict focus to its own controls.
+safety:
+- Use only authorized test environments and synthetic records. Retain sanitized evidence.
+related_patterns:
+- UI-001
+- UI-006
+related_heuristics:
+- HEUR-020
+- HEUR-023
+tags:
+- keyboard_focus_enters_inactive_background
+references:
+- wcag
+- sfdpot

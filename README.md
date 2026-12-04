@@ -61,6 +61,16 @@ flowchart LR
 The Python package validates YAML and provides CLI, retrieval, hypothesis, and MCP services. MCP STDIO starts with the working directory set to the BugAtlas checkout so the source catalog resolves correctly. The derived index rebuilds from that catalog; the session store is created on first use. See [Architecture](docs/ARCHITECTURE.md), [MCP contracts](docs/MCP.md), [Knowledge catalog](knowledge/README.md), and [Sessions](docs/SESSIONS.md).
 
 
+### Install
+
+BugAtlas can be installed from a private wheel without cloning the repository. Its MCP server
+starts with `bugatlas mcp serve`, discovers its bundled catalog, and initializes local storage
+automatically. See the [installation guide](docs/INSTALLATION.md) for private artifacts,
+Windows/Codex setup, Agent Skills, diagnostics and upgrade steps. A Brazilian Portuguese guide
+is available at [docs/INSTALACAO.md](docs/INSTALACAO.md). No public package is published.
+
+Phase 02 provides 100 original defect patterns across 12 categories and 25 reusable testing heuristics. The catalog records applicability, expected behavior, observations, test oracles, uncertainty, evidence and false positives. Its versioned YAML is validated with Pydantic and checked for taxonomy and cross-reference consistency. All initial entries are marked for independent human QA review. [Catalog guide](knowledge/README.md) · [Project state](docs/PROJECT_STATE.md)
+
 ## Features
 
 - 100 defect patterns across 12 categories and 25 reusable testing heuristics.
