@@ -1,8 +1,10 @@
+<p align="center"><img src="assets/brand/readme-banner.png" alt="BugAtlas — Dê aos agentes de IA os instintos de um engenheiro de QA" width="100%"></p>
+
 # BugAtlas
 
-**Dê a agentes de IA o raciocínio exploratório de um profissional de QA.**
+**Dê aos agentes de IA os instintos de um engenheiro de QA.**
 
-BugAtlas ajuda agentes de IA a planejar e documentar testes exploratórios de software. Ele reúne padrões de defeitos, heurísticas, busca contextual, geração de hipóteses, Agent Skills portáveis, ferramentas MCP e sessões recuperáveis. Para interagir com um aplicativo, o agente pode usar um servidor de navegador separado, como Playwright MCP.
+BugAtlas é um mecanismo de conhecimento de código aberto para testes exploratórios de software com IA. Ele ajuda agentes a planejar e documentar investigações. Ele reúne padrões de defeitos, heurísticas, busca contextual, geração de hipóteses, Agent Skills portáveis, ferramentas MCP e sessões recuperáveis. Para interagir com um aplicativo, o agente pode usar um servidor de navegador separado, como Playwright MCP.
 
 ## O que ele resolve
 
@@ -48,6 +50,10 @@ Não há instalação pelo PyPI ou outro registro público. O caminho atual usa 
 
 As avaliações incluídas são verificações locais e cenários escritos para o projeto; ainda não são um benchmark público da eficácia de agentes. O catálogo também precisa de revisão humana independente.
 
+## Contribuir
+
+Profissionais de QA podem propor padrões de defeitos, heurísticas e regras de combinação sem programar em Python pelo [formulário de contribuição de conhecimento](.github/ISSUE_TEMPLATE/knowledge.yml). Também há formulários para [relatar defeitos](.github/ISSUE_TEMPLATE/bug.yml) e [propor recursos](.github/ISSUE_TEMPLATE/feature.yml).
+
 ## Licença
 
-O repositório contém a licença [MIT](LICENSE). Ele permanece privado; nenhuma publicação pública está sendo anunciada.
+O repositório contém a licença [MIT](LICENSE) e permanece privado.

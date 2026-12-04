@@ -12,6 +12,7 @@ Allocate sequential IDs such as `TASK-001` in coordination with task owners. Use
 | [TASK-006](#task-006--heuristic-engine) | Contextual hypothesis generation | High | `REVIEW` | Phase 06 session | `feat/heuristic-engine` | 2026-12-01 |
 | [TASK-007](#task-007--persistent-sessions-and-coverage) | Persistent sessions and coverage | High | `REVIEW` | Phase 07 session | `feat/session-coverage-management` | 2026-12-01 |
 | [TASK-008](#task-008--installation-and-onboarding-documentation) | Installation and onboarding documentation | High | `REVIEW` | Current session | `docs/installation-and-onboarding` | 2026-12-04 |
+| [TASK-009](#task-009--github-presentation-and-visual-identity) | GitHub presentation and visual identity | High | `REVIEW` | Phase 09.2 session | `docs/github-presentation-and-branding` | 2026-12-04 |
 
 ## TASK-001 — Repository bootstrap
 
@@ -87,7 +88,7 @@ Allocate sequential IDs such as `TASK-001` in coordination with task owners. Use
 - Branch — `docs/installation-and-onboarding`, based on local `work` at `6c1d020`.
 - Evidence — [installation guide](../../docs/installation.md), [Getting Started](../../docs/getting-started.md), [client integration status](../../docs/agents/README.md), and [handoff](HANDOFF.md#task-008--installation-and-onboarding-documentation).
 - Decisions — [ADR 0010](../decisions/0010-private-checkout-distribution.md) documents why source checkout is the supported installation while the wheel lacks the companion catalog and skills.
-- Integration — [draft PR #10](https://github.com/DouglasScholl/BugAtlas/pull/10) is open and private. The template structure and PR evidence checks passed on the corrected PR; Python 3.12, 3.13 and 3.14 matrix checks passed. No review is submitted. Current branch protection could not be read with the available GitHub integration (HTTP 403). Do not merge until an authorized independent review and repository merge requirements are confirmed.
+- Integration — [PR #10](https://github.com/DouglasScholl/BugAtlas/pull/10) merged into private `main` at `6fd55d5`; Python 3.12, 3.13, 3.14 and both template checks passed. The review decision was empty. Branch-protection settings remain unverified after HTTP 403 from the integration.
 
 ## States
 
@@ -111,3 +112,12 @@ Markdown lacks atomic claiming. Coordinate claims through the Orchestrator. For 
 1. Choose one tracker and define its assignment and transition rules. Use a coordinator or conditional claims where concurrent updates could overwrite each other.
 2. Migrate active records with owners, states, criteria and links. Keep a mapping from `TASK-xxx` to external IDs.
 3. Archive this board and link to the official tracker. Update statuses and owners there after migration. Handoffs, checkpoints and commits may reference the task ID.
+
+## TASK-009 — GitHub presentation and visual identity
+
+- Scope — Phase 09.2: brand assets, README landing page, architecture diagram, fixture-labeled demo notes, knowledge contribution form, GitHub metadata audit, and cleanup audit. Keep the repository private. Do not start Phase 09.3.
+- Branch — `docs/github-presentation-and-branding`, merged from current `main` without rewriting history.
+- Dependencies — installation and onboarding delivery TASK-008 reviewed; docs and implementation state verified.
+- Evidence — [demo notes](../DEMO.md), [project state](../PROJECT_STATE.md), [handoff](HANDOFF.md#task-009--github-presentation-and-visual-identity), and [checkpoint](CHECKPOINTS.md#task-009--phase-092-local-validation-2026-12-04).
+- Status — `REVIEW`; local gates and all hosted checks passed on PR #11 head `aaf362f`. Independent review and branch safeguards are pending.
+- GitHub settings — write attempt for description and topics returned HTTP 403; use [manual steps](../GITHUB_SETTINGS.md). Privacy was rechecked and remains `PRIVATE`.

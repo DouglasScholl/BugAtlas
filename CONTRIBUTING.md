@@ -4,7 +4,7 @@ Read the agent instructions and collaboration protocol. Use one branch per task,
 
 ## Knowledge contributions
 
-Patterns and heuristics are YAML records. Start with the [catalog contribution guide](knowledge/README.md), use its templates, and validate the full catalog from the repository root. Submit original guidance with appropriate references and review it against the [knowledge rubric](docs/KNOWLEDGE_REVIEW.md).
+Patterns and heuristics are YAML records. QA professionals may start with the [knowledge contribution issue form](.github/ISSUE_TEMPLATE/knowledge.yml); Python development experience is not required to describe a useful pattern, heuristic, rule, or evaluation scenario. Maintainers can help map the proposal to the catalog. Contributors making the repository changes can follow the [catalog guide](knowledge/README.md), use its templates, validate the full catalog from the repository root, and review original guidance with appropriate references against the [knowledge rubric](docs/KNOWLEDGE_REVIEW.md).
 
 ## Combination rule contributions
 
