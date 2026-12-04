@@ -12,7 +12,7 @@ Allocate sequential IDs such as `TASK-001` in coordination with task owners. Use
 | [TASK-006](#task-006--heuristic-engine) | Contextual hypothesis generation | High | `REVIEW` | Phase 06 session | `feat/heuristic-engine` | 2026-12-01 |
 | [TASK-007](#task-007--persistent-sessions-and-coverage) | Persistent sessions and coverage | High | `REVIEW` | Phase 07 session | `feat/session-coverage-management` | 2026-12-01 |
 | [TASK-008](#task-008--installation-and-onboarding-documentation) | Installation and onboarding documentation | High | `REVIEW` | Current session | `docs/installation-and-onboarding` | 2026-12-04 |
-| [TASK-009](#task-009--github-presentation-and-visual-identity) | GitHub presentation and visual identity | High | `IN_PROGRESS` | Phase 09.2 session | `docs/github-presentation-and-branding` | 2026-12-04 |
+| [TASK-009](#task-009--github-presentation-and-visual-identity) | GitHub presentation and visual identity | High | `REVIEW` | Phase 09.2 session | `docs/github-presentation-and-branding` | 2026-12-04 |
 
 ## TASK-001 — Repository bootstrap
 
@@ -119,5 +119,5 @@ Markdown lacks atomic claiming. Coordinate claims through the Orchestrator. For 
 - Branch — `docs/github-presentation-and-branding`, merged from current `main` without rewriting history.
 - Dependencies — installation and onboarding delivery TASK-008 reviewed; docs and implementation state verified.
 - Evidence — [demo notes](../DEMO.md), [project state](../PROJECT_STATE.md), [handoff](HANDOFF.md#task-009--github-presentation-and-visual-identity), and [checkpoint](CHECKPOINTS.md#task-009--phase-092-local-validation-2026-12-04).
-- Status — `IN_PROGRESS`; local gates passed. PR #11 is open; hosted checks and independent review are pending.
+- Status — `REVIEW`; local gates and all hosted checks passed on PR #11 head `aaf362f`. Independent review and branch safeguards are pending.
 - GitHub settings — write attempt for description and topics returned HTTP 403; use [manual steps](../GITHUB_SETTINGS.md). Privacy was rechecked and remains `PRIVATE`.
