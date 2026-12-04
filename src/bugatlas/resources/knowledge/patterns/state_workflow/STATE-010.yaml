@@ -1,0 +1,62 @@
+id: STATE-010
+name: Cancel Leaves Downstream Work Scheduled
+schema_version: '1.0'
+knowledge_version: 1.0.0
+status: active
+review_status: needs_human_review
+category: state_workflow
+secondary_categories:
+- resilience
+description: A cancellation is recorded but a scheduled child action remains eligible to run.
+failure_mechanism: Cancellation marks the parent without withdrawing a queued child.
+impact: A canceled fixture can still produce charges, messages or other unwanted effects.
+risk:
+  default: high
+  rationale: The scenario can silently compromise a durable result or block an important task.
+applicability:
+  applies_when:
+  - The operation is cancellable before a documented commitment point.
+  does_not_apply_when:
+  - Cancel only prevents future workflow steps after the documented cutoff.
+  components:
+  - workflow
+  - background_job
+  operations:
+  - cancel
+  - read
+  conditions:
+  - partial_completion
+  - interrupted_operation
+  domains:
+  - saas
+signals:
+- The parent reports canceled while a test job remains pending.
+hypotheses:
+- A scheduled effect ignores the canceled parent revision.
+exploration:
+- Schedule a disposable action targeting a local sink.
+- Cancel before the cutoff and release the approved scheduler fixture.
+oracles:
+- basis: documented_contract
+  check: Effects covered by timely cancellation do not complete after successful cancellation.
+  uncertainty: Confirm the scheduler clock, cutoff and whether the job had already committed.
+expected_behavior: Scheduled effects follow the acknowledged cancellation scope.
+evidence:
+- Schedule and cancel timestamps
+- Cutoff
+- Sink observations
+false_positives:
+- A previously committed effect can arrive after cancellation.
+safety:
+- Use only authorized test environments and synthetic records. Retain sanitized evidence.
+related_patterns:
+- STATE-004
+- RACE-008
+related_heuristics:
+- HEUR-003
+- HEUR-008
+tags:
+- cancel_leaves_downstream_work_scheduled
+references:
+- istqb
+- sbtm

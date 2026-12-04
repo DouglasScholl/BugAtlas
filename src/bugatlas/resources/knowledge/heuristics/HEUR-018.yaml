@@ -1,0 +1,30 @@
+id: HEUR-018
+name: Find a transformation invariant
+schema_version: '1.0'
+knowledge_version: 1.0.0
+status: active
+review_status: needs_human_review
+description: Choose an input transformation with a predictable relationship between outputs.
+reasoning_principle: The relationship can be checked even if the exact answer is costly to compute.
+applicability:
+- A documented property holds under a specific change.
+exploration_questions:
+- What property should remain equal or change by a known amount?
+compatible_categories:
+- business_logic
+- search_filtering
+- file_handling
+components:
+- data_table
+- search_field
+- file_export
+operations:
+- sort
+- search
+- export
+examples:
+- Reorder independent synthetic rows and compare their aggregate total.
+limitations:
+- A transformation may invalidate the assumptions that make the relationship hold.
+references:
+- metamorphic

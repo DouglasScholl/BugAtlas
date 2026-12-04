@@ -1,0 +1,63 @@
+id: DATA-012
+name: Record Key Reuse Revives Old Association
+schema_version: '1.0'
+knowledge_version: 1.0.0
+status: active
+review_status: needs_human_review
+category: data_integrity
+secondary_categories:
+- state_workflow
+description: Reusing a descriptive identifier associates a new record with old related data.
+failure_mechanism: A link uses a reusable business code as though it were permanent identity.
+impact: New items can inherit links or history belonging to archived items.
+risk:
+  default: high
+  rationale: The scenario can silently compromise a durable result or block an important task.
+applicability:
+  applies_when:
+  - The application allows a code to be reused for a documented new record.
+  does_not_apply_when:
+  - The create operation intentionally reinstates the same identity.
+  components:
+  - data_table
+  - form
+  operations:
+  - delete
+  - create
+  - read
+  conditions:
+  - identity_change
+  - historical_data
+  domains:
+  - inventory
+signals:
+- The new record opens with prior unrelated child history.
+hypotheses:
+- A lookup conflates a reused external code and stable primary identity.
+exploration:
+- Archive a disposable item and create a documented new one with the same permissible code.
+- Inspect both identity and exposed relationships.
+oracles:
+- basis: state_invariant
+  check: Fresh record identity acquires only documented inherited relationships.
+  uncertainty: Verify that the flow creates a new record rather than unarchiving the original.
+expected_behavior: Old links stay with their original identity unless the contract migrates them.
+evidence:
+- Old and new IDs
+- Reused code
+- Relationship evidence
+false_positives:
+- An explicit resurrection route can preserve history by design.
+safety:
+- Use only authorized test environments and synthetic records. Retain sanitized evidence.
+related_patterns:
+- DATA-003
+- INPUT-009
+related_heuristics:
+- HEUR-017
+- HEUR-019
+tags:
+- record_key_reuse_revives_old_association
+references:
+- crud
+- oracles

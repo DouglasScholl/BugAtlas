@@ -22,6 +22,14 @@ Planned capabilities include heuristic combinations, session tracking, coverage 
 
 ## Current status
 
+### Install
+
+BugAtlas can be installed from a private wheel without cloning the repository. Its MCP server
+starts with `bugatlas mcp serve`, discovers its bundled catalog, and initializes local storage
+automatically. See the [installation guide](docs/INSTALLATION.md) for private artifacts,
+Windows/Codex setup, Agent Skills, diagnostics and upgrade steps. A Brazilian Portuguese guide
+is available at [docs/INSTALACAO.md](docs/INSTALACAO.md). No public package is published.
+
 Phase 02 provides 100 original defect patterns across 12 categories and 25 reusable testing heuristics. The catalog records applicability, expected behavior, observations, test oracles, uncertainty, evidence and false positives. Its versioned YAML is validated with Pydantic and checked for taxonomy and cross-reference consistency. All initial entries are marked for independent human QA review. [Catalog guide](knowledge/README.md) · [Project state](docs/PROJECT_STATE.md)
 
 Phase 03 adds structured, lexical and hybrid retrieval, a derived SQLite FTS5 index, contextual explanations and related knowledge lookup. See the [retrieval guide](docs/RETRIEVAL.md) for examples and the [evaluation summary](docs/RETRIEVAL_EVALUATION.md) for measured results.

@@ -52,16 +52,27 @@ TOOLS = KNOWLEDGE_TOOLS | {
 def test_startup_policies(tmp_path: Path) -> None:
     root = tmp_path / "knowledge"
     index = tmp_path / "cache.db"
+    sessions = tmp_path / "sessions.sqlite3"
     with pytest.raises(CatalogValidationError):
-        create_server(ServerConfig(root=root, index=index))
+        create_server(ServerConfig(root=root, index=index, session_store=sessions))
     copytree(ROOT, root)
     with pytest.raises(ValueError, match="exceeds"):
         create_server(
-            ServerConfig(root=root, index=index, default_limit=8, max_limit=4)
+            ServerConfig(
+                root=root,
+                index=index,
+                default_limit=8,
+                max_limit=4,
+                session_store=sessions,
+            )
         )
     with pytest.raises(IndexError):
-        create_server(ServerConfig(root=root, index=index, freshness="require"))
-    create_server(ServerConfig(root=root, index=index))
+        create_server(
+            ServerConfig(
+                root=root, index=index, freshness="require", session_store=sessions
+            )
+        )
+    create_server(ServerConfig(root=root, index=index, session_store=sessions))
     assert index.is_file()
     pattern = root / "patterns" / "data_integrity" / "DATA-001.yaml"
     value = pattern.read_text(encoding="utf-8")
@@ -70,19 +81,31 @@ def test_startup_policies(tmp_path: Path) -> None:
         encoding="utf-8",
     )
     with pytest.raises(IndexError, match="changed"):
-        create_server(ServerConfig(root=root, index=index, freshness="require"))
-    create_server(ServerConfig(root=root, index=index))
+        create_server(
+            ServerConfig(
+                root=root, index=index, freshness="require", session_store=sessions
+            )
+        )
+    create_server(ServerConfig(root=root, index=index, session_store=sessions))
     index.write_bytes(b"broken")
-    create_server(ServerConfig(root=root, index=index))
-    create_server(ServerConfig(root=root, index=index, freshness="require"))
+    create_server(ServerConfig(root=root, index=index, session_store=sessions))
+    create_server(
+        ServerConfig(
+            root=root, index=index, freshness="require", session_store=sessions
+        )
+    )
     pattern.write_text("[malformed", encoding="utf-8")
     with pytest.raises(CatalogValidationError):
-        create_server(ServerConfig(root=root, index=index))
+        create_server(ServerConfig(root=root, index=index, session_store=sessions))
 
 
 def test_mcp_tools(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
     index = tmp_path / "index.db"
-    server = create_server(ServerConfig(root=ROOT, index=index))
+    server = create_server(
+        ServerConfig(
+            root=ROOT, index=index, session_store=tmp_path / "sessions.sqlite3"
+        )
+    )
     query = {
         "text": "silent partial persistence",
         "limit": 3,
@@ -245,6 +268,8 @@ def test_stdio_protocol(tmp_path: Path) -> None:
             str(ROOT),
             "--index",
             str(tmp_path / "stdio.db"),
+            "--session-store",
+            str(tmp_path / "stdio-sessions.sqlite3"),
         ],
     )
     stderr = io.StringIO()
@@ -386,6 +411,7 @@ def test_cli_precedence(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None
     def capture(config: ServerConfig) -> FakeServer:
         assert config.root == ROOT
         assert config.index == tmp_path / "cli.sqlite3"
+        assert config.session_store == tmp_path / "cli-sessions.sqlite3"
         assert config.default_limit == 2
         return FakeServer()
 
@@ -401,6 +427,8 @@ def test_cli_precedence(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None
                 str(ROOT),
                 "--index",
                 str(tmp_path / "cli.sqlite3"),
+                "--session-store",
+                str(tmp_path / "cli-sessions.sqlite3"),
             ]
         )
         == 0
@@ -410,7 +438,13 @@ def test_cli_precedence(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None
 def test_legacy_catalog_with_no_combination_rules(tmp_path: Path) -> None:
     root = tmp_path / "legacy"
     copytree(ROOT, root, ignore=lambda _, names: {"rules"} & set(names))
-    server = create_server(ServerConfig(root=root, index=tmp_path / "legacy.db"))
+    server = create_server(
+        ServerConfig(
+            root=root,
+            index=tmp_path / "legacy.db",
+            session_store=tmp_path / "legacy-sessions.sqlite3",
+        )
+    )
 
     async def exercise() -> None:
         async with create_connected_server_and_client_session(server) as session:

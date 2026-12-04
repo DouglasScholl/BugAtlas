@@ -1,0 +1,64 @@
+id: INPUT-008
+name: Validation Error Survives Correction
+schema_version: '1.0'
+knowledge_version: 1.0.0
+status: active
+review_status: needs_human_review
+category: input_validation
+secondary_categories:
+- ui_accessibility
+description: A corrected field continues to block progression with an obsolete error.
+failure_mechanism: The error cache invalidates for an action other than the documented editing path.
+impact: Users cannot finish valid submissions without restarting the form.
+risk:
+  default: medium
+  rationale: The mismatch can materially change a user decision or require rework.
+applicability:
+  applies_when:
+  - Validation is expected to update on edit, blur or resubmit.
+  does_not_apply_when:
+  - The remaining message refers to a separate violated rule.
+  components:
+  - form
+  - text_input
+  operations:
+  - update
+  - submit
+  conditions:
+  - repeated_interaction
+  - dependent_values
+  domains:
+  - generic_web
+signals:
+- A fresh draft succeeds with the same corrected values.
+hypotheses:
+- Correction updates the record state while the submit gate still reads the earlier error.
+exploration:
+- Enter a known invalid synthetic value.
+- Correct it and trigger the documented revalidation.
+- Compare with an equivalent fresh draft.
+oracles:
+- basis: equivalent_operation
+  check: Both drafts with the same admissible values pass the same validation stage.
+  uncertainty: Identify the required revalidation trigger and any hidden errors.
+expected_behavior: Current validation reflects current values after the defined trigger.
+evidence:
+- Prior error
+- Trigger
+- Corrected and fresh draft results
+false_positives:
+- Prior errors may persist visually until the required validation event.
+safety:
+- Use only authorized test environments and synthetic records. Retain sanitized evidence.
+related_patterns:
+- UI-005
+- STATE-003
+related_heuristics:
+- HEUR-004
+- HEUR-022
+tags:
+- validation_error_survives_correction
+references:
+- metamorphic
+- exploratory
+- istqb

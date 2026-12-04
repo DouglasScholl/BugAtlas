@@ -13,6 +13,7 @@ from pydantic import TypeAdapter, ValidationError
 
 from .heuristic_engine import HeuristicEngine
 from .knowledge import CatalogValidationError
+from .paths import knowledge_dir
 from .retrieval import Retrieval
 from .retrieval_index import IndexError as RetrievalIndexError
 from .retrieval_index import fingerprint
@@ -41,7 +42,7 @@ def add_session_commands(
 ) -> None:
     root = modules.add_parser("sessions", help="Manage local exploratory sessions")
     root.add_argument("--store", type=Path)
-    root.add_argument("--root", type=Path, default=Path("knowledge"))
+    root.add_argument("--root", type=Path, default=knowledge_dir())
     root.add_argument("--index", type=Path)
     actions = root.add_subparsers(dest="action", required=True)
     for action in (

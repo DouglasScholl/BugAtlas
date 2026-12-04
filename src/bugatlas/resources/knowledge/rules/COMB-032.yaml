@@ -1,0 +1,35 @@
+id: "COMB-032"
+name: "Correct one field and preserve the rest of the draft"
+schema_version: "1.0"
+knowledge_version: "1.0.0"
+status: "active"
+review_status: "needs_human_review"
+category: "resilience"
+mechanism: "recover_validation_preserves_draft"
+description: "Correcting one rejected field may clear another valid draft value or leave a stale validation indicator."
+reasoning_principle: "Use the validation rules and stated retention policy during correction."
+requires:
+  components: ["form","numeric_input"]
+  operations: ["update","submit"]
+  facts: ["editable_record","documented_rule"]
+optional_signals:
+  facts: ["feature_dependency"]
+conditions: ["boundary_values","dependent_values"]
+patterns: ["RECOV-002","INPUT-008"]
+heuristics: ["HEUR-002","HEUR-013"]
+hypothesis: "During {operations} on {components}, consider {condition}. Correcting one rejected field may clear another valid draft value or leave a stale validation indicator."
+investigation: "Prepare a permitted synthetic draft with one recoverable validation message, correct only that field and inspect the other values."
+oracle:
+  basis: "documented_contract"
+  check: "Use the validation rules and stated retention policy during correction."
+  uncertainty: "Dependent fields may intentionally clear when their controlling value changes."
+evidence: ["Draft values, validation message and state after exactly one correction."]
+prerequisites: ["An editable synthetic draft and a documented recoverable validation case."]
+impact: "Users may need to re-enter valid information or cannot progress."
+risk:
+  default: "medium"
+  rationale: "Users may need to re-enter valid information or cannot progress."
+alternatives: ["Dependent fields may intentionally clear when their controlling value changes."]
+safety: ["Use only authorized functional workflows and dedicated synthetic data. Confirm prerequisites and scope before taking any action."]
+cost: "low"
+references: ["oracles","exploratory","nist"]

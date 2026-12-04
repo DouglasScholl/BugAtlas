@@ -1,0 +1,62 @@
+id: SEARCH-004
+name: Combination Uses Union Instead of Intersection
+schema_version: '1.0'
+knowledge_version: 1.0.0
+status: active
+review_status: needs_human_review
+category: search_filtering
+secondary_categories:
+- business_logic
+description: Independent filters combine with the wrong Boolean operation.
+failure_mechanism: The query builder flattens distinct predicate groups into a single union.
+impact: Results can include records that satisfy only part of the intended filter.
+risk:
+  default: medium
+  rationale: The mismatch can materially change a user decision or require rework.
+applicability:
+  applies_when:
+  - The filter contract defines intersection across two fields.
+  does_not_apply_when:
+  - The search mode explicitly matches any active criterion.
+  components:
+  - search_field
+  - multi_select
+  operations:
+  - filter
+  - search
+  conditions:
+  - dependent_values
+  - equivalent_paths
+  domains:
+  - generic_web
+signals:
+- Each filter works alone while the combination is too broad.
+hypotheses:
+- A combination treats separate field conditions as alternatives.
+exploration:
+- Create four small records covering both, each alone and neither.
+- Apply each filter separately and together.
+oracles:
+- basis: independent_calculation
+  check: Derive expected membership from the documented Boolean expression over fixture rows.
+  uncertainty: Choices within one field may use union while different fields intersect.
+expected_behavior: Combined filters apply the declared grouping and Boolean operators.
+evidence:
+- Fixture truth table
+- Selected criteria
+- Result identities
+false_positives:
+- Search syntax or a matching mode can intentionally change combination rules.
+safety:
+- Use only authorized test environments and synthetic records. Retain sanitized evidence.
+related_patterns:
+- SEARCH-001
+- RULE-002
+related_heuristics:
+- HEUR-012
+- HEUR-016
+tags:
+- combination_uses_union_instead_of_intersection
+references:
+- nist
+- istqb

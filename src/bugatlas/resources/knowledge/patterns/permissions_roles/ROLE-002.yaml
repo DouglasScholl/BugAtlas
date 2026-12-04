@@ -1,0 +1,64 @@
+id: ROLE-002
+name: Switching Work Context Loses Valid Role
+schema_version: '1.0'
+knowledge_version: 1.0.0
+status: active
+review_status: needs_human_review
+category: permissions_roles
+secondary_categories:
+- state_workflow
+description: A user's role in the new permitted workspace is replaced by the role in the previous workspace.
+failure_mechanism: Capability caching is keyed only by user identity.
+impact: A user cannot perform intended duties in another assigned workspace.
+risk:
+  default: medium
+  rationale: The mismatch can materially change a user decision or require rework.
+applicability:
+  applies_when:
+  - One synthetic actor is assigned distinct legitimate roles in two configured workspaces.
+  does_not_apply_when:
+  - Role is intentionally global across workspaces.
+  components:
+  - authentication_session
+  - navigation
+  operations:
+  - navigate
+  - refresh
+  conditions:
+  - identity_change
+  - stale_state
+  domains:
+  - saas
+signals:
+- A permitted task is absent only after switching from another workspace.
+hypotheses:
+- Workspace context does not invalidate cached affordances.
+exploration:
+- Compare direct entry and normal switching into a workspace where the actor has a fixture assignment.
+- Compare the intended allowed action.
+oracles:
+- basis: equivalent_operation
+  check: After context settles, both entry routes present the legitimate actions for that workspace.
+  uncertainty: Global and scoped privileges may interact in the matrix.
+expected_behavior: The active workspace applies its own effective role policy.
+evidence:
+- Workspace identifiers
+- Assigned roles
+- Entry routes and visible actions
+false_positives:
+- The prior screen may remain visible during a documented switch transition.
+safety:
+- Use only authorized test environments and synthetic records. Retain sanitized evidence.
+- Use only assigned synthetic accounts through documented, permitted workflows.
+related_patterns:
+- ROLE-001
+- ROLE-005
+related_heuristics:
+- HEUR-025
+- HEUR-013
+tags:
+- switching_work_context_loses_valid_role
+references:
+- istqb
+- oracles
+- sbtm

@@ -1,0 +1,66 @@
+name: Private release preparation
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Version in pyproject.toml to prepare
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Check out the private repository
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Set up uv and Python
+        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          version: "0.13.9"
+          python-version: "3.12"
+          enable-cache: false
+      - name: Validate version and changelog
+        env:
+          RELEASE_VERSION: ${{ inputs.version }}
+        run: python scripts/validate-release-metadata.py "$RELEASE_VERSION"
+      - name: Install locked development dependencies
+        run: uv sync --locked
+      - name: Run repository quality gates
+        run: |
+          uv run --locked ruff check .
+          uv run --locked ruff format --check .
+          uv run --locked mypy src
+          uv run --locked bugatlas skills validate
+          uv run --locked python scripts/validate-package-resources.py
+          uv run --locked bugatlas skills validate-evaluation
+          uv run --locked bugatlas knowledge validate
+          uv run --locked bugatlas knowledge rules validate
+          uv run --locked python scripts/evaluate-hypotheses.py --smoke --output "${RUNNER_TEMP}/bugatlas-hypotheses.json"
+          uv run --locked bugatlas index build --index "${RUNNER_TEMP}/bugatlas.sqlite3"
+          uv run --locked bugatlas index validate --index "${RUNNER_TEMP}/bugatlas.sqlite3"
+          uv run --locked python scripts/evaluate-retrieval.py --smoke
+          uv run --locked python scripts/demo-mcp.py --smoke --output "${RUNNER_TEMP}/bugatlas-mcp.json"
+          uv run --locked python scripts/demo-sessions.py --output "${RUNNER_TEMP}/bugatlas-session-demo.json"
+          uv run --locked pytest
+      - name: Build distributions
+        run: uv build --clear --out-dir dist
+      - name: Validate bundled resources and archives
+        run: |
+          uv run --locked python scripts/validate-package-resources.py
+          python scripts/validate-distributions.py
+      - name: Install and smoke test distributions
+        run: python scripts/smoke-distributions.py
+      - name: Store private release candidate artifacts
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: bugatlas-release-candidate-${{ inputs.version }}-${{ github.sha }}
+          path: dist/
+          if-no-files-found: error
+          retention-days: 30

@@ -1,0 +1,62 @@
+id: UI-006
+name: Zoom Conceals Primary Action
+schema_version: '1.0'
+knowledge_version: 1.0.0
+status: active
+review_status: needs_human_review
+category: ui_accessibility
+secondary_categories:
+- state_workflow
+description: A required action becomes unreachable at a supported narrow viewport or zoom level.
+failure_mechanism: A fixed container clips lower content without providing scrolling or reflow.
+impact: Users who magnify content can be unable to finish the workflow.
+risk:
+  default: medium
+  rationale: The mismatch can materially change a user decision or require rework.
+applicability:
+  applies_when:
+  - The form is subject to reflow expectations in the tested viewport.
+  does_not_apply_when:
+  - The content region qualifies for an essential two-dimensional layout exception.
+  components:
+  - modal
+  - form
+  operations:
+  - navigate
+  - submit
+  conditions:
+  - assistive_input
+  - boundary_values
+  domains:
+  - generic_web
+signals:
+- A focused primary action lies outside any reachable viewport area.
+hypotheses:
+- The action stays beneath a fixed-height overlay after magnification.
+exploration:
+- Open a disposable form at the stated supported viewport and zoom.
+- Use normal scrolling and keyboard navigation to reach all required fields and actions.
+oracles:
+- basis: accessibility_standard
+  check: Evaluate loss of information or functionality against relevant WCAG Reflow conditions.
+  uncertainty: Record viewport and zoom conditions, including any essential layout exception.
+expected_behavior: Required actions remain reachable via supported presentation and input modes.
+evidence:
+- Viewport and zoom
+- Layout and scroll state
+- Focused element
+false_positives:
+- An action below the fold is usable if it remains reachable.
+safety:
+- Use only authorized test environments and synthetic records. Retain sanitized evidence.
+related_patterns:
+- UI-001
+- UI-008
+related_heuristics:
+- HEUR-020
+- HEUR-023
+tags:
+- zoom_conceals_primary_action
+references:
+- wcag
+- sfdpot

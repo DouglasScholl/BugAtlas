@@ -1,0 +1,64 @@
+id: RACE-003
+name: Independent Edits Overwrite Each Other
+schema_version: '1.0'
+knowledge_version: 1.0.0
+status: active
+review_status: needs_human_review
+category: concurrency_timing
+secondary_categories:
+- data_integrity
+description: Two authorized edits to distinct fields cause one update to disappear.
+failure_mechanism: The later editor sends a stale full snapshot through a field-level edit path.
+impact: A participant can silently lose recently saved changes.
+risk:
+  default: high
+  rationale: The scenario can silently compromise a durable result or block an important task.
+applicability:
+  applies_when:
+  - The contract promises independent field edits or conflict handling.
+  does_not_apply_when:
+  - Last-writer-wins for whole-object replacement is explicit and visible.
+  components:
+  - form
+  - data_table
+  operations:
+  - update
+  - read
+  conditions:
+  - multiple_sessions
+  - conflicting_changes
+  domains:
+  - crm
+signals:
+- A saved marker disappears after a separate editor changes a different field.
+hypotheses:
+- A stale field is included in the later operation's write set.
+exploration:
+- Open one disposable record in two assigned sessions.
+- Update field A, then field B from the older view.
+- Reopen and inspect both fields or conflict feedback.
+oracles:
+- basis: documented_contract
+  check: Check whether the contract merges distinct edits or reports conflicts.
+  uncertainty: A documented full replace can intentionally overwrite earlier fields.
+expected_behavior: Independent changes are preserved or a resolvable conflict is surfaced.
+evidence:
+- Initial revision
+- Session action order
+- Final values and feedback
+false_positives:
+- Automatic normalization can change a value independently of contention.
+safety:
+- Use only authorized test environments and synthetic records. Retain sanitized evidence.
+- Bound activity to the fixture described. Use approved test controls for timing or failure.
+related_patterns:
+- DATA-002
+- RACE-007
+related_heuristics:
+- HEUR-019
+- HEUR-011
+tags:
+- independent_edits_overwrite_each_other
+references:
+- oracles
+- sfdpot

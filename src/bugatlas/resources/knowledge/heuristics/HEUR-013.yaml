@@ -1,0 +1,32 @@
+id: HEUR-013
+name: Separate transient from durable failures
+schema_version: '1.0'
+knowledge_version: 1.0.0
+status: active
+review_status: needs_human_review
+description: Compare an early observation with one after the documented readiness point.
+reasoning_principle: Eventual convergence and a permanent divergence call for different conclusions.
+applicability:
+- The application exposes an intermediate status or a known convergence interval.
+exploration_questions:
+- What completion signal or time bound makes the second observation conclusive?
+compatible_categories:
+- resilience
+- concurrency_timing
+- integration
+- data_integrity
+components:
+- notification
+- background_job
+- dashboard
+operations:
+- refresh
+- read
+- retry
+examples:
+- Read a test projection while a job is pending and again after it reports completion.
+limitations:
+- Without a reliable readiness criterion, classify the result as uncertain.
+references:
+- oracles
+- sbtm

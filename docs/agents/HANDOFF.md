@@ -8,6 +8,7 @@ Use the [handoff template](../../templates/HANDOFF.md) to record a transfer. Kee
 | TASK-002 | [Knowledge foundation](#task-002--knowledge-foundation) | `fix/knowledge-foundation-remediation` | 2026-11-30 |
 | TASK-003 | [Contextual knowledge retrieval](#task-003--contextual-knowledge-retrieval) | `feat/contextual-retrieval-engine` | 2026-11-30 |
 | TASK-004 | [MCP STDIO adapter](#task-004--mcp-stdio-adapter) | `feat/mcp-server` | 2026-12-01 |
+| TASK-008 | [Packaging and installation experience](#task-008--packaging-and-installation-experience) | `feat/distribution-and-installation` | 2026-12-04 |
 
 ## TASK-001 — Repository bootstrap
 
@@ -67,3 +68,29 @@ Use the [handoff template](../../templates/HANDOFF.md) to record a transfer. Kee
 - Evidence — [local results](CHECKPOINTS.md#task-007--session-verification) and the [executed recovery demonstration](../../evaluation/sessions/stdio-demo.json).
 - Open review — verify hosted checks and repository safeguards on the current PR, then obtain independent workflow approval. Recorded measurements describe local fixture mechanics and latency.
 - Next action — integrate Phase 07 through the established review workflow. The Phase 08 autonomous benchmark needs separate authorization.
+
+## TASK-008 — Packaging and installation experience
+
+- Authorization — the user requested Phase 09.3 implementation, private distribution
+  preparation, validation and documentation. Package publication is expressly prohibited.
+- Base and branch — baseline `6c1d020` was on `work`; implementation is on
+  `feat/distribution-and-installation`.
+- Predecessor review — project state, task board, architecture, standards, ADR index, tests,
+  roadmap, handoff and checkpoints were read. The recorded project state named Phase 07 as
+  current. No implementation or completion records for Phase 09.1 or 09.2 were present in
+  this checkout, so their review remains unverified.
+- Implementation — bundled catalog and skills, `importlib.resources` discovery, platform
+  cache/data/config/log paths, automatic index and session initialization, `doctor`, skills
+  list/install/uninstall, package resource checks, artifact validation and isolated smoke
+  scripts, private three-OS distribution workflow, manual private release-preparation workflow,
+  and bilingual installation guides. See [ADR 0010](../decisions/0010-portable-package-and-user-storage.md).
+- Validation — 226 tests passed on Linux/CPython 3.12.14; lint, formatting, Mypy, pip/pipx/uv
+  local installs, source and wheel smoke checks, and MCP SDK handshake/tool invocation passed.
+  Actual sizes and smoke timings are recorded in the [checkpoint](CHECKPOINTS.md#task-008--packaging-and-installation-experience).
+  Do not report unobserved hosted platform results as successful.
+- Constraints — only Linux with CPython 3.12 is available locally. Check current GitHub
+  permissions and safeguards before PR creation. Do not bypass them. Do not publish a package,
+  marketplace listing or public release. Do not start Phase 09.4.
+- Next action — inspect the complete diff, commit the validated work, push the feature branch,
+  and open a private PR if repository access and safeguards allow. Review hosted Linux,
+  Windows and macOS checks and obtain the required independent approval before merge.

@@ -1,0 +1,62 @@
+id: TIME-001
+name: Local Day Filter Uses UTC Day
+schema_version: '1.0'
+knowledge_version: 1.0.0
+status: active
+review_status: needs_human_review
+category: date_localization
+secondary_categories:
+- search_filtering
+description: A date filter interprets a local business day as a UTC calendar date.
+failure_mechanism: The query constructs day bounds before resolving the chosen time zone.
+impact: Records close to local midnight can appear in the wrong working day.
+risk:
+  default: high
+  rationale: The scenario can silently compromise a durable result or block an important task.
+applicability:
+  applies_when:
+  - Records store instants and the date filter promises a defined local day.
+  does_not_apply_when:
+  - The report explicitly uses UTC day boundaries.
+  components:
+  - date_picker
+  - search_field
+  operations:
+  - filter
+  - read
+  conditions:
+  - timezone_variation
+  - boundary_values
+  domains:
+  - scheduling
+signals:
+- An item displayed just after local midnight appears under the previous selected date.
+hypotheses:
+- Bounds are built from UTC midnight instead of local midnight converted to an instant.
+exploration:
+- Choose a test zone with a known offset and create records on both sides of local midnight.
+- Apply the date filter and compare membership.
+oracles:
+- basis: independent_calculation
+  check: Convert local day start and next day start to instants using the configured zone.
+  uncertainty: Confirm which zone governs the filter and distinguish inclusive end semantics.
+expected_behavior: The query includes the instants belonging to the specified local day.
+evidence:
+- Zone
+- Fixture instants and displayed dates
+- Matched IDs
+false_positives:
+- A tenant report may explicitly use headquarters or UTC dates.
+safety:
+- Use only authorized test environments and synthetic records. Retain sanitized evidence.
+related_patterns:
+- TIME-003
+- TIME-004
+related_heuristics:
+- HEUR-007
+- HEUR-019
+tags:
+- local_day_filter_uses_utc_day
+references:
+- istqb
+- oracles

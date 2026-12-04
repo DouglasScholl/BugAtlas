@@ -1,0 +1,29 @@
+id: HEUR-020
+name: Try alternative interaction modes
+schema_version: '1.0'
+knowledge_version: 1.0.0
+status: active
+review_status: needs_human_review
+description: Exercise the same user goal with keyboard or assistive output available in the test environment.
+reasoning_principle: Interaction semantics can fail while pointer and visual behavior appear normal.
+applicability:
+- The goal uses a perceivable or operable user interface.
+exploration_questions:
+- Can the user discover, operate and recover from errors through this mode?
+compatible_categories:
+- ui_accessibility
+- input_validation
+components:
+- modal
+- form
+- dropdown
+operations:
+- navigate
+- submit
+- cancel
+examples:
+- Complete a keyboard-only selection and confirm the announced role and selected state.
+limitations:
+- Evidence can vary with the browser and assistive technology combination.
+references:
+- wcag

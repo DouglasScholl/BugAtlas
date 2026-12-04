@@ -1,0 +1,35 @@
+id: "COMB-004"
+name: "Check each acknowledged field through a durable read"
+schema_version: "1.0"
+knowledge_version: "1.0.0"
+status: "active"
+review_status: "needs_human_review"
+category: "data_integrity"
+mechanism: "partial_acknowledged_write"
+description: "An acknowledged edit of several independent values may persist only a subset of the changes."
+reasoning_principle: "Compare each expected persisted value with the independent read."
+requires:
+  components: ["form"]
+  operations: ["update","read"]
+  facts: ["editable_record","durable_read"]
+optional_signals:
+  facts: ["documented_rule"]
+conditions: ["partial_completion"]
+patterns: ["DATA-001"]
+heuristics: ["HEUR-005","HEUR-006"]
+hypothesis: "During {operations} on {components}, consider {condition}. An acknowledged edit of several independent values may persist only a subset of the changes."
+investigation: "Change two distinct values on one fixture record and read them after the documented completion and visibility point."
+oracle:
+  basis: "documented_contract"
+  check: "Compare each expected persisted value with the independent read."
+  uncertainty: "Fields can have different documented persistence or normalization rules."
+evidence: ["Both submitted values, completion signal and reopened values."]
+prerequisites: ["Two editable synthetic values and an approved durable read."]
+impact: "An acknowledgement may hide missing updates."
+risk:
+  default: "high"
+  rationale: "An acknowledgement may hide missing updates."
+alternatives: ["Fields can have different documented persistence or normalization rules."]
+safety: ["Use only authorized functional workflows and dedicated synthetic data. Confirm prerequisites and scope before taking any action."]
+cost: "low"
+references: ["oracles","exploratory"]

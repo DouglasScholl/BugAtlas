@@ -1,0 +1,35 @@
+id: "COMB-019"
+name: "Summary and detail at a common snapshot"
+schema_version: "1.0"
+knowledge_version: "1.0.0"
+status: "active"
+review_status: "needs_human_review"
+category: "data_integrity"
+mechanism: "cross_view_snapshot_alignment"
+description: "Summary and detail may represent different revisions once their documented freshness window expires."
+reasoning_principle: "Use the same entity scope and expected snapshot time for both views."
+requires:
+  components: ["dashboard","data_table"]
+  operations: ["read","refresh"]
+  facts: ["multiple_views","existing_record"]
+optional_signals:
+  facts: ["documented_rule"]
+conditions: ["equivalent_paths","stale_state"]
+patterns: ["DATA-010"]
+heuristics: ["HEUR-009","HEUR-013"]
+hypothesis: "During {operations} on {components}, consider {condition}. Summary and detail may represent different revisions once their documented freshness window expires."
+investigation: "Read two authorized views that describe the same synthetic population and compare them after the shared freshness condition."
+oracle:
+  basis: "equivalent_operation"
+  check: "Use the same entity scope and expected snapshot time for both views."
+  uncertainty: "A documented freshness or population difference can explain the mismatch."
+evidence: ["View filters, timestamps, underlying fixture population and both counts."]
+prerequisites: ["Two comparable views and a known fixture revision."]
+impact: "Users may make decisions using conflicting totals."
+risk:
+  default: "medium"
+  rationale: "Users may make decisions using conflicting totals."
+alternatives: ["A documented freshness or population difference can explain the mismatch."]
+safety: ["Use only authorized functional workflows and dedicated synthetic data. Confirm prerequisites and scope before taking any action."]
+cost: "low"
+references: ["metamorphic","exploratory","nist"]

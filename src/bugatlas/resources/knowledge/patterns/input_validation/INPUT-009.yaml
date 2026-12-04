@@ -1,0 +1,62 @@
+id: INPUT-009
+name: Identifier Normalization Merges Distinct Values
+schema_version: '1.0'
+knowledge_version: 1.0.0
+status: active
+review_status: needs_human_review
+category: input_validation
+secondary_categories:
+- data_integrity
+description: Normalization removes characters that are significant for record identity.
+failure_mechanism: A presentation transformation is reused for the identity key.
+impact: Two inventory items can be treated as one logical item.
+risk:
+  default: high
+  rationale: The scenario can silently compromise a durable result or block an important task.
+applicability:
+  applies_when:
+  - The identifier contract distinguishes punctuation or casing.
+  does_not_apply_when:
+  - The domain intentionally treats the two forms as aliases.
+  components:
+  - text_input
+  - form
+  operations:
+  - create
+  - read
+  conditions:
+  - equivalent_paths
+  - locale_variation
+  domains:
+  - inventory
+signals:
+- A second distinct identifier is rejected as a duplicate or maps to the first row.
+hypotheses:
+- Canonicalization loses a domain-significant difference.
+exploration:
+- Create two authorized fixture records with IDs that differ by one meaningful character.
+- Reopen each by its ordinary lookup and compare record identities.
+oracles:
+- basis: documented_contract
+  check: Identity remains distinct for values defined as distinct by the identifier specification.
+  uncertainty: Confirm case folding, punctuation rules and normalization before concluding.
+expected_behavior: Canonicalization follows the declared identity rules.
+evidence:
+- Identifier rule
+- Submitted codes
+- Returned record IDs
+false_positives:
+- An apparent distinction may be deliberately insignificant for this namespace.
+safety:
+- Use only authorized test environments and synthetic records. Retain sanitized evidence.
+related_patterns:
+- DATA-012
+- TIME-005
+related_heuristics:
+- HEUR-002
+- HEUR-019
+tags:
+- identifier_normalization_merges_distinct_values
+references:
+- exploratory
+- oracles

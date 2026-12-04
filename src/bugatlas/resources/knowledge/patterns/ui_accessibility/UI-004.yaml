@@ -1,0 +1,63 @@
+id: UI-004
+name: Async Status Change Is Unannounced
+schema_version: '1.0'
+knowledge_version: 1.0.0
+status: active
+review_status: needs_human_review
+category: ui_accessibility
+secondary_categories:
+- resilience
+description: A status updates visually without being available through the supported assistive channel.
+failure_mechanism: The dynamic update does not use the application semantics for status changes.
+impact: A user may miss completion and repeat or abandon the task.
+risk:
+  default: medium
+  rationale: The mismatch can materially change a user decision or require rework.
+applicability:
+  applies_when:
+  - A non-focus-taking completion message is communicated visually.
+  does_not_apply_when:
+  - The message opens a context that intentionally receives focus or already announces the result elsewhere.
+  components:
+  - notification
+  - background_job
+  operations:
+  - submit
+  - read
+  conditions:
+  - assistive_input
+  - slow_response
+  domains:
+  - generic_web
+signals:
+- A visible success message produces no equivalent status indication.
+hypotheses:
+- The application updates text outside the declared status semantics.
+exploration:
+- Trigger one small fixture operation and observe the completion without moving focus.
+- Check both semantic exposure and supported assistive output.
+oracles:
+- basis: accessibility_standard
+  check: Compare non-focus status exposure with applicable WCAG Status Messages criteria.
+  uncertainty: Browser and assistive settings can suppress or reorder announcements independently.
+expected_behavior: The user can perceive the relevant completion through the supported interaction mode.
+evidence:
+- Action and focus
+- Status update
+- Accessible event or output
+false_positives:
+- An equivalent result announcement can satisfy the purpose without repeating identical text.
+safety:
+- Use only authorized test environments and synthetic records. Retain sanitized evidence.
+related_patterns:
+- RECOV-003
+- UI-005
+related_heuristics:
+- HEUR-020
+- HEUR-013
+tags:
+- async_status_change_is_unannounced
+references:
+- wcag
+- oracles
+- sbtm

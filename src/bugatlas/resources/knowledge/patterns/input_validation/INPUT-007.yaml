@@ -1,0 +1,63 @@
+id: INPUT-007
+name: Default Inserted After Validation
+schema_version: '1.0'
+knowledge_version: 1.0.0
+status: active
+review_status: needs_human_review
+category: input_validation
+secondary_categories:
+- business_logic
+description: A default applied after validation is never checked for current eligibility.
+failure_mechanism: Default injection and validation execute in a different order for omitted values.
+impact: Equivalent records can take different policy routes due to a hidden substituted value.
+risk:
+  default: medium
+  rationale: The mismatch can materially change a user decision or require rework.
+applicability:
+  applies_when:
+  - An optional field has a configurable default constrained by another rule.
+  does_not_apply_when:
+  - The default is explicitly exempt from the constraint.
+  components:
+  - dropdown
+  - form
+  operations:
+  - create
+  - submit
+  conditions:
+  - empty_data
+  - configuration_change
+  domains:
+  - saas
+signals:
+- Omitting a choice succeeds while explicitly choosing the same value fails.
+hypotheses:
+- The omission route applies a configured value without rechecking eligibility.
+exploration:
+- Configure a disposable default with a documented eligibility constraint.
+- Submit paired drafts with the value omitted and supplied explicitly.
+oracles:
+- basis: equivalent_operation
+  check: Compare the effective value and eligibility in both paths under the same configuration.
+  uncertainty: An inherited value can be intentionally resolved at a later stage.
+expected_behavior: Defaults obey the stated constraints at the applicable stage.
+evidence:
+- Setting and eligibility rule
+- Pair of drafts
+- Effective values
+false_positives:
+- Default and explicit selections can represent different inheritance semantics.
+safety:
+- Use only authorized test environments and synthetic records. Retain sanitized evidence.
+related_patterns:
+- RULE-007
+- INPUT-002
+related_heuristics:
+- HEUR-004
+- HEUR-014
+tags:
+- default_inserted_after_validation
+references:
+- metamorphic
+- sfdpot
+- oracles

@@ -1,0 +1,64 @@
+id: ROLE-001
+name: Granted Role Lacks Required Affordance
+schema_version: '1.0'
+knowledge_version: 1.0.0
+status: active
+review_status: needs_human_review
+category: permissions_roles
+secondary_categories:
+- ui_accessibility
+description: A navigation action remains absent after a grant has taken effect.
+failure_mechanism: Menu logic can depend on an obsolete role summary.
+impact: A newly assigned participant cannot perform routine work.
+risk:
+  default: medium
+  rationale: The mismatch can materially change a user decision or require rework.
+applicability:
+  applies_when:
+  - The permission matrix grants the action and defines when grants propagate.
+  does_not_apply_when:
+  - The privilege is effective only in a new session that has not begun.
+  components:
+  - authentication_session
+  - navigation
+  operations:
+  - navigate
+  - read
+  conditions:
+  - identity_change
+  - configuration_change
+  domains:
+  - saas
+signals:
+- A legitimate fixture actor can see an assigned item but lacks its expected action.
+hypotheses:
+- The authorized workflow uses the wrong presentation permission.
+exploration:
+- Apply a test role grant.
+- Start a fresh legitimate session after the stated propagation point and inspect the assigned view.
+oracles:
+- basis: documented_contract
+  check: Compare the normal affordance with the role, context and grant timing in the permission matrix.
+  uncertainty: Confirm prerequisites such as membership and item state independently.
+expected_behavior: The actor can find the permitted action when the grant is effective.
+evidence:
+- Grant and role matrix
+- Session timing
+- Assigned view and affordance
+false_positives:
+- A feature flag or record state can legitimately hide the action.
+safety:
+- Use only authorized test environments and synthetic records. Retain sanitized evidence.
+- Use only assigned synthetic accounts through documented, permitted workflows.
+related_patterns:
+- ROLE-002
+- UI-008
+related_heuristics:
+- HEUR-025
+- HEUR-014
+tags:
+- granted_role_lacks_required_affordance
+references:
+- istqb
+- oracles
+- sfdpot

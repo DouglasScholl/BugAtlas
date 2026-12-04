@@ -1,0 +1,62 @@
+id: RULE-008
+name: Quantity Conversion Applies Wrong Direction
+schema_version: '1.0'
+knowledge_version: 1.0.0
+status: active
+review_status: needs_human_review
+category: business_logic
+secondary_categories:
+- data_integrity
+description: Equivalent quantities expressed in alternate units produce different base amounts.
+failure_mechanism: A conversion factor is applied in the reverse direction or applied twice.
+impact: Stock or demand can be multiplied or divided by the wrong factor.
+risk:
+  default: high
+  rationale: The scenario can silently compromise a durable result or block an important task.
+applicability:
+  applies_when:
+  - An item has a documented exact factor between supported units.
+  does_not_apply_when:
+  - One unit denotes an estimate with variable conversion.
+  components:
+  - numeric_input
+  - form
+  operations:
+  - update
+  - read
+  conditions:
+  - equivalent_paths
+  - dependent_values
+  domains:
+  - inventory
+signals:
+- One pack and its documented component count yield different fixture totals.
+hypotheses:
+- The calculation interprets units per pack as packs per unit.
+exploration:
+- Enter equal physical quantities through the supported alternate units on paired fixtures.
+- Compare the resulting canonical inventory quantities.
+oracles:
+- basis: equivalent_operation
+  check: Equivalent quantities under the conversion table have equal base effects.
+  uncertainty: The product may introduce documented minimum increments or packaging loss.
+expected_behavior: Base totals agree within the stated conversion and rounding rules.
+evidence:
+- Unit definitions
+- Inputs
+- Base readbacks and totals
+false_positives:
+- Actual package sizes can vary between item variants.
+safety:
+- Use only authorized test environments and synthetic records. Retain sanitized evidence.
+related_patterns:
+- RULE-001
+- TIME-006
+related_heuristics:
+- HEUR-004
+- HEUR-019
+tags:
+- quantity_conversion_applies_wrong_direction
+references:
+- metamorphic
+- oracles

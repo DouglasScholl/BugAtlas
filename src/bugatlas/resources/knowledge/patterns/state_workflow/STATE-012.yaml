@@ -1,0 +1,61 @@
+id: STATE-012
+name: Handoff Shows Wrong Resume Action
+schema_version: '1.0'
+knowledge_version: 1.0.0
+status: active
+review_status: needs_human_review
+category: state_workflow
+secondary_categories:
+- permissions_roles
+description: A handoff stores the new owner but presents the prior actor's next step.
+failure_mechanism: The resume action is derived from creator role rather than active assignment.
+impact: The next authorized actor cannot continue a correctly assigned item.
+risk:
+  default: medium
+  rationale: The mismatch can materially change a user decision or require rework.
+applicability:
+  applies_when:
+  - A workflow assigns different continuation actions to source and destination roles.
+  does_not_apply_when:
+  - Both roles are explicitly meant to use the same continuation action.
+  components:
+  - workflow
+  - navigation
+  operations:
+  - navigate
+  - read
+  conditions:
+  - identity_change
+  - stale_state
+  domains:
+  - helpdesk
+signals:
+- A freshly assigned reviewer sees only a creator's edit affordance.
+hypotheses:
+- A saved step link is reused across role-specific stages.
+exploration:
+- Transfer a disposable request between two documented roles.
+- Open the assigned inbox through both authorized fixtures and compare next actions.
+oracles:
+- basis: documented_contract
+  check: Resume affordances match the stage and participant defined by the workflow.
+  uncertainty: A read-only status action can legitimately be visible to both roles.
+expected_behavior: The new actor can reach the documented next action via the normal handoff route.
+evidence:
+- Current stage and assignment
+- Each actor's displayed actions
+false_positives:
+- A reviewer may need to claim the request before an action appears.
+safety:
+- Use only authorized test environments and synthetic records. Retain sanitized evidence.
+related_patterns:
+- ROLE-004
+- STATE-005
+related_heuristics:
+- HEUR-003
+- HEUR-025
+tags:
+- handoff_shows_wrong_resume_action
+references:
+- istqb
+- oracles

@@ -1,0 +1,35 @@
+id: "COMB-028"
+name: "Scoped export after a filter changes"
+schema_version: "1.0"
+knowledge_version: "1.0.0"
+status: "active"
+review_status: "needs_human_review"
+category: "file_handling"
+mechanism: "export_scope_after_filter"
+description: "An allowed export may use stale filter membership or the preview page instead of the requested scope."
+reasoning_principle: "Use the documented current-page or all-matches export contract."
+requires:
+  components: ["file_export","data_table"]
+  operations: ["filter","export"]
+  facts: ["synthetic_file","documented_rule"]
+optional_signals:
+  facts: ["existing_record"]
+conditions: ["stale_state","equivalent_paths"]
+patterns: ["FILE-005","SEARCH-007"]
+heuristics: ["HEUR-009","HEUR-019"]
+hypothesis: "During {operations} on {components}, consider {condition}. An allowed export may use stale filter membership or the preview page instead of the requested scope."
+investigation: "Change one filter against a small known fixture and compare raw exported IDs with the requested membership after the stated refresh point."
+oracle:
+  basis: "documented_contract"
+  check: "Use the documented current-page or all-matches export contract."
+  uncertainty: "The product may intentionally export only the current page or a captured snapshot."
+evidence: ["Requested filter, preview state, exported IDs and refresh point."]
+prerequisites: ["An approved synthetic export and known fixture membership."]
+impact: "Exports may omit expected records or include unrelated synthetic rows."
+risk:
+  default: "high"
+  rationale: "Exports may omit expected records or include unrelated synthetic rows."
+alternatives: ["The product may intentionally export only the current page or a captured snapshot."]
+safety: ["Use only authorized functional workflows and dedicated synthetic data. Confirm prerequisites and scope before taking any action."]
+cost: "medium"
+references: ["oracles","exploratory","nist"]

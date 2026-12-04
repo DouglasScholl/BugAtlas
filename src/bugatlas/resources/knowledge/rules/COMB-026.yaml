@@ -1,0 +1,35 @@
+id: "COMB-026"
+name: "Resume draft edits after ordinary navigation"
+schema_version: "1.0"
+knowledge_version: "1.0.0"
+status: "active"
+review_status: "needs_human_review"
+category: "state_workflow"
+mechanism: "navigation_draft_resume_identity"
+description: "Returning through the supported draft path may restore the wrong draft or omit an edit that should have been saved."
+reasoning_principle: "Check both draft identity and expected retained fields using the draft policy."
+requires:
+  components: ["form","navigation"]
+  operations: ["update","navigate","restore"]
+  facts: ["editable_record","controlled_interruption"]
+optional_signals:
+  facts: ["documented_rule","durable_read"]
+conditions: ["unexpected_navigation","interrupted_operation"]
+patterns: ["DATA-005","STATE-011"]
+heuristics: ["HEUR-008","HEUR-017"]
+hypothesis: "During {operations} on {components}, consider {condition}. Returning through the supported draft path may restore the wrong draft or omit an edit that should have been saved."
+investigation: "Use a dedicated draft, wait for the stated autosave boundary, leave through a normal navigation path and return to the same draft."
+oracle:
+  basis: "documented_contract"
+  check: "Check both draft identity and expected retained fields using the draft policy."
+  uncertainty: "An unsaved draft may be session-local until a documented autosave completes."
+evidence: ["Draft alias, autosave indicator and values before leaving and after returning."]
+prerequisites: ["A supported autosave path and permission to modify a dedicated draft."]
+impact: "Users may resume unrelated or incomplete data."
+risk:
+  default: "medium"
+  rationale: "Users may resume unrelated or incomplete data."
+alternatives: ["An unsaved draft may be session-local until a documented autosave completes."]
+safety: ["Use only authorized functional workflows and dedicated synthetic data. Confirm prerequisites and scope before taking any action."]
+cost: "medium"
+references: ["oracles","exploratory","nist"]

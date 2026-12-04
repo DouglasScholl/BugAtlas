@@ -1,0 +1,35 @@
+id: "COMB-015"
+name: "Ordinary retry after an uncertain fixture acknowledgement"
+schema_version: "1.0"
+knowledge_version: "1.0.0"
+status: "active"
+review_status: "needs_human_review"
+category: "resilience"
+mechanism: "retry_effect_cardinality"
+description: "An allowed retry after uncertain acknowledgement may create more than one durable record for one UI intent."
+reasoning_principle: "Compare the durable effect count with the product's per-intent contract."
+requires:
+  components: ["form","workflow"]
+  operations: ["create","retry","read"]
+  facts: ["controlled_interruption","durable_read"]
+optional_signals:
+  facts: ["documented_rule"]
+conditions: ["connection_interruption","partial_completion"]
+patterns: ["RECOV-001","RACE-002"]
+heuristics: ["HEUR-008","HEUR-006"]
+hypothesis: "During {operations} on {components}, consider {condition}. An allowed retry after uncertain acknowledgement may create more than one durable record for one UI intent."
+investigation: "When the dedicated fixture already exposes a documented uncertain-acknowledgement state, use one ordinary Retry and reconcile the synthetic record count."
+oracle:
+  basis: "state_invariant"
+  check: "Compare the durable effect count with the product's per-intent contract."
+  uncertainty: "A Retry that creates a fresh explicitly confirmed intent can legitimately create another record."
+evidence: ["Fixture completion indicators and final unique record IDs."]
+prerequisites: ["An approved interruption fixture and a documented ordinary retry path."]
+impact: "Duplicate work may need reconciliation."
+risk:
+  default: "high"
+  rationale: "Duplicate work may need reconciliation."
+alternatives: ["A Retry that creates a fresh explicitly confirmed intent can legitimately create another record."]
+safety: ["Use only authorized functional workflows and dedicated synthetic data. Confirm prerequisites and scope before taking any action."]
+cost: "high"
+references: ["istqb","exploratory","nist"]

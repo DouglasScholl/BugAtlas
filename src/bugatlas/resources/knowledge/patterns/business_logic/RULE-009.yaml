@@ -1,0 +1,63 @@
+id: RULE-009
+name: Reversal Uses Current Rather Than Original Terms
+schema_version: '1.0'
+knowledge_version: 1.0.0
+status: active
+review_status: needs_human_review
+category: business_logic
+secondary_categories:
+- data_integrity
+description: A full reversal is computed using today's exchange, tax or discount terms.
+failure_mechanism: The reversal recomputes original components rather than referencing the settled amounts.
+impact: Reversing a transaction can leave an unexplained balance.
+risk:
+  default: high
+  rationale: The scenario can silently compromise a durable result or block an important task.
+applicability:
+  applies_when:
+  - A full reversal promises to negate the original components.
+  does_not_apply_when:
+  - Cancellation is intentionally priced as a new event with its own terms.
+  components:
+  - workflow
+  - data_table
+  operations:
+  - cancel
+  - read
+  conditions:
+  - configuration_change
+  - historical_data
+  domains:
+  - ecommerce
+signals:
+- Original and reversal do not net to zero in the promised ledger scope.
+hypotheses:
+- The reversal reads mutable configuration rather than the original settlement.
+exploration:
+- Create a disposable transaction, modify a test configuration and exercise a full reversal in a sandbox
+  with no external effects.
+- Reconcile the relevant component pairs.
+oracles:
+- basis: independent_calculation
+  check: Net the original and reversal using the prescribed valuation basis and any documented fee.
+  uncertainty: Check settlement currency and separate cancellation fees before concluding.
+expected_behavior: The net agrees with the reversal policy for the specific components.
+evidence:
+- Original and reversal entries
+- Both policy settings
+- Net comparison
+false_positives:
+- An explicit nonrefundable fee can correctly remain in the balance.
+safety:
+- Use only authorized test environments and synthetic records. Retain sanitized evidence.
+related_patterns:
+- RULE-006
+- STATE-010
+related_heuristics:
+- HEUR-017
+- HEUR-019
+tags:
+- reversal_uses_current_rather_than_original_terms
+references:
+- crud
+- oracles

@@ -1,0 +1,37 @@
+id: "COMB-011"
+name: "Cancel after editing a persisted draft"
+schema_version: "1.0"
+knowledge_version: "1.0.0"
+status: "active"
+review_status: "needs_human_review"
+category: "state_workflow"
+mechanism: "cancel_draft_durability"
+description: "Cancel may leave draft changes in the persisted record."
+reasoning_principle: "Compare against the Cancel contract and the initial value."
+requires:
+  components: ["form","workflow"]
+  operations: ["update","cancel","read"]
+  facts: ["editable_record","durable_read"]
+optional_signals:
+  facts: ["documented_rule"]
+prohibits:
+  - conditions: ["repeated_interaction"]
+conditions: ["interrupted_operation"]
+patterns: ["STATE-004"]
+heuristics: ["HEUR-003","HEUR-005"]
+hypothesis: "During {operations} on {components}, consider {condition}. Cancel may leave draft changes in the persisted record."
+investigation: "Edit one synthetic value without final submission, use the supported Cancel path and reopen the original record."
+oracle:
+  basis: "documented_contract"
+  check: "Compare against the Cancel contract and the initial value."
+  uncertainty: "Some workflows explicitly autosave a resumable draft while preserving the published record."
+evidence: ["Record revision, changed draft, cancel result and independent read."]
+prerequisites: ["A dedicated draft and a documented distinction between draft and published state."]
+impact: "Users may lose the ability to abandon an edit."
+risk:
+  default: "high"
+  rationale: "Users may lose the ability to abandon an edit."
+alternatives: ["Some workflows explicitly autosave a resumable draft while preserving the published record."]
+safety: ["Use only authorized functional workflows and dedicated synthetic data. Confirm prerequisites and scope before taking any action."]
+cost: "low"
+references: ["oracles","exploratory"]

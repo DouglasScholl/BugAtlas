@@ -1,0 +1,62 @@
+id: FILE-002
+name: Header Reordering Changes Field Mapping
+schema_version: '1.0'
+knowledge_version: 1.0.0
+status: active
+review_status: needs_human_review
+category: file_handling
+secondary_categories:
+- data_integrity
+description: A header-based import changes the meaning of data when columns are reordered.
+failure_mechanism: The importer checks header names but maps values using fixed positions.
+impact: Inventory or other values can be assigned to the wrong domain fields.
+risk:
+  default: high
+  rationale: The scenario can silently compromise a durable result or block an important task.
+applicability:
+  applies_when:
+  - The format explicitly maps by named headers in arbitrary order.
+  does_not_apply_when:
+  - The format requires a fixed column order.
+  components:
+  - file_upload
+  - form
+  operations:
+  - import
+  - read
+  conditions:
+  - reordered_events
+  - equivalent_paths
+  domains:
+  - inventory
+signals:
+- The same named record imports with exchanged quantity fields after moving columns.
+hypotheses:
+- Header validation and row mapping use different column lookup rules.
+exploration:
+- Prepare two equivalent fixture files with different header and matching cell order.
+- Import into separate test fixtures and compare readbacks.
+oracles:
+- basis: equivalent_operation
+  check: Named columns carry the same fields independent of physical position where supported.
+  uncertainty: Extensions and duplicate headings can change how mapping is resolved.
+expected_behavior: Reordered supported columns preserve field meanings.
+evidence:
+- Headers and field values
+- Import options
+- Reopened field mapping
+false_positives:
+- A documented positional file format legitimately requires fixed column order.
+safety:
+- Use only authorized test environments and synthetic records. Retain sanitized evidence.
+- Use small synthetic files and an approved test destination.
+related_patterns:
+- FILE-001
+- SYNC-004
+related_heuristics:
+- HEUR-004
+- HEUR-018
+tags:
+- header_reordering_changes_field_mapping
+references:
+- metamorphic

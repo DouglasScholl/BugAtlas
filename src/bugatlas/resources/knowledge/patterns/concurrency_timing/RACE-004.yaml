@@ -1,0 +1,65 @@
+id: RACE-004
+name: Refresh Rolls Back Confirmed View
+schema_version: '1.0'
+knowledge_version: 1.0.0
+status: active
+review_status: needs_human_review
+category: concurrency_timing
+secondary_categories:
+- data_integrity
+description: An older read response replaces a view already updated to a confirmed revision.
+failure_mechanism: The refresh pipeline updates local state without comparing known revisions.
+impact: A user may repeat a confirmed action after its result appears to disappear.
+risk:
+  default: medium
+  rationale: The mismatch can materially change a user decision or require rework.
+applicability:
+  applies_when:
+  - Reads present a documented monotonic view after confirming changes.
+  does_not_apply_when:
+  - The screen explicitly lets the user view older snapshots.
+  components:
+  - dashboard
+  - data_table
+  operations:
+  - refresh
+  - update
+  conditions:
+  - slow_response
+  - reordered_events
+  domains:
+  - saas
+signals:
+- A confirmed marker disappears briefly when a pending refresh completes.
+hypotheses:
+- The refresh result carries revision N while acknowledgment has already shown N+1.
+exploration:
+- Hold one fixture refresh at the prior state, apply an update and confirm the new revision.
+- Release the delayed refresh.
+oracles:
+- basis: state_invariant
+  check: A current view does not regress below a confirmed revision within the documented consistency
+    scope.
+  uncertainty: A temporary stale read can be allowed if clearly labeled and bounded.
+expected_behavior: The current view retains or identifies the freshest confirmed state.
+evidence:
+- Revision markers
+- Refresh start and finish
+- Visible values
+false_positives:
+- A historical-view mode can intentionally show older content.
+safety:
+- Use only authorized test environments and synthetic records. Retain sanitized evidence.
+- Bound activity to the fixture described. Use approved test controls for timing or failure.
+related_patterns:
+- RACE-001
+- DATA-010
+related_heuristics:
+- HEUR-011
+- HEUR-013
+tags:
+- refresh_rolls_back_confirmed_view
+references:
+- oracles
+- sfdpot
+- sbtm

@@ -1,0 +1,62 @@
+id: INPUT-001
+name: Whitespace Only Satisfies Required Text
+schema_version: '1.0'
+knowledge_version: 1.0.0
+status: active
+review_status: needs_human_review
+category: input_validation
+secondary_categories:
+- data_integrity
+description: Visually blank text can satisfy a required display-name rule.
+failure_mechanism: Presence checks can run before trimming.
+impact: Records lose the label users depend on to distinguish them.
+risk:
+  default: medium
+  rationale: The mismatch can materially change a user decision or require rework.
+applicability:
+  applies_when:
+  - A nonblank visible label is required.
+  does_not_apply_when:
+  - Whitespace is meaningful content in this field.
+  components:
+  - text_input
+  - form
+  operations:
+  - submit
+  conditions:
+  - empty_data
+  - boundary_values
+  domains:
+  - generic_web
+signals:
+- A saved row appears to have no label.
+hypotheses:
+- Spaces alone reach the required-field check as a nonempty string.
+exploration:
+- Submit an empty label, then an equal-length blank-looking label, then a visible label on comparable
+  drafts.
+- Reopen any accepted record.
+oracles:
+- basis: documented_contract
+  check: Compare acceptance against the field's definition of a required label.
+  uncertainty: Confirm which whitespace characters the contract treats as blank.
+expected_behavior: Under a visible-label rule the blank-looking value produces actionable validation.
+evidence:
+- Input characters described by name
+- Validation response
+- Reopened label
+false_positives:
+- Formatting metadata can render a valid label invisible in one view.
+safety:
+- Use only authorized test environments and synthetic records. Retain sanitized evidence.
+related_patterns:
+- INPUT-007
+related_heuristics:
+- HEUR-015
+- HEUR-005
+tags:
+- whitespace_only_satisfies_required_text
+references:
+- istqb
+- crud
+- oracles

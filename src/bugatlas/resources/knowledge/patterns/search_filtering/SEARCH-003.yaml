@@ -1,0 +1,63 @@
+id: SEARCH-003
+name: Unstable Sort Ties Skip Records
+schema_version: '1.0'
+knowledge_version: 1.0.0
+status: active
+review_status: needs_human_review
+category: search_filtering
+secondary_categories:
+- concurrency_timing
+description: Rows tied at a page boundary lack a stable tie-breaking order.
+failure_mechanism: Adjacent page reads order tied values by different incidental positions.
+impact: Paging can omit or repeat records without changing the query.
+risk:
+  default: medium
+  rationale: The mismatch can materially change a user decision or require rework.
+applicability:
+  applies_when:
+  - The product promises complete traversal of a stable ordered result set.
+  does_not_apply_when:
+  - The view explicitly displays independently sampled pages.
+  components:
+  - pagination
+  - data_table
+  operations:
+  - sort
+  - navigate
+  conditions:
+  - boundary_values
+  - reordered_events
+  domains:
+  - generic_web
+signals:
+- One ID is repeated at adjacent page boundaries and another disappears.
+hypotheses:
+- A cursor based on a nonunique key cannot uniquely identify the continuation point.
+exploration:
+- Create a small fixture with tied values spanning a page break.
+- Walk the pages twice without modifying the fixture and compare ID multisets.
+oracles:
+- basis: state_invariant
+  check: Every expected match appears once across a complete stable traversal.
+  uncertainty: Some traversal modes intentionally sample or permit changes from live data.
+expected_behavior: Stable traversal preserves complete membership using a deterministic continuation rule.
+evidence:
+- Fixture IDs
+- Sort value and page size
+- IDs returned per page
+false_positives:
+- Live inserts can explain movement if snapshot consistency is outside scope.
+safety:
+- Use only authorized test environments and synthetic records. Retain sanitized evidence.
+related_patterns:
+- SEARCH-002
+- DATA-011
+related_heuristics:
+- HEUR-011
+- HEUR-018
+tags:
+- unstable_sort_ties_skip_records
+references:
+- oracles
+- sfdpot
+- metamorphic

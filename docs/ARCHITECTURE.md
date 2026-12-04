@@ -2,7 +2,14 @@
 
 ## Current implementation
 
-The installable package includes a local YAML knowledge catalog loader and developer CLI. Contributors edit records in `knowledge/`. The Python loader separates discovery, bounded safe parsing, strict Pydantic contracts and catalog-wide validation. It exposes an ID-ordered snapshot and field-specific diagnostics. [Catalog guide](../knowledge/README.md) · [Schemas](../knowledge/schemas/README.md)
+The installable package includes the local YAML catalog, combination rules, Agent Skills, CLI,
+retrieval engine, MCP server and session services. Contributors edit canonical records in
+`knowledge/` and `skills/`; CI verifies their package resource copies remain synchronized.
+Catalog loading uses package resource discovery by default and explicit paths for overrides.
+The Python loader separates discovery, bounded safe parsing, strict Pydantic contracts and
+catalog-wide validation. It exposes an ID-ordered snapshot and field-specific diagnostics.
+[Catalog guide](../knowledge/README.md) · [Schemas](../knowledge/schemas/README.md) ·
+[Installation and storage](INSTALLATION.md)
 
 `bugatlas.knowledge.load_catalog(Path(...))` takes a knowledge directory and returns the taxonomy and tuples of typed patterns and heuristics. If validation fails it raises `CatalogValidationError` with sorted `CatalogIssue` records. The CLI and the retrieval service call this interface. The retrieval service indexes the validated snapshot by stable IDs and facets in a disposable SQLite FTS5 file. It computes ranking, exclusions, explanations and related knowledge through a typed API. [Retrieval guide](RETRIEVAL.md)
 
@@ -21,7 +28,10 @@ from recorded scope and opportunities and uses the retrieval and heuristic engin
 
 ## Module boundaries
 
-The catalog, caller-supplied context, retrieval, heuristic engine, MCP, skills and session boundaries are implemented. The roadmap determines when the remaining interfaces become part of the package.
+The catalog, caller-supplied context, retrieval, heuristic engine, MCP, skills, sessions and
+package entry points are implemented. User cache and data paths are selected separately for
+the host platform. Derived indexes remain disposable; persistent sessions migrate in place.
+The roadmap determines when remaining interfaces become part of the package.
 
 | Module | Responsibility and planned contract |
 | --- | --- |

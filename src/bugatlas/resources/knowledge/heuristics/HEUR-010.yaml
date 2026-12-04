@@ -1,0 +1,29 @@
+id: HEUR-010
+name: Trace dependencies
+schema_version: '1.0'
+knowledge_version: 1.0.0
+status: active
+review_status: needs_human_review
+description: Change an upstream input and inspect the validity and meaning of downstream selections.
+reasoning_principle: Dependent fields have assumptions that can become stale after an upstream edit.
+applicability:
+- A choice controls the allowed values or meaning of another field.
+exploration_questions:
+- Which downstream choices remain admissible after the upstream value changes?
+compatible_categories:
+- input_validation
+- business_logic
+- state_workflow
+components:
+- dropdown
+- multi_select
+- form
+operations:
+- update
+- submit
+examples:
+- Change a synthetic item's unit group and inspect its previous unit choice.
+limitations:
+- Some products preserve invalid drafts to let users repair them.
+references:
+- istqb

@@ -1,0 +1,30 @@
+id: HEUR-016
+name: Build a decision table
+schema_version: '1.0'
+knowledge_version: 1.0.0
+status: active
+review_status: needs_human_review
+description: Write feasible condition combinations and their expected actions before exercising them.
+reasoning_principle: A table makes conflict resolution and missing rules explicit.
+applicability:
+- More than one condition affects a policy outcome.
+exploration_questions:
+- What takes precedence when several rules match the same case?
+compatible_categories:
+- business_logic
+- permissions_roles
+- state_workflow
+components:
+- workflow
+- form
+- dashboard
+operations:
+- approve
+- submit
+- update
+examples:
+- Compare outcomes for eligible, manually exempt and review-required fixtures.
+limitations:
+- A tester's inferred table needs confirmation against authoritative rules.
+references:
+- istqb

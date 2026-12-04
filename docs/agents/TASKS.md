@@ -11,6 +11,7 @@ Allocate sequential IDs such as `TASK-001` in coordination with task owners. Use
 | [TASK-005](#task-005--agent-skills) | Portable Agent Skills | High | `REVIEW` | Phase 05 session | `feat/agent-skills` | 2026-12-01 |
 | [TASK-006](#task-006--heuristic-engine) | Contextual hypothesis generation | High | `REVIEW` | Phase 06 session | `feat/heuristic-engine` | 2026-12-01 |
 | [TASK-007](#task-007--persistent-sessions-and-coverage) | Persistent sessions and coverage | High | `REVIEW` | Phase 07 session | `feat/session-coverage-management` | 2026-12-01 |
+| [TASK-008](#task-008--packaging-and-installation-experience) | Packaging and installation experience (Phase 09.3) | High | `REVIEW` | Phase 09.3 session | `feat/distribution-and-installation` | 2026-12-04 |
 
 ## TASK-001 — Repository bootstrap
 
@@ -79,6 +80,26 @@ Allocate sequential IDs such as `TASK-001` in coordination with task owners. Use
 - Dependencies — integrated Phase 06 at `06ee288`. The baseline passed.
 - Evidence — [session guide](../SESSIONS.md), [offline evaluation](../../evaluation/sessions/README.md), [checkpoint](CHECKPOINTS.md#task-007--session-verification) and [handoff](HANDOFF.md#task-007--persistent-sessions).
 - Integration — confirm current-head hosted checks, required safeguards and independent human approval of workflow changes.
+
+## TASK-008 — Packaging and installation experience
+
+- Scope — Phase 09.3: complete runtime resources in wheel/sdist, cross-platform storage,
+  startup initialization, explicit-destination Agent Skills management, doctor diagnostics,
+  MCP configuration guidance, private distribution CI, installation documentation and
+  artifact verification.
+- Base — checkout `6c1d020` on `work`, containing Phase 07. This checkout does not contain
+  the requested Phase 09.1 or 09.2 completion records; review of those prerequisites remains
+  unverified.
+- Branch — `feat/distribution-and-installation`.
+- Evidence — [installation guide](../INSTALLATION.md), [ADR 0010](../decisions/0010-portable-package-and-user-storage.md), [handoff](HANDOFF.md#task-008--packaging-and-installation-experience), and [checkpoint](CHECKPOINTS.md#task-008--packaging-and-installation-experience).
+- Acceptance criteria — build wheel and sdist with complete runtime resources; install and run
+  from an unrelated path; preserve existing quality gates; validate diagnostics, session
+  migration and skill ownership behavior; record actual sizes and platform results; keep
+  package publishing disabled.
+- Local validation — 227 tests passed; Ruff, formatting and Mypy passed. Current wheel and
+  sdist were installed in isolated paths with spaces and Unicode; pip, pipx, uv tool install,
+  uvx, doctor, storage initialization and SDK MCP handshake passed. See checkpoint.
+- Integration — hosted matrix and PR remain pending. No publication or merge is authorized.
 
 ## States
 

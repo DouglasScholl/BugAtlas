@@ -1,0 +1,61 @@
+id: STATE-005
+name: Rejection Skips Return Destination
+schema_version: '1.0'
+knowledge_version: 1.0.0
+status: active
+review_status: needs_human_review
+category: state_workflow
+secondary_categories:
+- business_logic
+description: A rejection changes status without placing work into the appropriate next queue.
+failure_mechanism: The state mutation and routing decision use different transition definitions.
+impact: A rejected item becomes stranded outside the queue responsible for correction.
+risk:
+  default: medium
+  rationale: The mismatch can materially change a user decision or require rework.
+applicability:
+  applies_when:
+  - The transition contract sends rejected work back to a designated owner.
+  does_not_apply_when:
+  - Rejection deliberately closes the request permanently.
+  components:
+  - workflow
+  - notification
+  operations:
+  - reject
+  - read
+  conditions:
+  - invalid_transition
+  - dependent_values
+  domains:
+  - helpdesk
+signals:
+- A rejected item can be found by ID but is absent from its expected queue.
+hypotheses:
+- Transition routing uses the previous assignee after delegation.
+exploration:
+- Prepare fixture requests for two documented return routes.
+- Reject each through an authorized reviewer and inspect the defined destination.
+oracles:
+- basis: documented_contract
+  check: Each rejected request appears in the queue specified for its rejection reason and routing context.
+  uncertainty: Allow for documented queue refresh delays and role filters.
+expected_behavior: Status and destination agree with the rejection rule.
+evidence:
+- Previous owner and reason
+- Resulting state
+- Destination queue results
+false_positives:
+- Some queues only include rejected items after republishing.
+safety:
+- Use only authorized test environments and synthetic records. Retain sanitized evidence.
+related_patterns:
+- STATE-001
+- ROLE-004
+related_heuristics:
+- HEUR-003
+- HEUR-016
+tags:
+- rejection_skips_return_destination
+references:
+- istqb

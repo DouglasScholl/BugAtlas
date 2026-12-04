@@ -1,0 +1,35 @@
+id: "COMB-031"
+name: "Independent rules at an eligibility boundary"
+schema_version: "1.0"
+knowledge_version: "1.0.0"
+status: "active"
+review_status: "needs_human_review"
+category: "business_logic"
+mechanism: "decision_precedence_boundary"
+description: "A fixture record that matches two documented eligibility rules may receive the result from the wrong precedence row."
+reasoning_principle: "Derive the expected outcome from the documented precedence table and threshold inclusivity."
+requires:
+  components: ["workflow","form"]
+  operations: ["submit","read"]
+  facts: ["documented_rule","feature_dependency"]
+optional_signals:
+  facts: ["existing_record"]
+conditions: ["boundary_values","dependent_values"]
+patterns: ["RULE-002","RULE-007"]
+heuristics: ["HEUR-016","HEUR-007"]
+hypothesis: "During {operations} on {components}, consider {condition}. A fixture record that matches two documented eligibility rules may receive the result from the wrong precedence row."
+investigation: "Use two allowed synthetic cases on either side of one threshold while the second input remains fixed."
+oracle:
+  basis: "independent_calculation"
+  check: "Derive the expected outcome from the documented precedence table and threshold inclusivity."
+  uncertainty: "An explicit override or different effective policy can legitimate another row."
+evidence: ["Rule version, fixture inputs, matched rows and observed outcomes."]
+prerequisites: ["Two documented interacting rules and a controllable authorized fixture."]
+impact: "Records may enter the wrong workflow branch."
+risk:
+  default: "high"
+  rationale: "Records may enter the wrong workflow branch."
+alternatives: ["An explicit override or different effective policy can legitimate another row."]
+safety: ["Use only authorized functional workflows and dedicated synthetic data. Confirm prerequisites and scope before taking any action."]
+cost: "medium"
+references: ["oracles","exploratory","nist"]
