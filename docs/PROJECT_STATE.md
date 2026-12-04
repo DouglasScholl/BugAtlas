@@ -2,7 +2,7 @@
 
 | Field | Status |
 | --- | --- |
-| Current phase | Phase 07 — persistent sessions and coverage, in integration review |
+| Current phase | Phase 09 — adoption and release preparation |
 | Updated | 2026-12-04 |
 | Integrated in Phase 02 | YAML taxonomy, 100 defect patterns across 12 categories, 25 heuristics, typed catalog loading, validation and statistics CLI, and a catalog validation step in the Python CI matrix. |
 | Local verification | On CPython 3.12.14, 3.13.18 and 3.14.10, 34 tests passed on each version, along with catalog validation, Ruff and strict Mypy. Template validation, actionlint and a clean wheel install passed. Python 3.12 line coverage for the knowledge layer was 99.60% (251 of 252 statements). |
@@ -11,7 +11,7 @@
 | Installation and adoption docs | TASK-008 adds an English landing page, Brazilian Portuguese summary, private source-checkout installation guide, Codex/Claude/Cursor/generic MCP guides, first-session tutorial, prompt cookbook, Almost Works Blind Mode guide, and troubleshooting. The source checkout is the supported installation because the wheel does not bundle companion YAML or skill directories. |
 | Current integration evidence | On Linux with CPython 3.12.14, uv 0.13.9 and SQLite 3.53.1, the clean source-checkout install, catalog/index, copied skills, MCP STDIO, hypothesis generation, session creation/recovery and report generation passed. The updated SDK demo discovers 22 tools and generates a hypothesis. Codex, Claude Code, Cursor, Playwright host connections, Windows, and macOS remain unverified in this execution environment. |
 | Demonstration target | The authenticated GitHub account has access to the separate private `DouglasScholl/almost-works` repository. Its README and installation guide document Docker Compose and default Blind Mode. The local Docker build was attempted but stopped before launch because uv in the container could not validate the package-index TLS certificate (`UnknownIssuer`). No source, data, image, or challenge materials were added to BugAtlas. |
-| Workflow state | Private `origin` and GitHub CLI access are available. A feature branch is prepared; hosted checks and PR review remain pending. Repository privacy is unchanged. |
+| Workflow state | [Draft PR #10](https://github.com/DouglasScholl/BugAtlas/pull/10) is open from `docs/installation-and-onboarding`. The Python 3.12/3.13/3.14 checks and both template checks passed after correcting the PR title/body evidence format. Review history is empty. The GitHub integration denied branch-protection inspection (HTTP 403), so current protection settings are unverified. Do not merge without independent review and confirmation of required repository gates. Repository privacy is unchanged. |
 | Phase 02.1 correction | [PR #4](https://github.com/DouglasScholl/BugAtlas/pull/4) integrated at `91a78124d37db25fdf894888f4701196f5b16767` and passed both push workflows. [PR #3 evidence](https://github.com/DouglasScholl/BugAtlas/actions/runs/46544570984) passed after its description was completed retrospectively. |
 | Phase 03 | [PR #5](https://github.com/DouglasScholl/BugAtlas/pull/5) merged at `7deecc24f55a4a7a8a5f44701a14fc1bb1d4da77`. See [retrieval](RETRIEVAL.md) and [evaluation](RETRIEVAL_EVALUATION.md). |
 | Phase 04 | [PR #6](https://github.com/DouglasScholl/BugAtlas/pull/6) merged at `5f2aef1`, adding local STDIO and eight schema-backed tools. Phase 05 repeated the baseline on Linux, with 49 tests passing and an official MCP SDK handshake. [MCP guide](MCP.md) |
@@ -20,6 +20,6 @@
 | Phase 06 | 32 versioned combination rules, bounded generation, three new read-only MCP tools, CLI integration, skill guidance, and a 44-case offline comparison. The local suite passed 145 tests with full engine statement coverage. [Engine](HEURISTIC_ENGINE.md) · [Measured results](../evaluation/hypotheses/README.md) |
 | Phase 06 integration | [PR #8](https://github.com/DouglasScholl/BugAtlas/pull/8) merged at `06ee288` with passing PR checks. Independent semantic review remains open. |
 | Phase 07 | Dedicated SQLite sessions, scoped opportunity coverage, persistent investigations and findings, portable reports and two-process MCP handoff. Locally, 219 tests passed and new session code reached 93.41% statement coverage. [Sessions](SESSIONS.md) · [Evaluation](../evaluation/sessions/README.md) |
-| Next priority | Push TASK-008 and open a private PR, then observe hosted CI and obtain the required review. Continue Phase 08 only with its separately recorded authorization. |
+| Next priority | Obtain an authorized independent review for PR #10 and confirm repository merge requirements. Continue Phase 08 only with its separately recorded authorization. |
 
 See the [task board](agents/TASKS.md), [handoff](agents/HANDOFF.md), [roadmap](ROADMAP.md) and [decisions](decisions/README.md). Use Git for the history and update this summary when the state materially changes.
