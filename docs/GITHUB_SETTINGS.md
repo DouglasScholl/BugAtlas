@@ -23,3 +23,15 @@ In **Settings → General → Social preview**, upload [`assets/brand/github-soc
 ## Already present in the repository
 
 The repository already contains GitHub issue forms for defect reports, feature proposals, and project tasks; a pull request template; `SECURITY.md`; `CONTRIBUTING.md`; `CODE_OF_CONDUCT.md`; and the MIT `LICENSE`. The Phase 09.2 change adds a knowledge contribution form. Repository privacy was rechecked after the attempted metadata update and remains private.
+
+## Branch safeguards
+
+GitHub reports `main` as unprotected (`protected: false`). An attempt to read the full protection configuration returned HTTP 403. Do not merge PR #11 until the repository owner confirms the required safeguards. In **Settings → Branches → Branch protection rules**, add a rule for `main` with:
+
+- Require pull requests before merging and at least one approval from an authorized independent reviewer.
+- Dismiss stale approvals when new commits are pushed and require approval of the latest push where available.
+- Require all conversations to be resolved before merging.
+- Require the current checks: Python 3.12, Python 3.13, Python 3.14, Estrutura do template, and Evidências da pull request.
+- Block force pushes and deletions; apply the rule to administrators.
+
+Confirm the rule applies to `main` and that all named checks are available before enabling the merge workflow. This task has not changed branch protection.

@@ -92,5 +92,5 @@ Use the [handoff template](../../templates/HANDOFF.md) to record a transfer. Kee
 - Validation — see [TASK-009 checkpoint](CHECKPOINTS.md#task-009--phase-092-local-validation-2026-12-04).
 - GitHub settings — metadata writes returned HTTP 403 from the integration. Description, topics and social preview need manual application; exact values are in [GITHUB_SETTINGS.md](../GITHUB_SETTINGS.md). Repository privacy is verified.
 - Size and cleanup — 152 MB before and 142 MB after removing validation caches; `.git` remained 1.6 MB. No tracked files were removed.
-- Integration — commit `bf621e5` is on PR #11. PR #11 is currently in conflict with `main` until this merge resolution is pushed. Hosted checks and independent review are pending.
-- Next action — finish this sync commit, push, resolve PR #11 status, then follow CI and independent review. Merge only when safeguards allow.
+- Integration — commits `bf621e5` and `d3385d2` are on PR #11. The latter merges the latest `main` and resolves the conflict. Hosted checks and independent review are pending. The base branch reports `protected: false`; see [required manual safeguards](../GITHUB_SETTINGS.md#branch-safeguards).
+- Next action — complete hosted checks, obtain authorized independent review, and have the repository owner configure safeguards before any merge. Do not begin Phase 09.3.

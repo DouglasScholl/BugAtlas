@@ -21,7 +21,7 @@
 | Phase 06 integration | [PR #8](https://github.com/DouglasScholl/BugAtlas/pull/8) merged at `06ee288` with passing PR checks. Independent semantic review remains open. |
 | Phase 07 | Dedicated SQLite sessions, scoped opportunity coverage, persistent investigations and findings, portable reports and two-process MCP handoff. Locally, 219 tests passed and new session code reached 93.41% statement coverage. [Sessions](SESSIONS.md) · [Evaluation](../evaluation/sessions/README.md) |
 | Phase 09.2 local verification | On Linux with CPython 3.12.14: 219 tests passed (96% package coverage), Ruff, Mypy, skills, catalog and rule validation, hypothesis and retrieval smoke, official MCP STDIO smoke, session recovery, index validation, and repository template validation passed. Hosted PR checks remain pending. |
-| Repository settings | Private visibility verified. Description, topics, and social preview are not yet configured; the connected integration returned HTTP 403 for metadata writes. See [manual configuration steps](GITHUB_SETTINGS.md). |
+| Repository settings | Private visibility verified. Description, topics, and social preview are not yet configured; the connected integration returned HTTP 403 for metadata writes. `main` reports `protected: false`. See [manual configuration steps](GITHUB_SETTINGS.md). |
 | Next priority | Complete TASK-009 (Phase 09.2) without beginning Phase 09.3. Preserve private repository visibility. |
 
 See the [task board](agents/TASKS.md), [handoff](agents/HANDOFF.md), [roadmap](ROADMAP.md) and [decisions](decisions/README.md), plus [presentation demo notes](DEMO.md). Use Git for the history and update this summary when the state materially changes.
