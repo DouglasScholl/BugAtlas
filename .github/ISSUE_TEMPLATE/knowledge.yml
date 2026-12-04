@@ -1,0 +1,47 @@
+name: Knowledge contribution
+description: Propose a defect pattern, testing heuristic, combination rule, or evaluation scenario. Python is not required.
+title: "Knowledge — "
+body:
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Contribution type
+      options:
+        - Defect pattern
+        - Testing heuristic
+        - Combination rule
+        - Evaluation scenario
+    validations:
+      required: true
+  - type: textarea
+    id: situation
+    attributes:
+      label: Testing situation
+      description: Describe the application behavior or QA decision. Use fictional or sanitized details.
+      placeholder: A user changes a parent selection after choosing a dependent value...
+    validations:
+      required: true
+  - type: textarea
+    id: investigation
+    attributes:
+      label: What would you compare or observe?
+      description: Include possible expected behavior, a useful oracle, or evidence to collect. Uncertainty is fine.
+    validations:
+      required: true
+  - type: textarea
+    id: applicability
+    attributes:
+      label: When does this apply, and when might it not?
+      description: Mention prerequisites, false positives, or relevant context if known.
+  - type: textarea
+    id: references
+    attributes:
+      label: Sources or rationale
+      description: Link sources where applicable. Do not copy proprietary test cases or challenge solutions.
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Safe to share
+      options:
+        - label: I removed credentials, personal data, and unapproved production details.
+          required: true

@@ -11,7 +11,8 @@ Use the [checkpoint template](../../templates/CHECKPOINT.md) after planning, fun
 | TASK-005 | [Skill validation](#task-005--skill-validation) | `feat/agent-skills` | 2026-12-01 |
 | TASK-006 | [Heuristic engine verification](#task-006--heuristic-engine-verification) | `feat/heuristic-engine` | 2026-12-01 |
 | TASK-007 | [Session verification](#task-007--session-verification) | `feat/session-coverage-management` | 2026-12-01 |
-| TASK-008 | [Packaging and installation experience](#task-008--packaging-and-installation-experience) | `feat/distribution-and-installation` | 2026-12-04 |
+| TASK-009 | [Phase 09.2 local validation](#task-009--phase-092-local-validation-2026-12-04) | `docs/github-presentation-and-branding` | 2026-12-04 |
+| TASK-010 | [Packaging and installation experience](#task-010--packaging-and-installation-experience) | `feat/distribution-and-installation` | 2026-12-04 |
 
 Record the full SHA and branch availability. Describe staged and unstaged changes and worktree access. Publish the checkpoint on the authorized branch or in the official tracker. If a session stops unexpectedly, recover the most recent accessible checkpoint using the [protocol](PROTOCOL.md).
 
@@ -117,13 +118,13 @@ Record the full SHA and branch availability. Describe staged and unstaged change
 - Evidence — the [evaluation](../../evaluation/sessions/README.md) records lifecycle and portability checks and an executed two-process official SDK recovery of a fictional session.
 - Integration — current-head hosted checks and independent workflow approval remain required. Recommendation usefulness still needs independent QA judgment.
 
-## TASK-008 — Packaging and installation experience
+## TASK-010 — Packaging and installation experience
 
 - Base — branch `feat/distribution-and-installation` from checkout `6c1d020` on Phase 07.
-- Phase prerequisites — no Phase 09.1 or 09.2 artifacts were available in this checkout.
+- Phase prerequisites — Phase 09.1 and 09.2 records are now present on `main` through PRs #10 and #11.
 - Implemented — wheel resources, platform paths, startup defaults, skills CLI, doctor,
   distribution validators, isolated smoke runner, Linux/Windows/macOS CI matrix, manual
-  private release-preparation workflow, bilingual docs and ADR 0010.
+  private release-preparation workflow, bilingual docs and ADR 0011.
 - Local validation — Linux, CPython 3.12.14, SQLite 3.53.1: 227 tests passed in 79.62s;
   Ruff lint/format and Mypy passed. Resource sync and archive integrity validation passed.
   pip installed both wheel and sdist outside the checkout in a path with spaces and `Ω`;
@@ -147,3 +148,12 @@ Record the full SHA and branch availability. Describe staged and unstaged change
   GitHub had not reported workflow runs at checkpoint time. Merge is pending required checks
   and independent review. No public package/release occurred. PyPI lookup for `bugatlas`
   returned 404 on 2026-12-04, which does not reserve the name.
+## TASK-009 — Phase 09.2 local validation (2026-12-04)
+
+- Base — private `DouglasScholl/BugAtlas`, merged Phase 09.1 onboarding commit `6fd55d5`; work branch `docs/github-presentation-and-branding`.
+- Assets — original SVG mark, light/dark wordmarks, README banner SVG/PNG, and social preview PNG. Verified SVG XML parses and PNG sizes are 1280 × 320 and 1280 × 640. The preview was visually inspected after correcting tagline spacing.
+- Documentation — README, README.pt-BR, architecture diagram, fixture-labeled demo notes, contribution guidance, project state, roadmap, handoff, and GitHub manual settings guide.
+- Local checks — `uv sync --locked`, Ruff lint and format, strict Mypy, skill validation (6 skills), behavioral fixture validation (24 scenarios), catalog validation (100 patterns and 25 heuristics), combination rules (32), hypothesis smoke (44 fixtures, 7 cases), retrieval smoke, official MCP STDIO smoke, two-process session recovery, index build/validation, template validation, issue YAML parse, XML parse for four SVGs, and `pytest` (219 passed; 96% package coverage).
+- GitHub settings — repository visibility confirmed `PRIVATE`. `gh repo edit` for description and topics returned HTTP 403 `Resource not accessible by integration`; no settings changed. See [manual steps](../GITHUB_SETTINGS.md).
+- Cleanup audit — no tracked source, tests, knowledge, evaluation fixtures, decisions, handoffs, or packaging files were removed. No tracked credential pattern or committed generated SQLite database was found. The largest tracked file is `uv.lock` (about 261 KB); the brand PNGs are about 39 KB and 24 KB. Before this task the checkout measured 152 MB and `.git` 1.6 MB. After removing the `.mypy_cache`, `.pytest_cache`, and `.ruff_cache` generated during validation, the checkout measures 142 MB and `.git` remains 1.6 MB.
+- Hosted PR checks — on PR #11 head `aaf362f`, Python 3.12, 3.13, 3.14, structure, and PR evidence all passed. PR #11 is integrated. Independent review was not recorded and `main` is unprotected; preserve this governance gap for future changes.

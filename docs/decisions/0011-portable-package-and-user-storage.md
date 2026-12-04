@@ -1,4 +1,4 @@
-# ADR 0010: Portable package resources and user storage
+# ADR 0011: Portable package resources and user storage
 
 - Status: ACCEPTED
 - Date: 2026-12-04

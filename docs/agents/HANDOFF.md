@@ -8,7 +8,9 @@ Use the [handoff template](../../templates/HANDOFF.md) to record a transfer. Kee
 | TASK-002 | [Knowledge foundation](#task-002--knowledge-foundation) | `fix/knowledge-foundation-remediation` | 2026-11-30 |
 | TASK-003 | [Contextual knowledge retrieval](#task-003--contextual-knowledge-retrieval) | `feat/contextual-retrieval-engine` | 2026-11-30 |
 | TASK-004 | [MCP STDIO adapter](#task-004--mcp-stdio-adapter) | `feat/mcp-server` | 2026-12-01 |
-| TASK-008 | [Packaging and installation experience](#task-008--packaging-and-installation-experience) | `feat/distribution-and-installation` | 2026-12-04 |
+| TASK-008 | [Installation and onboarding documentation](#task-008--installation-and-onboarding-documentation) | `docs/installation-and-onboarding` | 2026-12-04 |
+| TASK-009 | [GitHub presentation and visual identity](#task-009--github-presentation-and-visual-identity) | `docs/github-presentation-and-branding` | 2026-12-04 |
+| TASK-010 | [Packaging and installation experience](#task-010--packaging-and-installation-experience) | `feat/distribution-and-installation` | 2026-12-04 |
 
 ## TASK-001 — Repository bootstrap
 
@@ -69,31 +71,50 @@ Use the [handoff template](../../templates/HANDOFF.md) to record a transfer. Kee
 - Open review — verify hosted checks and repository safeguards on the current PR, then obtain independent workflow approval. Recorded measurements describe local fixture mechanics and latency.
 - Next action — integrate Phase 07 through the established review workflow. The Phase 08 autonomous benchmark needs separate authorization.
 
-## TASK-008 — Packaging and installation experience
+## TASK-008 — Installation and onboarding documentation
+
+- Task — [TASK-008](TASKS.md#task-008--installation-and-onboarding-documentation).
+- Owner and branch — current session, `docs/installation-and-onboarding`, based on local commit `6c1d020`.
+- Changes — redesigned README and Brazilian Portuguese summary; private-checkout installation guide; Codex, Claude Code, Cursor and generic MCP client guides; Getting Started; prompt cookbook; Almost Works Blind Mode procedure; troubleshooting; roadmap/project-state updates; and ADR 0010 for distribution boundaries.
+- Audit finding — the locked runtime dependencies and project CLI entry point are declared in `pyproject.toml`. Python uses standard-library SQLite. The knowledge catalog and combination rules are checkout files and not included in the wheel; skills are distributed as source folders. The documented complete installation is therefore an authenticated private checkout with `uv sync --locked`, not `uvx`, `pipx`, or a registry package.
+- Almost Works — `DouglasScholl/almost-works` exists as a separate private repository. Its README and `docs/INSTALLATION.md` say Docker Compose v2 is the recommended route, default mode is Blind, and demo accounts require an operator-selected password. No hidden evaluation materials or application assets were copied.
+- Verification — clean Linux source-checkout install succeeded with uv 0.13.9, CPython 3.12.14 and SQLite 3.53.1. The temporary uv cache was directed to `/tmp` because the environment's default cache is read-only. Catalog validation passed (100 patterns, 25 heuristics); skills passed after copying all six folders to an isolated skills directory; SQLite index built and validated; CLI session creation/checkpoint/report passed. The SDK MCP smoke initialized STDIO, discovered 22 tools and invoked seven calls including `generate_test_hypotheses` (one result). The two-client session demonstration passed recovery, coverage and detailed report assertions. Hypothesis smoke validated 44 fixtures and evaluated seven cases. Retrieval smoke passed. Ruff, format, Mypy, skill/evaluation/rule/catalog validators passed. Pytest passed all 219 tests in 81.76 seconds (96% aggregate coverage). `python3 -I scripts/validate-template.py` and `git diff --check` passed.
+- Platform and integration limits — only Linux execution was available. Windows PowerShell and macOS commands were documented but not run. Codex, Claude Code, Cursor and Playwright MCP host execution and activation remain unverified. Almost Works repository instructions were reviewed and a separate local Blind Mode Compose build was attempted; it failed before launch because the container's uv could not verify the package-index certificate (`UnknownIssuer`). The separate clone was removed; no app source, data, image, or hidden evaluation material was copied into BugAtlas.
+- Distribution finding — the runtime package installs from the private source checkout using `uv sync --locked`. The wheel does not bundle the catalog/rules or skill directories, so `uvx`, `pipx`, and registry installation are not complete user paths. See [ADR 0010](../decisions/0010-private-checkout-distribution.md).
+- Repository workflow — [PR #10](https://github.com/DouglasScholl/BugAtlas/pull/10) merged to `main` at `6fd55d5`; all three Python matrix checks and both template checks passed. The review decision was empty at merge. Branch-protection inspection remains unavailable after HTTP 403. The repository remains private.
+- Next action — Phase 09.1 is integrated. Phase 09.3 distribution work is tracked separately as TASK-010; keep repository visibility unchanged.
+
+## TASK-009 — GitHub presentation and visual identity
+
+- Task — [TASK-009](TASKS.md#task-009--github-presentation-and-visual-identity), Phase 09.2 only. Phase 09.3 is tracked separately as TASK-010.
+- Branch — `docs/github-presentation-and-branding`, based on merged installation and onboarding PR #10. The branch syncs `main` by merge; no history rewrite.
+- Changes — English and Portuguese landing pages, original SVG/PNG assets, accurate architecture diagram, fixture-labeled demo notes, knowledge issue form, contribution and project records.
+- Companion — [Almost Works](https://github.com/DouglasScholl/almost-works) was verified as a separate private repository. No source or challenge solutions were copied.
+- Validation — see [TASK-009 checkpoint](CHECKPOINTS.md#task-009--phase-092-local-validation-2026-12-04).
+- GitHub settings — metadata writes returned HTTP 403 from the integration. Description, topics and social preview need manual application; exact values are in [GITHUB_SETTINGS.md](../GITHUB_SETTINGS.md). Repository privacy is verified.
+- Size and cleanup — 152 MB before and 142 MB after removing validation caches; `.git` remained 1.6 MB. No tracked files were removed.
+- Integration — commits `bf621e5`, `d3385d2`, and `aaf362f` are on PR #11. The merge sync includes the latest `main`. All five hosted checks passed on head `aaf362f`: Python 3.12/3.13/3.14, structure, and PR evidence. The PR is mergeable but no independent review is recorded. The base reports `protected: false`; see [required manual safeguards](../GITHUB_SETTINGS.md#branch-safeguards).
+- Next action — obtain authorized independent review and have the repository owner configure safeguards before future merges. Phase 09.3 is tracked separately as TASK-010.
+
+## TASK-010 — Packaging and installation experience
 
 - Authorization — the user requested Phase 09.3 implementation, private distribution
   preparation, validation and documentation. Package publication is expressly prohibited.
-- Base and branch — baseline `6c1d020` was on `work`; implementation is on
-  `feat/distribution-and-installation`.
-- Predecessor review — project state, task board, architecture, standards, ADR index, tests,
-  roadmap, handoff and checkpoints were read. The recorded project state named Phase 07 as
-  current. No implementation or completion records for Phase 09.1 or 09.2 were present in
-  this checkout, so their review remains unverified.
+- Base and branch — Phase 09.3 is on `feat/distribution-and-installation`, based on Phase 07;
+  current `main` now includes the Phase 09.1 and 09.2 records merged by PRs #10 and #11.
 - Implementation — bundled catalog and skills, `importlib.resources` discovery, platform
   cache/data/config/log paths, automatic index and session initialization, `doctor`, skills
   list/install/uninstall, package resource checks, artifact validation and isolated smoke
   scripts, private three-OS distribution workflow, manual private release-preparation workflow,
-  and bilingual installation guides. See [ADR 0010](../decisions/0010-portable-package-and-user-storage.md).
-- Validation — 226 tests passed on Linux/CPython 3.12.14; lint, formatting, Mypy, pip/pipx/uv
+  and bilingual installation guides. See [ADR 0011](../decisions/0011-portable-package-and-user-storage.md).
+- Validation — 227 tests passed on Linux/CPython 3.12.14; lint, formatting, Mypy, pip/pipx/uv
   local installs, source and wheel smoke checks, and MCP SDK handshake/tool invocation passed.
-  Actual sizes and smoke timings are recorded in the [checkpoint](CHECKPOINTS.md#task-008--packaging-and-installation-experience).
+  Actual sizes and smoke timings are recorded in the [checkpoint](CHECKPOINTS.md#task-010--packaging-and-installation-experience).
   Do not report unobserved hosted platform results as successful.
-- Constraints — only Linux with CPython 3.12 is available locally. Check current GitHub
-  permissions and safeguards before PR creation. Do not bypass them. Do not publish a package,
-  marketplace listing or public release. Do not start Phase 09.4.
-- PR — [private PR #12](https://github.com/DouglasScholl/BugAtlas/pull/12) is open from commit
-  `837ee289947129f29dd365301b03003682651cfc`. GitHub had not reported hosted runs at the
-  checkpoint. Review Linux, Windows and macOS checks and obtain required independent approval
-  before merge.
+- Constraints — only Linux with CPython 3.12 is available locally. Do not bypass required
+  checks or independent review. Do not publish a package, marketplace listing or public
+  release. Do not start Phase 09.4.
+- PR — [private PR #12](https://github.com/DouglasScholl/BugAtlas/pull/12) remains open from head `4a08a283`.
+  Review Linux, Windows and macOS checks and obtain required independent approval before merge.
 - Next action — monitor PR checks, address failures, and wait for independent workflow and
   storage migration review. Do not merge around required safeguards.

@@ -123,9 +123,9 @@ request ID for an exact retry. File transfer and deletion use the local CLI.
 | Client | Setup | Verification |
 | --- | --- | --- |
 | Official Python SDK | Run the smoke or demonstration below | Executed over STDIO |
-| Codex | Add the TOML entry below | Example syntax; installed-client activation pending |
-| Claude Code | Add JSON entry to the MCP configuration | Example syntax; installed-client activation pending |
-| Cursor | Add JSON entry to the MCP configuration | Example syntax; installed-client activation pending |
+| Codex | See the complete [Codex guide](agents/codex.md) | Configuration reviewed; host execution pending |
+| Claude Code | See the complete [Claude Code guide](agents/claude-code.md) | Configuration reviewed; host execution pending |
+| Cursor | See the complete [Cursor guide](agents/cursor.md) | Configuration reviewed; host execution pending |
 | Generic STDIO | Configure the same executable and argument array in the host | Host-specific, official SDK demonstrated |
 
 ```toml

@@ -11,7 +11,9 @@ Allocate sequential IDs such as `TASK-001` in coordination with task owners. Use
 | [TASK-005](#task-005--agent-skills) | Portable Agent Skills | High | `REVIEW` | Phase 05 session | `feat/agent-skills` | 2026-12-01 |
 | [TASK-006](#task-006--heuristic-engine) | Contextual hypothesis generation | High | `REVIEW` | Phase 06 session | `feat/heuristic-engine` | 2026-12-01 |
 | [TASK-007](#task-007--persistent-sessions-and-coverage) | Persistent sessions and coverage | High | `REVIEW` | Phase 07 session | `feat/session-coverage-management` | 2026-12-01 |
-| [TASK-008](#task-008--packaging-and-installation-experience) | Packaging and installation experience (Phase 09.3) | High | `REVIEW` | Phase 09.3 session | `feat/distribution-and-installation` | 2026-12-04 |
+| [TASK-008](#task-008--installation-and-onboarding-documentation) | Installation and onboarding documentation | High | `REVIEW` | Current session | `docs/installation-and-onboarding` | 2026-12-04 |
+| [TASK-009](#task-009--github-presentation-and-visual-identity) | GitHub presentation and visual identity | High | `REVIEW` | Phase 09.2 session | `docs/github-presentation-and-branding` | 2026-12-04 |
+| [TASK-010](#task-010--packaging-and-installation-experience) | Packaging and installation experience (Phase 09.3) | High | `REVIEW` | Phase 09.3 session | `feat/distribution-and-installation` | 2026-12-04 |
 
 ## TASK-001 — Repository bootstrap
 
@@ -81,27 +83,13 @@ Allocate sequential IDs such as `TASK-001` in coordination with task owners. Use
 - Evidence — [session guide](../SESSIONS.md), [offline evaluation](../../evaluation/sessions/README.md), [checkpoint](CHECKPOINTS.md#task-007--session-verification) and [handoff](HANDOFF.md#task-007--persistent-sessions).
 - Integration — confirm current-head hosted checks, required safeguards and independent human approval of workflow changes.
 
-## TASK-008 — Packaging and installation experience
+## TASK-008 — Installation and onboarding documentation
 
-- Scope — Phase 09.3: complete runtime resources in wheel/sdist, cross-platform storage,
-  startup initialization, explicit-destination Agent Skills management, doctor diagnostics,
-  MCP configuration guidance, private distribution CI, installation documentation and
-  artifact verification.
-- Base — checkout `6c1d020` on `work`, containing Phase 07. This checkout does not contain
-  the requested Phase 09.1 or 09.2 completion records; review of those prerequisites remains
-  unverified.
-- Branch — `feat/distribution-and-installation`.
-- Evidence — [installation guide](../INSTALLATION.md), [ADR 0010](../decisions/0010-portable-package-and-user-storage.md), [handoff](HANDOFF.md#task-008--packaging-and-installation-experience), and [checkpoint](CHECKPOINTS.md#task-008--packaging-and-installation-experience).
-- Acceptance criteria — build wheel and sdist with complete runtime resources; install and run
-  from an unrelated path; preserve existing quality gates; validate diagnostics, session
-  migration and skill ownership behavior; record actual sizes and platform results; keep
-  package publishing disabled.
-- Local validation — 227 tests passed; Ruff, formatting and Mypy passed. Current wheel and
-  sdist were installed in isolated paths with spaces and Unicode; pip, pipx, uv tool install,
-  uvx, doctor, storage initialization and SDK MCP handshake passed. See checkpoint.
-- Integration — [private PR #12](https://github.com/DouglasScholl/BugAtlas/pull/12) is open;
-  hosted runs have not appeared yet. No publication occurred, and merge is pending checks and
-  independent review.
+- Scope — Installation audit, concise English and Brazilian Portuguese READMEs, OS-specific source-checkout instructions, MCP/skills host guides, first-session tutorial, prompt cookbook, Almost Works demonstration guidance, troubleshooting, and clean-install verification.
+- Branch — `docs/installation-and-onboarding`, based on local `work` at `6c1d020`.
+- Evidence — [installation guide](../../docs/installation.md), [Getting Started](../../docs/getting-started.md), [client integration status](../../docs/agents/README.md), and [handoff](HANDOFF.md#task-008--installation-and-onboarding-documentation).
+- Decisions — [ADR 0010](../decisions/0010-private-checkout-distribution.md) documents why source checkout is the supported installation while the wheel lacks the companion catalog and skills.
+- Integration — [PR #10](https://github.com/DouglasScholl/BugAtlas/pull/10) merged into private `main` at `6fd55d5`; Python 3.12, 3.13, 3.14 and both template checks passed. The review decision was empty. Branch-protection settings remain unverified after HTTP 403 from the integration.
 
 ## States
 
@@ -125,3 +113,33 @@ Markdown lacks atomic claiming. Coordinate claims through the Orchestrator. For 
 1. Choose one tracker and define its assignment and transition rules. Use a coordinator or conditional claims where concurrent updates could overwrite each other.
 2. Migrate active records with owners, states, criteria and links. Keep a mapping from `TASK-xxx` to external IDs.
 3. Archive this board and link to the official tracker. Update statuses and owners there after migration. Handoffs, checkpoints and commits may reference the task ID.
+
+## TASK-009 — GitHub presentation and visual identity
+
+- Scope — Phase 09.2: brand assets, README landing page, architecture diagram, fixture-labeled demo notes, knowledge contribution form, GitHub metadata audit, and cleanup audit. Keep the repository private. Phase 09.3 is tracked separately as TASK-010.
+- Branch — `docs/github-presentation-and-branding`, merged from current `main` without rewriting history.
+- Dependencies — installation and onboarding delivery TASK-008 reviewed; docs and implementation state verified.
+- Evidence — [demo notes](../DEMO.md), [project state](../PROJECT_STATE.md), [handoff](HANDOFF.md#task-009--github-presentation-and-visual-identity), and [checkpoint](CHECKPOINTS.md#task-009--phase-092-local-validation-2026-12-04).
+- Status — `REVIEW`; local gates and all hosted checks passed on PR #11 head `aaf362f`. Independent review and branch safeguards are pending.
+- GitHub settings — write attempt for description and topics returned HTTP 403; use [manual steps](../GITHUB_SETTINGS.md). Privacy was rechecked and remains `PRIVATE`.
+
+## TASK-010 — Packaging and installation experience
+
+- Scope — Phase 09.3: complete runtime resources in wheel/sdist, cross-platform storage,
+  startup initialization, explicit-destination Agent Skills management, doctor diagnostics,
+  MCP configuration guidance, private distribution CI, installation documentation and
+  artifact verification.
+- Base — current `main` includes the Phase 09.1 and 09.2 integration records from PRs #10 and
+  #11. Phase 09.3 builds on that installation and onboarding work.
+- Branch — `feat/distribution-and-installation`.
+- Evidence — [installation guide](../INSTALLATION.md), [ADR 0011](../decisions/0011-portable-package-and-user-storage.md), [handoff](HANDOFF.md#task-010--packaging-and-installation-experience), and [checkpoint](CHECKPOINTS.md#task-010--packaging-and-installation-experience).
+- Acceptance criteria — build wheel and sdist with complete runtime resources; install and run
+  from an unrelated path; preserve existing quality gates; validate diagnostics, session
+  migration and skill ownership behavior; record actual sizes and platform results; keep
+  package publishing disabled.
+- Local validation — 227 tests passed; Ruff, formatting and Mypy passed. Current wheel and
+  sdist were installed in isolated paths with spaces and Unicode; pip, pipx, uv tool install,
+  uvx, doctor, storage initialization and SDK MCP handshake passed. See checkpoint.
+- Integration — [private PR #12](https://github.com/DouglasScholl/BugAtlas/pull/12) is open;
+  hosted runs had not appeared when recorded. No publication occurred, and merge is pending
+  checks and independent review.

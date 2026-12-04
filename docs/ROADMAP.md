@@ -9,7 +9,12 @@
 | 05 | Agent Skills | Six portable exploratory QA skills, offline validation and behavioral evaluation fixtures. [Agent Skills](AGENT_SKILLS.md) |
 | 06 | Heuristic Engine | Combine compatible testing dimensions into contextual hypotheses with explainable ranking and offline evaluation. [Heuristic engine](HEURISTIC_ENGINE.md) |
 | 07 | Session and Coverage Management | Persist hypotheses, findings and context, measure scoped opportunity coverage and recover across agents. [Sessions](SESSIONS.md) |
-| 08 | Benchmark Framework | Create an intentionally defective demo application and a reproducible evaluation procedure. |
-| 09 | Public Release Preparation | Finish documentation, security review, packaging, installation experience and release validation. Phase 09.3 packaging work is being prepared on [TASK-008](agents/TASKS.md#task-008--packaging-and-installation-experience). This checkout does not include Phase 09.1/09.2 handoffs; those predecessor results remain unverified. |
+| 08 | Benchmark Framework | Use the separate Almost Works application as an optional, independently maintained evaluation target. Define a reproducible comparison procedure without copying its source, dependencies, data, images, or hidden evaluator materials into BugAtlas. |
+| 09 | Adoption and Release Preparation | Complete user-facing documentation, security review, distribution and installation experience, and release validation. Phase 09.3 packaging work is being prepared on [TASK-010](agents/TASKS.md#task-010--packaging-and-installation-experience). Repository publication remains a separate decision requiring explicit owner authorization. |
 
 The GitHub repository must stay private until the project owner explicitly authorizes publication. See [project state](PROJECT_STATE.md) for progress and the [task board](agents/TASKS.md) for work that can be claimed.
+
+## Phase 09 work tracking
+
+Phase 09.2, GitHub presentation and visual identity, is recorded as TASK-009 on
+[the task board](agents/TASKS.md). Phase 09.3 is tracked separately as TASK-010.
