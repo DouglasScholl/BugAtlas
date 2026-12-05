@@ -245,15 +245,19 @@ def main() -> int:
                 )
             diagnostic_seconds = time.perf_counter() - diagnostic_started
             package_dir = Path(
-                run(
-                    [
-                        str(python),
-                        "-c",
-                        "from pathlib import Path; import bugatlas; print(Path(bugatlas.__file__).parent)",
-                    ],
-                    cwd=working,
-                    env=env,
-                ).stdout.strip()
+                os.fsdecode(
+                    bytes.fromhex(
+                        run(
+                            [
+                                str(python),
+                                "-c",
+                                "import os, bugatlas; from pathlib import Path; print(os.fsencode(Path(bugatlas.__file__).parent).hex())",
+                            ],
+                            cwd=working,
+                            env=env,
+                        ).stdout.strip()
+                    )
+                )
             )
             if os.name != "nt":
                 original_modes = {
