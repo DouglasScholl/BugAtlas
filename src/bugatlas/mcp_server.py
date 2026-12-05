@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import json
 import logging
 import os
 import re
@@ -149,6 +150,42 @@ def safe_call() -> Iterator[None]:
 class BugAtlasMCP(FastMCP):
     """Keep SDK validation messages from echoing arbitrary caller input."""
 
+    def _expected_input(self, name: str, location: list[str]) -> str:
+        tool = self._tool_manager.get_tool(name)
+        if tool is None:
+            return "the declared type and constraints"
+        schema = tool.parameters
+        root = schema
+        node = schema
+        for part in location:
+            if "$ref" in node:
+                definition = node["$ref"].removeprefix("#/$defs/")
+                node = root.get("$defs", {}).get(definition, node)
+            if part.isdigit():
+                node = node.get("items", {})
+            else:
+                node = node.get("properties", {}).get(part, {})
+        if "$ref" in node:
+            definition = node["$ref"].removeprefix("#/$defs/")
+            node = root.get("$defs", {}).get(definition, node)
+        choices = node.get("enum")
+        if choices:
+            return "one of " + ", ".join(str(item) for item in choices[:8])
+        literal = node.get("const")
+        if literal is not None:
+            return f"the literal {literal}"
+        allowed_types = [node.get("type")]
+        allowed_types.extend(
+            option.get("type")
+            for option in (*node.get("anyOf", ()), *node.get("oneOf", ()))
+        )
+        type_names = sorted({item for item in allowed_types if item})
+        return (
+            " or ".join(type_names)
+            if type_names
+            else "the declared type and constraints"
+        )
+
     async def call_tool(
         self, name: str, arguments: dict[str, object]
     ) -> Sequence[ContentBlock] | dict[str, object]:
@@ -157,9 +194,49 @@ class BugAtlasMCP(FastMCP):
         except ToolError as error:
             cause = error.__cause__
             if isinstance(cause, ValidationError):
-                raise ToolError(
-                    "invalid_arguments: Check the tool input schema."
-                ) from None
+                details = []
+                issues = cause.errors(include_input=False)
+                for issue in issues:
+                    location = [str(part) for part in issue.get("loc", ())]
+                    safe_location = [
+                        part
+                        if re.fullmatch(r"[A-Za-z0-9_-]{1,64}", part)
+                        else "<invalid-key>"
+                        for part in location
+                    ]
+                    field = ".".join(safe_location) or "arguments"
+                    issue_type = str(issue.get("type", ""))
+                    reason = (
+                        "Required field is missing."
+                        if issue_type == "missing"
+                        else "Value does not match the declared input contract."
+                    )
+                    context = issue.get("ctx", {})
+                    allowed = (
+                        context.get("expected") if isinstance(context, dict) else None
+                    )
+                    expected = (
+                        str(allowed)[:160]
+                        if allowed is not None
+                        else self._expected_input(name, location)
+                    )
+                    details.append(
+                        {
+                            "field": field,
+                            "reason": reason,
+                            "expected": expected,
+                            "suggestion": f"Supply or correct this field; expected {expected}.",
+                        }
+                    )
+                diagnostic = {
+                    "error": "invalid_arguments",
+                    "tool": name,
+                    "details": details[:12],
+                    "details_truncated": len(details) > 12,
+                    "retryable": True,
+                    "state_changed": False,
+                }
+                raise ToolError(json.dumps(diagnostic, separators=(",", ":"))) from None
             if isinstance(cause, ToolError):
                 raise cause from None
             raise ToolError(

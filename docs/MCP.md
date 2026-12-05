@@ -113,8 +113,25 @@ continue to use the independent derived index.
 
 The eleven session tools support charter creation, context and status mutations,
 investigations, results and findings, coverage, recommendations, checkpoints and reports.
-Read and write hints are distinct. Use the current revision for a new write and the same
-request ID for an exact retry. File transfer and deletion use the local CLI.
+create_test_session requires an objective, charter, scope environment and initial context
+summary. Targets, seeds, constraints and budget limits are optional. Start with the known
+scope and mark facts as unknown until they are established.
+
+update_session_context accepts a progressive context patch. Omitted fields preserve
+prior values; facts are merged by key and supplied surfaces are added or updated by their
+stable opportunity dimensions. Supply a complete context only when you intend to replace
+it, with replace_context: true; replacement requires a summary. Scope and authorization
+remain fixed in either mode.
+
+Read and write hints are distinct. Every mutation after creation needs the current
+expected_revision and a fresh request_id. Successful receipts return session_id,
+current revision, and an entity_id when an investigation or finding was created. For
+an exact delivery retry, resend the identical request with its original ID. A revision
+conflict does not change state: retrieve get_session_checkpoint (optionally passing the
+last known revision), reconcile, then make a new intentional write with a new ID.
+Validation errors include the tool, safe field paths, correction guidance, retryability
+and state_changed: false. Correct the named field and retry once; do not loop. File
+transfer and deletion use the local CLI.
 [Tool names and arguments](../skills/exploratory-testing/references/session-mcp.md) · [Storage and contracts](SESSIONS.md)
 
 ## Client setup

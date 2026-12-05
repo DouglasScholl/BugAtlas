@@ -8,6 +8,7 @@ Use the [handoff template](../../templates/HANDOFF.md) to record a transfer. Kee
 | TASK-002 | [Knowledge foundation](#task-002--knowledge-foundation) | `fix/knowledge-foundation-remediation` | 2026-11-30 |
 | TASK-003 | [Contextual knowledge retrieval](#task-003--contextual-knowledge-retrieval) | `feat/contextual-retrieval-engine` | 2026-11-30 |
 | TASK-004 | [MCP STDIO adapter](#task-004--mcp-stdio-adapter) | `feat/mcp-server` | 2026-12-01 |
+| TASK-008 | [Pilot session and MCP reliability](#task-008--pilot-session-and-mcp-reliability) | `fix/pilot-session-and-mcp-reliability` | 2026-12-05 |
 
 ## TASK-001 — Repository bootstrap
 
@@ -67,3 +68,13 @@ Use the [handoff template](../../templates/HANDOFF.md) to record a transfer. Kee
 - Evidence — [local results](CHECKPOINTS.md#task-007--session-verification) and the [executed recovery demonstration](../../evaluation/sessions/stdio-demo.json).
 - Open review — verify hosted checks and repository safeguards on the current PR, then obtain independent workflow approval. Recorded measurements describe local fixture mechanics and latency.
 - Next action — integrate Phase 07 through the established review workflow. The Phase 08 autonomous benchmark needs separate authorization.
+
+## TASK-008 — Pilot session and MCP reliability
+
+- Task — [TASK-008](TASKS.md#task-008--pilot-session-and-mcp-reliability), Phase 09.4.2.
+- Branch — `fix/pilot-session-and-mcp-reliability`, based on the Phase 07 integration checkout.
+- Verified root causes and limits — the protocol adapter erased Pydantic field diagnostics; session context writes accepted only full replacements; the skills did not clearly explain coverage-first investigation registration and explicit agent-reported counters. The original Windows database and rejected pilot payloads were unavailable, so exact per-call causes remain unverified. See [pilot hardening](../PILOT_HARDENING.md).
+- Changes — structured pre-execution errors, progressive context patches with opt-in replacement, expanded tool descriptions and focused session-management guidance, official-client STDIO lifecycle regression across server restart.
+- Validation — 220 tests passed on Linux CPython 3.12.14 with 96% package statement coverage. Ruff lint and format, strict Mypy, catalog, skills and evaluation fixtures, hypothesis smoke evaluation, and template validation passed. Details are in the [checkpoint](CHECKPOINTS.md#task-008--pilot-hardening-verification).
+- Privacy and scope — no Almost Works source, challenge solution or ground truth was accessed. The regression is synthetic and records zero browser interactions.
+- Next action — finish the final diff review, commit the implementation and documentation, then push and open a private PR. Hosted checks and independent review are required before integration. Keep Phase 09.4.3 pending.

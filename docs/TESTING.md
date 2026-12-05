@@ -41,6 +41,11 @@ catalog and runs the offline hypothesis evaluation smoke. [Evaluation protocol](
 Phase 07 adds SQLite migration, revision conflict, lifecycle, portable import, reporting and
 coverage tests and a two-process STDIO recovery smoke test. [Session evaluation](../evaluation/sessions/README.md)
 
+Phase 09.4.2 adds structured MCP validation diagnostics, progressive context patch checks,
+and an official Python SDK STDIO regression that starts a second server process against
+the same isolated temporary databases. The scenario records synthetic fixture markers
+only; it does not launch a browser or require external services.
+
 ## Definition of Done
 
 1. Meet the task's observable acceptance criteria and keep changes within scope.

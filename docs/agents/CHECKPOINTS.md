@@ -115,3 +115,11 @@ Record the full SHA and branch availability. Describe staged and unstaged change
 - Local validation — 219 tests passed on Linux with CPython 3.12.14. New session modules and adapters covered 1,119 of 1,198 statements (93.41%). The complete package covered 2,973 of 3,095 (96.06%). Existing checks, strict Mypy, Ruff and actionlint passed.
 - Evidence — the [evaluation](../../evaluation/sessions/README.md) records lifecycle and portability checks and an executed two-process official SDK recovery of a fictional session.
 - Integration — current-head hosted checks and independent workflow approval remain required. Recommendation usefulness still needs independent QA judgment.
+
+## TASK-008 — Pilot hardening verification
+
+- Base — repository HEAD at task start: `6c1d020`, clean branch `work`. Work is now on `fix/pilot-session-and-mcp-reliability`.
+- Reproduction — official SDK MCP client reproduced generic pre-execution validation errors and confirmed that the advertised context update schema required a full summary. Controlled coverage with no explicit surfaces has a zero denominator by design. Original pilot storage and rejected payloads were unavailable.
+- Implementation — see [verified findings and before/after error size](../PILOT_HARDENING.md). Changed the MCP adapter and session context contract, added a two-process STDIO regression, and updated the session skill guidance.
+- Local verification — 220 tests passed on Linux CPython 3.12.14. Package coverage was 3,048 of 3,179 statements (96%). MCP server 92%, session MCP adapter 97%, session models 96%, session service 91%, and session store 92%. Ruff lint and format, strict Mypy, catalog, skill and evaluation fixture validation, hypothesis smoke evaluation and template validation passed.
+- Next action — review and commit the complete diff, push the branch and open a private PR. Keep integration pending hosted CI and independent review.

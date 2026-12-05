@@ -11,6 +11,7 @@ Allocate sequential IDs such as `TASK-001` in coordination with task owners. Use
 | [TASK-005](#task-005--agent-skills) | Portable Agent Skills | High | `REVIEW` | Phase 05 session | `feat/agent-skills` | 2026-12-01 |
 | [TASK-006](#task-006--heuristic-engine) | Contextual hypothesis generation | High | `REVIEW` | Phase 06 session | `feat/heuristic-engine` | 2026-12-01 |
 | [TASK-007](#task-007--persistent-sessions-and-coverage) | Persistent sessions and coverage | High | `REVIEW` | Phase 07 session | `feat/session-coverage-management` | 2026-12-01 |
+| [TASK-008](#task-008--pilot-session-and-mcp-reliability) | Pilot session and MCP reliability | High | `IN_PROGRESS` | Phase 09.4.2 session | `fix/pilot-session-and-mcp-reliability` | 2026-12-05 |
 
 ## TASK-001 — Repository bootstrap
 
@@ -79,6 +80,21 @@ Allocate sequential IDs such as `TASK-001` in coordination with task owners. Use
 - Dependencies — integrated Phase 06 at `06ee288`. The baseline passed.
 - Evidence — [session guide](../SESSIONS.md), [offline evaluation](../../evaluation/sessions/README.md), [checkpoint](CHECKPOINTS.md#task-007--session-verification) and [handoff](HANDOFF.md#task-007--persistent-sessions).
 - Integration — confirm current-head hosted checks, required safeguards and independent human approval of workflow changes.
+
+## TASK-008 — Pilot session and MCP reliability
+
+- Scope — Phase 09.4.2. Diagnose the exploratory pilot symptoms without accessing Almost Works, improve actionable pre-execution MCP validation, progressive context writes, coverage and checkpoint recovery, and session-management skill guidance.
+- Branch — `fix/pilot-session-and-mcp-reliability`.
+- Evidence — [verified findings and limitations](../PILOT_HARDENING.md), [session contracts](../SESSIONS.md), and official-client STDIO regression in `tests/integration/test_session_stdio_regression.py`.
+- Acceptance criteria
+  - [x] Record verified causes and distinguish them from pilot observations that could not be independently reproduced.
+  - [x] Return safe, field-specific MCP argument diagnostics without changing protocol error semantics.
+  - [x] Support progressive context updates while preserving fixed authorization and previous context.
+  - [x] Exercise investigation outcomes, explicit coverage denominators, checkpoint staleness and process-restart recovery using temporary storage.
+  - [x] Update only session reliability guidance in the relevant Agent Skill references.
+  - [x] Pass the full repository quality gates and record measured package coverage.
+  - [ ] Obtain hosted CI and independent review before integration.
+- Status — local implementation and validation are complete; hosted CI and independent review are pending. No Almost Works source, challenge solution or ground truth was accessed. Phase 09.4.3 remains pending.
 
 ## States
 

@@ -13,3 +13,10 @@
 | 09 | Public Release Preparation | Finish documentation, security review, packaging, installation experience and release validation. |
 
 The GitHub repository must stay private until the project owner explicitly authorizes publication. See [project state](PROJECT_STATE.md) for progress and the [task board](agents/TASKS.md) for work that can be claimed.
+
+## Phase 09.4 — Pilot hardening
+
+| Subphase | Milestone | Scope |
+| --- | --- | --- |
+| 09.4.2 | Technical Hardening After Pilot Testing | Actionable MCP validation, progressive session updates, reliable investigation and coverage tracking, checkpoint consistency, recovery guidance, and a controlled STDIO integration regression. See [verified findings](PILOT_HARDENING.md). |
+| 09.4.3 | Pending | Not started in this task. |

@@ -60,6 +60,17 @@ def test_session_tool_contracts_and_safe_errors(tmp_path: Path) -> None:
                 Draft202012Validator(output_schema).validate(result.structuredContent)
                 return result.structuredContent
 
+            async def invalid(name: str, arguments: dict) -> dict:
+                result = await client.call_tool(name, arguments)
+                assert result.isError
+                diagnostic = json.loads(result.content[0].text)
+                assert diagnostic["error"] == "invalid_arguments"
+                assert diagnostic["tool"] == name
+                assert diagnostic["retryable"] is True
+                assert diagnostic["state_changed"] is False
+                assert diagnostic["details"]
+                return diagnostic
+
             first = await call(
                 "create_test_session", session=setup, request_id="create"
             )
@@ -99,11 +110,24 @@ def test_session_tool_contracts_and_safe_errors(tmp_path: Path) -> None:
                     "context": context,
                 },
             )
+            partial = await call(
+                "update_session_context",
+                session_id=key,
+                change={
+                    "expected_revision": 3,
+                    "request_id": "partial-context",
+                    "context": {"facts": {"feature_dependency": "unknown"}},
+                },
+            )
+            assert partial["revision"] == 4
+            assert (await call("get_session_checkpoint", session_id=key))[
+                "current_context"
+            ]["context"]["surfaces"] == []
             record = await call(
                 "manage_investigation",
                 session_id=key,
                 change={
-                    "expected_revision": 3,
+                    "expected_revision": 4,
                     "request_id": "register",
                     "action": "register",
                     "investigation": {
@@ -117,7 +141,7 @@ def test_session_tool_contracts_and_safe_errors(tmp_path: Path) -> None:
                 "manage_investigation",
                 session_id=key,
                 change={
-                    "expected_revision": 4,
+                    "expected_revision": 5,
                     "request_id": "start",
                     "action": "progress",
                     "investigation_id": iid,
@@ -129,7 +153,7 @@ def test_session_tool_contracts_and_safe_errors(tmp_path: Path) -> None:
                 "record_test_result",
                 session_id=key,
                 result={
-                    "expected_revision": 5,
+                    "expected_revision": 6,
                     "request_id": "result",
                     "investigation_id": iid,
                     "outcome": "suspected_defect",
@@ -142,7 +166,7 @@ def test_session_tool_contracts_and_safe_errors(tmp_path: Path) -> None:
                 "record_finding",
                 session_id=key,
                 finding={
-                    "expected_revision": 6,
+                    "expected_revision": 7,
                     "request_id": "finding",
                     "investigation_id": iid,
                     "report": {
@@ -201,5 +225,29 @@ def test_session_tool_contracts_and_safe_errors(tmp_path: Path) -> None:
                 result = await client.call_tool(name, args)
                 assert result.isError and code in str(result.content)
                 assert "private-marker" not in str(result.content)
+            missing = await invalid("create_test_session", {})
+            assert {item["field"] for item in missing["details"]} == {
+                "session",
+                "request_id",
+            }
+            assert {item["expected"] for item in missing["details"]} == {
+                "object",
+                "string",
+            }
+            diagnostic = await invalid(
+                "update_session_context",
+                {
+                    "session_id": key,
+                    "change": {
+                        "expected_revision": 8,
+                        "request_id": "nested-invalid",
+                        "context": {
+                            "surfaces": [{"target": "tickets", "component": "form"}]
+                        },
+                    },
+                },
+            )
+            assert diagnostic["details"][0]["field"].endswith("surfaces.0.operation")
+            assert (await call("get_test_session", session_id=key))["revision"] == 8
 
     asyncio.run(exercise())

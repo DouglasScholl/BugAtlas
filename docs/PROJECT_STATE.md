@@ -2,8 +2,8 @@
 
 | Field | Status |
 | --- | --- |
-| Current phase | Phase 07 — persistent sessions and coverage, in integration review |
-| Updated | 2026-12-01 |
+| Current phase | Phase 09.4.2 — technical hardening after pilot testing, implementation and validation |
+| Updated | 2026-12-05 |
 | Integrated in Phase 02 | YAML taxonomy, 100 defect patterns across 12 categories, 25 heuristics, typed catalog loading, validation and statistics CLI, and a catalog validation step in the Python CI matrix. |
 | Local verification | On CPython 3.12.14, 3.13.18 and 3.14.10, 34 tests passed on each version, along with catalog validation, Ruff and strict Mypy. Template validation, actionlint and a clean wheel install passed. Python 3.12 line coverage for the knowledge layer was 99.60% (251 of 252 statements). |
 | Integration | Phase 01 was integrated via PRs #1 and #2. [PR #3](https://github.com/DouglasScholl/BugAtlas/pull/3) integrated Phase 02 at `27b07e557c4cf282f6f39217205a17f2ed942e06`. Python passed on the PR and after merge. The PR evidence check failed and was skipped on the subsequent push. See the [checkpoint](agents/CHECKPOINTS.md#task-002--integration-and-remediation). |
@@ -16,6 +16,7 @@
 | Phase 06 | 32 versioned combination rules, bounded generation, three new read-only MCP tools, CLI integration, skill guidance, and a 44-case offline comparison. The local suite passed 145 tests with full engine statement coverage. [Engine](HEURISTIC_ENGINE.md) · [Measured results](../evaluation/hypotheses/README.md) |
 | Phase 06 integration | [PR #8](https://github.com/DouglasScholl/BugAtlas/pull/8) merged at `06ee288` with passing PR checks. Independent semantic review remains open. |
 | Phase 07 | Dedicated SQLite sessions, scoped opportunity coverage, persistent investigations and findings, portable reports and two-process MCP handoff. Locally, 219 tests passed and new session code reached 93.41% statement coverage. [Sessions](SESSIONS.md) · [Evaluation](../evaluation/sessions/README.md) |
-| Next priority | Complete Phase 07 hosted CI and independent human review. Phase 08 requires separate authorization. |
+| Phase 09.4.2 | Pilot hardening for actionable MCP validation, progressive session context, explicit coverage accounting, current checkpoints and agent recovery guidance. Controlled official-client STDIO regression added. [Verified findings and status](PILOT_HARDENING.md) |
+| Next priority | Complete local quality gates, then obtain hosted CI and independent review for TASK-008. Phase 09.4.3 and all remaining improvement items remain pending. |
 
 See the [task board](agents/TASKS.md), [handoff](agents/HANDOFF.md), [roadmap](ROADMAP.md) and [decisions](decisions/README.md). Use Git for the history and update this summary when the state materially changes.
