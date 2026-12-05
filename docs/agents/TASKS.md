@@ -97,7 +97,7 @@ Allocate sequential IDs such as `TASK-001` in coordination with task owners. Use
   - [x] Update only session reliability guidance in the relevant Agent Skill references.
   - [x] Pass the full repository quality gates and record measured package coverage.
   - [ ] Obtain hosted CI and independent review before integration.
-- Status — implementation and local validation are complete. [PR #13](https://github.com/DouglasScholl/BugAtlas/pull/13) is open; GitHub has not reported checks or reviews yet. No Almost Works source, challenge solution or ground truth was accessed. Phase 09.4.3 remains pending.
+- Status — implementation and local validation are complete. [PR #13](https://github.com/DouglasScholl/BugAtlas/pull/13) is open. Python 3.12/3.13/3.14, Linux/macOS package install, and template checks passed; Windows package smoke failed at the same step that failed on merged PR #12. The hosted log endpoint returned HTTP 403, so its root cause is unavailable. Independent review remains pending; do not merge. No Almost Works source, challenge solution or ground truth was accessed. Phase 09.4.3 remains pending.
 ## TASK-008 — Installation and onboarding documentation
 
 - Scope — Installation audit, concise English and Brazilian Portuguese READMEs, OS-specific source-checkout instructions, MCP/skills host guides, first-session tutorial, prompt cookbook, Almost Works demonstration guidance, troubleshooting, and clean-install verification.
