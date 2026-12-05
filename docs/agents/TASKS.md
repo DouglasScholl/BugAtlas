@@ -11,7 +11,7 @@ Allocate sequential IDs such as `TASK-001` in coordination with task owners. Use
 | [TASK-005](#task-005--agent-skills) | Portable Agent Skills | High | `REVIEW` | Phase 05 session | `feat/agent-skills` | 2026-12-01 |
 | [TASK-006](#task-006--heuristic-engine) | Contextual hypothesis generation | High | `REVIEW` | Phase 06 session | `feat/heuristic-engine` | 2026-12-01 |
 | [TASK-007](#task-007--persistent-sessions-and-coverage) | Persistent sessions and coverage | High | `REVIEW` | Phase 07 session | `feat/session-coverage-management` | 2026-12-01 |
-| [TASK-008](#task-008--pilot-session-and-mcp-reliability) | Pilot session and MCP reliability | High | `IN_PROGRESS` | Phase 09.4.2 session | `fix/pilot-session-and-mcp-reliability` | 2026-12-05 |
+| [TASK-008](#task-008--pilot-session-and-mcp-reliability) | Pilot session and MCP reliability | High | `REVIEW` | Phase 09.4.2 session | `fix/pilot-session-and-mcp-reliability` | 2026-12-05 |
 
 ## TASK-001 — Repository bootstrap
 
@@ -94,7 +94,7 @@ Allocate sequential IDs such as `TASK-001` in coordination with task owners. Use
   - [x] Update only session reliability guidance in the relevant Agent Skill references.
   - [x] Pass the full repository quality gates and record measured package coverage.
   - [ ] Obtain hosted CI and independent review before integration.
-- Status — local implementation and validation are complete; hosted CI and independent review are pending. No Almost Works source, challenge solution or ground truth was accessed. Phase 09.4.3 remains pending.
+- Status — implementation and local validation are complete. [PR #13](https://github.com/DouglasScholl/BugAtlas/pull/13) is open; GitHub has not reported checks or reviews yet. No Almost Works source, challenge solution or ground truth was accessed. Phase 09.4.3 remains pending.
 
 ## States
 
