@@ -19,8 +19,9 @@ and [`refinement-report.json`](../evaluation/hypotheses/refinement-report.json).
 Fixtures and label policy are in [`cases.json`](../evaluation/intelligence/cases.json).
 MCP workflow raw measurements are in [`mcp-workflow-baseline.json`](../evaluation/mcp-workflow-baseline.json)
 and the revised [SDK transcript](../evaluation/mcp-stdio.json).
-The baseline was run from Phase 09.4.2 commit `3029dd6` and the revised version
-from this branch, against identical catalog and fixture revisions. The eight small fictional cases
+The baseline was run from Phase 09.4.2 commit `3029dd6` with its original taxonomy;
+the revised version uses the updated taxonomy. Both used the same eight fictional
+cases and relevance labels. No patterns or combination rules were added. The cases
 cover storefront, helpdesk, CRM, inventory, administration, scheduling, CRUD, and
 incomplete storefront context. Development labels are separate from held-out labels.
 All labels are author judgments, not independent human review.
@@ -29,7 +30,7 @@ All labels are author judgments, not independent human review.
 
 | Finding | Evidence and change |
 | --- | --- |
-| Common observed phrases were not consistently mapped to canonical facets. | The generic storefront reproduced normalization warnings and empty/unhelpful structured facets for phrases such as “shopping cart”, “product catalog”, and “place order”. Alias tables now normalize common terms to shared existing dimensions, with two shared component concepts (`shopping_cart`, `settings_page`) added to both source and packaged taxonomy. Ambiguous phrases remain free text with diagnostics and suggestions. |
+| Common observed phrases were not consistently mapped to canonical facets, and hypothesis scope allowlists rejected new canonical facet values. | The Phase 09.4.2 storefront reproduced warnings for phrases such as “shopping cart”, “product catalog”, and “place order”. Three baseline hypothesis inputs failed with `Unknown scope value in components` when the new fixture used `shopping_cart` or `settings_page`. Aliases now normalize common phrases; two shared component concepts (`shopping_cart`, `settings_page`) are added to both source and packaged taxonomy. Ambiguous phrases remain free text with diagnostics and suggestions. |
 | Unsupported positive facets could be lost to ranking and diagnostics were hard to act on. | Unsupported values now remain lexical terms, produce bounded concise diagnostics, and get a canonical suggestion only when confidence is high. Invalid structured scope remains distinct from unsupported descriptive terminology. |
 | Ranking could give a weak domain match or broad lexical/risk signal too much influence. | Query-side normalization keeps unsupported values in denominators, explicit component/operation/domain conflicts are marked incompatible and heavily penalized, generic-web patterns are universal, and domain weight is smaller than component/operation/condition/lexical evidence. Exclusions remain controlling. |
 | Hypothesis generation could return conditional leads without a clear discovery-first next step. | Missing prerequisites now carry a bounded penalty and the explanation names context discovery as the first action. The engine does not infer billing workflows from a storefront domain; unknown prerequisites remain explicit. |
@@ -53,8 +54,8 @@ compatible declared context.
 
 | Example, fictional storefront | Before | After |
 | --- | --- | --- |
-| `INT-DEV-001`: product catalog, search box, checkout form; search/filter/order | Seven normalization warnings; top five: `RULE-008`, `STATE-009`, `DATA-008`, `DATA-004`, `DATA-011`. | No normalization warnings; top five: `SEARCH-004`, `SEARCH-007`, `STATE-009`, `SEARCH-006`, `SEARCH-002`. |
-| `INT-HOLD-006`: storefront with billing explicitly outside context; “refund console” added as an unknown facet | Seven warnings, including checkout/catalog/cart and billing terminology; top five included `RULE-003`, `SEARCH-007`, `RULE-001`, `RULE-002`, `STATE-009`. | Only `refund console` is reported as unsupported and preserved for lexical lookup; top five are `SEARCH-006`, `SEARCH-007`, `RULE-003`, `STATE-003`, `RULE-002`. No billing hypothesis is generated. |
+| `INT-DEV-001`: product catalog, search box, checkout form; search/filter/order | Eight normalization warnings; top five: `RULE-008`, `STATE-009`, `DATA-008`, `DATA-004`, `DATA-011`. | No normalization warnings; top five: `SEARCH-004`, `SEARCH-007`, `STATE-009`, `SEARCH-006`, `SEARCH-002`. |
+| `INT-HOLD-006`: storefront with billing explicitly outside context; “refund console” added as an unknown facet | Nine warnings, including checkout/catalog/cart and billing terminology; top five included `RULE-003`, `SEARCH-007`, `RULE-001`, `RULE-002`, `STATE-009`. | Only `refund console` is reported as unsupported and preserved for lexical lookup; top five are `SEARCH-006`, `SEARCH-007`, `RULE-003`, `STATE-003`, `RULE-002`. No billing hypothesis is generated. |
 | Top-five held-out results across eight new fictional cases | P@5 .10, recall@5 .278, MRR .139, nDCG@5 .172; applicability precision .80. | P@5 .133, recall@5 .556, MRR .297, nDCG@5 .348; applicability precision 1.00. |
 
 The fixture-level values are author-labeled and small. On the existing 24-case
@@ -81,9 +82,11 @@ quality still awaiting independent review.
 
 Example from the fictional storefront and helpdesk contexts:
 
-- Before: an incomplete storefront phrase generated taxonomy/scope validation failures
-  for ordinary values such as `shopping_cart`; the request could not reach generation.
-- After: the same canonical facet is accepted. Where the engine returns a conditional
+- Before: an incomplete storefront phrase using `shopping_cart` could be rejected as
+  `Unknown scope value in components`; the request could not reach generation.
+- After: the same scope is accepted. The incomplete storefront case returns no
+  unsupported billing hypothesis; it ends with zero proposals where its needed anchors
+  are absent. Where the engine returns a conditional
   lead (the fictional helpdesk case has `facts.approved_second_session` missing), the
   result lists that prerequisite instead of treating it as observed. The agent can
   verify it before investigating the specific interaction.

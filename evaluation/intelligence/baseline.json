@@ -4,7 +4,7 @@
     "python": "3.12.14",
     "sqlite": "3.53.1"
   },
-  "catalog_fingerprint": "a259b9d7ae8c2852d88d4183e8d4ee418e723e557ca83645986cf7dff68b54a0",
+  "catalog_fingerprint": "95ca9cb511c56716a24a4338bd54eb898031e9821ee777b8d7034c9910ddd89e",
   "fixture_count": 8,
   "label_policy": "Author judgments are fixed test expectations, not independently reviewed product ground truth. New labels are kept separate from the Phase 03 and Phase 06 held-out sets.",
   "splits": {
@@ -21,10 +21,10 @@
       "mean_missing_prerequisite_disclosure_rate": 1.0,
       "duplicate_hypotheses": 0,
       "explicit_exclusion_violations": 0,
-      "median_retrieval_response_bytes": 2279.5,
-      "median_hypothesis_response_bytes": 8059.0,
-      "median_retrieval_ms": 10.028,
-      "median_generation_ms": 8.987,
+      "median_retrieval_response_bytes": 2295.5,
+      "median_hypothesis_response_bytes": 6778.0,
+      "median_retrieval_ms": 7.887,
+      "median_generation_ms": 8.488,
       "hypotheses_returned": 4
     },
     "held_out": {
@@ -42,8 +42,8 @@
       "explicit_exclusion_violations": 0,
       "median_retrieval_response_bytes": 2257.0,
       "median_hypothesis_response_bytes": 10753.0,
-      "median_retrieval_ms": 8.576,
-      "median_generation_ms": 15.055,
+      "median_retrieval_ms": 6.156,
+      "median_generation_ms": 11.962,
       "hypotheses_returned": 16
     }
   },
@@ -62,8 +62,8 @@
     "explicit_exclusion_violations": 0,
     "median_retrieval_response_bytes": 2257.0,
     "median_hypothesis_response_bytes": 10753.0,
-    "median_retrieval_ms": 8.951,
-    "median_generation_ms": 14.945,
+    "median_retrieval_ms": 6.393,
+    "median_generation_ms": 11.962,
     "hypotheses_returned": 20
   },
   "cases": [
@@ -74,15 +74,14 @@
         "components: unknown value 'checkout form'",
         "components: unknown value 'product catalog'",
         "components: unknown value 'search box'",
+        "components: unknown value 'shopping cart'",
         "domains: unknown value 'online store'",
         "operations: unknown value 'filter products'",
         "operations: unknown value 'place order'",
         "operations: unknown value 'search products'"
       ],
       "normalized": {
-        "components": [
-          "shopping_cart"
-        ],
+        "components": [],
         "operations": [
           "update"
         ],
@@ -118,28 +117,12 @@
       "unanchored_hypothesis_rate": 0.0,
       "missing_prerequisite_disclosure_rate": 1.0,
       "explicit_exclusion_violations": [],
-      "retrieval_response_bytes": 2433,
-      "hypothesis_response_bytes": 2562,
-      "hypothesis_input_error": null,
-      "retrieval_ms": 10.685735000151908,
-      "generation_ms": 1.0699560002649378,
-      "generation_stats": {
-        "rules_scanned": 32,
-        "eligible_rules": 20,
-        "possible_candidates": 31,
-        "examined": 31,
-        "accepted": 0,
-        "rejected": 31,
-        "duplicates": 0,
-        "composed": 0,
-        "generated": 0,
-        "returned": 0,
-        "candidate_limit_hit": false,
-        "generation_limit_hit": false,
-        "result_limit_hit": false,
-        "output_limit_hit": false,
-        "truncated": false
-      }
+      "retrieval_response_bytes": 2465,
+      "hypothesis_response_bytes": 0,
+      "hypothesis_input_error": "Unknown scope value in components.",
+      "retrieval_ms": 8.536189000096783,
+      "generation_ms": 0.13179899997339817,
+      "generation_stats": null
     },
     {
       "id": "INT-DEV-002",
@@ -249,8 +232,8 @@
       "retrieval_response_bytes": 2126,
       "hypothesis_response_bytes": 13556,
       "hypothesis_input_error": null,
-      "retrieval_ms": 9.370820000185631,
-      "generation_ms": 16.904065000289847,
+      "retrieval_ms": 7.23728699995263,
+      "generation_ms": 16.844874000071286,
       "generation_stats": {
         "rules_scanned": 32,
         "eligible_rules": 21,
@@ -400,8 +383,8 @@
       "retrieval_response_bytes": 2207,
       "hypothesis_response_bytes": 16885,
       "hypothesis_input_error": null,
-      "retrieval_ms": 8.923194000090007,
-      "generation_ms": 17.916733999754797,
+      "retrieval_ms": 6.300383000052534,
+      "generation_ms": 12.22600000028251,
       "generation_stats": {
         "rules_scanned": 32,
         "eligible_rules": 29,
@@ -500,8 +483,8 @@
       "retrieval_response_bytes": 2271,
       "hypothesis_response_bytes": 8010,
       "hypothesis_input_error": null,
-      "retrieval_ms": 8.977945999959047,
-      "generation_ms": 17.12517799978741,
+      "retrieval_ms": 5.876632999843423,
+      "generation_ms": 12.990574000014021,
       "generation_stats": {
         "rules_scanned": 32,
         "eligible_rules": 14,
@@ -569,27 +552,11 @@
       "missing_prerequisite_disclosure_rate": 1.0,
       "explicit_exclusion_violations": [],
       "retrieval_response_bytes": 2233,
-      "hypothesis_response_bytes": 1341,
-      "hypothesis_input_error": null,
-      "retrieval_ms": 8.22914500031402,
-      "generation_ms": 0.35947199967267807,
-      "generation_stats": {
-        "rules_scanned": 32,
-        "eligible_rules": 3,
-        "possible_candidates": 5,
-        "examined": 5,
-        "accepted": 0,
-        "rejected": 5,
-        "duplicates": 0,
-        "composed": 0,
-        "generated": 0,
-        "returned": 0,
-        "candidate_limit_hit": false,
-        "generation_limit_hit": false,
-        "result_limit_hit": false,
-        "output_limit_hit": false,
-        "truncated": false
-      }
+      "hypothesis_response_bytes": 0,
+      "hypothesis_input_error": "Unknown scope value in components.",
+      "retrieval_ms": 6.010936000166112,
+      "generation_ms": 0.08468799978800234,
+      "generation_stats": null
     },
     {
       "id": "INT-HOLD-004",
@@ -704,8 +671,8 @@
       "retrieval_response_bytes": 2243,
       "hypothesis_response_bytes": 13496,
       "hypothesis_input_error": null,
-      "retrieval_ms": 9.054623000338324,
-      "generation_ms": 29.790622000291478,
+      "retrieval_ms": 6.993158000113908,
+      "generation_ms": 24.779293999927177,
       "generation_stats": {
         "rules_scanned": 32,
         "eligible_rules": 22,
@@ -856,8 +823,8 @@
       "retrieval_response_bytes": 2333,
       "hypothesis_response_bytes": 16792,
       "hypothesis_input_error": null,
-      "retrieval_ms": 6.434845999592653,
-      "generation_ms": 12.985607000246091,
+      "retrieval_ms": 6.4853519997996045,
+      "generation_ms": 11.697932000060973,
       "generation_stats": {
         "rules_scanned": 32,
         "eligible_rules": 29,
@@ -883,15 +850,14 @@
         "components: unknown value 'checkout form'",
         "components: unknown value 'product catalog'",
         "components: unknown value 'refund console'",
+        "components: unknown value 'shopping cart'",
         "conditions: unknown value 'stale cart'",
         "operations: unknown value 'filter products'",
         "operations: unknown value 'place order'",
         "operations: unknown value 'search products'"
       ],
       "normalized": {
-        "components": [
-          "shopping_cart"
-        ],
+        "components": [],
         "operations": [],
         "conditions": [
           "dependent_values"
@@ -927,28 +893,12 @@
       "unanchored_hypothesis_rate": 0.0,
       "missing_prerequisite_disclosure_rate": 1.0,
       "explicit_exclusion_violations": [],
-      "retrieval_response_bytes": 2500,
-      "hypothesis_response_bytes": 2561,
-      "hypothesis_input_error": null,
-      "retrieval_ms": 6.527977000132523,
-      "generation_ms": 0.6086889998186962,
-      "generation_stats": {
-        "rules_scanned": 32,
-        "eligible_rules": 20,
-        "possible_candidates": 31,
-        "examined": 31,
-        "accepted": 0,
-        "rejected": 31,
-        "duplicates": 0,
-        "composed": 0,
-        "generated": 0,
-        "returned": 0,
-        "candidate_limit_hit": false,
-        "generation_limit_hit": false,
-        "result_limit_hit": false,
-        "output_limit_hit": false,
-        "truncated": false
-      }
+      "retrieval_response_bytes": 2542,
+      "hypothesis_response_bytes": 0,
+      "hypothesis_input_error": "Unknown scope value in components.",
+      "retrieval_ms": 5.457360000036715,
+      "generation_ms": 0.06887400013511069,
+      "generation_stats": null
     }
   ],
   "judgment_limits": [
