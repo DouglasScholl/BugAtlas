@@ -566,6 +566,11 @@ def test_recommendations_missing_evidence_and_reproduction(
         item.priority == pytest.approx(sum(item.contributions.values()))
         for item in recommendations
     )
+    assert all("execution_effort" in item.contributions for item in recommendations)
+    estimates = {"low": 1, "medium": 3, "high": 6, "unknown": None}
+    assert all(
+        item.estimated_interactions == estimates[item.cost] for item in recommendations
+    )
 
 
 def test_actual_retrieval_and_heuristic_recommendations(
@@ -589,6 +594,11 @@ def test_actual_retrieval_and_heuristic_recommendations(
     )
     assert any(
         item.kind == "underexplored" and item.knowledge_ids for item in recommendations
+    )
+    assert any(
+        item.estimated_interactions in {1, 3, 6}
+        for item in recommendations
+        if item.cost != "unknown"
     )
     assert all(item.opportunity_id != opportunity_id(OUT) for item in recommendations)
     changed = SessionService(

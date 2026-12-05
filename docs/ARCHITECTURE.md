@@ -22,6 +22,11 @@ The Phase 06 [heuristic engine](HEURISTIC_ENGINE.md) validates source YAML rules
 same catalog and composes hypotheses from normalized context and compatible authored variants.
 The agent retains control of investigations. The engine and new MCP tools are stateless.
 
+Phase 09.4.3 refines aliases, contextual ranking, prerequisite disclosure, and effort-aware
+recommendations without adding a service dependency. Unknown positive terms remain available
+to lexical retrieval with diagnostics; explicit conflicts and exclusions remain controlling.
+See [exploratory intelligence](EXPLORATORY_INTELLIGENCE.md) and [ADR 0012](decisions/0012-context-first-exploratory-intelligence.md).
+
 The Phase 07 [session service](SESSIONS.md) persists charters, versioned context and
 evidence-linked outcomes in a dedicated SQLite store. It derives coverage and recommendations
 from recorded scope and opportunities and uses the retrieval and heuristic engines when available.

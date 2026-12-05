@@ -6,4 +6,6 @@ Actions runs structure validation on PRs and pushes to `main`. The PR evidence j
 
 Run `uv run --locked python scripts/evaluate-hypotheses.py --scale` for the Phase 06 offline comparison and synthetic scaling sample. [Evaluation protocol](../evaluation/hypotheses/README.md)
 
+Run `uv run --locked python scripts/evaluate-intelligence.py --output evaluation/intelligence/report.json` for the Phase 09.4.3 fictional cross-domain baseline/revised comparison. It reports author-labeled retrieval metrics, structural hypothesis proxies, local latency and serialized response bytes; it does not run an agent or browser. [Method and limits](../docs/EXPLORATORY_INTELLIGENCE.md)
+
 Run `uv run --locked python scripts/demo-sessions.py` for the Phase 07 recovery demonstration. [Evaluation](../evaluation/sessions/README.md)

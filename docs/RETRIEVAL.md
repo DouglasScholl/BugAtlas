@@ -54,8 +54,13 @@ positive facets do not influence structured matching. Attach a query directly or
 per text list and 32 unique lexical tokens. Explicit CLI fields override the corresponding
 context file fields. The catalog's identifiers remain canonical. Maintain synonyms in
 the per-dimension alias table and add a normalization test. The same aliases contribute
-searchable text for canonical facets. Unknown positive taxonomy values are reported.
-Unknown exclusions are rejected. Conflicting inputs favor exclusions.
+searchable text for canonical facets. Unsupported positive terms are preserved as lexical
+search text and returned with concise diagnostics; a short canonical suggestion is included
+only for a confident match. A suggestion does not silently change an ambiguous facet.
+Unsupported exclusions are rejected because they cannot safely define a scope boundary.
+Conflicting inputs favor exclusions. Common phrases for carts, product lists, checkout,
+orders, records, forms, dashboards and settings normalize to existing canonical facets or
+a small number of shared concepts; ambiguous actions such as “add to cart” remain free text.
 
 YAML remains canonical. The index stores IDs and types, facet rows, directed relationship
 rows, indexed descriptions and selected searchable text, along with format, catalog schema,
@@ -75,22 +80,28 @@ declare a packaged catalog as an additional source while keeping generated index
 
 Structured mode retrieves by facets and tags. Lexical mode searches quoted literal
 tokens with FTS5 BM25. Hybrid takes both candidate sets. Explicit component or operation
-exclusions take precedence across every mode. Missing signals can yield insufficient
-context. A partial structured or lexical signal yields potential applicability. A match
-on both component and operation supports applicability within the observable facets.
-Product-specific criteria and restrictions still need confirmation. The service uses
-no external classification or execution of retrieved prose.
+exclusions take precedence across every mode. A candidate that declares a different
+component, operation or domain from an explicitly supplied facet is labeled incompatible
+and heavily deprioritized. A partial structured or lexical signal is only potentially
+applicable; a component and operation match can be applicable within the supplied context.
+Missing context remains visible and does not by itself remove a useful lead. Domain match
+is a small signal; a domain-specific record cannot outrank a strong generic match on domain
+name alone. Product-specific criteria and restrictions still need confirmation. The
+service uses no external classification or execution of retrieved prose.
 
-The score is 100 times the weighted mean of available evidence. Component, operation,
-condition, lexical, domain and risk weights are 25, 20, 20, 20, 10 and 5. Facets use the
-fraction of query values matched. A missing facet on either side is omitted from the
-weighted mean. An FTS match at zero-based ordinal `r` among `n` matches receives
+The score uses fixed query-side evidence weights: component 25, operation 25, condition
+15, lexical 15, domain 5 and risk 5. For each supplied dimension, a candidate receives
+the weight times the fraction of supplied values it matches; a candidate with no values
+for that dimension receives zero instead of benefiting from a smaller denominator. An
+FTS match at zero-based ordinal `r` among `n` matches receives
 `(n-r)/n`, with tied BM25 values sharing the first ordinal. A lexical miss contributes zero
-when that mode has tokens. The lexical baseline reports only the normalized FTS rank,
-with the shared exclusions applied. A supplied risk preference contributes 1 on an exact match
-and 0 otherwise for patterns. Adjustments are +5 for applicability, −5 for insufficient
-context, +3 for a matching category, +5 for a matching tag and −10 for a previously
-investigated ID. The returned breakdown incorporates clipping to 0–100. Ties use stable IDs.
+when that mode has tokens. The lexical baseline reports the normalized FTS rank with
+explicit facet incompatibility applied. A supplied risk preference contributes only 1
+for an exact match and 0 otherwise for patterns. Adjustments are +3 for applicable,
+−2 for potentially applicable, −8 for insufficient context, −70 for explicit
+incompatibility, +1 for a matching category, +1 for a matching tag and −8 for a
+previously investigated ID. High default risk cannot override an explicit context conflict.
+The returned breakdown incorporates clipping to 0–100. Ties use stable IDs.
 
 Diversification preserves the top result and subtracts up to ten selection points for
 facet overlap, shared primary category, mechanism overlap and direct relationships.

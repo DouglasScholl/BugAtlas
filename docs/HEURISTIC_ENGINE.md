@@ -65,6 +65,12 @@ Compatibility is evaluated in order:
 3. A missing required component or operation yields `insufficient_context`. Missing prerequisites, inferred requirements or a plausibly prohibited conjunction yield `conditional`.
 4. Supplied required signals otherwise yield `compatible`. Compatibility describes the request. The agent independently confirms product facts, applicable oracle and actual user authorization.
 
+An explicitly supplied domain that conflicts with a rule's required domain is `incompatible`.
+`compatible` means ready for agent review of the oracle and scope; `conditional` means
+check the listed prerequisites; `insufficient_context` means establish the missing core
+feature or operation before investigating the specific interaction. These statuses do not
+prove a business rule or defect. Missing context can still yield a useful discovery lead.
+
 Observed capabilities and permission are distinct inputs. Use `context.excluded_components` and `context.excluded_operations`, plus the outer `excluded_conditions` and `allowed_components`, `allowed_operations` and `allowed_conditions`. Exclusions take precedence. The response includes applied scope, missing context, and at most 12 rejected combinations with reasons.
 
 Application descriptions, observations and free-text constraints are excluded from generation ranking and composition. The explicit objective and retrieval text are tokenized for non-executable local lookup. Only whitelisted canonical testing labels interpolate into statements. State and workflow markers that pass the short label check are returned as supplied provenance. Provide sanitized context rather than sensitive identifiers.
@@ -84,7 +90,11 @@ Only accepted candidates consult two compact retrieval lists scored by the exist
 | Category preference | 4 for a preferred category |
 | Oracle readiness | 6 for a supplied documented rule or durable read |
 
-Round contributions and relevance to four decimals. Priority is relevance minus 18 for an investigated ID and minus a cost preference distance of 4 points per low, medium or high step. A mismatch involving unknown cost uses 4. Priority floors at zero. Sort by descending priority, descending relevance, rule ID and hypothesis ID. Potential business impact and the rule's planning cost remain separate fields. Relevance expresses context fit. No evidence confidence is assigned.
+Round contributions and relevance to four decimals. Priority is relevance minus 18 for an investigated ID, minus a cost preference distance of 4 points per low, medium or high step, and minus 6 for each missing authored prerequisite up to 24. A mismatch involving unknown cost uses 4. Priority floors at zero. Sort by descending priority, descending relevance, rule ID and hypothesis ID. Potential business impact and the rule's planning cost remain separate fields. Relevance expresses context fit. No evidence confidence is assigned.
+
+The detailed result lists those prerequisites; an `insufficient_context` result says context
+discovery comes first. A proposed condition is marked as proposed and never presented as an
+observed feature. Explicit domain conflicts and prohibited facts are rejected before ranking.
 
 Deduplicate by a SHA-256 fingerprint truncated to 24 hex digits, using the failure mechanism, sorted required components and operations, proposed condition, normalized entity alias, and normalized state or workflow labels. Aliases and context ordering do not change these keys. Keep the highest-ranked instance of structurally equivalent candidates. Distinct conditions and mechanisms survive. Equivalent prose with different authored mechanism identifiers requires editorial review.
 

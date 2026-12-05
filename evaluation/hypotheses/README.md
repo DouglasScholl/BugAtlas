@@ -64,6 +64,13 @@ The engine had 100% complete structural provenance, 0 structured signal errors,
 0% structural duplicates and 67.9% novel footprints. The ungated footprint rate was
 74.0%. The gate removed scope violations and also reduced output diversity in this dataset.
 
+The Phase 09.4.3 retrieval and prerequisite changes were re-run on these same 44 cases and
+labels. Held-out contextual-engine admission precision stayed 100% with zero explicit scope
+violations; mean mechanisms moved 3.03→2.93 and novel footprints 67.9%→70.2%. Median compact
+bytes rose 5,312.5→5,358 and median latency changed 11.782→11.553 ms in the local run. These are small
+tradeoffs on author-labeled fixtures, not independent semantic judgments. See the
+[Phase 09.4.3 report](../../docs/EXPLORATORY_INTELLIGENCE.md) for full comparison and limitations.
+
 Median engine ranking time was 0.151 ms and median detailed output size was
 13,579.0 UTF-8 bytes. Compact and detailed sizes omit the MCP envelope and discovery schemas.
 

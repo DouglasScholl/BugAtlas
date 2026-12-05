@@ -58,6 +58,8 @@ components:
   date_picker: Date picker
   modal: Modal
   form: Form
+  settings_page: Settings page
+  shopping_cart: Shopping cart
   data_table: Data table
   search_field: Search field
   pagination: Pagination

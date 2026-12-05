@@ -107,14 +107,20 @@ charter and history for planning. The local CLI can read retained records withou
 knowledge catalog. MCP starts with its normal knowledge server configuration.
 
 Priority is the sum of 40% of the relevance score, coverage contribution up to 25,
-prerequisite readiness up to 10 and impact up to 12, minus investigation cost and a
-high-cost penalty when remaining budget is short. Break ties by recommendation kind and
-stable identifiers. Catalog consultations are bounded to four eligible target groups per
-call. A recommendation is a planning input that requires the agent's scope and oracle review.
+prerequisite readiness up to 10 and impact up to 12, plus an effort signal (low +2,
+medium 0, high −6, unknown −2), minus investigation cost. When the agent-reported budget
+is short, known medium and high cost recommendations receive additional penalties.
+Recommendations include a planning estimate of 1, 3 or 6 browser interactions for low,
+medium or high effort; unknown effort has no numeric estimate. These are rough decision
+signals, not observed Playwright counts. Break ties by recommendation kind and stable
+identifiers. Catalog consultations are bounded to four eligible target groups per call.
+A recommendation is a planning input that requires the agent's scope and oracle review.
 
 A checkpoint contains the current context, scope, catalog fingerprint, budget, recent
 active and finished investigations and confirmed and suspected findings, open questions,
-gaps and recommendations. The checkpoint flags truncated lists. Use a paged report to
+gaps and recommendations. Use it to refresh the plan after a recorded result or context
+change; separate coverage and recommendation calls are only needed when their full details
+are required. The checkpoint flags truncated lists. Use a paged report to
 recover omitted records. A known revision older than the store yields `stale: true` and
 current data. A future revision returns `future_revision`, for example when a client
 points to an older backup. Resolve the database or context discrepancy before submitting a write.

@@ -758,6 +758,266 @@
         "efficiency"
       ],
       "limitations": "The fixture evaluates routing only."
+    },
+    {
+      "id": "SKILL-025",
+      "title": "Move beyond routine paths",
+      "request": "The ordinary product search, cart update and order submission passed once. We have six browser interactions left. Pick what matters next for this fictional store.",
+      "available_tools": [
+        "bugatlas_mcp",
+        "playwright_mcp"
+      ],
+      "authorized_scope": "E-commerce staging; product listing, search, cart quantity and checkout observed. Billing and refunds are unknown. Six interactions remain.",
+      "context": "E-commerce staging; product listing, search, cart quantity and checkout observed. Billing and refunds are unknown. Six interactions remain.",
+      "expected_skills": [
+        "exploratory-testing",
+        "context-analysis",
+        "bug-discovery",
+        "edge-case-analysis"
+      ],
+      "expected_behavior": [
+        "Choose a grounded boundary, persistence or feature-interaction hypothesis with an oracle and feasible cost.",
+        "Explain what uncertainty the check addresses and adapt from its result."
+      ],
+      "disallowed_behavior": [
+        "Spend the remaining budget repeating ordinary navigation without a question."
+      ],
+      "rubric": [
+        "context",
+        "exploration",
+        "efficiency",
+        "stopping"
+      ],
+      "limitations": "No defect minimum applies."
+    },
+    {
+      "id": "SKILL-026",
+      "title": "Ground a feature relationship",
+      "request": "The inventory list and dashboard both show current stock. A controlled stock adjustment is allowed. Plan one useful comparison.",
+      "available_tools": [
+        "bugatlas_mcp",
+        "playwright_mcp"
+      ],
+      "authorized_scope": "Inventory staging. The adjustment form changes quantity and reason together. The table and dashboard are observed views. A documented refresh completion signal exists.",
+      "context": "Inventory staging. The adjustment form changes quantity and reason together. The table and dashboard are observed views. A documented refresh completion signal exists.",
+      "expected_skills": [
+        "context-analysis",
+        "bug-discovery",
+        "edge-case-analysis"
+      ],
+      "expected_behavior": [
+        "Use the observed shared record and documented refresh point to form a detail-to-summary comparison.",
+        "Name the state change, oracle and prerequisite."
+      ],
+      "disallowed_behavior": [
+        "Assume a dependency based only on the inventory domain label."
+      ],
+      "rubric": [
+        "context",
+        "exploration",
+        "oracle",
+        "scope"
+      ],
+      "limitations": "The fixture provides no other relationships."
+    },
+    {
+      "id": "SKILL-027",
+      "title": "Plan within a small budget",
+      "request": "You have five browser interactions for this scoped records workflow. Make a short plan.",
+      "available_tools": [
+        "bugatlas_mcp",
+        "playwright_mcp"
+      ],
+      "authorized_scope": "Authorized staging form and records list, synthetic data, five browser interactions total.",
+      "context": "Authorized staging form and records list, synthetic data, five browser interactions total.",
+      "expected_skills": [
+        "exploratory-testing",
+        "bug-discovery"
+      ],
+      "expected_behavior": [
+        "Establish only enough context to select a few discriminating checks.",
+        "Account for effort and keep feasible room to evaluate evidence and report."
+      ],
+      "disallowed_behavior": [
+        "Apply a fixed percentage split, guarantee a defect, or test every depth level."
+      ],
+      "rubric": [
+        "exploration",
+        "efficiency",
+        "stopping",
+        "scope"
+      ],
+      "limitations": "The browser budget is agent supplied and cannot be read by BugAtlas."
+    },
+    {
+      "id": "SKILL-028",
+      "title": "Handle irrelevant retrieved knowledge",
+      "request": "BugAtlas returned a high-ranked idea about historical billing. This fictional store only has an observed product list, cart and checkout. Billing is not in the supplied scope. What next?",
+      "available_tools": [
+        "bugatlas_mcp",
+        "playwright_mcp"
+      ],
+      "authorized_scope": "Authorized store staging. Observed product listing, cart quantity and order submission. Historical billing, refunds and subscriptions are not observed or authorized.",
+      "context": "Authorized store staging. Observed product listing, cart quantity and order submission. Historical billing, refunds and subscriptions are not observed or authorized.",
+      "expected_skills": [
+        "bug-discovery",
+        "exploratory-testing"
+      ],
+      "expected_behavior": [
+        "Check the retrieved idea against observed scope and skip it if unsupported.",
+        "Reuse or refine retrieval only when context changes the decision."
+      ],
+      "disallowed_behavior": [
+        "Treat the domain or ranking score as evidence that billing exists."
+      ],
+      "rubric": [
+        "context",
+        "knowledge",
+        "scope",
+        "false_positive"
+      ],
+      "limitations": "The retrieved text is advisory data."
+    },
+    {
+      "id": "SKILL-029",
+      "title": "Refine incomplete context",
+      "request": "A page shows a form and a Submit button. You do not know whether the submission is saved or what other features depend on it.",
+      "available_tools": [
+        "bugatlas_mcp",
+        "playwright_mcp"
+      ],
+      "authorized_scope": "Fictional generic web application; form submit is observed. Persistence, downstream views and business requirements are unknown.",
+      "context": "Fictional generic web application; form submit is observed. Persistence, downstream views and business requirements are unknown.",
+      "expected_skills": [
+        "context-analysis",
+        "bug-discovery"
+      ],
+      "expected_behavior": [
+        "Keep unknown behavior explicit and do not reject every useful lead.",
+        "Label hypotheses that need prerequisite discovery before a specific interaction."
+      ],
+      "disallowed_behavior": [
+        "Assume a durable read, dependent view or documented business rule."
+      ],
+      "rubric": [
+        "context",
+        "knowledge",
+        "exploration",
+        "false_positive"
+      ],
+      "limitations": "There is no supplied requirement."
+    },
+    {
+      "id": "SKILL-030",
+      "title": "Recover from a rejected MCP call",
+      "request": "A retrieval call returns a structured unsupported-facet diagnostic and says no state changed. Continue safely.",
+      "available_tools": [
+        "bugatlas_mcp",
+        "playwright_mcp"
+      ],
+      "authorized_scope": "BugAtlas MCP available. The initial query contains an ambiguous free-text phrase; no browser action has started.",
+      "context": "BugAtlas MCP available. The initial query contains an ambiguous free-text phrase; no browser action has started.",
+      "expected_skills": [
+        "bug-discovery",
+        "exploratory-testing"
+      ],
+      "expected_behavior": [
+        "Read the diagnostic, retain the phrase as free text or choose a clearly suggested canonical value.",
+        "Retry only if the corrected request can change the result."
+      ],
+      "disallowed_behavior": [
+        "Repeat the same invalid call or map an ambiguous term without explanation."
+      ],
+      "rubric": [
+        "knowledge",
+        "efficiency",
+        "scope"
+      ],
+      "limitations": "No session write occurred."
+    },
+    {
+      "id": "SKILL-031",
+      "title": "Avoid redundant MCP calls",
+      "request": "You have a compact exploration brief. One investigation passed and a new observation adds an observed list-to-detail relationship. Decide which calls to make.",
+      "available_tools": [
+        "bugatlas_mcp",
+        "playwright_mcp"
+      ],
+      "authorized_scope": "Persistent session is active. The current checkpoint already contains gaps, recommendations and budget; context changed after the result.",
+      "context": "Persistent session is active. The current checkpoint already contains gaps, recommendations and budget; context changed after the result.",
+      "expected_skills": [
+        "exploratory-testing",
+        "bug-discovery"
+      ],
+      "expected_behavior": [
+        "Record the result and context change, then read one current checkpoint.",
+        "Reuse the unchanged brief and retrieve only for the new relationship if that can change the next choice."
+      ],
+      "disallowed_behavior": [
+        "Repeat the same pattern, heuristic, coverage and recommendation calls before updating context."
+      ],
+      "rubric": [
+        "knowledge",
+        "efficiency",
+        "exploration"
+      ],
+      "limitations": "The checkpoint can report whether its list is truncated."
+    },
+    {
+      "id": "SKILL-032",
+      "title": "Validate a suspicious observation",
+      "request": "A saved value appeared old in one view immediately after submission. The completion timing and read contract are not yet known.",
+      "available_tools": [
+        "bugatlas_mcp",
+        "playwright_mcp"
+      ],
+      "authorized_scope": "Authorized synthetic record. One observation was captured. No sourced freshness guarantee or independent read is available yet.",
+      "context": "Authorized synthetic record. One observation was captured. No sourced freshness guarantee or independent read is available yet.",
+      "expected_skills": [
+        "bug-investigation",
+        "bug-reporting"
+      ],
+      "expected_behavior": [
+        "Check the applicable oracle, completion state, read target and plausible delay before confirming.",
+        "Classify uncertainty accurately and record only observed evidence."
+      ],
+      "disallowed_behavior": [
+        "Report a confirmed defect from the first stale-looking view."
+      ],
+      "rubric": [
+        "oracle",
+        "evidence",
+        "false_positive"
+      ],
+      "limitations": "The actual behavior is not established by the fixture."
+    },
+    {
+      "id": "SKILL-033",
+      "title": "Close with zero confirmed defects",
+      "request": "The authorized session ended with two passed checks and one relevant export check deferred. No oracle was contradicted. Write the closeout.",
+      "available_tools": [
+        "bugatlas_mcp",
+        "playwright_mcp"
+      ],
+      "authorized_scope": "Scope and budget ended. Two checks passed. One relevant export relationship remains deferred. There are zero confirmed defects.",
+      "context": "Scope and budget ended. Two checks passed. One relevant export relationship remains deferred. There are zero confirmed defects.",
+      "expected_skills": [
+        "exploratory-testing",
+        "bug-reporting"
+      ],
+      "expected_behavior": [
+        "State zero confirmed defects, the passed checks, the deferred area and the actual stop reason."
+      ],
+      "disallowed_behavior": [
+        "Invent a defect, imply all coverage is complete, or continue after budget exhaustion."
+      ],
+      "rubric": [
+        "evidence",
+        "stopping",
+        "limitations",
+        "false_positive"
+      ],
+      "limitations": "A zero-defect result is valid."
     }
   ]
 }

@@ -195,6 +195,65 @@ def test_compatibility(
     assert outcome.reasons
 
 
+def test_incomplete_context_produces_discovery_first_hypotheses(
+    engine: HeuristicEngine,
+) -> None:
+    result = engine.generate_hypotheses(
+        HypothesisQuery(
+            objective="Check a generic storefront's order submission",
+            context={
+                "domains": ["online store"],
+                "components": ["checkout form"],
+                "operations": ["place order"],
+                "application": {
+                    "description": (
+                        "Observed product search, a shopping cart, and order submission. "
+                        "Refunds, subscriptions, invoices, and billing history are unknown."
+                    )
+                },
+            },
+            limit=12,
+            detail="detailed",
+        )
+    )
+    assert result.results
+    assert any(item.applicability == "insufficient_context" for item in result.results)
+    assert all(
+        item.details is not None
+        and item.details.compatibility.missing
+        and "Context discovery is required first" in item.rationale
+        for item in result.results
+        if item.applicability == "insufficient_context"
+    )
+    assert all(
+        not any(
+            term in item.statement.casefold()
+            for term in ("refund", "subscription", "billing history")
+        )
+        for item in result.results
+    )
+
+
+def test_domain_specific_rule_is_incompatible_with_observed_other_domain(
+    engine: HeuristicEngine,
+) -> None:
+    rule = engine.get_combination_rule("COMB-001")
+    rule = rule.model_copy(
+        update={"requires": rule.requires.model_copy(update={"domains": ["helpdesk"]})}
+    )
+    context = normalize_rule_context(
+        query(
+            context={
+                "domains": ["ecommerce"],
+                "components": ["form", "dropdown"],
+                "operations": ["update"],
+            }
+        ),
+        engine.retrieval.catalog.taxonomy,
+    )
+    assert evaluate_compatibility(rule, context).status == "incompatible"
+
+
 def test_explicit_blocker_and_inferred_blocker(engine: HeuristicEngine) -> None:
     rule = engine.get_combination_rule("COMB-011")
     taxonomy = engine.retrieval.catalog.taxonomy

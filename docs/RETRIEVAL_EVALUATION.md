@@ -66,3 +66,8 @@ knowledge related TIME-001 --limit 4:
 The JSON example came from `knowledge search "silent partial persistence" --limit 1 --format json`.
 These judgments measure retrieval relevance. They provide no measurement of an agent's ability
 to discover defects.
+
+Phase 09.4.3 adjusts contextual weights and alias behavior. Its before/after results on both
+this frozen retrieval set and additional fictional applications are in the
+[exploratory intelligence report](EXPLORATORY_INTELLIGENCE.md). The development-set regression
+and author-label limits are recorded there.

@@ -1,0 +1,22 @@
+{
+  "environment": {
+    "system": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "python": "3.12.14",
+    "mcp": "1.30.0",
+    "sqlite": "3.53.1"
+  },
+  "bytes": {
+    "tool_discovery": 123146,
+    "compact": 1392,
+    "detailed": 2352,
+    "full_entry": 1968,
+    "discovery_workflow": 13058,
+    "legacy_workflow_calls": 6,
+    "legacy_workflow_response_bytes": 12361,
+    "recommended_workflow_calls": 3,
+    "recommended_workflow_response_bytes": 8437,
+    "recommended_brief_bytes": 3536,
+    "recommended_detail_bytes": 1968,
+    "recommended_hypotheses_bytes": 2933
+  }
+}

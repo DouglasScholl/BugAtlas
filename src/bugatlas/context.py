@@ -2,6 +2,7 @@
 
 import re
 import unicodedata
+from difflib import get_close_matches
 from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
@@ -17,13 +18,58 @@ ALIASES: dict[str, dict[str, str]] = {
         "select": "dropdown",
         "table": "data_table",
         "tables": "data_table",
+        "record_list": "data_table",
+        "records_table": "data_table",
+        "product_catalog": "data_table",
+        "catalog_table": "data_table",
+        "product_list": "data_table",
+        "product_grid": "data_table",
+        "order_table": "data_table",
+        "checkout_form": "form",
+        "search_box": "search_field",
+        "search_bar": "search_field",
+        "checkout": "workflow",
+        "cart": "shopping_cart",
+        "basket": "shopping_cart",
+        "shopping_basket": "shopping_cart",
+        "admin_settings": "settings_page",
+        "settings_form": "form",
+        "admin_dashboard": "dashboard",
+        "analytics_dashboard": "dashboard",
         "forms": "form",
         "paging": "pagination",
     },
-    "operations": {"edit": "update", "edits": "update", "submission": "submit"},
-    "conditions": {"dependent_fields": "dependent_values"},
+    "operations": {
+        "edit": "update",
+        "edits": "update",
+        "submission": "submit",
+        "place_order": "submit",
+        "submit_order": "submit",
+        "filter_products": "filter",
+        "search_products": "search",
+        "create_record": "create",
+    },
+    "conditions": {
+        "dependent_fields": "dependent_values",
+        "stale_cart": "stale_state",
+        "empty_catalog": "empty_data",
+        "time_zone_variation": "timezone_variation",
+    },
+    "domains": {
+        "online_store": "ecommerce",
+        "online_shopping": "ecommerce",
+        "generic_web_application": "generic_web",
+        "inventory_management": "inventory",
+        "customer_support": "helpdesk",
+        "customer_management": "crm",
+        "warehouse": "inventory",
+    },
 }
 DIMENSIONS = ("components", "operations", "conditions", "domains", "categories", "tags")
+AMBIGUOUS_SUGGESTIONS: dict[tuple[str, str], tuple[str, ...]] = {
+    ("operations", "add_to_cart"): ("create", "update"),
+    ("components", "catalog"): ("data_table", "shopping_cart"),
+}
 ShortText = Annotated[str, Field(max_length=1000)]
 Values = Annotated[tuple[ShortText, ...], Field(max_length=40)]
 
@@ -102,8 +148,16 @@ def normalize(
                 or not canonical
                 or (allowed is not None and canonical not in allowed)
             ):
+                suggestions = (
+                    list(AMBIGUOUS_SUGGESTIONS.get((dimension, value), ()))
+                    or _suggest(value, (*allowed.keys(), *aliases.values()))
+                    if allowed is not None
+                    else []
+                )
+                display = raw if len(raw) <= 80 else raw[:77] + "..."
                 issue = (
-                    f"{field}: {'ambiguous' if ambiguous else 'unknown'} value {raw!r}"
+                    f"{field}: {'ambiguous' if ambiguous else 'unsupported'} value {display!r}"
+                    + (f"; try {', '.join(suggestions)}" if suggestions else "")
                 )
                 if is_exclusion:
                     raise SearchInputError(issue)
@@ -122,3 +176,29 @@ def normalize(
             )
             facets[dimension] = tuple(v for v in facets[dimension] if v not in overlap)
     return facets, exclusions, tuple(sorted(set(diagnostics)))
+
+
+def unrecognized_terms(query: Query, taxonomy: Taxonomy) -> tuple[str, ...]:
+    """Return unsupported positive facets so their words can still aid lexical search."""
+    values: list[str] = []
+    for dimension in DIMENSIONS:
+        allowed = getattr(taxonomy, dimension, None)
+        if allowed is None:
+            continue
+        aliases = ALIASES.get(dimension, {})
+        for raw in getattr(query, dimension):
+            value = slug(raw)
+            canonical = aliases.get(value, value)
+            if (value in allowed and canonical != value) or canonical not in allowed:
+                values.append(raw)
+    return tuple(values)
+
+
+def _suggest(value: str, options: tuple[str, ...] | list[str]) -> list[str]:
+    """Suggest only close canonical values; leave ambiguous business terms unresolved."""
+    return get_close_matches(
+        value,
+        sorted(set(options)),
+        n=2,
+        cutoff=0.84,
+    )

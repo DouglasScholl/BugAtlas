@@ -45,6 +45,7 @@ COST_DISTANCE = {"low": 0, "medium": 1, "high": 2}
 REJECTION_LIMIT = 12
 RETRIEVAL_LIMIT = 20
 MAX_RESULT_BYTES = 192 * 1024
+UNIVERSAL_DOMAINS = {"generic_web"}
 
 
 def _terms(
@@ -102,9 +103,11 @@ def normalize_rule_context(query: HypothesisQuery, taxonomy: Taxonomy) -> RuleCo
                 for value in sorted({slug(term) for term in terms})
                 if re.fullmatch(r"[a-z][a-z0-9_]{0,63}", value)
             )
-    diagnostics = (
-        ["Some supplied taxonomy facets were unknown or excluded."] if warnings else []
-    )
+    diagnostics = list(warnings[:5])
+    if len(warnings) > 5:
+        diagnostics.append(
+            f"{len(warnings) - 5} additional taxonomy facets were unsupported."
+        )
     if any(set(excluded.get(key, ())) & set(values) for key, values in allowed.items()):
         diagnostics.append("Explicit exclusions take precedence over allowlists.")
     return RuleContext(
@@ -150,6 +153,25 @@ def evaluate_compatibility(
     outside = tuple(_outside_scope(terms, context))
     if outside:
         return Compatibility(status="out_of_scope", reasons=outside)
+    rule_domains = set(terms["domains"])
+    supplied_domains = set(context.facets.get("domains", ()))
+    grounded_domains = {
+        value
+        for value in supplied_domains
+        if context.origin("domains", value) in {"observed", "specified"}
+    }
+    if (
+        rule_domains
+        and not rule_domains.intersection(UNIVERSAL_DOMAINS)
+        and grounded_domains
+        and not rule_domains.intersection(grounded_domains)
+    ):
+        return Compatibility(
+            status="incompatible",
+            reasons=(
+                "The rule is limited to a different explicitly supplied application domain.",
+            ),
+        )
     unsupported = tuple(
         value
         for value in terms["facts"]
@@ -321,6 +343,8 @@ def _ranking(
         )
     if identifier in context.request.investigated:
         penalties["previously_investigated"] = 18
+    if check.missing:
+        penalties["missing_prerequisites"] = min(24, 6 * len(check.missing))
     return Ranking(
         relevance=relevance,
         contributions=contributions,
@@ -408,7 +432,20 @@ def _compose(candidate: Candidate, *, detailed: bool) -> Hypothesis:
         cost=rule.cost,
         category=rule.category,
         dimensions=dimensions,
-        rationale=f"{anchors} contextual anchors. {check.reasons[0]}",
+        rationale=(
+            f"{anchors} contextual anchors. "
+            + (
+                "Context discovery is required first: "
+                + ", ".join(check.missing[:3])
+                + (
+                    f", and {len(check.missing) - 3} more"
+                    if len(check.missing) > 3
+                    else "."
+                )
+                if check.status == "insufficient_context" and check.missing
+                else check.reasons[0]
+            )
+        ),
         sources=KnowledgeSources(
             rule_id=rule.id,
             rule_version=rule.knowledge_version,

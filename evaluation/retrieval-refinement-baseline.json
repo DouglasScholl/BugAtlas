@@ -1,0 +1,5584 @@
+{
+  "environment": {
+    "system": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "processor": "",
+    "python": "3.12.14",
+    "sqlite": "3.53.1"
+  },
+  "case_counts": {
+    "development": 12,
+    "held_out": 24
+  },
+  "weights": {
+    "components": 25,
+    "operations": 20,
+    "conditions": 20,
+    "lexical": 20,
+    "domains": 10,
+    "risk": 5
+  },
+  "catalog_fingerprint": "95ca9cb511c56716a24a4338bd54eb898031e9821ee777b8d7034c9910ddd89e",
+  "index_build_ms": 31.50361600000906,
+  "index_bytes": 385024,
+  "response_bytes": {
+    "compact": 1630,
+    "detailed": 3747,
+    "full": 10750
+  },
+  "configurations": {
+    "development": [
+      {
+        "mode": "structured",
+        "k": 5,
+        "diversify": false,
+        "averages": {
+          "precision": 0.15,
+          "recall": 0.75,
+          "reciprocal_rank": 0.611111111111111,
+          "ndcg": 0.6468216255952429,
+          "exclusion_violation": 0.0,
+          "duplicate_rate": 0.0,
+          "category_count": 2.1666666666666665
+        },
+        "median_ms": 4.269591499991066,
+        "p95_ms": 4.750693000005413,
+        "samples": 36,
+        "cases": [
+          {
+            "id": "RET-001",
+            "expected": [
+              "DATA-001"
+            ],
+            "returned": [
+              "DATA-005",
+              "DATA-001",
+              "DATA-002",
+              "DATA-007",
+              "DATA-008"
+            ],
+            "precision": 0.2,
+            "recall": 1.0,
+            "reciprocal_rank": 0.5,
+            "ndcg": 0.6309297535714574,
+            "exclusion_violation": 0,
+            "duplicate_rate": 0.0,
+            "category_count": 1
+          },
+          {
+            "id": "RET-002",
+            "expected": [
+              "INPUT-002"
+            ],
+            "returned": [
+              "INPUT-002",
+              "DATA-005",
+              "ROLE-004",
+              "INPUT-007",
+              "DATA-001"
+            ],
+            "precision": 0.2,
+            "recall": 1.0,
+            "reciprocal_rank": 1.0,
+            "ndcg": 1.0,
+            "exclusion_violation": 0,
+            "duplicate_rate": 0.0,
+            "category_count": 3
+          },
+          {
+            "id": "RET-003",
+            "expected": [
+              "RACE-002"
+            ],
+            "returned": [
+              "INPUT-001",
+              "INPUT-002",
+              "INPUT-004",
+              "INPUT-005",
+              "INPUT-006"
+            ],
+            "precision": 0.0,
+            "recall": 0.0,
+            "reciprocal_rank": 0,
+            "ndcg": 0.0,
+            "exclusion_violation": 0,
+            "duplicate_rate": 0.0,
+            "category_count": 1
+          },
+          {
+            "id": "RET-004",
+            "expected": [
+              "SEARCH-002"
+            ],
+            "returned": [
+              "SEARCH-002",
+              "SEARCH-003",
+              "SEARCH-005",
+              "SEARCH-008",
+              "FILE-005"
+            ],
+            "precision": 0.2,
+            "recall": 1.0,
+            "reciprocal_rank": 1.0,
+            "ndcg": 1.0,
+            "exclusion_violation": 0,
+            "duplicate_rate": 0.0,
+            "category_count": 2
+          },
+          {
+            "id": "RET-005",
+            "expected": [
+              "TIME-001"
+            ],
+            "returned": [
+              "TIME-001",
+              "TIME-003",
+              "TIME-002",
+              "TIME-004",
+              "TIME-007"
+            ],
+            "precision": 0.2,
+            "recall": 1.0,
+            "reciprocal_rank": 1.0,
+            "ndcg": 1.0,
+            "exclusion_violation": 0,
+            "duplicate_rate": 0.0,
+            "category_count": 1
+          },
+          {
+            "id": "RET-006",
+            "expected": [
+              "FILE-003"
+            ],
+            "returned": [
+              "FILE-003",
+              "FILE-005",
+              "TIME-003"
+            ],
+            "precision": 0.2,
+            "recall": 1.0,
+            "reciprocal_rank": 1.0,
+            "ndcg": 1.0,
+            "exclusion_violation": 0,
+            "duplicate_rate": 0.0,
+            "category_count": 2
+          },
+          {
+            "id": "RET-007",
+            "expected": [
+              "UI-001"
+            ],
+            "returned": [
+              "ROLE-006",
+              "UI-001",
+              "UI-002",
+              "UI-006",
+              "STATE-004"
+            ],
+            "precision": 0.2,
+            "recall": 1.0,
+            "reciprocal_rank": 0.5,
+            "ndcg": 0.6309297535714574,
+            "exclusion_violation": 0,
+            "duplicate_rate": 0.0,
+            "category_count": 3
+          },
+          {
+            "id": "RET-008",
+            "expected": [
+              "RECOV-001"
+            ],
+            "returned": [
+              "RECOV-001",
+              "RECOV-005",
+              "RECOV-007",
+              "DATA-001",
+              "DATA-003"
+            ],
+            "precision": 0.2,
+            "recall": 1.0,
+            "reciprocal_rank": 1.0,
+            "ndcg": 1.0,
+            "exclusion_violation": 0,
+            "duplicate_rate": 0.0,
+            "category_count": 2
+          },
+          {
+            "id": "RET-009",
+            "expected": [
+              "RACE-003"
+            ],
+            "returned": [
+              "DATA-005",
+              "DATA-001",
+              "DATA-002",
+              "DATA-007",
+              "DATA-008"
+            ],
+            "precision": 0.0,
+            "recall": 0.0,
+            "reciprocal_rank": 0,
+            "ndcg": 0.0,
+            "exclusion_violation": 0,
+            "duplicate_rate": 0.0,
+            "category_count": 1
+          },
+          {
+            "id": "RET-010",
+            "expected": [
+              "RULE-006"
+            ],
+            "returned": [
+              "DATA-001",
+              "DATA-006",
+              "DATA-008",
+              "ROLE-004",
+              "STATE-003"
+            ],
+            "precision": 0.0,
+            "recall": 0.0,
+            "reciprocal_rank": 0,
+            "ndcg": 0.0,
+            "exclusion_violation": 0,
+            "duplicate_rate": 0.0,
+            "category_count": 3
+          },
+          {
+            "id": "RET-011",
+            "expected": [
+              "SEARCH-004"
+            ],
+            "returned": [
+              "SEARCH-001",
+              "SEARCH-002",
+              "SEARCH-004",
+              "SEARCH-007",
+              "TIME-001"
+            ],
+            "precision": 0.2,
+            "recall": 1.0,
+            "reciprocal_rank": 0.3333333333333333,
+            "ndcg": 0.5,
+            "exclusion_violation": 0,
+            "duplicate_rate": 0.0,
+            "category_count": 2
+          },
+          {
+            "id": "RET-012",
+            "expected": [
+              "HEUR-003"
+            ],
+            "returned": [
+              "HEUR-003",
+              "HEUR-016",
+              "HEUR-025",
+              "HEUR-008",
+              "HEUR-014"
+            ],
+            "precision": 0.2,
+            "recall": 1.0,
+            "reciprocal_rank": 1.0,
+            "ndcg": 1.0,
+            "exclusion_violation": 0,
+            "duplicate_rate": 0.0,
+            "category_count": 5
+          }
+        ]
+      },
+      {
+        "mode": "structured",
+        "k": 10,
+        "diversify": false,
+        "averages": {
+          "precision": 0.08333333333333333,
+          "recall": 0.8333333333333334,
+          "reciprocal_rank": 0.6203703703703703,
+          "ndcg": 0.6719074585672414,
+          "exclusion_violation": 0.0,
+          "duplicate_rate": 0.0,
+          "category_count": 3.5833333333333335
+        },
+        "median_ms": 4.278083999992077,
+        "p95_ms": 4.769811999949525,
+        "samples": 36,
+        "cases": [
+          {
+            "id": "RET-001",
+            "expected": [
+              "DATA-001"
+            ],
+            "returned": [
+              "DATA-005",
+              "DATA-001",
+              "DATA-002",
+              "DATA-007",
+              "DATA-008",
+              "DATA-011",
+              "INPUT-002",
+              "INPUT-003",
+              "INPUT-008",
+              "INPUT-010"
+            ],
+            "precision": 0.1,
+            "recall": 1.0,
+            "reciprocal_rank": 0.5,
+            "ndcg": 0.6309297535714574,
+            "exclusion_violation": 0,
+            "duplicate_rate": 0.0,
+            "category_count": 2
+          },
+          {
+            "id": "RET-002",
+            "expected": [
+              "INPUT-002"
+            ],
+            "returned": [
+              "INPUT-002",
+              "DATA-005",
+              "ROLE-004",
+              "INPUT-007",
+              "DATA-001",
+              "DATA-002",
+              "DATA-004",
+              "DATA-006",
+              "DATA-007",
+              "DATA-008"
+            ],
+            "precision": 0.1,
+            "recall": 1.0,
+            "reciprocal_rank": 1.0,
+            "ndcg": 1.0,
+            "exclusion_violation": 0,
+            "duplicate_rate": 0.0,
+            "category_count": 3
+          },
+          {
+            "id": "RET-003",
+            "expected": [
+              "RACE-002"
+            ],
+            "returned": [
+              "INPUT-001",
+              "INPUT-002",
+              "INPUT-004",
+              "INPUT-005",
+              "INPUT-006",
+              "INPUT-007",
+              "INPUT-008",
+              "INPUT-010",
+              "RACE-002",
+              "RECOV-002"
+            ],
+            "precision": 0.1,
+            "recall": 1.0,
+            "reciprocal_rank": 0.1111111111111111,
+            "ndcg": 0.3010299956639812,
+            "exclusion_violation": 0,
+            "duplicate_rate": 0.0,
+            "category_count": 3
+          },
+          {
+            "id": "RET-004",
+            "expected": [
+              "SEARCH-002"
+            ],
+            "returned": [
+              "SEARCH-002",
+              "SEARCH-003",
+              "SEARCH-005",
+              "SEARCH-008",
+              "FILE-005",
+              "RULE-005",
+              "SEARCH-001",
+              "SEARCH-004",
+              "SEARCH-006",
+              "SEARCH-007"
+            ],
+            "precision": 0.1,
+            "recall": 1.0,
+            "reciprocal_rank": 1.0,
+            "ndcg": 1.0,
+            "exclusion_violation": 0,
+            "duplicate_rate": 0.0,
+            "category_count": 3
+          },
+          {
+            "id": "RET-005",
+            "expected": [
+              "TIME-001"
+            ],
+            "returned": [
+              "TIME-001",
+              "TIME-003",
+              "TIME-002",
+              "TIME-004",
+              "TIME-007",
+              "FILE-005",
+              "RULE-005",
+              "SEARCH-001",
+              "SEARCH-002",
+              "SEARCH-004"
+            ],
+            "precision": 0.1,
+            "recall": 1.0,
+            "reciprocal_rank": 1.0,
+            "ndcg": 1.0,
+            "exclusion_violation": 0,
+            "duplicate_rate": 0.0,
+            "category_count": 4
+          },
+          {
+            "id": "RET-006",
+            "expected": [
+              "FILE-003"
+            ],
+            "returned": [
+              "FILE-003",
+              "FILE-005",
+              "TIME-003"
+            ],
+            "precision": 0.1,
+            "recall": 1.0,
+            "reciprocal_rank": 1.0,
+            "ndcg": 1.0,
+            "exclusion_violation": 0,
+            "duplicate_rate": 0.0,
+            "category_count": 2
+          },
+          {
+            "id": "RET-007",
+            "expected": [
+              "UI-001"
+            ],
+            "returned": [
+              "ROLE-006",
+              "UI-001",
+              "UI-002",
+              "UI-006",
+              "STATE-004",
+              "ROLE-001",
+              "ROLE-002",
+              "ROLE-005",
+              "SEARCH-003",
+              "SEARCH-008"
+            ],
+            "precision": 0.1,
+            "recall": 1.0,
+            "reciprocal_rank": 0.5,
+            "ndcg": 0.6309297535714574,
+            "exclusion_violation": 0,
+            "duplicate_rate": 0.0,
+            "category_count": 4
+          },
+          {
+            "id": "RET-008",
+            "expected": [
+              "RECOV-001"
+            ],
+            "returned": [
+              "RECOV-001",
+              "RECOV-005",
+              "RECOV-007",
+              "DATA-001",
+              "DATA-003",
+              "DATA-006",
+              "DATA-008",
+              "DATA-009",
+              "RACE-005",
+              "RACE-006"
+            ],
+            "precision": 0.1,
+            "recall": 1.0,
+            "reciprocal_rank": 1.0,
+            "ndcg": 1.0,
+            "exclusion_violation": 0,
+            "duplicate_rate": 0.0,
+            "category_count": 3
+          },
+          {
+            "id": "RET-009",
+            "expected": [
+              "RACE-003"
+            ],
+            "returned": [
+              "DATA-005",
+              "DATA-001",
+              "DATA-002",
+              "DATA-007",
+              "DATA-008",
+              "DATA-011",
+              "INPUT-002",
+              "INPUT-003",
+              "INPUT-008",
+              "INPUT-010"
+            ],
+            "precision": 0.0,
+            "recall": 0.0,
+            "reciprocal_rank": 0,
+            "ndcg": 0.0,
+            "exclusion_violation": 0,
+            "duplicate_rate": 0.0,
+            "category_count": 2
+          },
+          {
+            "id": "RET-010",
+            "expected": [
+              "RULE-006"
+            ],
+            "returned": [
+              "DATA-001",
+              "DATA-006",
+              "DATA-008",
+              "ROLE-004",
+              "STATE-003",
+              "STATE-009",
+              "DATA-003",
+              "DATA-009",
+              "RACE-005",
+              "RACE-006"
+            ],
+            "precision": 0.0,
+            "recall": 0.0,
+            "reciprocal_rank": 0,
+            "ndcg": 0.0,
+            "exclusion_violation": 0,
+            "duplicate_rate": 0.0,
+            "category_count": 4
+          },
+          {
+            "id": "RET-011",
+            "expected": [
+              "SEARCH-004"
+            ],
+            "returned": [
+              "SEARCH-001",
+              "SEARCH-002",
+              "SEARCH-004",
+              "SEARCH-007",
+              "TIME-001",
+              "RACE-001",
+              "TIME-005",
+              "FILE-005",
+              "RULE-005",
+              "SEARCH-006"
+            ],
+            "precision": 0.1,
+            "recall": 1.0,
+            "reciprocal_rank": 0.3333333333333333,
+            "ndcg": 0.5,
+            "exclusion_violation": 0,
+            "duplicate_rate": 0.0,
+            "category_count": 5
+          },
+          {
+            "id": "RET-012",
+            "expected": [
+              "HEUR-003"
+            ],
+            "returned": [
+              "HEUR-003",
+              "HEUR-016",
+              "HEUR-025",
+              "HEUR-008",
+              "HEUR-014",
+              "HEUR-017",
+              "HEUR-021",
+              "HEUR-024"
+            ],
+            "precision": 0.1,
+            "recall": 1.0,
+            "reciprocal_rank": 1.0,
+            "ndcg": 1.0,
+            "exclusion_violation": 0,
+            "duplicate_rate": 0.0,
+            "category_count": 8
+          }
+        ]
+      },
+      {
+        "mode": "lexical",
+        "k": 5,
+        "diversify": false,
+        "averages": {
+          "precision": 0.18333333333333335,
+          "recall": 0.9166666666666666,
+          "reciprocal_rank": 0.7708333333333334,
+          "ndcg": 0.8077113387680256,
+          "exclusion_violation": 0.0,
+          "duplicate_rate": 0.0,
+          "category_count": 3.1666666666666665
+        },
+        "median_ms": 5.014791499974081,
+        "p95_ms": 5.49786099998073,
+        "samples": 36,
+        "cases": [
+          {
+            "id": "RET-001",
+            "expected": [
+              "DATA-001"
+            ],
+            "returned": [
+              "ROLE-004",
+              "TIME-006",
+              "RECOV-001",
+              "DATA-001",
+              "STATE-012"
+            ],
+            "precision": 0.2,
+            "recall": 1.0,
+            "reciprocal_rank": 0.25,
+            "ndcg": 0.4306765580733931,
+            "exclusion_violation": 0,
+            "duplicate_rate": 0.0,
+            "category_count": 5
+          },
+          {
+            "id": "RET-002",
+            "expected": [
+              "INPUT-002"
+            ],
+            "returned": [
+              "ROLE-004",
+              "STATE-005",
+              "DATA-005",
+              "SEARCH-002",
+              "STATE-007"
+            ],
+            "precision": 0.0,
+            "recall": 0.0,
+            "reciprocal_rank": 0,
+            "ndcg": 0.0,
+            "exclusion_violation": 0,
+            "duplicate_rate": 0.0,
+            "category_count": 4
+          },
+          {
+            "id": "RET-003",
+            "expected": [
+              "RACE-002"
+            ],
+            "returned": [
+              "RACE-002",
+              "INPUT-006",
+              "RACE-006",
+              "RACE-005",
+              "INPUT-002"
+            ],
+            "precision": 0.2,
+            "recall": 1.0,
+            "reciprocal_rank": 1.0,
+            "ndcg": 1.0,
+            "exclusion_violation": 0,
+            "duplicate_rate": 0.0,
+            "category_count": 2
+          },
+          {
+            "id": "RET-004",
+            "expected": [
+              "SEARCH-002"
+            ],
+            "returned": [
+              "SEARCH-002",
+              "SEARCH-003",
+              "SEARCH-008",
+              "FILE-005",
+              "SEARCH-001"
+            ],
+            "precision": 0.2,
+            "recall": 1.0,
+            "reciprocal_rank": 1.0,
+            "ndcg": 1.0,
+            "exclusion_violation": 0,
+            "duplicate_rate": 0.0,
+            "category_count": 2
+          },
+          {
+            "id": "RET-005",
+            "expected": [
+              "TIME-001"
+            ],
+            "returned": [
+              "TIME-001",
+              "TIME-007",
+              "TIME-003",
+              "TIME-004",
+              "INPUT-007"
+            ],
+            "precision": 0.2,
+            "recall": 1.0,
+            "reciprocal_rank": 1.0,
+            "ndcg": 1.0,
+            "exclusion_violation": 0,
+            "duplicate_rate": 0.0,
+            "category_count": 2
+          },
+          {
+            "id": "RET-006",
+            "expected": [
+              "FILE-003"
+            ],
+            "returned": [
+              "FILE-003",
+              "DATA-009",
+              "FILE-005",
+              "TIME-002",
+              "FILE-004"
+            ],
+            "precision": 0.2,
+            "recall": 1.0,
+            "reciprocal_rank": 1.0,
+            "ndcg": 1.0,
+            "exclusion_violation": 0,
+            "duplicate_rate": 0.0,
+            "category_count": 3
+          },
+          {
+            "id": "RET-007",
+            "expected": [
+              "UI-001"
+            ],
+            "returned": [
+              "UI-001",
+              "UI-002",
+              "SEARCH-003",
+              "UI-008",
+              "STATE-011"
+            ],
+            "precision": 0.2,
+            "recall": 1.0,
+            "reciprocal_rank": 1.0,
+            "ndcg": 1.0,
+            "exclusion_violation": 0,
+            "duplicate_rate": 0.0,
+            "category_count": 3
+          },
+          {
+            "id": "RET-008",
+            "expected": [
+              "RECOV-001"
+            ],
+            "returned": [
+              "RECOV-001",
+              "RECOV-005",
+              "SYNC-002",
+              "RACE-003",
+              "RECOV-007"
+            ],
+            "precision": 0.2,
+            "recall": 1.0,
+            "reciprocal_rank": 1.0,
+            "ndcg": 1.0,
+            "exclusion_violation": 0,
+            "duplicate_rate": 0.0,
+            "category_count": 3
+          },
+          {
+            "id": "RET-009",
+            "expected": [
+              "RACE-003"
+            ],
+            "returned": [
+              "RACE-003",
+              "ROLE-006",
+              "STATE-009",
+              "ROLE-004",
+              "RACE-002"
+            ],
+            "precision": 0.2,
+            "recall": 1.0,
+            "reciprocal_rank": 1.0,
+            "ndcg": 1.0,
+            "exclusion_violation": 0,
+            "duplicate_rate": 0.0,
+            "category_count": 3
+          },
+          {
+            "id": "RET-010",
+            "expected": [
+              "RULE-006"
+            ],
+            "returned": [
+              "RULE-009",
+              "RULE-006",
+              "TIME-003",
+              "RULE-003",
+              "RACE-003"
+            ],
+            "precision": 0.2,
+            "recall": 1.0,
+            "reciprocal_rank": 0.5,
+            "ndcg": 0.6309297535714574,
+            "exclusion_violation": 0,
+            "duplicate_rate": 0.0,
+            "category_count": 3
+          },
+          {
+            "id": "RET-011",
+            "expected": [
+              "SEARCH-004"
+            ],
+            "returned": [
+              "SEARCH-001",
+              "SEARCH-004",
+              "TIME-001",
+              "RULE-005",
+              "SEARCH-002"
+            ],
+            "precision": 0.2,
+            "recall": 1.0,
+            "reciprocal_rank": 0.5,
+            "ndcg": 0.6309297535714574,
+            "exclusion_violation": 0,
+            "duplicate_rate": 0.0,
+            "category_count": 3
+          },
+          {
+            "id": "RET-012",
+            "expected": [
+              "HEUR-003"
+            ],
+            "returned": [
+              "HEUR-003",
+              "HEUR-016",
+              "HEUR-018",
+              "HEUR-025",
+              "HEUR-021"
+            ],
+            "precision": 0.2,
+            "recall": 1.0,
+            "reciprocal_rank": 1.0,
+            "ndcg": 1.0,
+            "exclusion_violation": 0,
+            "duplicate_rate": 0.0,
+            "category_count": 5
+          }
+        ]
+      },
+      {
+        "mode": "lexical",
+        "k": 10,
+        "diversify": false,
+        "averages": {
+          "precision": 0.09166666666666667,
+          "recall": 0.9166666666666666,
+          "reciprocal_rank": 0.7708333333333334,
+          "ndcg": 0.8077113387680256,
+          "exclusion_violation": 0.0,
+          "duplicate_rate": 0.0,
+          "category_count": 5.5
+        },
+        "median_ms": 4.895000499999469,
+        "p95_ms": 5.32739400000537,
+        "samples": 36,
+        "cases": [
+          {
+            "id": "RET-001",
+            "expected": [
+              "DATA-001"
+            ],
+            "returned": [
+              "ROLE-004",
+              "TIME-006",
+              "RECOV-001",
+              "DATA-001",
+              "STATE-012",
+              "STATE-011",
+              "STATE-005",
+              "STATE-007",
+              "INPUT-002",
+              "DATA-007"
+            ],
+            "precision": 0.1,
+            "recall": 1.0,
+            "reciprocal_rank": 0.25,
+            "ndcg": 0.4306765580733931,
+            "exclusion_violation": 0,
+            "duplicate_rate": 0.0,
+            "category_count": 6
+          },
+          {
+            "id": "RET-002",
+            "expected": [
+              "INPUT-002"
+            ],
+            "returned": [
+              "ROLE-004",
+              "STATE-005",
+              "DATA-005",
+              "SEARCH-002",
+              "STATE-007",
+              "STATE-003",
+              "DATA-001",
+              "STATE-012",
+              "STATE-010",
+              "DATA-004"
+            ],
+            "precision": 0.0,
+            "recall": 0.0,
+            "reciprocal_rank": 0,
+            "ndcg": 0.0,
+            "exclusion_violation": 0,
+            "duplicate_rate": 0.0,
+            "category_count": 4
+          },
+          {
+            "id": "RET-003",
+            "expected": [
+              "RACE-002"
+            ],
+            "returned": [
+              "RACE-002",
+              "INPUT-006",
+              "RACE-006",
+              "RACE-005",
+              "INPUT-002",
+              "STATE-006",
+              "RACE-001",
+              "RULE-008",
+              "RULE-006",
+              "UI-004"
+            ],
+            "precision": 0.1,
+            "recall": 1.0,
+            "reciprocal_rank": 1.0,
+            "ndcg": 1.0,
+            "exclusion_violation": 0,
+            "duplicate_rate": 0.0,
+            "category_count": 5
+          },
+          {
+            "id": "RET-004",
+            "expected": [
+              "SEARCH-002"
+            ],
+            "returned": [
+              "SEARCH-002",
+              "SEARCH-003",
+              "SEARCH-008",
+              "FILE-005",
+              "SEARCH-001",
+              "DATA-011",
+              "DATA-007",
+              "INPUT-002",
+              "RULE-005",
+              "RACE-008"
+            ],
+            "precision": 0.1,
+            "recall": 1.0,
+            "reciprocal_rank": 1.0,
+            "ndcg": 1.0,
+            "exclusion_violation": 0,
+            "duplicate_rate": 0.0,
+            "category_count": 6
+          },
+          {
+            "id": "RET-005",
+            "expected": [
+              "TIME-001"
+            ],
+            "returned": [
+              "TIME-001",
+              "TIME-007",
+              "TIME-003",
+              "TIME-004",
+              "INPUT-007",
+              "TIME-002",
+              "DATA-002",
+              "ROLE-002",
+              "FILE-001",
+              "FILE-002"
+            ],
+            "precision": 0.1,
+            "recall": 1.0,
+            "reciprocal_rank": 1.0,
+            "ndcg": 1.0,
+            "exclusion_violation": 0,
+            "duplicate_rate": 0.0,
+            "category_count": 5
+          },
+          {
+            "id": "RET-006",
+            "expected": [
+              "FILE-003"
+            ],
+            "returned": [
+              "FILE-003",
+              "DATA-009",
+              "FILE-005",
+              "TIME-002",
+              "FILE-004",
+              "FILE-001",
+              "INPUT-005",
+              "FILE-002",
+              "TIME-003",
+              "SEARCH-001"
+            ],
+            "precision": 0.1,
+            "recall": 1.0,
+            "reciprocal_rank": 1.0,
+            "ndcg": 1.0,
+            "exclusion_violation": 0,
+            "duplicate_rate": 0.0,
+            "category_count": 5
+          },
+          {
+            "id": "RET-007",
+            "expected": [
+              "UI-001"
+            ],
+            "returned": [
+              "UI-001",
+              "UI-002",
+              "SEARCH-003",
+              "UI-008",
+              "STATE-011",
+              "SEARCH-008",
+              "STATE-004",
+              "SEARCH-002",
+              "UI-006",
+              "UI-005"
+            ],
+            "precision": 0.1,
+            "recall": 1.0,
+            "reciprocal_rank": 1.0,
+            "ndcg": 1.0,
+            "exclusion_violation": 0,
+            "duplicate_rate": 0.0,
+            "category_count": 3
+          },
+          {
+            "id": "RET-008",
+            "expected": [
+              "RECOV-001"
+            ],
+            "returned": [
+              "RECOV-001",
+              "RECOV-005",
+              "SYNC-002",
+              "RACE-003",
+              "RECOV-007",
+              "DATA-001",
+              "RULE-004",
+              "RACE-002",
+              "STATE-002",
+              "SYNC-005"
+            ],
+            "precision": 0.1,
+            "recall": 1.0,
+            "reciprocal_rank": 1.0,
+            "ndcg": 1.0,
+            "exclusion_violation": 0,
+            "duplicate_rate": 0.0,
+            "category_count": 6
+          },
+          {
+            "id": "RET-009",
+            "expected": [
+              "RACE-003"
+            ],
+            "returned": [
+              "RACE-003",
+              "ROLE-006",
+              "STATE-009",
+              "ROLE-004",
+              "RACE-002",
+              "ROLE-002",
+              "DATA-011",
+              "STATE-008",
+              "TIME-003",
+              "TIME-007"
+            ],
+            "precision": 0.1,
+            "recall": 1.0,
+            "reciprocal_rank": 1.0,
+            "ndcg": 1.0,
+            "exclusion_violation": 0,
+            "duplicate_rate": 0.0,
+            "category_count": 5
+          },
+          {
+            "id": "RET-010",
+            "expected": [
+              "RULE-006"
+            ],
+            "returned": [
+              "RULE-009",
+              "RULE-006",
+              "TIME-003",
+              "RULE-003",
+              "RACE-003",
+              "RULE-001",
+              "DATA-008",
+              "TIME-005",
+              "DATA-004",
+              "ROLE-004"
+            ],
+            "precision": 0.1,
+            "recall": 1.0,
+            "reciprocal_rank": 0.5,
+            "ndcg": 0.6309297535714574,
+            "exclusion_violation": 0,
+            "duplicate_rate": 0.0,
+            "category_count": 5
+          },
+          {
+            "id": "RET-011",
+            "expected": [
+              "SEARCH-004"
+            ],
+            "returned": [
+              "SEARCH-001",
+              "SEARCH-004",
+              "TIME-001",
+              "RULE-005",
+              "SEARCH-002",
+              "INPUT-001",
+              "RACE-001",
+              "FILE-005",
+              "SEARCH-003",
+              "RACE-003"
+            ],
+            "precision": 0.1,
+            "recall": 1.0,
+            "reciprocal_rank": 0.5,
+            "ndcg": 0.6309297535714574,
+            "exclusion_violation": 0,
+            "duplicate_rate": 0.0,
+            "category_count": 6
+          },
+          {
+            "id": "RET-012",
+            "expected": [
+              "HEUR-003"
+            ],
+            "returned": [
+              "HEUR-003",
+              "HEUR-016",
+              "HEUR-018",
+              "HEUR-025",
+              "HEUR-021",
+              "HEUR-012",
+              "HEUR-015",
+              "HEUR-006",
+              "HEUR-004",
+              "HEUR-005"
+            ],
+            "precision": 0.1,
+            "recall": 1.0,
+            "reciprocal_rank": 1.0,
+            "ndcg": 1.0,
+            "exclusion_violation": 0,
+            "duplicate_rate": 0.0,
+            "category_count": 10
+          }
+        ]
+      },
+      {
+        "mode": "hybrid",
+        "k": 5,
+        "diversify": false,
+        "averages": {
+          "precision": 0.18333333333333335,
+          "recall": 0.9166666666666666,
+          "reciprocal_rank": 0.6666666666666666,
+          "ndcg": 0.7301549589285763,
+          "exclusion_violation": 0.0,
+          "duplicate_rate": 0.0,
+          "category_count": 3.0833333333333335
+        },
+        "median_ms": 5.240282500011517,
+        "p95_ms": 5.8044840000093245,
+        "samples": 36,
+        "cases": [
+          {
+            "id": "RET-001",
+            "expected": [
+              "DATA-001"
+            ],
+            "returned": [
+              "DATA-005",
+              "TIME-006",
+              "DATA-001",
+              "STATE-011",
+              "INPUT-002"
+            ],
+            "precision": 0.2,
+            "recall": 1.0,
+            "reciprocal_rank": 0.3333333333333333,
+            "ndcg": 0.5,
+            "exclusion_violation": 0,
+            "duplicate_rate": 0.0,
+            "category_count": 4
+          },
+          {
+            "id": "RET-002",
+            "expected": [
+              "INPUT-002"
+            ],
+            "returned": [
+              "INPUT-002",
+              "ROLE-004",
+              "DATA-005",
+              "INPUT-007",
+              "STATE-003"
+            ],
+            "precision": 0.2,
+            "recall": 1.0,
+            "reciprocal_rank": 1.0,
+            "ndcg": 1.0,
+            "exclusion_violation": 0,
+            "duplicate_rate": 0.0,
+            "category_count": 4
+          },
+          {
+            "id": "RET-003",
+            "expected": [
+              "RACE-002"
+            ],
+            "returned": [
+              "INPUT-002",
+              "INPUT-006",
+              "RACE-002",
+              "RULE-007",
+              "STATE-006"
+            ],
+            "precision": 0.2,
+            "recall": 1.0,
+            "reciprocal_rank": 0.3333333333333333,
+            "ndcg": 0.5,
+            "exclusion_violation": 0,
+            "duplicate_rate": 0.0,
+            "category_count": 4
+          },
+          {
+            "id": "RET-004",
+            "expected": [
+              "SEARCH-002"
+            ],
+            "returned": [
+              "SEARCH-002",
+              "SEARCH-003",
+              "SEARCH-008",
+              "SEARCH-005",
+              "FILE-005"
+            ],
+            "precision": 0.2,
+            "recall": 1.0,
+            "reciprocal_rank": 1.0,
+            "ndcg": 1.0,
+            "exclusion_violation": 0,
+            "duplicate_rate": 0.0,
+            "category_count": 2
+          },
+          {
+            "id": "RET-005",
+            "expected": [
+              "TIME-001"
+            ],
+            "returned": [
+              "TIME-001",
+              "TIME-003",
+              "TIME-007",
+              "TIME-004",
+              "TIME-002"
+            ],
+            "precision": 0.2,
+            "recall": 1.0,
+            "reciprocal_rank": 1.0,
+            "ndcg": 1.0,
+            "exclusion_violation": 0,
+            "duplicate_rate": 0.0,
+            "category_count": 1
+          },
+          {
+            "id": "RET-006",
+            "expected": [
+              "FILE-003"
+            ],
+            "returned": [
+              "FILE-003",
+              "FILE-005",
+              "TIME-003",
+              "DATA-009",
+              "TIME-002"
+            ],
+            "precision": 0.2,
+            "recall": 1.0,
+            "reciprocal_rank": 1.0,
+            "ndcg": 1.0,
+            "exclusion_violation": 0,
+            "duplicate_rate": 0.0,
+            "category_count": 3
+          },
+          {
+            "id": "RET-007",
+            "expected": [
+              "UI-001"
+            ],
+            "returned": [
+              "ROLE-006",
+              "UI-001",
+              "UI-002",
+              "UI-006",
+              "STATE-004"
+            ],
+            "precision": 0.2,
+            "recall": 1.0,
+            "reciprocal_rank": 0.5,
+            "ndcg": 0.6309297535714574,
+            "exclusion_violation": 0,
+            "duplicate_rate": 0.0,
+            "category_count": 3
+          },
+          {
+            "id": "RET-008",
+            "expected": [
+              "RECOV-001"
+            ],
+            "returned": [
+              "RECOV-001",
+              "RECOV-005",
+              "RECOV-007",
+              "DATA-001",
+              "STATE-002"
+            ],
+            "precision": 0.2,
+            "recall": 1.0,
+            "reciprocal_rank": 1.0,
+            "ndcg": 1.0,
+            "exclusion_violation": 0,
+            "duplicate_rate": 0.0,
+            "category_count": 3
+          },
+          {
+            "id": "RET-009",
+            "expected": [
+              "RACE-003"
+            ],
+            "returned": [
+              "DATA-005",
+              "RACE-003",
+              "STATE-009",
+              "DATA-011",
+              "STATE-004"
+            ],
+            "precision": 0.2,
+            "recall": 1.0,
+            "reciprocal_rank": 0.5,
+            "ndcg": 0.6309297535714574,
+            "exclusion_violation": 0,
+            "duplicate_rate": 0.0,
+            "category_count": 3
+          },
+          {
+            "id": "RET-010",
+            "expected": [
+              "RULE-006"
+            ],
+            "returned": [
+              "DATA-008",
+              "ROLE-004",
+              "STATE-003",
+              "DATA-001",
+              "STATE-009"
+            ],
+            "precision": 0.0,
+            "recall": 0.0,
+            "reciprocal_rank": 0,
+            "ndcg": 0.0,
+            "exclusion_violation": 0,
+            "duplicate_rate": 0.0,
+            "category_count": 3
+          },
+          {
+            "id": "RET-011",
+            "expected": [
+              "SEARCH-004"
+            ],
+            "returned": [
+              "SEARCH-001",
+              "SEARCH-002",
+              "SEARCH-004",
+              "TIME-001",
+              "SEARCH-007"
+            ],
+            "precision": 0.2,
+            "recall": 1.0,
+            "reciprocal_rank": 0.3333333333333333,
+            "ndcg": 0.5,
+            "exclusion_violation": 0,
+            "duplicate_rate": 0.0,
+            "category_count": 2
+          },
+          {
+            "id": "RET-012",
+            "expected": [
+              "HEUR-003"
+            ],
+            "returned": [
+              "HEUR-003",
+              "HEUR-016",
+              "HEUR-025",
+              "HEUR-021",
+              "HEUR-014"
+            ],
+            "precision": 0.2,
+            "recall": 1.0,
+            "reciprocal_rank": 1.0,
+            "ndcg": 1.0,
+            "exclusion_violation": 0,
+            "duplicate_rate": 0.0,
+            "category_count": 5
+          }
+        ]
+      },
+      {
+        "mode": "hybrid",
+        "k": 10,
+        "diversify": false,
+        "averages": {
+          "precision": 0.09166666666666667,
+          "recall": 0.9166666666666666,
+          "reciprocal_rank": 0.6666666666666666,
+          "ndcg": 0.7301549589285763,
+          "exclusion_violation": 0.0,
+          "duplicate_rate": 0.0,
+          "category_count": 5.083333333333333
+        },
+        "median_ms": 5.19206900000313,
+        "p95_ms": 5.715199000007942,
+        "samples": 36,
+        "cases": [
+          {
+            "id": "RET-001",
+            "expected": [
+              "DATA-001"
+            ],
+            "returned": [
+              "DATA-005",
+              "TIME-006",
+              "DATA-001",
+              "STATE-011",
+              "INPUT-002",
+              "DATA-007",
+              "DATA-002",
+              "INPUT-003",
+              "STATE-004",
+              "STATE-003"
+            ],
+            "precision": 0.1,
+            "recall": 1.0,
+            "reciprocal_rank": 0.3333333333333333,
+            "ndcg": 0.5,
+            "exclusion_violation": 0,
+            "duplicate_rate": 0.0,
+            "category_count": 4
+          },
+          {
+            "id": "RET-002",
+            "expected": [
+              "INPUT-002"
+            ],
+            "returned": [
+              "INPUT-002",
+              "ROLE-004",
+              "DATA-005",
+              "INPUT-007",
+              "STATE-003",
+              "DATA-001",
+              "DATA-004",
+              "RACE-003",
+              "TIME-006",
+              "DATA-008"
+            ],
+            "precision": 0.1,
+            "recall": 1.0,
+            "reciprocal_rank": 1.0,
+            "ndcg": 1.0,
+            "exclusion_violation": 0,
+            "duplicate_rate": 0.0,
+            "category_count": 6
+          },
+          {
+            "id": "RET-003",
+            "expected": [
+              "RACE-002"
+            ],
+            "returned": [
+              "INPUT-002",
+              "INPUT-006",
+              "RACE-002",
+              "RULE-007",
+              "STATE-006",
+              "STATE-009",
+              "INPUT-010",
+              "RULE-002",
+              "INPUT-008",
+              "RECOV-002"
+            ],
+            "precision": 0.1,
+            "recall": 1.0,
+            "reciprocal_rank": 0.3333333333333333,
+            "ndcg": 0.5,
+            "exclusion_violation": 0,
+            "duplicate_rate": 0.0,
+            "category_count": 5
+          },
+          {
+            "id": "RET-004",
+            "expected": [
+              "SEARCH-002"
+            ],
+            "returned": [
+              "SEARCH-002",
+              "SEARCH-003",
+              "SEARCH-008",
+              "SEARCH-005",
+              "FILE-005",
+              "SEARCH-001",
+              "RULE-005",
+              "TIME-003",
+              "TIME-001",
+              "SEARCH-006"
+            ],
+            "precision": 0.1,
+            "recall": 1.0,
+            "reciprocal_rank": 1.0,
+            "ndcg": 1.0,
+            "exclusion_violation": 0,
+            "duplicate_rate": 0.0,
+            "category_count": 4
+          },
+          {
+            "id": "RET-005",
+            "expected": [
+              "TIME-001"
+            ],
+            "returned": [
+              "TIME-001",
+              "TIME-003",
+              "TIME-007",
+              "TIME-004",
+              "TIME-002",
+              "SEARCH-002",
+              "FILE-005",
+              "SEARCH-007",
+              "SEARCH-006",
+              "SEARCH-001"
+            ],
+            "precision": 0.1,
+            "recall": 1.0,
+            "reciprocal_rank": 1.0,
+            "ndcg": 1.0,
+            "exclusion_violation": 0,
+            "duplicate_rate": 0.0,
+            "category_count": 3
+          },
+          {
+            "id": "RET-006",
+            "expected": [
+              "FILE-003"
+            ],
+            "returned": [
+              "FILE-003",
+              "FILE-005",
+              "TIME-003",
+              "DATA-009",
+              "TIME-002",
+              "FILE-004",
+              "FILE-001",
+              "INPUT-005",
+              "FILE-002",
+              "SEARCH-001"
+            ],
+            "precision": 0.1,
+            "recall": 1.0,
+            "reciprocal_rank": 1.0,
+            "ndcg": 1.0,
+            "exclusion_violation": 0,
+            "duplicate_rate": 0.0,
+            "category_count": 5
+          },
+          {
+            "id": "RET-007",
+            "expected": [
+              "UI-001"
+            ],
+            "returned": [
+              "ROLE-006",
+              "UI-001",
+              "UI-002",
+              "UI-006",
+              "STATE-004",
+              "SEARCH-003",
+              "UI-008",
+              "STATE-011",
+              "SEARCH-008",
+              "UI-005"
+            ],
+            "precision": 0.1,
+            "recall": 1.0,
+            "reciprocal_rank": 0.5,
+            "ndcg": 0.6309297535714574,
+            "exclusion_violation": 0,
+            "duplicate_rate": 0.0,
+            "category_count": 4
+          },
+          {
+            "id": "RET-008",
+            "expected": [
+              "RECOV-001"
+            ],
+            "returned": [
+              "RECOV-001",
+              "RECOV-005",
+              "RECOV-007",
+              "DATA-001",
+              "STATE-002",
+              "RECOV-008",
+              "STATE-008",
+              "STATE-005",
+              "ROLE-004",
+              "SYNC-002"
+            ],
+            "precision": 0.1,
+            "recall": 1.0,
+            "reciprocal_rank": 1.0,
+            "ndcg": 1.0,
+            "exclusion_violation": 0,
+            "duplicate_rate": 0.0,
+            "category_count": 5
+          },
+          {
+            "id": "RET-009",
+            "expected": [
+              "RACE-003"
+            ],
+            "returned": [
+              "DATA-005",
+              "RACE-003",
+              "STATE-009",
+              "DATA-011",
+              "STATE-004",
+              "DATA-001",
+              "INPUT-002",
+              "INPUT-010",
+              "RULE-006",
+              "DATA-002"
+            ],
+            "precision": 0.1,
+            "recall": 1.0,
+            "reciprocal_rank": 0.5,
+            "ndcg": 0.6309297535714574,
+            "exclusion_violation": 0,
+            "duplicate_rate": 0.0,
+            "category_count": 5
+          },
+          {
+            "id": "RET-010",
+            "expected": [
+              "RULE-006"
+            ],
+            "returned": [
+              "DATA-008",
+              "ROLE-004",
+              "STATE-003",
+              "DATA-001",
+              "STATE-009",
+              "DATA-006",
+              "RULE-009",
+              "ROLE-006",
+              "STATE-012",
+              "RECOV-007"
+            ],
+            "precision": 0.0,
+            "recall": 0.0,
+            "reciprocal_rank": 0,
+            "ndcg": 0.0,
+            "exclusion_violation": 0,
+            "duplicate_rate": 0.0,
+            "category_count": 5
+          },
+          {
+            "id": "RET-011",
+            "expected": [
+              "SEARCH-004"
+            ],
+            "returned": [
+              "SEARCH-001",
+              "SEARCH-002",
+              "SEARCH-004",
+              "TIME-001",
+              "SEARCH-007",
+              "RACE-001",
+              "RULE-005",
+              "FILE-005",
+              "TIME-003",
+              "TIME-005"
+            ],
+            "precision": 0.1,
+            "recall": 1.0,
+            "reciprocal_rank": 0.3333333333333333,
+            "ndcg": 0.5,
+            "exclusion_violation": 0,
+            "duplicate_rate": 0.0,
+            "category_count": 5
+          },
+          {
+            "id": "RET-012",
+            "expected": [
+              "HEUR-003"
+            ],
+            "returned": [
+              "HEUR-003",
+              "HEUR-016",
+              "HEUR-025",
+              "HEUR-021",
+              "HEUR-014",
+              "HEUR-008",
+              "HEUR-017",
+              "HEUR-024",
+              "HEUR-018",
+              "HEUR-012"
+            ],
+            "precision": 0.1,
+            "recall": 1.0,
+            "reciprocal_rank": 1.0,
+            "ndcg": 1.0,
+            "exclusion_violation": 0,
+            "duplicate_rate": 0.0,
+            "category_count": 10
+          }
+        ]
+      }
+    ],
+    "held_out": [
+      {
+        "mode": "structured",
+        "k": 5,
+        "diversify": false,
+        "averages": {
+          "precision": 0.15,
+          "recall": 0.75,
+          "reciprocal_rank": 0.5118055555555555,
+          "ndcg": 0.5709417289891896,
+          "exclusion_violation": 0.0,
+          "duplicate_rate": 0.0,
+          "category_count": 2.2916666666666665
+        },
+        "median_ms": 4.212360000025228,
+        "p95_ms": 5.159510999988015,
+        "samples": 72,
+        "cases": [
+          {
+            "id": "RET-013",
+            "expected": [
+              "DATA-002"
+            ],
+            "returned": [
+              "DATA-001",
+              "DATA-002",
+              "DATA-005",
+              "DATA-007",
+              "DATA-008"
+            ],
+            "precision": 0.2,
+            "recall": 1.0,
+            "reciprocal_rank": 0.5,
+            "ndcg": 0.6309297535714574,
+            "exclusion_violation": 0,
+            "duplicate_rate": 0.0,
+            "category_count": 1
+          },
+          {
+            "id": "RET-014",
+            "expected": [
+              "INPUT-003"
+            ],
+            "returned": [
+              "DATA-001",
+              "DATA-002",
+              "DATA-005",
+              "DATA-007",
+              "DATA-008"
+            ],
+            "precision": 0.0,
+            "recall": 0.0,
+            "reciprocal_rank": 0,
+            "ndcg": 0.0,
+            "exclusion_violation": 0,
+            "duplicate_rate": 0.0,
+            "category_count": 1
+          },
+          {
+            "id": "RET-015",
+            "expected": [
+              "STATE-009"
+            ],
+            "returned": [
+              "INPUT-001",
+              "INPUT-002",
+              "INPUT-004",
+              "INPUT-005",
+              "INPUT-006"
+            ],
+            "precision": 0.0,
+            "recall": 0.0,
+            "reciprocal_rank": 0,
+            "ndcg": 0.0,
+            "exclusion_violation": 0,
+            "duplicate_rate": 0.0,
+            "category_count": 1
+          },
+          {
+            "id": "RET-016",
+            "expected": [
+              "SEARCH-003"
+            ],
+            "returned": [],
+            "precision": 0.0,
+            "recall": 0.0,
+            "reciprocal_rank": 0,
+            "ndcg": 0.0,
+            "exclusion_violation": 0,
+            "duplicate_rate": 0.0,
+            "category_count": 0
+          },
+          {
+            "id": "RET-017",
+            "expected": [
+              "TIME-002"
+            ],
+            "returned": [
+              "TIME-002",
+              "TIME-004",
+              "TIME-007",
+              "TIME-001",
+              "TIME-003"
+            ],
+            "precision": 0.2,
+            "recall": 1.0,
+            "reciprocal_rank": 1.0,
+            "ndcg": 1.0,
+            "exclusion_violation": 0,
+            "duplicate_rate": 0.0,
+            "category_count": 1
+          },
+          {
+            "id": "RET-018",
+            "expected": [
+              "FILE-001"
+            ],
+            "returned": [
+              "FILE-001",
+              "FILE-002",
+              "FILE-004",
+              "INPUT-005",
+              "DATA-009"
+            ],
+            "precision": 0.2,
+            "recall": 1.0,
+            "reciprocal_rank": 1.0,
+            "ndcg": 1.0,
+            "exclusion_violation": 0,
+            "duplicate_rate": 0.0,
+            "category_count": 3
+          },
+          {
+            "id": "RET-019",
+            "expected": [
+              "FILE-005"
+            ],
+            "returned": [
+              "FILE-003",
+              "FILE-005",
+              "TIME-003"
+            ],
+            "precision": 0.2,
+            "recall": 1.0,
+            "reciprocal_rank": 0.5,
+            "ndcg": 0.6309297535714574,
+            "exclusion_violation": 0,
+            "duplicate_rate": 0.0,
+            "category_count": 2
+          },
+          {
+            "id": "RET-020",
+            "expected": [
+              "UI-004"
+            ],
+            "returned": [
+              "RACE-008",
+              "RECOV-003",
+              "STATE-005",
+              "UI-004",
+              "RACE-006"
+            ],
+            "precision": 0.2,
+            "recall": 1.0,
+            "reciprocal_rank": 0.25,
+            "ndcg": 0.4306765580733931,
+            "exclusion_violation": 0,
+            "duplicate_rate": 0.0,
+            "category_count": 4
+          },
+          {
+            "id": "RET-021",
+            "expected": [
+              "UI-006"
+            ],
+            "returned": [
+              "ROLE-006",
+              "UI-001",
+              "UI-002",
+              "UI-006",
+              "STATE-004"
+            ],
+            "precision": 0.2,
+            "recall": 1.0,
+            "reciprocal_rank": 0.25,
+            "ndcg": 0.4306765580733931,
+            "exclusion_violation": 0,
+            "duplicate_rate": 0.0,
+            "category_count": 3
+          },
+          {
+            "id": "RET-022",
+            "expected": [
+              "RECOV-005"
+            ],
+            "returned": [
+              "RECOV-005",
+              "RECOV-007",
+              "SYNC-005",
+              "RACE-002",
+              "RACE-005"
+            ],
+            "precision": 0.2,
+            "recall": 1.0,
+            "reciprocal_rank": 1.0,
+            "ndcg": 1.0,
+            "exclusion_violation": 0,
+            "duplicate_rate": 0.0,
+            "category_count": 3
+          },
+          {
+            "id": "RET-023",
+            "expected": [
+              "RECOV-004"
+            ],
+            "returned": [
+              "DATA-004",
+              "DATA-010",
+              "RACE-004",
+              "RECOV-003",
+              "RECOV-004"
+            ],
+            "precision": 0.2,
+            "recall": 1.0,
+            "reciprocal_rank": 0.2,
+            "ndcg": 0.38685280723454163,
+            "exclusion_violation": 0,
+            "duplicate_rate": 0.0,
+            "category_count": 3
+          },
+          {
+            "id": "RET-024",
+            "expected": [
+              "RACE-007"
+            ],
+            "returned": [
+              "DATA-001",
+              "DATA-002",
+              "DATA-005",
+              "DATA-007",
+              "DATA-008"
+            ],
+            "precision": 0.0,
+            "recall": 0.0,
+            "reciprocal_rank": 0,
+            "ndcg": 0.0,
+            "exclusion_violation": 0,
+            "duplicate_rate": 0.0,
+            "category_count": 1
+          },
+          {
+            "id": "RET-025",
+            "expected": [
+              "SEARCH-001"
+            ],
+            "returned": [
+              "SEARCH-001",
+              "SEARCH-002",
+              "SEARCH-004",
+              "SEARCH-007",
+              "TIME-001"
+            ],
+            "precision": 0.2,
+            "recall": 1.0,
+            "reciprocal_rank": 1.0,
+            "ndcg": 1.0,
+            "exclusion_violation": 0,
+            "duplicate_rate": 0.0,
+            "category_count": 2
+          },
+          {
+            "id": "RET-026",
+            "expected": [
+              "TIME-003"
+            ],
+            "returned": [
+              "TIME-001",
+              "TIME-003",
+              "TIME-002",
+              "TIME-004",
+              "TIME-007"
+            ],
+            "precision": 0.2,
+            "recall": 1.0,
+            "reciprocal_rank": 0.5,
+            "ndcg": 0.6309297535714574,
+            "exclusion_violation": 0,
+            "duplicate_rate": 0.0,
+            "category_count": 1
+          },
+          {
+            "id": "RET-027",
+            "expected": [
+              "RULE-009"
+            ],
+            "returned": [
+              "DATA-001",
+              "DATA-006",
+              "DATA-008",
+              "ROLE-004",
+              "STATE-003"
+            ],
+            "precision": 0.0,
+            "recall": 0.0,
+            "reciprocal_rank": 0,
+            "ndcg": 0.0,
+            "exclusion_violation": 0,
+            "duplicate_rate": 0.0,
+            "category_count": 3
+          },
+          {
+            "id": "RET-028",
+            "expected": [
+              "SYNC-001"
+            ],
+            "returned": [
+              "SYNC-005",
+              "RACE-002",
+              "RACE-005",
+              "RACE-007",
+              "RECOV-005"
+            ],
+            "precision": 0.0,
+            "recall": 0.0,
+            "reciprocal_rank": 0,
+            "ndcg": 0.0,
+            "exclusion_violation": 0,
+            "duplicate_rate": 0.0,
+            "category_count": 3
+          },
+          {
+            "id": "RET-029",
+            "expected": [
+              "DATA-007"
+            ],
+            "returned": [
+              "DATA-001",
+              "DATA-002",
+              "DATA-005",
+              "DATA-007",
+              "DATA-008"
+            ],
+            "precision": 0.2,
+            "recall": 1.0,
+            "reciprocal_rank": 0.25,
+            "ndcg": 0.4306765580733931,
+            "exclusion_violation": 0,
+            "duplicate_rate": 0.0,
+            "category_count": 1
+          },
+          {
+            "id": "RET-030",
+            "expected": [
+              "UI-002"
+            ],
+            "returned": [
+              "ROLE-006",
+              "UI-001",
+              "UI-002",
+              "UI-006",
+              "STATE-004"
+            ],
+            "precision": 0.2,
+            "recall": 1.0,
+            "reciprocal_rank": 0.3333333333333333,
+            "ndcg": 0.5,
+            "exclusion_violation": 0,
+            "duplicate_rate": 0.0,
+            "category_count": 3
+          },
+          {
+            "id": "RET-031",
+            "expected": [
+              "STATE-004"
+            ],
+            "returned": [
+              "STATE-004",
+              "DATA-001",
+              "DATA-002",
+              "DATA-005",
+              "DATA-007"
+            ],
+            "precision": 0.2,
+            "recall": 1.0,
+            "reciprocal_rank": 1.0,
+            "ndcg": 1.0,
+            "exclusion_violation": 0,
+            "duplicate_rate": 0.0,
+            "category_count": 2
+          },
+          {
+            "id": "RET-032",
+            "expected": [
+              "STATE-011"
+            ],
+            "returned": [
+              "STATE-011",
+              "UI-003",
+              "UI-005",
+              "UI-006",
+              "DATA-001"
+            ],
+            "precision": 0.2,
+            "recall": 1.0,
+            "reciprocal_rank": 1.0,
+            "ndcg": 1.0,
+            "exclusion_violation": 0,
+            "duplicate_rate": 0.0,
+            "category_count": 3
+          },
+          {
+            "id": "RET-033",
+            "expected": [
+              "HEUR-006"
+            ],
+            "returned": [
+              "HEUR-006",
+              "HEUR-013",
+              "HEUR-019",
+              "HEUR-024",
+              "HEUR-022"
+            ],
+            "precision": 0.2,
+            "recall": 1.0,
+            "reciprocal_rank": 1.0,
+            "ndcg": 1.0,
+            "exclusion_violation": 0,
+            "duplicate_rate": 0.0,
+            "category_count": 5
+          },
+          {
+            "id": "RET-034",
+            "expected": [
+              "HEUR-010"
+            ],
+            "returned": [
+              "HEUR-010",
+              "HEUR-020",
+              "HEUR-002",
+              "HEUR-005",
+              "HEUR-014"
+            ],
+            "precision": 0.2,
+            "recall": 1.0,
+            "reciprocal_rank": 1.0,
+            "ndcg": 1.0,
+            "exclusion_violation": 0,
+            "duplicate_rate": 0.0,
+            "category_count": 5
+          },
+          {
+            "id": "RET-035",
+            "expected": [
+              "SEARCH-002"
+            ],
+            "returned": [
+              "SEARCH-002",
+              "SEARCH-003",
+              "SEARCH-005",
+              "FILE-005",
+              "RULE-005"
+            ],
+            "precision": 0.2,
+            "recall": 1.0,
+            "reciprocal_rank": 1.0,
+            "ndcg": 1.0,
+            "exclusion_violation": 0,
+            "duplicate_rate": 0.0,
+            "category_count": 3
+          },
+          {
+            "id": "RET-036",
+            "expected": [
+              "DATA-001"
+            ],
+            "returned": [
+              "DATA-005",
+              "DATA-001",
+              "DATA-002",
+              "DATA-007",
+              "DATA-008"
+            ],
+            "precision": 0.2,
+            "recall": 1.0,
+            "reciprocal_rank": 0.5,
+            "ndcg": 0.6309297535714574,
+            "exclusion_violation": 0,
+            "duplicate_rate": 0.0,
+            "category_count": 1
+          }
+        ]
+      },
+      {
+        "mode": "structured",
+        "k": 10,
+        "diversify": false,
+        "averages": {
+          "precision": 0.07916666666666668,
+          "recall": 0.7916666666666666,
+          "reciprocal_rank": 0.5170138888888889,
+          "ndcg": 0.5840860988552616,
+          "exclusion_violation": 0.0,
+          "duplicate_rate": 0.0,
+          "category_count": 3.875
+        },
+        "median_ms": 4.309887499999832,
+        "p95_ms": 6.0960939999858965,
+        "samples": 72,
+        "cases": [
+          {
+            "id": "RET-013",
+            "expected": [
+              "DATA-002"
+            ],
+            "returned": [
+              "DATA-001",
+              "DATA-002",
+              "DATA-005",
+              "DATA-007",
+              "DATA-008",
+              "DATA-011",
+              "INPUT-002",
+              "INPUT-003",
+              "INPUT-008",
+              "INPUT-010"
+            ],
+            "precision": 0.1,
+            "recall": 1.0,
+            "reciprocal_rank": 0.5,
+            "ndcg": 0.6309297535714574,
+            "exclusion_violation": 0,
+            "duplicate_rate": 0.0,
+            "category_count": 2
+          },
+          {
+            "id": "RET-014",
+            "expected": [
+              "INPUT-003"
+            ],
+            "returned": [
+              "DATA-001",
+              "DATA-002",
+              "DATA-005",
+              "DATA-007",
+              "DATA-008",
+              "DATA-011",
+              "INPUT-002",
+              "INPUT-003",
+              "INPUT-008",
+              "INPUT-010"
+            ],
+            "precision": 0.1,
+            "recall": 1.0,
+            "reciprocal_rank": 0.125,
+            "ndcg": 0.3154648767857287,
+            "exclusion_violation": 0,
+            "duplicate_rate": 0.0,
+            "category_count": 2
+          },
+          {
+            "id": "RET-015",
+            "expected": [
+              "STATE-009"
+            ],
+            "returned": [
+              "INPUT-001",
+              "INPUT-002",
+              "INPUT-004",
+              "INPUT-005",
+              "INPUT-006",
+              "INPUT-007",
+              "INPUT-008",
+              "INPUT-010",
+              "RACE-002",
+              "RECOV-002"
+            ],
+            "precision": 0.0,
+            "recall": 0.0,
+            "reciprocal_rank": 0,
+            "ndcg": 0.0,
+            "exclusion_violation": 0,
+            "duplicate_rate": 0.0,
+            "category_count": 3
+          },
+          {
+            "id": "RET-016",
+            "expected": [
+              "SEARCH-003"
+            ],
+            "returned": [],
+            "precision": 0.0,
+            "recall": 0.0,
+            "reciprocal_rank": 0,
+            "ndcg": 0.0,
+            "exclusion_violation": 0,
+            "duplicate_rate": 0.0,
+            "category_count": 0
+          },
+          {
+            "id": "RET-017",
+            "expected": [
+              "TIME-002"
+            ],
+            "returned": [
+              "TIME-002",
+              "TIME-004",
+              "TIME-007",
+              "TIME-001",
+              "TIME-003",
+              "DATA-001",
+              "DATA-008",
+              "DATA-012",
+              "INPUT-007",
+              "INPUT-009"
+            ],
+            "precision": 0.1,
+            "recall": 1.0,
+            "reciprocal_rank": 1.0,
+            "ndcg": 1.0,
+            "exclusion_violation": 0,
+            "duplicate_rate": 0.0,
+            "category_count": 3
+          },
+          {
+            "id": "RET-018",
+            "expected": [
+              "FILE-001"
+            ],
+            "returned": [
+              "FILE-001",
+              "FILE-002",
+              "FILE-004",
+              "INPUT-005",
+              "DATA-009"
+            ],
+            "precision": 0.1,
+            "recall": 1.0,
+            "reciprocal_rank": 1.0,
+            "ndcg": 1.0,
+            "exclusion_violation": 0,
+            "duplicate_rate": 0.0,
+            "category_count": 3
+          },
+          {
+            "id": "RET-019",
+            "expected": [
+              "FILE-005"
+            ],
+            "returned": [
+              "FILE-003",
+              "FILE-005",
+              "TIME-003"
+            ],
+            "precision": 0.1,
+            "recall": 1.0,
+            "reciprocal_rank": 0.5,
+            "ndcg": 0.6309297535714574,
+            "exclusion_violation": 0,
+            "duplicate_rate": 0.0,
+            "category_count": 2
+          },
+          {
+            "id": "RET-020",
+            "expected": [
+              "UI-004"
+            ],
+            "returned": [
+              "RACE-008",
+              "RECOV-003",
+              "STATE-005",
+              "UI-004",
+              "RACE-006",
+              "RECOV-001",
+              "RECOV-002",
+              "SYNC-002",
+              "DATA-002",
+              "DATA-003"
+            ],
+            "precision": 0.1,
+            "recall": 1.0,
+            "reciprocal_rank": 0.25,
+            "ndcg": 0.4306765580733931,
+            "exclusion_violation": 0,
+            "duplicate_rate": 0.0,
+            "category_count": 6
+          },
+          {
+            "id": "RET-021",
+            "expected": [
+              "UI-006"
+            ],
+            "returned": [
+              "ROLE-006",
+              "UI-001",
+              "UI-002",
+              "UI-006",
+              "STATE-004",
+              "ROLE-001",
+              "ROLE-002",
+              "ROLE-005",
+              "SEARCH-003",
+              "SEARCH-008"
+            ],
+            "precision": 0.1,
+            "recall": 1.0,
+            "reciprocal_rank": 0.25,
+            "ndcg": 0.4306765580733931,
+            "exclusion_violation": 0,
+            "duplicate_rate": 0.0,
+            "category_count": 4
+          },
+          {
+            "id": "RET-022",
+            "expected": [
+              "RECOV-005"
+            ],
+            "returned": [
+              "RECOV-005",
+              "RECOV-007",
+              "SYNC-005",
+              "RACE-002",
+              "RACE-005",
+              "RACE-007",
+              "RECOV-008",
+              "STATE-010",
+              "TIME-008",
+              "UI-004"
+            ],
+            "precision": 0.1,
+            "recall": 1.0,
+            "reciprocal_rank": 1.0,
+            "ndcg": 1.0,
+            "exclusion_violation": 0,
+            "duplicate_rate": 0.0,
+            "category_count": 6
+          },
+          {
+            "id": "RET-023",
+            "expected": [
+              "RECOV-004"
+            ],
+            "returned": [
+              "DATA-004",
+              "DATA-010",
+              "RACE-004",
+              "RECOV-003",
+              "RECOV-004",
+              "RECOV-006",
+              "RULE-010",
+              "ROLE-004",
+              "RULE-001",
+              "RULE-005"
+            ],
+            "precision": 0.1,
+            "recall": 1.0,
+            "reciprocal_rank": 0.2,
+            "ndcg": 0.38685280723454163,
+            "exclusion_violation": 0,
+            "duplicate_rate": 0.0,
+            "category_count": 5
+          },
+          {
+            "id": "RET-024",
+            "expected": [
+              "RACE-007"
+            ],
+            "returned": [
+              "DATA-001",
+              "DATA-002",
+              "DATA-005",
+              "DATA-007",
+              "DATA-008",
+              "DATA-011",
+              "INPUT-002",
+              "INPUT-003",
+              "INPUT-008",
+              "INPUT-010"
+            ],
+            "precision": 0.0,
+            "recall": 0.0,
+            "reciprocal_rank": 0,
+            "ndcg": 0.0,
+            "exclusion_violation": 0,
+            "duplicate_rate": 0.0,
+            "category_count": 2
+          },
+          {
+            "id": "RET-025",
+            "expected": [
+              "SEARCH-001"
+            ],
+            "returned": [
+              "SEARCH-001",
+              "SEARCH-002",
+              "SEARCH-004",
+              "SEARCH-007",
+              "TIME-001",
+              "RACE-001",
+              "TIME-005",
+              "FILE-005",
+              "RULE-005",
+              "SEARCH-006"
+            ],
+            "precision": 0.1,
+            "recall": 1.0,
+            "reciprocal_rank": 1.0,
+            "ndcg": 1.0,
+            "exclusion_violation": 0,
+            "duplicate_rate": 0.0,
+            "category_count": 5
+          },
+          {
+            "id": "RET-026",
+            "expected": [
+              "TIME-003"
+            ],
+            "returned": [
+              "TIME-001",
+              "TIME-003",
+              "TIME-002",
+              "TIME-004",
+              "TIME-007",
+              "FILE-005",
+              "RULE-005",
+              "SEARCH-001",
+              "SEARCH-002",
+              "SEARCH-004"
+            ],
+            "precision": 0.1,
+            "recall": 1.0,
+            "reciprocal_rank": 0.5,
+            "ndcg": 0.6309297535714574,
+            "exclusion_violation": 0,
+            "duplicate_rate": 0.0,
+            "category_count": 4
+          },
+          {
+            "id": "RET-027",
+            "expected": [
+              "RULE-009"
+            ],
+            "returned": [
+              "DATA-001",
+              "DATA-006",
+              "DATA-008",
+              "ROLE-004",
+              "STATE-003",
+              "STATE-009",
+              "DATA-003",
+              "DATA-009",
+              "RACE-005",
+              "RACE-006"
+            ],
+            "precision": 0.0,
+            "recall": 0.0,
+            "reciprocal_rank": 0,
+            "ndcg": 0.0,
+            "exclusion_violation": 0,
+            "duplicate_rate": 0.0,
+            "category_count": 4
+          },
+          {
+            "id": "RET-028",
+            "expected": [
+              "SYNC-001"
+            ],
+            "returned": [
+              "SYNC-005",
+              "RACE-002",
+              "RACE-005",
+              "RACE-007",
+              "RECOV-005",
+              "RECOV-007",
+              "RECOV-008",
+              "STATE-010",
+              "TIME-008",
+              "UI-004"
+            ],
+            "precision": 0.0,
+            "recall": 0.0,
+            "reciprocal_rank": 0,
+            "ndcg": 0.0,
+            "exclusion_violation": 0,
+            "duplicate_rate": 0.0,
+            "category_count": 6
+          },
+          {
+            "id": "RET-029",
+            "expected": [
+              "DATA-007"
+            ],
+            "returned": [
+              "DATA-001",
+              "DATA-002",
+              "DATA-005",
+              "DATA-007",
+              "DATA-008",
+              "DATA-011",
+              "INPUT-002",
+              "INPUT-003",
+              "INPUT-008",
+              "INPUT-010"
+            ],
+            "precision": 0.1,
+            "recall": 1.0,
+            "reciprocal_rank": 0.25,
+            "ndcg": 0.4306765580733931,
+            "exclusion_violation": 0,
+            "duplicate_rate": 0.0,
+            "category_count": 2
+          },
+          {
+            "id": "RET-030",
+            "expected": [
+              "UI-002"
+            ],
+            "returned": [
+              "ROLE-006",
+              "UI-001",
+              "UI-002",
+              "UI-006",
+              "STATE-004",
+              "ROLE-001",
+              "ROLE-002",
+              "ROLE-005",
+              "SEARCH-003",
+              "SEARCH-008"
+            ],
+            "precision": 0.1,
+            "recall": 1.0,
+            "reciprocal_rank": 0.3333333333333333,
+            "ndcg": 0.5,
+            "exclusion_violation": 0,
+            "duplicate_rate": 0.0,
+            "category_count": 4
+          },
+          {
+            "id": "RET-031",
+            "expected": [
+              "STATE-004"
+            ],
+            "returned": [
+              "STATE-004",
+              "DATA-001",
+              "DATA-002",
+              "DATA-005",
+              "DATA-007",
+              "DATA-008",
+              "DATA-011",
+              "DATA-012",
+              "FILE-002",
+              "INPUT-001"
+            ],
+            "precision": 0.1,
+            "recall": 1.0,
+            "reciprocal_rank": 1.0,
+            "ndcg": 1.0,
+            "exclusion_violation": 0,
+            "duplicate_rate": 0.0,
+            "category_count": 4
+          },
+          {
+            "id": "RET-032",
+            "expected": [
+              "STATE-011"
+            ],
+            "returned": [
+              "STATE-011",
+              "UI-003",
+              "UI-005",
+              "UI-006",
+              "DATA-001",
+              "DATA-002",
+              "DATA-005",
+              "DATA-007",
+              "DATA-008",
+              "DATA-011"
+            ],
+            "precision": 0.1,
+            "recall": 1.0,
+            "reciprocal_rank": 1.0,
+            "ndcg": 1.0,
+            "exclusion_violation": 0,
+            "duplicate_rate": 0.0,
+            "category_count": 3
+          },
+          {
+            "id": "RET-033",
+            "expected": [
+              "HEUR-006"
+            ],
+            "returned": [
+              "HEUR-006",
+              "HEUR-013",
+              "HEUR-019",
+              "HEUR-024",
+              "HEUR-022",
+              "HEUR-001",
+              "HEUR-009",
+              "HEUR-017",
+              "HEUR-021",
+              "HEUR-023"
+            ],
+            "precision": 0.1,
+            "recall": 1.0,
+            "reciprocal_rank": 1.0,
+            "ndcg": 1.0,
+            "exclusion_violation": 0,
+            "duplicate_rate": 0.0,
+            "category_count": 10
+          },
+          {
+            "id": "RET-034",
+            "expected": [
+              "HEUR-010"
+            ],
+            "returned": [
+              "HEUR-010",
+              "HEUR-020",
+              "HEUR-002",
+              "HEUR-005",
+              "HEUR-014",
+              "HEUR-016",
+              "HEUR-017"
+            ],
+            "precision": 0.1,
+            "recall": 1.0,
+            "reciprocal_rank": 1.0,
+            "ndcg": 1.0,
+            "exclusion_violation": 0,
+            "duplicate_rate": 0.0,
+            "category_count": 7
+          },
+          {
+            "id": "RET-035",
+            "expected": [
+              "SEARCH-002"
+            ],
+            "returned": [
+              "SEARCH-002",
+              "SEARCH-003",
+              "SEARCH-005",
+              "FILE-005",
+              "RULE-005",
+              "SEARCH-001",
+              "SEARCH-004",
+              "SEARCH-006",
+              "SEARCH-007",
+              "TIME-001"
+            ],
+            "precision": 0.1,
+            "recall": 1.0,
+            "reciprocal_rank": 1.0,
+            "ndcg": 1.0,
+            "exclusion_violation": 0,
+            "duplicate_rate": 0.0,
+            "category_count": 4
+          },
+          {
+            "id": "RET-036",
+            "expected": [
+              "DATA-001"
+            ],
+            "returned": [
+              "DATA-005",
+              "DATA-001",
+              "DATA-002",
+              "DATA-007",
+              "DATA-008",
+              "DATA-011",
+              "INPUT-002",
+              "INPUT-003",
+              "INPUT-008",
+              "INPUT-010"
+            ],
+            "precision": 0.1,
+            "recall": 1.0,
+            "reciprocal_rank": 0.5,
+            "ndcg": 0.6309297535714574,
+            "exclusion_violation": 0,
+            "duplicate_rate": 0.0,
+            "category_count": 2
+          }
+        ]
+      },
+      {
+        "mode": "lexical",
+        "k": 5,
+        "diversify": false,
+        "averages": {
+          "precision": 0.17500000000000002,
+          "recall": 0.875,
+          "reciprocal_rank": 0.7465277777777778,
+          "ndcg": 0.7788556693840128,
+          "exclusion_violation": 0.0,
+          "duplicate_rate": 0.0,
+          "category_count": 3.7083333333333335
+        },
+        "median_ms": 5.1044020000006185,
+        "p95_ms": 11.283466999998382,
+        "samples": 72,
+        "cases": [
+          {
+            "id": "RET-013",
+            "expected": [
+              "DATA-002"
+            ],
+            "returned": [
+              "TIME-006",
+              "RACE-003",
+              "DATA-002",
+              "SYNC-005",
+              "RECOV-003"
+            ],
+            "precision": 0.2,
+            "recall": 1.0,
+            "reciprocal_rank": 0.3333333333333333,
+            "ndcg": 0.5,
+            "exclusion_violation": 0,
+            "duplicate_rate": 0.0,
+            "category_count": 5
+          },
+          {
+            "id": "RET-014",
+            "expected": [
+              "INPUT-003"
+            ],
+            "returned": [
+              "INPUT-003",
+              "STATE-011",
+              "TIME-006",
+              "INPUT-001",
+              "RACE-003"
+            ],
+            "precision": 0.2,
+            "recall": 1.0,
+            "reciprocal_rank": 1.0,
+            "ndcg": 1.0,
+            "exclusion_violation": 0,
+            "duplicate_rate": 0.0,
+            "category_count": 4
+          },
+          {
+            "id": "RET-015",
+            "expected": [
+              "STATE-009"
+            ],
+            "returned": [
+              "STATE-009",
+              "STATE-005",
+              "RACE-008",
+              "SYNC-005",
+              "TIME-007"
+            ],
+            "precision": 0.2,
+            "recall": 1.0,
+            "reciprocal_rank": 1.0,
+            "ndcg": 1.0,
+            "exclusion_violation": 0,
+            "duplicate_rate": 0.0,
+            "category_count": 4
+          },
+          {
+            "id": "RET-016",
+            "expected": [
+              "SEARCH-003"
+            ],
+            "returned": [
+              "UI-004",
+              "DATA-010",
+              "RULE-005",
+              "RACE-003",
+              "FILE-005"
+            ],
+            "precision": 0.0,
+            "recall": 0.0,
+            "reciprocal_rank": 0,
+            "ndcg": 0.0,
+            "exclusion_violation": 0,
+            "duplicate_rate": 0.0,
+            "category_count": 5
+          },
+          {
+            "id": "RET-017",
+            "expected": [
+              "TIME-002"
+            ],
+            "returned": [
+              "TIME-004",
+              "TIME-002",
+              "TIME-007",
+              "TIME-008",
+              "SEARCH-002"
+            ],
+            "precision": 0.2,
+            "recall": 1.0,
+            "reciprocal_rank": 0.5,
+            "ndcg": 0.6309297535714574,
+            "exclusion_violation": 0,
+            "duplicate_rate": 0.0,
+            "category_count": 2
+          },
+          {
+            "id": "RET-018",
+            "expected": [
+              "FILE-001"
+            ],
+            "returned": [
+              "FILE-001",
+              "FILE-004",
+              "FILE-002",
+              "INPUT-005",
+              "SYNC-002"
+            ],
+            "precision": 0.2,
+            "recall": 1.0,
+            "reciprocal_rank": 1.0,
+            "ndcg": 1.0,
+            "exclusion_violation": 0,
+            "duplicate_rate": 0.0,
+            "category_count": 3
+          },
+          {
+            "id": "RET-019",
+            "expected": [
+              "FILE-005"
+            ],
+            "returned": [
+              "FILE-005",
+              "ROLE-006",
+              "FILE-003",
+              "DATA-009",
+              "RECOV-005"
+            ],
+            "precision": 0.2,
+            "recall": 1.0,
+            "reciprocal_rank": 1.0,
+            "ndcg": 1.0,
+            "exclusion_violation": 0,
+            "duplicate_rate": 0.0,
+            "category_count": 4
+          },
+          {
+            "id": "RET-020",
+            "expected": [
+              "UI-004"
+            ],
+            "returned": [
+              "RACE-008",
+              "TIME-008",
+              "STATE-006",
+              "UI-004",
+              "RACE-005"
+            ],
+            "precision": 0.2,
+            "recall": 1.0,
+            "reciprocal_rank": 0.25,
+            "ndcg": 0.4306765580733931,
+            "exclusion_violation": 0,
+            "duplicate_rate": 0.0,
+            "category_count": 4
+          },
+          {
+            "id": "RET-021",
+            "expected": [
+              "UI-006"
+            ],
+            "returned": [
+              "UI-006",
+              "UI-001",
+              "ROLE-006",
+              "UI-002",
+              "RECOV-008"
+            ],
+            "precision": 0.2,
+            "recall": 1.0,
+            "reciprocal_rank": 1.0,
+            "ndcg": 1.0,
+            "exclusion_violation": 0,
+            "duplicate_rate": 0.0,
+            "category_count": 3
+          },
+          {
+            "id": "RET-022",
+            "expected": [
+              "RECOV-005"
+            ],
+            "returned": [
+              "RECOV-005",
+              "RECOV-007",
+              "RACE-008",
+              "RECOV-008",
+              "SYNC-005"
+            ],
+            "precision": 0.2,
+            "recall": 1.0,
+            "reciprocal_rank": 1.0,
+            "ndcg": 1.0,
+            "exclusion_violation": 0,
+            "duplicate_rate": 0.0,
+            "category_count": 3
+          },
+          {
+            "id": "RET-023",
+            "expected": [
+              "RECOV-004"
+            ],
+            "returned": [
+              "RECOV-006",
+              "RECOV-001",
+              "RECOV-004",
+              "RACE-004",
+              "INPUT-003"
+            ],
+            "precision": 0.2,
+            "recall": 1.0,
+            "reciprocal_rank": 0.3333333333333333,
+            "ndcg": 0.5,
+            "exclusion_violation": 0,
+            "duplicate_rate": 0.0,
+            "category_count": 3
+          },
+          {
+            "id": "RET-024",
+            "expected": [
+              "RACE-007"
+            ],
+            "returned": [
+              "RACE-007",
+              "STATE-004",
+              "STATE-006",
+              "INPUT-009",
+              "RACE-001"
+            ],
+            "precision": 0.2,
+            "recall": 1.0,
+            "reciprocal_rank": 1.0,
+            "ndcg": 1.0,
+            "exclusion_violation": 0,
+            "duplicate_rate": 0.0,
+            "category_count": 3
+          },
+          {
+            "id": "RET-025",
+            "expected": [
+              "SEARCH-001"
+            ],
+            "returned": [
+              "SEARCH-001",
+              "SEARCH-002",
+              "SEARCH-004",
+              "TIME-001",
+              "FILE-005"
+            ],
+            "precision": 0.2,
+            "recall": 1.0,
+            "reciprocal_rank": 1.0,
+            "ndcg": 1.0,
+            "exclusion_violation": 0,
+            "duplicate_rate": 0.0,
+            "category_count": 3
+          },
+          {
+            "id": "RET-026",
+            "expected": [
+              "TIME-003"
+            ],
+            "returned": [
+              "TIME-003",
+              "TIME-001",
+              "TIME-007",
+              "TIME-002",
+              "SYNC-001"
+            ],
+            "precision": 0.2,
+            "recall": 1.0,
+            "reciprocal_rank": 1.0,
+            "ndcg": 1.0,
+            "exclusion_violation": 0,
+            "duplicate_rate": 0.0,
+            "category_count": 2
+          },
+          {
+            "id": "RET-027",
+            "expected": [
+              "RULE-009"
+            ],
+            "returned": [
+              "ROLE-005",
+              "TIME-008",
+              "RACE-004",
+              "STATE-001",
+              "FILE-005"
+            ],
+            "precision": 0.0,
+            "recall": 0.0,
+            "reciprocal_rank": 0,
+            "ndcg": 0.0,
+            "exclusion_violation": 0,
+            "duplicate_rate": 0.0,
+            "category_count": 5
+          },
+          {
+            "id": "RET-028",
+            "expected": [
+              "SYNC-001"
+            ],
+            "returned": [
+              "SYNC-001",
+              "RACE-007",
+              "TIME-008",
+              "SYNC-002",
+              "SYNC-004"
+            ],
+            "precision": 0.2,
+            "recall": 1.0,
+            "reciprocal_rank": 1.0,
+            "ndcg": 1.0,
+            "exclusion_violation": 0,
+            "duplicate_rate": 0.0,
+            "category_count": 3
+          },
+          {
+            "id": "RET-029",
+            "expected": [
+              "DATA-007"
+            ],
+            "returned": [
+              "DATA-007",
+              "RECOV-003",
+              "DATA-006",
+              "INPUT-007",
+              "STATE-007"
+            ],
+            "precision": 0.2,
+            "recall": 1.0,
+            "reciprocal_rank": 1.0,
+            "ndcg": 1.0,
+            "exclusion_violation": 0,
+            "duplicate_rate": 0.0,
+            "category_count": 4
+          },
+          {
+            "id": "RET-030",
+            "expected": [
+              "UI-002"
+            ],
+            "returned": [
+              "UI-001",
+              "UI-002",
+              "UI-006",
+              "ROLE-006",
+              "STATE-004"
+            ],
+            "precision": 0.2,
+            "recall": 1.0,
+            "reciprocal_rank": 0.5,
+            "ndcg": 0.6309297535714574,
+            "exclusion_violation": 0,
+            "duplicate_rate": 0.0,
+            "category_count": 3
+          },
+          {
+            "id": "RET-031",
+            "expected": [
+              "STATE-004"
+            ],
+            "returned": [
+              "STATE-004",
+              "RACE-008",
+              "RACE-001",
+              "ROLE-002",
+              "DATA-012"
+            ],
+            "precision": 0.2,
+            "recall": 1.0,
+            "reciprocal_rank": 1.0,
+            "ndcg": 1.0,
+            "exclusion_violation": 0,
+            "duplicate_rate": 0.0,
+            "category_count": 4
+          },
+          {
+            "id": "RET-032",
+            "expected": [
+              "STATE-011"
+            ],
+            "returned": [
+              "STATE-011",
+              "INPUT-002",
+              "DATA-008",
+              "DATA-005",
+              "SEARCH-003"
+            ],
+            "precision": 0.2,
+            "recall": 1.0,
+            "reciprocal_rank": 1.0,
+            "ndcg": 1.0,
+            "exclusion_violation": 0,
+            "duplicate_rate": 0.0,
+            "category_count": 4
+          },
+          {
+            "id": "RET-033",
+            "expected": [
+              "HEUR-006"
+            ],
+            "returned": [
+              "HEUR-006",
+              "HEUR-001",
+              "HEUR-015",
+              "HEUR-009",
+              "HEUR-022"
+            ],
+            "precision": 0.2,
+            "recall": 1.0,
+            "reciprocal_rank": 1.0,
+            "ndcg": 1.0,
+            "exclusion_violation": 0,
+            "duplicate_rate": 0.0,
+            "category_count": 5
+          },
+          {
+            "id": "RET-034",
+            "expected": [
+              "HEUR-010"
+            ],
+            "returned": [
+              "HEUR-010",
+              "HEUR-014",
+              "HEUR-003",
+              "HEUR-020",
+              "HEUR-021"
+            ],
+            "precision": 0.2,
+            "recall": 1.0,
+            "reciprocal_rank": 1.0,
+            "ndcg": 1.0,
+            "exclusion_violation": 0,
+            "duplicate_rate": 0.0,
+            "category_count": 5
+          },
+          {
+            "id": "RET-035",
+            "expected": [
+              "SEARCH-002"
+            ],
+            "returned": [
+              "SEARCH-002",
+              "FILE-005",
+              "SEARCH-006",
+              "SEARCH-003",
+              "SYNC-001"
+            ],
+            "precision": 0.2,
+            "recall": 1.0,
+            "reciprocal_rank": 1.0,
+            "ndcg": 1.0,
+            "exclusion_violation": 0,
+            "duplicate_rate": 0.0,
+            "category_count": 3
+          },
+          {
+            "id": "RET-036",
+            "expected": [
+              "DATA-001"
+            ],
+            "returned": [
+              "SEARCH-006",
+              "SYNC-001",
+              "FILE-005",
+              "ROLE-004",
+              "DATA-008"
+            ],
+            "precision": 0.0,
+            "recall": 0.0,
+            "reciprocal_rank": 0,
+            "ndcg": 0.0,
+            "exclusion_violation": 0,
+            "duplicate_rate": 0.0,
+            "category_count": 5
+          }
+        ]
+      },
+      {
+        "mode": "lexical",
+        "k": 10,
+        "diversify": false,
+        "averages": {
+          "precision": 0.09166666666666667,
+          "recall": 0.9166666666666666,
+          "reciprocal_rank": 0.7511574074074074,
+          "ndcg": 0.7913985858700121,
+          "exclusion_violation": 0.0,
+          "duplicate_rate": 0.0,
+          "category_count": 6.333333333333333
+        },
+        "median_ms": 5.354259999990063,
+        "p95_ms": 7.543099000031361,
+        "samples": 72,
+        "cases": [
+          {
+            "id": "RET-013",
+            "expected": [
+              "DATA-002"
+            ],
+            "returned": [
+              "TIME-006",
+              "RACE-003",
+              "DATA-002",
+              "SYNC-005",
+              "RECOV-003",
+              "SEARCH-001",
+              "STATE-004",
+              "INPUT-005",
+              "INPUT-007",
+              "DATA-005"
+            ],
+            "precision": 0.1,
+            "recall": 1.0,
+            "reciprocal_rank": 0.3333333333333333,
+            "ndcg": 0.5,
+            "exclusion_violation": 0,
+            "duplicate_rate": 0.0,
+            "category_count": 8
+          },
+          {
+            "id": "RET-014",
+            "expected": [
+              "INPUT-003"
+            ],
+            "returned": [
+              "INPUT-003",
+              "STATE-011",
+              "TIME-006",
+              "INPUT-001",
+              "RACE-003",
+              "STATE-003",
+              "STATE-010",
+              "STATE-012",
+              "STATE-004",
+              "INPUT-010"
+            ],
+            "precision": 0.1,
+            "recall": 1.0,
+            "reciprocal_rank": 1.0,
+            "ndcg": 1.0,
+            "exclusion_violation": 0,
+            "duplicate_rate": 0.0,
+            "category_count": 4
+          },
+          {
+            "id": "RET-015",
+            "expected": [
+              "STATE-009"
+            ],
+            "returned": [
+              "STATE-009",
+              "STATE-005",
+              "RACE-008",
+              "SYNC-005",
+              "TIME-007",
+              "ROLE-004",
+              "STATE-002",
+              "ROLE-002",
+              "INPUT-003",
+              "DATA-005"
+            ],
+            "precision": 0.1,
+            "recall": 1.0,
+            "reciprocal_rank": 1.0,
+            "ndcg": 1.0,
+            "exclusion_violation": 0,
+            "duplicate_rate": 0.0,
+            "category_count": 7
+          },
+          {
+            "id": "RET-016",
+            "expected": [
+              "SEARCH-003"
+            ],
+            "returned": [
+              "UI-004",
+              "DATA-010",
+              "RULE-005",
+              "RACE-003",
+              "FILE-005",
+              "SYNC-004",
+              "STATE-005",
+              "UI-007",
+              "SEARCH-003",
+              "RECOV-008"
+            ],
+            "precision": 0.1,
+            "recall": 1.0,
+            "reciprocal_rank": 0.1111111111111111,
+            "ndcg": 0.3010299956639812,
+            "exclusion_violation": 0,
+            "duplicate_rate": 0.0,
+            "category_count": 9
+          },
+          {
+            "id": "RET-017",
+            "expected": [
+              "TIME-002"
+            ],
+            "returned": [
+              "TIME-004",
+              "TIME-002",
+              "TIME-007",
+              "TIME-008",
+              "SEARCH-002",
+              "DATA-007",
+              "RACE-006",
+              "TIME-001",
+              "STATE-001",
+              "RACE-002"
+            ],
+            "precision": 0.1,
+            "recall": 1.0,
+            "reciprocal_rank": 0.5,
+            "ndcg": 0.6309297535714574,
+            "exclusion_violation": 0,
+            "duplicate_rate": 0.0,
+            "category_count": 5
+          },
+          {
+            "id": "RET-018",
+            "expected": [
+              "FILE-001"
+            ],
+            "returned": [
+              "FILE-001",
+              "FILE-004",
+              "FILE-002",
+              "INPUT-005",
+              "SYNC-002",
+              "DATA-009",
+              "RECOV-001",
+              "RULE-001",
+              "RULE-006",
+              "DATA-008"
+            ],
+            "precision": 0.1,
+            "recall": 1.0,
+            "reciprocal_rank": 1.0,
+            "ndcg": 1.0,
+            "exclusion_violation": 0,
+            "duplicate_rate": 0.0,
+            "category_count": 6
+          },
+          {
+            "id": "RET-019",
+            "expected": [
+              "FILE-005"
+            ],
+            "returned": [
+              "FILE-005",
+              "ROLE-006",
+              "FILE-003",
+              "DATA-009",
+              "RECOV-005",
+              "RECOV-004",
+              "SEARCH-006",
+              "FILE-004",
+              "ROLE-002",
+              "TIME-003"
+            ],
+            "precision": 0.1,
+            "recall": 1.0,
+            "reciprocal_rank": 1.0,
+            "ndcg": 1.0,
+            "exclusion_violation": 0,
+            "duplicate_rate": 0.0,
+            "category_count": 6
+          },
+          {
+            "id": "RET-020",
+            "expected": [
+              "UI-004"
+            ],
+            "returned": [
+              "RACE-008",
+              "TIME-008",
+              "STATE-006",
+              "UI-004",
+              "RACE-005",
+              "UI-007",
+              "RACE-002",
+              "RACE-006",
+              "ROLE-002",
+              "DATA-007"
+            ],
+            "precision": 0.1,
+            "recall": 1.0,
+            "reciprocal_rank": 0.25,
+            "ndcg": 0.4306765580733931,
+            "exclusion_violation": 0,
+            "duplicate_rate": 0.0,
+            "category_count": 6
+          },
+          {
+            "id": "RET-021",
+            "expected": [
+              "UI-006"
+            ],
+            "returned": [
+              "UI-006",
+              "UI-001",
+              "ROLE-006",
+              "UI-002",
+              "RECOV-008",
+              "SEARCH-002",
+              "UI-008",
+              "STATE-012",
+              "STATE-001",
+              "ROLE-001"
+            ],
+            "precision": 0.1,
+            "recall": 1.0,
+            "reciprocal_rank": 1.0,
+            "ndcg": 1.0,
+            "exclusion_violation": 0,
+            "duplicate_rate": 0.0,
+            "category_count": 5
+          },
+          {
+            "id": "RET-022",
+            "expected": [
+              "RECOV-005"
+            ],
+            "returned": [
+              "RECOV-005",
+              "RECOV-007",
+              "RACE-008",
+              "RECOV-008",
+              "SYNC-005",
+              "ROLE-005",
+              "UI-004",
+              "UI-008",
+              "RECOV-001",
+              "SEARCH-001"
+            ],
+            "precision": 0.1,
+            "recall": 1.0,
+            "reciprocal_rank": 1.0,
+            "ndcg": 1.0,
+            "exclusion_violation": 0,
+            "duplicate_rate": 0.0,
+            "category_count": 6
+          },
+          {
+            "id": "RET-023",
+            "expected": [
+              "RECOV-004"
+            ],
+            "returned": [
+              "RECOV-006",
+              "RECOV-001",
+              "RECOV-004",
+              "RACE-004",
+              "INPUT-003",
+              "RULE-010",
+              "DATA-004",
+              "STATE-003",
+              "INPUT-007",
+              "STATE-001"
+            ],
+            "precision": 0.1,
+            "recall": 1.0,
+            "reciprocal_rank": 0.3333333333333333,
+            "ndcg": 0.5,
+            "exclusion_violation": 0,
+            "duplicate_rate": 0.0,
+            "category_count": 6
+          },
+          {
+            "id": "RET-024",
+            "expected": [
+              "RACE-007"
+            ],
+            "returned": [
+              "RACE-007",
+              "STATE-004",
+              "STATE-006",
+              "INPUT-009",
+              "RACE-001",
+              "TIME-006",
+              "SYNC-001",
+              "STATE-002",
+              "DATA-001",
+              "DATA-005"
+            ],
+            "precision": 0.1,
+            "recall": 1.0,
+            "reciprocal_rank": 1.0,
+            "ndcg": 1.0,
+            "exclusion_violation": 0,
+            "duplicate_rate": 0.0,
+            "category_count": 6
+          },
+          {
+            "id": "RET-025",
+            "expected": [
+              "SEARCH-001"
+            ],
+            "returned": [
+              "SEARCH-001",
+              "SEARCH-002",
+              "SEARCH-004",
+              "TIME-001",
+              "FILE-005",
+              "SEARCH-007",
+              "SYNC-003",
+              "SEARCH-008",
+              "UI-004",
+              "SEARCH-003"
+            ],
+            "precision": 0.1,
+            "recall": 1.0,
+            "reciprocal_rank": 1.0,
+            "ndcg": 1.0,
+            "exclusion_violation": 0,
+            "duplicate_rate": 0.0,
+            "category_count": 5
+          },
+          {
+            "id": "RET-026",
+            "expected": [
+              "TIME-003"
+            ],
+            "returned": [
+              "TIME-003",
+              "TIME-001",
+              "TIME-007",
+              "TIME-002",
+              "SYNC-001",
+              "SEARCH-002",
+              "DATA-010",
+              "SEARCH-006",
+              "DATA-001",
+              "UI-007"
+            ],
+            "precision": 0.1,
+            "recall": 1.0,
+            "reciprocal_rank": 1.0,
+            "ndcg": 1.0,
+            "exclusion_violation": 0,
+            "duplicate_rate": 0.0,
+            "category_count": 5
+          },
+          {
+            "id": "RET-027",
+            "expected": [
+              "RULE-009"
+            ],
+            "returned": [
+              "ROLE-005",
+              "TIME-008",
+              "RACE-004",
+              "STATE-001",
+              "FILE-005",
+              "TIME-004",
+              "RECOV-005",
+              "RULE-002",
+              "RULE-008",
+              "DATA-004"
+            ],
+            "precision": 0.0,
+            "recall": 0.0,
+            "reciprocal_rank": 0,
+            "ndcg": 0.0,
+            "exclusion_violation": 0,
+            "duplicate_rate": 0.0,
+            "category_count": 8
+          },
+          {
+            "id": "RET-028",
+            "expected": [
+              "SYNC-001"
+            ],
+            "returned": [
+              "SYNC-001",
+              "RACE-007",
+              "TIME-008",
+              "SYNC-002",
+              "SYNC-004",
+              "UI-004",
+              "SYNC-005",
+              "STATE-005",
+              "SYNC-003",
+              "RACE-001"
+            ],
+            "precision": 0.1,
+            "recall": 1.0,
+            "reciprocal_rank": 1.0,
+            "ndcg": 1.0,
+            "exclusion_violation": 0,
+            "duplicate_rate": 0.0,
+            "category_count": 5
+          },
+          {
+            "id": "RET-029",
+            "expected": [
+              "DATA-007"
+            ],
+            "returned": [
+              "DATA-007",
+              "RECOV-003",
+              "DATA-006",
+              "INPUT-007",
+              "STATE-007",
+              "SYNC-001",
+              "DATA-001",
+              "INPUT-003",
+              "DATA-004",
+              "TIME-006"
+            ],
+            "precision": 0.1,
+            "recall": 1.0,
+            "reciprocal_rank": 1.0,
+            "ndcg": 1.0,
+            "exclusion_violation": 0,
+            "duplicate_rate": 0.0,
+            "category_count": 6
+          },
+          {
+            "id": "RET-030",
+            "expected": [
+              "UI-002"
+            ],
+            "returned": [
+              "UI-001",
+              "UI-002",
+              "UI-006",
+              "ROLE-006",
+              "STATE-004",
+              "STATE-002",
+              "ROLE-001",
+              "STATE-012",
+              "ROLE-002",
+              "UI-003"
+            ],
+            "precision": 0.1,
+            "recall": 1.0,
+            "reciprocal_rank": 0.5,
+            "ndcg": 0.6309297535714574,
+            "exclusion_violation": 0,
+            "duplicate_rate": 0.0,
+            "category_count": 3
+          },
+          {
+            "id": "RET-031",
+            "expected": [
+              "STATE-004"
+            ],
+            "returned": [
+              "STATE-004",
+              "RACE-008",
+              "RACE-001",
+              "ROLE-002",
+              "DATA-012",
+              "INPUT-008",
+              "RACE-004",
+              "FILE-002",
+              "RULE-006",
+              "ROLE-004"
+            ],
+            "precision": 0.1,
+            "recall": 1.0,
+            "reciprocal_rank": 1.0,
+            "ndcg": 1.0,
+            "exclusion_violation": 0,
+            "duplicate_rate": 0.0,
+            "category_count": 7
+          },
+          {
+            "id": "RET-032",
+            "expected": [
+              "STATE-011"
+            ],
+            "returned": [
+              "STATE-011",
+              "INPUT-002",
+              "DATA-008",
+              "DATA-005",
+              "SEARCH-003",
+              "STATE-010",
+              "SEARCH-008",
+              "SEARCH-002",
+              "STATE-004",
+              "UI-001"
+            ],
+            "precision": 0.1,
+            "recall": 1.0,
+            "reciprocal_rank": 1.0,
+            "ndcg": 1.0,
+            "exclusion_violation": 0,
+            "duplicate_rate": 0.0,
+            "category_count": 5
+          },
+          {
+            "id": "RET-033",
+            "expected": [
+              "HEUR-006"
+            ],
+            "returned": [
+              "HEUR-006",
+              "HEUR-001",
+              "HEUR-015",
+              "HEUR-009",
+              "HEUR-022",
+              "HEUR-023",
+              "HEUR-012",
+              "HEUR-024",
+              "HEUR-002",
+              "HEUR-010"
+            ],
+            "precision": 0.1,
+            "recall": 1.0,
+            "reciprocal_rank": 1.0,
+            "ndcg": 1.0,
+            "exclusion_violation": 0,
+            "duplicate_rate": 0.0,
+            "category_count": 10
+          },
+          {
+            "id": "RET-034",
+            "expected": [
+              "HEUR-010"
+            ],
+            "returned": [
+              "HEUR-010",
+              "HEUR-014",
+              "HEUR-003",
+              "HEUR-020",
+              "HEUR-021",
+              "HEUR-002",
+              "HEUR-019",
+              "HEUR-007",
+              "HEUR-016",
+              "HEUR-005"
+            ],
+            "precision": 0.1,
+            "recall": 1.0,
+            "reciprocal_rank": 1.0,
+            "ndcg": 1.0,
+            "exclusion_violation": 0,
+            "duplicate_rate": 0.0,
+            "category_count": 10
+          },
+          {
+            "id": "RET-035",
+            "expected": [
+              "SEARCH-002"
+            ],
+            "returned": [
+              "SEARCH-002",
+              "FILE-005",
+              "SEARCH-006",
+              "SEARCH-003",
+              "SYNC-001",
+              "RECOV-001",
+              "TIME-001",
+              "TIME-003",
+              "SEARCH-004",
+              "DATA-011"
+            ],
+            "precision": 0.1,
+            "recall": 1.0,
+            "reciprocal_rank": 1.0,
+            "ndcg": 1.0,
+            "exclusion_violation": 0,
+            "duplicate_rate": 0.0,
+            "category_count": 6
+          },
+          {
+            "id": "RET-036",
+            "expected": [
+              "DATA-001"
+            ],
+            "returned": [
+              "SEARCH-006",
+              "SYNC-001",
+              "FILE-005",
+              "ROLE-004",
+              "DATA-008",
+              "STATE-012",
+              "INPUT-005",
+              "DATA-007",
+              "TIME-002",
+              "STATE-005"
+            ],
+            "precision": 0.0,
+            "recall": 0.0,
+            "reciprocal_rank": 0,
+            "ndcg": 0.0,
+            "exclusion_violation": 0,
+            "duplicate_rate": 0.0,
+            "category_count": 8
+          }
+        ]
+      },
+      {
+        "mode": "hybrid",
+        "k": 5,
+        "diversify": false,
+        "averages": {
+          "precision": 0.17500000000000002,
+          "recall": 0.875,
+          "reciprocal_rank": 0.6368055555555555,
+          "ndcg": 0.6959417289891897,
+          "exclusion_violation": 0.0,
+          "duplicate_rate": 0.0,
+          "category_count": 3.2083333333333335
+        },
+        "median_ms": 5.478572499981738,
+        "p95_ms": 8.60496199999261,
+        "samples": 72,
+        "cases": [
+          {
+            "id": "RET-013",
+            "expected": [
+              "DATA-002"
+            ],
+            "returned": [
+              "DATA-002",
+              "DATA-005",
+              "DATA-007",
+              "DATA-008",
+              "INPUT-002"
+            ],
+            "precision": 0.2,
+            "recall": 1.0,
+            "reciprocal_rank": 1.0,
+            "ndcg": 1.0,
+            "exclusion_violation": 0,
+            "duplicate_rate": 0.0,
+            "category_count": 2
+          },
+          {
+            "id": "RET-014",
+            "expected": [
+              "INPUT-003"
+            ],
+            "returned": [
+              "INPUT-003",
+              "INPUT-010",
+              "RACE-003",
+              "RULE-008",
+              "STATE-003"
+            ],
+            "precision": 0.2,
+            "recall": 1.0,
+            "reciprocal_rank": 1.0,
+            "ndcg": 1.0,
+            "exclusion_violation": 0,
+            "duplicate_rate": 0.0,
+            "category_count": 4
+          },
+          {
+            "id": "RET-015",
+            "expected": [
+              "STATE-009"
+            ],
+            "returned": [
+              "STATE-009",
+              "RULE-002",
+              "UI-005",
+              "INPUT-002",
+              "STATE-006"
+            ],
+            "precision": 0.2,
+            "recall": 1.0,
+            "reciprocal_rank": 1.0,
+            "ndcg": 1.0,
+            "exclusion_violation": 0,
+            "duplicate_rate": 0.0,
+            "category_count": 4
+          },
+          {
+            "id": "RET-016",
+            "expected": [
+              "SEARCH-003"
+            ],
+            "returned": [
+              "UI-004",
+              "DATA-010",
+              "RULE-005",
+              "RACE-003",
+              "FILE-005"
+            ],
+            "precision": 0.0,
+            "recall": 0.0,
+            "reciprocal_rank": 0,
+            "ndcg": 0.0,
+            "exclusion_violation": 0,
+            "duplicate_rate": 0.0,
+            "category_count": 5
+          },
+          {
+            "id": "RET-017",
+            "expected": [
+              "TIME-002"
+            ],
+            "returned": [
+              "TIME-002",
+              "TIME-004",
+              "TIME-007",
+              "TIME-001",
+              "TIME-003"
+            ],
+            "precision": 0.2,
+            "recall": 1.0,
+            "reciprocal_rank": 1.0,
+            "ndcg": 1.0,
+            "exclusion_violation": 0,
+            "duplicate_rate": 0.0,
+            "category_count": 1
+          },
+          {
+            "id": "RET-018",
+            "expected": [
+              "FILE-001"
+            ],
+            "returned": [
+              "FILE-001",
+              "FILE-002",
+              "FILE-004",
+              "INPUT-005",
+              "DATA-009"
+            ],
+            "precision": 0.2,
+            "recall": 1.0,
+            "reciprocal_rank": 1.0,
+            "ndcg": 1.0,
+            "exclusion_violation": 0,
+            "duplicate_rate": 0.0,
+            "category_count": 3
+          },
+          {
+            "id": "RET-019",
+            "expected": [
+              "FILE-005"
+            ],
+            "returned": [
+              "FILE-003",
+              "FILE-005",
+              "TIME-003",
+              "ROLE-006",
+              "DATA-009"
+            ],
+            "precision": 0.2,
+            "recall": 1.0,
+            "reciprocal_rank": 0.5,
+            "ndcg": 0.6309297535714574,
+            "exclusion_violation": 0,
+            "duplicate_rate": 0.0,
+            "category_count": 4
+          },
+          {
+            "id": "RET-020",
+            "expected": [
+              "UI-004"
+            ],
+            "returned": [
+              "RACE-008",
+              "UI-004",
+              "STATE-005",
+              "RECOV-003",
+              "RACE-006"
+            ],
+            "precision": 0.2,
+            "recall": 1.0,
+            "reciprocal_rank": 0.5,
+            "ndcg": 0.6309297535714574,
+            "exclusion_violation": 0,
+            "duplicate_rate": 0.0,
+            "category_count": 4
+          },
+          {
+            "id": "RET-021",
+            "expected": [
+              "UI-006"
+            ],
+            "returned": [
+              "ROLE-006",
+              "UI-001",
+              "UI-002",
+              "UI-006",
+              "STATE-004"
+            ],
+            "precision": 0.2,
+            "recall": 1.0,
+            "reciprocal_rank": 0.25,
+            "ndcg": 0.4306765580733931,
+            "exclusion_violation": 0,
+            "duplicate_rate": 0.0,
+            "category_count": 3
+          },
+          {
+            "id": "RET-022",
+            "expected": [
+              "RECOV-005"
+            ],
+            "returned": [
+              "RECOV-005",
+              "RECOV-007",
+              "SYNC-005",
+              "RECOV-008",
+              "UI-004"
+            ],
+            "precision": 0.2,
+            "recall": 1.0,
+            "reciprocal_rank": 1.0,
+            "ndcg": 1.0,
+            "exclusion_violation": 0,
+            "duplicate_rate": 0.0,
+            "category_count": 3
+          },
+          {
+            "id": "RET-023",
+            "expected": [
+              "RECOV-004"
+            ],
+            "returned": [
+              "DATA-004",
+              "DATA-010",
+              "RACE-004",
+              "RECOV-004",
+              "RECOV-006"
+            ],
+            "precision": 0.2,
+            "recall": 1.0,
+            "reciprocal_rank": 0.25,
+            "ndcg": 0.4306765580733931,
+            "exclusion_violation": 0,
+            "duplicate_rate": 0.0,
+            "category_count": 3
+          },
+          {
+            "id": "RET-024",
+            "expected": [
+              "RACE-007"
+            ],
+            "returned": [
+              "DATA-001",
+              "DATA-005",
+              "INPUT-008",
+              "RACE-007",
+              "RULE-006"
+            ],
+            "precision": 0.2,
+            "recall": 1.0,
+            "reciprocal_rank": 0.25,
+            "ndcg": 0.4306765580733931,
+            "exclusion_violation": 0,
+            "duplicate_rate": 0.0,
+            "category_count": 4
+          },
+          {
+            "id": "RET-025",
+            "expected": [
+              "SEARCH-001"
+            ],
+            "returned": [
+              "SEARCH-001",
+              "SEARCH-002",
+              "SEARCH-004",
+              "SEARCH-007",
+              "TIME-001"
+            ],
+            "precision": 0.2,
+            "recall": 1.0,
+            "reciprocal_rank": 1.0,
+            "ndcg": 1.0,
+            "exclusion_violation": 0,
+            "duplicate_rate": 0.0,
+            "category_count": 2
+          },
+          {
+            "id": "RET-026",
+            "expected": [
+              "TIME-003"
+            ],
+            "returned": [
+              "TIME-001",
+              "TIME-003",
+              "TIME-007",
+              "TIME-002",
+              "TIME-004"
+            ],
+            "precision": 0.2,
+            "recall": 1.0,
+            "reciprocal_rank": 0.5,
+            "ndcg": 0.6309297535714574,
+            "exclusion_violation": 0,
+            "duplicate_rate": 0.0,
+            "category_count": 1
+          },
+          {
+            "id": "RET-027",
+            "expected": [
+              "RULE-009"
+            ],
+            "returned": [
+              "DATA-006",
+              "STATE-003",
+              "DATA-008",
+              "ROLE-004",
+              "STATE-009"
+            ],
+            "precision": 0.0,
+            "recall": 0.0,
+            "reciprocal_rank": 0,
+            "ndcg": 0.0,
+            "exclusion_violation": 0,
+            "duplicate_rate": 0.0,
+            "category_count": 3
+          },
+          {
+            "id": "RET-028",
+            "expected": [
+              "SYNC-001"
+            ],
+            "returned": [
+              "SYNC-005",
+              "RACE-007",
+              "TIME-008",
+              "UI-004",
+              "RACE-005"
+            ],
+            "precision": 0.0,
+            "recall": 0.0,
+            "reciprocal_rank": 0,
+            "ndcg": 0.0,
+            "exclusion_violation": 0,
+            "duplicate_rate": 0.0,
+            "category_count": 4
+          },
+          {
+            "id": "RET-029",
+            "expected": [
+              "DATA-007"
+            ],
+            "returned": [
+              "DATA-001",
+              "DATA-002",
+              "DATA-007",
+              "INPUT-002",
+              "INPUT-003"
+            ],
+            "precision": 0.2,
+            "recall": 1.0,
+            "reciprocal_rank": 0.3333333333333333,
+            "ndcg": 0.5,
+            "exclusion_violation": 0,
+            "duplicate_rate": 0.0,
+            "category_count": 2
+          },
+          {
+            "id": "RET-030",
+            "expected": [
+              "UI-002"
+            ],
+            "returned": [
+              "UI-001",
+              "UI-002",
+              "UI-006",
+              "ROLE-006",
+              "STATE-004"
+            ],
+            "precision": 0.2,
+            "recall": 1.0,
+            "reciprocal_rank": 0.5,
+            "ndcg": 0.6309297535714574,
+            "exclusion_violation": 0,
+            "duplicate_rate": 0.0,
+            "category_count": 3
+          },
+          {
+            "id": "RET-031",
+            "expected": [
+              "STATE-004"
+            ],
+            "returned": [
+              "STATE-004",
+              "DATA-012",
+              "INPUT-008",
+              "FILE-002",
+              "RULE-006"
+            ],
+            "precision": 0.2,
+            "recall": 1.0,
+            "reciprocal_rank": 1.0,
+            "ndcg": 1.0,
+            "exclusion_violation": 0,
+            "duplicate_rate": 0.0,
+            "category_count": 5
+          },
+          {
+            "id": "RET-032",
+            "expected": [
+              "STATE-011"
+            ],
+            "returned": [
+              "STATE-011",
+              "UI-006",
+              "UI-003",
+              "UI-005",
+              "INPUT-002"
+            ],
+            "precision": 0.2,
+            "recall": 1.0,
+            "reciprocal_rank": 1.0,
+            "ndcg": 1.0,
+            "exclusion_violation": 0,
+            "duplicate_rate": 0.0,
+            "category_count": 3
+          },
+          {
+            "id": "RET-033",
+            "expected": [
+              "HEUR-006"
+            ],
+            "returned": [
+              "HEUR-006",
+              "HEUR-024",
+              "HEUR-019",
+              "HEUR-013",
+              "HEUR-022"
+            ],
+            "precision": 0.2,
+            "recall": 1.0,
+            "reciprocal_rank": 1.0,
+            "ndcg": 1.0,
+            "exclusion_violation": 0,
+            "duplicate_rate": 0.0,
+            "category_count": 5
+          },
+          {
+            "id": "RET-034",
+            "expected": [
+              "HEUR-010"
+            ],
+            "returned": [
+              "HEUR-010",
+              "HEUR-020",
+              "HEUR-014",
+              "HEUR-002",
+              "HEUR-016"
+            ],
+            "precision": 0.2,
+            "recall": 1.0,
+            "reciprocal_rank": 1.0,
+            "ndcg": 1.0,
+            "exclusion_violation": 0,
+            "duplicate_rate": 0.0,
+            "category_count": 5
+          },
+          {
+            "id": "RET-035",
+            "expected": [
+              "SEARCH-002"
+            ],
+            "returned": [
+              "SEARCH-002",
+              "SEARCH-003",
+              "SEARCH-005",
+              "FILE-005",
+              "SEARCH-006"
+            ],
+            "precision": 0.2,
+            "recall": 1.0,
+            "reciprocal_rank": 1.0,
+            "ndcg": 1.0,
+            "exclusion_violation": 0,
+            "duplicate_rate": 0.0,
+            "category_count": 2
+          },
+          {
+            "id": "RET-036",
+            "expected": [
+              "DATA-001"
+            ],
+            "returned": [
+              "DATA-005",
+              "DATA-008",
+              "DATA-007",
+              "TIME-006",
+              "DATA-001"
+            ],
+            "precision": 0.2,
+            "recall": 1.0,
+            "reciprocal_rank": 0.2,
+            "ndcg": 0.38685280723454163,
+            "exclusion_violation": 0,
+            "duplicate_rate": 0.0,
+            "category_count": 2
+          }
+        ]
+      },
+      {
+        "mode": "hybrid",
+        "k": 10,
+        "diversify": false,
+        "averages": {
+          "precision": 0.09166666666666667,
+          "recall": 0.9166666666666666,
+          "reciprocal_rank": 0.6414351851851852,
+          "ndcg": 0.7084846454751889,
+          "exclusion_violation": 0.0,
+          "duplicate_rate": 0.0,
+          "category_count": 5.708333333333333
+        },
+        "median_ms": 5.592994499977522,
+        "p95_ms": 15.09828700000071,
+        "samples": 72,
+        "cases": [
+          {
+            "id": "RET-013",
+            "expected": [
+              "DATA-002"
+            ],
+            "returned": [
+              "DATA-002",
+              "DATA-005",
+              "DATA-007",
+              "DATA-008",
+              "INPUT-002",
+              "INPUT-010",
+              "RACE-003",
+              "STATE-003",
+              "STATE-004",
+              "TIME-006"
+            ],
+            "precision": 0.1,
+            "recall": 1.0,
+            "reciprocal_rank": 1.0,
+            "ndcg": 1.0,
+            "exclusion_violation": 0,
+            "duplicate_rate": 0.0,
+            "category_count": 5
+          },
+          {
+            "id": "RET-014",
+            "expected": [
+              "INPUT-003"
+            ],
+            "returned": [
+              "INPUT-003",
+              "INPUT-010",
+              "RACE-003",
+              "RULE-008",
+              "STATE-003",
+              "STATE-004",
+              "STATE-011",
+              "TIME-006",
+              "DATA-011",
+              "DATA-002"
+            ],
+            "precision": 0.1,
+            "recall": 1.0,
+            "reciprocal_rank": 1.0,
+            "ndcg": 1.0,
+            "exclusion_violation": 0,
+            "duplicate_rate": 0.0,
+            "category_count": 6
+          },
+          {
+            "id": "RET-015",
+            "expected": [
+              "STATE-009"
+            ],
+            "returned": [
+              "STATE-009",
+              "RULE-002",
+              "UI-005",
+              "INPUT-002",
+              "STATE-006",
+              "INPUT-006",
+              "UI-006",
+              "RECOV-002",
+              "RULE-004",
+              "RULE-007"
+            ],
+            "precision": 0.1,
+            "recall": 1.0,
+            "reciprocal_rank": 1.0,
+            "ndcg": 1.0,
+            "exclusion_violation": 0,
+            "duplicate_rate": 0.0,
+            "category_count": 5
+          },
+          {
+            "id": "RET-016",
+            "expected": [
+              "SEARCH-003"
+            ],
+            "returned": [
+              "UI-004",
+              "DATA-010",
+              "RULE-005",
+              "RACE-003",
+              "FILE-005",
+              "SYNC-004",
+              "STATE-005",
+              "UI-007",
+              "SEARCH-003",
+              "RECOV-008"
+            ],
+            "precision": 0.1,
+            "recall": 1.0,
+            "reciprocal_rank": 0.1111111111111111,
+            "ndcg": 0.3010299956639812,
+            "exclusion_violation": 0,
+            "duplicate_rate": 0.0,
+            "category_count": 9
+          },
+          {
+            "id": "RET-017",
+            "expected": [
+              "TIME-002"
+            ],
+            "returned": [
+              "TIME-002",
+              "TIME-004",
+              "TIME-007",
+              "TIME-001",
+              "TIME-003",
+              "RACE-002",
+              "INPUT-007",
+              "DATA-012",
+              "DATA-001",
+              "INPUT-009"
+            ],
+            "precision": 0.1,
+            "recall": 1.0,
+            "reciprocal_rank": 1.0,
+            "ndcg": 1.0,
+            "exclusion_violation": 0,
+            "duplicate_rate": 0.0,
+            "category_count": 4
+          },
+          {
+            "id": "RET-018",
+            "expected": [
+              "FILE-001"
+            ],
+            "returned": [
+              "FILE-001",
+              "FILE-002",
+              "FILE-004",
+              "INPUT-005",
+              "DATA-009",
+              "SYNC-002",
+              "RECOV-001",
+              "RULE-001",
+              "RULE-006",
+              "DATA-008"
+            ],
+            "precision": 0.1,
+            "recall": 1.0,
+            "reciprocal_rank": 1.0,
+            "ndcg": 1.0,
+            "exclusion_violation": 0,
+            "duplicate_rate": 0.0,
+            "category_count": 6
+          },
+          {
+            "id": "RET-019",
+            "expected": [
+              "FILE-005"
+            ],
+            "returned": [
+              "FILE-003",
+              "FILE-005",
+              "TIME-003",
+              "ROLE-006",
+              "DATA-009",
+              "RECOV-005",
+              "RECOV-004",
+              "SEARCH-006",
+              "FILE-004",
+              "ROLE-002"
+            ],
+            "precision": 0.1,
+            "recall": 1.0,
+            "reciprocal_rank": 0.5,
+            "ndcg": 0.6309297535714574,
+            "exclusion_violation": 0,
+            "duplicate_rate": 0.0,
+            "category_count": 6
+          },
+          {
+            "id": "RET-020",
+            "expected": [
+              "UI-004"
+            ],
+            "returned": [
+              "RACE-008",
+              "UI-004",
+              "STATE-005",
+              "RECOV-003",
+              "RACE-006",
+              "RECOV-001",
+              "RECOV-002",
+              "SYNC-002",
+              "TIME-008",
+              "RACE-005"
+            ],
+            "precision": 0.1,
+            "recall": 1.0,
+            "reciprocal_rank": 0.5,
+            "ndcg": 0.6309297535714574,
+            "exclusion_violation": 0,
+            "duplicate_rate": 0.0,
+            "category_count": 6
+          },
+          {
+            "id": "RET-021",
+            "expected": [
+              "UI-006"
+            ],
+            "returned": [
+              "ROLE-006",
+              "UI-001",
+              "UI-002",
+              "UI-006",
+              "STATE-004",
+              "UI-008",
+              "STATE-012",
+              "ROLE-001",
+              "SEARCH-003",
+              "STATE-002"
+            ],
+            "precision": 0.1,
+            "recall": 1.0,
+            "reciprocal_rank": 0.25,
+            "ndcg": 0.4306765580733931,
+            "exclusion_violation": 0,
+            "duplicate_rate": 0.0,
+            "category_count": 4
+          },
+          {
+            "id": "RET-022",
+            "expected": [
+              "RECOV-005"
+            ],
+            "returned": [
+              "RECOV-005",
+              "RECOV-007",
+              "SYNC-005",
+              "RECOV-008",
+              "UI-004",
+              "RACE-005",
+              "RACE-002",
+              "STATE-010",
+              "RACE-007",
+              "RECOV-001"
+            ],
+            "precision": 0.1,
+            "recall": 1.0,
+            "reciprocal_rank": 1.0,
+            "ndcg": 1.0,
+            "exclusion_violation": 0,
+            "duplicate_rate": 0.0,
+            "category_count": 5
+          },
+          {
+            "id": "RET-023",
+            "expected": [
+              "RECOV-004"
+            ],
+            "returned": [
+              "DATA-004",
+              "DATA-010",
+              "RACE-004",
+              "RECOV-004",
+              "RECOV-006",
+              "RULE-010",
+              "RECOV-003",
+              "ROLE-004",
+              "SEARCH-001",
+              "RULE-006"
+            ],
+            "precision": 0.1,
+            "recall": 1.0,
+            "reciprocal_rank": 0.25,
+            "ndcg": 0.4306765580733931,
+            "exclusion_violation": 0,
+            "duplicate_rate": 0.0,
+            "category_count": 6
+          },
+          {
+            "id": "RET-024",
+            "expected": [
+              "RACE-007"
+            ],
+            "returned": [
+              "DATA-001",
+              "DATA-005",
+              "INPUT-008",
+              "RACE-007",
+              "RULE-006",
+              "STATE-004",
+              "STATE-009",
+              "TIME-006",
+              "INPUT-003",
+              "DATA-011"
+            ],
+            "precision": 0.1,
+            "recall": 1.0,
+            "reciprocal_rank": 0.25,
+            "ndcg": 0.4306765580733931,
+            "exclusion_violation": 0,
+            "duplicate_rate": 0.0,
+            "category_count": 6
+          },
+          {
+            "id": "RET-025",
+            "expected": [
+              "SEARCH-001"
+            ],
+            "returned": [
+              "SEARCH-001",
+              "SEARCH-002",
+              "SEARCH-004",
+              "SEARCH-007",
+              "TIME-001",
+              "RACE-001",
+              "TIME-005",
+              "FILE-005",
+              "TIME-003",
+              "SEARCH-006"
+            ],
+            "precision": 0.1,
+            "recall": 1.0,
+            "reciprocal_rank": 1.0,
+            "ndcg": 1.0,
+            "exclusion_violation": 0,
+            "duplicate_rate": 0.0,
+            "category_count": 4
+          },
+          {
+            "id": "RET-026",
+            "expected": [
+              "TIME-003"
+            ],
+            "returned": [
+              "TIME-001",
+              "TIME-003",
+              "TIME-007",
+              "TIME-002",
+              "TIME-004",
+              "SEARCH-002",
+              "SEARCH-006",
+              "SEARCH-001",
+              "SEARCH-004",
+              "RULE-005"
+            ],
+            "precision": 0.1,
+            "recall": 1.0,
+            "reciprocal_rank": 0.5,
+            "ndcg": 0.6309297535714574,
+            "exclusion_violation": 0,
+            "duplicate_rate": 0.0,
+            "category_count": 3
+          },
+          {
+            "id": "RET-027",
+            "expected": [
+              "RULE-009"
+            ],
+            "returned": [
+              "DATA-006",
+              "STATE-003",
+              "DATA-008",
+              "ROLE-004",
+              "STATE-009",
+              "DATA-001",
+              "TIME-008",
+              "STATE-001",
+              "TIME-004",
+              "RECOV-005"
+            ],
+            "precision": 0.0,
+            "recall": 0.0,
+            "reciprocal_rank": 0,
+            "ndcg": 0.0,
+            "exclusion_violation": 0,
+            "duplicate_rate": 0.0,
+            "category_count": 5
+          },
+          {
+            "id": "RET-028",
+            "expected": [
+              "SYNC-001"
+            ],
+            "returned": [
+              "SYNC-005",
+              "RACE-007",
+              "TIME-008",
+              "UI-004",
+              "RACE-005",
+              "RACE-002",
+              "RECOV-008",
+              "RECOV-007",
+              "RECOV-005",
+              "STATE-010"
+            ],
+            "precision": 0.0,
+            "recall": 0.0,
+            "reciprocal_rank": 0,
+            "ndcg": 0.0,
+            "exclusion_violation": 0,
+            "duplicate_rate": 0.0,
+            "category_count": 6
+          },
+          {
+            "id": "RET-029",
+            "expected": [
+              "DATA-007"
+            ],
+            "returned": [
+              "DATA-001",
+              "DATA-002",
+              "DATA-007",
+              "INPUT-002",
+              "INPUT-003",
+              "INPUT-010",
+              "STATE-003",
+              "TIME-006",
+              "STATE-011",
+              "RACE-003"
+            ],
+            "precision": 0.1,
+            "recall": 1.0,
+            "reciprocal_rank": 0.3333333333333333,
+            "ndcg": 0.5,
+            "exclusion_violation": 0,
+            "duplicate_rate": 0.0,
+            "category_count": 5
+          },
+          {
+            "id": "RET-030",
+            "expected": [
+              "UI-002"
+            ],
+            "returned": [
+              "UI-001",
+              "UI-002",
+              "UI-006",
+              "ROLE-006",
+              "STATE-004",
+              "STATE-002",
+              "ROLE-001",
+              "STATE-012",
+              "ROLE-002",
+              "UI-003"
+            ],
+            "precision": 0.1,
+            "recall": 1.0,
+            "reciprocal_rank": 0.5,
+            "ndcg": 0.6309297535714574,
+            "exclusion_violation": 0,
+            "duplicate_rate": 0.0,
+            "category_count": 3
+          },
+          {
+            "id": "RET-031",
+            "expected": [
+              "STATE-004"
+            ],
+            "returned": [
+              "STATE-004",
+              "DATA-012",
+              "INPUT-008",
+              "FILE-002",
+              "RULE-006",
+              "DATA-005",
+              "RACE-003",
+              "SYNC-003",
+              "DATA-011",
+              "RULE-003"
+            ],
+            "precision": 0.1,
+            "recall": 1.0,
+            "reciprocal_rank": 1.0,
+            "ndcg": 1.0,
+            "exclusion_violation": 0,
+            "duplicate_rate": 0.0,
+            "category_count": 7
+          },
+          {
+            "id": "RET-032",
+            "expected": [
+              "STATE-011"
+            ],
+            "returned": [
+              "STATE-011",
+              "UI-006",
+              "UI-003",
+              "UI-005",
+              "INPUT-002",
+              "DATA-008",
+              "DATA-005",
+              "STATE-004",
+              "TIME-006",
+              "RECOV-002"
+            ],
+            "precision": 0.1,
+            "recall": 1.0,
+            "reciprocal_rank": 1.0,
+            "ndcg": 1.0,
+            "exclusion_violation": 0,
+            "duplicate_rate": 0.0,
+            "category_count": 6
+          },
+          {
+            "id": "RET-033",
+            "expected": [
+              "HEUR-006"
+            ],
+            "returned": [
+              "HEUR-006",
+              "HEUR-024",
+              "HEUR-019",
+              "HEUR-013",
+              "HEUR-022",
+              "HEUR-001",
+              "HEUR-009",
+              "HEUR-023",
+              "HEUR-025",
+              "HEUR-021"
+            ],
+            "precision": 0.1,
+            "recall": 1.0,
+            "reciprocal_rank": 1.0,
+            "ndcg": 1.0,
+            "exclusion_violation": 0,
+            "duplicate_rate": 0.0,
+            "category_count": 10
+          },
+          {
+            "id": "RET-034",
+            "expected": [
+              "HEUR-010"
+            ],
+            "returned": [
+              "HEUR-010",
+              "HEUR-020",
+              "HEUR-014",
+              "HEUR-002",
+              "HEUR-016",
+              "HEUR-005",
+              "HEUR-017",
+              "HEUR-003",
+              "HEUR-021",
+              "HEUR-019"
+            ],
+            "precision": 0.1,
+            "recall": 1.0,
+            "reciprocal_rank": 1.0,
+            "ndcg": 1.0,
+            "exclusion_violation": 0,
+            "duplicate_rate": 0.0,
+            "category_count": 10
+          },
+          {
+            "id": "RET-035",
+            "expected": [
+              "SEARCH-002"
+            ],
+            "returned": [
+              "SEARCH-002",
+              "SEARCH-003",
+              "SEARCH-005",
+              "FILE-005",
+              "SEARCH-006",
+              "TIME-001",
+              "TIME-003",
+              "SEARCH-004",
+              "SEARCH-001",
+              "RULE-005"
+            ],
+            "precision": 0.1,
+            "recall": 1.0,
+            "reciprocal_rank": 1.0,
+            "ndcg": 1.0,
+            "exclusion_violation": 0,
+            "duplicate_rate": 0.0,
+            "category_count": 4
+          },
+          {
+            "id": "RET-036",
+            "expected": [
+              "DATA-001"
+            ],
+            "returned": [
+              "DATA-005",
+              "DATA-008",
+              "DATA-007",
+              "TIME-006",
+              "DATA-001",
+              "RACE-007",
+              "RACE-003",
+              "STATE-004",
+              "RULE-006",
+              "INPUT-003"
+            ],
+            "precision": 0.1,
+            "recall": 1.0,
+            "reciprocal_rank": 0.2,
+            "ndcg": 0.38685280723454163,
+            "exclusion_violation": 0,
+            "duplicate_rate": 0.0,
+            "category_count": 6
+          }
+        ]
+      }
+    ]
+  },
+  "diversity_comparison": {
+    "mode": "hybrid",
+    "k": 5,
+    "diversify": true,
+    "averages": {
+      "precision": 0.15,
+      "recall": 0.75,
+      "reciprocal_rank": 0.5951388888888889,
+      "ndcg": 0.6337632760842627,
+      "exclusion_violation": 0.0,
+      "duplicate_rate": 0.0,
+      "category_count": 3.6666666666666665
+    },
+    "median_ms": 17.949797499994702,
+    "p95_ms": 21.5296669999816,
+    "samples": 72,
+    "cases": [
+      {
+        "id": "RET-013",
+        "expected": [
+          "DATA-002"
+        ],
+        "returned": [
+          "DATA-002",
+          "INPUT-010",
+          "STATE-004",
+          "TIME-006",
+          "DATA-008"
+        ],
+        "precision": 0.2,
+        "recall": 1.0,
+        "reciprocal_rank": 1.0,
+        "ndcg": 1.0,
+        "exclusion_violation": 0,
+        "duplicate_rate": 0.0,
+        "category_count": 4
+      },
+      {
+        "id": "RET-014",
+        "expected": [
+          "INPUT-003"
+        ],
+        "returned": [
+          "INPUT-003",
+          "RACE-003",
+          "STATE-011",
+          "TIME-006",
+          "STATE-003"
+        ],
+        "precision": 0.2,
+        "recall": 1.0,
+        "reciprocal_rank": 1.0,
+        "ndcg": 1.0,
+        "exclusion_violation": 0,
+        "duplicate_rate": 0.0,
+        "category_count": 4
+      },
+      {
+        "id": "RET-015",
+        "expected": [
+          "STATE-009"
+        ],
+        "returned": [
+          "STATE-009",
+          "RULE-002",
+          "UI-005",
+          "INPUT-002",
+          "STATE-006"
+        ],
+        "precision": 0.2,
+        "recall": 1.0,
+        "reciprocal_rank": 1.0,
+        "ndcg": 1.0,
+        "exclusion_violation": 0,
+        "duplicate_rate": 0.0,
+        "category_count": 4
+      },
+      {
+        "id": "RET-016",
+        "expected": [
+          "SEARCH-003"
+        ],
+        "returned": [
+          "UI-004",
+          "DATA-010",
+          "RULE-005",
+          "RACE-003",
+          "FILE-005"
+        ],
+        "precision": 0.0,
+        "recall": 0.0,
+        "reciprocal_rank": 0,
+        "ndcg": 0.0,
+        "exclusion_violation": 0,
+        "duplicate_rate": 0.0,
+        "category_count": 5
+      },
+      {
+        "id": "RET-017",
+        "expected": [
+          "TIME-002"
+        ],
+        "returned": [
+          "TIME-002",
+          "TIME-004",
+          "TIME-007",
+          "TIME-003",
+          "TIME-001"
+        ],
+        "precision": 0.2,
+        "recall": 1.0,
+        "reciprocal_rank": 1.0,
+        "ndcg": 1.0,
+        "exclusion_violation": 0,
+        "duplicate_rate": 0.0,
+        "category_count": 1
+      },
+      {
+        "id": "RET-018",
+        "expected": [
+          "FILE-001"
+        ],
+        "returned": [
+          "FILE-001",
+          "INPUT-005",
+          "FILE-004",
+          "FILE-002",
+          "DATA-009"
+        ],
+        "precision": 0.2,
+        "recall": 1.0,
+        "reciprocal_rank": 1.0,
+        "ndcg": 1.0,
+        "exclusion_violation": 0,
+        "duplicate_rate": 0.0,
+        "category_count": 3
+      },
+      {
+        "id": "RET-019",
+        "expected": [
+          "FILE-005"
+        ],
+        "returned": [
+          "FILE-003",
+          "FILE-005",
+          "TIME-003",
+          "ROLE-006",
+          "RECOV-005"
+        ],
+        "precision": 0.2,
+        "recall": 1.0,
+        "reciprocal_rank": 0.5,
+        "ndcg": 0.6309297535714574,
+        "exclusion_violation": 0,
+        "duplicate_rate": 0.0,
+        "category_count": 4
+      },
+      {
+        "id": "RET-020",
+        "expected": [
+          "UI-004"
+        ],
+        "returned": [
+          "RACE-008",
+          "STATE-005",
+          "UI-004",
+          "RECOV-003",
+          "RACE-006"
+        ],
+        "precision": 0.2,
+        "recall": 1.0,
+        "reciprocal_rank": 0.3333333333333333,
+        "ndcg": 0.5,
+        "exclusion_violation": 0,
+        "duplicate_rate": 0.0,
+        "category_count": 4
+      },
+      {
+        "id": "RET-021",
+        "expected": [
+          "UI-006"
+        ],
+        "returned": [
+          "ROLE-006",
+          "UI-006",
+          "UI-001",
+          "UI-002",
+          "STATE-004"
+        ],
+        "precision": 0.2,
+        "recall": 1.0,
+        "reciprocal_rank": 0.5,
+        "ndcg": 0.6309297535714574,
+        "exclusion_violation": 0,
+        "duplicate_rate": 0.0,
+        "category_count": 3
+      },
+      {
+        "id": "RET-022",
+        "expected": [
+          "RECOV-005"
+        ],
+        "returned": [
+          "RECOV-005",
+          "SYNC-005",
+          "RECOV-007",
+          "UI-004",
+          "RACE-005"
+        ],
+        "precision": 0.2,
+        "recall": 1.0,
+        "reciprocal_rank": 1.0,
+        "ndcg": 1.0,
+        "exclusion_violation": 0,
+        "duplicate_rate": 0.0,
+        "category_count": 4
+      },
+      {
+        "id": "RET-023",
+        "expected": [
+          "RECOV-004"
+        ],
+        "returned": [
+          "DATA-004",
+          "RECOV-006",
+          "RACE-004",
+          "RULE-010",
+          "RECOV-003"
+        ],
+        "precision": 0.0,
+        "recall": 0.0,
+        "reciprocal_rank": 0,
+        "ndcg": 0.0,
+        "exclusion_violation": 0,
+        "duplicate_rate": 0.0,
+        "category_count": 4
+      },
+      {
+        "id": "RET-024",
+        "expected": [
+          "RACE-007"
+        ],
+        "returned": [
+          "DATA-001",
+          "RULE-006",
+          "TIME-006",
+          "INPUT-008",
+          "RACE-007"
+        ],
+        "precision": 0.2,
+        "recall": 1.0,
+        "reciprocal_rank": 0.2,
+        "ndcg": 0.38685280723454163,
+        "exclusion_violation": 0,
+        "duplicate_rate": 0.0,
+        "category_count": 5
+      },
+      {
+        "id": "RET-025",
+        "expected": [
+          "SEARCH-001"
+        ],
+        "returned": [
+          "SEARCH-001",
+          "TIME-001",
+          "SEARCH-007",
+          "SEARCH-002",
+          "SEARCH-004"
+        ],
+        "precision": 0.2,
+        "recall": 1.0,
+        "reciprocal_rank": 1.0,
+        "ndcg": 1.0,
+        "exclusion_violation": 0,
+        "duplicate_rate": 0.0,
+        "category_count": 2
+      },
+      {
+        "id": "RET-026",
+        "expected": [
+          "TIME-003"
+        ],
+        "returned": [
+          "TIME-001",
+          "TIME-003",
+          "TIME-002",
+          "TIME-007",
+          "SEARCH-002"
+        ],
+        "precision": 0.2,
+        "recall": 1.0,
+        "reciprocal_rank": 0.5,
+        "ndcg": 0.6309297535714574,
+        "exclusion_violation": 0,
+        "duplicate_rate": 0.0,
+        "category_count": 2
+      },
+      {
+        "id": "RET-027",
+        "expected": [
+          "RULE-009"
+        ],
+        "returned": [
+          "DATA-006",
+          "STATE-003",
+          "DATA-008",
+          "ROLE-004",
+          "STATE-009"
+        ],
+        "precision": 0.0,
+        "recall": 0.0,
+        "reciprocal_rank": 0,
+        "ndcg": 0.0,
+        "exclusion_violation": 0,
+        "duplicate_rate": 0.0,
+        "category_count": 3
+      },
+      {
+        "id": "RET-028",
+        "expected": [
+          "SYNC-001"
+        ],
+        "returned": [
+          "SYNC-005",
+          "RACE-007",
+          "TIME-008",
+          "UI-004",
+          "RACE-005"
+        ],
+        "precision": 0.0,
+        "recall": 0.0,
+        "reciprocal_rank": 0,
+        "ndcg": 0.0,
+        "exclusion_violation": 0,
+        "duplicate_rate": 0.0,
+        "category_count": 4
+      },
+      {
+        "id": "RET-029",
+        "expected": [
+          "DATA-007"
+        ],
+        "returned": [
+          "DATA-001",
+          "TIME-006",
+          "INPUT-002",
+          "STATE-011",
+          "RACE-003"
+        ],
+        "precision": 0.0,
+        "recall": 0.0,
+        "reciprocal_rank": 0,
+        "ndcg": 0.0,
+        "exclusion_violation": 0,
+        "duplicate_rate": 0.0,
+        "category_count": 5
+      },
+      {
+        "id": "RET-030",
+        "expected": [
+          "UI-002"
+        ],
+        "returned": [
+          "UI-001",
+          "ROLE-006",
+          "UI-006",
+          "UI-002",
+          "STATE-004"
+        ],
+        "precision": 0.2,
+        "recall": 1.0,
+        "reciprocal_rank": 0.25,
+        "ndcg": 0.4306765580733931,
+        "exclusion_violation": 0,
+        "duplicate_rate": 0.0,
+        "category_count": 3
+      },
+      {
+        "id": "RET-031",
+        "expected": [
+          "STATE-004"
+        ],
+        "returned": [
+          "STATE-004",
+          "DATA-012",
+          "INPUT-008",
+          "FILE-002",
+          "RULE-006"
+        ],
+        "precision": 0.2,
+        "recall": 1.0,
+        "reciprocal_rank": 1.0,
+        "ndcg": 1.0,
+        "exclusion_violation": 0,
+        "duplicate_rate": 0.0,
+        "category_count": 5
+      },
+      {
+        "id": "RET-032",
+        "expected": [
+          "STATE-011"
+        ],
+        "returned": [
+          "STATE-011",
+          "UI-006",
+          "UI-003",
+          "UI-005",
+          "INPUT-002"
+        ],
+        "precision": 0.2,
+        "recall": 1.0,
+        "reciprocal_rank": 1.0,
+        "ndcg": 1.0,
+        "exclusion_violation": 0,
+        "duplicate_rate": 0.0,
+        "category_count": 3
+      },
+      {
+        "id": "RET-033",
+        "expected": [
+          "HEUR-006"
+        ],
+        "returned": [
+          "HEUR-006",
+          "HEUR-024",
+          "HEUR-019",
+          "HEUR-013",
+          "HEUR-022"
+        ],
+        "precision": 0.2,
+        "recall": 1.0,
+        "reciprocal_rank": 1.0,
+        "ndcg": 1.0,
+        "exclusion_violation": 0,
+        "duplicate_rate": 0.0,
+        "category_count": 5
+      },
+      {
+        "id": "RET-034",
+        "expected": [
+          "HEUR-010"
+        ],
+        "returned": [
+          "HEUR-010",
+          "HEUR-020",
+          "HEUR-014",
+          "HEUR-002",
+          "HEUR-016"
+        ],
+        "precision": 0.2,
+        "recall": 1.0,
+        "reciprocal_rank": 1.0,
+        "ndcg": 1.0,
+        "exclusion_violation": 0,
+        "duplicate_rate": 0.0,
+        "category_count": 5
+      },
+      {
+        "id": "RET-035",
+        "expected": [
+          "SEARCH-002"
+        ],
+        "returned": [
+          "SEARCH-002",
+          "SEARCH-003",
+          "FILE-005",
+          "TIME-001",
+          "SEARCH-005"
+        ],
+        "precision": 0.2,
+        "recall": 1.0,
+        "reciprocal_rank": 1.0,
+        "ndcg": 1.0,
+        "exclusion_violation": 0,
+        "duplicate_rate": 0.0,
+        "category_count": 3
+      },
+      {
+        "id": "RET-036",
+        "expected": [
+          "DATA-001"
+        ],
+        "returned": [
+          "DATA-005",
+          "TIME-006",
+          "DATA-008",
+          "DATA-007",
+          "RACE-003"
+        ],
+        "precision": 0.0,
+        "recall": 0.0,
+        "reciprocal_rank": 0,
+        "ndcg": 0.0,
+        "exclusion_violation": 0,
+        "duplicate_rate": 0.0,
+        "category_count": 3
+      }
+    ]
+  },
+  "synthetic_scale": {
+    "entries": 1250,
+    "index_build_ms": 195.95671800004766,
+    "index_bytes": 3223552,
+    "median_ms": 60.155673499991735,
+    "p95_ms": 86.68619399998079,
+    "samples": 30
+  }
+}

@@ -7,7 +7,13 @@ import pytest
 from pydantic import ValidationError
 
 from bugatlas.cli import main
-from bugatlas.context import ALIASES, Query, SearchInputError, normalize
+from bugatlas.context import (
+    ALIASES,
+    Query,
+    SearchInputError,
+    normalize,
+    unrecognized_terms,
+)
 from bugatlas.retrieval import WEIGHTS, EntryNotFoundError, Retrieval
 from bugatlas.retrieval_index import IndexError, fingerprint
 
@@ -80,6 +86,79 @@ def test_normalization(engine: Retrieval, monkeypatch: pytest.MonkeyPatch) -> No
     monkeypatch.setitem(ALIASES["components"], "form", "dropdown")
     _, _, issues = normalize(Query(components=("form",)), engine.catalog.taxonomy)
     assert "ambiguous" in issues[0]
+
+
+def test_realistic_agent_facets_normalize_and_ambiguous_terms_are_preserved(
+    engine: Retrieval,
+) -> None:
+    query = Query(
+        components=(
+            "shopping cart",
+            "product catalog",
+            "checkout form",
+            "admin settings",
+            "search box",
+            "records table",
+        ),
+        operations=("place order", "filter products", "create record"),
+        domains=("online store",),
+        conditions=("stale cart",),
+    )
+    facets, _, issues = normalize(query, engine.catalog.taxonomy)
+    assert facets["components"] == (
+        "data_table",
+        "form",
+        "search_field",
+        "settings_page",
+        "shopping_cart",
+    )
+    assert facets["operations"] == ("create", "filter", "submit")
+    assert facets["domains"] == ("ecommerce",)
+    assert facets["conditions"] == ("stale_state",)
+    assert not issues
+
+    ambiguous = Query(operations=("add to cart",))
+    unresolved, _, diagnostics = normalize(ambiguous, engine.catalog.taxonomy)
+    assert unresolved["operations"] == ()
+    assert diagnostics == (
+        "operations: unsupported value 'add to cart'; try create, update",
+    )
+    assert unrecognized_terms(ambiguous, engine.catalog.taxonomy) == ("add to cart",)
+
+
+def test_search_reduces_incompatible_domain_matches_and_keeps_unknown_text(
+    engine: Retrieval,
+) -> None:
+    engine.build_index()
+    query = Query(
+        components=("data table",),
+        operations=("update",),
+        conditions=("stale state",),
+        domains=("helpdesk",),
+        text="derived total remains at old revision materialized total",
+        detail="detailed",
+        diversify=False,
+    )
+    result = engine.search_patterns(query)
+    domain_specific = next(item for item in result.results if item.id == "DATA-004")
+    assert domain_specific.applicability == "incompatible"
+    assert domain_specific.score < 40
+    generic = engine.search_patterns(
+        Query(
+            components=("form",),
+            operations=("update",),
+            domains=("ecommerce",),
+            limit=50,
+        )
+    )
+    generic_pattern = next(item for item in generic.results if item.id == "DATA-001")
+    assert generic_pattern.applicability == "applicable"
+
+    unsupported = Query(components=("silent partial persistence",), limit=3)
+    fallback = engine.search_patterns(unsupported)
+    assert fallback.diagnostics
+    assert "silent partial persistence" in fallback.diagnostics[0]
+    assert fallback.results
 
 
 @pytest.mark.parametrize("mode", ["structured", "lexical", "hybrid"])

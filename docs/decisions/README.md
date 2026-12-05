@@ -22,3 +22,4 @@ Keep historical ADRs. Link old and new records when replacing a decision and upd
 - [ADR 0009 — Durable local exploration sessions](0009-durable-exploration-sessions.md)
 - [ADR 0010 — Private source checkout as the current distribution](0010-private-checkout-distribution.md)
 - [ADR 0011 — Portable package resources and user storage](0011-portable-package-and-user-storage.md)
+- [ADR 0012 — Context-first exploratory intelligence](0012-context-first-exploratory-intelligence.md)
