@@ -56,19 +56,26 @@ def register_session_tools(app: FastMCP, factory: Callable[[], SessionService]) 
 
     @app.tool(annotations=WRITE)
     def create_test_session(session: CreateSession, request_id: RequestID) -> Receipt:
-        """Create a durable charter using sanitized data and explicit scope."""
+        """Create a session with an objective, charter, scope environment and context summary.
+
+        Targets, seeds, constraints and budget are optional. Begin with known context;
+        unknown characteristics can be added later without changing authorization.
+        """
         with configured_session() as service:
             return service.create(session, request_id)
 
     @app.tool(annotations=READ)
     def get_test_session(session_id: SessionID) -> SessionSummary:
-        """Read the status and revision for one session."""
+        """Read a session's status and current revision before making a write."""
         with configured_session() as service:
             return service.show(session_id)
 
     @app.tool(annotations=WRITE)
     def update_session_context(session_id: SessionID, change: ContextChange) -> Receipt:
-        """Append a context revision within the original authorization."""
+        """Append a progressive context patch within the original authorization.
+
+        Omitted fields are preserved. Use replace_context only for an intentional reset.
+        """
         with configured_session() as service:
             return service.update_context(session_id, change)
 
@@ -76,7 +83,10 @@ def register_session_tools(app: FastMCP, factory: Callable[[], SessionService]) 
     def manage_investigation(
         session_id: SessionID, change: ManageInvestigation
     ) -> Receipt:
-        """Register a scoped investigation or change its progress state."""
+        """Register an opportunity-backed investigation or change its progress state.
+
+        Read coverage for a current opportunity ID before registering.
+        """
         with configured_session() as service:
             return service.manage_investigation(session_id, change)
 
@@ -116,7 +126,7 @@ def register_session_tools(app: FastMCP, factory: Callable[[], SessionService]) 
     def get_session_checkpoint(
         session_id: SessionID, known_revision: Revision | None = None
     ) -> Checkpoint:
-        """Recover current context and identify a stale checkpoint after reconnecting."""
+        """Recover current persisted context and identify changes since known_revision."""
         with configured_session() as service:
             return service.checkpoint(session_id, known_revision)
 

@@ -12,6 +12,7 @@ Use the [checkpoint template](../../templates/CHECKPOINT.md) after planning, fun
 | TASK-006 | [Heuristic engine verification](#task-006--heuristic-engine-verification) | `feat/heuristic-engine` | 2026-12-01 |
 | TASK-007 | [Session verification](#task-007--session-verification) | `feat/session-coverage-management` | 2026-12-01 |
 | TASK-009 | [Phase 09.2 local validation](#task-009--phase-092-local-validation-2026-12-04) | `docs/github-presentation-and-branding` | 2026-12-04 |
+| TASK-011 | [Pilot session and MCP reliability](#task-011--pilot-hardening-verification) | `fix/pilot-session-and-mcp-reliability` | 2026-12-05 |
 | TASK-010 | [Packaging and installation experience](#task-010--packaging-and-installation-experience) | `feat/distribution-and-installation` | 2026-12-04 |
 
 Record the full SHA and branch availability. Describe staged and unstaged changes and worktree access. Publish the checkpoint on the authorized branch or in the official tracker. If a session stops unexpectedly, recover the most recent accessible checkpoint using the [protocol](PROTOCOL.md).
@@ -118,6 +119,14 @@ Record the full SHA and branch availability. Describe staged and unstaged change
 - Evidence — the [evaluation](../../evaluation/sessions/README.md) records lifecycle and portability checks and an executed two-process official SDK recovery of a fictional session.
 - Integration — current-head hosted checks and independent workflow approval remain required. Recommendation usefulness still needs independent QA judgment.
 
+## TASK-011 — Pilot hardening verification
+
+- Base — repository HEAD at task start: `6c1d020`, clean branch `work`. Work is now on `fix/pilot-session-and-mcp-reliability`.
+- Reproduction — official SDK MCP client reproduced generic pre-execution validation errors and confirmed that the advertised context update schema required a full summary. Controlled coverage with no explicit surfaces has a zero denominator by design. Original pilot storage and rejected payloads were unavailable.
+- Implementation — see [verified findings and before/after error size](../PILOT_HARDENING.md). Changed the MCP adapter and session context contract, added a two-process STDIO regression, isolated the knowledge smoke demo's session store, synchronized the changed skill into package resources, and updated session guidance.
+- Current-base verification — after syncing current main through PR #12, 228 tests passed on Linux CPython 3.12.14 with 3,240 of 3,520 statements covered (92%). Ruff, formatting, strict Mypy, package resource validation, catalog/rule/skill fixtures, hypothesis and retrieval smoke, index validation, official MCP and session demos, and template validation passed. Linux wheel/sdist build, archive validation, isolated install smoke, uv tool install and uvx passed.
+- Pull request — [PR #13](https://github.com/DouglasScholl/BugAtlas/pull/13) is open against the private repository. The branch includes current main through PR #12. Python 3.12/3.13/3.14, Linux/macOS distribution install, and template checks passed. Windows failed in “Install and smoke test outside the repository”; PR #12 had failed at the same step. GitHub's log endpoint returned HTTP 403, preventing diagnosis of its underlying error. Independent review remains pending; do not merge.
+- Next action — push the synchronized branch and confirm hosted CI execution. Obtain independent review before integration. Keep merge pending until configured checks, approvals and permissions allow it.
 ## TASK-010 — Packaging and installation experience
 
 - Base — branch `feat/distribution-and-installation` from checkout `6c1d020` on Phase 07.

@@ -14,7 +14,13 @@
 
 The GitHub repository must stay private until the project owner explicitly authorizes publication. See [project state](PROJECT_STATE.md) for progress and the [task board](agents/TASKS.md) for work that can be claimed.
 
+## Phase 09.4 — Pilot hardening
+
+| Subphase | Milestone | Scope |
+| --- | --- | --- |
+| 09.4.2 | Technical Hardening After Pilot Testing | Actionable MCP validation, progressive session updates, reliable investigation and coverage tracking, checkpoint consistency, recovery guidance, and a controlled STDIO integration regression. See [verified findings](PILOT_HARDENING.md). |
+| 09.4.3 | Pending | Not started in this task. |
 ## Phase 09 work tracking
 
-Phase 09.2, GitHub presentation and visual identity, is recorded as TASK-009 on
-[the task board](agents/TASKS.md). Phase 09.3 is tracked separately as TASK-010.
+Phase 09.2 is TASK-009 and Phase 09.3 is TASK-010 on
+[the task board](agents/TASKS.md). Phase 09.4.2 pilot hardening is TASK-011; Phase 09.4.3 remains pending.

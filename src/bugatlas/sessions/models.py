@@ -158,7 +158,9 @@ def surface_key(surface: Surface) -> tuple[str | None, ...]:
 
 
 class SessionScope(Record):
-    environment: Label
+    environment: Label = Field(
+        description="Human-readable authorized test environment; never a filesystem path."
+    )
     targets: Annotated[tuple[Target, ...], Field(max_length=12)] = ()
     exclusions: Notes = ()
     excluded_targets: Keys = ()
@@ -197,7 +199,9 @@ class SessionScope(Record):
 
 class SessionContext(Record):
     schema_version: Literal["1.0"] = "1.0"
-    summary: Text
+    summary: Text = Field(
+        description="Known context summary; unknown details may be omitted."
+    )
     surfaces: Surfaces = ()
     facts: dict[Fact, Origin] = Field(default_factory=dict)
     questions: Notes = ()
@@ -206,6 +210,34 @@ class SessionContext(Record):
     def distinct_surfaces(self) -> Self:
         if len({surface_key(item) for item in self.surfaces}) != len(self.surfaces):
             raise ValueError("Context opportunity dimensions must be distinct.")
+        return self
+
+
+class SessionContextPatch(Record):
+    """A progressive update; omitted fields preserve their prior values."""
+
+    summary: Text | None = Field(
+        default=None, description="Replace the summary when supplied."
+    )
+    surfaces: Surfaces | None = Field(
+        default=None,
+        description="Add or update explicitly observed opportunity surfaces.",
+    )
+    facts: dict[Fact, Origin] | None = Field(
+        default=None, description="Merge supplied facts; use unknown for unknown facts."
+    )
+    questions: Notes | None = Field(
+        default=None, description="Replace the unresolved questions when supplied."
+    )
+
+    @model_validator(mode="after")
+    def has_changes(self) -> Self:
+        if not self.model_fields_set:
+            raise ValueError("Supply at least one context field to update.")
+        if any(getattr(self, name) is None for name in self.model_fields_set):
+            raise ValueError(
+                "Omit context fields that are unknown; null is not a valid update value."
+            )
         return self
 
 
@@ -232,21 +264,54 @@ class BudgetStatus(Record):
 
 
 class CreateSession(Record):
-    objective: Text
-    charter: Text
-    scope: SessionScope
-    context: SessionContext
+    objective: Text = Field(description="Session objective.")
+    charter: Text = Field(description="User-authorized scope and constraints.")
+    scope: SessionScope = Field(
+        description="Fixed authorization boundary for this session."
+    )
+    context: SessionContext = Field(
+        description="Initial known context; unknown facts are allowed."
+    )
     constraints: Notes = ()
     budget: Budget = Field(default_factory=Budget)
 
 
 class Write(Record):
-    expected_revision: Revision
-    request_id: RequestID
+    expected_revision: Revision = Field(
+        description="Current session revision from the latest read or receipt."
+    )
+    request_id: RequestID = Field(
+        description="Stable ID for an exact retry; use a new ID for a new write."
+    )
 
 
 class ContextChange(Write):
-    context: SessionContext
+    context: SessionContextPatch = Field(
+        description="Progressive context patch; omitted fields are preserved."
+    )
+    replace_context: bool = Field(
+        default=False,
+        description="Set true only to intentionally replace the entire context.",
+    )
+
+    @model_validator(mode="before")
+    @classmethod
+    def accept_legacy_context(cls, value: object) -> object:
+        # Python callers that pass the original full model retain replacement semantics.
+        if isinstance(value, dict) and isinstance(value.get("context"), SessionContext):
+            converted = value.copy()
+            converted["context"] = value["context"].model_dump(
+                mode="python", exclude_unset=True, exclude={"schema_version"}
+            )
+            converted["replace_context"] = True
+            return converted
+        return value
+
+    @model_validator(mode="after")
+    def validate_replacement(self) -> Self:
+        if self.replace_context and self.context.summary is None:
+            raise ValueError("A replacement context must include its summary.")
+        return self
 
 
 class StatusChange(Write):

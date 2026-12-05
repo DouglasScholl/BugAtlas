@@ -38,6 +38,7 @@ from .models import (
     RegisterInvestigation,
     ReportInteractions,
     RequestID,
+    SessionContext,
     SessionExport,
     SessionReport,
     SessionStatus,
@@ -46,6 +47,7 @@ from .models import (
     Surface,
     TestResult,
     Write,
+    surface_key,
 )
 from .store import (
     SessionError,
@@ -375,13 +377,36 @@ class SessionService:
                     "session_limit",
                     "The context revision limit was reached. Create a follow-up session.",
                 )
+            previous = bundle.contexts[-1].context
+            patch = data.context
+            if data.replace_context:
+                updated_context = SessionContext.model_validate(
+                    patch.model_dump(mode="python", exclude_unset=True)
+                )
+            else:
+                updates: dict[str, object] = {}
+                if "summary" in patch.model_fields_set:
+                    updates["summary"] = patch.summary
+                if "facts" in patch.model_fields_set:
+                    updates["facts"] = {**previous.facts, **(patch.facts or {})}
+                if "questions" in patch.model_fields_set:
+                    updates["questions"] = patch.questions
+                if "surfaces" in patch.model_fields_set:
+                    merged = {surface_key(item): item for item in previous.surfaces}
+                    merged.update(
+                        {surface_key(item): item for item in patch.surfaces or ()}
+                    )
+                    updates["surfaces"] = tuple(merged.values())
+                updated_context = SessionContext.model_validate(
+                    previous.model_dump(mode="python") | updates
+                )
             insert_context(
                 db,
                 session_id,
                 ContextVersion(
                     revision=revision,
                     session_revision=bundle.session.revision + 1,
-                    context=data.context,
+                    context=updated_context,
                     created_at=now,
                 ),
             )

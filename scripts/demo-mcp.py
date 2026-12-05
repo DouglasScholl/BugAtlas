@@ -55,6 +55,8 @@ async def demonstrate(root: Path, directory: Path, *, smoke: bool) -> dict:
             str(root),
             "--index",
             str(index),
+            "--session-store",
+            str(directory / "sessions.sqlite3"),
         ],
     )
     startup: dict[str, float] = {}

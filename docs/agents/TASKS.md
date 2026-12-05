@@ -11,6 +11,7 @@ Allocate sequential IDs such as `TASK-001` in coordination with task owners. Use
 | [TASK-005](#task-005--agent-skills) | Portable Agent Skills | High | `REVIEW` | Phase 05 session | `feat/agent-skills` | 2026-12-01 |
 | [TASK-006](#task-006--heuristic-engine) | Contextual hypothesis generation | High | `REVIEW` | Phase 06 session | `feat/heuristic-engine` | 2026-12-01 |
 | [TASK-007](#task-007--persistent-sessions-and-coverage) | Persistent sessions and coverage | High | `REVIEW` | Phase 07 session | `feat/session-coverage-management` | 2026-12-01 |
+| [TASK-011](#task-011--pilot-session-and-mcp-reliability) | Pilot session and MCP reliability | High | `REVIEW` | Phase 09.4.2 session | `fix/pilot-session-and-mcp-reliability` | 2026-12-05 |
 | [TASK-008](#task-008--installation-and-onboarding-documentation) | Installation and onboarding documentation | High | `REVIEW` | Current session | `docs/installation-and-onboarding` | 2026-12-04 |
 | [TASK-009](#task-009--github-presentation-and-visual-identity) | GitHub presentation and visual identity | High | `REVIEW` | Phase 09.2 session | `docs/github-presentation-and-branding` | 2026-12-04 |
 | [TASK-010](#task-010--packaging-and-installation-experience) | Packaging and installation experience (Phase 09.3) | High | `REVIEW` | Phase 09.3 session | `feat/distribution-and-installation` | 2026-12-04 |
@@ -83,6 +84,20 @@ Allocate sequential IDs such as `TASK-001` in coordination with task owners. Use
 - Evidence — [session guide](../SESSIONS.md), [offline evaluation](../../evaluation/sessions/README.md), [checkpoint](CHECKPOINTS.md#task-007--session-verification) and [handoff](HANDOFF.md#task-007--persistent-sessions).
 - Integration — confirm current-head hosted checks, required safeguards and independent human approval of workflow changes.
 
+## TASK-011 — Pilot session and MCP reliability
+
+- Scope — Phase 09.4.2. Diagnose the exploratory pilot symptoms without accessing Almost Works, improve actionable pre-execution MCP validation, progressive context writes, coverage and checkpoint recovery, and session-management skill guidance.
+- Branch — `fix/pilot-session-and-mcp-reliability`.
+- Evidence — [verified findings and limitations](../PILOT_HARDENING.md), [session contracts](../SESSIONS.md), and official-client STDIO regression in `tests/integration/test_session_stdio_regression.py`.
+- Acceptance criteria
+  - [x] Record verified causes and distinguish them from pilot observations that could not be independently reproduced.
+  - [x] Return safe, field-specific MCP argument diagnostics without changing protocol error semantics.
+  - [x] Support progressive context updates while preserving fixed authorization and previous context.
+  - [x] Exercise investigation outcomes, explicit coverage denominators, checkpoint staleness and process-restart recovery using temporary storage.
+  - [x] Update only session reliability guidance in the relevant Agent Skill references.
+  - [x] Pass the full repository quality gates and record measured package coverage.
+  - [ ] Obtain hosted CI and independent review before integration.
+- Status — implementation and local validation are complete. [PR #13](https://github.com/DouglasScholl/BugAtlas/pull/13) is open. Python 3.12/3.13/3.14, Linux/macOS package install, and template checks passed; Windows package smoke failed at the same step that failed on merged PR #12. The hosted log endpoint returned HTTP 403, so its root cause is unavailable. Independent review remains pending; do not merge. No Almost Works source, challenge solution or ground truth was accessed. Phase 09.4.3 remains pending.
 ## TASK-008 — Installation and onboarding documentation
 
 - Scope — Installation audit, concise English and Brazilian Portuguese READMEs, OS-specific source-checkout instructions, MCP/skills host guides, first-session tutorial, prompt cookbook, Almost Works demonstration guidance, troubleshooting, and clean-install verification.
