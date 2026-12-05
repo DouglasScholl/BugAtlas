@@ -53,6 +53,7 @@ def print_stats(catalog: Catalog) -> None:
 
 
 def main(argv: list[str] | None = None) -> int:
+    _configure_console_streams()
     parser = argparse.ArgumentParser(prog="bugatlas")
     modules = parser.add_subparsers(dest="module", required=True)
     doctor = modules.add_parser("doctor", help="Check the local BugAtlas installation")
@@ -127,3 +128,13 @@ def main(argv: list[str] | None = None) -> int:
             f"Validation: passed ({len(catalog.patterns)} patterns, {len(catalog.heuristics)} heuristics)"
         )
     return 0
+
+
+def _configure_console_streams() -> None:
+    """Keep CLI diagnostics printable when the active Windows code page is limited."""
+    for stream in (sys.stdout, sys.stderr):
+        reconfigure = getattr(stream, "reconfigure", None)
+        if reconfigure is not None:
+            # Preserve the host-selected encoding, but render unsupported characters
+            # as escaped text instead of aborting the command.
+            reconfigure(errors="backslashreplace")
