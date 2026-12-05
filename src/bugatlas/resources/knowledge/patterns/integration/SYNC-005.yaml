@@ -1,0 +1,64 @@
+id: SYNC-005
+name: Watermark Advances Past an Undelivered Record
+schema_version: '1.0'
+knowledge_version: 1.0.0
+status: active
+review_status: needs_human_review
+category: integration
+secondary_categories:
+- resilience
+description: Incremental synchronization records progress beyond required work that never arrived.
+failure_mechanism: A source cursor advances for a batch despite a rejected or missing item.
+impact: A downstream catalog or report can remain permanently incomplete.
+risk:
+  default: high
+  rationale: The scenario can silently compromise a durable result or block an important task.
+applicability:
+  applies_when:
+  - The integration promises complete delivery or explicit reconciliation for the changed records.
+  does_not_apply_when:
+  - The omitted item is intentionally filtered or quarantined with a visible reason.
+  components:
+  - integration_adapter
+  - background_job
+  operations:
+  - synchronize
+  - retry
+  conditions:
+  - partial_completion
+  - interrupted_operation
+  domains:
+  - erp
+signals:
+- The next successful sync reports up to date while one eligible fixture ID is missing.
+hypotheses:
+- The watermark tracks the highest attempted source update rather than reconciled work.
+exploration:
+- Prepare three ordered fixture changes and fail the middle delivery through a local stub.
+- Restore the stub and run the documented recovery sync.
+oracles:
+- basis: state_invariant
+  check: Every eligible earlier change is delivered or accounted for before final completion is declared.
+  uncertainty: A separate repair queue may implement the completeness guarantee.
+expected_behavior: After recovery, each eligible change is reconciled or reported in the prescribed way.
+evidence:
+- Changed IDs and cursor
+- Failure placement
+- Final sink membership and outstanding repair records
+false_positives:
+- A delayed repair can be valid while the system still reports the item as outstanding.
+safety:
+- Use only authorized test environments and synthetic records. Retain sanitized evidence.
+- Bound activity to the fixture described. Use approved test controls for timing or failure.
+related_patterns:
+- RECOV-007
+- DATA-001
+related_heuristics:
+- HEUR-008
+- HEUR-013
+tags:
+- watermark_advances_past_an_undelivered_record
+references:
+- sbtm
+- istqb
+- oracles

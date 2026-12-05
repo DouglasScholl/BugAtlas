@@ -1,0 +1,62 @@
+id: UI-003
+name: Accessible Name Conflicts With Visible Label
+schema_version: '1.0'
+knowledge_version: 1.0.0
+status: active
+review_status: needs_human_review
+category: ui_accessibility
+secondary_categories:
+- input_validation
+description: A control exposes a name that omits or contradicts its visible label.
+failure_mechanism: An old explicit name overrides text updated by the visible state.
+impact: A speech-input or screen-reader user can control the wrong option.
+risk:
+  default: medium
+  rationale: The mismatch can materially change a user decision or require rework.
+applicability:
+  applies_when:
+  - The control has a visible label naming the action.
+  does_not_apply_when:
+  - The alternative name includes the visible label and adds useful disambiguation.
+  components:
+  - form
+  - checkbox
+  operations:
+  - navigate
+  - submit
+  conditions:
+  - assistive_input
+  - dependent_values
+  domains:
+  - generic_web
+signals:
+- The visible and announced labels suggest different actions.
+hypotheses:
+- The active UI state changes one label source without changing the other.
+exploration:
+- Inspect the visible label and accessibility-tree name for two fixture states.
+- Use the normal keyboard action to confirm their meaning.
+oracles:
+- basis: accessibility_standard
+  check: Compare the name and visible text under applicable WCAG Label in Name and Name, Role, Value criteria.
+  uncertainty: Icon-only controls need a meaningful name but may lack visible label text.
+expected_behavior: The accessible name conveys the same action and includes the visible label where required.
+evidence:
+- Role
+- Visible label
+- Accessible name in both states
+false_positives:
+- A longer accessible name can legitimately add context.
+safety:
+- Use only authorized test environments and synthetic records. Retain sanitized evidence.
+related_patterns:
+- UI-007
+- UI-008
+related_heuristics:
+- HEUR-020
+- HEUR-019
+tags:
+- accessible_name_conflicts_with_visible_label
+references:
+- wcag
+- oracles

@@ -1,0 +1,35 @@
+id: "COMB-003"
+name: "Edited record remains in an ineligible filtered view"
+schema_version: "1.0"
+knowledge_version: "1.0.0"
+status: "active"
+review_status: "needs_human_review"
+category: "search_filtering"
+mechanism: "filter_membership_after_update"
+description: "A record may remain visible after a permitted edit changes the value used by the active filter."
+reasoning_principle: "Apply the same filter predicate to the updated record independently."
+requires:
+  components: ["data_table","form"]
+  operations: ["filter","update"]
+  facts: ["existing_record","editable_record"]
+optional_signals:
+  facts: ["feature_dependency","documented_rule"]
+conditions: ["stale_state","dependent_values"]
+patterns: ["SEARCH-001","SEARCH-007"]
+heuristics: ["HEUR-010","HEUR-013"]
+hypothesis: "During {operations} on {components}, consider {condition}. A record may remain visible after a permitted edit changes the value used by the active filter."
+investigation: "Change one filter-driving value on a dedicated record, then compare active controls and membership after the documented refresh point."
+oracle:
+  basis: "state_invariant"
+  check: "Apply the same filter predicate to the updated record independently."
+  uncertainty: "A snapshot view can intentionally preserve the old membership until refresh."
+evidence: ["Record alias, filter rule, previous and stored values, and results after refresh."]
+prerequisites: ["A filtered list and a dedicated editable record currently in the filter."]
+impact: "Operators may act on a stale result set."
+risk:
+  default: "medium"
+  rationale: "Operators may act on a stale result set."
+alternatives: ["A snapshot view can intentionally preserve the old membership until refresh."]
+safety: ["Use only authorized functional workflows and dedicated synthetic data. Confirm prerequisites and scope before taking any action."]
+cost: "low"
+references: ["istqb","exploratory","nist"]

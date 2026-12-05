@@ -1,0 +1,63 @@
+id: SEARCH-001
+name: Displayed Filters Diverge From Applied Query
+schema_version: '1.0'
+knowledge_version: 1.0.0
+status: active
+review_status: needs_human_review
+category: search_filtering
+secondary_categories:
+- ui_accessibility
+description: Visible filter indicators disagree with the query that actually ran.
+failure_mechanism: State restoration updates indicators without restoring the active filter object.
+impact: Users can act on records outside their intended scope.
+risk:
+  default: medium
+  rationale: The mismatch can materially change a user decision or require rework.
+applicability:
+  applies_when:
+  - The UI distinguishes active criteria from unsubmitted edits.
+  does_not_apply_when:
+  - The displayed controls are clearly marked as unapplied.
+  components:
+  - search_field
+  - data_table
+  operations:
+  - filter
+  - refresh
+  conditions:
+  - stale_state
+  - unexpected_navigation
+  domains:
+  - generic_web
+signals:
+- Rows fail a predicate shown as active after navigation.
+hypotheses:
+- Restoring the filter UI omits binding one predicate to the result request.
+exploration:
+- Apply a filter to a fixture with obvious matches and nonmatches.
+- Navigate away and restore the view through the supported route.
+oracles:
+- basis: state_invariant
+  check: Every displayed active filter agrees with the effective result predicate.
+  uncertainty: Some criteria intentionally work on related fields rather than displayed text.
+expected_behavior: Active filter indicators and results agree after restoration settles.
+evidence:
+- Active filter values
+- Relevant fixture fields
+- Row identities
+false_positives:
+- A text label can be normalized differently than its underlying filter key.
+safety:
+- Use only authorized test environments and synthetic records. Retain sanitized evidence.
+related_patterns:
+- RACE-001
+- SEARCH-004
+related_heuristics:
+- HEUR-004
+- HEUR-013
+tags:
+- displayed_filters_diverge_from_applied_query
+references:
+- metamorphic
+- oracles
+- sbtm

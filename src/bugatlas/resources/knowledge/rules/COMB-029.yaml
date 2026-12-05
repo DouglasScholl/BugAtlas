@@ -1,0 +1,35 @@
+id: "COMB-029"
+name: "Facet counts after a dependent filter is selected"
+schema_version: "1.0"
+knowledge_version: "1.0.0"
+status: "active"
+review_status: "needs_human_review"
+category: "search_filtering"
+mechanism: "facet_count_population_alignment"
+description: "Filter option counts may describe a different population from the matching rows."
+reasoning_principle: "Use the documented global or dependent population definition for each count."
+requires:
+  components: ["dropdown","data_table"]
+  operations: ["filter","read"]
+  facts: ["feature_dependency","existing_record"]
+optional_signals:
+  facts: ["documented_rule"]
+conditions: ["dependent_values"]
+patterns: ["SEARCH-007","SEARCH-004"]
+heuristics: ["HEUR-010","HEUR-016"]
+hypothesis: "During {operations} on {components}, consider {condition}. Filter option counts may describe a different population from the matching rows."
+investigation: "Derive counts from a small labeled fixture and compare one dependent filter change with the displayed choices and table membership."
+oracle:
+  basis: "independent_calculation"
+  check: "Use the documented global or dependent population definition for each count."
+  uncertainty: "Some interfaces deliberately show counts excluding each option's own filter."
+evidence: ["Fixture labels, active predicates, option counts and returned IDs."]
+prerequisites: ["A small fixed dataset and a documented count scope."]
+impact: "Displayed counts may mislead selection of filters."
+risk:
+  default: "medium"
+  rationale: "Displayed counts may mislead selection of filters."
+alternatives: ["Some interfaces deliberately show counts excluding each option's own filter."]
+safety: ["Use only authorized functional workflows and dedicated synthetic data. Confirm prerequisites and scope before taking any action."]
+cost: "low"
+references: ["oracles","exploratory"]

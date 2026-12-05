@@ -1,0 +1,33 @@
+id: HEUR-022
+name: Follow the surprising observation
+schema_version: '1.0'
+knowledge_version: 1.0.0
+status: active
+review_status: needs_human_review
+description: Use a recorded symptom to select the next bounded experiment.
+reasoning_principle: An unexplained observation becomes useful when plausible mechanisms predict different
+  outcomes.
+applicability:
+- A test produces an unexpected but repeatable result.
+exploration_questions:
+- What small comparison could distinguish two plausible explanations?
+compatible_categories:
+- input_validation
+- resilience
+- concurrency_timing
+- integration
+components:
+- form
+- notification
+- background_job
+operations:
+- submit
+- retry
+- refresh
+examples:
+- Compare a recoverable error with an equivalent successful operation using a test double.
+limitations:
+- A plausible mechanism alone is insufficient evidence for a finding.
+references:
+- exploratory
+- istqb

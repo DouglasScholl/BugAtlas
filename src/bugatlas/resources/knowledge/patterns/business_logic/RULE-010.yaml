@@ -1,0 +1,62 @@
+id: RULE-010
+name: Missing Weight Distorts Weighted Average
+schema_version: '1.0'
+knowledge_version: 1.0.0
+status: active
+review_status: needs_human_review
+category: business_logic
+secondary_categories:
+- data_integrity
+description: An empty weight contributes to one side of the calculation inconsistently.
+failure_mechanism: The denominator uses a fallback weight while the numerator excludes the row.
+impact: A report can misrepresent a weighted performance measure.
+risk:
+  default: medium
+  rationale: The mismatch can materially change a user decision or require rework.
+applicability:
+  applies_when:
+  - The metric defines how to treat records with missing weights.
+  does_not_apply_when:
+  - The metric intentionally imputes missing weights using the same policy throughout.
+  components:
+  - dashboard
+  - data_table
+  operations:
+  - read
+  - refresh
+  conditions:
+  - empty_data
+  - dependent_values
+  domains:
+  - erp
+signals:
+- Adding a row with missing weight changes the average contrary to the rule.
+hypotheses:
+- Aggregation pipelines disagree on row eligibility for numerator and denominator.
+exploration:
+- Calculate the metric on two marked weighted rows.
+- Add a synthetic row with no weight and compare the new result using the stated missing-data rule.
+oracles:
+- basis: independent_calculation
+  check: Apply the same documented row eligibility and weights to both parts of the formula.
+  uncertainty: A configurable imputation policy may deliberately change totals.
+expected_behavior: Missing values affect the metric exactly as declared.
+evidence:
+- Inputs and missing marker
+- Numerator and denominator
+- Metric outputs
+false_positives:
+- The product may intentionally use zero or a default as a known weight.
+safety:
+- Use only authorized test environments and synthetic records. Retain sanitized evidence.
+related_patterns:
+- INPUT-003
+- RULE-005
+related_heuristics:
+- HEUR-015
+- HEUR-019
+tags:
+- missing_weight_distorts_weighted_average
+references:
+- istqb
+- oracles

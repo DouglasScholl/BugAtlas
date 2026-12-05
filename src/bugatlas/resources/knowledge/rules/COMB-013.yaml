@@ -1,0 +1,35 @@
+id: "COMB-013"
+name: "Resume a workflow from its last durable checkpoint"
+schema_version: "1.0"
+knowledge_version: "1.0.0"
+status: "active"
+review_status: "needs_human_review"
+category: "resilience"
+mechanism: "resume_checkpoint_alignment"
+description: "A supported resume operation may skip an unfinished stage or repeat a completed stage."
+reasoning_principle: "Compare the first resumed stage with the recorded last completed checkpoint."
+requires:
+  components: ["workflow","form"]
+  operations: ["restore","read"]
+  facts: ["controlled_interruption"]
+optional_signals:
+  facts: ["documented_rule","durable_read"]
+conditions: ["interrupted_operation"]
+patterns: ["RECOV-007","STATE-002"]
+heuristics: ["HEUR-008","HEUR-003"]
+hypothesis: "During {operations} on {components}, consider {condition}. A supported resume operation may skip an unfinished stage or repeat a completed stage."
+investigation: "Use a dedicated workflow with a documented checkpoint, stop after one stage and use the normal Resume control."
+oracle:
+  basis: "state_invariant"
+  check: "Compare the first resumed stage with the recorded last completed checkpoint."
+  uncertainty: "A draft may intentionally restart if there is no durable checkpoint."
+evidence: ["Checkpoint receipt, resume step and any repeated or missing stage."]
+prerequisites: ["A supported controlled interruption and a disposable multi-stage fixture."]
+impact: "Users may bypass required work or lose already completed steps."
+risk:
+  default: "high"
+  rationale: "Users may bypass required work or lose already completed steps."
+alternatives: ["A draft may intentionally restart if there is no durable checkpoint."]
+safety: ["Use only authorized functional workflows and dedicated synthetic data. Confirm prerequisites and scope before taking any action."]
+cost: "medium"
+references: ["istqb","exploratory"]

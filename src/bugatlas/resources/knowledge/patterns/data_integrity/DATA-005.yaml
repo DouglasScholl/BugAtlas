@@ -1,0 +1,62 @@
+id: DATA-005
+name: Draft Restore Uses Wrong Record
+schema_version: '1.0'
+knowledge_version: 1.0.0
+status: active
+review_status: needs_human_review
+category: data_integrity
+secondary_categories:
+- state_workflow
+description: A recovered draft belongs to a different open record.
+failure_mechanism: Draft storage is keyed by form type rather than record and editor context.
+impact: An editor can accidentally submit content intended for another record.
+risk:
+  default: high
+  rationale: The scenario can silently compromise a durable result or block an important task.
+applicability:
+  applies_when:
+  - The product supports per-record recovery of unsaved content.
+  does_not_apply_when:
+  - The product uses an explicit shared scratch draft.
+  components:
+  - form
+  - navigation
+  operations:
+  - restore
+  - update
+  conditions:
+  - unexpected_navigation
+  - identity_change
+  domains:
+  - helpdesk
+signals:
+- Switching records reveals another record's unsaved marker.
+hypotheses:
+- A common draft key overwrites identity-specific work.
+exploration:
+- Edit distinct disposable records A and B with unique unsaved markers.
+- Reopen A using the recovery flow and inspect the recovered marker before submitting.
+oracles:
+- basis: state_invariant
+  check: Recovered content matches its original record identity under the draft policy.
+  uncertainty: Review whether the product asks the tester to choose a shared draft.
+expected_behavior: Recovery scopes draft content to the correct identity.
+evidence:
+- Record IDs
+- Markers
+- Navigation and recovery sequence
+false_positives:
+- Duplicating a record may intentionally prefill another record's content.
+safety:
+- Use only authorized test environments and synthetic records. Retain sanitized evidence.
+related_patterns:
+- STATE-002
+- DATA-012
+related_heuristics:
+- HEUR-017
+- HEUR-003
+tags:
+- draft_restore_uses_wrong_record
+references:
+- crud
+- istqb

@@ -39,6 +39,8 @@ jobs:
         run: uv run --locked mypy src
       - name: Validate Agent Skills and local references
         run: uv run --locked bugatlas skills validate
+      - name: Validate packaged runtime resources
+        run: uv run --locked python scripts/validate-package-resources.py
       - name: Validate behavioral evaluation fixtures
         run: uv run --locked bugatlas skills validate-evaluation
       - name: Validate knowledge catalog

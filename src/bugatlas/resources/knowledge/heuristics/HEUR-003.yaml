@@ -1,0 +1,29 @@
+id: HEUR-003
+name: Map transitions
+schema_version: '1.0'
+knowledge_version: 1.0.0
+status: active
+review_status: needs_human_review
+description: Name states, events and legal outcomes before selecting a transition to explore.
+reasoning_principle: Information about a prior state can be as important as the action label.
+applicability:
+- The workflow has explicit or observable stages.
+exploration_questions:
+- Which event can occur here, and what observable state proves its outcome?
+compatible_categories:
+- state_workflow
+- permissions_roles
+- resilience
+components:
+- workflow
+- form
+operations:
+- approve
+- reject
+- cancel
+examples:
+- After cancellation, inspect whether the synthetic request returns to draft as specified.
+limitations:
+- Transient displays may lag behind the canonical state.
+references:
+- istqb

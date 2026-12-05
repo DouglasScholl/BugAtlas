@@ -1,0 +1,62 @@
+id: SEARCH-002
+name: Page Cursor Survives Result Set Change
+schema_version: '1.0'
+knowledge_version: 1.0.0
+status: active
+review_status: needs_human_review
+category: search_filtering
+secondary_categories:
+- state_workflow
+description: Changing the result set leaves navigation at a cursor belonging to the old query.
+failure_mechanism: Pagination retains its anchor without recalculating its applicability.
+impact: Matching records appear absent after narrowing the result set.
+risk:
+  default: medium
+  rationale: The mismatch can materially change a user decision or require rework.
+applicability:
+  applies_when:
+  - The filter change should reset or reposition the result view predictably.
+  does_not_apply_when:
+  - The product deliberately maintains a valid anchor and explains its position.
+  components:
+  - pagination
+  - search_field
+  operations:
+  - filter
+  - search
+  conditions:
+  - stale_state
+  - dependent_values
+  domains:
+  - generic_web
+signals:
+- Page two is empty although the narrowed view has known matches.
+hypotheses:
+- The new query uses an offset or cursor outside its current result set.
+exploration:
+- Open a later page in a small fixture and apply a filter yielding fewer than one page.
+- Compare against a fresh query with the same filter.
+oracles:
+- basis: equivalent_operation
+  check: The narrowed view reaches its available matches through the promised navigation behavior.
+  uncertainty: Confirm whether anchor preservation is valid and explicitly conveyed.
+expected_behavior: The result set starts or anchors at a valid position under the new query.
+evidence:
+- Old page
+- New filter
+- Row identities and position indicator
+false_positives:
+- An empty page can be legal in a stable snapshot following explicit removals.
+safety:
+- Use only authorized test environments and synthetic records. Retain sanitized evidence.
+related_patterns:
+- SEARCH-008
+- SEARCH-001
+related_heuristics:
+- HEUR-004
+- HEUR-007
+tags:
+- page_cursor_survives_result_set_change
+references:
+- metamorphic
+- istqb

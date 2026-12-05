@@ -9,6 +9,7 @@ from pathlib import Path
 
 from .context import Query, SearchInputError
 from .knowledge.parsing import parse_yaml
+from .paths import knowledge_dir
 from .retrieval import Retrieval
 
 
@@ -60,7 +61,7 @@ def add_search_commands(
 
 
 def _locations(parser: argparse.ArgumentParser) -> None:
-    parser.add_argument("--root", type=Path, default=Path("knowledge"))
+    parser.add_argument("--root", type=Path, default=knowledge_dir())
     parser.add_argument("--index", type=Path)
     parser.add_argument("--format", choices=("text", "json"), default="text")
 

@@ -1,0 +1,35 @@
+id: "COMB-017"
+name: "Restore a parent while retaining child ownership"
+schema_version: "1.0"
+knowledge_version: "1.0.0"
+status: "active"
+review_status: "needs_human_review"
+category: "data_integrity"
+mechanism: "restore_parent_child_identity"
+description: "A restored parent may display child records belonging to a different fixture record."
+reasoning_principle: "Compare child-to-parent identities under the documented restore semantics."
+requires:
+  components: ["workflow","data_table"]
+  operations: ["restore","read"]
+  facts: ["existing_record","feature_dependency"]
+optional_signals:
+  facts: ["documented_rule","durable_read"]
+conditions: ["dependent_values","historical_data"]
+patterns: ["DATA-003","STATE-008"]
+heuristics: ["HEUR-017","HEUR-001"]
+hypothesis: "During {operations} on {components}, consider {condition}. A restored parent may display child records belonging to a different fixture record."
+investigation: "Restore one disposable authorized parent and compare stable child aliases before and after the normal completion point."
+oracle:
+  basis: "state_invariant"
+  check: "Compare child-to-parent identities under the documented restore semantics."
+  uncertainty: "Restore may intentionally exclude child records covered by separately documented retention."
+evidence: ["Parent and child aliases before restore and after completion."]
+prerequisites: ["A disposable restore fixture and known parent-child relationship."]
+impact: "Child records may be misplaced or absent in the recovered view."
+risk:
+  default: "high"
+  rationale: "Child records may be misplaced or absent in the recovered view."
+alternatives: ["Restore may intentionally exclude child records covered by separately documented retention."]
+safety: ["Use only authorized functional workflows and dedicated synthetic data. Confirm prerequisites and scope before taking any action."]
+cost: "medium"
+references: ["istqb","exploratory","nist"]

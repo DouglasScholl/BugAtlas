@@ -1,0 +1,35 @@
+id: "COMB-023"
+name: "All-day date across a user time-zone change"
+schema_version: "1.0"
+knowledge_version: "1.0.0"
+status: "active"
+review_status: "needs_human_review"
+category: "date_localization"
+mechanism: "all_day_date_zone_invariance"
+description: "A calendar-only date may shift when displayed in another supported user time zone."
+reasoning_principle: "Use the documented distinction between a calendar date and an instant."
+requires:
+  components: ["date_picker","form"]
+  operations: ["update","read"]
+  facts: ["supported_configuration","documented_rule"]
+optional_signals:
+  facts: ["durable_read"]
+conditions: ["timezone_variation"]
+patterns: ["TIME-007"]
+heuristics: ["HEUR-018","HEUR-014"]
+hypothesis: "During {operations} on {components}, consider {condition}. A calendar-only date may shift when displayed in another supported user time zone."
+investigation: "Use one synthetic all-day record and compare its displayed date after an allowed zone change."
+oracle:
+  basis: "state_invariant"
+  check: "Use the documented distinction between a calendar date and an instant."
+  uncertainty: "A timed event can intentionally move when converted to another zone."
+evidence: ["Record type, intended calendar date, zones and displayed values."]
+prerequisites: ["A known all-day field and approved test profile configuration changes."]
+impact: "Users may see activities on the wrong calendar day."
+risk:
+  default: "medium"
+  rationale: "Users may see activities on the wrong calendar day."
+alternatives: ["A timed event can intentionally move when converted to another zone."]
+safety: ["Use only authorized functional workflows and dedicated synthetic data. Confirm prerequisites and scope before taking any action."]
+cost: "low"
+references: ["istqb","exploratory"]

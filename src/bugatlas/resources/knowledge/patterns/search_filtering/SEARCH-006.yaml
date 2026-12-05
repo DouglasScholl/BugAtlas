@@ -1,0 +1,63 @@
+id: SEARCH-006
+name: Bulk Selection Escapes Changed Filter Scope
+schema_version: '1.0'
+knowledge_version: 1.0.0
+status: active
+review_status: needs_human_review
+category: search_filtering
+secondary_categories:
+- state_workflow
+description: The effective selection includes records excluded by a changed filter without promised disclosure.
+failure_mechanism: A selection mode retains IDs independently of the active scope and count.
+impact: A batch can act on fixtures outside the scope the user understands.
+risk:
+  default: high
+  rationale: The scenario can silently compromise a durable result or block an important task.
+applicability:
+  applies_when:
+  - The product defines visible-only or explicitly retained selection semantics.
+  does_not_apply_when:
+  - Hidden selected items are clearly retained and summarized by design.
+  components:
+  - multi_select
+  - data_table
+  operations:
+  - filter
+  - update
+  conditions:
+  - stale_state
+  - dependent_values
+  domains:
+  - generic_web
+signals:
+- The action preview includes earlier matches absent from the current visible count.
+hypotheses:
+- Filter changes fail to invalidate or surface a select-all query scope.
+exploration:
+- Select all under filter A on disposable data.
+- Change to disjoint filter B.
+- Inspect selection count and preview using a reversible fixture action if needed.
+oracles:
+- basis: documented_contract
+  check: Effective action targets follow the selection and disclosure contract after a filter change.
+  uncertainty: Some interfaces deliberately preserve selected IDs across filter changes.
+expected_behavior: The interface accurately represents the action's intended selection scope.
+evidence:
+- Both filters and ID sets
+- Selection counts
+- Action preview or reversible outcomes
+false_positives:
+- A visible hidden-selection warning can make retention correct.
+safety:
+- Use only authorized test environments and synthetic records. Retain sanitized evidence.
+related_patterns:
+- SEARCH-002
+- INPUT-006
+related_heuristics:
+- HEUR-010
+- HEUR-019
+tags:
+- bulk_selection_escapes_changed_filter_scope
+references:
+- istqb
+- oracles

@@ -20,3 +20,5 @@ Keep historical ADRs. Link old and new records when replacing a decision and upd
 - [ADR 0007 — Portable Agent Skills and offline evaluation](0007-portable-agent-skills.md)
 - [ADR 0008 — Bounded contextual hypothesis generation](0008-bounded-contextual-hypotheses.md)
 - [ADR 0009 — Durable local exploration sessions](0009-durable-exploration-sessions.md)
+- [ADR 0010 — Private source checkout as the current distribution](0010-private-checkout-distribution.md)
+- [ADR 0011 — Portable package resources and user storage](0011-portable-package-and-user-storage.md)

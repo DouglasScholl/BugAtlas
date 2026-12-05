@@ -1,11 +1,15 @@
 """SQLite migrations and transactional access to the independent session store."""
 
+import json
 import os
 import sqlite3
+import sys
+import tempfile
 from collections.abc import Iterator
-from contextlib import contextmanager
+from contextlib import closing, contextmanager
 from pathlib import Path
 
+from ..paths import writable_dir
 from .models import (
     Activity,
     ContextVersion,
@@ -84,10 +88,86 @@ def is_session_database(path: Path) -> bool:
 def default_store() -> Path:
     base = os.environ.get("BUGATLAS_SESSION_STORE")
     if base:
-        return Path(base)
-    data = os.environ.get("LOCALAPPDATA") or os.environ.get("XDG_DATA_HOME")
-    parent = Path(data) if data else Path.home() / ".local" / "share"
-    return parent / "bugatlas" / "sessions.sqlite3"
+        return Path(base).expanduser()
+    destination = writable_dir("data") / "sessions.sqlite3"
+    if sys.platform == "darwin":
+        _migrate_legacy_macos_store(destination)
+    return destination
+
+
+def _migrate_legacy_macos_store(destination: Path) -> None:
+    """Copy the prior nonstandard macOS store once, retaining the original as backup."""
+    old_base = (
+        os.environ.get("LOCALAPPDATA")
+        or os.environ.get("XDG_DATA_HOME")
+        or str(Path.home() / ".local" / "share")
+    )
+    legacy = Path(old_base).expanduser() / "bugatlas" / "sessions.sqlite3"
+    if legacy.resolve() == destination.resolve() or not legacy.is_file():
+        return
+    marker = destination.with_name("sessions.sqlite3.migration.json")
+    expected = {"migrated_from": str(legacy.resolve()), "method": "sqlite-backup-copy"}
+    marker_valid = False
+    if marker.exists():
+        try:
+            marker_valid = json.loads(marker.read_text(encoding="utf-8")) == expected
+        except (OSError, ValueError):
+            marker_valid = False
+        if not marker_valid:
+            raise SessionError(
+                "migration_conflict",
+                "A session migration marker exists but does not match the legacy database. Preserve the files and review the paths.",
+            )
+    if destination.exists():
+        if marker_valid:
+            return
+        raise SessionError(
+            "migration_conflict",
+            "Both the current and legacy session databases exist. Back them up and choose a session database with BUGATLAS_SESSION_STORE.",
+        )
+    if not is_session_database(legacy):
+        return
+
+    destination.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
+    temporary: Path | None = None
+    try:
+        with tempfile.NamedTemporaryFile(
+            prefix=".bugatlas-session-migration-",
+            suffix=".sqlite3",
+            dir=destination.parent,
+            delete=False,
+        ) as stream:
+            temporary = Path(stream.name)
+        with (
+            closing(sqlite3.connect(legacy)) as source,
+            closing(sqlite3.connect(temporary)) as target,
+        ):
+            source.backup(target)
+            if (
+                target.execute("PRAGMA application_id").fetchone()[0] != APPLICATION_ID
+                or target.execute("PRAGMA quick_check").fetchone()[0] != "ok"
+            ):
+                raise SessionError(
+                    "invalid_store",
+                    "The legacy session database failed integrity checks.",
+                )
+        os.link(temporary, destination)
+        if not marker_valid:
+            with marker.open("x", encoding="utf-8") as stream:
+                stream.write(json.dumps(expected, indent=2) + "\n")
+    except FileExistsError as error:
+        raise SessionError(
+            "migration_conflict",
+            "The new session database appeared during migration. Verify both files before continuing.",
+        ) from error
+    except (OSError, sqlite3.DatabaseError) as error:
+        raise SessionError(
+            "migration_failed",
+            "The previous session database was preserved, but could not be copied. Check directory permissions and use BUGATLAS_SESSION_STORE to choose a database.",
+        ) from error
+    finally:
+        if temporary is not None:
+            temporary.unlink(missing_ok=True)
 
 
 class SessionStore:

@@ -1,0 +1,62 @@
+id: UI-005
+name: Validation Error Points to the Wrong Control
+schema_version: '1.0'
+knowledge_version: 1.0.0
+status: active
+review_status: needs_human_review
+category: ui_accessibility
+secondary_categories:
+- input_validation
+description: An error summary links or associates a message with an unrelated input.
+failure_mechanism: Dynamic fields reuse stale associations after insertion or reordering.
+impact: Users can be unable to locate and correct the problem.
+risk:
+  default: medium
+  rationale: The mismatch can materially change a user decision or require rework.
+applicability:
+  applies_when:
+  - Multiple required controls can be present and errors identify their source.
+  does_not_apply_when:
+  - A form-level error has no single responsible field.
+  components:
+  - form
+  - text_input
+  operations:
+  - submit
+  - navigate
+  conditions:
+  - assistive_input
+  - dependent_values
+  domains:
+  - generic_web
+signals:
+- Activating an error entry moves focus to a different field.
+hypotheses:
+- The error references position or an obsolete label ID instead of field identity.
+exploration:
+- Create a fixture error in one repeated row.
+- Follow its summary link or inspect its field association after reordering.
+oracles:
+- basis: accessibility_standard
+  check: Check that required error identification and the control relationship convey the correct location.
+  uncertainty: Group-level validation may appropriately target the group label.
+expected_behavior: Error feedback identifies the failing field or meaningful group.
+evidence:
+- Field identity
+- Error text
+- Link, focus and accessible relation
+false_positives:
+- A shared error can legitimately point to the start of a meaningful field group.
+safety:
+- Use only authorized test environments and synthetic records. Retain sanitized evidence.
+related_patterns:
+- INPUT-008
+- UI-003
+related_heuristics:
+- HEUR-020
+- HEUR-019
+tags:
+- validation_error_points_to_the_wrong_control
+references:
+- wcag
+- oracles

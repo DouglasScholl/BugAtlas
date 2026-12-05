@@ -1,0 +1,65 @@
+id: RACE-001
+name: Late Search Response Replaces New Results
+schema_version: '1.0'
+knowledge_version: 1.0.0
+status: active
+review_status: needs_human_review
+category: concurrency_timing
+secondary_categories:
+- search_filtering
+description: A slow response for an older search overwrites a newer result set.
+failure_mechanism: The client applies completions in arrival order without binding them to the current
+  request.
+impact: Users can choose results for an earlier query while reading the latest query as context.
+risk:
+  default: medium
+  rationale: The mismatch can materially change a user decision or require rework.
+applicability:
+  applies_when:
+  - The displayed results are meant to follow the latest completed active query.
+  does_not_apply_when:
+  - The UI documents that a submitted search remains active until reconfirmed.
+  components:
+  - search_field
+  - data_table
+  operations:
+  - search
+  - refresh
+  conditions:
+  - slow_response
+  - reordered_events
+  domains:
+  - generic_web
+signals:
+- A result set switches from query B back to query A although the field still shows B.
+hypotheses:
+- An older response applies after the newer query has already finished.
+exploration:
+- Use a local fixture to delay A and complete B first.
+- Release A and compare the visible query, results and loading state.
+oracles:
+- basis: state_invariant
+  check: Visible results correspond to the declared active query once it has settled.
+  uncertainty: Inspect applied filters rather than assuming edited text is the active query.
+expected_behavior: A completion for a superseded query does not replace active results.
+evidence:
+- Request order
+- Completion order
+- Visible query and rows
+false_positives:
+- A draft filter field can differ from the last applied query.
+safety:
+- Use only authorized test environments and synthetic records. Retain sanitized evidence.
+- Bound activity to the fixture described. Use approved test controls for timing or failure.
+related_patterns:
+- SEARCH-001
+- RACE-004
+related_heuristics:
+- HEUR-011
+- HEUR-013
+tags:
+- late_search_response_replaces_new_results
+references:
+- oracles
+- sfdpot
+- sbtm

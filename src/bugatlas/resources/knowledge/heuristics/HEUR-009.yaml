@@ -1,0 +1,33 @@
+id: HEUR-009
+name: Compare representations
+schema_version: '1.0'
+knowledge_version: 1.0.0
+status: active
+review_status: needs_human_review
+description: Identify which properties should survive conversion between views, units or formats.
+reasoning_principle: A stable comparison property exposes mapping errors without treating formatting as
+  loss.
+applicability:
+- The same logical item is represented in multiple forms.
+exploration_questions:
+- How can equivalence be assessed independently of presentation?
+compatible_categories:
+- data_integrity
+- file_handling
+- date_localization
+- integration
+components:
+- data_table
+- file_export
+- date_picker
+operations:
+- read
+- export
+- synchronize
+examples:
+- Compare a test timestamp by instant before and after a locale change.
+limitations:
+- Information can be intentionally reduced in summaries and display formats.
+references:
+- metamorphic
+- oracles

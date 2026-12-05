@@ -1,0 +1,66 @@
+id: RECOV-002
+name: Error Recovery Clears Corrected Draft Fields
+schema_version: '1.0'
+knowledge_version: 1.0.0
+status: active
+review_status: needs_human_review
+category: resilience
+secondary_categories:
+- state_workflow
+description: A retryable error restores the form using outdated draft values.
+failure_mechanism: The failure path reinitializes from the last stored snapshot instead of the current
+  in-memory draft.
+impact: Recoverable failures force the user to reconstruct data and can introduce new errors.
+risk:
+  default: medium
+  rationale: The mismatch can materially change a user decision or require rework.
+applicability:
+  applies_when:
+  - The product promises to retain valid unsaved input after a recoverable failure.
+  does_not_apply_when:
+  - The contract intentionally clears sensitive or transient fields.
+  components:
+  - form
+  - notification
+  operations:
+  - submit
+  - retry
+  conditions:
+  - interrupted_operation
+  - partial_completion
+  domains:
+  - generic_web
+signals:
+- A retry prompt appears with an unrelated valid marker gone.
+hypotheses:
+- Error handling resets the entire editor rather than preserving eligible fields.
+exploration:
+- Prepare a disposable draft with valid marked fields.
+- Trigger the approved local retryable failure and inspect what remains before retrying.
+oracles:
+- basis: documented_contract
+  check: Required safe field values survive recoverable failure as specified.
+  uncertainty: Some sensitive fields may be intentionally cleared even in a synthetic test.
+expected_behavior: Recoverable errors retain the promised safe draft values and explain any required re-entry.
+evidence:
+- Draft field markers
+- Failure and retry prompt
+- Resulting fields
+false_positives:
+- A password or equivalent field may be intentionally cleared.
+safety:
+- Use only authorized test environments and synthetic records. Retain sanitized evidence.
+- Bound activity to the fixture described. Use approved test controls for timing or failure.
+related_patterns:
+- DATA-005
+- INPUT-008
+related_heuristics:
+- HEUR-008
+- HEUR-005
+tags:
+- error_recovery_clears_corrected_draft_fields
+references:
+- sbtm
+- istqb
+- crud
+- oracles

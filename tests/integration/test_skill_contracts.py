@@ -49,7 +49,11 @@ def test_documented_mcp_inventory_examples_and_resources(tmp_path: Path) -> None
 
     async def exercise() -> None:
         server = create_server(
-            ServerConfig(root=REPO / "knowledge", index=tmp_path / "mcp.db")
+            ServerConfig(
+                root=REPO / "knowledge",
+                index=tmp_path / "mcp.db",
+                session_store=tmp_path / "sessions.sqlite3",
+            )
         )
         async with create_connected_server_and_client_session(server) as session:
             tools = {tool.name: tool for tool in (await session.list_tools()).tools}

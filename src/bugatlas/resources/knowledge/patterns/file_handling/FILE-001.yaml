@@ -1,0 +1,65 @@
+id: FILE-001
+name: Quoted Multiline Cell Splits an Import Record
+schema_version: '1.0'
+knowledge_version: 1.0.0
+status: active
+review_status: needs_human_review
+category: file_handling
+secondary_categories:
+- data_integrity
+description: A supported quoted multiline cell is split into multiple records.
+failure_mechanism: The importer divides physical lines before interpreting quoted fields.
+impact: Text can spill into other records or fields during import.
+risk:
+  default: high
+  rationale: The scenario can silently compromise a durable result or block an important task.
+applicability:
+  applies_when:
+  - The documented delimited dialect allows embedded line breaks in quoted fields.
+  does_not_apply_when:
+  - The import specification explicitly disallows multiline values.
+  components:
+  - file_upload
+  - data_table
+  operations:
+  - import
+  - read
+  conditions:
+  - dependent_values
+  - equivalent_paths
+  domains:
+  - erp
+signals:
+- A small input file creates more records than its logical row count.
+hypotheses:
+- The tokenizer treats an embedded newline as a record delimiter.
+exploration:
+- Import a small file with one properly quoted multiline fixture field and one simple control row.
+- Compare resulting records with the declared dialect.
+oracles:
+- basis: documented_contract
+  check: Parse the fixture independently under the supported dialect and compare logical rows and field
+    values.
+  uncertainty: Check newline style, quotation and escape rules used in the input.
+expected_behavior: Each logical row creates the expected record or receives a clear validation error.
+evidence:
+- Literal sanitized fixture
+- Dialect
+- Row IDs and stored fields
+false_positives:
+- A malformed quote in the file can correctly trigger rejection.
+safety:
+- Use only authorized test environments and synthetic records. Retain sanitized evidence.
+- Use small synthetic files and an approved test destination.
+related_patterns:
+- FILE-002
+- FILE-004
+related_heuristics:
+- HEUR-015
+- HEUR-001
+tags:
+- quoted_multiline_cell_splits_an_import_record
+references:
+- istqb
+- sfdpot
+- crud

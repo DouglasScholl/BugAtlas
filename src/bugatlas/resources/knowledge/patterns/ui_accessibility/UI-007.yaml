@@ -1,0 +1,62 @@
+id: UI-007
+name: Selection State Conveyed Only by Color
+schema_version: '1.0'
+knowledge_version: 1.0.0
+status: active
+review_status: needs_human_review
+category: ui_accessibility
+secondary_categories:
+- input_validation
+description: Selection feedback relies only on a color difference.
+failure_mechanism: Custom rendering updates highlight color without a second visual cue or semantic state.
+impact: Users can misread which items will be acted on.
+risk:
+  default: medium
+  rationale: The mismatch can materially change a user decision or require rework.
+applicability:
+  applies_when:
+  - Selection status is information users need to complete the task.
+  does_not_apply_when:
+  - A separate persistent cue already identifies selected items unambiguously.
+  components:
+  - multi_select
+  - data_table
+  operations:
+  - read
+  - navigate
+  conditions:
+  - assistive_input
+  - dependent_values
+  domains:
+  - generic_web
+signals:
+- Two states differ only by color; the state is also absent from the control semantics.
+hypotheses:
+- Highlight styling substitutes for explicit state feedback.
+exploration:
+- Select one synthetic item using the documented control.
+- Compare selected and unselected states with visual color removed and inspect semantic state.
+oracles:
+- basis: accessibility_standard
+  check: Apply WCAG Use of Color and relevant programmatic-state criteria to the actual selection cue.
+  uncertainty: A visible shape or text change can provide an independent cue.
+expected_behavior: Selection can be understood without relying solely on color and is exposed as required.
+evidence:
+- Both visual states
+- Noncolor cues
+- Accessible state
+false_positives:
+- A check mark or persistent selection count can distinguish some selection contexts.
+safety:
+- Use only authorized test environments and synthetic records. Retain sanitized evidence.
+related_patterns:
+- UI-003
+- SEARCH-006
+related_heuristics:
+- HEUR-020
+- HEUR-019
+tags:
+- selection_state_conveyed_only_by_color
+references:
+- wcag
+- oracles

@@ -1,0 +1,31 @@
+id: HEUR-011
+name: Challenge ordering assumptions
+schema_version: '1.0'
+knowledge_version: 1.0.0
+status: active
+review_status: needs_human_review
+description: Use distinguishable items to observe the tie-breaking and sequence the contract requires.
+reasoning_principle: Order can affect meaning even when membership is unchanged.
+applicability:
+- The behavior defines an order, priority or event sequence.
+exploration_questions:
+- What breaks when values tie or completion order differs from initiation order?
+compatible_categories:
+- concurrency_timing
+- search_filtering
+- integration
+components:
+- data_table
+- pagination
+- background_job
+operations:
+- sort
+- refresh
+- synchronize
+examples:
+- Page through fixture rows with duplicate sort keys and compare coverage by row ID.
+limitations:
+- Arbitrary order is valid where stable order is outside the contract.
+references:
+- oracles
+- sfdpot

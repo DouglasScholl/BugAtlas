@@ -1,0 +1,62 @@
+id: INPUT-010
+name: Validation Uses Display Precision
+schema_version: '1.0'
+knowledge_version: 1.0.0
+status: active
+review_status: needs_human_review
+category: input_validation
+secondary_categories:
+- business_logic
+description: A limit is checked against a display-rounded value.
+failure_mechanism: The editor feeds a formatted number to validation instead of the domain quantity.
+impact: Actions can be rejected or accepted using a rounded value that differs from the stored amount.
+risk:
+  default: medium
+  rationale: The mismatch can materially change a user decision or require rework.
+applicability:
+  applies_when:
+  - The contract defines different display and calculation precision.
+  does_not_apply_when:
+  - The rule explicitly operates on values rounded for display.
+  components:
+  - numeric_input
+  - form
+  operations:
+  - update
+  - submit
+  conditions:
+  - boundary_values
+  - dependent_values
+  domains:
+  - erp
+signals:
+- Two inputs show the same rounded number but straddle an eligibility threshold.
+hypotheses:
+- Rounding masks which side of the actual threshold a value occupies.
+exploration:
+- Enter two fixture values with identical display text but on opposite sides of the documented bound.
+- Compare acceptance against exact input precision.
+oracles:
+- basis: independent_calculation
+  check: Evaluate the documented bound with the required precision and rounding stage.
+  uncertainty: Verify that the submission path supports both entered values.
+expected_behavior: The check uses the precision required by the underlying rule.
+evidence:
+- Exact inputs
+- Display values
+- Bound and comparison
+false_positives:
+- The product may normalize numbers to the displayed precision before creating a record.
+safety:
+- Use only authorized test environments and synthetic records. Retain sanitized evidence.
+related_patterns:
+- RULE-001
+- INPUT-004
+related_heuristics:
+- HEUR-007
+- HEUR-019
+tags:
+- validation_uses_display_precision
+references:
+- istqb
+- oracles

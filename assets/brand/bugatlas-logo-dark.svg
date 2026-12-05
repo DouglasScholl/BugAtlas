@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 112" role="img" aria-labelledby="title">
+  <title id="title">BugAtlas — Give AI agents the instincts of a QA engineer</title>
+  <g transform="translate(8 8)">
+    <path d="M48 5C27 5 11 21 11 42c0 26 37 49 37 49s37-23 37-49C85 21 69 5 48 5Z" fill="#F3F6FA"/>
+    <path d="M48 17c-14 0-25 11-25 25 0 17 25 34 25 34s25-17 25-34c0-14-11-25-25-25Z" fill="none" stroke="#0D806F" stroke-width="4"/>
+    <circle cx="48" cy="42" r="8" fill="#C94F3D"/>
+    <path d="M48 27v7m0 16v7m-15-15h7m16 0h7" stroke="#102338" stroke-width="3" stroke-linecap="round"/>
+    <path d="m44 42 3 3 6-7" fill="none" stroke="#F3F6FA" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <text x="116" y="55" fill="#F3F6FA" font-family="Inter,Arial,sans-serif" font-size="42" font-weight="700" letter-spacing="-1">BugAtlas</text>
+  <text x="118" y="81" fill="#C1D0DC" font-family="Inter,Arial,sans-serif" font-size="14" font-weight="500">Give AI agents the instincts of a QA engineer.</text>
+</svg>

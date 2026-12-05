@@ -1,0 +1,29 @@
+id: HEUR-012
+name: Sample interactions
+schema_version: '1.0'
+knowledge_version: 1.0.0
+status: active
+review_status: needs_human_review
+description: Select meaningful combinations that exercise the relationships between factors.
+reasoning_principle: A factor that passes alone may fail only in combination with another factor.
+applicability:
+- Constraints and candidate factors can be stated explicitly.
+exploration_questions:
+- Which feasible pairs merit sampling, and which higher-order risks need separate coverage?
+compatible_categories:
+- business_logic
+- search_filtering
+- date_localization
+components:
+- form
+- search_field
+- dashboard
+operations:
+- filter
+- submit
+examples:
+- Combine filter mode, data visibility and page size in a small constrained matrix.
+limitations:
+- Pair coverage leaves interactions involving three or more factors unproven.
+references:
+- nist

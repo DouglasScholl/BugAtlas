@@ -2,7 +2,14 @@
 
 ## Current implementation
 
-The installable package includes a local YAML knowledge catalog loader and developer CLI. Contributors edit records in `knowledge/`. The Python loader separates discovery, bounded safe parsing, strict Pydantic contracts and catalog-wide validation. It exposes an ID-ordered snapshot and field-specific diagnostics. [Catalog guide](../knowledge/README.md) · [Schemas](../knowledge/schemas/README.md)
+The installable package includes the local YAML catalog, combination rules, Agent Skills, CLI,
+retrieval engine, MCP server and session services. Contributors edit canonical records in
+`knowledge/` and `skills/`; CI verifies their package resource copies remain synchronized.
+Catalog loading uses package resource discovery by default and explicit paths for overrides.
+The Python loader separates discovery, bounded safe parsing, strict Pydantic contracts and
+catalog-wide validation. It exposes an ID-ordered snapshot and field-specific diagnostics.
+[Catalog guide](../knowledge/README.md) · [Schemas](../knowledge/schemas/README.md) ·
+[Installation and storage](INSTALLATION.md)
 
 `bugatlas.knowledge.load_catalog(Path(...))` takes a knowledge directory and returns the taxonomy and tuples of typed patterns and heuristics. If validation fails it raises `CatalogValidationError` with sorted `CatalogIssue` records. The CLI and the retrieval service call this interface. The retrieval service indexes the validated snapshot by stable IDs and facets in a disposable SQLite FTS5 file. It computes ranking, exclusions, explanations and related knowledge through a typed API. [Retrieval guide](RETRIEVAL.md)
 
@@ -18,12 +25,18 @@ The agent retains control of investigations. The engine and new MCP tools are st
 The Phase 07 [session service](SESSIONS.md) persists charters, versioned context and
 evidence-linked outcomes in a dedicated SQLite store. It derives coverage and recommendations
 from recorded scope and opportunities and uses the retrieval and heuristic engines when available.
+The agent coordinates BugAtlas Skills, BugAtlas MCP and optional Playwright MCP: BugAtlas provides
+exploratory intelligence, while Playwright supplies browser automation. Browser interaction remains
+outside the BugAtlas runtime.
 
 ## Module boundaries
 
-The catalog, caller-supplied context, retrieval, heuristic engine, MCP, skills and session boundaries are implemented. The roadmap determines when the remaining interfaces become part of the package.
+The catalog, caller-supplied context, retrieval, heuristic engine, MCP, skills, sessions and
+package entry points are implemented. User cache and data paths are selected separately for
+the host platform. Derived indexes remain disposable; persistent sessions migrate in place.
+The roadmap determines when remaining interfaces become part of the package.
 
-| Module | Responsibility and planned contract |
+| Module | Responsibility and current implementation |
 | --- | --- |
 | Knowledge Catalog | Load and validate versioned YAML taxonomy, patterns and heuristics. Expose typed records with stable IDs and structured diagnostics. |
 | Context Analysis | Represent agent-supplied features, roles, states and constraints as typed application context. Preserve unknowns explicitly. |
@@ -36,7 +49,7 @@ The catalog, caller-supplied context, retrieval, heuristic engine, MCP, skills a
 | Agent Skills | Provide six portable procedures for bounded functional QA and on-demand references. Validate source distributions and offline behavioral evaluation records. [ADR 0007](decisions/0007-portable-agent-skills.md) |
 | Benchmark Framework | Run controlled comparisons on authorized, intentionally defective fixtures. Record versions, budgets, scenarios, matching rules and observed outcomes. The benchmark consumes the supported interfaces. |
 
-## Planned data flow
+## Data flow
 
 1. Contributors author human-readable YAML. Catalog validation checks schemas, controlled vocabularies and referential integrity before returning the source snapshot. The retrieval phase can then build a local index.
 2. An agent supplies application characteristics. Context Analysis validates the input and preserves unknowns for filtering and ranking.

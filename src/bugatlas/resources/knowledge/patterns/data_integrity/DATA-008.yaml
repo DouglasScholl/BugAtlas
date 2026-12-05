@@ -1,0 +1,62 @@
+id: DATA-008
+name: Clone Shares Mutable Child Records
+schema_version: '1.0'
+knowledge_version: 1.0.0
+status: active
+review_status: needs_human_review
+category: data_integrity
+secondary_categories:
+- state_workflow
+description: A copy and its source share children that should be independent.
+failure_mechanism: The copy duplicates the parent while retaining child references.
+impact: Editing a copied record can unintentionally change the original.
+risk:
+  default: high
+  rationale: The scenario can silently compromise a durable result or block an important task.
+applicability:
+  applies_when:
+  - Clone promises an independent editable copy of the nested values.
+  does_not_apply_when:
+  - The copied record intentionally points to shared reference data.
+  components:
+  - workflow
+  - form
+  operations:
+  - create
+  - update
+  conditions:
+  - dependent_values
+  - equivalent_paths
+  domains:
+  - document_management
+signals:
+- Editing the copy changes a child when reading the source.
+hypotheses:
+- A shallow copy holds the source's mutable child identity.
+exploration:
+- Clone a disposable record with one owned and one shared fixture child.
+- Edit the owned child in the copy and reread both records.
+oracles:
+- basis: state_invariant
+  check: Children specified as owned copies can change independently.
+  uncertainty: Shared dictionaries and immutable attachments may intentionally retain identity.
+expected_behavior: Updates to copied owned children leave the source unchanged.
+evidence:
+- Parent and child IDs
+- Edited value
+- Both reopened values
+false_positives:
+- A reference link is shared by definition and is different from a copied child.
+safety:
+- Use only authorized test environments and synthetic records. Retain sanitized evidence.
+related_patterns:
+- DATA-003
+- DATA-012
+related_heuristics:
+- HEUR-017
+- HEUR-019
+tags:
+- clone_shares_mutable_child_records
+references:
+- crud
+- oracles

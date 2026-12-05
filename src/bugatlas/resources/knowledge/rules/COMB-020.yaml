@@ -1,0 +1,35 @@
+id: "COMB-020"
+name: "Restore required attributes with the record"
+schema_version: "1.0"
+knowledge_version: "1.0.0"
+status: "active"
+review_status: "needs_human_review"
+category: "data_integrity"
+mechanism: "restore_required_attribute_integrity"
+description: "A record may return through the supported restore workflow while losing required attributes."
+reasoning_principle: "Use the restore contract to identify properties that should survive versus regenerate."
+requires:
+  components: ["form","workflow"]
+  operations: ["restore","read"]
+  facts: ["existing_record","durable_read"]
+optional_signals:
+  facts: ["documented_rule"]
+conditions: ["historical_data"]
+patterns: ["DATA-009"]
+heuristics: ["HEUR-017","HEUR-005"]
+hypothesis: "During {operations} on {components}, consider {condition}. A record may return through the supported restore workflow while losing required attributes."
+investigation: "Record a small baseline of documented required fields on a dedicated fixture and compare them after its permitted restore."
+oracle:
+  basis: "documented_contract"
+  check: "Use the restore contract to identify properties that should survive versus regenerate."
+  uncertainty: "System-managed timestamps or versions may intentionally be regenerated."
+evidence: ["Fixture alias and required baseline and restored values."]
+prerequisites: ["A dedicated record and authorized restore of that record."]
+impact: "A restored record may be incomplete for downstream operations."
+risk:
+  default: "high"
+  rationale: "A restored record may be incomplete for downstream operations."
+alternatives: ["System-managed timestamps or versions may intentionally be regenerated."]
+safety: ["Use only authorized functional workflows and dedicated synthetic data. Confirm prerequisites and scope before taking any action."]
+cost: "medium"
+references: ["oracles","exploratory"]

@@ -81,12 +81,17 @@ checkpoint, report and persisted state. It verifies no browser interactions were
 invented. The existing session integration suite covers concurrent writes, stale
 revisions, idempotency and rollback.
 
-On Linux with CPython 3.12.14, the full repository suite passed **220 tests** with
-**3,048 of 3,179 statements covered (96%)**. The session service reached 91%, session
-models 96%, session store 92%, session MCP adapter 97%, and MCP server 92%. Ruff lint
-and formatting, strict Mypy, all 100 pattern and 25 heuristic catalog validation, all
-six skill checks and 24 evaluation fixtures, the hypothesis smoke evaluation, and
-repository template validation passed. Hosted CI has not run yet.
+On the initial task base (Linux, CPython 3.12.14), 220 tests passed with 96% package
+coverage. After syncing with the current Phase 09.3 base, 228 tests passed with **3,240
+of 3,520 statements covered (92%)**. Session service coverage was 91%, session models
+96%, session store 84%, session MCP adapter 97%, and MCP server 92%.
+
+On the current base, Ruff lint and formatting, strict Mypy, package resource validation,
+catalog/rule/skill validation, 24 skill evaluation fixtures, hypothesis and retrieval
+smokes, index build/validation, official MCP and session recovery demos, and repository
+template validation passed. The Linux wheel and sdist were built and validated, then
+installed and smoke tested outside the checkout. Wheel install, sdist install, uv tool
+install and uvx passed. Hosted checks for PR #13 have not yet run.
 
 ## Remaining evidence
 

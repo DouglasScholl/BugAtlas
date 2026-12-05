@@ -1,0 +1,65 @@
+id: RECOV-005
+name: Partial Batch Retry Reprocesses Successful Items
+schema_version: '1.0'
+knowledge_version: 1.1.0
+status: active
+review_status: needs_human_review
+category: resilience
+secondary_categories:
+- data_integrity
+description: An advertised failed-items retry includes rows already confirmed as successful.
+failure_mechanism: Recovery reconstructs work from the whole batch rather than failed item IDs.
+impact: Retrying failed parts can repeat already completed effects.
+risk:
+  default: high
+  rationale: A failed-items retry can replay effects on rows the user already saw complete.
+applicability:
+  applies_when:
+  - The batch exposes item outcomes and a failed-item retry.
+  does_not_apply_when:
+  - The retry intentionally reruns all items under an effective deduplication rule.
+  components:
+  - workflow
+  - background_job
+  operations:
+  - submit
+  - retry
+  conditions:
+  - partial_completion
+  - repeated_interaction
+  domains:
+  - erp
+signals:
+- The retry logs all item IDs even though only one was reported failed.
+hypotheses:
+- The retry ignores the original per-item checkpoint.
+exploration:
+- Use two small fixture rows and fail one via a local test double.
+- Restore the fixture, choose failed-item retry and inspect the final effects per row.
+oracles:
+- basis: state_invariant
+  check: A retry scoped to failed rows does not repeat successful effects.
+  uncertainty: Repeated internal attempts can be valid if observable effects are deduplicated.
+expected_behavior: The intended remaining work completes and prior successful results remain intact.
+evidence:
+- Per-item status before retry
+- Retry scope
+- Final item effects
+false_positives:
+- Some retries replay a whole batch with no duplicated side effects.
+safety:
+- Use only authorized test environments and synthetic records. Retain sanitized evidence.
+- Bound activity to the fixture described. Use approved test controls for timing or failure.
+related_patterns:
+- STATE-008
+- SYNC-002
+related_heuristics:
+- HEUR-008
+- HEUR-013
+tags:
+- partial_batch_retry_reprocesses_successful_items
+references:
+- sbtm
+- istqb
+- oracles
+- sfdpot

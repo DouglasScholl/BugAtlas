@@ -19,7 +19,8 @@ from mcp.client.stdio import stdio_client
 from bugatlas.context import Query
 from bugatlas.retrieval import Retrieval
 
-ROOT = Path(__file__).resolve().parents[1] / "knowledge"
+PROJECT = Path(__file__).resolve().parents[1]
+ROOT = PROJECT / "knowledge"
 QUERY = {
     "text": "a confirmed edit loses one saved field after reopening",
     "components": ["form"],
@@ -28,6 +29,9 @@ QUERY = {
     "limit": 3,
     "diversify": False,
 }
+HYPOTHESIS_QUERY = json.loads(
+    (PROJECT / "evaluation/hypotheses/cases.json").read_text(encoding="utf-8")
+)["cases"][0]["query"]
 
 
 def json_bytes(value: object) -> int:
@@ -51,6 +55,8 @@ async def demonstrate(root: Path, directory: Path, *, smoke: bool) -> dict:
             str(root),
             "--index",
             str(index),
+            "--session-store",
+            str(directory / "sessions.sqlite3"),
         ],
     )
     startup: dict[str, float] = {}
@@ -104,6 +110,12 @@ async def demonstrate(root: Path, directory: Path, *, smoke: bool) -> dict:
                     "query": QUERY,
                 },
             )
+            hypotheses = await call(
+                "generate_test_hypotheses", {"query": HYPOTHESIS_QUERY}
+            )
+            if not hypotheses["results"]:
+                raise RuntimeError("MCP hypothesis generation returned no candidates.")
+            transcript["generate_test_hypotheses"] = hypotheses
             detailed = await call(
                 "search_bug_patterns", {"query": {**QUERY, "detail": "detailed"}}
             )

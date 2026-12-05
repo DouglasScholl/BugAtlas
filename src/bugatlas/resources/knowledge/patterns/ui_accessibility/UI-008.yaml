@@ -1,0 +1,63 @@
+id: UI-008
+name: Essential Row Action Requires Hover
+schema_version: '1.0'
+knowledge_version: 1.0.0
+status: active
+review_status: needs_human_review
+category: ui_accessibility
+secondary_categories:
+- permissions_roles
+description: A row action is available with hover but absent through another supported input mode.
+failure_mechanism: Visibility and focusability are bound solely to pointer hover state.
+impact: Keyboard or touch users can lose an essential part of an authorized task.
+risk:
+  default: medium
+  rationale: The mismatch can materially change a user decision or require rework.
+applicability:
+  applies_when:
+  - The authorized action is expected to be operable without pointer hover.
+  does_not_apply_when:
+  - An equivalent documented action is readily reachable elsewhere in that context.
+  components:
+  - data_table
+  - navigation
+  operations:
+  - navigate
+  - read
+  conditions:
+  - assistive_input
+  - dependent_values
+  domains:
+  - generic_web
+signals:
+- The action works with a pointer but skips keyboard navigation.
+hypotheses:
+- Hover reveals the only action while focus fails to reveal or reach it.
+exploration:
+- Open a fixture row with an intended action.
+- Compare pointer discovery with the documented keyboard path and inspect available alternatives.
+oracles:
+- basis: accessibility_standard
+  check: Evaluate equivalent keyboard operability against the applicable WCAG Keyboard requirement.
+  uncertainty: An alternate supported control can provide the same function.
+expected_behavior: The legitimate action is discoverable and operable via a supported keyboard path.
+evidence:
+- Authorized role
+- Pointer path
+- Keyboard path and alternatives
+false_positives:
+- An equivalent context menu may supply all same functionality.
+safety:
+- Use only authorized test environments and synthetic records. Retain sanitized evidence.
+related_patterns:
+- ROLE-001
+- UI-006
+related_heuristics:
+- HEUR-020
+- HEUR-025
+tags:
+- essential_row_action_requires_hover
+references:
+- wcag
+- istqb
+- oracles

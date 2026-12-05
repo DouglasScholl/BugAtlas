@@ -1,0 +1,63 @@
+id: RULE-001
+name: Rounding Happens at Wrong Calculation Stage
+schema_version: '1.0'
+knowledge_version: 1.0.0
+status: active
+review_status: needs_human_review
+category: business_logic
+secondary_categories:
+- data_integrity
+description: A total differs because intermediate values are rounded at the wrong stage.
+failure_mechanism: The calculation rounds each line where the specification requires rounding the sum,
+  or the reverse.
+impact: A small line-level difference can accumulate into a financial mismatch.
+risk:
+  default: high
+  rationale: The scenario can silently compromise a durable result or block an important task.
+applicability:
+  applies_when:
+  - The contract fixes rounding precision, mode and stage.
+  does_not_apply_when:
+  - The only rule is rounding whatever total the upstream system supplied.
+  components:
+  - numeric_input
+  - dashboard
+  operations:
+  - submit
+  - read
+  conditions:
+  - boundary_values
+  - dependent_values
+  domains:
+  - ecommerce
+signals:
+- Displayed totals differ by the smallest currency unit on fractional lines.
+hypotheses:
+- Per-line rounding loses fractional amounts before aggregation.
+exploration:
+- Construct two synthetic lines whose precise fractions distinguish the two rounding orders.
+- Compute both by hand or with decimal arithmetic and compare.
+oracles:
+- basis: independent_calculation
+  check: Use the stated decimal precision and rounding stage to calculate the expected total.
+  uncertainty: Determine if rounding is per tax group, currency, line or document.
+expected_behavior: The computed and persisted result follows the specified rounding sequence.
+evidence:
+- Exact inputs
+- Rule and both computations
+- Observed totals
+false_positives:
+- Displayed line values may already be rounded for presentation.
+safety:
+- Use only authorized test environments and synthetic records. Retain sanitized evidence.
+related_patterns:
+- INPUT-010
+- RULE-005
+related_heuristics:
+- HEUR-007
+- HEUR-019
+tags:
+- rounding_happens_at_wrong_calculation_stage
+references:
+- istqb
+- oracles

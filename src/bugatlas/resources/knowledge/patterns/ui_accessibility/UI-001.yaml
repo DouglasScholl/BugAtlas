@@ -1,0 +1,63 @@
+id: UI-001
+name: Modal Close Loses Focus Context
+schema_version: '1.0'
+knowledge_version: 1.0.0
+status: active
+review_status: needs_human_review
+category: ui_accessibility
+secondary_categories:
+- state_workflow
+description: Closing a modal sends focus to an unrelated location or nowhere usable.
+failure_mechanism: The dialog loses the invoking control reference during rendering.
+impact: Keyboard users can lose their position in a long interaction.
+risk:
+  default: medium
+  rationale: The mismatch can materially change a user decision or require rework.
+applicability:
+  applies_when:
+  - The modal is keyboard operable and has a stable logical return location.
+  does_not_apply_when:
+  - The action removes the invoker and a documented logical successor receives focus.
+  components:
+  - modal
+  - navigation
+  operations:
+  - cancel
+  - navigate
+  conditions:
+  - assistive_input
+  - unexpected_navigation
+  domains:
+  - generic_web
+signals:
+- After closing, the next keyboard action starts at the page beginning.
+hypotheses:
+- Focus restoration refers to a removed node instead of a logical target.
+exploration:
+- Open a fixture dialog from the keyboard.
+- Cancel it and inspect the focused item and next tab stop.
+oracles:
+- basis: accessibility_standard
+  check: Evaluate whether the post-close focus sequence preserves meaning and operability under WCAG focus
+    order guidance.
+  uncertainty: Confirm the relevant standard and whether the original control still exists.
+expected_behavior: Focus returns to the invoker or an appropriate location for the next task.
+evidence:
+- Opening control
+- Close method
+- Focus and next tab stop
+false_positives:
+- A newly created item can be a more appropriate focus target than the invoker.
+safety:
+- Use only authorized test environments and synthetic records. Retain sanitized evidence.
+related_patterns:
+- UI-002
+- STATE-011
+related_heuristics:
+- HEUR-020
+- HEUR-023
+tags:
+- modal_close_loses_focus_context
+references:
+- wcag
+- sfdpot

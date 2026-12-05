@@ -1,0 +1,65 @@
+id: SYNC-004
+name: Unknown External Status Treated as a Valid Terminal State
+schema_version: '1.0'
+knowledge_version: 1.0.0
+status: active
+review_status: needs_human_review
+category: integration
+secondary_categories:
+- state_workflow
+description: An external status outside the supported mapping is interpreted as a valid terminal state.
+failure_mechanism: The adapter uses a default enum member for unmapped values.
+impact: An unrecognized upstream change can close or reroute work with no meaningful decision.
+risk:
+  default: high
+  rationale: The scenario can silently compromise a durable result or block an important task.
+applicability:
+  applies_when:
+  - The integration defines a handling policy for unknown external statuses.
+  does_not_apply_when:
+  - A specifically documented fallback intentionally maps unknown statuses to a terminal state.
+  components:
+  - integration_adapter
+  - workflow
+  operations:
+  - synchronize
+  - read
+  conditions:
+  - configuration_change
+  - dependent_values
+  domains:
+  - helpdesk
+signals:
+- The local fixture closes when a test double emits an unrecognized label.
+hypotheses:
+- A missing mapping takes the same branch as a known terminal mapping.
+exploration:
+- Send small fixture events with known and unknown statuses through a local adapter.
+- Compare resulting status and diagnostic handling.
+oracles:
+- basis: documented_contract
+  check: Compare the mapped and unmapped cases with the configured mapping and fallback policy.
+  uncertainty: Determine whether unknown values should be quarantined, preserved or reported.
+expected_behavior: Unknown external values follow the declared safe fallback without inventing a mapped
+  decision.
+evidence:
+- Input status
+- Mapping version
+- Local status and diagnostic
+false_positives:
+- A specific alternate spelling can be a configured alias.
+safety:
+- Use only authorized test environments and synthetic records. Retain sanitized evidence.
+- Bound activity to the fixture described. Use approved test controls for timing or failure.
+related_patterns:
+- STATE-005
+- FILE-002
+related_heuristics:
+- HEUR-001
+- HEUR-015
+tags:
+- unknown_external_status_treated_as_a_valid_terminal_state
+references:
+- sfdpot
+- crud
+- istqb

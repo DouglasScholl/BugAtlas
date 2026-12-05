@@ -1,0 +1,63 @@
+id: TIME-007
+name: All Day Date Moves After Zone Change
+schema_version: '1.0'
+knowledge_version: 1.0.0
+status: active
+review_status: needs_human_review
+category: date_localization
+secondary_categories:
+- data_integrity
+description: A zone-independent date is stored or read as an instant.
+failure_mechanism: Midnight conversion applies a time zone shift to a plain calendar date.
+impact: An all-day reminder can appear on the previous or following calendar date.
+risk:
+  default: medium
+  rationale: The mismatch can materially change a user decision or require rework.
+applicability:
+  applies_when:
+  - The event is explicitly an all-day date intended to remain invariant across supported views.
+  does_not_apply_when:
+  - The item is an instant showing a date localized for each viewer.
+  components:
+  - date_picker
+  - workflow
+  operations:
+  - create
+  - read
+  conditions:
+  - timezone_variation
+  - configuration_change
+  domains:
+  - scheduling
+signals:
+- Two authorized views show different dates for the same all-day fixture.
+hypotheses:
+- Readback treats the plain date as UTC midnight and localizes it.
+exploration:
+- Create one fictitious all-day date and compare normal views using zones on both sides of UTC.
+- Include a timed fixture as a control.
+oracles:
+- basis: documented_contract
+  check: The all-day date retains the declared calendar date where semantics are date-only.
+  uncertainty: Some shared calendars intentionally anchor all-day events to one organizer zone.
+expected_behavior: Date-only values remain stable under the declared display policy.
+evidence:
+- Event kind
+- Configured zones
+- Dates and timed control
+false_positives:
+- Timed events may correctly shift dates when re-rendered.
+safety:
+- Use only authorized test environments and synthetic records. Retain sanitized evidence.
+related_patterns:
+- TIME-001
+- TIME-004
+related_heuristics:
+- HEUR-009
+- HEUR-023
+tags:
+- all_day_date_moves_after_zone_change
+references:
+- metamorphic
+- oracles
+- sfdpot

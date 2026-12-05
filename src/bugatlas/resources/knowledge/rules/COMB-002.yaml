@@ -1,0 +1,35 @@
+id: "COMB-002"
+name: "Recompute derived values after a configuration change"
+schema_version: "1.0"
+knowledge_version: "1.0.0"
+status: "active"
+review_status: "needs_human_review"
+category: "data_integrity"
+mechanism: "configuration_derived_projection"
+description: "A historical record may display a derived value inconsistent with the configuration version that applies to it."
+reasoning_principle: "Calculate the derived value from the documented applicability date and inputs."
+requires:
+  components: ["form","data_table"]
+  operations: ["update","read"]
+  facts: ["existing_record","supported_configuration","documented_rule"]
+optional_signals:
+  facts: ["feature_dependency","durable_read"]
+conditions: ["configuration_change","historical_data"]
+patterns: ["DATA-004","RULE-006"]
+heuristics: ["HEUR-014","HEUR-010"]
+hypothesis: "During {operations} on {components}, consider {condition}. A historical record may display a derived value inconsistent with the configuration version that applies to it."
+investigation: "Compare the same synthetic record before and after one permitted fixture configuration change, using the applicable version for each representation."
+oracle:
+  basis: "independent_calculation"
+  check: "Calculate the derived value from the documented applicability date and inputs."
+  uncertainty: "The product may intentionally pin prior records to historical configuration."
+evidence: ["Configuration version, effective date, original inputs and both derived values."]
+prerequisites: ["A dedicated configurable fixture and an existing synthetic record affected by it."]
+impact: "Reports that use the derived value may disagree with the record."
+risk:
+  default: "high"
+  rationale: "Reports that use the derived value may disagree with the record."
+alternatives: ["The product may intentionally pin prior records to historical configuration."]
+safety: ["Use only authorized functional workflows and dedicated synthetic data. Confirm prerequisites and scope before taking any action."]
+cost: "medium"
+references: ["oracles","exploratory","nist"]

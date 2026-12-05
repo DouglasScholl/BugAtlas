@@ -1,0 +1,64 @@
+id: RACE-006
+name: Competing Decisions Both Finalize
+schema_version: '1.0'
+knowledge_version: 1.0.0
+status: active
+review_status: needs_human_review
+category: concurrency_timing
+secondary_categories:
+- state_workflow
+description: Two mutually exclusive decisions both appear successful.
+failure_mechanism: Each handler validates against the same pending revision before either commits.
+impact: Downstream actors can receive contradictory decisions for one review cycle.
+risk:
+  default: high
+  rationale: The scenario can silently compromise a durable result or block an important task.
+applicability:
+  applies_when:
+  - Only one decision is allowed for the same decision slot.
+  does_not_apply_when:
+  - The workflow intentionally records independent votes.
+  components:
+  - workflow
+  - notification
+  operations:
+  - approve
+  - reject
+  conditions:
+  - multiple_sessions
+  - conflicting_changes
+  domains:
+  - helpdesk
+signals:
+- One cycle has both approved and rejected side effects with no supersession.
+hypotheses:
+- State and revision checks are not enforced at the decision commitment point.
+exploration:
+- Use two explicitly authorized synthetic reviewers of the same decision slot.
+- Coordinate one approve and one reject using a bounded fixture barrier.
+oracles:
+- basis: state_invariant
+  check: Only the allowed terminal effect is effective for a single decision slot and revision.
+  uncertainty: A pending vote can be acknowledged without becoming the final decision.
+expected_behavior: The losing action is reconciled or rejected without contradictory committed effects.
+evidence:
+- Review revision
+- Decision attempts
+- Final result and test notifications
+false_positives:
+- Multiple votes can be valid when an aggregator decides later.
+safety:
+- Use only authorized test environments and synthetic records. Retain sanitized evidence.
+- Bound activity to the fixture described. Use approved test controls for timing or failure.
+related_patterns:
+- STATE-001
+- STATE-007
+related_heuristics:
+- HEUR-003
+- HEUR-011
+tags:
+- competing_decisions_both_finalize
+references:
+- istqb
+- oracles
+- sfdpot

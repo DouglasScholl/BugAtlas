@@ -1,0 +1,32 @@
+id: HEUR-023
+name: Vary product context
+schema_version: '1.0'
+knowledge_version: 1.0.0
+status: active
+review_status: needs_human_review
+description: Select a change in structure, function, data, platform, operations or time that could affect
+  the behavior.
+reasoning_principle: A target can behave differently when a surrounding product dimension shifts.
+applicability:
+- The user goal can be held constant across an approved context change.
+exploration_questions:
+- Which dimension affects the contract and what stays the same after changing it?
+compatible_categories:
+- date_localization
+- ui_accessibility
+- permissions_roles
+- search_filtering
+components:
+- navigation
+- date_picker
+- authentication_session
+operations:
+- read
+- filter
+- navigate
+examples:
+- Compare a daily view at the same instant under two configured time zones.
+limitations:
+- Context differences can legitimately change who can see an item or which day it belongs to.
+references:
+- sfdpot
