@@ -26,7 +26,7 @@
 | Repository settings | Private visibility verified. Description, topics, and social preview are not yet configured; the connected integration returned HTTP 403 for metadata writes. `main` reports `protected: false`. See [manual configuration steps](GITHUB_SETTINGS.md). |
 | Phase 09.3 implementation | Wheel and sdist include the catalog and six Agent Skills. Zero-configuration MCP startup, cross-platform user storage, skill install/remove, doctor, private CI and manual non-publishing release preparation are implemented. [Private PR #12](https://github.com/DouglasScholl/BugAtlas/pull/12) merged at `523724f`. Python 3.12/3.13/3.14 and macOS package install passed; Windows package install and PR evidence checks failed. No package has been published. Sizes and timings are in [checkpoint](agents/CHECKPOINTS.md#task-010--packaging-and-installation-experience). |
 
-| PR #13 | [Pilot hardening](https://github.com/DouglasScholl/BugAtlas/pull/13) is open. It is being synchronized with main after PR #12 advanced the base. |
+| PR #13 | [Pilot hardening](https://github.com/DouglasScholl/BugAtlas/pull/13) is open. The branch now includes the current main through PR #12; hosted checks and review are pending. |
 | Next priority | Confirm PR #13 checks and obtain independent review; keep Phase 09.4.3 and remaining improvement items pending. |
 
 See the [task board](agents/TASKS.md), [handoff](agents/HANDOFF.md), [roadmap](ROADMAP.md) and [decisions](decisions/README.md), plus [presentation demo notes](DEMO.md). Use Git for the history and update this summary when the state materially changes.

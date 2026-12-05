@@ -80,7 +80,7 @@ Use the [handoff template](../../templates/HANDOFF.md) to record a transfer. Kee
 - Changes — structured pre-execution errors, progressive context patches with opt-in replacement, expanded tool descriptions and focused session-management guidance, official-client STDIO lifecycle regression across server restart.
 - Current-base validation — 228 tests passed on Linux CPython 3.12.14 with 92% package statement coverage. Ruff, strict Mypy, package resource validation, catalog/rule/skill checks, hypothesis/retrieval smokes, index checks, MCP/session demos, template validation, and Linux wheel/sdist install smokes passed. Details are in the [checkpoint](CHECKPOINTS.md#task-011--pilot-hardening-verification).
 - Privacy and scope — no Almost Works source, challenge solution or ground truth was accessed. The regression is synthetic and records zero browser interactions.
-- Pull request — [PR #13](https://github.com/DouglasScholl/BugAtlas/pull/13) is open against the private repository. The original head conflicted with newer main changes; the task branch is being synced and revalidated.
+- Pull request — [PR #13](https://github.com/DouglasScholl/BugAtlas/pull/13) is open against the private repository. The task branch includes current main through PR #12; hosted checks and independent review remain pending.
 - Next action — commit and push the base sync, confirm hosted checks, then obtain independent review before integration. Do not merge while those are absent. Keep Phase 09.4.3 pending.
 ## TASK-008 — Installation and onboarding documentation
 
