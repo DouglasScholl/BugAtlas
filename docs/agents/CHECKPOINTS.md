@@ -13,7 +13,7 @@ Use the [checkpoint template](../../templates/CHECKPOINT.md) after planning, fun
 | TASK-007 | [Session verification](#task-007--session-verification) | `feat/session-coverage-management` | 2026-12-01 |
 | TASK-009 | [Phase 09.2 local validation](#task-009--phase-092-local-validation-2026-12-04) | `docs/github-presentation-and-branding` | 2026-12-04 |
 | TASK-011 | [Pilot session and MCP reliability](#task-011--pilot-hardening-verification) | `fix/pilot-session-and-mcp-reliability` | 2026-12-05 |
-| TASK-012 | [Exploratory intelligence refinement](#task-012--phase-0943-verification) | `940f03121bf587a92104de12773f0491dbadfd27` | 2026-12-05 |
+| TASK-012 | [Exploratory intelligence refinement](#task-012--phase-0943-verification) | `645c41fff0f68fc2ec9fd807b8d9a48a74df8ad1` | 2026-12-05 |
 | TASK-010 | [Packaging and installation experience](#task-010--packaging-and-installation-experience) | `feat/distribution-and-installation` | 2026-12-04 |
 
 Record the full SHA and branch availability. Describe staged and unstaged changes and worktree access. Publish the checkpoint on the authorized branch or in the official tracker. If a session stops unexpectedly, recover the most recent accessible checkpoint using the [protocol](PROTOCOL.md).

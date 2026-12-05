@@ -2,7 +2,7 @@
 
 | Field | Status |
 | --- | --- |
-| Current phase | Phase 09.4.3 — exploratory intelligence refinement; [private PR #14](https://github.com/DouglasScholl/BugAtlas/pull/14) is open on `940f031` |
+| Current phase | Phase 09.4.3 — exploratory intelligence refinement; [private PR #14](https://github.com/DouglasScholl/BugAtlas/pull/14) is open against `main` |
 | Updated | 2026-12-05 |
 | Current distribution | Phase 09.3 packages the catalog and six Agent Skills in wheel and sdist artifacts. The source-checkout guidance and wheel limitation below describe the earlier Phase 09.1 state. See [TASK-010](agents/TASKS.md#task-010--packaging-and-installation-experience). |
 | Integrated in Phase 02 | YAML taxonomy, 100 defect patterns across 12 categories, 25 heuristics, typed catalog loading, validation and statistics CLI, and a catalog validation step in the Python CI matrix. |
