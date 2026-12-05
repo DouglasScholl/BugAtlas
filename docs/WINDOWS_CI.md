@@ -42,3 +42,17 @@ SDK handshake. Resource validation and skill installation also passed with the i
 package directory made read-only on Linux. This is Linux-only evidence. A successful hosted Windows package smoke run
 is still required before this blocker is resolved. Linux and macOS package checks must also
 pass on the new PR head.
+
+## PR #15 follow-up
+
+The first Windows run on PR #15 passed `bugatlas index build`, confirming the original CLI
+failure is fixed. It then failed when the smoke harness ran a plain `python -c` command to
+print the installed package directory. That diagnostic path also contained `Ω`; CPython's
+`cp1252` stdout raised `UnicodeEncodeError` and the command exited with status 1. The smoke
+harness now transfers that path as hexadecimal filesystem bytes, which is ASCII-safe and
+decoded by the parent process. The Windows package smoke must pass on a subsequent run before
+the blocker is considered resolved.
+
+- [PR #15 Windows package run 47543354284](https://github.com/DouglasScholl/BugAtlas/actions/runs/47543354284),
+  job 145746373389. It recorded the index command succeeding, then failed at package path
+  discovery with `UnicodeEncodeError` on U+03A9.
