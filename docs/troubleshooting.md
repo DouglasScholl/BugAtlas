@@ -1,14 +1,16 @@
 # Troubleshooting
 
-Run BugAtlas commands from the repository checkout unless you set explicit paths.
+For repository commands, run from the checkout with `uv run --locked`. Installed wheel and
+source-distribution commands run directly as `bugatlas` and use bundled resources.
 
 ## Python, uv, or package install
 
 - **`uv` is not recognized:** install uv using the [official guide](https://docs.astral.sh/uv/getting-started/installation/) and open a new terminal. On Windows, check `uv --version`; on Linux/macOS use `uv --version`.
 - **Python version is too old:** install Python 3.12 or newer. Check `py --version` on Windows or `python3 --version` on Linux/macOS.
 - **Lockfile error:** run `uv sync --locked` from the checkout and confirm the revision's `uv.lock` is present. Do not remove `--locked` to hide an out-of-sync lockfile.
-- **`bugatlas` cannot find the package:** use `uv run --locked bugatlas ...` from the checkout; the command runs in its project environment.
-- **Wheel install has no catalog/skills:** this is expected for the current wheel. Use the private source checkout installation. No PyPI release is available.
+- **`bugatlas` cannot find the package:** check `uv tool update-shell` and open a new terminal, or use `uv run --locked bugatlas ...` from the checkout.
+- **Private wheel install fails:** confirm the wheel came from a successful `Python distributions` workflow, reinstall with `uv tool install --reinstall --from <wheel> bugatlas`, then run `bugatlas doctor`.
+- **Windows says a file is locked during upgrade:** close the MCP host, identify the BugAtlas process and command line, and stop only that process if it remains. Then rerun the package-manager command. See [Windows safe upgrades](INSTALLATION.md#windows-private-codex-and-safe-upgrades). BugAtlas does not stop processes.
 
 ## Knowledge catalog or SQLite index
 
@@ -29,7 +31,9 @@ Run BugAtlas commands from the repository checkout unless you set explicit paths
 
 ## Agent Skills
 
-- **Skill is not listed:** verify `<skills-parent>/<skill-name>/SKILL.md` exists. Copy the whole folder, refresh skill discovery, and start a new agent conversation.
+- **Skill is not listed:** run `bugatlas skills validate --skill <skill-directory>`, refresh skill discovery, and start a new agent conversation.
+- **Legacy skill conflict:** run `bugatlas skills install --client codex --migrate-legacy --dry-run`. Repeat without `--dry-run` only after reviewing the plan. The installer backs up recognized legacy copies and refuses ambiguous or unrelated directories.
+- **Permission or locked-file error:** close the client using the destination, verify that the chosen directory is writable, and rerun the dry-run. The installer reports whether legacy files were restored after a failed migration.
 - **Skill links are broken:** do not flatten folders. Validate with `uv run --locked bugatlas skills validate --skill <skill-directory>`.
 - **Client activation is uncertain:** ask the client to identify the skill it loaded and follow its host-specific invocation behavior. Skill installation was structurally tested; not all host discovery has been exercised.
 

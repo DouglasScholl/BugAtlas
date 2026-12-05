@@ -20,6 +20,17 @@ Run from the repository root with Python 3.12 or newer and uv installed.
 
 The Python workflow runs on PRs and pushes to `main`, with Python 3.12, 3.13 and 3.14. Each matrix job validates the complete catalog, skill distribution and behavioral evaluation fixtures before running tests. The retained template workflow validates structure and reviews the PR title and evidence. Its PR jobs use the validator from the base commit.
 
+The private distribution workflow runs on Windows, Linux and macOS. It builds wheel and
+source archives, validates resource/archive contents, then installs and exercises each
+artifact outside the checkout. The smoke includes catalog, doctor, skills, index, sessions,
+and the official MCP SDK handshake. To reproduce the Linux job locally:
+
+```sh
+uv build --clear --out-dir dist
+python scripts/validate-distributions.py
+python scripts/smoke-distributions.py
+```
+
 ## Test organization
 
 - [Unit tests](../tests/unit) cover isolated functions and contracts. The package import and version test covers the installed package metadata.
@@ -50,6 +61,13 @@ Phase 09.4.3 adds realistic context normalization and eight cross-domain fiction
 retrieval/hypothesis scenarios. Run
 `uv run --locked python scripts/evaluate-intelligence.py --output evaluation/intelligence/report.json`
 to reproduce the revised results. See [the evaluation and its limits](EXPLORATORY_INTELLIGENCE.md).
+
+Phase 09.4.4 covers Windows console output with a cp1252 regression, Codex default path
+resolution, dry-run behavior, legacy ownership signatures, authorized migration, backups,
+rollback, ambiguity protection, managed updates, and concise lock diagnostics. The hosted
+Windows package install remains the acceptance check for the originally reported failure.
+The distribution smoke also checks package resources and skill installation with a
+read-only installed package directory on Unix-like systems.
 
 ## Definition of Done
 

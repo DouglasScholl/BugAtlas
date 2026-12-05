@@ -22,6 +22,16 @@ bugatlas mcp serve
 The uv tool environment installs BugAtlas and its declared runtime dependencies. The source
 archive is available for package-building workflows and can be installed with pip as well.
 
+On Linux or macOS, quote local artifact paths with double quotes in the same commands. To
+install from the repository instead, clone the private checkout and run:
+
+```sh
+git clone https://github.com/DouglasScholl/BugAtlas.git
+cd BugAtlas
+uv sync --locked
+uv run --locked bugatlas doctor
+```
+
 Other supported local artifact commands:
 
 ```powershell
@@ -90,23 +100,44 @@ Playwright, an AI API key, or network access after installation.
 
 ## Skills
 
-Choose and review the destination before installing. The command prints its exact file
-operations and supports a dry run:
+Codex uses `~/.agents/skills` as the user-level default on Windows, Linux, and macOS. The
+installer prints the resolved destination and exact operations. Preview before installing:
 
 ```powershell
 bugatlas skills list
-bugatlas skills install --client codex --destination "$HOME\.agents\skills" --dry-run
-bugatlas skills install --client codex --destination "$HOME\.agents\skills"
+bugatlas skills install --client codex --dry-run
+bugatlas skills install --client codex
 bugatlas skills uninstall --client codex --destination "$HOME\.agents\skills" --dry-run
 bugatlas skills uninstall --client codex --destination "$HOME\.agents\skills"
 ```
 
-The same commands accept `claude-code`, `cursor`, or `generic`. Use an explicit directory:
-Codex reads project `.agents/skills/` and user `~/.agents/skills/`; Claude Code reads project
-`.claude/skills/` and user `~/.claude/skills/`; Cursor reads project `.agents/skills/` or
-`.cursor/skills/` and user `~/.agents/skills/` or `~/.cursor/skills/`. Start a new client
-session after installation. This installs portable skill files; host-specific activation was
-not tested here.
+For another client, pass its documented destination explicitly. Claude Code uses
+`~/.claude/skills` for the user and `.claude/skills` for a project. Cursor supports
+`~/.cursor/skills` and `~/.agents/skills` for the user and `.cursor/skills` or
+`.agents/skills` in a project. A generic MCP client has no common skill directory, so it
+requires `--destination`. Codex path conventions are documented in the
+[OpenAI CLI guide](https://developers.openai.com/api/reference/cli); see the linked
+[Claude Code](https://code.claude.com/docs/en/skills) and
+[Cursor](https://cursor.com/docs/context/skills) guides for their current conventions.
+Explicit `--destination` always overrides the Codex default. Start a new client session
+after installation. Host discovery has not been exercised by the package smoke tests.
+
+### Migrate legacy BugAtlas skills
+
+If older BugAtlas skills already exist without an ownership manifest, first preview a
+migration, then repeat without `--dry-run` to authorize it:
+
+```powershell
+bugatlas skills install --client codex --migrate-legacy --dry-run
+bugatlas skills install --client codex --migrate-legacy
+```
+
+The installer recognizes a legacy copy only when its `SKILL.md` name matches and its
+files also match known BugAtlas resource paths and content. It backs up each recognized
+directory under `~/.agents/skills.bugatlas-backups/` before replacing it. On an installation
+failure it restores the legacy directories automatically. Directories with unknown files,
+symlinks, or uncertain ownership remain untouched; review and back them up or move them
+yourself before trying again. Dry runs do not create the destination or backups.
 
 Each installed skill has a hidden BugAtlas ownership manifest. Repeating install is safe;
 managed files update by version, unrelated skills are refused, and removal deletes only
@@ -156,11 +187,11 @@ deletes the session database or cache. The index cache can be removed and rebuil
 session history only after making an explicit backup and deleting the documented database
 file yourself.
 
-The wheel is pure Python and tested locally on Linux with CPython 3.12. Windows and macOS
-compatibility are configured for GitHub Actions but remain unverified until those hosted
-jobs complete. Current supported Python metadata is 3.12 and newer.
+The wheel is pure Python. Windows package CI previously exposed a Unicode console encoding
+failure; the verified cause and fix status are in [Windows CI findings](WINDOWS_CI.md).
+Current supported Python metadata is 3.12 and newer.
 
-## Windows: private Codex and optional Playwright MCP
+## Windows: private Codex and safe upgrades
 
 1. Install Python 3.12+, [uv](https://docs.astral.sh/uv/getting-started/installation/), and
    (only for Playwright) Node.js 20+. Sign in to GitHub with access to the private BugAtlas
@@ -172,8 +203,8 @@ jobs complete. Current supported Python metadata is 3.12 and newer.
    $wheel = "$HOME\Downloads\bugatlas-0.1.0.dev0-py3-none-any.whl"
    uv tool install --from $wheel bugatlas
    bugatlas doctor
-   bugatlas skills install --client codex --destination "$HOME\.agents\skills" --dry-run
-   bugatlas skills install --client codex --destination "$HOME\.agents\skills"
+   bugatlas skills install --client codex --dry-run
+   bugatlas skills install --client codex
    ```
 
 3. Open `$HOME\.codex\config.toml` in a text editor and add the BugAtlas TOML entry above,
@@ -186,9 +217,43 @@ jobs complete. Current supported Python metadata is 3.12 and newer.
    args = ["@playwright/mcp@latest"]
    ```
 
-4. Restart Codex and verify BugAtlas tools are listed. Playwright downloads its browser on
-   first use. Run `bugatlas doctor --format json` for local diagnostics. To remove the skills,
-   run `bugatlas skills uninstall --client codex --destination "$HOME\.agents\skills"`.
+4. Restart Codex and verify BugAtlas tools are listed. Run `bugatlas doctor --format json`
+   for local diagnostics. To remove the skills, run
+   `bugatlas skills uninstall --client codex`.
+
+Before upgrading a source-checkout MCP server on Windows, close Codex and wait for its
+BugAtlas process to exit. If it remains, identify the exact process and command line:
+
+```powershell
+Get-CimInstance Win32_Process |
+  Where-Object { $_.CommandLine -match 'bugatlas(\.exe)? mcp serve' } |
+  Select-Object ProcessId, Name, CommandLine
+```
+
+Check that the process belongs to BugAtlas, then stop only that PID if necessary:
+
+```powershell
+Stop-Process -Id <PID>
+```
+
+From the repository checkout, update and validate:
+
+```powershell
+git pull --ff-only
+uv sync --locked
+uv run --locked bugatlas skills install --client codex --dry-run
+uv run --locked bugatlas skills install --client codex
+uv run --locked bugatlas doctor
+uv run --locked bugatlas knowledge validate
+uv run --locked bugatlas skills validate
+```
+
+Restart Codex after validation and confirm its MCP tools are available. If `uv sync` reports
+that Windows cannot replace `bugatlas.exe` or another file, close the host and stop only the
+identified BugAtlas server process, then retry. BugAtlas does not terminate processes. A
+lock reported by uv or another package manager is an external package-manager error; the CLI
+can only explain locks encountered while it manages skills. Preserve the error output and
+confirm it names the executable before taking action.
 
 The Playwright entry is independent. Removing it does not affect BugAtlas. BugAtlas does not
 change Codex configuration automatically.

@@ -4,26 +4,27 @@ This is the recommended first host. Codex MCP configuration uses TOML in `~/.cod
 
 ## Install skills
 
-From the BugAtlas checkout, copy full folders. User scope:
+Install from a source checkout or the private package. The Codex user-level directory defaults
+to `~/.agents/skills`; preview and install with the BugAtlas CLI:
 
 **PowerShell**
 
 ```powershell
 $skills = Join-Path $HOME ".agents\skills"
-New-Item -ItemType Directory -Force $skills | Out-Null
-Copy-Item -Recurse -Force .\skills\* $skills
+uv run --locked bugatlas skills install --client codex --dry-run
+uv run --locked bugatlas skills install --client codex
 uv run --locked bugatlas skills validate --skill (Join-Path $skills "exploratory-testing")
 ```
 
 **Linux/macOS**
 
 ```sh
-mkdir -p "$HOME/.agents/skills"
-cp -R skills/* "$HOME/.agents/skills/"
+uv run --locked bugatlas skills install --client codex --dry-run
+uv run --locked bugatlas skills install --client codex
 uv run --locked bugatlas skills validate --skill "$HOME/.agents/skills/exploratory-testing"
 ```
 
-For one project only, copy `skills/*` into that project's `.agents/skills/` directory. Do not flatten each skill: its `SKILL.md`, references, and assets must remain together.
+Use `--destination <directory>` to override the default. For other clients, set their documented directory explicitly. A migration from older BugAtlas folders requires `--migrate-legacy`; preview with `--dry-run` before authorizing it. Do not flatten each skill: its `SKILL.md`, references, and assets must remain together.
 
 ## Register BugAtlas and Playwright MCP
 

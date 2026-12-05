@@ -16,7 +16,11 @@ catalog-wide validation. It exposes an ID-ordered snapshot and field-specific di
 The Phase 05 [Agent Skills](AGENT_SKILLS.md) compose a scoped exploration, retrieval,
 investigation and reporting workflow from portable files. The agent maintains temporary
 notes and coordinates optional BugAtlas MCP and Playwright MCP connections independently.
-The Python CLI validates skill distribution and offline evaluation inputs.
+The Python CLI validates skill distribution and offline evaluation inputs. The installer
+tracks managed file hashes, defaults Codex to its documented user skills directory, and
+requires an explicit, previewable migration for recognized legacy copies. Ambiguous or
+unrelated directories remain untouched. [ADR 0013](decisions/0013-safe-skill-migration-and-destination-defaults.md)
+records this policy.
 
 The Phase 06 [heuristic engine](HEURISTIC_ENGINE.md) validates source YAML rules against the
 same catalog and composes hypotheses from normalized context and compatible authored variants.

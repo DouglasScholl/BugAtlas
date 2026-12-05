@@ -13,6 +13,7 @@ Allocate sequential IDs such as `TASK-001` in coordination with task owners. Use
 | [TASK-007](#task-007--persistent-sessions-and-coverage) | Persistent sessions and coverage | High | `REVIEW` | Phase 07 session | `feat/session-coverage-management` | 2026-12-01 |
 | [TASK-011](#task-011--pilot-session-and-mcp-reliability) | Pilot session and MCP reliability | High | `REVIEW` | Phase 09.4.2 session | `fix/pilot-session-and-mcp-reliability` | 2026-12-05 |
 | [TASK-012](#task-012--exploratory-intelligence-refinement) | Exploratory intelligence refinement | High | `REVIEW` | Phase 09.4.3 session | `fix/exploratory-intelligence-refinement` | 2026-12-05 |
+| [TASK-013](#task-013--installation-usability-and-windows-ci) | Installation, usability and Windows CI | High | `IN_PROGRESS` | Current session | `fix/windows-ci-installation-and-usability` | 2026-12-05 |
 | [TASK-008](#task-008--installation-and-onboarding-documentation) | Installation and onboarding documentation | High | `REVIEW` | Current session | `docs/installation-and-onboarding` | 2026-12-04 |
 | [TASK-009](#task-009--github-presentation-and-visual-identity) | GitHub presentation and visual identity | High | `REVIEW` | Phase 09.2 session | `docs/github-presentation-and-branding` | 2026-12-04 |
 | [TASK-010](#task-010--packaging-and-installation-experience) | Packaging and installation experience (Phase 09.3) | High | `REVIEW` | Phase 09.3 session | `feat/distribution-and-installation` | 2026-12-04 |
@@ -98,7 +99,7 @@ Allocate sequential IDs such as `TASK-001` in coordination with task owners. Use
   - [x] Update only session reliability guidance in the relevant Agent Skill references.
   - [x] Pass the full repository quality gates and record measured package coverage.
   - [ ] Obtain hosted CI and independent review before integration.
-- Status — implementation was integrated by [PR #13](https://github.com/DouglasScholl/BugAtlas/pull/13) at `3029dd68e5b5335e5b70679df9fd72613ed16a96`. Python 3.12/3.13/3.14, Linux/macOS package install, and template checks passed; Windows package smoke failed at the same step that failed on merged PR #12. The hosted log endpoint returned HTTP 403, so its root cause is unavailable. PR review history was empty; retain this as a governance follow-up. No Almost Works source, challenge solution or ground truth was accessed. Phase 09.4.3 is tracked by TASK-012.
+- Status — implementation was integrated by [PR #13](https://github.com/DouglasScholl/BugAtlas/pull/13) at `3029dd68e5b5335e5b70679df9fd72613ed16a96`. Python 3.12/3.13/3.14, Linux/macOS package install, and template checks passed; Windows package smoke failed at the same step as on PR #14. Retrieved logs confirm `cp1252` could not print U+03A9 from the temporary path. PR review history was empty; retain this governance follow-up. No Almost Works source, challenge solution or ground truth was accessed. Phase 09.4.3 is tracked by TASK-012.
 ## TASK-008 — Installation and onboarding documentation
 
 - Scope — Installation audit, concise English and Brazilian Portuguese READMEs, OS-specific source-checkout instructions, MCP/skills host guides, first-session tutorial, prompt cookbook, Almost Works demonstration guidance, troubleshooting, and clean-install verification.
@@ -156,9 +157,9 @@ Markdown lacks atomic claiming. Coordinate claims through the Orchestrator. For 
 - Local validation — 227 tests passed; Ruff, formatting and Mypy passed. Current wheel and
   sdist were installed in isolated paths with spaces and Unicode; pip, pipx, uv tool install,
   uvx, doctor, storage initialization and SDK MCP handshake passed. See checkpoint.
-- Integration — [private PR #12](https://github.com/DouglasScholl/BugAtlas/pull/12) is open;
-  hosted runs had not appeared when recorded. No publication occurred, and merge is pending
-  checks and independent review.
+- Integration — [private PR #12](https://github.com/DouglasScholl/BugAtlas/pull/12) merged
+  at `523724f`. No publication occurred. The later PR #13 and #14 logs established a
+  Windows console encoding failure in the distribution smoke test; see TASK-013.
 
 ## TASK-012 — Exploratory intelligence refinement
 
@@ -167,5 +168,15 @@ Markdown lacks atomic claiming. Coordinate claims through the Orchestrator. For 
 - Implementation — common taxonomy aliases and bounded unknown-facet diagnostics; context-first incompatible ranking; hypothesis prerequisite emphasis; estimated investigation effort in session recommendations; refinements across all six Skills; MCP descriptions and brief-first selection guidance; eight fictional intelligence scenarios; offline before/after evaluator. See [phase evidence](../EXPLORATORY_INTELLIGENCE.md) and [improvement dispositions](../IMPROVEMENTS.md).
 - Evaluation limits — labels are author judgments, not independently reviewed. The report includes regressions. No actual agent or browser behavior and no real defect detection were measured. No Almost Works material was used.
 - Validation — local full test suite and quality gates passed; see [checkpoint](CHECKPOINTS.md#task-012--phase-0943-verification).
-- Pull request — [private PR #14](https://github.com/DouglasScholl/BugAtlas/pull/14), implementation commit `645c41fff0f68fc2ec9fd807b8d9a48a74df8ad1`. Python 3.12/3.13/3.14 and template structure/evidence checks passed; Linux/macOS package installs passed. Windows failed at “Install and smoke test outside the repository,” as on PRs #12 and #13. GitHub returned HTTP 403 for the detailed job log, so the underlying error is unknown. Independent review remains pending.
-- Next action — resolve or diagnose the Windows package smoke failure and obtain independent review. Keep merge pending. Do not proceed to Phase 09.4.4.
+- Pull request — [private PR #14](https://github.com/DouglasScholl/BugAtlas/pull/14), implementation commit `645c41fff0f68fc2ec9fd807b8d9a48a74df8ad1`, merged into `main` at `c6f78b5`. Hosted logs confirm the Windows failure is `cp1252` unable to encode U+03A9 while the CLI prints the index path. See [Windows CI findings](../WINDOWS_CI.md).
+- Follow-up — TASK-013 resolves the encoding issue and addresses installation findings; no Almost Works source, challenge solution or ground truth was accessed.
+
+## TASK-013 — Installation, usability and Windows CI
+
+- Scope — Phase 09.4.4 and IMP-001 through IMP-005. Preserve Phase 09.4.2/09.4.3 behavior and evaluation fixtures. Keep the repository private and do not inspect Almost Works.
+- Integration strategy — base `fix/windows-ci-installation-and-usability` on current `origin/main` at `c6f78b5`. PRs #12, #13 and #14 are merged in order; their commits and package implementation remain ancestors. Open one dependent PR to `main` after local validation.
+- Root cause — PR #13 run `47531096325` job `145708227126` and PR #14 run `47538117472` job `145730032684` show `bugatlas index build` failing on Windows Server 2025 / CPython 3.12.10 because `cp1252` cannot encode `Ω` from a temporary path. See [verified findings](../WINDOWS_CI.md).
+- Changes in progress — console fallback, failure diagnostics, explicit backup/rollback migration, Codex default destination, platform docs and safe Windows upgrade steps. See [ADR 0013](../decisions/0013-safe-skill-migration-and-destination-defaults.md).
+- Acceptance criteria — hosted Windows package smoke passes, Linux/macOS package checks pass, migration and destination tests pass, documented CLI commands match parser behavior, prior MCP/session/intelligence behavior remains intact, and required review is complete.
+- Current validation — Linux CPython 3.12.14: 244 tests passed with 91% package coverage and 19 targeted tests passed; Ruff check/format, strict Mypy, resource validators, hypothesis smoke, template validation and wheel/sdist outside-checkout smoke passed. Wheel/sdist sizes were 320,254/184,382 bytes; resources and skill installation passed with read-only installed package files. Hosted Windows/Linux/macOS results on the new head remain pending. No Windows result is claimed yet.
+- Next action — complete documentation/task records, run the full local quality suite, push and open the private PR, then follow all required CI and independent-review gates. Do not proceed to Phase 09.4.5.

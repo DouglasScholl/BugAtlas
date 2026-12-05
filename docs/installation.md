@@ -1,10 +1,16 @@
 # How to Install BugAtlas
 
-BugAtlas is currently available from a private GitHub repository. You need repository access before cloning. This is the verified installation path today; a future public release procedure will be added only after publication is approved. There is no supported PyPI or other public registry installation.
+> For the current wheel/sdist installation, Codex skill defaults, legacy migration, and
+> Windows upgrade procedure, use the detailed [Installation guide](INSTALLATION.md). This
+> page describes the source-checkout developer workflow.
+
+BugAtlas is available through a private GitHub repository and private CI build artifacts.
+You need repository access to clone or download those artifacts. There is no public package
+registry installation.
 
 ## Requirements
 
-- Windows 10/11, a current Linux distribution, or macOS. Local execution has been verified on Linux; Windows and macOS have not been run in this task. The code uses Python's standard `sqlite3` module and SQLite FTS5 for the index.
+- Windows 10/11, a current Linux distribution, or macOS. The hosted package matrix covers all three platforms; see [Windows CI findings](WINDOWS_CI.md) for current status. The code uses Python's standard `sqlite3` module and SQLite FTS5 for the index.
 - Git with access to `DouglasScholl/BugAtlas`.
 - Python 3.12 or newer and uv 0.13.9 (the version used for the locked project environment).
 - For browser exploration: Node.js 20 or newer and npm/npx, plus a supported browser installed by Playwright MCP as prompted.
