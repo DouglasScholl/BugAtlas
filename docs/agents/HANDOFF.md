@@ -9,7 +9,7 @@ Use the [handoff template](../../templates/HANDOFF.md) to record a transfer. Kee
 | TASK-003 | [Contextual knowledge retrieval](#task-003--contextual-knowledge-retrieval) | `feat/contextual-retrieval-engine` | 2026-11-30 |
 | TASK-004 | [MCP STDIO adapter](#task-004--mcp-stdio-adapter) | `feat/mcp-server` | 2026-12-01 |
 | TASK-011 | [Pilot session and MCP reliability](#task-011--pilot-session-and-mcp-reliability) | `fix/pilot-session-and-mcp-reliability` | 2026-12-05 |
-| TASK-012 | [Exploratory intelligence refinement](#task-012--exploratory-intelligence-refinement) | `645c41fff0f68fc2ec9fd807b8d9a48a74df8ad1` | 2026-12-05 |
+| TASK-012 | [Exploratory intelligence refinement](#task-012--exploratory-intelligence-refinement) | `940f03121bf587a92104de12773f0491dbadfd27` | 2026-12-05 |
 | TASK-008 | [Installation and onboarding documentation](#task-008--installation-and-onboarding-documentation) | `docs/installation-and-onboarding` | 2026-12-04 |
 | TASK-009 | [GitHub presentation and visual identity](#task-009--github-presentation-and-visual-identity) | `docs/github-presentation-and-branding` | 2026-12-04 |
 | TASK-010 | [Packaging and installation experience](#task-010--packaging-and-installation-experience) | `feat/distribution-and-installation` | 2026-12-04 |
@@ -139,5 +139,5 @@ Use the [handoff template](../../templates/HANDOFF.md) to record a transfer. Kee
 - Validation — Linux CPython 3.12.14: full suite 233 passed, 92% package coverage; Ruff, format, strict Mypy, knowledge/rule/skill/package-resource validators, 33 behavior scenarios, retrieval and hypothesis scale evaluations, intelligence report, SDK MCP smoke, session recovery and template validation passed. The [checkpoint](CHECKPOINTS.md#task-012--phase-0943-verification) has the exact metrics.
 - Evaluation limits — author-labeled cases, no independent human review, no actual agent or browser run, no token measurements and no real-world defect-detection claim. Existing retrieval development scores, local generation latency, and response bytes show small regressions; all are recorded in the phase report.
 - Privacy — repository remains private. No Almost Works source, solution or ground truth was inspected. Do not start Phase 09.4.4.
-- Pull request — [private PR #14](https://github.com/DouglasScholl/BugAtlas/pull/14), head `645c41fff0f68fc2ec9fd807b8d9a48a74df8ad1`. Initial hosted checks are pending; independent review is pending.
+- Pull request — [private PR #14](https://github.com/DouglasScholl/BugAtlas/pull/14), latest head `940f03121bf587a92104de12773f0491dbadfd27`. Initial hosted checks are pending; independent review is pending.
 - Next action — monitor checks, preserve and address any failures, and wait for independent review before integration. Do not proceed to Phase 09.4.4.
