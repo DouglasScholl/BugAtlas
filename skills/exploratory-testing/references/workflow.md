@@ -1,6 +1,8 @@
 # Workflow and session-local record
 
-Start with scope, context, targeted knowledge and priorities. After each action and observation, ask whether the result changed the context model, the oracle, the next priority or the remaining budget. Return to context or retrieval only when the answer would change a decision. Review gaps, validate anomalies and report when a stop condition applies.
+Start with authorization and enough context to identify promising investigations. Retrieve a compact brief once, inspect only knowledge that may change a decision, and generate hypotheses only for a grounded unresolved interaction. After each action and observation, update context and history, then select from changed uncertainty and coverage gaps. Reuse prior retrieval when context is unchanged. A passed result informs the next choice; a suspicious one prompts focused validation. Review gaps and report when a stop condition applies.
+
+For a short session, choose a few high-value investigations after a compact context pass. Execute and evaluate each, adapt from the result, and keep feasible room for validation and reporting. Do not use fixed budget percentages or continue to meet a defect quota. BugAtlas can use agent-reported budget values but cannot see independent Playwright calls.
 
 Maintain short records in conversation or approved temporary storage. Keep sanitized references to evidence and omit raw sensitive data. Compare target, hypothesis and conditions before repeating a test. Repeat when reproduction or a new variable would change confidence.
 

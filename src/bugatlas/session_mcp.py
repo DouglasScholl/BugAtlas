@@ -85,7 +85,8 @@ def register_session_tools(app: FastMCP, factory: Callable[[], SessionService]) 
     ) -> Receipt:
         """Register an opportunity-backed investigation or change its progress state.
 
-        Read coverage for a current opportunity ID before registering.
+        Read a current checkpoint for an opportunity ID before registering. It includes
+        current gaps, recommendations and budget; use coverage only when denominators matter.
         """
         with configured_session() as service:
             return service.manage_investigation(session_id, change)
@@ -112,7 +113,7 @@ def register_session_tools(app: FastMCP, factory: Callable[[], SessionService]) 
     def suggest_next_investigation(
         session_id: SessionID, limit: PageLimit = 5
     ) -> tuple[Recommendation, ...]:
-        """Rank scoped opportunities, follow-ups and stopping conditions."""
+        """Rank scoped opportunities by contextual value, impact, readiness and estimated effort. A checkpoint already includes these recommendations."""
         with configured_session() as service:
             return service.recommendations(session_id, limit)
 
@@ -126,7 +127,7 @@ def register_session_tools(app: FastMCP, factory: Callable[[], SessionService]) 
     def get_session_checkpoint(
         session_id: SessionID, known_revision: Revision | None = None
     ) -> Checkpoint:
-        """Recover current persisted context and identify changes since known_revision."""
+        """Read current context, gaps, budget and recommendations in one call; identify changes since known_revision."""
         with configured_session() as service:
             return service.checkpoint(session_id, known_revision)
 

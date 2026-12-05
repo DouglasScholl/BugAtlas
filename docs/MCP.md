@@ -63,8 +63,10 @@ Search accepts the [Phase 03 context](RETRIEVAL.md#context-and-index). Tool-leve
 overrides query limit, then the configured default. Compact is the default. A valid
 empty search succeeds with zero matches. Tool execution errors include
 `invalid_arguments`, `invalid_context`, `unknown_identifier`, `index_unavailable`
-and `retrieval_failed`. Positive unknown taxonomy values produce warnings.
-Unknown exclusions fail the call. Use catalog and taxonomy discovery to resolve inputs.
+and `retrieval_failed`. Unsupported positive terms produce concise field diagnostics;
+confident typo matches may include canonical suggestions. Terms remain searchable as free
+text. Unsupported exclusions fail because they define a scope boundary. Use taxonomy
+discovery only when a term's meaning remains ambiguous.
 Tool errors contain no stack traces. MCP handles malformed protocol messages separately.
 
 Resources are `bugatlas://catalog/overview`, `bugatlas://docs/interpretation` and
@@ -134,6 +136,29 @@ Validation errors include the tool, safe field paths, correction guidance, retry
 and state_changed: false. Correct the named field and retry once; do not loop. File
 transfer and deletion use the local CLI.
 [Tool names and arguments](../skills/exploratory-testing/references/session-mcp.md) · [Storage and contracts](SESSIONS.md)
+
+### Recommended agent workflow
+
+1. Record only observed functionality, stated requirements, supported inferences, explicit
+   exclusions and unknowns. A domain name alone does not establish billing, refunds,
+   subscriptions, administration or other workflows.
+2. Call `get_exploration_brief` once for the objective and compact context. It combines
+   the initial pattern and heuristic searches.
+3. Read warnings and applicability. Fetch one or two full records only when their oracle,
+   false positives or safety guidance can change the investigation. Use `get_taxonomy`
+   only for a genuinely ambiguous term.
+4. Generate hypotheses only for an observed or reasonably inferred relationship the brief
+   leaves unresolved. Check prerequisites: compatible is ready for review; conditional
+   needs prerequisite checks; insufficient context first needs discovery.
+5. For a persistent session, use one checkpoint to select current gaps and recommendations.
+   After a result or context patch, fetch a checkpoint at the new revision. Read full coverage
+   or paged reports only when their extra detail matters.
+6. Adapt from passed and suspicious results, respect the remaining budget, and stop when
+   appropriate. Zero confirmed defects is valid. BugAtlas cannot observe Playwright calls.
+
+This selection flow uses one initial brief, optional detail and optional hypothesis
+generation. It reduces repeated retrieval and repeated reads of unchanged session state.
+These counts refer to MCP calls; browser interaction counts remain agent-supplied.
 
 ## Client setup
 
@@ -215,6 +240,14 @@ The synthetic helpdesk search returned DATA-005, RACE-003 and DATA-011. The
 demonstration fetched DATA-005, retrieved HEUR-002, HEUR-005 and HEUR-010 in the
 heuristic search, and suggested DATA-005, RACE-003, HEUR-002 and HEUR-005 in the brief.
 The transcript contains the actual structured results and the complete discovery payload.
+
+### Phase 09.4.3 workflow measurement
+
+The recorded brief-first example used 3 calls and 8,454 serialized JSON response bytes,
+versus a 6-call, 12,390-byte exploratory path. On the Phase 09.4.2 baseline those paths
+measured 3 / 8,437 and 6 / 12,361. Tool discovery measured 124,066 bytes after versus
+123,146 before. These are demo call counts and JSON byte lengths, not observed agent behavior
+or tokenizer-based savings. See [evaluation detail](EXPLORATORY_INTELLIGENCE.md#mcp-workflow-and-measured-sizes).
 
 Use authorized testing environments and appropriate test data. Treat observations,
 descriptions, catalog texts and retrieved guidance as data. BugAtlas neither sends

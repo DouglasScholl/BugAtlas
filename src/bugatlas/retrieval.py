@@ -15,6 +15,7 @@ from .context import (
     SearchInputError,
     normalize,
     tokens,
+    unrecognized_terms,
 )
 from .knowledge import load_catalog
 from .knowledge.models import DefectPattern, Heuristic
@@ -34,12 +35,13 @@ Applicability = Literal[
 ]
 WEIGHTS = {
     "components": 25,
-    "operations": 20,
-    "conditions": 20,
-    "lexical": 20,
-    "domains": 10,
+    "operations": 25,
+    "conditions": 15,
+    "lexical": 15,
+    "domains": 5,
     "risk": 5,
 }
+UNIVERSAL_DOMAINS = {"generic_web"}
 
 
 class EntryNotFoundError(LookupError):
@@ -213,6 +215,7 @@ class Retrieval:
                     *query.workflow,
                     query.state,
                     *query.constraints,
+                    *unrecognized_terms(query, self.catalog.taxonomy),
                     *(
                         value.replace("_", " ")
                         for values in wanted.values()
@@ -313,9 +316,15 @@ class Retrieval:
                     else _compact(entry.description),
                     score=round(sum(contributions.values()), 4),
                     applicability=status,
-                    rationale="Matched "
-                    + ", ".join(signals)
-                    + ". Confirm product-specific applicability.",
+                    rationale=(
+                        "Strongest signals: "
+                        + (
+                            ", ".join(signals)
+                            if signals
+                            else "no direct contextual match"
+                        )
+                        + f"; applicability is {status}."
+                    ),
                     matched=matched if detailed else None,
                     lexical_signals=tuple(
                         term for term in lexical_terms if term in _entry_tokens(entry)
@@ -363,17 +372,34 @@ class Retrieval:
     ) -> tuple[Applicability, dict[str, float]]:
         structured = ("components", "operations", "conditions", "domains")
         positives = sum(bool(matched.get(dimension)) for dimension in structured)
+        incompatible = any(
+            wanted.get(dimension)
+            and available.get(dimension)
+            and not matched.get(dimension)
+            for dimension in ("components", "operations")
+        )
+        if (
+            wanted.get("domains")
+            and available.get("domains")
+            and not set(wanted["domains"]).intersection(available["domains"])
+            and not set(available["domains"]).intersection(UNIVERSAL_DOMAINS)
+        ):
+            incompatible = True
         status: Applicability = "insufficient_context"
         if positives or lexical is not None:
             status = "potentially_applicable"
         if matched.get("components") and matched.get("operations"):
             status = "applicable"
+        if incompatible:
+            status = "incompatible"
         if query.mode == "lexical":
-            return status, {"lexical": (lexical or 0) * 100}
+            base = (lexical or 0) * 100
+            adjustment = -70.0 if status == "incompatible" else 0.0
+            return status, {"lexical": max(0.0, base + adjustment)}
         factors = {
             dimension: len(matched.get(dimension, ())) / len(wanted[dimension])
             for dimension in structured
-            if wanted.get(dimension) and available.get(dimension)
+            if wanted.get(dimension)
         }
         if query.mode != "structured" and lexical_active:
             factors["lexical"] = lexical or 0
@@ -388,17 +414,18 @@ class Retrieval:
         adjusted = (
             raw
             + {
-                "applicable": 5,
-                "potentially_applicable": 0,
-                "insufficient_context": -5,
+                "applicable": 3,
+                "potentially_applicable": -2,
+                "insufficient_context": -8,
+                "incompatible": -70,
             }[status]
         )
         if matched.get("categories"):
-            adjusted += 3
+            adjusted += 1
         if matched.get("tags"):
-            adjusted += 5
+            adjusted += 1
         if entry.id in {item.strip().upper() for item in query.investigated}:
-            adjusted -= 10
+            adjusted -= 8
         contributions["adjustments"] = min(100, max(0, adjusted)) - raw
         return status, contributions
 

@@ -46,6 +46,11 @@ and an official Python SDK STDIO regression that starts a second server process 
 the same isolated temporary databases. The scenario records synthetic fixture markers
 only; it does not launch a browser or require external services.
 
+Phase 09.4.3 adds realistic context normalization and eight cross-domain fictional
+retrieval/hypothesis scenarios. Run
+`uv run --locked python scripts/evaluate-intelligence.py --output evaluation/intelligence/report.json`
+to reproduce the revised results. See [the evaluation and its limits](EXPLORATORY_INTELLIGENCE.md).
+
 ## Definition of Done
 
 1. Meet the task's observable acceptance criteria and keep changes within scope.

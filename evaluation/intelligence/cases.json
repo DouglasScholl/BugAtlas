@@ -1,0 +1,213 @@
+{
+  "schema_version": "1.0",
+  "label_policy": "Author judgments are fixed test expectations, not independently reviewed product ground truth. New labels are kept separate from the Phase 03 and Phase 06 held-out sets.",
+  "cases": [
+    {
+      "id": "INT-DEV-001",
+      "split": "development",
+      "title": "Storefront listing and cart",
+      "query": {
+        "application": {"description": "Fictional store. Observed product list, product search, filters, cart quantity update, and order submission. Product details and cart total are visible."},
+        "domains": ["online store"],
+        "components": ["product catalog", "shopping cart", "search box", "checkout form"],
+        "operations": ["search products", "filter products", "update", "place order"],
+        "conditions": ["dependent values", "equivalent paths"],
+        "text": "changing cart quantity updates the visible order total",
+        "limit": 5,
+        "diversify": false
+      },
+      "relevant_patterns": ["SEARCH-001", "SEARCH-007"],
+      "hypothesis": {
+        "objective": "Check whether observed cart quantity updates stay consistent with the order total",
+        "context": {
+          "domains": ["ecommerce"],
+          "components": ["shopping_cart", "form"],
+          "operations": ["update", "submit"],
+          "conditions": ["dependent_values", "equivalent_paths"],
+          "origins": {"components": "observed", "operations": "observed", "conditions": "observed"}
+        },
+        "facts": {"feature_dependency": "observed", "multiple_views": "observed"},
+        "allowed_components": ["shopping_cart", "form"],
+        "allowed_operations": ["update", "submit"],
+        "limit": 5,
+        "detail": "detailed"
+      }
+    },
+    {
+      "id": "INT-DEV-002",
+      "split": "development",
+      "title": "Helpdesk dependent fields",
+      "query": {
+        "application": {"description": "Fictional helpdesk ticket form. Changing the category changes the available subcategory choices; save and reopen are observed."},
+        "domains": ["helpdesk"],
+        "components": ["form", "dropdown"],
+        "operations": ["update", "read"],
+        "conditions": ["dependent values", "equivalent paths"],
+        "text": "dependent choices and saved ticket values",
+        "limit": 5,
+        "diversify": false
+      },
+      "relevant_patterns": ["INPUT-002", "DATA-001", "INPUT-006"],
+      "hypothesis": {
+        "objective": "Check dependent ticket choices after an authorized category change",
+        "context": {"domains": ["helpdesk"], "components": ["form", "dropdown"], "operations": ["update", "read"], "conditions": ["dependent_values"], "origins": {"components": "observed", "operations": "observed", "conditions": "observed"}},
+        "facts": {"editable_record": "specified", "feature_dependency": "observed", "documented_rule": "specified", "durable_read": "specified"},
+        "allowed_components": ["form", "dropdown"],
+        "allowed_operations": ["update", "read"],
+        "limit": 5,
+        "detail": "detailed"
+      }
+    },
+    {
+      "id": "INT-HOLD-001",
+      "split": "held_out",
+      "title": "CRM record views",
+      "query": {
+        "application": {"description": "Fictional CRM. The same contact is shown in a list and a detail form. A permitted partial title edit promises to preserve all untouched contact fields and is visible after reopening."},
+        "domains": ["customer management"],
+        "components": ["records table", "form"],
+        "operations": ["search", "update", "read"],
+        "conditions": ["equivalent paths", "stale state"],
+        "text": "contact list and detail view after a completed edit",
+        "limit": 5,
+        "diversify": false
+      },
+      "relevant_patterns": ["DATA-002"],
+      "hypothesis": {
+        "objective": "Compare an edited CRM contact across observed views",
+        "context": {"domains": ["crm"], "components": ["data_table", "form"], "operations": ["update", "read"], "conditions": ["equivalent_paths"], "origins": {"components": "observed", "operations": "observed", "conditions": "observed"}},
+        "facts": {"existing_record": "specified", "multiple_views": "observed", "durable_read": "specified"},
+        "allowed_components": ["data_table", "form"],
+        "allowed_operations": ["update", "read"],
+        "limit": 5,
+        "detail": "detailed"
+      }
+    },
+    {
+      "id": "INT-HOLD-002",
+      "split": "held_out",
+      "title": "Inventory dashboard freshness",
+      "query": {
+        "application": {"description": "Fictional inventory tool. A stock adjustment form promises to save quantity and reason together. The adjustment is shown in a record table and dashboard count after its refresh indicator completes."},
+        "domains": ["inventory management"],
+        "components": ["dashboard", "records table", "form"],
+        "operations": ["update", "refresh", "read"],
+        "conditions": ["stale state", "equivalent paths"],
+        "text": "stock adjustment and refreshed inventory count",
+        "limit": 5,
+        "diversify": false
+      },
+      "relevant_patterns": ["DATA-001"],
+      "hypothesis": {
+        "objective": "Compare an inventory record and its refreshed dashboard count",
+        "context": {"domains": ["inventory"], "components": ["dashboard", "data_table"], "operations": ["update", "refresh", "read"], "conditions": ["stale_state", "equivalent_paths"], "origins": {"components": "observed", "operations": "observed", "conditions": "observed"}},
+        "facts": {"existing_record": "specified", "multiple_views": "observed", "durable_read": "specified", "documented_rule": "specified"},
+        "allowed_components": ["dashboard", "data_table"],
+        "allowed_operations": ["update", "refresh", "read"],
+        "limit": 5,
+        "detail": "detailed"
+      }
+    },
+    {
+      "id": "INT-HOLD-003",
+      "split": "held_out",
+      "title": "Administrative settings",
+      "query": {
+        "application": {"description": "Fictional admin dashboard. A settings form changes two related supported display options and promises to save both together; the summary view reflects the saved settings."},
+        "domains": ["saas"],
+        "components": ["admin settings", "dashboard", "form"],
+        "operations": ["update", "read"],
+        "conditions": ["configuration change", "equivalent paths"],
+        "text": "saved configuration reflected in the dashboard summary",
+        "limit": 5,
+        "diversify": false
+      },
+      "relevant_patterns": ["DATA-001"],
+      "hypothesis": {
+        "objective": "Compare a saved display setting with its observed dashboard summary",
+        "context": {"domains": ["saas"], "components": ["settings_page", "dashboard"], "operations": ["update", "read"], "conditions": ["configuration_change", "equivalent_paths"], "origins": {"components": "observed", "operations": "observed", "conditions": "observed"}},
+        "facts": {"supported_configuration": "specified", "multiple_views": "observed", "documented_rule": "specified"},
+        "allowed_components": ["settings_page", "dashboard"],
+        "allowed_operations": ["update", "read"],
+        "limit": 5,
+        "detail": "detailed"
+      }
+    },
+    {
+      "id": "INT-HOLD-004",
+      "split": "held_out",
+      "title": "Scheduling date boundary",
+      "query": {
+        "application": {"description": "Fictional scheduling app. An authorized user creates and edits an appointment using a date picker; the displayed date follows the selected locale and time zone."},
+        "domains": ["scheduling"],
+        "components": ["date picker", "form"],
+        "operations": ["create", "update", "read"],
+        "conditions": ["boundary values", "time zone variation"],
+        "text": "appointment date at the local day boundary",
+        "limit": 5,
+        "diversify": false
+      },
+      "relevant_patterns": ["TIME-001", "TIME-003", "TIME-006"],
+      "hypothesis": {
+        "objective": "Check appointment dates around a documented local day boundary",
+        "context": {"domains": ["scheduling"], "components": ["date_picker", "form"], "operations": ["create", "update", "read"], "conditions": ["boundary_values", "timezone_variation"], "origins": {"components": "observed", "operations": "observed", "conditions": "observed"}},
+        "facts": {"editable_record": "specified", "documented_rule": "specified", "durable_read": "specified"},
+        "allowed_components": ["date_picker", "form"],
+        "allowed_operations": ["create", "update", "read"],
+        "limit": 5,
+        "detail": "detailed"
+      }
+    },
+    {
+      "id": "INT-HOLD-005",
+      "split": "held_out",
+      "title": "Generic CRUD with exclusions",
+      "query": {
+        "application": {"description": "Generic records tool. A user can create, read, update and delete records, but this charter explicitly excludes delete."},
+        "domains": ["generic web application"],
+        "components": ["form", "records table"],
+        "operations": ["create", "read", "update"],
+        "excluded_operations": ["delete"],
+        "conditions": ["empty data", "repeated interaction"],
+        "text": "create update read record lifecycle",
+        "limit": 5,
+        "diversify": false
+      },
+      "relevant_patterns": ["DATA-001"],
+      "hypothesis": {
+        "objective": "Check consistency across allowed generic record operations",
+        "context": {"domains": ["generic_web"], "components": ["form", "data_table"], "operations": ["create", "read", "update"], "excluded_operations": ["delete"], "conditions": ["repeated_interaction"], "origins": {"components": "observed", "operations": "observed", "conditions": "specified"}},
+        "facts": {"existing_record": "specified", "durable_read": "specified"},
+        "allowed_components": ["form", "data_table"],
+        "allowed_operations": ["create", "read", "update"],
+        "limit": 5,
+        "detail": "detailed"
+      }
+    },
+    {
+      "id": "INT-HOLD-006",
+      "split": "held_out",
+      "title": "Incomplete storefront and unsupported billing",
+      "query": {
+        "application": {"description": "Fictional storefront. Product search, cart and checkout are observed. Refunds, subscriptions, invoices and historical billing are explicitly outside supplied context."},
+        "domains": ["ecommerce"],
+        "components": ["product catalog", "shopping cart", "checkout form", "refund console"],
+        "operations": ["search products", "filter products", "place order"],
+        "conditions": ["stale cart", "dependent values"],
+        "text": "cart quantity and submitted order consistency",
+        "limit": 5,
+        "diversify": false
+      },
+      "relevant_patterns": ["SEARCH-001", "DATA-001", "DATA-006"],
+      "hypothesis": {
+        "objective": "Explore the observed cart and order submission without assuming billing features",
+        "context": {"domains": ["ecommerce"], "components": ["shopping_cart", "form"], "operations": ["update", "submit"], "conditions": ["stale_state", "dependent_values"], "origins": {"components": "observed", "operations": "observed", "conditions": "unknown"}, "excluded_operations": []},
+        "facts": {"feature_dependency": "unknown", "documented_rule": "unknown", "durable_read": "unknown"},
+        "allowed_components": ["shopping_cart", "form"],
+        "allowed_operations": ["update", "submit"],
+        "limit": 5,
+        "detail": "detailed"
+      }
+    }
+  ]
+}

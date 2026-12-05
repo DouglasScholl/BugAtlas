@@ -89,7 +89,8 @@ async def demonstrate(root: Path, directory: Path, *, smoke: bool) -> dict:
                     raise RuntimeError(
                         f"Unexpected result from {name}: {result.content}"
                     )
-                return result.structuredContent
+                value = result.structuredContent
+                return value
 
             transcript["get_catalog_info"] = await call("get_catalog_info")
             compact = await call("search_bug_patterns", {"query": QUERY})
@@ -128,6 +129,53 @@ async def demonstrate(root: Path, directory: Path, *, smoke: bool) -> dict:
                 json_bytes(value)
                 for key, value in transcript.items()
                 if key not in {"initialize", "tools"}
+            )
+            legacy_discovery = (
+                "search_bug_patterns",
+                "get_bug_pattern",
+                "search_heuristics",
+                "get_related_knowledge",
+                "get_exploration_brief",
+                "generate_test_hypotheses",
+            )
+            legacy_bytes = sum(
+                json_bytes(value)
+                for value in (
+                    compact,
+                    full,
+                    transcript["search_heuristics"],
+                    transcript["get_related_knowledge"],
+                    transcript["get_exploration_brief"],
+                    hypotheses,
+                )
+            )
+            brief = await call(
+                "get_exploration_brief",
+                {
+                    "objective": "Check successful synthetic ticket edits",
+                    "query": QUERY,
+                },
+            )
+            brief_matches = brief["patterns"]["results"]
+            if not brief_matches:
+                raise RuntimeError("MCP exploration brief returned no patterns.")
+            detail = await call(
+                "get_bug_pattern", {"pattern_id": brief_matches[0]["id"]}
+            )
+            focused_hypotheses = await call(
+                "generate_test_hypotheses", {"query": HYPOTHESIS_QUERY}
+            )
+            recommended_bytes = sum(
+                json_bytes(value) for value in (brief, detail, focused_hypotheses)
+            )
+            sizes.update(
+                legacy_workflow_calls=len(legacy_discovery),
+                legacy_workflow_response_bytes=legacy_bytes,
+                recommended_workflow_calls=3,
+                recommended_workflow_response_bytes=recommended_bytes,
+                recommended_brief_bytes=json_bytes(brief),
+                recommended_detail_bytes=json_bytes(detail),
+                recommended_hypotheses_bytes=json_bytes(focused_hypotheses),
             )
             for _ in range(2 if smoke else 20):
                 start = perf_counter()

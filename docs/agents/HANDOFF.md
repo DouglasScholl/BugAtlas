@@ -9,6 +9,7 @@ Use the [handoff template](../../templates/HANDOFF.md) to record a transfer. Kee
 | TASK-003 | [Contextual knowledge retrieval](#task-003--contextual-knowledge-retrieval) | `feat/contextual-retrieval-engine` | 2026-11-30 |
 | TASK-004 | [MCP STDIO adapter](#task-004--mcp-stdio-adapter) | `feat/mcp-server` | 2026-12-01 |
 | TASK-011 | [Pilot session and MCP reliability](#task-011--pilot-session-and-mcp-reliability) | `fix/pilot-session-and-mcp-reliability` | 2026-12-05 |
+| TASK-012 | [Exploratory intelligence refinement](#task-012--exploratory-intelligence-refinement) | `fix/exploratory-intelligence-refinement` | 2026-12-05 |
 | TASK-008 | [Installation and onboarding documentation](#task-008--installation-and-onboarding-documentation) | `docs/installation-and-onboarding` | 2026-12-04 |
 | TASK-009 | [GitHub presentation and visual identity](#task-009--github-presentation-and-visual-identity) | `docs/github-presentation-and-branding` | 2026-12-04 |
 | TASK-010 | [Packaging and installation experience](#task-010--packaging-and-installation-experience) | `feat/distribution-and-installation` | 2026-12-04 |
@@ -80,8 +81,8 @@ Use the [handoff template](../../templates/HANDOFF.md) to record a transfer. Kee
 - Changes — structured pre-execution errors, progressive context patches with opt-in replacement, expanded tool descriptions and focused session-management guidance, official-client STDIO lifecycle regression across server restart.
 - Current-base validation — 228 tests passed on Linux CPython 3.12.14 with 92% package statement coverage. Ruff, strict Mypy, package resource validation, catalog/rule/skill checks, hypothesis/retrieval smokes, index checks, MCP/session demos, template validation, and Linux wheel/sdist install smokes passed. Details are in the [checkpoint](CHECKPOINTS.md#task-011--pilot-hardening-verification).
 - Privacy and scope — no Almost Works source, challenge solution or ground truth was accessed. The regression is synthetic and records zero browser interactions.
-- Pull request — [PR #13](https://github.com/DouglasScholl/BugAtlas/pull/13) is open against the private repository. Python 3.12/3.13/3.14, Linux/macOS distribution install, and template checks passed. Windows package smoke failed at the same step as merged PR #12; GitHub logs returned HTTP 403, so the underlying error is unavailable. Independent review remains pending; do not merge.
-- Next action — commit and push the base sync, confirm hosted checks, then obtain independent review before integration. Do not merge while those are absent. Keep Phase 09.4.3 pending.
+- Integration — [PR #13](https://github.com/DouglasScholl/BugAtlas/pull/13) merged at `3029dd68e5b5335e5b70679df9fd72613ed16a96`. Python 3.12/3.13/3.14, Linux/macOS distribution install, and template checks passed. Windows package smoke failed at the same step as merged PR #12; GitHub logs returned HTTP 403, so the underlying error is unavailable. PR review history was empty; record as a governance follow-up.
+- Next action — Phase 09.4.2 is integrated. Keep the independent-review follow-up visible and continue with authorized Phase 09.4.3 work.
 ## TASK-008 — Installation and onboarding documentation
 
 - Task — [TASK-008](TASKS.md#task-008--installation-and-onboarding-documentation).
@@ -129,3 +130,14 @@ Use the [handoff template](../../templates/HANDOFF.md) to record a transfer. Kee
   Review Linux, Windows and macOS checks and obtain required independent approval before merge.
 - Next action — monitor PR checks, address failures, and wait for independent workflow and
   storage migration review. Do not merge around required safeguards.
+
+## TASK-012 — Exploratory intelligence refinement
+
+- Task — [TASK-012](TASKS.md#task-012--exploratory-intelligence-refinement), Phase 09.4.3.
+- Branch — `fix/exploratory-intelligence-refinement`, based on current private `main` at Phase 09.4.2 merge `3029dd6`.
+- Changes — aliases and unknown-facet diagnostics, context-first ranking, missing-prerequisite explanations, effort-aware session recommendations, six refined Skills, MCP tool guidance and measured workflow, and eight domain-independent fictional cases. See [phase findings](../EXPLORATORY_INTELLIGENCE.md), [ADR 0012](../decisions/0012-context-first-exploratory-intelligence.md) and [IMP dispositions](../IMPROVEMENTS.md).
+- Validation — Linux CPython 3.12.14: full suite 233 passed, 92% package coverage; Ruff, format, strict Mypy, knowledge/rule/skill/package-resource validators, 33 behavior scenarios, retrieval and hypothesis scale evaluations, intelligence report, SDK MCP smoke, session recovery and template validation passed. The [checkpoint](CHECKPOINTS.md#task-012--phase-0943-verification) has the exact metrics.
+- Evaluation limits — author-labeled cases, no independent human review, no actual agent or browser run, no token measurements and no real-world defect-detection claim. Existing retrieval development scores, local generation latency, and response bytes show small regressions; all are recorded in the phase report.
+- Privacy — repository remains private. No Almost Works source, solution or ground truth was inspected. Do not start Phase 09.4.4.
+- Pull request — pending local commit and private PR creation; do not merge before hosted checks and independent review.
+- Next action — review final diff, commit, push and open PR. Then inspect hosted checks, preserve any failures, and wait for an independent review before integration.

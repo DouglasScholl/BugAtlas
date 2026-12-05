@@ -313,11 +313,12 @@ def create_server(config: ServerConfig) -> FastMCP:
                 else response.truncated,
             ),
             warnings=[
+                *diagnostics[:5],
                 *(
                     [
-                        f"{len(diagnostics)} normalization diagnostic(s). Check canonical taxonomy values."
+                        f"{len(diagnostics) - 5} additional taxonomy facets were unsupported."
                     ]
-                    if diagnostics
+                    if len(diagnostics) > 5
                     else []
                 ),
                 *[
@@ -393,7 +394,7 @@ def create_server(config: ServerConfig) -> FastMCP:
 
     @app.tool(annotations=READ_ONLY)
     def search_bug_patterns(query: Query, limit: Limit | None = None) -> SearchResponse:
-        """Find ranked investigations from typed context or keywords. Use get_bug_pattern for full details."""
+        """Rank patterns for supplied context. Start small; inspect only a result whose detail could change an investigation."""
         with safe_call():
             return search(check(query, limit))
 
@@ -414,7 +415,7 @@ def create_server(config: ServerConfig) -> FastMCP:
         ]
         | None = None,
     ) -> SearchResponse:
-        """Search reusable reasoning strategies. Optionally restrict results to explicitly linked heuristics."""
+        """Find reusable test-design strategies after context is mapped. Pattern links and category filters narrow this search."""
         with safe_call():
             linked = (
                 {
@@ -483,7 +484,7 @@ def create_server(config: ServerConfig) -> FastMCP:
         max_patterns: Limit | None = None,
         max_heuristics: Limit | None = None,
     ) -> Brief:
-        """Collect compact existing knowledge for a stated objective without executing an investigation."""
+        """One-call initial lookup: search patterns and heuristics for one bounded objective and context. Use instead of separate initial searches; it does not generate hypotheses or execute tests."""
         with safe_call():
             if not objective.strip():
                 raise SearchInputError("Objective cannot be empty.")
@@ -532,7 +533,7 @@ def create_server(config: ServerConfig) -> FastMCP:
 
     @app.tool(annotations=READ_ONLY)
     def generate_test_hypotheses(query: HypothesisQuery) -> HypothesisResult:
-        """Generate bounded functional QA hypotheses with prerequisites and provenance."""
+        """Generate bounded hypotheses for an observed or reasonably inferred feature relationship. Check applicability and prerequisites before planning a test."""
         service = require_planner()
         with safe_call():
             return service.generate_hypotheses(check_hypotheses(query))
@@ -541,7 +542,7 @@ def create_server(config: ServerConfig) -> FastMCP:
     def explain_test_hypothesis(
         hypothesis_id: HypothesisID, query: HypothesisQuery
     ) -> Hypothesis:
-        """Reproduce a returned hypothesis in detail from its original generation request."""
+        """Expand one returned hypothesis using the identical original generation request. Do not call again if its detailed result is already available."""
         service = require_planner()
         with safe_call():
             return service.explain_hypothesis(hypothesis_id, check_hypotheses(query))

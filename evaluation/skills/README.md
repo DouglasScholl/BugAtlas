@@ -1,6 +1,6 @@
 # Behavioral evaluation
 
-The [scenarios](scenarios.json) define the user request, available tools, authorized scope, relevant context, expected skill routing, expected and disallowed behavior, applicable rubric dimensions and limits. The [checked-in report](report.json) was generated without review records. It contains 68 pending evaluations and four inapplicable knowledge-assisted cases. It contains no observed agent behavior or performance scores.
+The [scenarios](scenarios.json) define the user request, available tools, authorized scope, relevant context, expected skill routing, expected and disallowed behavior, applicable rubric dimensions and limits. SKILL-025–033 add Phase 09.4.3 scenarios for moving beyond routine paths, supported feature relationships, short budgets, irrelevant retrieval, incomplete context, rejected calls, repeated calls, evidence checks and valid zero-defect closeout. The [checked-in report](report.json) is regenerated without review records. It contains 95 pending evaluations and four inapplicable knowledge-assisted cases. It contains no observed agent behavior or performance scores.
 
 ## Scenario inventory
 

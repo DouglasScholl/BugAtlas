@@ -31,7 +31,19 @@ from .models import (
 TERMINAL = {"completed", "cancelled"}
 COVERAGE_EXCLUSIONS = {"out_of_scope", "not_applicable"}
 EVIDENCE_OUTCOMES = {"passed", "confirmed_defect", "suspected_defect", "inconclusive"}
-COST_PENALTY: dict[Cost, int] = {"low": 0, "medium": 5, "high": 12, "unknown": 4}
+COST_PENALTY: dict[Cost, int] = {"low": 0, "medium": 3, "high": 7, "unknown": 2}
+ESTIMATED_INTERACTIONS: dict[Cost, int | None] = {
+    "low": 1,
+    "medium": 3,
+    "high": 6,
+    "unknown": None,
+}
+EFFORT_POINTS: dict[Cost, float] = {
+    "low": 2.0,
+    "medium": 0.0,
+    "high": -6.0,
+    "unknown": -2.0,
+}
 IMPACT_POINTS: dict[RiskLevel, int] = {"critical": 12, "high": 9, "medium": 5, "low": 2}
 
 
@@ -320,6 +332,7 @@ def _recommendation(
         "prerequisites": float(readiness),
         "impact": float(IMPACT_POINTS[impact] if impact else 0),
         "cost": -float(COST_PENALTY[cost]),
+        "execution_effort": EFFORT_POINTS[cost],
         "remaining_budget": -float(budget_penalty),
     }
     return Recommendation.model_validate(
@@ -330,6 +343,7 @@ def _recommendation(
             "contributions": points,
             "priority": round(sum(points.values()), 4),
             "cost": cost,
+            "estimated_interactions": ESTIMATED_INTERACTIONS[cost],
             "impact": impact,
             **links,
         }
@@ -382,18 +396,6 @@ def recommend(
         planner,
         "hypotheses" not in budget.exhausted,
     )
-    if short_budget:
-        suggestions = [
-            item.model_copy(
-                update={
-                    "contributions": {**item.contributions, "remaining_budget": -8.0},
-                    "priority": item.priority - 8.0,
-                }
-            )
-            if item.cost == "high"
-            else item
-            for item in suggestions
-        ]
     if registration_available:
         for item in available:
             relevance, source = signals.get(item.id, (35.0, ""))
@@ -486,6 +488,27 @@ def recommend(
                 "No actionable in-scope opportunities remain under the current charter and budget.",
             )
         )
+    if short_budget:
+        budget_adjustments: dict[Cost, float] = {
+            "low": 0.0,
+            "medium": -3.0,
+            "high": -8.0,
+            "unknown": 0.0,
+        }
+        suggestions = [
+            item.model_copy(
+                update={
+                    "contributions": {
+                        **item.contributions,
+                        "remaining_budget": budget_adjustments[item.cost],
+                    },
+                    "priority": item.priority + budget_adjustments[item.cost],
+                }
+            )
+            if item.cost != "unknown"
+            else item
+            for item in suggestions
+        ]
     return tuple(
         sorted(
             suggestions,

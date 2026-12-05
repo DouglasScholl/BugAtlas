@@ -12,6 +12,7 @@ Allocate sequential IDs such as `TASK-001` in coordination with task owners. Use
 | [TASK-006](#task-006--heuristic-engine) | Contextual hypothesis generation | High | `REVIEW` | Phase 06 session | `feat/heuristic-engine` | 2026-12-01 |
 | [TASK-007](#task-007--persistent-sessions-and-coverage) | Persistent sessions and coverage | High | `REVIEW` | Phase 07 session | `feat/session-coverage-management` | 2026-12-01 |
 | [TASK-011](#task-011--pilot-session-and-mcp-reliability) | Pilot session and MCP reliability | High | `REVIEW` | Phase 09.4.2 session | `fix/pilot-session-and-mcp-reliability` | 2026-12-05 |
+| [TASK-012](#task-012--exploratory-intelligence-refinement) | Exploratory intelligence refinement | High | `IN_PROGRESS` | Phase 09.4.3 session | `fix/exploratory-intelligence-refinement` | 2026-12-05 |
 | [TASK-008](#task-008--installation-and-onboarding-documentation) | Installation and onboarding documentation | High | `REVIEW` | Current session | `docs/installation-and-onboarding` | 2026-12-04 |
 | [TASK-009](#task-009--github-presentation-and-visual-identity) | GitHub presentation and visual identity | High | `REVIEW` | Phase 09.2 session | `docs/github-presentation-and-branding` | 2026-12-04 |
 | [TASK-010](#task-010--packaging-and-installation-experience) | Packaging and installation experience (Phase 09.3) | High | `REVIEW` | Phase 09.3 session | `feat/distribution-and-installation` | 2026-12-04 |
@@ -97,7 +98,7 @@ Allocate sequential IDs such as `TASK-001` in coordination with task owners. Use
   - [x] Update only session reliability guidance in the relevant Agent Skill references.
   - [x] Pass the full repository quality gates and record measured package coverage.
   - [ ] Obtain hosted CI and independent review before integration.
-- Status — implementation and local validation are complete. [PR #13](https://github.com/DouglasScholl/BugAtlas/pull/13) is open. Python 3.12/3.13/3.14, Linux/macOS package install, and template checks passed; Windows package smoke failed at the same step that failed on merged PR #12. The hosted log endpoint returned HTTP 403, so its root cause is unavailable. Independent review remains pending; do not merge. No Almost Works source, challenge solution or ground truth was accessed. Phase 09.4.3 remains pending.
+- Status — implementation was integrated by [PR #13](https://github.com/DouglasScholl/BugAtlas/pull/13) at `3029dd68e5b5335e5b70679df9fd72613ed16a96`. Python 3.12/3.13/3.14, Linux/macOS package install, and template checks passed; Windows package smoke failed at the same step that failed on merged PR #12. The hosted log endpoint returned HTTP 403, so its root cause is unavailable. PR review history was empty; retain this as a governance follow-up. No Almost Works source, challenge solution or ground truth was accessed. Phase 09.4.3 is tracked by TASK-012.
 ## TASK-008 — Installation and onboarding documentation
 
 - Scope — Installation audit, concise English and Brazilian Portuguese READMEs, OS-specific source-checkout instructions, MCP/skills host guides, first-session tutorial, prompt cookbook, Almost Works demonstration guidance, troubleshooting, and clean-install verification.
@@ -158,3 +159,13 @@ Markdown lacks atomic claiming. Coordinate claims through the Orchestrator. For 
 - Integration — [private PR #12](https://github.com/DouglasScholl/BugAtlas/pull/12) is open;
   hosted runs had not appeared when recorded. No publication occurred, and merge is pending
   checks and independent review.
+
+## TASK-012 — Exploratory intelligence refinement
+
+- Scope — Phase 09.4.3, addressing IMP-006, IMP-007, IMP-012 and IMP-013. Preserve private repository state; use only fictional independent contexts and do not inspect Almost Works source or ground truth.
+- Branch — `fix/exploratory-intelligence-refinement`, based on Phase 09.4.2 merge `3029dd6`.
+- Implementation — common taxonomy aliases and bounded unknown-facet diagnostics; context-first incompatible ranking; hypothesis prerequisite emphasis; estimated investigation effort in session recommendations; refinements across all six Skills; MCP descriptions and brief-first selection guidance; eight fictional intelligence scenarios; offline before/after evaluator. See [phase evidence](../EXPLORATORY_INTELLIGENCE.md) and [improvement dispositions](../IMPROVEMENTS.md).
+- Evaluation limits — labels are author judgments, not independently reviewed. The report includes regressions. No actual agent or browser behavior and no real defect detection were measured. No Almost Works material was used.
+- Validation — pending completion of local full test suite, all quality gates, clean diff review, private push and PR checks.
+- Pull request — pending.
+- Next action — complete validation, commit atomically, push and open the private PR. Keep merge pending until required checks and independent review allow it. Do not proceed to Phase 09.4.4.

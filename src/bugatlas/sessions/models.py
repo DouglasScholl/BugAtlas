@@ -568,6 +568,7 @@ class Recommendation(Record):
     hypothesis_id: HypothesisID | None = None
     knowledge_ids: KnowledgeIDs = ()
     cost: Cost = "unknown"
+    estimated_interactions: Annotated[int, Field(ge=1, le=12)] | None = None
     impact: RiskLevel | None = None
     relevance: float
     contributions: dict[str, float]
