@@ -39,9 +39,7 @@ formatting, strict Mypy, package resources and template validation. Wheel and sd
 were 320,254 and 184,382 bytes. Outside-checkout smoke passed for both artifacts, including
 pip installation, uv tool install/uvx, doctor, catalog, skills, index, sessions, and the MCP
 SDK handshake. Resource validation and skill installation also passed with the installed
-package directory made read-only on Linux. This is Linux-only evidence. A successful hosted Windows package smoke run
-is still required before this blocker is resolved. Linux and macOS package checks must also
-pass on the new PR head.
+package directory made read-only on Linux. This is Linux-only local evidence.
 
 ## PR #15 follow-up
 
@@ -50,9 +48,13 @@ failure is fixed. It then failed when the smoke harness ran a plain `python -c` 
 print the installed package directory. That diagnostic path also contained `Ω`; CPython's
 `cp1252` stdout raised `UnicodeEncodeError` and the command exited with status 1. The smoke
 harness now transfers that path as hexadecimal filesystem bytes, which is ASCII-safe and
-decoded by the parent process. The Windows package smoke must pass on a subsequent run before
-the blocker is considered resolved.
+decoded by the parent process.
 
 - [PR #15 Windows package run 47543354284](https://github.com/DouglasScholl/BugAtlas/actions/runs/47543354284),
   job 145746373389. It recorded the index command succeeding, then failed at package path
   discovery with `UnicodeEncodeError` on U+03A9.
+- [PR #15 passing package run 47543809142](https://github.com/DouglasScholl/BugAtlas/actions/runs/47543809142),
+  Windows job 145747797236. The complete smoke passed on Windows Server 2025 / CPython
+  3.12.10 after the ASCII-safe handoff fix. Linux and macOS package jobs also passed on this
+  head. The Python 3.12/3.13/3.14 and both template checks passed as well. PR #15 remains
+  open for independent review; do not merge until that review is complete.
