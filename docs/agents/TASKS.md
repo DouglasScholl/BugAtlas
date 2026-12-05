@@ -12,7 +12,7 @@ Allocate sequential IDs such as `TASK-001` in coordination with task owners. Use
 | [TASK-006](#task-006--heuristic-engine) | Contextual hypothesis generation | High | `REVIEW` | Phase 06 session | `feat/heuristic-engine` | 2026-12-01 |
 | [TASK-007](#task-007--persistent-sessions-and-coverage) | Persistent sessions and coverage | High | `REVIEW` | Phase 07 session | `feat/session-coverage-management` | 2026-12-01 |
 | [TASK-011](#task-011--pilot-session-and-mcp-reliability) | Pilot session and MCP reliability | High | `REVIEW` | Phase 09.4.2 session | `fix/pilot-session-and-mcp-reliability` | 2026-12-05 |
-| [TASK-012](#task-012--exploratory-intelligence-refinement) | Exploratory intelligence refinement | High | `IN_PROGRESS` | Phase 09.4.3 session | `fix/exploratory-intelligence-refinement` | 2026-12-05 |
+| [TASK-012](#task-012--exploratory-intelligence-refinement) | Exploratory intelligence refinement | High | `REVIEW` | Phase 09.4.3 session | `fix/exploratory-intelligence-refinement` | 2026-12-05 |
 | [TASK-008](#task-008--installation-and-onboarding-documentation) | Installation and onboarding documentation | High | `REVIEW` | Current session | `docs/installation-and-onboarding` | 2026-12-04 |
 | [TASK-009](#task-009--github-presentation-and-visual-identity) | GitHub presentation and visual identity | High | `REVIEW` | Phase 09.2 session | `docs/github-presentation-and-branding` | 2026-12-04 |
 | [TASK-010](#task-010--packaging-and-installation-experience) | Packaging and installation experience (Phase 09.3) | High | `REVIEW` | Phase 09.3 session | `feat/distribution-and-installation` | 2026-12-04 |
@@ -166,6 +166,6 @@ Markdown lacks atomic claiming. Coordinate claims through the Orchestrator. For 
 - Branch — `fix/exploratory-intelligence-refinement`, based on Phase 09.4.2 merge `3029dd6`.
 - Implementation — common taxonomy aliases and bounded unknown-facet diagnostics; context-first incompatible ranking; hypothesis prerequisite emphasis; estimated investigation effort in session recommendations; refinements across all six Skills; MCP descriptions and brief-first selection guidance; eight fictional intelligence scenarios; offline before/after evaluator. See [phase evidence](../EXPLORATORY_INTELLIGENCE.md) and [improvement dispositions](../IMPROVEMENTS.md).
 - Evaluation limits — labels are author judgments, not independently reviewed. The report includes regressions. No actual agent or browser behavior and no real defect detection were measured. No Almost Works material was used.
-- Validation — pending completion of local full test suite, all quality gates, clean diff review, private push and PR checks.
-- Pull request — pending.
-- Next action — complete validation, commit atomically, push and open the private PR. Keep merge pending until required checks and independent review allow it. Do not proceed to Phase 09.4.4.
+- Validation — local full test suite and quality gates passed; see [checkpoint](CHECKPOINTS.md#task-012--phase-0943-verification).
+- Pull request — [private PR #14](https://github.com/DouglasScholl/BugAtlas/pull/14), head `645c41fff0f68fc2ec9fd807b8d9a48a74df8ad1`. Initial hosted Python 3.12/3.13/3.14, Linux/macOS/Windows package install, template and evidence checks were pending.
+- Next action — monitor hosted checks, preserve and address failures, and obtain independent review. Keep merge pending until the review and required checks allow it. Do not proceed to Phase 09.4.4.

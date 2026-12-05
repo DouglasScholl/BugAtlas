@@ -2,7 +2,7 @@
 
 | Field | Status |
 | --- | --- |
-| Current phase | Phase 09.4.3 — exploratory intelligence refinement; local implementation and evaluation on `fix/exploratory-intelligence-refinement` |
+| Current phase | Phase 09.4.3 — exploratory intelligence refinement; [private PR #14](https://github.com/DouglasScholl/BugAtlas/pull/14) is open on `645c41f` |
 | Updated | 2026-12-05 |
 | Current distribution | Phase 09.3 packages the catalog and six Agent Skills in wheel and sdist artifacts. The source-checkout guidance and wheel limitation below describe the earlier Phase 09.1 state. See [TASK-010](agents/TASKS.md#task-010--packaging-and-installation-experience). |
 | Integrated in Phase 02 | YAML taxonomy, 100 defect patterns across 12 categories, 25 heuristics, typed catalog loading, validation and statistics CLI, and a catalog validation step in the Python CI matrix. |
@@ -28,6 +28,7 @@
 | Phase 09.3 implementation | Wheel and sdist include the catalog and six Agent Skills. Zero-configuration MCP startup, cross-platform user storage, skill install/remove, doctor, private CI and manual non-publishing release preparation are implemented. [Private PR #12](https://github.com/DouglasScholl/BugAtlas/pull/12) merged at `523724f`. Python 3.12/3.13/3.14 and macOS package install passed; Windows package install and PR evidence checks failed. No package has been published. Sizes and timings are in [checkpoint](agents/CHECKPOINTS.md#task-010--packaging-and-installation-experience). |
 
 | PR #13 | [Pilot hardening](https://github.com/DouglasScholl/BugAtlas/pull/13) merged at `3029dd68e5b5335e5b70679df9fd72613ed16a96`. Python 3.12/3.13/3.14, Linux/macOS distribution install, and template checks passed; Windows package install failed in the smoke-test step, as it did on merged PR #12. The hosted log request returned HTTP 403, so the underlying Windows error is unavailable. The PR review history was empty; this remains a governance follow-up. |
-| Next priority | Complete Phase 09.4.3 local checks, open its private PR and obtain required checks and independent review before integration. Do not begin Phase 09.4.4. |
+| PR #14 | [Exploratory intelligence refinement](https://github.com/DouglasScholl/BugAtlas/pull/14) is open against private `main`. Local checks passed. Hosted Python, template and distribution checks are pending; independent review has not been recorded. Do not merge while checks or review are pending. |
+| Next priority | Monitor PR #14 hosted checks, address failures, and obtain independent review before integration. Do not begin Phase 09.4.4. |
 
 See the [task board](agents/TASKS.md), [handoff](agents/HANDOFF.md), [roadmap](ROADMAP.md) and [decisions](decisions/README.md), plus [presentation demo notes](DEMO.md). Use Git for the history and update this summary when the state materially changes.
