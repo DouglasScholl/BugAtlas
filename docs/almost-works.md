@@ -27,7 +27,7 @@ To make a repeatable local run, record the Almost Works commit or release, Docke
 
 ## Connect BugAtlas and Playwright
 
-Install BugAtlas from its private checkout using [How to Install](installation.md). Configure the BugAtlas and Playwright MCP servers in the client, then verify their tool lists. Start both from the selected agent host. Navigate Playwright only to `http://localhost:3000` after the human confirms the local target. Ask the agent to use the BugAtlas skills and tools with an explicit module, budget, synthetic data, and exclusions.
+Install BugAtlas from its private checkout using [Installation](INSTALLATION.md). Configure the BugAtlas and Playwright MCP servers in the client, then verify their tool lists. Start both from the selected agent host. Navigate Playwright only to `http://localhost:3000` after the human confirms the local target. Ask the agent to use the BugAtlas skills and tools with an explicit module, budget, synthetic data, and exclusions.
 
 Example prompt:
 

@@ -6,6 +6,32 @@ derived SQLite FTS5 index in the user cache when needed, and opens the persisten
 database in the user data directory. No repository checkout or Playwright installation is
 needed for the core MCP server.
 
+## Prerequisites
+
+BugAtlas supports Python 3.12 or newer on Windows, Linux, and macOS. Use uv 0.13.9 or newer
+for the commands below. Install Git when you need a source checkout. Use the official
+[Python](https://www.python.org/downloads/), [uv](https://docs.astral.sh/uv/getting-started/installation/),
+and [Git](https://git-scm.com/downloads) installers for your operating system.
+
+On Windows PowerShell, uv can install a managed Python runtime; install Git with winget when
+it is available:
+
+```powershell
+powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
+uv python install 3.12
+winget install --id Git.Git -e
+```
+
+On Linux or macOS, install uv with its official installer and let it install Python:
+
+```sh
+curl -LsSf https://astral.sh/uv/install.sh | sh
+uv python install 3.12
+```
+
+Install Git with the operating system's package manager or the official installer. Open a
+new terminal if `uv` or `git` is not found after installation.
+
 ## Current private installation
 
 The repository is private and no public package has been published. An authorized
@@ -43,6 +69,34 @@ uvx --from "$HOME\Downloads\bugatlas-0.1.0.dev0-py3-none-any.whl" bugatlas docto
 For a source distribution, substitute `bugatlas-0.1.0.dev0.tar.gz`. These local artifact
 forms do not require cloning the repository. The existing repository developer workflow
 remains `uv sync --locked` followed by `uv run bugatlas ...`.
+
+### Developer installation from a private checkout
+
+For contributors or anyone who wants the catalog and skills in the checkout, install Git,
+Python 3.12 or newer, and uv 0.13.9. Sign in to GitHub with access to the private repository;
+use the normal credential manager and do not put a personal access token in the clone URL.
+
+```sh
+git clone https://github.com/DouglasScholl/BugAtlas.git
+cd BugAtlas
+uv sync --locked
+uv run --locked bugatlas knowledge validate
+uv run --locked bugatlas doctor
+```
+
+`uv sync --locked` installs BugAtlas and the locked development tools into `.venv`. Windows
+PowerShell uses the same commands, replacing `cd BugAtlas` with `Set-Location BugAtlas`.
+The locked environment can also run the existing quality checks:
+
+```sh
+uv run --locked pytest
+uv run --locked ruff check .
+uv run --locked ruff format --check .
+uv run --locked mypy src
+```
+
+For Windows PowerShell, use those commands unchanged from the checkout root. The source
+checkout is also the route for editing the YAML knowledge catalog and Agent Skills.
 
 After an approved public release only, the planned registry commands will be:
 

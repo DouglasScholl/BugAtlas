@@ -34,7 +34,7 @@ Depois, configure BugAtlas MCP e, se necessário, Playwright MCP no seu agente. 
 
 ## Como instalar e começar
 
-- [Como instalar](docs/installation.md) — requisitos, Windows/Linux/macOS, instalação privada, skills, MCP e armazenamento.
+- [Como instalar](docs/INSTALLATION.md) — requisitos, Windows/Linux/macOS, instalação privada, skills, MCP e armazenamento.
 - [Primeiros passos](docs/getting-started.md) — fluxo completo de uma sessão exploratória.
 - [Integração com OpenAI Codex](docs/agents/codex.md) — configuração recomendada.
 - [Outros clientes MCP](docs/agents/README.md) — Claude Code, Cursor e clientes genéricos.

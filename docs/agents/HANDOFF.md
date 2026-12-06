@@ -11,6 +11,7 @@ Use the [handoff template](../../templates/HANDOFF.md) to record a transfer. Kee
 | TASK-011 | [Pilot session and MCP reliability](#task-011--pilot-session-and-mcp-reliability) | `fix/pilot-session-and-mcp-reliability` | 2026-12-05 |
 | TASK-012 | [Exploratory intelligence refinement](#task-012--exploratory-intelligence-refinement) | `645c41fff0f68fc2ec9fd807b8d9a48a74df8ad1` | 2026-12-05 |
 | TASK-013 | [Installation, usability and Windows CI](#task-013--installation-usability-and-windows-ci) | `fix/windows-ci-installation-and-usability` | 2026-12-05 |
+| TASK-014 | [Windows path-collision hotfix](#task-014--windows-path-collision-hotfix) | `fix/windows-path-collision` | 2026-12-06 |
 | TASK-008 | [Installation and onboarding documentation](#task-008--installation-and-onboarding-documentation) | `docs/installation-and-onboarding` | 2026-12-04 |
 | TASK-009 | [GitHub presentation and visual identity](#task-009--github-presentation-and-visual-identity) | `docs/github-presentation-and-branding` | 2026-12-04 |
 | TASK-010 | [Packaging and installation experience](#task-010--packaging-and-installation-experience) | `feat/distribution-and-installation` | 2026-12-04 |
@@ -153,4 +154,15 @@ Use the [handoff template](../../templates/HANDOFF.md) to record a transfer. Kee
 - Changes in progress — fallback for unsupported console characters; safe, authorized migration of recognized legacy skills with preview, backup and rollback; Codex default `~/.agents/skills`; concise diagnostics; source/package onboarding and Windows upgrade steps; ADR 0013.
 - Validation — Linux CPython 3.12.14: 244 tests passed at 91% package coverage; 19 focused installer/encoding tests, Ruff, formatting, strict Mypy, resource validators, hypothesis smoke, template validation and outside-checkout wheel/sdist smoke passed, including read-only package resources. On PR #15's latest head, Windows/Linux/macOS package jobs, Python 3.12/3.13/3.14 and both template jobs passed.
 - Privacy and limits — keep the repository private; no public release, benchmark start, or Almost Works inspection. Do not stop processes automatically or proceed to Phase 09.4.5.
-- Next action — obtain independent review on PR #15 and complete any requested follow-up. Do not merge before review, and do not proceed to Phase 09.4.5.
+- Integration — PR #15 merged into `main` at `b8c47bc`; its Windows, Linux, macOS, Python matrix and template checks passed.
+
+## TASK-014 — Windows path-collision hotfix
+
+- Task — [TASK-014](TASKS.md#task-014--windows-path-collision-hotfix).
+- Base — `main` at `b8c47bc3a71c639c6616905e76506a0533fe78b9`; branch `fix/windows-path-collision`.
+- Changes — keep `docs/INSTALLATION.md` as the sole BugAtlas installation guide, carry over current source-checkout and developer checks, update references, add a tracked path-prefix collision checker to Python and Windows package CI, and verify a clean Windows checkout.
+- Windows investigation — earlier package-smoke logs show checkout/build success followed by CP1252 output failures. The evidence does not attribute those smoke failures to the case collision; see [Windows CI findings](../WINDOWS_CI.md).
+- Local validation — CPython 3.12.14: 244 tests passed; Ruff, formatting, strict Mypy, doctor, package resources, skills, fixtures, catalog, rules, hypothesis, retrieval, MCP, session, index, and template checks passed. Wheel and sdist outside-checkout smoke passed, including pip install, doctor, index, skills, sessions and MCP.
+- Hosted validation — PR #16 runs 47596280834 passed the Windows fresh checkout, collision scan, clean status and Windows/Linux/macOS package smoke (including doctor). Run 47596280800 passed Python 3.12/3.13/3.14; run 47596280768 passed both template checks.
+- Scope — keep the repository private; do not modify Almost Works or start the benchmark.
+- Next action — obtain independent review on private PR #16. All current required checks pass; merge only after that review.
