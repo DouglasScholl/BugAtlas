@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import json
 import shutil
 from argparse import Namespace
 from pathlib import Path
@@ -188,6 +189,49 @@ def test_legacy_migration_restores_backup_after_install_failure(
         source_skill / "SKILL.md"
     ).read_text(encoding="utf-8")
     assert not (target / ".bugatlas-managed.json").exists()
+
+
+def test_legacy_migration_restores_files_when_managed_manifest_files_are_null(
+    monkeypatch, tmp_path: Path
+) -> None:
+    source = tmp_path / "source"
+    source.mkdir()
+    for name in ("bug-discovery", "bug-investigation"):
+        shutil.copytree(skills_dir() / name, source / name)
+    monkeypatch.setattr(skills_cli, "skills_dir", lambda: source)
+
+    destination = tmp_path / "skills"
+    args = Namespace(
+        action="install",
+        client="codex",
+        destination=destination,
+        dry_run=False,
+        migrate_legacy=False,
+    )
+    assert _manage_skills(args) == 0
+
+    legacy = destination / "bug-discovery"
+    legacy_files = {
+        path.relative_to(legacy): path.read_bytes()
+        for path in legacy.rglob("*")
+        if path.is_file() and path.name != ".bugatlas-managed.json"
+    }
+    (legacy / ".bugatlas-managed.json").unlink()
+    managed_manifest = destination / "bug-investigation" / ".bugatlas-managed.json"
+    metadata = json.loads(managed_manifest.read_text(encoding="utf-8"))
+    metadata["files"] = None
+    managed_manifest.write_text(json.dumps(metadata), encoding="utf-8")
+
+    args.migrate_legacy = True
+    with pytest.raises(OSError, match="existing skill directories were restored"):
+        _manage_skills(args)
+
+    assert {
+        path.relative_to(legacy): path.read_bytes()
+        for path in legacy.rglob("*")
+        if path.is_file() and path.name != ".bugatlas-managed.json"
+    } == legacy_files
+    assert not (legacy / ".bugatlas-managed.json").exists()
 
 
 def test_ambiguous_or_unrelated_skill_is_never_migrated(tmp_path: Path) -> None:

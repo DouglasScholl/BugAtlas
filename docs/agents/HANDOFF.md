@@ -10,7 +10,7 @@ Use the [handoff template](../../templates/HANDOFF.md) to record a transfer. Kee
 | TASK-004 | [MCP STDIO adapter](#task-004--mcp-stdio-adapter) | `feat/mcp-server` | 2026-12-01 |
 | TASK-011 | [Pilot session and MCP reliability](#task-011--pilot-session-and-mcp-reliability) | `fix/pilot-session-and-mcp-reliability` | 2026-12-05 |
 | TASK-012 | [Exploratory intelligence refinement](#task-012--exploratory-intelligence-refinement) | `645c41fff0f68fc2ec9fd807b8d9a48a74df8ad1` | 2026-12-05 |
-| TASK-013 | [Installation, usability and Windows CI](#task-013--installation-usability-and-windows-ci) | `fix/windows-ci-installation-and-usability` | 2026-12-05 |
+| TASK-013 | [Installation, usability and Windows CI](#task-013--installation-usability-and-windows-ci) | `fix/skills-null-manifest-rollback` | 2026-12-06 |
 | TASK-014 | [Windows path-collision hotfix](#task-014--windows-path-collision-hotfix) | `fix/windows-path-collision` | 2026-12-06 |
 | TASK-008 | [Installation and onboarding documentation](#task-008--installation-and-onboarding-documentation) | `docs/installation-and-onboarding` | 2026-12-04 |
 | TASK-009 | [GitHub presentation and visual identity](#task-009--github-presentation-and-visual-identity) | `docs/github-presentation-and-branding` | 2026-12-04 |
@@ -147,8 +147,8 @@ Use the [handoff template](../../templates/HANDOFF.md) to record a transfer. Kee
 ## TASK-013 — Installation, usability and Windows CI
 
 - Task — [TASK-013](TASKS.md#task-013--installation-usability-and-windows-ci), Phase 09.4.4.
-- Branch — `fix/windows-ci-installation-and-usability`, based on private `main` at `c6f78b5aed9dbee230be6536e2f8fd98405e6611` after PRs #12, #13 and #14 merged in ancestry order.
-- Reconciliation — PR #12 merged distribution/install work; PR #13 depends on #12; PR #14 depends on #13. All are ancestors of the current main. [PR #15](https://github.com/DouglasScholl/BugAtlas/pull/15) is open to `main` with both phase implementations retained.
+- Original delivery — [PR #15](https://github.com/DouglasScholl/BugAtlas/pull/15) merged into private `main` at `b8c47bc`; its hosted Windows/Linux/macOS package, Python 3.12/3.13/3.14, and template checks passed. Its review history has only an automated Codex comment.
+- Current follow-up branch — `fix/skills-null-manifest-rollback`, based on `main` at `1fda082` (which includes PR #16's case-collision fix). PR #16's fresh Windows checkout/collision check passed and `main` now has no tracked case-insensitive path collisions.
 - Windows failure — PR #13 run `47531096325` job `145708227126` and PR #14 run `47538117472` job `145730032684` both fail at `bugatlas index build`. CPython 3.12.10 on Windows Server 2025 uses `cp1252`; printing the temp path containing `Ω` raises `UnicodeEncodeError` and exits 1. See [Windows evidence and fix status](../WINDOWS_CI.md).
 - PR #15 follow-up — Windows run `47543354284`, job `145746373389`, passed `bugatlas index build` but the smoke harness then failed while printing the installed package path with Ω. The harness now encodes this path as filesystem bytes in hex. Fresh run `47543809142`, job `145747797236`, passed; Linux and macOS package jobs passed on the same head.
 - Changes in progress — fallback for unsupported console characters; safe, authorized migration of recognized legacy skills with preview, backup and rollback; Codex default `~/.agents/skills`; concise diagnostics; source/package onboarding and Windows upgrade steps; ADR 0013.
@@ -165,4 +165,5 @@ Use the [handoff template](../../templates/HANDOFF.md) to record a transfer. Kee
 - Local validation — CPython 3.12.14: 244 tests passed; Ruff, formatting, strict Mypy, doctor, package resources, skills, fixtures, catalog, rules, hypothesis, retrieval, MCP, session, index, and template checks passed. Wheel and sdist outside-checkout smoke passed, including pip install, doctor, index, skills, sessions and MCP.
 - Hosted validation — PR #16 runs 47596280834 passed the Windows fresh checkout, collision scan, clean status and Windows/Linux/macOS package smoke (including doctor). Run 47596280800 passed Python 3.12/3.13/3.14; run 47596280768 passed both template checks.
 - Scope — keep the repository private; do not modify Almost Works or start the benchmark.
-- Next action — obtain independent review on private PR #16. All current required checks pass; merge only after that review.
+- Pull request — [private PR #17](https://github.com/DouglasScholl/BugAtlas/pull/17) is open from `fix/skills-null-manifest-rollback` against `main` at `1fda082`; current head `56bb411`. Runs [47666180657](https://github.com/DouglasScholl/BugAtlas/actions/runs/47666180657) (Python 3.12/3.13/3.14), [47666180743](https://github.com/DouglasScholl/BugAtlas/actions/runs/47666180743) (Windows/Linux/macOS distribution smoke), and [47666180763](https://github.com/DouglasScholl/BugAtlas/actions/runs/47666180763) (both template jobs) passed. No independent human review is recorded yet.
+- Next action — obtain independent human review for PR #17. Do not merge until it passes. Keep the repository private and do not begin the benchmark.
