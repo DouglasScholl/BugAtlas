@@ -295,7 +295,7 @@ def _manage_skills(args: argparse.Namespace) -> int:
         _install_skill_operations(
             source, destination, operations, version_text, args.client
         )
-    except (OSError, ValueError) as error:
+    except (OSError, ValueError, TypeError) as error:
         recovery_errors: list[str] = []
         for target in new_targets:
             try:

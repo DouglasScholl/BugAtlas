@@ -56,5 +56,8 @@ decoded by the parent process.
 - [PR #15 passing package run 47543809142](https://github.com/DouglasScholl/BugAtlas/actions/runs/47543809142),
   Windows job 145747797236. The complete smoke passed on Windows Server 2025 / CPython
   3.12.10 after the ASCII-safe handoff fix. Linux and macOS package jobs also passed on this
-  head. The Python 3.12/3.13/3.14 and both template checks passed as well. PR #15 remains
-  open for independent review; do not merge until that review is complete.
+  head. The Python 3.12/3.13/3.14 and both template checks passed as well. PR #15 was merged
+  at `b8c47bc` on 2026-12-06; its review history contained only an automated Codex comment.
+  The active follow-up branch addresses the unresolved null-manifest rollback finding and the
+  case-insensitive installation-guide path collision. The merge did not include independent
+  human review.

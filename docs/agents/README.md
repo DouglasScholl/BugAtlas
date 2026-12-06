@@ -14,4 +14,4 @@ BugAtlas is a local MCP STDIO server. Playwright MCP is another local MCP server
 
 These guides describe configuration formats, not proof that those agents connected successfully. See the individual setup: [Codex](codex.md), [Claude Code](claude-code.md), [Cursor](cursor.md), and [generic MCP clients](generic-mcp.md).
 
-For a complete guided run after setup, use [Getting Started](../getting-started.md). For storage paths and safety behavior, see [Installation](../installation.md) and [Troubleshooting](../troubleshooting.md).
+For a complete guided run after setup, use [Getting Started](../getting-started.md). For source-checkout setup, see [Installation](../SOURCE_CHECKOUT.md); for storage paths and safety behavior, see the [detailed installation guide](../INSTALLATION.md) and [Troubleshooting](../troubleshooting.md).
