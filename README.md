@@ -22,22 +22,24 @@ Browser agents can follow a happy path while missing boundary values, state chan
 
 ## Quick Start
 
-BugAtlas is currently distributed through its **private GitHub repository**. You need repository access, Git, Python 3.12 or newer, and uv. The commands below check out the source and validate the catalog:
+BugAtlas is distributed privately. You need repository access, Git, Python 3.12 or newer, and uv. From a fresh source checkout:
 
 ```sh
 git clone https://github.com/DouglasScholl/BugAtlas.git
 cd BugAtlas
 uv sync --locked
 uv run --locked bugatlas knowledge validate
-uv run --locked bugatlas index build
+uv run --locked bugatlas doctor
+uv run --locked bugatlas skills install --client codex --dry-run
+uv run --locked bugatlas skills install --client codex
 ```
 
-Next, configure BugAtlas and Playwright MCP in your agent and start an authorized session. Follow the platform-specific steps in [How to Install](docs/installation.md) and the complete walkthrough in [Getting Started](docs/getting-started.md).
+The final two commands preview and install the skills at `~/.agents/skills`. For a built wheel or sdist, see [Installation](docs/INSTALLATION.md). Then configure MCP and follow the [Getting Started walkthrough](docs/getting-started.md).
 
 
 ## How to Install
 
-The detailed [installation guide](docs/installation.md) covers Windows, Linux, and macOS; the private checkout; runtime prerequisites; index and session storage; verification; updates; and removal. `uvx` or `pipx` is not the supported quick start: the current private source distribution includes the catalog and skills in the checkout, while the Python wheel alone does not bundle those files. No public package registry installation is offered.
+The detailed [installation guide](docs/INSTALLATION.md) covers Windows, Linux, and macOS; installation from source or private build artifacts; runtime prerequisites; skill destinations and legacy migration; index and session storage; verification; safe upgrades; troubleshooting; and removal. No public package registry installation is offered.
 
 
 ## Architecture
@@ -63,11 +65,12 @@ The Python package validates YAML and provides CLI, retrieval, hypothesis, and M
 
 ### Install
 
-BugAtlas can be installed from a private wheel without cloning the repository. Its MCP server
-starts with `bugatlas mcp serve`, discovers its bundled catalog, and initializes local storage
-automatically. See the [installation guide](docs/INSTALLATION.md) for private artifacts,
-Windows/Codex setup, Agent Skills, diagnostics and upgrade steps. A Brazilian Portuguese guide
-is available at [docs/INSTALACAO.md](docs/INSTALACAO.md). No public package is published.
+BugAtlas can be installed from a private wheel or source distribution without cloning the
+repository. Its MCP server starts with `bugatlas mcp serve`, discovers bundled resources, and
+initializes local storage automatically. See the [installation guide](docs/INSTALLATION.md)
+for private artifacts, platform commands, Agent Skills, diagnostics and upgrade steps. A
+Brazilian Portuguese guide is available at [docs/INSTALACAO.md](docs/INSTALACAO.md). No
+public package is published.
 
 Phase 02 provides 100 original defect patterns across 12 categories and 25 reusable testing heuristics. The catalog records applicability, expected behavior, observations, test oracles, uncertainty, evidence and false positives. Its versioned YAML is validated with Pydantic and checked for taxonomy and cross-reference consistency. All initial entries are marked for independent human QA review. [Catalog guide](knowledge/README.md) · [Project state](docs/PROJECT_STATE.md)
 

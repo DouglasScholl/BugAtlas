@@ -87,8 +87,8 @@ simulação:
 
 ```powershell
 bugatlas skills list
-bugatlas skills install --client codex --destination "$HOME\.agents\skills" --dry-run
-bugatlas skills install --client codex --destination "$HOME\.agents\skills"
+bugatlas skills install --client codex --dry-run
+bugatlas skills install --client codex
 bugatlas skills uninstall --client codex --destination "$HOME\.agents\skills" --dry-run
 bugatlas skills uninstall --client codex --destination "$HOME\.agents\skills"
 ```
@@ -98,6 +98,17 @@ Também são aceitos `claude-code`, `cursor` e `generic`. Destinos documentados:
 usuário `~/.claude/skills/`; Cursor, projeto `.agents/skills/` ou `.cursor/skills/` e usuário
 `~/.agents/skills/` ou `~/.cursor/skills/`. Inicie uma nova sessão no cliente após instalar.
 Os arquivos seguem o padrão Agent Skills; a ativação específica nos clientes não foi testada.
+O Codex usa `~/.agents/skills` como padrão. Para migrar skills antigas do BugAtlas sem
+manifesto de propriedade, primeiro revise a simulação e depois autorize a migração:
+
+```powershell
+bugatlas skills install --client codex --migrate-legacy --dry-run
+bugatlas skills install --client codex --migrate-legacy
+```
+
+As cópias reconhecidas são guardadas em `~/.agents/skills.bugatlas-backups/`. Diretórios com
+conteúdo desconhecido ou propriedade incerta não são alterados. Consulte o guia de
+[Instalação](INSTALLATION.md) para as etapas seguras de atualização no Windows.
 
 Cada skill instalada inclui um manifesto oculto de propriedade. Repetir a instalação é seguro;
 atualizações usam a versão do pacote, skills de terceiros não são substituídas e a remoção
@@ -161,8 +172,8 @@ Python é 3.12 ou superior.
    $wheel = "$HOME\Downloads\bugatlas-0.1.0.dev0-py3-none-any.whl"
    uv tool install --from $wheel bugatlas
    bugatlas doctor
-   bugatlas skills install --client codex --destination "$HOME\.agents\skills" --dry-run
-   bugatlas skills install --client codex --destination "$HOME\.agents\skills"
+   bugatlas skills install --client codex --dry-run
+   bugatlas skills install --client codex
    ```
 
 3. Abra `$HOME\.codex\config.toml` em um editor e adicione o bloco TOML do BugAtlas acima,
@@ -176,7 +187,7 @@ Python é 3.12 ou superior.
 
 4. Reinicie o Codex e confira se as ferramentas do BugAtlas aparecem. O Playwright baixa o
    navegador no primeiro uso. Para remover as skills, rode
-   `bugatlas skills uninstall --client codex --destination "$HOME\.agents\skills"`.
+   `bugatlas skills uninstall --client codex`.
 
 O servidor Playwright é separado; removê-lo não afeta o BugAtlas. O BugAtlas não altera a
 configuração do Codex automaticamente.
