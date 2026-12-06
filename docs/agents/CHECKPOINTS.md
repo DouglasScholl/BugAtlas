@@ -15,6 +15,7 @@ Use the [checkpoint template](../../templates/CHECKPOINT.md) after planning, fun
 | TASK-011 | [Pilot session and MCP reliability](#task-011--pilot-hardening-verification) | `fix/pilot-session-and-mcp-reliability` | 2026-12-05 |
 | TASK-012 | [Exploratory intelligence refinement](#task-012--phase-0943-verification) | `645c41fff0f68fc2ec9fd807b8d9a48a74df8ad1` | 2026-12-05 |
 | TASK-013 | [Installation, usability and Windows CI](#task-013--phase-0944-initial-checkpoint) | `fix/windows-ci-installation-and-usability` | 2026-12-05 |
+| TASK-014 | [Windows path-collision hotfix](#task-014--windows-path-collision-hotfix) | `fix/windows-path-collision` | 2026-12-06 |
 | TASK-010 | [Packaging and installation experience](#task-010--packaging-and-installation-experience) | `feat/distribution-and-installation` | 2026-12-04 |
 
 Record the full SHA and branch availability. Describe staged and unstaged changes and worktree access. Publish the checkpoint on the authorized branch or in the official tracker. If a session stops unexpectedly, recover the most recent accessible checkpoint using the [protocol](PROTOCOL.md).
@@ -191,3 +192,16 @@ Record the full SHA and branch availability. Describe staged and unstaged change
 - Changes started — CLI stream fallback and regression test; smoke failure diagnostics; guarded legacy skill detection; dry-run migration authorization, backup and restoration; Codex default path; IMP-001–005 docs and ADR 0013.
 - Local validation — Linux CPython 3.12.14: 244 tests passed, 91% package coverage; 19 targeted installer/encoding tests passed; Ruff check/format, strict Mypy, catalog/rule/skill/resource validation, hypothesis smoke, and template validation passed. Wheel and sdist built at 320,254 and 184,382 bytes. Outside-checkout smoke passed for both, including pip, uv tool install/uvx, doctor, skills, index, sessions, MCP SDK handshake and read-only installed resources.
 - Status — the Windows package blocker passes on the latest PR head, and all current CI checks pass. PR #15 remains open pending independent review. Do not merge without that review or proceed to Phase 09.4.5.
+
+## TASK-014 — Windows path-collision hotfix
+
+- Date — 2026-12-06.
+- Base — `main` at `b8c47bc3a71c639c6616905e76506a0533fe78b9`; branch `fix/windows-path-collision`.
+- Defect — tracked `docs/INSTALLATION.md` and `docs/installation.md` collide on case-insensitive filesystems. The tracked-path audit found no other collision.
+- Changes — retain one canonical installation guide and its current instructions; add private source-checkout and developer quality setup; update BugAtlas references; remove the lower-case duplicate; add a Python checker that compares all tracked path prefixes and run it in Python CI and the Windows package job. The Windows job also asserts a clean checkout.
+- Windows smoke investigation — prior PR #13/#14 logs show checkout, archive builds and validation completed before CP1252 failed printing U+03A9. PR #15's first attempt reached install and index smoke before a second CP1252 output error. Available logs do not attribute those failures to the path collision.
+- Local validation — Python 3.12.14; `uv sync --locked`; doctor passed; 244 tests passed at 92% coverage; Ruff lint/format, strict Mypy, catalog (100 patterns / 25 heuristics), rules (32), skills (6), fixtures (33), package resources, hypothesis smoke, retrieval smoke, index, MCP STDIO, session recovery, and template validation passed. Wheel and sdist built and passed outside-checkout installation smoke, including doctor, MCP, index, sessions, skills, and uv tool install/uvx.
+- Hosted validation — PR #16 run 47596280834 passed the clean Windows checkout, collision scan, Windows/Linux/macOS package installs and smoke including doctor. Run 47596280800 passed Python 3.12/3.13/3.14; run 47596280768 passed both template checks. Independent review remains pending.
+- Scope — Almost Works was not modified; benchmark work did not start. Repository remains private.
+- Pull request — [private PR #16](https://github.com/DouglasScholl/BugAtlas/pull/16), implementation commit `3c99e08c2b4f2bdd49d1fb74a6d0326f089406b7`. Required hosted checks pass.
+- Next action — obtain independent review on PR #16 before merging.

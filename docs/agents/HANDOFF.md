@@ -11,6 +11,7 @@ Use the [handoff template](../../templates/HANDOFF.md) to record a transfer. Kee
 | TASK-011 | [Pilot session and MCP reliability](#task-011--pilot-session-and-mcp-reliability) | `fix/pilot-session-and-mcp-reliability` | 2026-12-05 |
 | TASK-012 | [Exploratory intelligence refinement](#task-012--exploratory-intelligence-refinement) | `645c41fff0f68fc2ec9fd807b8d9a48a74df8ad1` | 2026-12-05 |
 | TASK-013 | [Installation, usability and Windows CI](#task-013--installation-usability-and-windows-ci) | `fix/skills-null-manifest-rollback` | 2026-12-06 |
+| TASK-014 | [Windows path-collision hotfix](#task-014--windows-path-collision-hotfix) | `fix/windows-path-collision` | 2026-12-06 |
 | TASK-008 | [Installation and onboarding documentation](#task-008--installation-and-onboarding-documentation) | `docs/installation-and-onboarding` | 2026-12-04 |
 | TASK-009 | [GitHub presentation and visual identity](#task-009--github-presentation-and-visual-identity) | `docs/github-presentation-and-branding` | 2026-12-04 |
 | TASK-010 | [Packaging and installation experience](#task-010--packaging-and-installation-experience) | `feat/distribution-and-installation` | 2026-12-04 |
@@ -146,12 +147,22 @@ Use the [handoff template](../../templates/HANDOFF.md) to record a transfer. Kee
 ## TASK-013 — Installation, usability and Windows CI
 
 - Task — [TASK-013](TASKS.md#task-013--installation-usability-and-windows-ci), Phase 09.4.4.
-- Base and branch — PR #15 merged into private `main` at `b8c47bc3a71c639c6616905e76506a0533fe78b9` on 2026-12-06. Follow-up branch `fix/skills-null-manifest-rollback` is based on that merge.
-- PR #15 review — its review history contained only an automated Codex comment; no independent human review is recorded. This does not satisfy the review requirement for the follow-up.
+- Original delivery — [PR #15](https://github.com/DouglasScholl/BugAtlas/pull/15) merged into private `main` at `b8c47bc`; its hosted Windows/Linux/macOS package, Python 3.12/3.13/3.14, and template checks passed. Its review history has only an automated Codex comment.
+- Current follow-up branch — `fix/skills-null-manifest-rollback`, based on `main` at `1fda082` (which includes PR #16's case-collision fix). PR #16's fresh Windows checkout/collision check passed and `main` now has no tracked case-insensitive path collisions.
 - Windows failure — PR #13 run `47531096325` job `145708227126` and PR #14 run `47538117472` job `145730032684` both fail at `bugatlas index build`. CPython 3.12.10 on Windows Server 2025 uses `cp1252`; printing the temp path containing `Ω` raises `UnicodeEncodeError` and exits 1. See [Windows evidence and fix status](../WINDOWS_CI.md).
-- PR #15 follow-up — Windows run `47543354284`, job `145746373389`, passed `bugatlas index build` but the smoke harness then failed while printing the installed package path with Ω. The harness now encodes this path as filesystem bytes in hex. Run `47544390847`, Windows job `145749619690`, passed the complete package smoke; Linux/macOS package jobs, Python 3.12/3.13/3.14, and both template jobs also passed.
+- PR #15 follow-up — Windows run `47543354284`, job `145746373389`, passed `bugatlas index build` but the smoke harness then failed while printing the installed package path with Ω. The harness now encodes this path as filesystem bytes in hex. Fresh run `47543809142`, job `145747797236`, passed; Linux and macOS package jobs passed on the same head.
 - Changes in progress — fallback for unsupported console characters; safe, authorized migration of recognized legacy skills with preview, backup and rollback; Codex default `~/.agents/skills`; concise diagnostics; source/package onboarding and Windows upgrade steps; ADR 0013.
-- Follow-up changes — include `TypeError` in the rollback handler and test that every legacy skill file is restored byte-for-byte when another managed manifest has `"files": null`. Rename `docs/installation.md` to `docs/SOURCE_CHECKOUT.md`, update its links and remove the case-insensitive collision with `docs/INSTALLATION.md`.
-- Validation — Linux/CPython 3.12.14: `uv run --locked pytest` passed all 245 tests at 92% package coverage. `uv sync --locked --offline`, Ruff check/format, strict Mypy, skill/resource/evaluation/catalog/rule validation, hypothesis and retrieval smoke, index build/validation, MCP and session demos all passed. `python3 -I scripts/validate-template.py` passed. Wheel and sdist built (320,273 and 184,401 bytes); archive validation and outside-checkout smoke passed for both. The hotfix candidate tree has no case-insensitive tracked-path collisions; `origin/main` still has the installation-guide collision until merge.
+- Validation — Linux CPython 3.12.14: 244 tests passed at 91% package coverage; 19 focused installer/encoding tests, Ruff, formatting, strict Mypy, resource validators, hypothesis smoke, template validation and outside-checkout wheel/sdist smoke passed, including read-only package resources. On PR #15's latest head, Windows/Linux/macOS package jobs, Python 3.12/3.13/3.14 and both template jobs passed.
 - Privacy and limits — keep the repository private; no public release, benchmark start, or Almost Works inspection. Do not stop processes automatically or proceed to Phase 09.4.5.
-- Next action — commit and push this scoped branch, open a new follow-up PR, and wait for required hosted checks and independent human review. Do not merge until both pass. Keep the repository private and do not proceed to Phase 09.4.5.
+- Integration — PR #15 merged into `main` at `b8c47bc`; its Windows, Linux, macOS, Python matrix and template checks passed.
+
+## TASK-014 — Windows path-collision hotfix
+
+- Task — [TASK-014](TASKS.md#task-014--windows-path-collision-hotfix).
+- Base — `main` at `b8c47bc3a71c639c6616905e76506a0533fe78b9`; branch `fix/windows-path-collision`.
+- Changes — keep `docs/INSTALLATION.md` as the sole BugAtlas installation guide, carry over current source-checkout and developer checks, update references, add a tracked path-prefix collision checker to Python and Windows package CI, and verify a clean Windows checkout.
+- Windows investigation — earlier package-smoke logs show checkout/build success followed by CP1252 output failures. The evidence does not attribute those smoke failures to the case collision; see [Windows CI findings](../WINDOWS_CI.md).
+- Local validation — CPython 3.12.14: 244 tests passed; Ruff, formatting, strict Mypy, doctor, package resources, skills, fixtures, catalog, rules, hypothesis, retrieval, MCP, session, index, and template checks passed. Wheel and sdist outside-checkout smoke passed, including pip install, doctor, index, skills, sessions and MCP.
+- Hosted validation — PR #16 runs 47596280834 passed the Windows fresh checkout, collision scan, clean status and Windows/Linux/macOS package smoke (including doctor). Run 47596280800 passed Python 3.12/3.13/3.14; run 47596280768 passed both template checks.
+- Scope — keep the repository private; do not modify Almost Works or start the benchmark.
+- Next action — open a new PR for the managed-skill rollback fix and wait for its hosted checks and independent human review. Do not merge until both pass. Keep the repository private and do not begin the benchmark.

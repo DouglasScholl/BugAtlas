@@ -56,8 +56,25 @@ decoded by the parent process.
 - [PR #15 passing package run 47543809142](https://github.com/DouglasScholl/BugAtlas/actions/runs/47543809142),
   Windows job 145747797236. The complete smoke passed on Windows Server 2025 / CPython
   3.12.10 after the ASCII-safe handoff fix. Linux and macOS package jobs also passed on this
-  head. The Python 3.12/3.13/3.14 and both template checks passed as well. PR #15 was merged
-  at `b8c47bc` on 2026-12-06; its review history contained only an automated Codex comment.
-  The active follow-up branch addresses the unresolved null-manifest rollback finding and the
-  case-insensitive installation-guide path collision. The merge did not include independent
-  human review.
+  head. The Python 3.12/3.13/3.14 and both template checks passed as well. PR #15 later
+  merged into `main` at `b8c47bc`.
+
+## Separate tracked-path collision
+
+The tracked `docs/INSTALLATION.md` and `docs/installation.md` paths also collide on
+case-insensitive filesystems. This can prevent a fresh Windows checkout from completing,
+but it did not produce the earlier package-smoke errors recorded above: PR #13 and #14
+checked out the repository, built and validated both archives, and reached the wheel's
+`bugatlas index build` command before CP1252 failed to encode U+03A9 on stdout. PR #15's
+first smoke run likewise checked out and installed the package, passed the index command,
+and then failed while printing a Unicode package path. Those logs identify output encoding
+failures rather than checkout failures. The case collision is a separate checkout defect;
+the available CI evidence does not show that it caused the previous package-smoke failures.
+
+PR #16 verifies the correction on `windows-latest`: the fresh checkout completed, the
+case-insensitive tracked-path scan passed, and `git status --porcelain` was empty. The
+Windows wheel and source-distribution install smoke then passed, including `bugatlas doctor`.
+The Linux and macOS distribution jobs, Python 3.12/3.13/3.14 jobs, and both template checks
+also passed. Evidence: package run [47596280834](https://github.com/DouglasScholl/BugAtlas/actions/runs/47596280834)
+(Windows job 145913894953), Python run [47596280800](https://github.com/DouglasScholl/BugAtlas/actions/runs/47596280800),
+and template run [47596280768](https://github.com/DouglasScholl/BugAtlas/actions/runs/47596280768).
