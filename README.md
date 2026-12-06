@@ -141,7 +141,7 @@ The repository contains offline retrieval, hypothesis, session, and skill fixtur
 
 ## Documentation
 
-- [How to Install](docs/installation.md) · [Getting Started](docs/getting-started.md) · [Prompt Cookbook](docs/prompt-cookbook.md)
+- [Installation](docs/INSTALLATION.md) · [Getting Started](docs/getting-started.md) · [Prompt Cookbook](docs/prompt-cookbook.md)
 - [Agent integration guides](docs/agents/README.md) · [Almost Works demo](docs/almost-works.md) · [Troubleshooting](docs/troubleshooting.md)
 - [Exploratory testing](docs/EXPLORATORY_TESTING.md) · [MCP](docs/MCP.md) · [Agent Skills](docs/AGENT_SKILLS.md) · [Sessions](docs/SESSIONS.md)
 - [Retrieval evaluation](docs/RETRIEVAL_EVALUATION.md) · [Hypothesis evaluation](evaluation/hypotheses/README.md) · [Session evaluation](evaluation/sessions/README.md)

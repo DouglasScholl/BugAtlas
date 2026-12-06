@@ -13,7 +13,8 @@ Allocate sequential IDs such as `TASK-001` in coordination with task owners. Use
 | [TASK-007](#task-007--persistent-sessions-and-coverage) | Persistent sessions and coverage | High | `REVIEW` | Phase 07 session | `feat/session-coverage-management` | 2026-12-01 |
 | [TASK-011](#task-011--pilot-session-and-mcp-reliability) | Pilot session and MCP reliability | High | `REVIEW` | Phase 09.4.2 session | `fix/pilot-session-and-mcp-reliability` | 2026-12-05 |
 | [TASK-012](#task-012--exploratory-intelligence-refinement) | Exploratory intelligence refinement | High | `REVIEW` | Phase 09.4.3 session | `fix/exploratory-intelligence-refinement` | 2026-12-05 |
-| [TASK-013](#task-013--installation-usability-and-windows-ci) | Installation, usability and Windows CI | High | `IN_PROGRESS` | Current session | `fix/windows-ci-installation-and-usability` | 2026-12-05 |
+| [TASK-013](#task-013--installation-usability-and-windows-ci) | Installation, usability and Windows CI | High | `REVIEW` | Phase 09.4.4 session | `fix/windows-ci-installation-and-usability` | 2026-12-06 |
+| [TASK-014](#task-014--windows-path-collision-hotfix) | Windows path-collision hotfix | High | `REVIEW` | Current session | `fix/windows-path-collision` | 2026-12-06 |
 | [TASK-008](#task-008--installation-and-onboarding-documentation) | Installation and onboarding documentation | High | `REVIEW` | Current session | `docs/installation-and-onboarding` | 2026-12-04 |
 | [TASK-009](#task-009--github-presentation-and-visual-identity) | GitHub presentation and visual identity | High | `REVIEW` | Phase 09.2 session | `docs/github-presentation-and-branding` | 2026-12-04 |
 | [TASK-010](#task-010--packaging-and-installation-experience) | Packaging and installation experience (Phase 09.3) | High | `REVIEW` | Phase 09.3 session | `feat/distribution-and-installation` | 2026-12-04 |
@@ -104,7 +105,7 @@ Allocate sequential IDs such as `TASK-001` in coordination with task owners. Use
 
 - Scope — Installation audit, concise English and Brazilian Portuguese READMEs, OS-specific source-checkout instructions, MCP/skills host guides, first-session tutorial, prompt cookbook, Almost Works demonstration guidance, troubleshooting, and clean-install verification.
 - Branch — `docs/installation-and-onboarding`, based on local `work` at `6c1d020`.
-- Evidence — [installation guide](../../docs/installation.md), [Getting Started](../../docs/getting-started.md), [client integration status](../../docs/agents/README.md), and [handoff](HANDOFF.md#task-008--installation-and-onboarding-documentation).
+- Evidence — [installation guide](../../docs/INSTALLATION.md), [Getting Started](../../docs/getting-started.md), [client integration status](../../docs/agents/README.md), and [handoff](HANDOFF.md#task-008--installation-and-onboarding-documentation).
 - Decisions — [ADR 0010](../decisions/0010-private-checkout-distribution.md) documents why source checkout is the supported installation while the wheel lacks the companion catalog and skills.
 - Integration — [PR #10](https://github.com/DouglasScholl/BugAtlas/pull/10) merged into private `main` at `6fd55d5`; Python 3.12, 3.13, 3.14 and both template checks passed. The review decision was empty. Branch-protection settings remain unverified after HTTP 403 from the integration.
 
@@ -174,9 +175,18 @@ Markdown lacks atomic claiming. Coordinate claims through the Orchestrator. For 
 ## TASK-013 — Installation, usability and Windows CI
 
 - Scope — Phase 09.4.4 and IMP-001 through IMP-005. Preserve Phase 09.4.2/09.4.3 behavior and evaluation fixtures. Keep the repository private and do not inspect Almost Works.
-- Integration strategy — base `fix/windows-ci-installation-and-usability` on current `origin/main` at `c6f78b5`. PRs #12, #13 and #14 are merged in order; their commits and package implementation remain ancestors. PR #15 is open to `main`.
+- Integration — PR #15 merged into `main` at `b8c47bc` after the Windows, Linux, macOS, Python matrix and template checks passed.
 - Root cause — PR #13 run `47531096325` job `145708227126` and PR #14 run `47538117472` job `145730032684` show `bugatlas index build` failing on Windows Server 2025 / CPython 3.12.10 because `cp1252` cannot encode `Ω` from a temporary path. See [verified findings](../WINDOWS_CI.md).
 - Changes — console fallback, failure diagnostics, ASCII-safe package-path handoff in the smoke harness, explicit backup/rollback migration, Codex default destination, platform docs and safe Windows upgrade steps. See [ADR 0013](../decisions/0013-safe-skill-migration-and-destination-defaults.md) and [PR #15](https://github.com/DouglasScholl/BugAtlas/pull/15).
 - Acceptance criteria — hosted Windows package smoke passes, Linux/macOS package checks pass, migration and destination tests pass, documented CLI commands match parser behavior, prior MCP/session/intelligence behavior remains intact, and required review is complete.
 - Hosted checks — [PR #15](https://github.com/DouglasScholl/BugAtlas/pull/15) run 47543809142 passed Windows, Linux and macOS package installs; Python 3.12/3.13/3.14 and both template checks also passed. The earlier PR #15 Windows attempt found a second CP1252 path print in the smoke harness after the CLI index command passed; the ASCII-safe fix is recorded in [Windows CI findings](../WINDOWS_CI.md).
-- Current status — local tests and package validation pass. The original Windows package blocker now passes its hosted smoke check. PR #15 remains open and independent review is pending. Do not merge until review is complete or proceed to Phase 09.4.5.
+- Current status — the original Windows package blocker passes hosted smoke on PR #15. Its review history and integration evidence are retained with PR #15; this task resolves a separate checkout collision.
+
+## TASK-014 — Windows path-collision hotfix
+
+- Scope — Phase 09.4.5 Windows compatibility correction. Reconcile the colliding installation guides, retain one canonical `docs/INSTALLATION.md`, update links, audit all tracked path components, and add a lightweight CI guard. Preserve existing features and quality gates; keep the repository private. Do not modify Almost Works or start the benchmark.
+- Base — `main` at `b8c47bc3a71c639c6616905e76506a0533fe78b9`, including merged Phase 09.4.4 PR #15.
+- Verified defect — `docs/INSTALLATION.md` and `docs/installation.md` have the same case-folded path. The Windows checkout collision is separate from the previous package smoke failures, which logs trace to CP1252 Unicode output; see [Windows CI findings](../WINDOWS_CI.md).
+- Acceptance criteria — retain valid installation and developer setup instructions; leave one canonical document and correct references; detect filename and directory-component collisions in tracked paths; pass fresh Windows checkout, clean status, package installation, doctor and existing quality gates; review prior Windows smoke evidence without assuming causation.
+- Local validation — CPython 3.12.14: 244 tests passed; Ruff, formatting, strict Mypy, doctor, package-resource, skill, fixture, catalog, rule, hypothesis, retrieval, MCP, session, index and template checks passed. Wheel and sdist outside-checkout smoke passed, including installation, doctor, MCP, index, sessions and skill operations. Hosted Windows checkout and package checks are pending.
+- Integration — open a private PR; merge only after required checks and independent review pass.
