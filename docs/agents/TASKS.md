@@ -184,7 +184,7 @@ Markdown lacks atomic claiming. Coordinate claims through the Orchestrator. For 
 - Follow-up finding — a managed skill manifest with `"files": null` raises `TypeError` after legacy migration targets have been deleted, bypassing rollback.
 - Follow-up changes — catch the runtime validation failure in the rollback path and add a regression test that compares all legacy skill file bytes after restoration.
 - Follow-up base and verification — the branch includes PR #16's merge at `1fda082`; the current `main` path-collision scan passes. Linux CPython 3.12.14: 245 tests passed at 92% coverage; Ruff, format, strict Mypy, project validators, evaluation and MCP/session smoke, template validation, and wheel/sdist archive and outside-checkout smoke passed.
-- Follow-up integration — publish a new PR and wait for hosted checks and independent human review. Do not merge until both pass.
+- Follow-up integration — [private PR #17](https://github.com/DouglasScholl/BugAtlas/pull/17) is open against `main` at base `1fda082`. Hosted checks are pending and no independent human review is recorded yet. Do not merge until both checks and review pass.
 
 ## TASK-014 — Windows path-collision hotfix
 

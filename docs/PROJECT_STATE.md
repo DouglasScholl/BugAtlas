@@ -2,7 +2,7 @@
 
 | Field | Status |
 | --- | --- |
-| Current phase | TASK-013 follow-up — managed-skill rollback recovery; branch `fix/skills-null-manifest-rollback` is based on `main` at `1fda082` |
+| Current phase | TASK-013 follow-up — managed-skill rollback recovery; [private PR #17](https://github.com/DouglasScholl/BugAtlas/pull/17) is based on `main` at `1fda082` |
 | Updated | 2026-12-06 |
 | Current distribution | Phase 09.3 packages the catalog and six Agent Skills in wheel and sdist artifacts. The source-checkout guidance and wheel limitation below describe the earlier Phase 09.1 state. See [TASK-010](agents/TASKS.md#task-010--packaging-and-installation-experience). |
 | Integrated in Phase 02 | YAML taxonomy, 100 defect patterns across 12 categories, 25 heuristics, typed catalog loading, validation and statistics CLI, and a catalog validation step in the Python CI matrix. |
@@ -31,6 +31,6 @@
 | PR #14 | [Exploratory intelligence refinement](https://github.com/DouglasScholl/BugAtlas/pull/14) merged into `main` at `c6f78b5`. Python 3.12/3.13/3.14, template, Linux and macOS checks passed. The Windows job log confirms `UnicodeEncodeError` while `retrieval_cli.py` prints the index path containing `Ω`; see [Windows CI findings](WINDOWS_CI.md). |
 | Phase 09.4.4 | PR #15 merged into `main` at `b8c47bc`; Windows, Linux and macOS package checks, Python 3.12/3.13/3.14, and both template checks passed on its head. |
 | Phase 09.4.5 hotfix | PR #16 merged the path-collision fix into `main` at `1fda082`; the fresh Windows checkout/collision scan and Windows/Linux/macOS distribution checks, Python 3.12/3.13/3.14 and template checks passed. See [TASK-014](agents/TASKS.md#task-014--windows-path-collision-hotfix) and [Windows findings](WINDOWS_CI.md). No benchmark has started. |
-| Next priority | Complete the null-manifest rollback follow-up, then require hosted checks and independent human review before merge. Keep the repository private and defer benchmark work. |
+| Next priority | Complete required hosted checks and independent human review for PR #17 before merge. Keep the repository private and defer benchmark work. |
 
 See the [task board](agents/TASKS.md), [handoff](agents/HANDOFF.md), [roadmap](ROADMAP.md) and [decisions](decisions/README.md), plus [presentation demo notes](DEMO.md). Use Git for the history and update this summary when the state materially changes.
