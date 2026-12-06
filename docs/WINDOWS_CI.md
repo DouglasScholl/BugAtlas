@@ -70,3 +70,11 @@ first smoke run likewise checked out and installed the package, passed the index
 and then failed while printing a Unicode package path. Those logs identify output encoding
 failures rather than checkout failures. The case collision is a separate checkout defect;
 the available CI evidence does not show that it caused the previous package-smoke failures.
+
+PR #16 verifies the correction on `windows-latest`: the fresh checkout completed, the
+case-insensitive tracked-path scan passed, and `git status --porcelain` was empty. The
+Windows wheel and source-distribution install smoke then passed, including `bugatlas doctor`.
+The Linux and macOS distribution jobs, Python 3.12/3.13/3.14 jobs, and both template checks
+also passed. Evidence: package run [47596280834](https://github.com/DouglasScholl/BugAtlas/actions/runs/47596280834)
+(Windows job 145913894953), Python run [47596280800](https://github.com/DouglasScholl/BugAtlas/actions/runs/47596280800),
+and template run [47596280768](https://github.com/DouglasScholl/BugAtlas/actions/runs/47596280768).
