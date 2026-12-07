@@ -5,6 +5,8 @@ from __future__ import annotations
 import copy
 import csv
 import json
+import subprocess
+import sys
 from pathlib import Path
 from typing import Any
 
@@ -109,7 +111,7 @@ def _synthetic_five_blocks() -> tuple[dict[str, Any], list[dict[str, Any]]]:
         bundle["arm_configuration"].append(
             {
                 "record_type": "arm_configuration",
-                "contract_version": "1.0.0",
+                "contract_version": "1.3.0",
                 "record_id": f"synthetic-arm-{arm}",
                 "arm": arm,
                 "label": {"A": "Control", "B": "Skills Only", "C": "Full BugAtlas"}[
@@ -122,6 +124,8 @@ def _synthetic_five_blocks() -> tuple[dict[str, Any], list[dict[str, Any]]]:
                 "model_version": "synthetic-model-r1",
                 "reasoning_effort": "medium",
                 "host": "synthetic-host",
+                "agent_client": "synthetic-client",
+                "agent_client_version": "synthetic-client-r1",
                 "browser_tool_version": "synthetic-browser-1",
                 "bugatlas_mcp_version": measured("synthetic-mcp-r1")
                 if arm == "C"
@@ -363,6 +367,297 @@ def _remap_identifiers(value: Any, prefix: str) -> Any:
     return rewrite(value)
 
 
+def _run_benchmark_cli(*arguments: str) -> subprocess.CompletedProcess[str]:
+    return subprocess.run(
+        [sys.executable, "-m", "benchmark.cli", *arguments],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+
+
+def test_fictional_five_block_lifecycle_through_cli(tmp_path: Path) -> None:
+    """Exercise the full operator pipeline through the actual command entry point."""
+    bundle, synthetic_reviews = _synthetic_five_blocks()
+    bundle["benchmark_definition"]["randomization"] = (
+        "Fictional schedule generated with sha256-arm-ranking-v1 and a recorded seed."
+    )
+    run_by_id = {row["record_id"]: row for row in bundle["run_manifest"]}
+    run_by_id["run-A-01-b04"].update(
+        {
+            "status": "invalid",
+            "invalid_reasons": ["Fictional reset verification failed."],
+        }
+    )
+    run_by_id["run-B-01-b04"].update(
+        {
+            "status": "incomplete",
+            "incomplete_reason": {
+                "status": "measured",
+                "value": "Synthetic session stopped early.",
+                "source": "Fictional test record.",
+            },
+        }
+    )
+    run_by_id["run-C-01-b05"].update(
+        {
+            "status": "failed",
+            "incomplete_reason": {
+                "status": "not_applicable",
+                "value": None,
+                "reason": "No incomplete run.",
+            },
+        }
+    )
+    result_by_run = {row["run_id"]: row for row in bundle["validated_run_result"]}
+    result_by_run["run-A-01-b04"]["run_status"] = "invalid"
+    result_by_run["run-B-01-b04"]["run_status"] = "incomplete"
+    result_by_run["run-C-01-b05"]["run_status"] = "failed"
+    blocks = sorted({row["matched_block_id"] for row in bundle["run_manifest"]})
+    schedule_arguments = [part for block in blocks for part in ("--block", block)]
+    source = tmp_path / "fictional-input.json"
+    source.write_text(json.dumps(bundle), encoding="utf-8")
+    prior_result_digests = {
+        row["run_id"]: row["input_digests"] for row in bundle["validated_run_result"]
+    }
+
+    schedule_path = tmp_path / "schedule.json"
+    scheduled = _run_benchmark_cli(
+        "randomize-schedule",
+        "--seed",
+        "fictional-seed-v1",
+        *schedule_arguments,
+        "--output",
+        str(schedule_path),
+    )
+    assert scheduled.returncode == 0, scheduled.stderr
+    schedule = json.loads(schedule_path.read_text(encoding="utf-8"))
+    assert schedule["algorithm"] == "sha256-arm-ranking-v1"
+    repeat_schedule_path = tmp_path / "schedule-repeat.json"
+    repeat_schedule = _run_benchmark_cli(
+        "randomize-schedule",
+        "--seed",
+        "fictional-seed-v1",
+        *schedule_arguments,
+        "--output",
+        str(repeat_schedule_path),
+    )
+    assert repeat_schedule.returncode == 0, repeat_schedule.stderr
+    assert schedule_path.read_bytes() == repeat_schedule_path.read_bytes()
+    orders = {row["block_id"]: row["randomized_order"] for row in schedule["orders"]}
+    for run in bundle["run_manifest"]:
+        order = orders[run["matched_block_id"]]
+        run["randomized_order"] = order
+        run["order_position"] = order.index(run["arm"]) + 1
+    source.write_text(json.dumps(bundle), encoding="utf-8")
+    source_bytes_before_evaluation = source.read_bytes()
+
+    assert _run_benchmark_cli("validate-bundle", "--input", str(source)).returncode == 0
+    store = tmp_path / "collection-store"
+    collected = _run_benchmark_cli(
+        "collect", "--input", str(source), "--store", str(store)
+    )
+    assert collected.returncode == 0, collected.stderr
+    assert _run_benchmark_cli("verify-store", "--store", str(store)).returncode == 0
+
+    packet_path = tmp_path / "review-packet.json"
+    join_path = tmp_path / "restricted-join-map.json"
+    prepared = _run_benchmark_cli(
+        "prepare-review",
+        "--input",
+        str(source),
+        "--output",
+        str(packet_path),
+        "--join-map",
+        str(join_path),
+    )
+    assert prepared.returncode == 0, prepared.stderr
+    packet = json.loads(packet_path.read_text(encoding="utf-8"))
+    join_map = json.loads(join_path.read_text(encoding="utf-8"))
+    run_ids = {
+        row["source_run_id"]: row["opaque_run_id"]
+        for row in join_map["mapping"]
+        if "source_run_id" in row and "opaque_run_id" in row
+    }
+    finding_ids = {
+        row["source_finding_id"]: row["opaque_finding_id"]
+        for row in join_map["mapping"]
+        if "source_finding_id" in row
+    }
+    evidence_ids = {
+        row["source_evidence_id"]: row["opaque_evidence_id"]
+        for row in join_map["mapping"]
+        if "source_evidence_id" in row
+    }
+    assert len(packet["runs"]) == 15
+    opaque_reviews: list[dict[str, Any]] = []
+    for original in synthetic_reviews:
+        review = dict(original)
+        review["run_id"] = run_ids[review["run_id"]]
+        review["finding_id"] = finding_ids[review["finding_id"]]
+        review["evidence_ids"] = [evidence_ids[item] for item in review["evidence_ids"]]
+        review["rationale"] = "Fictional fixture decision; no human review occurred."
+        review["blinding_limitations"] = (
+            "Synthetic decision only; this record is not reviewer participation."
+        )
+        opaque_reviews.append(review)
+    opaque_path = tmp_path / "fictional-review-decisions.json"
+    opaque_path.write_text(json.dumps(opaque_reviews), encoding="utf-8")
+    mapped_path = tmp_path / "mapped-fictional-decisions.json"
+    mapped = _run_benchmark_cli(
+        "map-reviews",
+        "--reviews",
+        str(opaque_path),
+        "--join-map",
+        str(join_path),
+        "--output",
+        str(mapped_path),
+    )
+    assert mapped.returncode == 0, mapped.stderr
+    adjudications = _run_benchmark_cli(
+        "validate-adjudications",
+        "--input",
+        str(source),
+        "--reviews",
+        str(mapped_path),
+    )
+    assert adjudications.returncode == 0, adjudications.stderr
+
+    evaluated_path = tmp_path / "evaluated-fictional-bundle.json"
+    evaluated = _run_benchmark_cli(
+        "evaluate-bundle",
+        "--input",
+        str(source),
+        "--reviews",
+        str(mapped_path),
+        "--output",
+        str(evaluated_path),
+    )
+    assert evaluated.returncode == 0, evaluated.stderr
+    evaluated_bundle = json.loads(evaluated_path.read_text(encoding="utf-8"))
+    assert source.read_bytes() == source_bytes_before_evaluation
+    assert len(evaluated_bundle["validated_run_result"]) == 15
+    assert all(
+        row["contract_version"] == "1.2.0"
+        for row in evaluated_bundle["validated_run_result"]
+    )
+    assert all(
+        row["input_digests"] != prior_result_digests[row["run_id"]]
+        for row in evaluated_bundle["validated_run_result"]
+    )
+
+    aggregate_path = tmp_path / "aggregate.json"
+    aggregation = _run_benchmark_cli(
+        "aggregate",
+        "--input",
+        str(evaluated_path),
+        "--reviews",
+        str(mapped_path),
+        "--include-defect-identities",
+        "--output",
+        str(aggregate_path),
+    )
+    assert aggregation.returncode == 0, aggregation.stderr
+    aggregate = json.loads(aggregate_path.read_text(encoding="utf-8"))
+    cohort = aggregate["cohorts"][0]
+    assert aggregate["data_label"].startswith("FICTIONAL DATA")
+    assert cohort["block_count"] == 5
+    assert [cohort["arm_summaries"][arm]["run_count"] for arm in ("A", "B", "C")] == [
+        5,
+        5,
+        5,
+    ]
+    assert cohort["defect_discovery"]["per_arm"]["B"]["sum_of_per_run_counts"] == 5
+    assert (
+        cohort["defect_discovery"]["per_arm"]["B"]["cumulative_distinct_across_runs"]
+        == 1
+    )
+    paired = next(
+        row for row in cohort["comparisons"] if row["direction"] == "B minus A"
+    )
+    assert paired["metrics"]["execution_seconds"]["pair_count"] == 4
+    assert paired["metrics"]["execution_seconds"]["median_paired_difference"] == 0
+    assert (
+        paired["metrics"]["execution_seconds"]["independent_median_difference"] == -99
+    )
+    statuses = {row["status"] for row in cohort["runs"]}
+    assert statuses == {"valid", "invalid", "incomplete", "failed"}
+    assert "oracle_criteria" not in json.dumps(aggregate)
+    assert '"reviewer_ids"' not in json.dumps(aggregate)
+
+    comparison_path = tmp_path / "comparisons.json"
+    comparison_result = _run_benchmark_cli(
+        "compare",
+        "--input",
+        str(evaluated_path),
+        "--reviews",
+        str(mapped_path),
+        "--output",
+        str(comparison_path),
+    )
+    assert comparison_result.returncode == 0, comparison_result.stderr
+    comparison = json.loads(comparison_path.read_text(encoding="utf-8"))
+    assert comparison["cohorts"][0]["comparisons"] == cohort["comparisons"]
+
+    markdown_path = tmp_path / "report.md"
+    html_path = tmp_path / "report.html"
+    csv_path = tmp_path / "report.csv"
+    for report_format, output in (("markdown", markdown_path), ("html", html_path)):
+        result = _run_benchmark_cli(
+            "report",
+            "--input",
+            str(aggregate_path),
+            "--format",
+            report_format,
+            "--output",
+            str(output),
+        )
+        assert result.returncode == 0, result.stderr
+    csv_result = _run_benchmark_cli(
+        "export-summary", "--input", str(aggregate_path), "--output", str(csv_path)
+    )
+    assert csv_result.returncode == 0, csv_result.stderr
+    for report in (markdown_path, html_path, csv_path):
+        content = report.read_text(encoding="utf-8")
+        assert "FICTIONAL DATA" in content
+        assert "reviewer-one" not in content
+        assert "reviewer-two" not in content
+    assert "actual agent performance" in html_path.read_text(encoding="utf-8")
+    assert "invalid" in html_path.read_text(encoding="utf-8")
+    assert "incomplete" in markdown_path.read_text(encoding="utf-8")
+    assert "failed" in csv_path.read_text(encoding="utf-8")
+
+    repeated_path = tmp_path / "aggregate-repeat.json"
+    repeated = _run_benchmark_cli(
+        "aggregate",
+        "--input",
+        str(evaluated_path),
+        "--reviews",
+        str(mapped_path),
+        "--include-defect-identities",
+        "--output",
+        str(repeated_path),
+    )
+    assert repeated.returncode == 0, repeated.stderr
+    assert aggregate_path.read_bytes() == repeated_path.read_bytes()
+
+    # Finalized paths are exclusive; a conflict leaves the existing artifact intact.
+    existing = tmp_path / "protected-report.md"
+    existing.write_text("preserve finalized output", encoding="utf-8")
+    conflict = _run_benchmark_cli(
+        "report",
+        "--input",
+        str(aggregate_path),
+        "--format",
+        "markdown",
+        "--output",
+        str(existing),
+    )
+    assert conflict.returncode == 2
+    assert existing.read_text(encoding="utf-8") == "preserve finalized output"
+
+
 def test_five_block_manual_statistics_pairing_and_defect_totals() -> None:
     bundle, reviews = _synthetic_five_blocks()
     report = aggregate_bundles(
@@ -477,7 +772,7 @@ def test_html_renders_a_partial_cohort_without_absent_arm_configuration() -> Non
     html_report = render_html(report)
 
     assert (
-        '<td>C</td><td colspan="6">No configured arm in this cohort</td>' in html_report
+        '<td>C</td><td colspan="8">No configured arm in this cohort</td>' in html_report
     )
 
 

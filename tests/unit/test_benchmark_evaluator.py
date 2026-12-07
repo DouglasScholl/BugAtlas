@@ -375,7 +375,7 @@ def test_opaque_reviewer_references_map_back_only_through_join_key(
 
 
 def test_collection_integrity_and_adjudication_history_are_append_only(
-    bundle: dict[str, Any], tmp_path: Path
+    bundle: dict[str, Any], tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     store = tmp_path / "collection"
     cli.collect(bundle, store)
@@ -389,6 +389,27 @@ def test_collection_integrity_and_adjudication_history_are_append_only(
     assert saved["report_text"] == report["report_text"]
     assert (store.stat().st_mode & 0o777) == 0o700
 
+    report_path = (
+        store / "raw-execution" / "raw-reports" / f"{report['record_id']}.json"
+    )
+    report_bytes = report_path.read_bytes()
+    report_path.write_bytes(report_bytes + b" ")
+    with pytest.raises(ValueError, match="digest changed"):
+        cli.verify_store(store)
+    report_path.write_bytes(report_bytes)
+    extra_path = store / "raw-execution" / "unexpected.json"
+    extra_path.write_text("{}", encoding="utf-8")
+    with pytest.raises(ValueError, match="inventory contents changed"):
+        cli.verify_store(store)
+    extra_path.unlink()
+    ground_truth_path = store / "ground-truth" / "evaluator_ground_truth.json"
+    truth_bytes = ground_truth_path.read_bytes()
+    ground_truth_path.write_bytes(truth_bytes + b" ")
+    with pytest.raises(ValueError, match="digest changed"):
+        cli.verify_store(store)
+    ground_truth_path.write_bytes(truth_bytes)
+    cli.verify_store(store)
+
     first = copy.deepcopy(bundle["adjudication_decision"][0])
     first["record_id"] = "adj:revision:one"
     first["finding_id"] = "finding-B-01"
@@ -398,6 +419,19 @@ def test_collection_integrity_and_adjudication_history_are_append_only(
     correction["record_id"] = "adj:revision:two"
     correction["decision"] = "false_positive"
     correction["finding_confirmed"] = False
+    history_path = store / "adjudications" / "adjudication_history.jsonl"
+    original_history = history_path.read_bytes()
+
+    def fail_atomic_write(*args: Any, **kwargs: Any) -> None:
+        raise OSError("synthetic interrupted history write")
+
+    monkeypatch.setattr(cli, "_write_text", fail_atomic_write)
+    with pytest.raises(OSError, match="interrupted history write"):
+        cli.append_adjudication(
+            store, _write_record(tmp_path, "failed-correction.json", correction)
+        )
+    assert history_path.read_bytes() == original_history
+    monkeypatch.undo()
     cli.append_adjudication(
         store, _write_record(tmp_path, "correction.json", correction)
     )
@@ -410,6 +444,32 @@ def test_collection_integrity_and_adjudication_history_are_append_only(
     assert len(history) == 2
     assert history[1]["supersedes_record_id"] == "adj:revision:one"
     cli.verify_store(store)
+    history_bytes = history_path.read_bytes()
+    history_path.write_bytes(
+        history_bytes.replace(b"false_positive", b"confirmed_novel")
+    )
+    with pytest.raises(ValueError, match="adjudication history digest changed"):
+        cli.verify_store(store)
+    history_path.write_bytes(history_bytes)
+    cli.verify_store(store)
+    with pytest.raises(FileExistsError, match="already exists"):
+        cli.collect(bundle, store)
+    cli.verify_store(store)
+
+
+def test_interrupted_collection_leaves_no_partial_store(
+    bundle: dict[str, Any], tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    store = tmp_path / "interrupted-collection"
+
+    def fail_write(*args: Any, **kwargs: Any) -> None:
+        raise OSError("synthetic interrupted write")
+
+    monkeypatch.setattr(cli, "_write", fail_write)
+    with pytest.raises(OSError, match="interrupted write"):
+        cli.collect(bundle, store)
+    assert not store.exists()
+    assert not list(tmp_path.glob(".interrupted-collection.staging-*"))
 
 
 def _write_record(directory: Path, name: str, record: dict[str, Any]) -> Path:
