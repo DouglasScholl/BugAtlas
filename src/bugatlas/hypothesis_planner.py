@@ -688,6 +688,7 @@ def generate_session_hypotheses(
         for target in snapshot.scope.targets
         if target.id not in snapshot.scope.excluded_targets
     )
+    target_by_id = {target.id: target for target in permitted_targets}
     scoped_components = tuple(
         sorted(
             {
@@ -747,6 +748,48 @@ def generate_session_hypotheses(
             ),
         }
     )
+    excluded_operations = {
+        value.casefold().strip() for value in snapshot.scope.excluded_operations
+    }
+    excluded_conditions = {
+        value.casefold().strip() for value in scoped_query.excluded_conditions
+    }
+    scoped_observations: list[Observation] = []
+    for item in snapshot.observations:
+        target = target_by_id.get(item.observation.target or "")
+        if target is None:
+            continue
+        operation_values = {
+            value.casefold().strip()
+            for value in (
+                *((item.observation.operation,) if item.observation.operation else ()),
+                *(
+                    operation
+                    for dimension in item.observation.dimensions
+                    for sequence in dimension.operation_sequences
+                    for operation in sequence
+                ),
+            )
+        }
+        if operation_values & excluded_operations or not operation_values.issubset(
+            {value.casefold().strip() for value in target.operations}
+        ):
+            continue
+        component = item.observation.component
+        if component and component.casefold().strip() not in {
+            value.casefold().strip() for value in target.components
+        }:
+            continue
+        condition = item.observation.condition
+        if condition and condition.casefold().strip() in excluded_conditions:
+            continue
+        scoped_observations.append(item)
+    scoped_observation_ids = {item.id for item in scoped_observations}
+    scoped_relationships = tuple(
+        relationship
+        for relationship in snapshot.relationships
+        if set(relationship.observation_ids).issubset(scoped_observation_ids)
+    )
     targets = tuple(
         f"{target.id}: operations={','.join(target.operations)}; components={','.join(target.components)}"
         for target in permitted_targets
@@ -763,8 +806,8 @@ def generate_session_hypotheses(
     )
     return planner.generate(
         scoped_query,
-        observations=snapshot.observations,
-        relationships=snapshot.relationships,
+        observations=tuple(scoped_observations),
+        relationships=scoped_relationships,
         authorization=authorization,
         session_revision=snapshot.session_revision,
         budget=budget,

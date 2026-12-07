@@ -561,6 +561,47 @@ def test_snapshot_planning_uses_one_revision_and_fixed_session_scope(
     assert "production" in authorization
     assert "sandbox ticket" in authorization
 
+    snapshot = service.observation_snapshot(session_id)
+    outside_scope = snapshot.observations[0].model_copy(
+        update={
+            "id": "OBS-" + "c" * 24,
+            "observation": snapshot.observations[0].observation.model_copy(
+                update={"target": "production"}
+            ),
+            "fingerprint": "c" * 64,
+        }
+    )
+    cross_scope_edge = snapshot.relationships[0].model_copy(
+        update={
+            "id": "REL-" + "d" * 24,
+            "observation_ids": (snapshot.observations[0].id, outside_scope.id),
+            "fingerprint": "d" * 64,
+        }
+    )
+    untrusted_snapshot = snapshot.model_copy(
+        update={
+            "observations": (*snapshot.observations, outside_scope),
+            "relationships": (*snapshot.relationships, cross_scope_edge),
+        }
+    )
+
+    class SnapshotReader:
+        def observation_snapshot(self, requested_id: str):
+            assert requested_id == session_id
+            return untrusted_snapshot
+
+    defensive_plan = generate_session_hypotheses(
+        HypothesisPlanner(),
+        SnapshotReader(),
+        session_id,
+        HypothesisQuery(objective="Compare the observed ticket views", limit=8),
+    )
+    assert defensive_plan.candidates
+    assert all(
+        outside_scope.id not in candidate.observation_ids
+        for candidate in defensive_plan.candidates
+    )
+
 
 def test_agent_can_submit_and_recover_batch_through_cli(
     tmp_path: Path, capsys: pytest.CaptureFixture[str]
