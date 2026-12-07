@@ -1,7 +1,9 @@
 # Data contracts and storage boundary
 
-The JSON Schema file `schemas/contracts.v1.schema.json` defines strict, versioned
-records. `record_id` is an opaque stable identifier; references use these IDs. Timestamps
+The JSON Schema file `schemas/contracts.v1.schema.json` defines the v1 collection
+records; `schemas/contracts.v1.1.schema.json` extends validated results. The separate
+`schemas/reviewer-ledger.v1.schema.json` defines independent initial reviewer decisions.
+`record_id` is an opaque stable identifier; references use these IDs. Timestamps
 use ISO 8601 with an explicit offset. Revisions and digests identify the exact protocol,
 task, app/data snapshot, skills and tools used. All report/artifact references are
 sanitized handles, not embedded credentials or private URLs.
@@ -17,9 +19,16 @@ sanitized handles, not embedded credentials or private URLs.
 | `evidence_record` | Sanitized evidence provenance, source type, capture time, integrity digest, requirement link and artifact handle. | Restricted evidence store |
 | `submitted_finding` | Agent's claim, expected behavior reference, reproduction and evidence links. It is not an adjudicated defect. | Restricted raw-report store |
 | `evaluator_ground_truth` | Frozen eligible known defects, requirements, oracle and confirmation criteria, digest. | Synthetic contract fixture only in this repository; any real instance is evaluator-only external data and never enters the runtime |
-| `adjudication_decision` | Blind review decisions, optional known match, duplicate parent, disagreement, rationale and cited evidence. | Restricted evaluator store |
-| `validated_run_result` | Per-run adjudicated counts, defined metrics, available telemetry and missing-data notes. | De-identified analysis store |
+| `adjudication_decision` | Final blind-review decision, optional known match, duplicate parent, disagreement, rationale and cited evidence. | Restricted evaluator store |
+| `independent_review_decision` | One reviewer's initial choice, rationale, evidence, blinding status and limitations. Corrections supersede by append-only reference. | Restricted reviewer/evaluator store |
+| `validated_run_result` | Per-run adjudicated counts, defined metrics, available telemetry, missing-data notes and v1.1 calculation provenance. | De-identified analysis store |
 | `aggregate_summary` | Per-arm counts/distributions and matched differences. | De-identified analysis store |
+
+The single frozen truth record is scoped to the benchmark ID, which must cover one
+application revision, dataset revision and task revision across its runs. The validator
+rejects a benchmark bundle that mixes those scopes. A confirmed-known match must name an
+eligible defect in that frozen record and cite same-run evidence. The result retains its
+freeze digest so the match is attributable to one exact revision.
 
 ## Missing values and absent session metadata
 
@@ -49,8 +58,17 @@ executed investigations.
 ## Boundary and retention
 
 Agent instructions and raw reports are kept separate from ground truth, adjudication and
-aggregates. Agents see no evaluator labels. Raw reports are immutable. The later analysis
-process joins a de-identified validated result to the frozen truth only after adjudication
-is locked. The exact storage provider, access list and retention period must be approved
-and recorded in a later execution plan before any formal trial. This repository includes
-only synthetic contract fixtures, never production truth or private report artifacts.
+results. Agents see no evaluator labels. Raw reports are immutable. `collect` creates
+separate `raw-execution/`, `reviewer-materials/`, `ground-truth/`, `adjudications/` and
+`validated-results/` directories and hashes the imported files. The Unix file modes are
+logical local separation only; they do not create separate identities or an access
+control system. Any real store needs separately approved user/group or service access,
+retention and backup rules. Evidence references are sanitized handles and are not fetched
+by the importer. This repository includes only fictional contract fixtures, never
+production truth or private report artifacts.
+
+The v1.1 result extension adds duplicate rate, evidence-quality score distribution,
+investigation count/range, executed signatures, relationship denominator state, token
+source, evaluator and frozen revisions, input digests and warnings. Run, ground-truth and
+adjudication revisions remain explicit fields rather than inferred from titles or
+similarity.

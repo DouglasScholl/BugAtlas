@@ -38,7 +38,11 @@ jobs:
       - name: Check formatting
         run: uv run --locked ruff format --check .
       - name: Check types
-        run: uv run --locked mypy src
+        run: uv run --locked mypy src benchmark
+      - name: Validate fictional benchmark contracts and cross-record references
+        run: uv run --locked python -m benchmark.cli validate-bundle --input benchmark/fixtures/fictional_bundle.json
+      - name: Validate fictional benchmark adjudication coverage
+        run: uv run --locked python -m benchmark.cli validate-adjudications --input benchmark/fixtures/fictional_bundle.json --reviews benchmark/fixtures/reviewer_ledger.v1.json
       - name: Validate Agent Skills and local references
         run: uv run --locked bugatlas skills validate
       - name: Validate packaged runtime resources

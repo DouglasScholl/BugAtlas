@@ -3,7 +3,7 @@
 - Status: ACCEPTED
 - Date: 2026-12-07
 - Deciders: BugAtlas maintainers
-- Related: TASK-021, [benchmark protocol](../../benchmark/README.md)
+- Related: TASK-021, TASK-022, [benchmark protocol](../../benchmark/README.md)
 
 ## Context
 
@@ -37,7 +37,9 @@ engine, runtime API, MCP contract, catalog change or Agent Skills change.
   seeing real ground truth.
 - Cross-record invariants such as evidence ownership, known-match uniqueness and
   adjudication consistency are testable in the repository.
-- Later analysis must implement metric aggregation and storage controls under separate
-  authorization and must preserve the data separation described in the protocol.
+- Phase 09.5-P2 implements local collection, reviewer preparation and deterministic
+  per-run evaluation. Aggregate and cross-arm analysis remains separate work. A local
+  directory layout is not an access-control system; real storage still needs an owner
+  approved boundary.
 - JSON Schema checks structure; it cannot establish that requirements, evidence or
   reviewer judgments are factually correct.

@@ -35,6 +35,12 @@ The Phase 07 [session service](SESSIONS.md) persists charters, versioned context
 evidence-linked outcomes in a dedicated SQLite store. It derives coverage and recommendations
 from recorded scope and opportunities and uses the retrieval and heuristic engines when available.
 
+The standalone [benchmark evaluator](../benchmark/README.md) imports versioned run and
+review records, prepares opaque reviewer bundles, validates human adjudications and
+calculates deterministic per-run results. It lives outside the installed `bugatlas`
+package and MCP inventory. It consumes the same contract helpers used by the fictional
+benchmark fixtures and never makes final defect decisions.
+
 Phase 09.4.6.2 adds a revisioned observation and relationship extension within that session
 store. Agents can progressively record partial facts, requirements, hypotheses, unknowns,
 exclusions, input dimensions and cited links. Deterministic discovery only joins explicit
@@ -78,7 +84,7 @@ The roadmap determines when remaining interfaces become part of the package.
 | Reporting | Convert session observations and findings into structured reports with prerequisites, steps, expected and observed behavior and references to sanitized evidence. |
 | MCP Interface | Validate STDIO tool inputs and delegate to retrieval, bounded hypothesis generation and revisioned exploration orchestration. Return schema-backed knowledge results and sanitized tool errors. [MCP guide](MCP.md) |
 | Agent Skills | Provide six portable procedures for bounded functional QA and on-demand references. Validate source distributions and offline behavioral evaluation records. [ADR 0007](decisions/0007-portable-agent-skills.md) |
-| Benchmark Framework | Run controlled comparisons on authorized, intentionally defective fixtures. Record versions, budgets, scenarios, matching rules and observed outcomes. The benchmark consumes the supported interfaces. |
+| Benchmark Preparation and Evaluation | Collect authorized run records, keep raw execution and evaluator records in separate access-controlled stores, validate reviewed defect identities, and calculate versioned per-run metrics. The local evaluator is outside the runtime. Agent trials and aggregate/cross-arm analytics require later separate authorization. |
 
 ## Data flow
 

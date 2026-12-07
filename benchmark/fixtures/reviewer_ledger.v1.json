@@ -1,0 +1,130 @@
+[
+  {
+    "record_type": "independent_review_decision",
+    "contract_version": "1.0.0",
+    "record_id": "review:finding-B-01:reviewer-x",
+    "run_id": "run-B-01",
+    "finding_id": "finding-B-01",
+    "reviewer_id": "reviewer-x",
+    "decision": "inconclusive",
+    "rationale": "Fictional independent review under the documented synthetic requirement.",
+    "evidence_ids": [
+      "evidence-B-01"
+    ],
+    "arm_blinded": false,
+    "blinding_limitations": "The source wording may reveal available tools or arm configuration.",
+    "reviewed_at": "2026-12-07T11:00:00Z"
+  },
+  {
+    "record_type": "independent_review_decision",
+    "contract_version": "1.0.0",
+    "record_id": "review:finding-B-01:reviewer-y",
+    "run_id": "run-B-01",
+    "finding_id": "finding-B-01",
+    "reviewer_id": "reviewer-y",
+    "decision": "inconclusive",
+    "rationale": "Fictional independent review under the documented synthetic requirement.",
+    "evidence_ids": [
+      "evidence-B-01"
+    ],
+    "arm_blinded": false,
+    "blinding_limitations": "The source wording may reveal available tools or arm configuration.",
+    "reviewed_at": "2026-12-07T11:00:00Z"
+  },
+  {
+    "record_type": "independent_review_decision",
+    "contract_version": "1.0.0",
+    "record_id": "review:finding-C-01:reviewer-x",
+    "run_id": "run-C-01",
+    "finding_id": "finding-C-01",
+    "reviewer_id": "reviewer-x",
+    "decision": "confirmed_known",
+    "rationale": "Fictional independent review under the documented synthetic requirement.",
+    "evidence_ids": [
+      "evidence-C-01"
+    ],
+    "arm_blinded": false,
+    "blinding_limitations": "The source wording may reveal available tools or arm configuration.",
+    "reviewed_at": "2026-12-07T11:00:00Z"
+  },
+  {
+    "record_type": "independent_review_decision",
+    "contract_version": "1.0.0",
+    "record_id": "review:finding-C-01:reviewer-y",
+    "run_id": "run-C-01",
+    "finding_id": "finding-C-01",
+    "reviewer_id": "reviewer-y",
+    "decision": "confirmed_known",
+    "rationale": "Fictional independent review under the documented synthetic requirement.",
+    "evidence_ids": [
+      "evidence-C-01"
+    ],
+    "arm_blinded": false,
+    "blinding_limitations": "The source wording may reveal available tools or arm configuration.",
+    "reviewed_at": "2026-12-07T11:00:00Z"
+  },
+  {
+    "record_type": "independent_review_decision",
+    "contract_version": "1.0.0",
+    "record_id": "review:finding-C-02:reviewer-x",
+    "run_id": "run-C-01",
+    "finding_id": "finding-C-02",
+    "reviewer_id": "reviewer-x",
+    "decision": "duplicate_finding",
+    "rationale": "Fictional independent review under the documented synthetic requirement.",
+    "evidence_ids": [
+      "evidence-C-01"
+    ],
+    "arm_blinded": false,
+    "blinding_limitations": "The source wording may reveal available tools or arm configuration.",
+    "reviewed_at": "2026-12-07T11:00:00Z"
+  },
+  {
+    "record_type": "independent_review_decision",
+    "contract_version": "1.0.0",
+    "record_id": "review:finding-C-02:reviewer-y",
+    "run_id": "run-C-01",
+    "finding_id": "finding-C-02",
+    "reviewer_id": "reviewer-y",
+    "decision": "duplicate_finding",
+    "rationale": "Fictional independent review under the documented synthetic requirement.",
+    "evidence_ids": [
+      "evidence-C-01"
+    ],
+    "arm_blinded": false,
+    "blinding_limitations": "The source wording may reveal available tools or arm configuration.",
+    "reviewed_at": "2026-12-07T11:00:00Z"
+  },
+  {
+    "record_type": "independent_review_decision",
+    "contract_version": "1.0.0",
+    "record_id": "review:finding-B-02:reviewer-x",
+    "run_id": "run-B-01",
+    "finding_id": "finding-B-02",
+    "reviewer_id": "reviewer-x",
+    "decision": "confirmed_novel",
+    "rationale": "Fictional independent review under the documented synthetic requirement.",
+    "evidence_ids": [
+      "evidence-B-02"
+    ],
+    "arm_blinded": false,
+    "blinding_limitations": "The source wording may reveal available tools or arm configuration.",
+    "reviewed_at": "2026-12-07T11:00:00Z"
+  },
+  {
+    "record_type": "independent_review_decision",
+    "contract_version": "1.0.0",
+    "record_id": "review:finding-B-02:reviewer-y",
+    "run_id": "run-B-01",
+    "finding_id": "finding-B-02",
+    "reviewer_id": "reviewer-y",
+    "decision": "confirmed_novel",
+    "rationale": "Fictional independent review under the documented synthetic requirement.",
+    "evidence_ids": [
+      "evidence-B-02"
+    ],
+    "arm_blinded": false,
+    "blinding_limitations": "The source wording may reveal available tools or arm configuration.",
+    "reviewed_at": "2026-12-07T11:00:00Z"
+  }
+]

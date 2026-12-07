@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://bugatlas.invalid/benchmark/reviewer-ledger/v1.schema.json",
+  "title": "BugAtlas independent reviewer decision ledger, version 1",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "properties": {
+      "record_type": { "const": "independent_review_decision" },
+      "contract_version": { "const": "1.0.0" },
+      "record_id": { "type": "string", "minLength": 1 },
+      "run_id": { "type": "string", "minLength": 1 },
+      "finding_id": { "type": "string", "minLength": 1 },
+      "reviewer_id": { "type": "string", "minLength": 1 },
+      "decision": {
+        "enum": ["confirmed_known", "confirmed_novel", "false_positive", "inconclusive", "duplicate_finding"]
+      },
+      "rationale": { "type": "string", "minLength": 1 },
+      "evidence_ids": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "type": "string", "minLength": 1 } },
+      "arm_blinded": { "type": "boolean" },
+      "blinding_limitations": { "type": "string", "minLength": 1 },
+      "reviewed_at": { "type": "string", "format": "date-time" },
+      "supersedes_record_id": { "type": "string", "minLength": 1 }
+    },
+    "required": ["record_type", "contract_version", "record_id", "run_id", "finding_id", "reviewer_id", "decision", "rationale", "evidence_ids", "arm_blinded", "blinding_limitations", "reviewed_at"],
+    "additionalProperties": false
+  }
+}
