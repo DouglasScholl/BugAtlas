@@ -89,12 +89,13 @@ have regression coverage in the full suite.
 The Linux wheel (367,754 bytes) and sdist (225,410 bytes) passed archive validation and
 outside-checkout smoke. Both installed 868,894 bytes of code/resources, built the index,
 passed doctor and MCP startup/handshake, and passed `uv tool install` and `uvx`; startup,
-index and doctor timings are recorded in the checkpoint. Local OS validation is Linux.
-Windows, macOS and multi-version Python results must come from this task's private PR checks.
-No independent human review is represented by automated review. The behavioral report is
-unreviewed, catalog and authored evaluation labels still need semantic review, and browser
-visibility root cause remains unresolved. No pilot, formal benchmark, package publication
-or Phase 09.4.7 work occurred.
+index and doctor timings are recorded in the checkpoint. Hosted checks passed on final
+implementation head `76c15f3`: Python 3.12/3.13/3.14 in [run 47827955012](https://github.com/DouglasScholl/BugAtlas/actions/runs/47827955012), Windows/Linux/macOS package install in [run 47827955091](https://github.com/DouglasScholl/BugAtlas/actions/runs/47827955091), and template/evidence checks in [run 47828098573](https://github.com/DouglasScholl/BugAtlas/actions/runs/47828098573). A first evidence attempt failed only because the PR title lacked the required scope; the title was fixed and the final run passed.
+
+Independent human review has not been submitted; automated review is not a substitute. The
+behavioral report is unreviewed, catalog and authored evaluation labels still need semantic
+review, and browser visibility root cause remains unresolved. No pilot, formal benchmark,
+package publication or Phase 09.4.7 work occurred.
 
 See [the task record](agents/TASKS.md#task-020--integration-and-validation),
 [the checkpoint](agents/CHECKPOINTS.md#task-020--integration-validation), and [the pilot
