@@ -45,9 +45,11 @@ Phase 09.5-P3 adds deterministic cohort aggregation and portable reports to the 
 standalone boundary. It validates and recalculates v1.2 results before summarizing,
 keeps matched experimental conditions in separate cohorts and excludes incomplete,
 failed and invalid runs from primary paired comparisons while retaining their partial
-measurements. JSON, CSV, Markdown and self-contained HTML outputs contain no raw report,
+measurements. Phase 09.5-P4 adds a versioned randomized schedule and batch evaluation
+entry point that calls the same per-run service. Arm configuration v1.3 records the
+agent client and version. JSON, CSV, Markdown and self-contained HTML outputs contain no raw report,
 reviewer rationale, reproduction details or frozen truth criteria. [Analytics design and
-limits](../benchmark/README.md) · [ADR 0021](decisions/0021-deterministic-benchmark-analytics.md)
+limits](../benchmark/README.md) · [ADR 0021](decisions/0021-deterministic-benchmark-analytics.md) · [ADR 0022](decisions/0022-benchmark-integration-and-operator-workflow.md)
 
 Phase 09.4.6.2 adds a revisioned observation and relationship extension within that session
 store. Agents can progressively record partial facts, requirements, hypotheses, unknowns,

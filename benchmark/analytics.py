@@ -100,6 +100,8 @@ def _public_arm_configuration(config: dict[str, Any]) -> dict[str, Any]:
         "browser_call_limit",
     )
     result = {key: config[key] for key in public_keys}
+    result["agent_client"] = config.get("agent_client", "not_recorded")
+    result["agent_client_version"] = config.get("agent_client_version", "not_recorded")
     result["host_digest"] = _digest(config["host"])
     for key in ("bugatlas_mcp_version", "skills_revision"):
         reference = config[key]
@@ -944,6 +946,23 @@ def render_markdown(report: dict[str, Any]) -> str:
             "",
             f"Protocol `{md(cohort['conditions']['protocol_revision'])}`; application revision `{md(cohort['conditions']['application_revision'])}`; dataset `{md(cohort['conditions']['dataset_revision'])}`; task `{md(cohort['conditions']['task_revision'])}`. Ground-truth freeze `{md(cohort['ground_truth_revision'])}`.",
             "",
+            "### Recorded execution configuration",
+            "",
+            "| Arm | Model | Client | Host digest | Browser tool | Skills / MCP |",
+            "|---|---|---|---|---|---|",
+        ]
+        for arm in ARMS:
+            config = cohort["conditions"]["arm_configurations"].get(arm)
+            if config is None:
+                lines.append(f"| {arm} | — | — | — | — | — |")
+                continue
+            skills = config["skills_revision"]
+            mcp = config["bugatlas_mcp_version"]
+            lines.append(
+                f"| {arm} | {md(config['model'])} {md(config['model_version'])} | {md(config['agent_client'])} {md(config['agent_client_version'])} | {md(config['host_digest'])} | {md(config['browser_tool_version'])} | Skills {md(skills['status'])}; MCP {md(mcp['status'])} |"
+            )
+        lines += [
+            "",
             "### Run status and arm distributions",
             "",
             "| Arm | Runs | Statuses | Unique confirmed median (min–max) |",
@@ -1046,13 +1065,13 @@ def render_html(report: dict[str, Any]) -> str:
             f"<section><h2>Cohort {html.escape(cohort['cohort_id'])}</h2><p>Protocol {html.escape(str(cond['protocol_revision']))}; application {html.escape(str(cond['application_revision']))}; dataset {html.escape(str(cond['dataset_revision']))}; task {html.escape(str(cond['task_revision']))}; ground-truth freeze {html.escape(str(cohort['ground_truth_revision']))}.</p>"
         )
         body.append(
-            "<h3>Experimental arm configurations</h3><table><thead><tr><th>Arm</th><th>Model revision</th><th>Reasoning effort</th><th>Host digest</th><th>Browser tool</th><th>Skills revision</th><th>BugAtlas MCP revision</th></tr></thead><tbody>"
+            "<h3>Experimental arm configurations</h3><table><thead><tr><th>Arm</th><th>Model revision</th><th>Reasoning effort</th><th>Agent client</th><th>Client version</th><th>Host digest</th><th>Browser tool</th><th>Skills revision</th><th>BugAtlas MCP revision</th></tr></thead><tbody>"
         )
         for arm in ARMS:
             config = cond["arm_configurations"].get(arm)
             if config is None:
                 body.append(
-                    f'<tr><td>{arm}</td><td colspan="6">No configured arm in this cohort</td></tr>'
+                    f'<tr><td>{arm}</td><td colspan="8">No configured arm in this cohort</td></tr>'
                 )
                 continue
             skills = config["skills_revision"]
@@ -1061,6 +1080,8 @@ def render_html(report: dict[str, Any]) -> str:
                 arm,
                 f"{config['model']} {config['model_version']}",
                 config["reasoning_effort"],
+                config["agent_client"],
+                config["agent_client_version"],
                 config["host_digest"],
                 config["browser_tool_version"],
                 f"{skills['status']}: {skills['value']}",

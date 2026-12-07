@@ -22,6 +22,8 @@ SCHEMA_V11_PATH = ROOT / "schemas" / "contracts.v1.1.schema.json"
 SCHEMA_V11: dict[str, Any] = json.loads(SCHEMA_V11_PATH.read_text(encoding="utf-8"))
 SCHEMA_V12_PATH = ROOT / "schemas" / "contracts.v1.2.schema.json"
 SCHEMA_V12: dict[str, Any] = json.loads(SCHEMA_V12_PATH.read_text(encoding="utf-8"))
+SCHEMA_V13_PATH = ROOT / "schemas" / "contracts.v1.3.schema.json"
+SCHEMA_V13: dict[str, Any] = json.loads(SCHEMA_V13_PATH.read_text(encoding="utf-8"))
 RECORD_TYPES = frozenset(SCHEMA["$defs"])
 
 
@@ -38,9 +40,11 @@ def validate_contract(record_type: str, record: dict[str, Any]) -> None:
     }:
         raise ValueError(f"unknown benchmark record type: {record_type}")
     contract_version = record.get("contract_version", "1.0.0")
-    selected_schema = {"1.1.0": SCHEMA_V11, "1.2.0": SCHEMA_V12}.get(
-        contract_version, SCHEMA
-    )
+    selected_schema = {
+        "1.1.0": SCHEMA_V11,
+        "1.2.0": SCHEMA_V12,
+        "1.3.0": SCHEMA_V13,
+    }.get(contract_version, SCHEMA)
     validator = Draft202012Validator(
         {**selected_schema, "$ref": f"#/$defs/{record_type}"},
         format_checker=FormatChecker(),
@@ -133,6 +137,27 @@ def validate_bundle(
         arm = require(run["arm_configuration_id"], "arm_configuration", run_id)
         if run["arm"] != arm["arm"]:
             raise ValueError(f"{run_id} arm does not match its arm configuration")
+        expected_arm = {
+            "A": (False, False),
+            "B": (True, False),
+            "C": (True, True),
+        }[run["arm"]]
+        if (
+            not arm["playwright_mcp"]
+            or arm["bugatlas_agent_skills"] != expected_arm[0]
+            or arm["bugatlas_mcp"] != expected_arm[1]
+        ):
+            raise ValueError(
+                f"{run_id} arm configuration violates the declared A/B/C capability boundary"
+            )
+        if arm["contract_version"] == "1.3.0" and (
+            not arm["agent_client"].strip() or not arm["agent_client_version"].strip()
+        ):
+            raise ValueError(
+                f"{run_id} must record the agent client and version for reproducibility"
+            )
+        if not arm["fresh_isolated_session"]:
+            raise ValueError(f"{run_id} does not declare a fresh isolated session")
         if environment["browser_tool_version"] != arm["browser_tool_version"]:
             raise ValueError(
                 f"{run_id} browser version differs from environment metadata"
@@ -246,6 +271,15 @@ def validate_bundle(
         ):
             if len({arm[field] for arm in arm_records}) != 1:
                 raise ValueError(f"matched block {block_id} differs in {field}")
+        configuration_versions = {arm["contract_version"] for arm in arm_records}
+        if len(configuration_versions) > 1:
+            raise ValueError(
+                f"matched block {block_id} mixes arm-configuration contract revisions"
+            )
+        if configuration_versions == {"1.3.0"}:
+            for field in ("agent_client", "agent_client_version"):
+                if len({arm[field] for arm in arm_records}) != 1:
+                    raise ValueError(f"matched block {block_id} differs in {field}")
         if (
             "B" in block_arms
             and "C" in block_arms

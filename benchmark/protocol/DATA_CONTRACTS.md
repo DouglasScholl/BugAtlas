@@ -1,8 +1,10 @@
 # Data contracts and storage boundary
 
 The JSON Schema file `schemas/contracts.v1.schema.json` defines the v1 collection
-records; `schemas/contracts.v1.1.schema.json` extends validated results and
-`schemas/contracts.v1.2.schema.json` adds condition-record digests. The separate
+records; `schemas/contracts.v1.1.schema.json` extends validated results,
+`schemas/contracts.v1.2.schema.json` adds condition-record digests, and
+`schemas/contracts.v1.3.schema.json` adds reproducibility metadata to arm
+configurations. The separate
 `schemas/reviewer-ledger.v1.schema.json` defines independent initial reviewer decisions.
 `record_id` is an opaque stable identifier; references use these IDs. Timestamps
 use ISO 8601 with an explicit offset. Revisions and digests identify the exact protocol,
@@ -13,7 +15,7 @@ sanitized handles, not embedded credentials or private URLs.
 | --- | --- | --- |
 | `benchmark_definition` | Protocol revision, three arms, five preliminary executions, 120-call ceiling, randomization and freeze reference. | Preparation / operator |
 | `application_environment` | Fictional or approved target revision, initial dataset, role, authorized operations and browser setup. | Operator; agents receive only the scoped task subset |
-| `arm_configuration` | Exact A/B/C tool and skill availability, model, version, reasoning effort, host and tool versions. | Operator / de-identified result |
+| `arm_configuration` | Exact A/B/C tool and skill availability, model, version, reasoning effort, host, agent client and version, and tool versions. | Operator / de-identified result |
 | `run_manifest` | Matched block/order, revisions, timestamps, status, call counts, telemetry, report reference and reproducibility fingerprint. | Restricted execution record |
 | `raw_agent_report` | Original submitted report, limitations and scope claims. Keep it unchanged. | Restricted raw-report store |
 | `investigation_record` | Actual executed variation signature, step records with evidence links, investigated relationship IDs, outcome and timestamps. | Restricted execution record |

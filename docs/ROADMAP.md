@@ -46,3 +46,9 @@ provider and policy; this phase's Unix file modes are only local permission boun
 Phase 09.5-P3 (TASK-023) adds deterministic aggregation of fresh v1.2 results, compatible
 cohorts, matched-arm comparisons and portable JSON/CSV/Markdown/HTML reports. It is
 descriptive only; it does not start the official benchmark or third pilot.
+
+Phase 09.5-P4 (TASK-024) validates the complete fictional CLI lifecycle, hardens output
+integrity, pins randomized scheduling and adds batch evaluation through existing
+services. It produces the operator runbook and a no-go readiness record. IMP-028 remains
+next; freeze the final Agent Skills revision only after that work and readiness
+validation.

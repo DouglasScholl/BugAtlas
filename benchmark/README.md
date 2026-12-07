@@ -4,7 +4,13 @@ This standalone local tool set implements Phase 09.5-P2 preparation and per-run
 evaluation, plus Phase 09.5-P3 descriptive aggregation and reporting. It consumes the versioned contracts and explicit human adjudications from
 [`benchmark/`](../benchmark/). It does not launch agents, browsers, MCP clients or an
 external model. Repository fixtures are fictional. This work does not start the pilot,
-official benchmark or Phase 09.5-P3.
+official benchmark, or IMP-028.
+
+See the [operator runbook](OPERATOR_RUNBOOK.md) for Windows PowerShell and portable
+instructions, the formal go/no-go checklist, access-control responsibilities and the
+measured command-count reduction. The [Phase 09.5-P4 validation record](VALIDATION.md)
+captures the fictional integration trace, expected calculations, audit findings and
+report previews.
 
 ## Documents and contracts
 
@@ -15,8 +21,10 @@ official benchmark or Phase 09.5-P3.
 - [v1.0 source contracts](schemas/contracts.v1.schema.json)
 - [v1.1 compatible result extension](schemas/contracts.v1.1.schema.json)
 - [v1.2 result provenance extension](schemas/contracts.v1.2.schema.json)
+- [v1.3 reproducibility metadata extension](schemas/contracts.v1.3.schema.json)
 - [analytics report contract](schemas/analytics.v1.schema.json)
 - [Independent reviewer ledger](schemas/reviewer-ledger.v1.schema.json)
+- [Randomized schedule record](schemas/execution-schedule.v1.schema.json)
 
 The evaluator keeps collection validation, evidence export, independent reviewer
 decisions, final adjudication validation, identity matching, metric calculation and
@@ -31,6 +39,10 @@ application-environment and arm-configuration records as well as the per-run evi
 inputs. v1.0/v1.1 records remain valid source contracts, but Phase P3 requires freshly
 evaluated v1.2 results so changed conditions cannot pass as current. Collection records
 remain v1.0.
+
+Arm configurations may use v1.3 to record the agent client and version required by the
+methodology. Earlier arm schemas remain available for historical records; the validator
+requires one consistent configuration revision within each matched block.
 
 ## Local collection workflow
 
@@ -119,15 +131,11 @@ circular duplicate links, known/novel identity conflicts, missing reviewer decis
 contradictory reviewer flags, and absent blinding limitations. Text similarity never
 creates a match or confirms a defect.
 
-## Evaluate and export one run
+## Evaluate a bundle of runs
 
 ```sh
-python -m benchmark.cli evaluate \
-  --input reviewed-bundle.json --run-id run-C-01 --reviews reviewer-ledger.json \
-  --output /tmp/result-C-01.json
-python -m benchmark.cli export-result \
-  --input evaluated-bundle.json --run-id run-C-01 --reviews reviewer-ledger.json \
-  --output /tmp/result-C-01.json
+python -m benchmark.cli evaluate-bundle --input reviewed-bundle.json \
+  --reviews reviewer-ledger.json --output /tmp/evaluated-bundle.json
 ```
 
 The result is a strict `validated_run_result` v1.2 JSON object. Evaluation is
@@ -204,15 +212,19 @@ or reviewer-only fields.
 
 ### CLI
 
-All operations use explicit paths and refuse to overwrite an existing output. For legacy
+All operations use explicit paths and refuse to overwrite an existing output. `evaluate-bundle`
+calls the existing `evaluate_run` service for each run, validates the assembled result
+bundle and writes it once. It replaces the former per-run output plus manual JSON result
+array assembly. For legacy
 v1.0/v1.1 results, re-evaluate each run and replace the bundle's result array with the
 new v1.2 result records before aggregation. Preserve the earlier bundle separately.
 
 ```sh
 python -m benchmark.cli evaluate --input reviewed-bundle.json --run-id run-A-01 \
   --reviews reviewer-ledger.json --output /tmp/result-A-01.json
-# Repeat evaluate/export-result for each run, then assemble those records into
-# evaluated-bundle.json without changing the source run/adjudication records.
+# Evaluate all run IDs in one operation. Keep the source bundle unchanged.
+python -m benchmark.cli evaluate-bundle --input reviewed-bundle.json \
+  --reviews reviewer-ledger.json --output evaluated-bundle.json
 python -m benchmark.cli aggregate --input evaluated-bundle.json \
   --reviews reviewer-ledger.json --output /tmp/aggregate.json
 python -m benchmark.cli compare --input evaluated-bundle.json \
@@ -233,6 +245,11 @@ Fictional fixture outputs carry an explicit `FICTIONAL DATA` label. Output conte
 deterministic for identical inputs and options. The source and per-result SHA-256 digests,
 cohort IDs, protocol/ground-truth/adjudication revisions, denominators, exclusions and
 missing reasons are retained for reproducibility.
+
+Generate the recorded per-block order before any execution with
+`randomize-schedule --seed SEED --block ID ... --output schedule.json`. The versioned
+`sha256-arm-ranking-v1` procedure implements the protocol's recorded-seed requirement;
+run `validate-bundle` after copying each order and position into the run manifests.
 
 Example fictional preview from the five-block synthetic regression: arm B detects the
 same fictional novel identity in five runs, so the sum of per-run detections is 5 while

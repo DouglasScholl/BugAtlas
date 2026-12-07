@@ -23,6 +23,7 @@ Use the [handoff template](../../templates/HANDOFF.md) to record a transfer. Kee
 | TASK-021 | [Benchmark protocol and contracts](#task-021--benchmark-protocol-and-contracts) | `feat/benchmark-protocol-and-contracts` | 2026-12-07 |
 | TASK-022 | [Benchmark evaluator](#task-022--benchmark-evaluator) | `feat/benchmark-evaluator` | 2026-12-07 |
 | TASK-023 | [Analytics and reporting](#task-023--analytics-and-reporting) | `feat/benchmark-analytics-reporting` | 2026-12-07 |
+| TASK-024 | [Benchmark integration and validation](#task-024--benchmark-integration-and-validation) | `test/benchmark-integration-validation` | 2026-12-07 |
 
 ## TASK-001 — Repository bootstrap
 
@@ -282,3 +283,28 @@ Use the [handoff template](../../templates/HANDOFF.md) to record a transfer. Kee
 - Delivery — implementation commit `297a801` pushed to `feat/benchmark-analytics-reporting`; private [PR #26](https://github.com/DouglasScholl/BugAtlas/pull/26) is open against `main`.
 - Hosted status — all required hosted checks passed on implementation head `ceacb03`. No independent human review has been submitted; review request is not configured.
 - Next action — monitor checks, fix any hosted findings, and arrange authorized independent human review. Keep the PR unmerged until required checks and review permit integration. Do not run agent trials/official benchmark or begin P4.
+
+## TASK-024 — Benchmark integration and validation
+
+- Task — [TASK-024](TASKS.md#task-024--benchmark-integration-and-validation), Phase 09.5-P4.
+- Base — fetched `origin/main` and verified PR #26 merged at `9688d6ad2c64fa3563a9f829b98b1825621110ff`; branch `test/benchmark-integration-validation`.
+- Work — end-to-end 15-run fictional CLI regression; versioned seeded schedule; arm v1.3 client/version metadata; A/B/C capability checks; batch evaluation reusing the evaluator; staged collection and atomic exclusive output writes; Windows and shell runbook; methodology, recovery, reporting, isolation and go/no-go records.
+- Test trace — random schedule generated twice and byte-compared; bundle/configuration validation; collection and intake digest verification; blind packet and restricted join map; synthetic decision records mapped and validated; 15 v1.2 run results; aggregate and all four output formats. Synthetic records explicitly state no human reviewer participated. One invalid, one incomplete and one failed run remain visible.
+- Method limits — the validator cannot prove external reset success, actual host MCP/network boundaries, reviewer independence, truth quality, evidence authenticity or access controls. The runbook assigns these external checks. Directory modes are not separate-user access control.
+- Files — [runbook](../../benchmark/OPERATOR_RUNBOOK.md), [validation record](../../benchmark/VALIDATION.md), benchmark schemas/protocols, CLI/evaluator regression tests and [ADR 0022](../decisions/0022-benchmark-integration-and-operator-workflow.md).
+- Validation status — local gates and hosted CI are pending. Record final test counts, coverage, unavailable tools, check links, review status, commits and PR in the checkpoint.
+- Readiness — no-go until the third exploratory pilot, matching Playwright-only control, approved target and frozen eligible ground truth, independent reviewers/access arrangements, reliable execution telemetry and final protocol are completed. Do not execute the official benchmark. Do not implement IMP-028 in this phase; freeze the final Skills revision only after IMP-028 and another readiness validation.
+- Next action — run complete local gates, inspect outputs and diff, create atomic Conventional Commits, push and open private PR. Address hosted findings; do not merge without required checks and independent review.
+
+
+## TASK-024 — Benchmark integration and validation
+
+- Task — [TASK-024](TASKS.md#task-024--benchmark-integration-and-validation), Phase 09.5-P4.
+- Base — fetched and verified `origin/main` at merged PR #26 `9688d6ad2c64fa3563a9f829b98b1825621110ff`; branch `test/benchmark-integration-validation`.
+- Scope — fictional integration, protocol and isolation checks, operator workflow and no-go readiness review. No official runs, real truth, runtime/Skills/MCP changes, IMP-028 or UI work.
+- Evidence — [runbook](../../benchmark/OPERATOR_RUNBOOK.md), [15-run integration and calculations](../../benchmark/VALIDATION.md), [ADR 0022](../decisions/0022-benchmark-integration-and-operator-workflow.md).
+- Local verification — benchmark-focused suite: 59 passed in 159.73s at 83% total `benchmark/` coverage (`schedule.py` 100%, analytics 87%, evaluator 88%, CLI 78%, validator 77%). Full repository suite: 361 passed in 259.29s at 88% installed-runtime coverage (5,171 statements). Ruff, strict Mypy, project validators, template checks, package checks and outside-checkout distribution smoke passed. `actionlint` is unavailable locally.
+- Hosted checks — code head `b596276` passed [Python quality](https://github.com/DouglasScholl/BugAtlas/actions/runs/47894279266), [Linux/Windows/macOS distributions](https://github.com/DouglasScholl/BugAtlas/actions/runs/47894279280) and [template/evidence](https://github.com/DouglasScholl/BugAtlas/actions/runs/47894379923).
+- Review — automated finding for missing legacy client metadata was fixed and covered by a passing v1.0 compatibility test. No independent human review is recorded.
+- Readiness — no-go pending the third exploratory pilot, matching Playwright-only control, approved target and frozen eligible truth, independent reviewers/access arrangements, reliable telemetry and final protocol. IMP-028 remains separate; freeze final Skills only after it and a new readiness validation.
+- Next action — obtain authorized independent human review before merge. The automated review thread is resolved and required hosted workflows pass on the code head. Do not run the official benchmark.

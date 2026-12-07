@@ -8,6 +8,8 @@ from typing import Any
 import pytest
 from jsonschema import Draft202012Validator
 
+from benchmark.schedule import ARMS, SCHEDULE_ALGORITHM, generate_schedule
+
 FIXTURE = (
     Path(__file__).resolve().parents[2]
     / "benchmark"
@@ -34,6 +36,7 @@ def test_all_contract_schemas_and_fictional_three_arm_bundle(
     bundle: dict[str, Any],
 ) -> None:
     Draft202012Validator.check_schema(SCHEMA)
+    Draft202012Validator.check_schema(VALIDATOR.SCHEMA_V13)
     for record_type in SCHEMA["$defs"]:
         if record_type not in {
             "id",
@@ -48,6 +51,7 @@ def test_all_contract_schemas_and_fictional_three_arm_bundle(
                 {**SCHEMA, "$ref": f"#/$defs/{record_type}"}
             )
     validate_bundle(bundle)
+    assert {row["contract_version"] for row in bundle["arm_configuration"]} == {"1.3.0"}
     assert {item["arm"] for item in bundle["arm_configuration"]} == {"A", "B", "C"}
     arm_summaries = {
         row["arm"]: row for row in bundle["aggregate_summary"][0]["arm_summaries"]
@@ -66,6 +70,37 @@ def test_all_contract_schemas_and_fictional_three_arm_bundle(
     }
 
 
+def test_schedule_is_stable_and_validates_blocks() -> None:
+    first = generate_schedule(["block-02", "block-01"], "fictional-seed")
+    second = generate_schedule(["block-01", "block-02"], "fictional-seed")
+
+    assert first == second
+    assert first["algorithm"] == SCHEDULE_ALGORITHM
+    assert [row["block_id"] for row in first["orders"]] == [
+        "block-01",
+        "block-02",
+    ]
+    assert all(
+        sorted(row["randomized_order"]) == sorted(ARMS) for row in first["orders"]
+    )
+
+
+@pytest.mark.parametrize(
+    ("blocks", "seed", "message"),
+    [
+        ([], "seed", "at least one"),
+        ([" "], "seed", "must not be empty"),
+        (["x", "x"], "seed", "unique"),
+        (["x"], "", "seed"),
+    ],
+)
+def test_schedule_rejects_invalid_inputs(
+    blocks: list[str], seed: str, message: str
+) -> None:
+    with pytest.raises(ValueError, match=message):
+        generate_schedule(blocks, seed)
+
+
 def test_missing_telemetry_is_not_zero_and_arms_without_mcp_are_representable(
     bundle: dict[str, Any],
 ) -> None:
@@ -78,6 +113,34 @@ def test_missing_telemetry_is_not_zero_and_arms_without_mcp_are_representable(
     assert run_b["bugatlas_calls"]["status"] == "not_applicable"
     assert run_b["bugatlas_session"]["status"] == "not_applicable"
     validate_bundle(bundle)
+
+
+@pytest.mark.parametrize(
+    ("arm", "field", "value"),
+    [
+        ("A", "bugatlas_agent_skills", True),
+        ("B", "bugatlas_mcp", True),
+        ("C", "bugatlas_agent_skills", False),
+        ("B", "playwright_mcp", False),
+    ],
+)
+def test_declared_arm_capability_boundaries_are_enforced(
+    bundle: dict[str, Any], arm: str, field: str, value: bool
+) -> None:
+    configuration = next(
+        row for row in bundle["arm_configuration"] if row["arm"] == arm
+    )
+    configuration[field] = value
+    with pytest.raises(ValueError, match="invalid arm_configuration"):
+        validate_bundle(bundle)
+
+
+def test_arm_records_require_agent_client_version_for_reproducibility(
+    bundle: dict[str, Any],
+) -> None:
+    bundle["arm_configuration"][0]["agent_client_version"] = "  "
+    with pytest.raises(ValueError, match="agent client and version"):
+        validate_bundle(bundle)
 
 
 def test_missing_browser_trace_is_retained_as_invalid_unavailable_run(

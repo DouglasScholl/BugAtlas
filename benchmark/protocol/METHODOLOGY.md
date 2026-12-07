@@ -49,6 +49,12 @@ Randomize the order of the three arms independently within every block using a r
 seed and a reproducible pseudorandom procedure. Store the resulting full order and each
 run's position before execution. Do not choose order based on earlier outcomes.
 
+The standalone operator tool implements this existing requirement as
+`sha256-arm-ranking-v1`: for each block it sorts A/B/C by SHA-256 of the algorithm
+version, recorded seed, block ID and arm. The versioned schedule record preserves the
+seed and full order. This pins the randomization procedure; it does not change blocks,
+arms, repetitions or comparison rules.
+
 Initially plan five blocks (five executions per arm). This is a small preliminary
 descriptive sample, not a statistical power calculation or evidence of general
 effectiveness. Report every run and the matched arm differences; do not hide variation
