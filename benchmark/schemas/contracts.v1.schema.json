@@ -556,6 +556,15 @@
               },
               "uniqueItems": true
             },
+            "invalid_reason_codes": {
+              "type": "array",
+              "items": {
+                "enum": [
+                  "browser_call_limit_exceeded"
+                ]
+              },
+              "uniqueItems": true
+            },
             "incomplete_reason": {
               "$ref": "#/$defs/reference"
             },
@@ -608,6 +617,7 @@
             "ended_at",
             "status",
             "invalid_reasons",
+            "invalid_reason_codes",
             "incomplete_reason",
             "browser_calls",
             "rejected_browser_calls",

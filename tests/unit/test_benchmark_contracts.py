@@ -49,6 +49,21 @@ def test_all_contract_schemas_and_fictional_three_arm_bundle(
             )
     validate_bundle(bundle)
     assert {item["arm"] for item in bundle["arm_configuration"]} == {"A", "B", "C"}
+    arm_summaries = {
+        row["arm"]: row for row in bundle["aggregate_summary"][0]["arm_summaries"]
+    }
+    assert arm_summaries["A"]["matched_differences"] == {
+        "B_minus_A": [1],
+        "C_minus_A": [1],
+    }
+    assert arm_summaries["B"]["matched_differences"] == {
+        "B_minus_A": [1],
+        "C_minus_B": [0],
+    }
+    assert arm_summaries["C"]["matched_differences"] == {
+        "C_minus_A": [1],
+        "C_minus_B": [0],
+    }
 
 
 def test_missing_telemetry_is_not_zero_and_arms_without_mcp_are_representable(
@@ -93,6 +108,56 @@ def test_missing_browser_trace_is_retained_as_invalid_unavailable_run(
     summary_a["valid_runs"] = 0
     summary_a["invalid_runs"] = 1
     validate_bundle(bundle)
+
+
+def test_over_budget_run_is_retained_when_marked_invalid(
+    bundle: dict[str, Any],
+) -> None:
+    run_a = next(row for row in bundle["run_manifest"] if row["arm"] == "A")
+    result_a = next(row for row in bundle["validated_run_result"] if row["arm"] == "A")
+    run_a["status"] = "invalid"
+    run_a["invalid_reasons"] = ["Browser trace shows more than 120 calls."]
+    run_a["invalid_reason_codes"] = ["browser_call_limit_exceeded"]
+    run_a["browser_calls"]["value"] = 121
+    run_a["rejected_browser_calls"]["value"] = 0
+    result_a["run_status"] = "invalid"
+    result_a["browser_calls"]["value"] = 121
+    result_a["rejected_browser_calls"]["value"] = 0
+    summary_a = next(
+        row
+        for row in bundle["aggregate_summary"][0]["arm_summaries"]
+        if row["arm"] == "A"
+    )
+    summary_a["valid_runs"] = 0
+    summary_a["invalid_runs"] = 1
+    validate_bundle(bundle)
+
+
+def test_over_budget_run_requires_invalid_status_and_reason_code(
+    bundle: dict[str, Any],
+) -> None:
+    run_a = next(row for row in bundle["run_manifest"] if row["arm"] == "A")
+    run_a["browser_calls"]["value"] = 121
+    with pytest.raises(ValueError, match="exceeds the 120 browser-call limit"):
+        validate_bundle(bundle)
+
+    run_a["status"] = "invalid"
+    run_a["invalid_reasons"] = ["Browser trace shows more than 120 calls."]
+    with pytest.raises(ValueError, match="without its invalid reason code"):
+        validate_bundle(bundle)
+
+
+def test_validated_run_requires_adjudication_for_every_submitted_finding(
+    bundle: dict[str, Any],
+) -> None:
+    extra_finding = copy.deepcopy(bundle["submitted_finding"][0])
+    extra_finding["record_id"] = "finding-A-unreviewed"
+    extra_finding["title"] = "An additional fictional claim without a decision"
+    bundle["submitted_finding"].append(extra_finding)
+    with pytest.raises(
+        ValueError, match="exactly one adjudication for every submitted finding"
+    ):
+        validate_bundle(bundle)
 
 
 def test_zero_defect_run_is_a_valid_measured_zero(bundle: dict[str, Any]) -> None:

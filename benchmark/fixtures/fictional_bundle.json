@@ -150,6 +150,7 @@
       "ended_at": "2026-12-07T10:02:08Z",
       "status": "completed",
       "invalid_reasons": [],
+      "invalid_reason_codes": [],
       "incomplete_reason": {
         "status": "not_applicable",
         "value": null,
@@ -220,6 +221,7 @@
       "ended_at": "2026-12-07T10:04:14Z",
       "status": "completed",
       "invalid_reasons": [],
+      "invalid_reason_codes": [],
       "incomplete_reason": {
         "status": "not_applicable",
         "value": null,
@@ -290,6 +292,7 @@
       "ended_at": "2026-12-07T10:06:21Z",
       "status": "completed",
       "invalid_reasons": [],
+      "invalid_reason_codes": [],
       "incomplete_reason": {
         "status": "not_applicable",
         "value": null,
@@ -1187,7 +1190,7 @@
           },
           "matched_differences": {
             "B_minus_A": [
-              0
+              1
             ],
             "C_minus_A": [
               1
@@ -1218,10 +1221,10 @@
           },
           "matched_differences": {
             "B_minus_A": [
-              0
+              1
             ],
             "C_minus_B": [
-              1
+              0
             ]
           },
           "matched_pair_counts": {
@@ -1252,7 +1255,7 @@
               1
             ],
             "C_minus_B": [
-              1
+              0
             ]
           },
           "matched_pair_counts": {

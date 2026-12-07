@@ -31,7 +31,11 @@ BugAtlas call/session fields as not applicable, while arm C can record zero, a m
 count or unavailable telemetry. All three arms share the same result shape.
 
 Use `status` on the run to distinguish completed, incomplete, failed and invalid. Keep
-invalid reasons and incomplete reasons explicit. A submitted finding can be confirmed
+invalid reasons and incomplete reasons explicit. If the measured browser-call count is
+above 120, retain the run with status `invalid`, a human-readable invalid reason, and
+the `browser_call_limit_exceeded` code in `invalid_reason_codes`. The validator rejects
+an over-budget run without that status and code, or the code without measured over-budget
+calls. A submitted finding can be confirmed
 without a known match; only `confirmed_known` can contain a known defect ID. Novel,
 false-positive, inconclusive and duplicate decisions require a not-applicable match.
 

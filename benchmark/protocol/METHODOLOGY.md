@@ -71,9 +71,11 @@ Mark a run invalid only for a predeclared condition that breaks comparability or
 integrity, such as the wrong application/data revision, wrong arm tools, leaked
 evaluator information, reused non-fresh session, unauthorized change, broken reset,
 unrecoverable telemetry corruption, or exceeding the call cap. Record reason and
-evidence. A poor result, a zero-defect result, a tool rejection, an agent stopping early,
-or a difficult task is not by itself grounds for invalidation. Keep failed and invalid
-runs visible; do not silently replace them. A replacement must use a new run ID, repeat
+evidence. An over-budget run must retain its measured call count, be marked invalid, and
+include the `browser_call_limit_exceeded` invalid reason code. A poor result, a zero-defect
+result, a tool rejection, an agent stopping early, or a difficult task is not by itself
+grounds for invalidation. Keep failed and invalid runs visible; do not silently replace
+them. A replacement must use a new run ID, repeat
 the complete matched block when the block setup was compromised, and retain the original
 record.
 

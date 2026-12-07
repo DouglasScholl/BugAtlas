@@ -142,8 +142,24 @@ def validate_bundle(bundle: dict[str, Any]) -> None:
             and rejected_browser["value"] > browser_calls["value"]
         ):
             raise ValueError(f"{run_id} rejected browser calls exceed total calls")
-        if browser_calls["status"] == "measured" and browser_calls["value"] > 120:
-            raise ValueError(f"{run_id} exceeds the 120 browser-call limit")
+        exceeded_browser_call_limit = (
+            browser_calls["status"] == "measured" and browser_calls["value"] > 120
+        )
+        recorded_call_limit_violation = (
+            "browser_call_limit_exceeded" in run["invalid_reason_codes"]
+        )
+        if exceeded_browser_call_limit and run["status"] != "invalid":
+            raise ValueError(
+                f"{run_id} exceeds the 120 browser-call limit but is not invalid"
+            )
+        if exceeded_browser_call_limit and not recorded_call_limit_violation:
+            raise ValueError(
+                f"{run_id} exceeds the 120 browser-call limit without its invalid reason code"
+            )
+        if recorded_call_limit_violation and not exceeded_browser_call_limit:
+            raise ValueError(
+                f"{run_id} records a browser-call-limit violation without measured over-budget calls"
+            )
         if run["status"] == "invalid" and not run["invalid_reasons"]:
             raise ValueError(f"{run_id} is invalid without an invalid reason")
         if (
@@ -386,6 +402,18 @@ def validate_bundle(bundle: dict[str, Any]) -> None:
         }[run["status"]]
         if result["run_status"] != expected_status:
             raise ValueError(f"{result['record_id']} run status differs from manifest")
+        submitted_finding_ids = {
+            finding_id
+            for finding_id, finding in findings.items()
+            if finding["run_id"] == run_id
+        }
+        adjudicated_finding_ids = {
+            decision["finding_id"] for decision in decisions_by_run[run_id]
+        }
+        if submitted_finding_ids != adjudicated_finding_ids:
+            raise ValueError(
+                f"{result['record_id']} does not have exactly one adjudication for every submitted finding"
+            )
         for reference in result["adjudication_record_ids"]:
             decision = require(reference, "adjudication_decision", result["record_id"])
             if decision["run_id"] != run_id:
