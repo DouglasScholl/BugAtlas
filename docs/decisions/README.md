@@ -25,3 +25,4 @@ Keep historical ADRs. Link old and new records when replacing a decision and upd
 - [ADR 0012 — Context-first exploratory intelligence](0012-context-first-exploratory-intelligence.md)
 - [ADR 0013 — Safe skill migration and destination defaults](0013-safe-skill-migration-and-destination-defaults.md)
 - [ADR 0014 — Session-scoped observation and relationship records](0014-observation-relationship-engine.md)
+- [ADR 0015 — Observation-driven invariant and hypothesis planner](0015-invariant-hypothesis-planner.md)

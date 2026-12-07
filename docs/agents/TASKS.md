@@ -19,6 +19,7 @@ Allocate sequential IDs such as `TASK-001` in coordination with task owners. Use
 | [TASK-009](#task-009--github-presentation-and-visual-identity) | GitHub presentation and visual identity | High | `REVIEW` | Phase 09.2 session | `docs/github-presentation-and-branding` | 2026-12-04 |
 | [TASK-010](#task-010--packaging-and-installation-experience) | Packaging and installation experience (Phase 09.3) | High | `REVIEW` | Phase 09.3 session | `feat/distribution-and-installation` | 2026-12-04 |
 | [TASK-015](#task-015--observation-and-relationship-engine) | Observation and relationship engine (Phase 09.4.6.2) | High | `REVIEW` | Current session | `feat/observation-relationship-engine` | 2026-12-07 |
+| [TASK-016](#task-016--invariant-and-hypothesis-engine) | Invariant and hypothesis engine (Phase 09.4.6.3) | High | `IN_PROGRESS` | Current session | `feat/invariant-hypothesis-engine` | 2026-12-07 |
 
 ## TASK-001 — Repository bootstrap
 
@@ -205,3 +206,13 @@ Markdown lacks atomic claiming. Coordinate claims through the Orchestrator. For 
 - Acceptance — compact multi-observation writes, stable IDs and deduplication, contradictory and incomplete facts preserved, relationships cited or explicitly inferred, deterministic identity-based discovery only, SQLite migration and restart/export recovery, scope restriction, generic domain fixtures and prior session tests intact.
 - Pull request — [private PR #18](https://github.com/DouglasScholl/BugAtlas/pull/18), including implementation fix `f0c9c4ddcd7b3cb9f1cfb8e9bdbf501d41d9b1bf`.
 - Status — implementation, review fixes, local Linux validation and hosted Python 3.12/3.13/3.14, Windows/Linux/macOS package, and template checks passed on head `93bd4bf`. Independent human review and integration remain pending. No defect-discovery improvement is claimed.
+
+## TASK-016 — Invariant and hypothesis engine
+
+- Scope — Phase 09.4.6.3 only. Generate grounded catalog-, relationship- and invariant-driven functional investigations from the integrated Phase 09.4.6.2 session records. Add bounded structured variation, oracle provenance, explicit fallback/discovery states, deterministic deduplication and offline evaluation. Preserve session, retrieval and catalog behavior; add no public MCP tools or browser execution. Keep the repository private and do not proceed to Phase 09.4.6.4.
+- Base — verified private `origin/main` at `cbc81de`, including merged PR #18; branch `feat/invariant-hypothesis-engine`.
+- Evidence — [planner contract](../HYPOTHESIS_PLANNER.md), [ADR 0015](../decisions/0015-invariant-hypothesis-planner.md), [fictional evaluation](../../evaluation/invariants/README.md), and [checkpoint](CHECKPOINTS.md#task-016--invariant-and-hypothesis-engine).
+- Acceptance — [x] add applicability-aware invariants and meaningful oracles; [x] return ready, conditional, context-discovery and inapplicable states; [x] bounded reproducible variation; [x] preserve existing catalog representations; [x] consume revision-consistent observations and fixed session authorization; [x] independent development and held-out fictional suites; [x] full local quality gates and package compatibility validation; [ ] pass hosted checks; [ ] obtain independent review. Offline fixture matches are not real-world defect discovery evidence.
+- Local evidence — CPython 3.12.14: 278 tests passed at 92% overall coverage. Ruff lint/format, strict Mypy, skill and skill-evaluation validation, rule/catalog validation, previous hypothesis smoke, invariant evaluation, template validation and 560-path case-collision validation passed. Wheel/sdist archive validation and outside-checkout smoke passed, including installation, doctor, index, MCP, sessions, skills and uv tool install/uvx.
+- Evaluation — 8 development and 8 held-out cases; previous/new median candidate counts 5/5; family availability and grounding 100%; duplicates and explicit-exclusion violations 0; deterministic; nine variation types; median/max candidate payload 16,558/19,999 bytes; median latency 24.794 ms; median setup plus verification 2 units. All six negative cases passed. See [report](../../evaluation/invariants/report.json); fixture measurements are not real-world defect-discovery evidence.
+- Next action — commit, push and open a private PR; await hosted checks and independent review. Keep Phase 09.4.6.4 deferred.

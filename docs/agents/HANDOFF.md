@@ -16,6 +16,7 @@ Use the [handoff template](../../templates/HANDOFF.md) to record a transfer. Kee
 | TASK-009 | [GitHub presentation and visual identity](#task-009--github-presentation-and-visual-identity) | `docs/github-presentation-and-branding` | 2026-12-04 |
 | TASK-010 | [Packaging and installation experience](#task-010--packaging-and-installation-experience) | `feat/distribution-and-installation` | 2026-12-04 |
 | TASK-015 | [Observation and relationship engine](#task-015--observation-and-relationship-engine) | `feat/observation-relationship-engine` | 2026-12-07 |
+| TASK-016 | [Invariant and hypothesis engine](#task-016--invariant-and-hypothesis-engine) | `feat/invariant-hypothesis-engine` | 2026-12-07 |
 
 ## TASK-001 — Repository bootstrap
 
@@ -178,3 +179,13 @@ Use the [handoff template](../../templates/HANDOFF.md) to record a transfer. Kee
 - Validation — Linux CPython 3.12.14: 264 tests passed, 92% package coverage; Ruff lint/format, strict Mypy, project validators, evaluation smoke, MCP/session smoke, template and path collision checks passed. Wheel and sdist archive checks and outside-checkout smoke passed. Hosted Python 3.12/3.13/3.14, Windows/Linux/macOS package smoke, and template checks passed on head `93bd4bf`. Automated review fixes now bound shared-data evidence and preserve parent-child uncertainty; all 19 observation integration tests and static gates passed after the final adjustment. No independent human review is recorded; the PR is not ready to merge. See the [TASK-015 checkpoint](CHECKPOINTS.md#task-015--observation-and-relationship-engine) for measurements and results.
 - Pull request — [private PR #18](https://github.com/DouglasScholl/BugAtlas/pull/18), head `4995ead43caf458415212fcce87b69eea96a18b7`. Template and distribution workflows are running; Python matrix is queued. Review submissions are currently empty.
 - Next action — monitor hosted checks and obtain independent review. Keep integration pending until required checks and review permit merge.
+
+## TASK-016 — Invariant and hypothesis engine
+
+- Task — [TASK-016](TASKS.md#task-016--invariant-and-hypothesis-engine), Phase 09.4.6.3.
+- Base and branch — verified `origin/main` at PR #18 merge `cbc81de`; `feat/invariant-hypothesis-engine`.
+- Changes — add a pure applicability-aware invariant registry, generic bounded input variation, catalog/relationship/invariant composition, context-discovery fallback, deterministic bounded response and one-transaction session snapshot carrying authorization. No public MCP tools or browser execution. See [planner guide](../HYPOTHESIS_PLANNER.md) and [ADR 0015](../decisions/0015-invariant-hypothesis-planner.md).
+- Local validation — CPython 3.12.14: 278 tests passed at 92% package coverage; Ruff lint/format, strict Mypy, all skills/evaluation/rules/catalog validators, previous hypothesis smoke, invariant evaluation, template validation and 560-path collision scan passed. Wheel and sdist archive validation and outside-checkout smoke passed, including doctor, index, MCP startup, sessions, skills and uv tool install/uvx.
+- Paired fictional evaluation — 8 development and 8 held-out cases. Previous/new median candidates 5/5; labeled-family availability and contextual grounding 100%; duplicate and exclusion violations 0; deterministic output; nine variation kinds. Median candidate payload 16,558 bytes (max 19,999), median planner latency 24.794 ms, median estimated setup plus verification 2 units. Negative cases passed for six incomplete, excluded, weak, unsupported and conflicting contexts. See [report](../../evaluation/invariants/report.json) and [method and limits](../../evaluation/invariants/README.md).
+- Current limits — fixture judgments await independent semantic review; package compatibility, hosted checks and independent PR review are pending. Do not proceed to Phase 09.4.6.4.
+- Next action — commit the reviewed implementation and evidence, push, and open a private PR. Await hosted checks and independent review; keep merge pending until both allow it. Do not proceed to Phase 09.4.6.4.

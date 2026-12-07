@@ -40,6 +40,12 @@ store. Agents can progressively record partial facts, requirements, hypotheses, 
 exclusions, input dimensions and cited links. Deterministic discovery only joins explicit
 entity identifiers across targets or parent identifiers. The service is reusable without
 changing the public MCP inventory. [Schema and semantics](OBSERVATIONS.md) · [ADR 0014](decisions/0014-observation-relationship-engine.md)
+
+Phase 09.4.6.3 composes the existing catalog generator with reusable relationship, invariant
+and bounded variation services. A revision-consistent observation snapshot also carries the
+fixed session charter and scope. Candidate oracles distinguish stated requirements from
+observed and exploratory comparisons; no new MCP tools or browser execution are introduced.
+[Planner contract](HYPOTHESIS_PLANNER.md) · [ADR 0015](decisions/0015-invariant-hypothesis-planner.md)
 The agent coordinates BugAtlas Skills, BugAtlas MCP and optional Playwright MCP: BugAtlas provides
 exploratory intelligence, while Playwright supplies browser automation. Browser interaction remains
 outside the BugAtlas runtime.

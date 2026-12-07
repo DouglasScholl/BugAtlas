@@ -151,8 +151,9 @@ tests verify contracts and persistence, not defect discovery.
 
 Backlog items for later work:
 
-- Systematic input variation, including bounded combinatorial plans and invariant-based
-  hypothesis generation grounded in these records.
+- Adaptive planning based on investigation history and validated outcomes is planned for
+  Phase 09.4.6.5; the current invariant and variation services are documented in
+  [the planner guide](HYPOTHESIS_PLANNER.md).
 - Browser visibility investigation: determine what useful rendered, network, storage and
   accessibility information agents can safely report through existing authorized tools.
 - Clearer authorization for synthetic state-changing operations, including setup and

@@ -18,6 +18,7 @@ Use the [checkpoint template](../../templates/CHECKPOINT.md) after planning, fun
 | TASK-014 | [Windows path-collision hotfix](#task-014--windows-path-collision-hotfix) | `fix/windows-path-collision` | 2026-12-06 |
 | TASK-010 | [Packaging and installation experience](#task-010--packaging-and-installation-experience) | `feat/distribution-and-installation` | 2026-12-04 |
 | TASK-015 | [Observation and relationship engine](#task-015--observation-and-relationship-engine) | `feat/observation-relationship-engine` | 2026-12-07 |
+| TASK-016 | [Invariant and hypothesis engine](#task-016--invariant-and-hypothesis-engine) | `feat/invariant-hypothesis-engine` | 2026-12-07 |
 
 Record the full SHA and branch availability. Describe staged and unstaged changes and worktree access. Publish the checkpoint on the authorized branch or in the official tracker. If a session stops unexpectedly, recover the most recent accessible checkpoint using the [protocol](PROTOCOL.md).
 
@@ -221,3 +222,14 @@ Record the full SHA and branch availability. Describe staged and unstaged change
 - Pull request — [private PR #18](https://github.com/DouglasScholl/BugAtlas/pull/18), against `main` at `b5d4892253d28098f9447d6fa2257f99707bcfa5`. Both automated review threads are resolved. No independent human review submissions are recorded; leave integration pending until review.
 - Limits — tests verify model, transaction, provenance, scope and recovery structure; they do not measure defect discovery. Pilot evidence remains descriptive and does not establish comparative effectiveness.
 - Open — record completed hosted results, obtain independent review, and keep integration pending until both permit merge.
+
+## TASK-016 — Invariant and hypothesis engine
+
+- Date — 2026-12-07.
+- Base — verified `origin/main` at `cbc81de`, including merged PR #18; branch `feat/invariant-hypothesis-engine`.
+- Changes — domain-independent applicability-aware invariant families, bounded input variation, three-source candidate generation, oracle provenance and uncertainty, explicit fallback states, deterministic deduplication and session snapshot integration. Public MCP inventory and existing catalog result representation are preserved. See [planner semantics](../HYPOTHESIS_PLANNER.md) and [ADR 0015](../decisions/0015-invariant-hypothesis-planner.md).
+- Focused validation — CPython 3.12.14; 33 invariant and observation integration tests passed. Ruff, formatting and Mypy passed. Focused coverage: planner 95%, invariant definitions 98%, variation planner 94%, snapshot reader 99%.
+- Offline evaluation — identical fictional inputs yielded previous/new median candidate counts of 5/5; labeled-family availability 100%; contextual grounding 100%; duplicates 0; explicit-exclusion violations 0; repeatability passed. All nine variation kinds appeared. Oracle provenance counts: 36 catalog rules, 36 observed relationships, 4 stated requirements and 4 exploratory. Median estimated setup plus verification: 2 units; candidate payload median 16,558 bytes, maximum 19,999 bytes; median planning latency 24.794 ms. These are fixture/runtime measurements, not real-world defect discovery results.
+- Local gates — Linux CPython 3.12.14: `uv sync --locked`; all 278 tests passed at 92% package coverage; Ruff lint/format and Mypy passed; skills, skill evaluation, rules, catalog, previous hypothesis smoke, template, and case-collision validators passed (560 tracked paths). Wheel/sdist archive validation and outside-checkout smoke passed, including install, doctor, index, MCP, sessions, skills, `uv tool install` and `uvx`.
+- Offline evaluation — 8 development and 8 held-out fictional cases. Previous/new median candidate counts 5/5; family availability and contextual grounding 100%; zero duplicates and exclusion violations; deterministic output; nine variation types. Median/max candidate payload 16,558/19,999 bytes; median latency 24.794 ms; median setup plus verification 2 units. Six negative cases passed. See [evaluation report](../../evaluation/invariants/report.json) and [method](../../evaluation/invariants/README.md).
+- Open — hosted CI and independent review remain pending. Do not proceed to Phase 09.4.6.4 or merge without required checks and review.
