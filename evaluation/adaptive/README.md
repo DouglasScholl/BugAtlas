@@ -28,7 +28,8 @@ measurement.
 MCP efficiency was measured separately using the official Python MCP SDK STDIO fixture.
 The Phase 09.4.6.4 matched workflow remains four high-level MCP calls versus 38 low-level
 calls; adaptive ranking adds no public tool. The Phase 09.4.6.5 recovery scenario currently
-measures 18 calls because it includes additional adaptive shortlist and coverage reads.
+measures 19 calls because it includes additional adaptive shortlist, coverage and registered
+follow-up detail reads.
 Local latencies are single-run observations. The evaluation launches no browser, has no
 external LLM, and uses no defect labels or ground truth. Its results establish only
 structural behavior on author-created fixtures; they do not claim improved defect
