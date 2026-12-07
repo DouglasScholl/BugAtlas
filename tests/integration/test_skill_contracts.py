@@ -11,6 +11,7 @@ from mcp.shared.memory import create_connected_server_and_client_session
 
 from bugatlas.knowledge import load_catalog
 from bugatlas.mcp_server import ServerConfig, create_server
+from bugatlas.sessions.observations import ObservationBatch
 
 REPO = Path(__file__).resolve().parents[2]
 MCP_REFERENCE = REPO / "skills/bug-discovery/references/bugatlas-mcp.md"
@@ -39,13 +40,15 @@ def test_documented_mcp_inventory_examples_and_resources(tmp_path: Path) -> None
         for item in token.children or []
         if item.type == "code_inline" and item.content.startswith("bugatlas://")
     }
-    examples = [
-        json.loads(token.content)
+    examples = {
+        path: [
+            json.loads(token.content)
+            for token in markdown.parse(path.read_text(encoding="utf-8"))
+            if token.type == "fence" and token.info == "json"
+        ]
         for path in (MCP_REFERENCE, CONTEXT_REFERENCE)
-        for token in markdown.parse(path.read_text(encoding="utf-8"))
-        if token.type == "fence" and token.info == "json"
-    ]
-    assert len(examples) == 2
+    }
+    assert len(examples[MCP_REFERENCE]) == len(examples[CONTEXT_REFERENCE]) == 1
 
     async def exercise() -> None:
         server = create_server(
@@ -75,15 +78,22 @@ def test_documented_mcp_inventory_examples_and_resources(tmp_path: Path) -> None
             } == {"exploratory_testing_brief"}
             tool = tools["search_bug_patterns"]
             assert tool.outputSchema is not None
-            for arguments in examples:
-                Draft202012Validator(tool.inputSchema).validate(arguments)
-                result = await session.call_tool(tool.name, arguments)
-                assert not result.isError, result.content
-                assert result.structuredContent is not None
-                Draft202012Validator(tool.outputSchema).validate(
-                    result.structuredContent
-                )
-                assert result.structuredContent["metadata"]["detail"] == "compact"
+            arguments = examples[MCP_REFERENCE][0]
+            Draft202012Validator(tool.inputSchema).validate(arguments)
+            result = await session.call_tool(tool.name, arguments)
+            assert not result.isError, result.content
+            assert result.structuredContent is not None
+            Draft202012Validator(tool.outputSchema).validate(result.structuredContent)
+            assert result.structuredContent["metadata"]["detail"] == "compact"
+            batch = examples[CONTEXT_REFERENCE][0]
+            validated_batch = ObservationBatch.model_validate(
+                {
+                    **batch,
+                    "expected_revision": 1,
+                    "request_id": "context-example-1",
+                }
+            )
+            assert len(validated_batch.observations) == 4
 
     asyncio.run(exercise())
 

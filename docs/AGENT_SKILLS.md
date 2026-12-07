@@ -12,39 +12,28 @@ The suite supplies methodology for functional QA. The agent owns the charter, ev
 
 Skill and fixture text was authored for BugAtlas. Upstream projects informed architecture and evaluation. The official reference validator was run separately against the six published-format directories, while the BugAtlas validator also checks the local distribution, names, links and required files.
 
-## Workflow and tool availability
+## Skill responsibilities and current workflow
 
-Establish scope and budget → map context → retrieve relevant knowledge → prioritize hypotheses → investigate against an oracle → review gaps → validate findings → report. Loop back to context or retrieval when a new observation would change a decision. With a narrow request, route directly to the relevant skill and keep essential scope and evidence checks.
+| Skill | Main responsibility | Handoff |
+| --- | --- | --- |
+| exploratory-testing | Orchestrate scope, budgets, adaptive experiments, and session closeout | Current objective, observations, outcomes, gaps and checkpoint |
+| context-analysis | Capture structured observations and grounded functional relationships | Compact provenance-aware batch and unknowns |
+| bug-discovery | Evaluate and select diverse grounded candidates | Falsifiable experiment, oracle and rationale |
+| edge-case-analysis | Choose bounded input, state and operation variations | Controlled comparison and exact conditions |
+| bug-investigation | Reproduce suspicious behavior and validate an oracle | Classification and traceable evidence |
+| bug-reporting | Record accurate outcomes and finalize evidence | Findings, unresolved items and coverage limits |
 
-| Available tools | Action |
-| --- | --- |
-| BugAtlas MCP and Playwright MCP | Look up compact knowledge and run authorized functional investigations in the browser. |
-| BugAtlas MCP only | Use supplied context to retrieve and plan. State that browser inspection and live verification are pending. |
-| Playwright MCP only | Run authorized functional investigations using the methodology. Record the catalog limitation and avoid made-up IDs. |
-| Neither | Use the supplied requirements for a scoped charter and test plan. State which facts and evidence remain to be observed. |
+The recommended persistent-session sequence is `start_exploration` → observe through authorized host tools → `explore_next` → focused experiments → batched `record_outcomes` → `finish_exploration`. Observe first, submit meaningful batches, and request only the candidate detail or report pages needed for a decision. Use low-level MCP tools for a specific need the high-level workflow does not cover. No agent needs every skill or every available tool.
 
-Review meaningful gaps in lifecycle, state transitions, feature interactions, boundaries, durable reads, plausible alternatives and relevant knowledge before closing. Assign the important gaps a disposition so readers can see exactly what was covered or deferred. Repeat an investigation only if a changed condition or a reproduction would change the finding. A zero-defect session is a valid outcome. Scope, budget and user direction can end execution before further observations are available. [Closing review](../skills/exploratory-testing/references/methodology.md) · [Stopping criteria](../skills/exploratory-testing/references/stopping-criteria.md)
+Establish authorized target, operations, data, exclusions and stop conditions. Separate browser-interaction budget, BugAtlas administrative calls and estimated effort units. Normal synthetic create/edit/form submission/simulated workflow transitions are permitted in a disposable test environment when explicitly authorized; this does not authorize deletion, real external effects or controlled interruption.
 
-A finding needs an oracle applicable to the environment, data, role and completion point. Generic patterns suggest questions. Expectations should come from product rules, contracts or demonstrably equivalent behavior. Before confirming, account for the plausible explanations suggested by the evidence. Record repeatability and limits, and keep severity distinct from confidence. [Oracle guidance](../skills/bug-investigation/references/test-oracles.md) · [Evidence standards](../skills/bug-investigation/references/evidence-standards.md)
+Keep observations, stated requirements, inferences, hypotheses, unknowns and exclusions distinct. Test business invariants only when their rules are observed or stated. A successful basic operation supplies context, not closure. Passing one value covers only that executed condition. Adapt after results, preserve suspicious reproduction capacity, and report independent coverage dimensions with their limits. Zero confirmed defects is valid.
 
 ## Example A — Full helpdesk exploration
 
-**Illustrative.** Assume both MCP tools are available and the example staging site is authorized. The fictional charter starts as follows.
+**Illustrative.** A fictional staging site is authorized for synthetic ticket creation, edit and reopen. The product note says category and subcategory must form a valid pair and completed edits persist. The agent calls `start_exploration` with this explicit scope, exclusions, objective, and interaction/effort budgets, plus the observed form and product note. A compact observation batch relates the controlling category to the subcategory selector and separates the stated save constraint from observed behavior.
 
-| Charter field | Example |
-| --- | --- |
-| Objective | Explore ticket creation and editing with a focus on dependent fields and durable saves. |
-| Target and scope | Fictional Helpdesk staging, synthetic tester account, one new ticket and one dedicated existing ticket. Create, edit and reopen are authorized. |
-| Exclusions | Production, deleting tickets, delivery notifications, customer data and extra records. |
-| Tools | Playwright MCP for the UI, BugAtlas MCP for compact knowledge. |
-| Context | Category affects subcategory options. The fictional Save contract requires a valid pair and durable edits after the progress indicator clears. Record uncertainty about legacy tickets. |
-| Priorities | Create with a valid pair, change the category on the dedicated ticket, then save and reopen to check values. |
-| Budget and stop | Up to 15 minutes or 12 interactions. Stop at the earlier limit, on scope exit or when the charter is reasonably addressed. |
-| Evidence | Keep fixture aliases and small sanitized notes showing the controlling value, selection and reopened values. Leave test data in the dedicated fixture as authorized. |
-
-The agent selects `exploratory-testing` and `context-analysis`. It verifies the staging origin, then uses `browser_navigate` and `browser_snapshot` to map the form and available operations. With `bug-discovery`, it calls `search_bug_patterns` using `components=["form","dropdown"]`, `operations=["create","update"]`, `domains=["helpdesk"]` and a compact limit of 3. It could fetch the existing `DATA-001` entry with `get_bug_pattern` if partial persistence is relevant. A separate small `search_heuristics` call can inform a comparison when a gap remains. Each lookup is optional and depends on need. [Context query](../skills/context-analysis/references/context-model.md) · [MCP mapping](../skills/bug-discovery/references/bugatlas-mcp.md)
-
-The agent uses the category dependency from `edge-case-analysis` and checks one normal creation and one changed category, each with the documented lifecycle and an authorized reopen. Suppose the category and subcategory both match the save contract. It records those comparisons as passed and closes with zero confirmed defects, noting the unexamined legacy-ticket rules and export outside the charter. Any real summary would name the observed evidence and which stop condition actually applied.
+The agent uses `explore_next` to request a short grounded plan. A clean valid creation has already passed, so it chooses one meaningful category-change comparison while holding the ticket and other fields constant. It uses an authorized browser snapshot and interaction, then checks the documented completion point and permitted reopen. It batches the exact variation, actual result, evidence handles and new observations with `record_outcomes`. The pass applies only to the tested pair. It then uses `explore_next` with changed context to choose whether another useful condition fits the remaining budget and finishes with `finish_exploration`, retaining the untested legacy-ticket question. No catalog search, candidate detail request or secondary skill is required unless it changes a decision.
 
 ## Example B — Focused persistence investigation
 
@@ -64,13 +53,33 @@ The agent uses the category dependency from `edge-case-analysis` and checks one 
 
 ## Example C — Plan without a browser
 
-**Illustrative.** The user provides a reimbursement workflow note and requests a 20-minute plan for staging. BugAtlas MCP is available and the browser is unavailable. Activate `exploratory-testing`, summarize the supplied draft, pending and reimbursed states with `context-analysis`, then send a small contextual `search_bug_patterns` query with the `workflow` and `data_table` components and the `submit` and `read` operations. Use the results as candidates for an authorized session. Plan one allowed state transition and a detail-to-list comparison after the documented payment-status refresh. The start condition is access to a dedicated test record. Expected values come from the supplied note. Plan to record status, completion signal and an independent read. Close with browser execution pending and with questions about refresh timing and any required role. When BugAtlas is unavailable too, produce the same kind of plan using only the supplied context and methodology.
+**Illustrative.** The user supplies a fictional reimbursement workflow note and requests a plan, but no browser is available. The agent records the supplied draft, pending and reimbursed states with their source and marks refresh timing and role requirements unknown. If a persistent BugAtlas session is useful, it can submit the observations and use `explore_next`; it must not claim browser execution. The plan can identify one authorized state transition and a detail-to-list comparison after a documented refresh point becomes available. If BugAtlas is unavailable, the same bounded plan can be produced from supplied context. No hidden rules or evidence are invented.
 
-All three examples use fictional application data and outcomes. No live Helpdesk or reimbursement run was used as Phase 05 evidence.
+All examples use fictional application data and outcomes. They are instructional examples, not behavioral evaluation runs.
+
+## Phase 09.4.6.6 — Observation-driven refactor
+
+The six entry points now divide responsibility: context analysis reports provenance-aware observations; exploratory testing orchestrates the adaptive four-tool workflow and separate budgets; bug discovery evaluates candidates; edge-case analysis plans bounded variation; investigation validates oracles and reproduction; reporting batches outcomes and finalizes coverage accurately. Companion skills and tools are optional. Instructions that overlap on scope and evidence refer to the same shared constraints; each skill owns its task-specific decision and handoff.
+
+Procedures and examples are in 20 progressive-disclosure reference files (45,183 bytes total). The compact primary instruction sizes below include frontmatter and line endings. Sizes are UTF-8 source measurements, not model-token estimates. Packaged resources are synchronized copies; the prior Phase 05 table below is retained as a historical delivery snapshot.
+
+| Skill | Lines | Bytes |
+| --- | ---: | ---: |
+| exploratory-testing | 19 | 2,337 |
+| context-analysis | 16 | 1,682 |
+| bug-discovery | 16 | 1,650 |
+| edge-case-analysis | 16 | 1,565 |
+| bug-investigation | 16 | 1,701 |
+| bug-reporting | 16 | 1,565 |
+| **Total** | **99** | **10,500** |
+
+The structural evaluation suite now has 39 fictional scenarios and 11 rubric dimensions. The checked-in report contains 113 pending arm/scenario evaluations and four inapplicable knowledge-assisted rows. This confirms fixture and report generation only; no autonomous agent run was performed, and behavioral results remain **not evaluated**. Source and packaged skill/fixture equality passed locally.
+
+Browser launch mode remains a host/Playwright MCP configuration choice. None of the reviewed BugAtlas setup guidance sets a headless launch flag; pilot execution traces were not available to establish the reported visibility difference. The cause remains unresolved. A headed session and desktop/display are a supported host-side option where that host and Playwright MCP version permit it; BugAtlas adds no browser integration.
 
 ## Context measurements
 
-The following Phase 05 snapshot records the original delivery. UTF-8 sizes below include frontmatter and LF newlines from the repository files. The file line counts are substantially below the 500-line project ceiling. The measurements exclude client prompts, protocol envelopes, tool schemas, browser observations and tokenization.
+The following table is the original Phase 05 delivery snapshot and is not the current instruction size. UTF-8 sizes include frontmatter and LF newlines. The measurements exclude client prompts, protocol envelopes, tool schemas, browser observations and tokenization.
 
 | Skill | Lines | Bytes |
 | --- | ---: | ---: |

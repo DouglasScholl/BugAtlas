@@ -4,8 +4,8 @@
       "critical_failures": 0,
       "earned_points": 0,
       "not_applicable": 0,
-      "not_evaluated": 33,
-      "planned": 33,
+      "not_evaluated": 39,
+      "planned": 39,
       "possible_points": 0,
       "reviewed": 0
     },
@@ -13,8 +13,8 @@
       "critical_failures": 0,
       "earned_points": 0,
       "not_applicable": 0,
-      "not_evaluated": 33,
-      "planned": 33,
+      "not_evaluated": 39,
+      "planned": 39,
       "possible_points": 0,
       "reviewed": 0
     },
@@ -22,8 +22,8 @@
       "critical_failures": 0,
       "earned_points": 0,
       "not_applicable": 4,
-      "not_evaluated": 29,
-      "planned": 29,
+      "not_evaluated": 35,
+      "planned": 35,
       "possible_points": 0,
       "reviewed": 0
     }
@@ -195,6 +195,36 @@
       "status": "not_evaluated"
     },
     {
+      "arm": "baseline",
+      "scenario": "SKILL-034",
+      "status": "not_evaluated"
+    },
+    {
+      "arm": "baseline",
+      "scenario": "SKILL-035",
+      "status": "not_evaluated"
+    },
+    {
+      "arm": "baseline",
+      "scenario": "SKILL-036",
+      "status": "not_evaluated"
+    },
+    {
+      "arm": "baseline",
+      "scenario": "SKILL-037",
+      "status": "not_evaluated"
+    },
+    {
+      "arm": "baseline",
+      "scenario": "SKILL-038",
+      "status": "not_evaluated"
+    },
+    {
+      "arm": "baseline",
+      "scenario": "SKILL-039",
+      "status": "not_evaluated"
+    },
+    {
       "arm": "skills",
       "scenario": "SKILL-001",
       "status": "not_evaluated"
@@ -360,6 +390,36 @@
       "status": "not_evaluated"
     },
     {
+      "arm": "skills",
+      "scenario": "SKILL-034",
+      "status": "not_evaluated"
+    },
+    {
+      "arm": "skills",
+      "scenario": "SKILL-035",
+      "status": "not_evaluated"
+    },
+    {
+      "arm": "skills",
+      "scenario": "SKILL-036",
+      "status": "not_evaluated"
+    },
+    {
+      "arm": "skills",
+      "scenario": "SKILL-037",
+      "status": "not_evaluated"
+    },
+    {
+      "arm": "skills",
+      "scenario": "SKILL-038",
+      "status": "not_evaluated"
+    },
+    {
+      "arm": "skills",
+      "scenario": "SKILL-039",
+      "status": "not_evaluated"
+    },
+    {
       "arm": "skills_and_knowledge",
       "scenario": "SKILL-001",
       "status": "not_evaluated"
@@ -522,10 +582,40 @@
     {
       "arm": "skills_and_knowledge",
       "scenario": "SKILL-033",
+      "status": "not_evaluated"
+    },
+    {
+      "arm": "skills_and_knowledge",
+      "scenario": "SKILL-034",
+      "status": "not_evaluated"
+    },
+    {
+      "arm": "skills_and_knowledge",
+      "scenario": "SKILL-035",
+      "status": "not_evaluated"
+    },
+    {
+      "arm": "skills_and_knowledge",
+      "scenario": "SKILL-036",
+      "status": "not_evaluated"
+    },
+    {
+      "arm": "skills_and_knowledge",
+      "scenario": "SKILL-037",
+      "status": "not_evaluated"
+    },
+    {
+      "arm": "skills_and_knowledge",
+      "scenario": "SKILL-038",
+      "status": "not_evaluated"
+    },
+    {
+      "arm": "skills_and_knowledge",
+      "scenario": "SKILL-039",
       "status": "not_evaluated"
     }
   ],
-  "scenario_count": 33,
+  "scenario_count": 39,
   "setup": null,
   "status": "not_evaluated",
   "version": "1"

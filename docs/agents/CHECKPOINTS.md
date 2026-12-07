@@ -20,6 +20,7 @@ Use the [checkpoint template](../../templates/CHECKPOINT.md) after planning, fun
 | TASK-015 | [Observation and relationship engine](#task-015--observation-and-relationship-engine) | `feat/observation-relationship-engine` | 2026-12-07 |
 | TASK-016 | [Invariant and hypothesis engine](#task-016--invariant-and-hypothesis-engine) | `feat/invariant-hypothesis-engine` | 2026-12-07 |
 | TASK-017 | [Simplified MCP exploration workflow](#task-017--simplified-mcp-exploration-workflow) | `feat/simplified-mcp-exploration-workflow` | 2026-12-07 |
+| TASK-019 | [Agent Skills Refactoring](#task-019--agent-skills-refactoring) | `refactor/observation-driven-agent-skills` | 2026-12-07 |
 
 Record the full SHA and branch availability. Describe staged and unstaged changes and worktree access. Publish the checkpoint on the authorized branch or in the official tracker. If a session stops unexpectedly, recover the most recent accessible checkpoint using the [protocol](PROTOCOL.md).
 
@@ -258,3 +259,13 @@ Record the full SHA and branch availability. Describe staged and unstaged change
 - Review fixes — preserve detail retrieval for registered adaptive follow-ups and exclude not-applicable opportunities from the entity/operation numerator. Regressions cover both; the workflow scenario is now 19 MCP calls.
 - Hosted PR — private [PR #21](https://github.com/DouglasScholl/BugAtlas/pull/21), final implementation head `9bf097f`, passed Python 3.12/3.13/3.14 [run 47811232601](https://github.com/DouglasScholl/BugAtlas/actions/runs/47811232601), Windows/Linux/macOS distribution [run 47811232759](https://github.com/DouglasScholl/BugAtlas/actions/runs/47811232759), and both template checks [run 47811232576](https://github.com/DouglasScholl/BugAtlas/actions/runs/47811232576). Automated P1/P2 findings were fixed and both threads resolved. Independent human review remains pending; keep the PR unmerged until independent review permits integration.
 - Next action — obtain independent human review; do not proceed to Phase 09.4.6.6.
+
+## TASK-019 — Agent Skills Refactoring
+
+- Date — 2026-12-07.
+- Base and branch — verified `origin/main` at `04c2529`; `refactor/observation-driven-agent-skills`.
+- Changes — six concise skill entry points and 20 progressive references; the four-tool high-level workflow is primary. Skill responsibilities, structured observation batches, candidate review, meaningful variation, adaptation, synthetic authorization, browser/effort/admin budget separation, evidence classification and independent coverage are documented. Six fictional evaluation scenarios were added; source and packaged skills and fixtures are synchronized. Browser visibility cause remains unresolved.
+- Local validation — Linux CPython 3.12.14: 290 tests passed, 88% total coverage. Ruff lint/format, strict Mypy, skills/evaluation, catalog/rules, template, 584-path collision and package-resource checks passed. Hypothesis, retrieval, intelligence, invariant and adaptive offline evaluations passed. Linux wheel/sdist validation and outside-checkout smoke passed (367,463/225,135 bytes), including MCP startup, skill install/uninstall, CLI, `uv tool install` and `uvx`.
+- Behavioral status — 39 scenarios and 11 rubric dimensions; 113 applicable scenario/arm rows remain `not_evaluated`, and four knowledge-assisted rows are `not_applicable`. No autonomous agent trials were run.
+- Platform and hosting — Windows/macOS package checks and all hosted checks are pending branch push. No PR or independent review yet.
+- Next action — inspect staged diff, commit, push, open a private PR, then address hosted checks and review findings. Do not merge without required checks and independent human review. Do not proceed to Phase 09.4.6.7.
