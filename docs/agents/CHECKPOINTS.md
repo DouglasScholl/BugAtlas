@@ -298,7 +298,8 @@ Record the full SHA and branch availability. Describe staged and unstaged change
 - Environment note — `uv run --locked` could not acquire its lock because `/home/agent/.cache/uv` is read-only. Equivalent focused checks ran directly from the already-present `.venv` executables.
 - Integrity/access — intake SHA-256 manifest plus verify-store; evaluation digests cover run manifest, raw report, findings, evidence, adjudications and ground truth. Directory separation and mode bits are logical local boundaries only. Blinding remains imperfect, and reviewer limitations are mandatory.
 - CLI round trip — local temporary-store pass through `prepare-review`, `map-reviews`, `validate-adjudications`, `evaluate`, `collect` and `verify-store`. Synthetic run C result: one known defect, one duplicate / two reports, 8 browser calls, 12 BugAtlas calls, 4,120 tokens, 12.5 defects per 100 browser calls.
-- Next action — commit/push and open the private PR. Observe hosted checks and independent review; keep formal runs and P3 out of scope.
+- Delivery — commit `6188365b87944ba1896870d6f58854d21fe0b771` is pushed; private [PR #25](https://github.com/DouglasScholl/BugAtlas/pull/25) is open. The PR-evidence workflow initially failed because the description did not use the required template; the description has been corrected. Python quality and distribution workflows are running. No independent review is recorded.
+- Next action — monitor hosted checks and obtain independent human review. Keep PR #25 unmerged until required checks pass and independent review is complete. Keep formal runs and Phase 09.5-P3 out of scope.
 
 ## TASK-019 — Agent Skills Refactoring
 
