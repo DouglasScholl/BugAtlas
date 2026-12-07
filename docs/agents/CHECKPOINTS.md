@@ -1,5 +1,17 @@
 # Checkpoints
 
+## TASK-024 — Benchmark integration and validation
+
+- Date — 2026-12-07.
+- Base — verified fetched `origin/main` at merged PR #26 `9688d6ad2c64fa3563a9f829b98b1825621110ff`; branch `test/benchmark-integration-validation`.
+- Scope — fictional end-to-end integration, method and isolation audit, operator workflow; no live agent, real ground truth, runtime/Skills/MCP change, IMP-028 or UI work.
+- Changes — schedule CLI (`sha256-arm-ranking-v1`); arm configuration schema v1.3 pins agent client/version; capability boundary validator; batch evaluator using `evaluate_run`; atomic file output and staged collection; 15-run full CLI lifecycle; PowerShell/shell runbook; validation report; ADR 0022.
+- Synthetic expectations — A/B/C each have five runs across five blocks. A: four valid and one invalid; B: four valid and one incomplete; C: four valid and one failed. B's five detections resolve to one fictional novel identity. B−A execution time has four eligible pairs `[0, 0, -99, 0]`, paired median 0 and independent median difference −99. No actual reviewer participated.
+- Validation — benchmark-focused suite: 58 passed in 138.00s, 83% total coverage across `benchmark/`; `schedule.py` 100%, analytics 87%, evaluator 88%, CLI 78%, validator 77%. Full suite: 360 passed in 253.64s at 88% installed-runtime package coverage (5,171 statements). Ruff check and format, strict Mypy (`src benchmark`), fictional bundle/adjudication validators, Skills/rules/catalog/hypothesis/retrieval/MCP/session smoke checks, template validation, package build/distribution validation, outside-checkout wheel/sdist smoke, resource sync, and 622-path collision scan passed. `actionlint` is unavailable locally. Full local commands and outputs are recorded in the PR/check log.
+- Limitations — reset success, tool/network isolation, independent human reviewers, external ACLs, oracle quality, and evidence authenticity are outside what these JSON records can prove.
+- Readiness — no-go: third pilot, matching Playwright-only readiness control, approved target/frozen truth, independent reviewers/access arrangements, reliable telemetry, final protocol. IMP-028 follows separately; final Skill freeze waits for it and subsequent readiness validation.
+- Delivery — pending atomic Conventional Commits, push and private PR. Hosted checks and independent review remain pending; do not merge until required checks and review permit.
+
 Use the [checkpoint template](../../templates/CHECKPOINT.md) after planning, functional stages, architecture changes, blockers and before transfer.
 
 | Task | Latest checkpoint | Git reference | Date |
