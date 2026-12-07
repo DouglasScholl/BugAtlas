@@ -140,6 +140,13 @@ def test_complete_workflow_survives_restart_and_batch_retry(tmp_path: Path) -> N
                                 "attribute": "title",
                                 "value": "Draft",
                                 "evidence": ["fixture-title-before"],
+                                "dimensions": [
+                                    {
+                                        "name": "title",
+                                        "supported_values": ["Draft", "Final"],
+                                        "boundaries": [{"kind": "empty"}],
+                                    }
+                                ],
                             },
                             {
                                 "key": "save-action",
@@ -245,7 +252,13 @@ def test_complete_workflow_survives_restart_and_batch_retry(tmp_path: Path) -> N
             "outcomes": [
                 {
                     "candidate_id": item["id"],
-                    "outcome": "blocked" if index == 1 else "passed",
+                    "outcome": (
+                        "blocked"
+                        if index == 1
+                        else "suspected_defect"
+                        if index == 3
+                        else "passed"
+                    ),
                     "observations": [
                         "The saved title remained Draft after reopening."
                         if index != 1
@@ -257,7 +270,11 @@ def test_complete_workflow_survives_restart_and_batch_retry(tmp_path: Path) -> N
                             "observation": "Title remained Draft after reopen.",
                         }
                     ],
-                    "executed_variations": ["edit title, save, reopen"],
+                    "executed_variations": [
+                        item["variations"][0]["id"]
+                        if item["variations"]
+                        else "edit title, save, reopen"
+                    ],
                     "interactions": 4,
                     "agent_effort_seconds": 42,
                     **(
@@ -294,6 +311,86 @@ def test_complete_workflow_survives_restart_and_batch_retry(tmp_path: Path) -> N
         result = await _call(client, "record_outcomes", {"request": outcome})
         replay = await _call(client, "record_outcomes", {"request": outcome})
         assert result == replay and result["recorded"] == len(registered)
+        adaptive = await _call(
+            client,
+            "explore_next",
+            {"request": {"session_id": session_id, "remaining_budget": 3}},
+        )
+        passed_item = next(
+            item for item in outcome["outcomes"] if item["outcome"] == "passed"
+        )
+        executed_id = passed_item["executed_variations"][0]
+        followups = [
+            item
+            for item in adaptive["candidates"]
+            if item["id"] != passed_item["candidate_id"]
+            and "unexecuted variations after the passed representative"
+            in item["objective"]
+        ]
+        assert followups
+        assert all(
+            executed_id not in {variation["id"] for variation in item["variations"]}
+            for item in followups
+        )
+        blocked_item = next(
+            item for item in outcome["outcomes"] if item["outcome"] == "blocked"
+        )
+        assert blocked_item["candidate_id"] not in {
+            item["id"] for item in adaptive["candidates"]
+        }
+        assert any(
+            item["strategy"] == "verify_suspected_defect"
+            and "Reproduce and validate the suspected behavior" in item["objective"]
+            for item in adaptive["candidates"]
+        )
+        coverage = await _call(
+            client, "get_exploration_coverage", {"session_id": session_id}
+        )
+        assert {
+            "observed_feature",
+            "entity_operation",
+            "functional_relationship",
+            "failure_mechanism",
+            "executed_variation",
+            "hypothesis_evaluation",
+        } <= coverage["dimensions"].keys()
+        assert coverage["variation_status_counts"].get("passed", 0) >= 1
+        assert coverage["variation_status_counts"].get("blocked", 0) >= 1
+        assert coverage["variation_status_counts"].get("failed", 0) >= 1
+        assert coverage["variation_kinds"]
+        assert coverage["variation_dimensions"]["title"]["denominator"] >= 1
+        assert all(
+            {"numerator", "denominator", "applicability", "evidence", "limitations"}
+            <= dimension.keys()
+            and dimension["limitations"]
+            for dimension in coverage["dimensions"].values()
+        )
+        prerequisite_change = await _call(
+            client,
+            "explore_next",
+            {
+                "request": {
+                    "session_id": session_id,
+                    "expected_revision": adaptive["revision"],
+                    "request_id": "workflow-access-restored",
+                    "observations": {
+                        "observations": [
+                            {
+                                "kind": "state",
+                                "subject": "Reopen permission is now available",
+                                "target": "Ticket editor",
+                                "component": "form",
+                                "operation": "edit",
+                            }
+                        ]
+                    },
+                }
+            },
+        )
+        assert any(
+            item["strategy"] == "increase_depth"
+            for item in prerequisite_change["candidates"]
+        )
         finished_candidate_ids = {
             item["candidate_id"]
             for item in outcome["outcomes"]
@@ -351,7 +448,7 @@ def test_complete_workflow_survives_restart_and_batch_retry(tmp_path: Path) -> N
             client, "finish_exploration", completion_request
         )
         assert completion_replay == acknowledged
-        assert WORKFLOW_METRICS["calls"] == 15
+        assert WORKFLOW_METRICS["calls"] == 18
         assert WORKFLOW_METRICS["rejected"] == 3
         print(
             "SCRIPTED_MCP_METRICS "

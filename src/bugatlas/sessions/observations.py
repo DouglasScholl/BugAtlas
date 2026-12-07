@@ -6,14 +6,20 @@ import hashlib
 import json
 from typing import Annotated, Literal
 
-from pydantic import Field, StringConstraints, model_validator
+from pydantic import AfterValidator, Field, StringConstraints, model_validator
 
-from .models import Label, Record, SessionScope, Text, Write
+from .models import Label, Record, SessionScope, Text, Write, sanitized
 
 ObservationID = Annotated[str, StringConstraints(pattern=r"^OBS-[0-9a-f]{24}$")]
 RelationshipID = Annotated[str, StringConstraints(pattern=r"^REL-[0-9a-f]{24}$")]
 ObservationKey = Annotated[str, StringConstraints(pattern=r"^[a-z][a-z0-9_-]{0,39}$")]
-Scalar = Text | int | float | bool | None
+Scalar = (
+    Annotated[str, StringConstraints(max_length=500), AfterValidator(sanitized)]
+    | int
+    | float
+    | bool
+    | None
+)
 RelationshipKind = Literal[
     "shared_data",
     "parent_child",

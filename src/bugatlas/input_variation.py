@@ -21,6 +21,9 @@ VariationKind = Literal[
     "operation_sequence",
     "metamorphic",
 ]
+VariationStatus = Literal[
+    "proposed", "executed", "passed", "failed", "blocked", "inconclusive", "untested"
+]
 
 
 class VariationCase(BaseModel):
@@ -28,6 +31,7 @@ class VariationCase(BaseModel):
 
     id: str
     kind: VariationKind
+    status: VariationStatus = "proposed"
     values: dict[str, Scalar] = Field(default_factory=dict)
     sequence: tuple[str, ...] = ()
     comparison: str | None = None
