@@ -151,9 +151,8 @@ tests verify contracts and persistence, not defect discovery.
 
 Backlog items for later work:
 
-- Adaptive planning based on investigation history and validated outcomes is planned for
-  Phase 09.4.6.5; the current invariant and variation services are documented in
-  [the planner guide](HYPOTHESIS_PLANNER.md).
+- Adaptive planning based on investigation history and recorded outcomes is implemented
+  in Phase 09.4.6.5. See [adaptive ranking and coverage](HYPOTHESIS_PLANNER.md#adaptive-planning-and-recorded-variation-outcomes-phase-09465).
 - Browser visibility investigation: determine what useful rendered, network, storage and
   accessibility information agents can safely report through existing authorized tools.
 - Clearer authorization for synthetic state-changing operations, including setup and

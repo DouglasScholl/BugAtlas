@@ -55,6 +55,7 @@ batches and initial observations reuse transactional session writes. Detailed ca
 and reports remain available by stable ID and pagination; low-level tools stay additive
 for specialized control. [Workflow contract and measurements](SIMPLIFIED_MCP_WORKFLOW.md)
 · [ADR 0016](decisions/0016-compact-mcp-exploration-orchestration.md)
+Phase 09.4.6.5 extends the same candidate planner and four MCP operations with outcome-aware ranking, persisted variation lineage and status accounting, explicit budget semantics, and independent coverage dimensions. It adds no public tool and does not run browser actions. [Adaptive contract and evaluation](HYPOTHESIS_PLANNER.md#adaptive-planning-and-recorded-variation-outcomes-phase-09465) · [ADR 0017](decisions/0017-adaptive-exploration-planning-and-coverage.md)
 The agent coordinates BugAtlas Skills, BugAtlas MCP and optional Playwright MCP: BugAtlas provides
 exploratory intelligence, while Playwright supplies browser automation. Browser interaction remains
 outside the BugAtlas runtime.
