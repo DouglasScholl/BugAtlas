@@ -61,7 +61,7 @@ All examples use fictional application data and outcomes. They are instructional
 
 The six entry points now divide responsibility: context analysis reports provenance-aware observations; exploratory testing orchestrates the adaptive four-tool workflow and separate budgets; bug discovery evaluates candidates; edge-case analysis plans bounded variation; investigation validates oracles and reproduction; reporting batches outcomes and finalizes coverage accurately. Companion skills and tools are optional. Instructions that overlap on scope and evidence refer to the same shared constraints; each skill owns its task-specific decision and handoff.
 
-Procedures and examples are in 20 progressive-disclosure reference files (45,183 bytes total). The compact primary instruction sizes below include frontmatter and line endings. Sizes are UTF-8 source measurements, not model-token estimates. Packaged resources are synchronized copies; the prior Phase 05 table below is retained as a historical delivery snapshot.
+Procedures and examples are in 20 progressive-disclosure reference files (45,971 bytes total). The compact primary instruction sizes below include frontmatter and line endings. Sizes are UTF-8 source measurements, not model-token estimates. Packaged resources are synchronized copies; the prior Phase 05 table below is retained as a historical delivery snapshot.
 
 | Skill | Lines | Bytes |
 | --- | ---: | ---: |

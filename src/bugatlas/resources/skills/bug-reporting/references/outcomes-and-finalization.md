@@ -11,18 +11,18 @@
 
 ## Batch example
 
-This fictional example reports one passed variation and one suspicious variation. Replace the labels, IDs, and evidence handles with values actually returned or observed. Never copy them as if executed.
+This fictional `outcomes` payload reports one passed variation and one suspicious variation. Replace candidate IDs with IDs returned by the current `explore_next` response, and evidence handles with handles for artifacts that actually exist. These placeholders are not registered candidates and must not be submitted unchanged.
 
 ```json
 {
   "outcomes": [
-    {"investigation_id":"returned-id-1","outcome":"passed","executed_variations":["variation-id-1"],"evidence":["real-handle-before","real-handle-after"],"summary":"The saved title matched after reopen for the single tested value."},
-    {"investigation_id":"returned-id-2","outcome":"suspected_defect","executed_variations":["variation-id-4"],"evidence":["real-handle-result"],"summary":"The dependent value remained visible after its controlling field changed; rule applicability needs reproduction."}
+    {"candidate_id":"HYP-000000000000000000000000","outcome":"passed","observations":["The saved title matched after reopen for the single tested value."],"executed_variations":["VAR-00000000000000000000"],"evidence":[{"reference":"title-before-1","observation":"Synthetic ticket title before save."},{"reference":"title-after-1","observation":"Same synthetic ticket title after reopen."}],"interactions":4,"agent_effort_seconds":42},
+    {"candidate_id":"HYP-000000000000000000000001","outcome":"suspected_defect","observations":["The dependent value remained visible after its controlling field changed; rule applicability needs reproduction."],"executed_variations":["VAR-00000000000000000001"],"evidence":[{"reference":"dependent-field-3","observation":"Synthetic draft showed the prior dependent value after the controlling field changed."}],"interactions":3,"agent_effort_seconds":38}
   ]
 }
 ```
 
-Submit several outcomes together using the live schema. Include only variations that were executed, observed effort, genuine sanitized evidence handles, and new observations where useful. A successful write receipt confirms persistence, not correctness of the reported observation.
+The enclosing `record_outcomes` request also needs the current `session_id`, `expected_revision`, and a fresh `request_id`. Every outcome requires one or more `observations`; `evidence` items are objects with `reference` and `observation`. `summary` is not an accepted field. Submit several outcomes together using the live schema. Include only variations that were executed, observed effort, genuine sanitized evidence handles, and new observations where useful. A successful write receipt confirms persistence, not correctness of the reported observation.
 
 ## Finish and coverage
 
