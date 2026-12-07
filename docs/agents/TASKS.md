@@ -24,7 +24,7 @@ Allocate sequential IDs such as `TASK-001` in coordination with task owners. Use
 | [TASK-018](#task-018--adaptive-planning-and-multidimensional-coverage) | Adaptive planning and multidimensional coverage (Phase 09.4.6.5) | High | `IN_PROGRESS` | Current session | `feat/adaptive-planning-and-coverage` | 2026-12-07 |
 | [TASK-019](#task-019--agent-skills-refactoring) | Agent Skills Refactoring (Phase 09.4.6.6) | High | `REVIEW` | Current session | `refactor/observation-driven-agent-skills` | 2026-12-07 |
 | [TASK-020](#task-020--integration-and-validation) | Integration and validation (Phase 09.4.6.7) | High | `REVIEW` | Current session | `test/adaptive-exploration-integration` | 2026-12-07 |
-| [TASK-021](#task-021--benchmark-protocol-and-contracts) | Benchmark protocol and contracts (Phase 09.5-P1) | High | `TESTING` | Current session | `feat/benchmark-protocol-and-contracts` | 2026-12-07 |
+| [TASK-021](#task-021--benchmark-protocol-and-contracts) | Benchmark protocol and contracts (Phase 09.5-P1) | High | `REVIEW` | Current session | `feat/benchmark-protocol-and-contracts` | 2026-12-07 |
 
 ## TASK-001 — Repository bootstrap
 
@@ -280,4 +280,5 @@ Markdown lacks atomic claiming. Coordinate claims through the Orchestrator. For 
 - Design — A Control uses Playwright MCP only; B Skills Only adds unchanged Agent Skills without BugAtlas MCP; C Full BugAtlas adds BugAtlas MCP. Five planned executions per arm are preliminary descriptive, not a power guarantee. Ground truth stays external and evaluator-only.
 - Artifacts — [benchmark protocol and contracts](../../benchmark/README.md), schemas, fictional bundle, validation helper and contract tests; see [checkpoint](CHECKPOINTS.md#task-021--benchmark-protocol-and-contracts).
 - Validation — 316 tests passed in 114.32s on Linux CPython 3.12.14 at 88% package statement coverage. The 14 new benchmark contract tests pass separately. Ruff check/format, strict Mypy for `src` and `benchmark/validate.py`, template validation, 599-path collision scan, six-skill, skill-evaluation, catalog and rule validators, JSON Schema/fixture validation, and the offline hypothesis smoke (7 of 44 fictional fixtures) passed.
-- Next action — review the protocol/contract diff, run existing quality gates and new contract tests, then commit and open a private PR. Keep it unmerged without independent human review and required checks.
+- Delivery — commit `365aad36e958558af9630e22f33cc6a7810e1cb7`; private [PR #24](https://github.com/DouglasScholl/BugAtlas/pull/24) is open. Template and PR-evidence checks pass; other hosted checks are running on the current head.
+- Next action — wait for hosted checks and independent review. Keep the PR unmerged until required checks and independent human review allow integration. No trials or Phase 09.5-P2.
