@@ -21,6 +21,7 @@ Use the [checkpoint template](../../templates/CHECKPOINT.md) after planning, fun
 | TASK-016 | [Invariant and hypothesis engine](#task-016--invariant-and-hypothesis-engine) | `feat/invariant-hypothesis-engine` | 2026-12-07 |
 | TASK-017 | [Simplified MCP exploration workflow](#task-017--simplified-mcp-exploration-workflow) | `feat/simplified-mcp-exploration-workflow` | 2026-12-07 |
 | TASK-019 | [Agent Skills Refactoring](#task-019--agent-skills-refactoring) | `refactor/observation-driven-agent-skills` | 2026-12-07 |
+| TASK-023 | [Analytics and reporting](#task-023--analytics-and-reporting) | `feat/benchmark-analytics-reporting` | 2026-12-07 |
 
 Record the full SHA and branch availability. Describe staged and unstaged changes and worktree access. Publish the checkpoint on the authorized branch or in the official tracker. If a session stops unexpectedly, recover the most recent accessible checkpoint using the [protocol](PROTOCOL.md).
 
@@ -311,3 +312,14 @@ Record the full SHA and branch availability. Describe staged and unstaged change
 - Behavioral status — 39 scenarios and 11 rubric dimensions; 113 applicable scenario/arm rows remain `not_evaluated`, and four knowledge-assisted rows are `not_applicable`. No autonomous agent trials were run.
 - Platform and hosting — private [PR #22](https://github.com/DouglasScholl/BugAtlas/pull/22) at head `fb9b86d` passes Python 3.12/3.13/3.14, Linux/Windows/macOS distribution, and template/evidence checks. Automated contract review was fixed and answered. No independent human review yet.
 - Next action — obtain independent human review. Do not merge without required checks and independent review. Do not proceed to Phase 09.4.6.7.
+
+## TASK-023 — Analytics and reporting
+
+- Date — 2026-12-07.
+- Base — `feat/benchmark-analytics-reporting` at verified `origin/main` merge `bb101f8103438505634ede24e89ec81d90b19695`.
+- Implementation — standalone deterministic analytics module; strict versioned analytics report schema; v1.2 per-run contract adds benchmark/environment/arm-configuration digests; CLI aggregate, compare, report and CSV export; HTML uses inline static SVG and escaped values.
+- Synthetic design — five matched blocks across A/B/C from fictional records, with verified expected execution-time pairs, repeated novel identity, zero values, missing telemetry/arm, incomplete/invalid/failed statuses, stale/duplicate/replacement inputs, compatibility, formula escaping and restricted-data checks.
+- Validation — CPython 3.12.14: 348 tests passed through the CI-style `.venv/bin/pytest` executable (88% repository package coverage); focused analytics cases include five fictional matched blocks, zero-pair CSV and partial-cohort HTML, plus JSON/CSV/Markdown/HTML. Ruff check/format, strict Mypy, fictional bundle/adjudication validators and repository template validation passed. `git diff --check` passed. The initial hosted Python matrix failed collection because pytest importlib mode omitted the root; `pythonpath = ["."]` resolves it. Automated review fixes corrected empty-comparison CSV columns and missing-arm HTML rendering.
+- Delivery — implementation, pytest path and automated-review fixes are on private [PR #26](https://github.com/DouglasScholl/BugAtlas/pull/26), open against `main`.
+- Hosted status — all workflows passed on implementation head `ceacb03`: Python 3.12/3.13/3.14, Linux/Windows/macOS distribution, template and evidence checks. Both automated review threads were fixed and resolved. No independent human review is recorded and no reviewer request is configured; keep integration pending until an authorized independent reviewer approves.
+- Next action — monitor hosted checks, address findings and arrange independent review. Keep formal benchmark execution and P4 out of scope.

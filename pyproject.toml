@@ -44,6 +44,7 @@ dev = [
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+pythonpath = ["."]
 addopts = "--import-mode=importlib --cov=bugatlas --cov-report=term-missing"
 
 [tool.ruff]

@@ -1,7 +1,7 @@
 # Benchmark collection and evaluator
 
 This standalone local tool set implements Phase 09.5-P2 preparation and per-run
-evaluation. It consumes the versioned contracts and explicit human adjudications from
+evaluation, plus Phase 09.5-P3 descriptive aggregation and reporting. It consumes the versioned contracts and explicit human adjudications from
 [`benchmark/`](../benchmark/). It does not launch agents, browsers, MCP clients or an
 external model. Repository fixtures are fictional. This work does not start the pilot,
 official benchmark or Phase 09.5-P3.
@@ -13,7 +13,9 @@ official benchmark or Phase 09.5-P3.
 - [Metric definitions and aggregation](protocol/METRICS.md)
 - [Data contracts and storage boundary](protocol/DATA_CONTRACTS.md)
 - [v1.0 source contracts](schemas/contracts.v1.schema.json)
-- [v1.1 result extension](schemas/contracts.v1.1.schema.json)
+- [v1.1 compatible result extension](schemas/contracts.v1.1.schema.json)
+- [v1.2 result provenance extension](schemas/contracts.v1.2.schema.json)
+- [analytics report contract](schemas/analytics.v1.schema.json)
 - [Independent reviewer ledger](schemas/reviewer-ledger.v1.schema.json)
 
 The evaluator keeps collection validation, evidence export, independent reviewer
@@ -23,10 +25,12 @@ known matches and confirmed novel identities. It does not decide whether a claim
 defect.
 
 The v1.1 result extension adds duplicate rate, investigation count/range, executed
-variation signatures, relationship denominator state, token-source provenance, seven
-input digests and calculation limitations. Older v1.0 records remain accepted. Results
-are validated against the strict v1.1 schema; run manifests and earlier contracts retain
-their v1.0 schemas.
+variation signatures, relationship denominator state, token-source provenance and
+calculation limitations. The additive v1.2 result extension hashes the benchmark,
+application-environment and arm-configuration records as well as the per-run evidence
+inputs. v1.0/v1.1 records remain valid source contracts, but Phase P3 requires freshly
+evaluated v1.2 results so changed conditions cannot pass as current. Collection records
+remain v1.0.
 
 ## Local collection workflow
 
@@ -126,7 +130,7 @@ python -m benchmark.cli export-result \
   --output /tmp/result-C-01.json
 ```
 
-The result is a strict `validated_run_result` v1.1 JSON object. Evaluation is
+The result is a strict `validated_run_result` v1.2 JSON object. Evaluation is
 deterministic for the same records and stable IDs. A result contains evaluator and
 protocol versions, the ground-truth freeze digest, adjudication revision, SHA-256 input
 digests including independent reviewer decisions, metric warnings and limitations. It preserves valid, incomplete, invalid,
@@ -161,4 +165,84 @@ observation, authenticity of external artifact handles, reviewer independence, o
 correctness of an oracle.
 Directory separation does not itself enforce access. Blinding is partial by design and
 requires reviewer limitation notes. Aggregation and cross-arm comparisons are outside
-this per-run evaluator phase.
+the per-run evaluator itself; the Phase 09.5-P3 layer below consumes its validated,
+fresh results.
+
+## Phase 09.5-P3 aggregation and reports
+
+`benchmark/analytics.py` is a deterministic, local-only layer over evaluator bundles. It
+validates each bundle and run result, recalculates each v1.2 result against source
+records, and rejects stale results, duplicate run identities, replacement runs and
+contradictory arm configurations. It also validates the output against
+`schemas/analytics.v1.schema.json`. Raw reports, reviewer rationales, evidence text,
+ground-truth criteria and restricted join maps are never copied into an analytics
+artifact. De-identified defect identity analysis is opt-in.
+
+Each input benchmark/configuration set becomes its own cohort. Multiple explicit inputs
+can cover separately frozen application or model cohorts; they stay separate in the
+output. A cohort key includes benchmark and protocol revisions, application/data/
+environment/task revisions and all three arm configurations. Pairing uses the same
+matched block and only completed runs with valid results and a measured value for the
+metric in both arms. Invalid, incomplete and failed runs remain in distributions and
+individual results but do not enter primary paired differences. Missing arms and
+metric-specific unavailable/not-applicable values are counted rather than imputed.
+
+The comparison directions are B−A (skills contribution), C−B (MCP engine contribution)
+and C−A (complete BugAtlas configuration). Each metric includes the individual paired
+differences, pair count, median and range, plus the independent arm-median difference as
+a separate number. They are not interchangeable. Numeric zeros remain measured zero.
+The evidence-quality mean is included as specified by the ordinal 0–2 reviewer rubric;
+other distribution means are omitted. No universal score, relative-change estimate,
+token estimate or price estimate is generated.
+
+Defect summaries show per-run unique counts, the sum of those counts and cumulative
+distinct identities separately. Optional identity analysis reports per-defect frequency,
+cross-arm discovery and sample-exclusive discovery. `--include-defect-identities` opts
+into these opaque identities and should be used only for approved de-identified data.
+Reports do not expose restricted reproduction details, triggers, adjudication rationales
+or reviewer-only fields.
+
+### CLI
+
+All operations use explicit paths and refuse to overwrite an existing output. For legacy
+v1.0/v1.1 results, re-evaluate each run and replace the bundle's result array with the
+new v1.2 result records before aggregation. Preserve the earlier bundle separately.
+
+```sh
+python -m benchmark.cli evaluate --input reviewed-bundle.json --run-id run-A-01 \
+  --reviews reviewer-ledger.json --output /tmp/result-A-01.json
+# Repeat evaluate/export-result for each run, then assemble those records into
+# evaluated-bundle.json without changing the source run/adjudication records.
+python -m benchmark.cli aggregate --input evaluated-bundle.json \
+  --reviews reviewer-ledger.json --output /tmp/aggregate.json
+python -m benchmark.cli compare --input evaluated-bundle.json \
+  --reviews reviewer-ledger.json --output /tmp/comparisons.json
+python -m benchmark.cli report --input /tmp/aggregate.json --format markdown \
+  --output /tmp/summary.md
+python -m benchmark.cli report --input /tmp/aggregate.json --format html \
+  --output /tmp/report.html
+python -m benchmark.cli export-summary --input /tmp/aggregate.json \
+  --output /tmp/tables.csv
+```
+
+For separate cohorts, repeat `--input` on `aggregate`/`compare`. The JSON artifact is the
+complete machine-readable report. CSV contains documented run-level and paired rows and
+escapes spreadsheet formulas. Markdown is GitHub-ready. HTML is static and self-contained
+with inline styling; it uses no scripts, remote assets, frameworks, telemetry or server.
+Fictional fixture outputs carry an explicit `FICTIONAL DATA` label. Output content is
+deterministic for identical inputs and options. The source and per-result SHA-256 digests,
+cohort IDs, protocol/ground-truth/adjudication revisions, denominators, exclusions and
+missing reasons are retained for reproducibility.
+
+Example fictional preview from the five-block synthetic regression: arm B detects the
+same fictional novel identity in five runs, so the sum of per-run detections is 5 while
+cumulative distinct discovery is 1. In a constructed execution-time example, B−A paired
+differences are `[0, 0, -99, 0, 0]`, whose median is `0`; the independent arm median
+difference is `1 - 100 = -99`. These values are test data only and are not actual agent
+performance.
+
+Analytics remain descriptive. Five blocks do not support a power claim or general
+effectiveness conclusion. A result digest proves which represented records were used,
+not that the oracle is correct, reviewers are independent, or evidence is authentic.
+Only fictional fixtures are evaluated here; this work does not run agent trials or the
+official benchmark.

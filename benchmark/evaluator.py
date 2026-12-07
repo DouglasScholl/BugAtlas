@@ -19,7 +19,7 @@ from jsonschema import Draft202012Validator, FormatChecker  # type: ignore[impor
 
 from .validate import validate_bundle, validate_contract
 
-EVALUATOR_VERSION = "1.0.0"
+EVALUATOR_VERSION = "1.1.0"
 REVIEW_SCHEMA = json.loads(
     (Path(__file__).parent / "schemas" / "reviewer-ledger.v1.schema.json").read_text(
         encoding="utf-8"
@@ -231,6 +231,16 @@ def evaluate_run(
         raise ValueError(f"unknown run: {run_id}")
     benchmark = bundle["benchmark_definition"]
     truth = bundle["evaluator_ground_truth"]
+    environment = next(
+        row
+        for row in bundle["application_environment"]
+        if row["record_id"] == run["environment_id"]
+    )
+    arm_configuration = next(
+        row
+        for row in bundle["arm_configuration"]
+        if row["record_id"] == run["arm_configuration_id"]
+    )
     findings = [
         row for row in bundle.get("submitted_finding", []) if row["run_id"] == run_id
     ]
@@ -353,6 +363,9 @@ def evaluate_run(
     raw_report = reports[run["raw_report_id"]]
     digests = {
         "run_manifest": _digest(run),
+        "benchmark_definition": _digest(benchmark),
+        "application_environment": _digest(environment),
+        "arm_configuration": _digest(arm_configuration),
         "raw_report": _digest(raw_report),
         "findings": _digest(sorted(findings, key=lambda row: row["record_id"])),
         "evidence": _digest(sorted(evidence, key=lambda row: row["record_id"])),
@@ -399,7 +412,7 @@ def evaluate_run(
         )
     result: dict[str, Any] = {
         "record_type": "validated_run_result",
-        "contract_version": "1.1.0",
+        "contract_version": "1.2.0",
         "record_id": f"result:{run_id}",
         "run_id": run_id,
         "arm": run["arm"],
@@ -472,7 +485,7 @@ def evaluate_run(
         (
             row
             for row in bundle.get("validated_run_result", [])
-            if row.get("run_id") == run_id and row.get("contract_version") == "1.1.0"
+            if row.get("run_id") == run_id and row.get("contract_version") == "1.2.0"
         ),
         None,
     )

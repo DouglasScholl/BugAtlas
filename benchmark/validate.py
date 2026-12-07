@@ -20,6 +20,8 @@ SCHEMA_PATH = ROOT / "schemas" / "contracts.v1.schema.json"
 SCHEMA: dict[str, Any] = json.loads(SCHEMA_PATH.read_text(encoding="utf-8"))
 SCHEMA_V11_PATH = ROOT / "schemas" / "contracts.v1.1.schema.json"
 SCHEMA_V11: dict[str, Any] = json.loads(SCHEMA_V11_PATH.read_text(encoding="utf-8"))
+SCHEMA_V12_PATH = ROOT / "schemas" / "contracts.v1.2.schema.json"
+SCHEMA_V12: dict[str, Any] = json.loads(SCHEMA_V12_PATH.read_text(encoding="utf-8"))
 RECORD_TYPES = frozenset(SCHEMA["$defs"])
 
 
@@ -36,7 +38,9 @@ def validate_contract(record_type: str, record: dict[str, Any]) -> None:
     }:
         raise ValueError(f"unknown benchmark record type: {record_type}")
     contract_version = record.get("contract_version", "1.0.0")
-    selected_schema = SCHEMA_V11 if contract_version == "1.1.0" else SCHEMA
+    selected_schema = {"1.1.0": SCHEMA_V11, "1.2.0": SCHEMA_V12}.get(
+        contract_version, SCHEMA
+    )
     validator = Draft202012Validator(
         {**selected_schema, "$ref": f"#/$defs/{record_type}"},
         format_checker=FormatChecker(),

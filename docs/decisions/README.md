@@ -31,3 +31,4 @@ Keep historical ADRs. Link old and new records when replacing a decision and upd
 - [ADR 0018 — Validate adaptive exploration at the MCP boundary](0018-integration-validation-boundary.md)
 - [ADR 0019 — Separate benchmark preparation contracts from execution](0019-benchmark-preparation-contracts.md)
 - [ADR 0020 — Keep benchmark evaluation local and review-driven](0020-benchmark-evaluator-boundary.md)
+- [ADR 0021 — Deterministic benchmark analytics and report isolation](0021-deterministic-benchmark-analytics.md)

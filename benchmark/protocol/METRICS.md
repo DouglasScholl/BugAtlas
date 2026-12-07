@@ -64,9 +64,31 @@ retain partial counts, reports and adjudications, but are excluded from complete
 paired analyses and remain visible. Incomplete runs are treated similarly without
 discarding adjudicable partial findings. Never turn missing effort data into zero.
 
+Phase 09.5-P3 keeps independent arm distributions separate from paired results. Pair a
+block only when both arms have completed, valid runs in that same block and both metric
+values are measured. Report `B minus A`, `C minus B`, and `C minus A`; include each
+block's difference, pair count, median paired difference and range. Also show the
+difference between independent arm medians as a separate statistic. Do not substitute
+one for the other. Incomplete, invalid, failed and missing-arm runs remain in run-level
+and arm-level reports and are excluded from primary paired comparisons. Metric-specific
+missing values do not remove a run from other metric denominators.
+
+Report measured count, unavailable/missing count, not-applicable count, median, minimum
+and maximum for each numeric metric. Include a mean only for the scored 0–2 evidence
+quality rubric, with its scored-finding denominator. Keep browser, BugAtlas and rejected
+calls separate. No percentage change is calculated unless its denominator is valid;
+zero denominators never produce a relative estimate. Do not estimate tokens from bytes or
+cost from unversioned pricing.
+
+Defect identity analysis distinguishes the sum of per-run confirmed counts from the
+cumulative number of distinct identities. The latter is optional and only exposes
+approved de-identified IDs. Exclusive discovery means exclusive within this observed
+sample; it is not a causal result.
+
 Do not use BugAtlas registered opportunities as total application coverage. The v1.1
 result extension records duplicate rate, evidence-score distribution, executed
 investigation count/range, executed variation signatures, relationship denominator state,
 token source, evaluator/protocol/ground-truth/adjudication revisions and input digests.
-It remains a per-run result; it does not produce arm aggregates or total application
+The v1.2 extension also hashes the benchmark, application environment and arm
+configuration. A per-run result does not produce arm aggregates or total application
 coverage.

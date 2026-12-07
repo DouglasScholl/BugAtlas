@@ -41,6 +41,14 @@ calculates deterministic per-run results. It lives outside the installed `bugatl
 package and MCP inventory. It consumes the same contract helpers used by the fictional
 benchmark fixtures and never makes final defect decisions.
 
+Phase 09.5-P3 adds deterministic cohort aggregation and portable reports to the same
+standalone boundary. It validates and recalculates v1.2 results before summarizing,
+keeps matched experimental conditions in separate cohorts and excludes incomplete,
+failed and invalid runs from primary paired comparisons while retaining their partial
+measurements. JSON, CSV, Markdown and self-contained HTML outputs contain no raw report,
+reviewer rationale, reproduction details or frozen truth criteria. [Analytics design and
+limits](../benchmark/README.md) · [ADR 0021](decisions/0021-deterministic-benchmark-analytics.md)
+
 Phase 09.4.6.2 adds a revisioned observation and relationship extension within that session
 store. Agents can progressively record partial facts, requirements, hypotheses, unknowns,
 exclusions, input dimensions and cited links. Deterministic discovery only joins explicit

@@ -43,4 +43,6 @@ opaque reviewer exports, append-only reviewer/adjudication records and determini
 per-run metric calculation. It extends the result schema to v1.1 where v1.0 cannot
 represent the required fields. Actual access control still requires an approved storage
 provider and policy; this phase's Unix file modes are only local permission boundaries.
-The official benchmark, third pilot and aggregate/cross-arm analysis remain unstarted.
+Phase 09.5-P3 (TASK-023) adds deterministic aggregation of fresh v1.2 results, compatible
+cohorts, matched-arm comparisons and portable JSON/CSV/Markdown/HTML reports. It is
+descriptive only; it does not start the official benchmark or third pilot.

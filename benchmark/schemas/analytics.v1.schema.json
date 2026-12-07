@@ -1,0 +1,79 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://bugatlas.local/schemas/analytics.v1.schema.json",
+  "title": "BugAtlas descriptive analytics report v1",
+  "type": "object",
+  "properties": {
+    "record_type": {"const": "bugatlas_analytics_report"},
+    "schema_version": {"const": "1.0.0"},
+    "analytics_version": {"type": "string", "minLength": 1},
+    "data_label": {"type": ["string", "null"]},
+    "sources": {
+      "type": "array", "minItems": 1,
+      "items": {
+        "type": "object",
+        "properties": {
+          "benchmark_id": {"type": "string", "minLength": 1},
+          "digest": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+          "result_digests": {"type": "object", "additionalProperties": {"type": "string", "pattern": "^[a-f0-9]{64}$"}},
+          "fictional_data": {"type": "boolean"}
+        },
+        "required": ["benchmark_id", "digest", "result_digests", "fictional_data"],
+        "additionalProperties": false
+      }
+    },
+    "aggregation_rules": {"type": "object", "additionalProperties": {"type": "string"}},
+    "cohorts": {
+      "type": "array", "minItems": 1,
+      "items": {
+        "type": "object",
+        "properties": {
+          "cohort_id": {"type": "string", "minLength": 1},
+          "conditions": {"type": "object"},
+          "block_count": {"type": "integer", "minimum": 0},
+          "planned_runs_per_arm": {"type": "integer", "minimum": 0},
+          "ground_truth_revision": {"type": "string", "minLength": 1},
+          "arm_summaries": {"type": "object", "properties": {"A": {"$ref": "#/$defs/arm_summary"}, "B": {"$ref": "#/$defs/arm_summary"}, "C": {"$ref": "#/$defs/arm_summary"}}, "required": ["A", "B", "C"], "additionalProperties": false},
+          "runs": {"type": "array", "items": {"type": "object"}},
+          "comparisons": {"type": "array", "items": {"type": "object"}},
+          "defect_discovery": {"type": "object"},
+          "limitations": {"type": "array", "items": {"type": "string"}},
+          "protocol_deviations": {"type": "array", "items": {"type": "string"}}
+        },
+        "required": ["cohort_id", "conditions", "block_count", "planned_runs_per_arm", "ground_truth_revision", "arm_summaries", "runs", "comparisons", "defect_discovery", "limitations", "protocol_deviations"],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": ["record_type", "schema_version", "analytics_version", "data_label", "sources", "aggregation_rules", "cohorts"],
+  "additionalProperties": false,
+  "$defs": {
+    "distribution": {
+      "type": "object",
+      "properties": {
+        "n": {"type": "integer", "minimum": 0},
+        "missing": {"type": "integer", "minimum": 0},
+        "not_applicable": {"type": "integer", "minimum": 0},
+        "median": {"type": ["number", "null"]},
+        "minimum": {"type": ["number", "null"]},
+        "maximum": {"type": ["number", "null"]},
+        "mean": {"type": ["number", "null"]},
+        "mean_denominator": {"type": ["integer", "null"], "minimum": 0},
+        "values": {"type": "array", "items": {"type": "number"}}
+      },
+      "required": ["n", "missing", "not_applicable", "median", "minimum", "maximum", "mean", "mean_denominator", "values"],
+      "additionalProperties": false
+    },
+    "arm_summary": {
+      "type": "object",
+      "properties": {
+        "label": {"type": "string"},
+        "run_count": {"type": "integer", "minimum": 0},
+        "status_counts": {"type": "object", "additionalProperties": {"type": "integer", "minimum": 0}},
+        "distributions": {"type": "object", "additionalProperties": {"$ref": "#/$defs/distribution"}}
+      },
+      "required": ["label", "run_count", "status_counts", "distributions"],
+      "additionalProperties": false
+    }
+  }
+}
