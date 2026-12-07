@@ -28,6 +28,7 @@ Allocate sequential IDs such as `TASK-001` in coordination with task owners. Use
 | [TASK-022](#task-022--benchmark-evaluator) | Benchmark evaluator (Phase 09.5-P2) | High | `REVIEW` | Current session | `feat/benchmark-evaluator` | 2026-12-07 |
 | [TASK-023](#task-023--analytics-and-reporting) | Analytics and reporting (Phase 09.5-P3) | High | `REVIEW` | Current session | `feat/benchmark-analytics-reporting` | 2026-12-07 |
 | [TASK-024](#task-024--benchmark-integration-and-validation) | Benchmark integration and validation (Phase 09.5-P4) | High | `REVIEW` | Current session | `test/benchmark-integration-validation` | 2026-12-07 |
+| [TASK-025](#task-025--runtime-observability-and-silent-failure-detection) | Runtime observability and silent failure detection (IMP-028) | High | `IN_PROGRESS` | Current session | `feat/runtime-observability` | 2026-12-07 |
 
 ## TASK-001 — Repository bootstrap
 
@@ -320,3 +321,14 @@ Markdown lacks atomic claiming. Coordinate claims through the Orchestrator. For 
 - Review — automated review found that legacy arm configuration output raised `KeyError` for missing agent-client fields. Removed the direct indexing and added a passing v1.0 compatibility regression. No independent human review is recorded.
 - Delivery — five Conventional Commits are pushed to private [PR #27](https://github.com/DouglasScholl/BugAtlas/pull/27); the automated review thread is resolved.
 - Next action — obtain an authorized independent human review. Keep the PR unmerged until review permits.
+
+## TASK-025 — Runtime observability and silent failure detection
+
+- Scope — IMP-028. Audit existing Skills, catalog, observation/hypothesis contracts, simplified workflow and pilot/benchmark readiness. Add concise, passive browser network/console investigation guidance, targeted generic catalog additions only for real gaps, fictional independent regression scenarios, package synchronization and operator guidance. Preserve the 120-browser-call limit and equal Playwright capabilities across experimental arms. Do not add runtime/browser integration or MCP tools, redesign the evaluator, inspect Almost Works materials, execute the third pilot or run the formal benchmark.
+- Base — fetched and verified `origin/main` at `edd26cf` (merged PR #27); branch `feat/runtime-observability`.
+- Audit — existing coverage includes DATA-001 silent partial persistence, RECOV-001 retry after lost acknowledgment, RECOV-004 error rendered as empty, RECOV-006 recovery state, RECOV-008 asynchrony, RACE-002 duplicate submit effects and HEUR-005/013 persistence/recovery. The gap is a methodology for capability discovery and contextual correlation, plus distinct transport/application mismatch and silent incomplete-operation signals.
+- Implementation — shared progressive runtime-observability reference, six-skill routing/checkpoint guidance, RECOV-009/010 and HEUR-026, 12 fictional skill scenarios, sanitized evidence guidance, package synchronization, and pilot/benchmark parity and call-count notes. No runtime/session/MCP/evaluator schema change is intended.
+- Evidence — [runtime observability](../../skills/context-analysis/references/runtime-observability.md), [catalog notes](../../knowledge/patterns/README.md), [pilot protocol](../THIRD_PILOT.md), [benchmark method](../../benchmark/protocol/METHODOLOGY.md), and [checkpoint](CHECKPOINTS.md#task-025--runtime-observability-and-silent-failure-detection).
+- Validation — Linux CPython 3.12.14: full suite 362 passed in 260.75s at 88% package coverage. Ruff check/format, strict Mypy (`src benchmark`), catalog/rule/skill/fixture validators, template and resource synchronization, 628-path case scan, five offline evaluations, wheel/sdist validation and outside-checkout install/CLI smoke passed. Hosted CI and independent review remain pending. Keep behavioral evaluations `not_evaluated`; fixtures and byte-size measurements do not establish model behavior, token savings, or defect discovery gains.
+- Delivery — pending atomic Conventional Commits, push and PR. Merge only after required checks and independent review permit it.
+- Next action — finish review of the full diff, create atomic Conventional Commits, push/open the PR, then await hosted checks and independent review. Do not run the pilot or benchmark.

@@ -25,6 +25,7 @@ Use the [checkpoint template](../../templates/CHECKPOINT.md) after planning, fun
 | TASK-005 | [Skill validation](#task-005--skill-validation) | `feat/agent-skills` | 2026-12-01 |
 | TASK-006 | [Heuristic engine verification](#task-006--heuristic-engine-verification) | `feat/heuristic-engine` | 2026-12-01 |
 | TASK-007 | [Session verification](#task-007--session-verification) | `feat/session-coverage-management` | 2026-12-01 |
+| TASK-025 | [Runtime observability and silent failure detection](#task-025--runtime-observability-and-silent-failure-detection) | `feat/runtime-observability` | 2026-12-07 |
 | TASK-009 | [Phase 09.2 local validation](#task-009--phase-092-local-validation-2026-12-04) | `docs/github-presentation-and-branding` | 2026-12-04 |
 | TASK-011 | [Pilot session and MCP reliability](#task-011--pilot-hardening-verification) | `fix/pilot-session-and-mcp-reliability` | 2026-12-05 |
 | TASK-012 | [Exploratory intelligence refinement](#task-012--phase-0943-verification) | `645c41fff0f68fc2ec9fd807b8d9a48a74df8ad1` | 2026-12-05 |
@@ -337,3 +338,13 @@ Record the full SHA and branch availability. Describe staged and unstaged change
 - Delivery — implementation, pytest path and automated-review fixes are on private [PR #26](https://github.com/DouglasScholl/BugAtlas/pull/26), open against `main`.
 - Hosted status — all workflows passed on implementation head `ceacb03`: Python 3.12/3.13/3.14, Linux/Windows/macOS distribution, template and evidence checks. Both automated review threads were fixed and resolved. No independent human review is recorded and no reviewer request is configured; keep integration pending until an authorized independent reviewer approves.
 - Next action — monitor hosted checks, address findings and arrange independent review. Keep formal benchmark execution and P4 out of scope.
+
+## TASK-025 — Runtime observability and silent failure detection
+
+- Date — 2026-12-07.
+- Base — fetched and verified `origin/main` at `edd26cf` (merged PR #27); clean `feat/runtime-observability` branch at task start.
+- Audit — read AGENTS.md, six source skills, Playwright inspection guide, observations/hypothesis/session MCP contracts, catalog, simplified workflow and THIRD_PILOT.md. Existing patterns already cover partial persistence, lost acknowledgment, error-to-empty, retries/recovery, duplicate submission, and async/polling concerns.
+- Capability review — live Codex tool discovery exposed no Playwright MCP tools or official server instance. Current official Playwright MCP README documents list and single-request detail tools plus console messages; request details can expose headers/bodies. Documentation does not guarantee structured failed/cancelled/incomplete-event fields. No live server execution was claimed.
+- Implementation checkpoint — source skills and shared reference, two resilience patterns and one heuristic, twelve fictional regression scenarios, pilot/benchmark call accounting and equal-capability guidance, and docs are edited. Runtime/session/MCP/evaluator schema change is not intended.
+- Validation — Linux CPython 3.12.14: 362 tests passed at 88% coverage; Ruff, formatting, strict Mypy, template, package-resource sync, case-collision scan, catalog/rules/skills/fixtures, five offline evaluations, and wheel/sdist outside-checkout smoke passed. Hosted checks and independent review remain pending. Behavioral evaluations remain `not_evaluated`; pilot and benchmark were not run.
+- Next action — review the final diff, create atomic Conventional Commits, push and open a PR. Await required checks and independent review; do not merge otherwise.

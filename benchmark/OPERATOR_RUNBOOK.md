@@ -45,8 +45,9 @@ subsequent readiness validation. This phase does not implement IMP-028.
 
 Before scheduling, pin the model name and version, reasoning effort and sampling
 controls; agent host and client/version; application and initial-data revisions;
-roles and permitted operations; browser and Playwright MCP versions; BugAtlas MCP
-version when used; Agent Skills revision; and task, prompt and reporting revisions.
+roles and permitted operations; browser and Playwright MCP versions; BugAtlas MCP and
+catalog taxonomy/content versions when used; Agent Skills revision; and task, prompt and
+reporting revisions.
 The three configurations must share all conditions except the declared capability
 differences:
 
@@ -57,6 +58,10 @@ differences:
 Confirm the CLI contract check rejects arm capability mismatches. The operator must
 still verify the actual host inventory and network boundary, which static JSON cannot
 prove.
+
+Discover network request and console tools from the live Playwright MCP schemas. Where
+supported, provide the same capabilities in every arm, record unavailable capabilities,
+and count technical inspections in the browser-call ceiling just like other browser tools.
 
 ## Produce and freeze the run order
 

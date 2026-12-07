@@ -74,7 +74,10 @@ for specialized control. [Workflow contract and measurements](SIMPLIFIED_MCP_WOR
 Phase 09.4.6.5 extends the same candidate planner and four MCP operations with outcome-aware ranking, persisted variation lineage and status accounting, explicit budget semantics, and independent coverage dimensions. It adds no public tool and does not run browser actions. [Adaptive contract and evaluation](HYPOTHESIS_PLANNER.md#adaptive-planning-and-recorded-variation-outcomes-phase-09465) · [ADR 0017](decisions/0017-adaptive-exploration-planning-and-coverage.md)
 The agent coordinates BugAtlas Skills, BugAtlas MCP and optional Playwright MCP: BugAtlas provides
 exploratory intelligence, while Playwright supplies browser automation. Browser interaction remains
-outside the BugAtlas runtime.
+outside the BugAtlas runtime. IMP-028 adds progressive skill guidance for passive, strategic
+observation of supported browser network and console signals, correlated with visible behavior
+and existing functional oracles. It changes no runtime modules, session schema, MCP inventory,
+browser integration or external dependency.
 
 ## Module boundaries
 

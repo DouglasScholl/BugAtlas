@@ -12,6 +12,13 @@ reporting instructions.
 | B — Skills Only | Playwright MCP and the unchanged BugAtlas Agent Skills | Absent |
 | C — Full BugAtlas | Playwright MCP, BugAtlas MCP and the same Agent Skills as B | Present |
 
+Where the selected Playwright MCP version and host support network summaries/details and
+console messages, expose the same tools and schemas to A, B and C. Record any unavailable
+capability and keep it unavailable in every arm. Count each technical inspection invocation
+as a browser tool call under the existing 120-call ceiling, including rejected, failed and
+timed-out calls. Only the declared BugAtlas MCP and Agent Skills availability differs between
+arms.
+
 Arm B must launch and complete its session without a BugAtlas MCP connection. Do not
 edit the skills to hide or replace missing services. Record unavailable functions in
 the run record and agent report when material: catalog retrieval and domain knowledge;
@@ -25,8 +32,8 @@ describe manual fallbacks. Evaluate the behavior under that real limitation.
 Pin and record model name/version, reasoning effort, host and agent client/version for
 every block. Also pin the application revision, disposable initial dataset revision,
 account roles, allowed synthetic operations, browser configuration, Playwright MCP
-version, BugAtlas MCP version where used, Agent Skills revision and all available tool
-versions. Each execution starts from a fresh isolated agent session and a reset
+version, BugAtlas MCP and catalog taxonomy/content versions where used, Agent Skills
+revision and all available tool versions. Each execution starts from a fresh isolated agent session and a reset
 application snapshot. Do not expose one run's report or findings to a later run.
 
 Use identical exploration objectives, task instructions and reporting requirements

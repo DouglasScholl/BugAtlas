@@ -24,6 +24,7 @@ Use the [handoff template](../../templates/HANDOFF.md) to record a transfer. Kee
 | TASK-022 | [Benchmark evaluator](#task-022--benchmark-evaluator) | `feat/benchmark-evaluator` | 2026-12-07 |
 | TASK-023 | [Analytics and reporting](#task-023--analytics-and-reporting) | `feat/benchmark-analytics-reporting` | 2026-12-07 |
 | TASK-024 | [Benchmark integration and validation](#task-024--benchmark-integration-and-validation) | `test/benchmark-integration-validation` | 2026-12-07 |
+| TASK-025 | [Runtime observability and silent failure detection](#task-025--runtime-observability-and-silent-failure-detection) | `feat/runtime-observability` | 2026-12-07 |
 
 ## TASK-001 — Repository bootstrap
 
@@ -308,3 +309,13 @@ Use the [handoff template](../../templates/HANDOFF.md) to record a transfer. Kee
 - Review — automated finding for missing legacy client metadata was fixed and covered by a passing v1.0 compatibility test. No independent human review is recorded.
 - Readiness — no-go pending the third exploratory pilot, matching Playwright-only control, approved target and frozen eligible truth, independent reviewers/access arrangements, reliable telemetry and final protocol. IMP-028 remains separate; freeze final Skills only after it and a new readiness validation.
 - Next action — obtain authorized independent human review before merge. The automated review thread is resolved and required hosted workflows pass on the code head. Do not run the official benchmark.
+
+## TASK-025 — Runtime observability and silent failure detection
+
+- Task — [TASK-025](TASKS.md#task-025--runtime-observability-and-silent-failure-detection), IMP-028.
+- State — implementation in progress on `feat/runtime-observability`, based on verified private `origin/main` commit `edd26cf` (merged PR #27).
+- Scope — Skills, reference, catalog and fictional structural evaluation only. The third pilot and formal benchmark remain unstarted. No runtime/MCP/browser integration, external model, evaluator redesign, or Almost Works material access.
+- Findings — existing guidance already covers silent partial persistence, retry duplication, error-to-empty rendering, recovery state, async completion and duplicate submissions. New methodology and two focused resilience patterns target the uncovered correlation and user-feedback gaps.
+- Current changes — six source skills link to one progressive observability reference; two resilience patterns and one heuristic; 12 additional fictional scenarios; pilot and benchmark docs count technical inspection calls within the unchanged 120-call ceiling and require equal Playwright capabilities across arms where supported.
+- Validation — Linux CPython 3.12.14 full suite 362 passed at 88% package coverage; quality gates, resource sync, case collision, catalog/rule/skill validators, five offline evaluations and Linux wheel/sdist smoke passed. Primary/reference/scenario/evidence byte measurements are recorded in [Agent Skills](../AGENT_SKILLS.md). Hosted checks and independent review remain pending. Behavioral evaluations stay `not_evaluated`.
+- Resume — review the final diff, create atomic Conventional Commits, push/open a private PR, and await hosted checks and independent review. Do not merge until both allow. Do not run pilot or benchmark.

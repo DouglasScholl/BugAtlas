@@ -66,3 +66,11 @@ records.
 | IMP-016 | unresolved | Host-side headed/display guidance is documented, but no pilot traces establish why visibility differed. |
 | IMP-017 | partially resolved | Skills require explicit authorization for ordinary synthetic state changes; no model execution assessed whether agents follow that rule. |
 | IMP-026 | partially resolved | Variation lineage and completed-work suppression are validated through adaptive STDIO; the fictional ranking evaluation is not independent or behavioral evidence. |
+
+## IMP-028 — Runtime observability and silent failure detection
+
+| Finding | Disposition | Remaining work |
+| --- | --- | --- |
+| Browser inspection guidance did not explain how to discover and safely correlate request/response and console signals with visible functional results. Existing catalog entries already covered silent partial persistence, retry duplication, transient recovery and repeated-submit effects. | Skills now define three-layer evidence, strategic action checkpoints, contextual error classification, safe reproduction, privacy and explicit unavailable-capability handling. Two distinct resilience patterns cover transport/application mismatch and failure without meaningful completion or feedback; one heuristic guides signal correlation. | Local tests, validators and Linux package smoke pass; hosted checks and independent semantic review remain pending. Agent behavior, defect discovery and token savings remain not_evaluated. Official Playwright MCP docs do not guarantee cancelled/incomplete request fields; the current task host exposed no Playwright MCP tools. |
+
+No runtime, session, observation, MCP or benchmark evaluator schema changes are made. Technical summaries fit existing agent-reported observation and evidence text; a future benchmark may need a typed evidence extension only if analysis requires structured event-level comparison.

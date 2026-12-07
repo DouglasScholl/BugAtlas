@@ -21,7 +21,7 @@ Review entries in the PR by ID. Record source verification, fixture observations
 
 ## Initial catalog review status
 
-All 100 defect patterns and all 25 heuristics are AI-authored original formulations and carry `needs_human_review`. Automated checks validate structure and consistency. A person's independent QA review and fixture exercise are still needed to verify technical applicability, oracle assumptions and source attribution. Prioritize high-risk defaults and scenarios involving concurrent effects, temporal rules, delegated workflows or accessibility criteria.
+The original 100 defect patterns and 25 heuristics, plus the IMP-028 additions (two patterns and one heuristic), are AI-authored original formulations and carry `needs_human_review`. Automated checks validate structure and consistency. A person's independent QA review and fixture exercise are still needed to verify technical applicability, oracle assumptions and source attribution. Prioritize high-risk defaults and scenarios involving concurrent effects, temporal rules, delegated workflows, accessibility criteria and runtime-signal interpretation.
 
 Examples can make an unverified product assumption sound definitive. Treat an entry as a starting hypothesis and seek independently observable evidence. Reassess default risk against the application's impact and contract. Use the exact applicable WCAG criterion and a supported interaction mode when reviewing accessibility entries.
 
