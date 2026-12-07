@@ -294,13 +294,40 @@ def test_complete_workflow_survives_restart_and_batch_retry(tmp_path: Path) -> N
         result = await _call(client, "record_outcomes", {"request": outcome})
         replay = await _call(client, "record_outcomes", {"request": outcome})
         assert result == replay and result["recorded"] == len(registered)
+        finished_candidate_ids = {
+            item["candidate_id"]
+            for item in outcome["outcomes"]
+            if item["outcome"] != "blocked"
+        }
+        assert finished_candidate_ids
+        next_shortlist = await _call(
+            client,
+            "explore_next",
+            {"request": {"session_id": session_id, "remaining_budget": 3}},
+        )
+        assert not (
+            finished_candidate_ids
+            & {item["id"] for item in next_shortlist["candidates"]}
+        )
+        historical_detail = await _call(
+            client,
+            "explore_next",
+            {
+                "request": {
+                    "session_id": session_id,
+                    "detail_candidate_id": next(iter(finished_candidate_ids)),
+                }
+            },
+        )
+        assert historical_detail["detail"]["id"] in finished_candidate_ids
+        assert historical_detail["detail_investigation_id"]
         finish = await _call(
             client,
             "finish_exploration",
             {
                 "request": {
                     "session_id": session_id,
-                    "expected_revision": result["revision"],
+                    "expected_revision": historical_detail["revision"],
                     "request_id": "workflow-finish",
                 }
             },
@@ -309,21 +336,22 @@ def test_complete_workflow_survives_restart_and_batch_retry(tmp_path: Path) -> N
         assert blocked
         assert not finish["completed"] and finish["status"] == "active"
         assert finish["report"]["checkpoint"]["findings"] == []
-        acknowledged = await _call(
-            client,
-            "finish_exploration",
-            {
-                "request": {
-                    "session_id": session_id,
-                    "expected_revision": finish["revision"],
-                    "request_id": "workflow-finish-ack",
-                    "acknowledge_unresolved": True,
-                }
-            },
-        )
+        completion_request = {
+            "request": {
+                "session_id": session_id,
+                "expected_revision": finish["revision"],
+                "request_id": "workflow-finish-ack",
+                "acknowledge_unresolved": True,
+            }
+        }
+        acknowledged = await _call(client, "finish_exploration", completion_request)
         assert acknowledged["completed"]
         assert acknowledged["unresolved"] == finish["unresolved"]
-        assert WORKFLOW_METRICS["calls"] == 12
+        completion_replay = await _call(
+            client, "finish_exploration", completion_request
+        )
+        assert completion_replay == acknowledged
+        assert WORKFLOW_METRICS["calls"] == 15
         assert WORKFLOW_METRICS["rejected"] == 3
         print(
             "SCRIPTED_MCP_METRICS "

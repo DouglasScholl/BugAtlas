@@ -386,6 +386,7 @@ class HypothesisPlanner:
         authorization: tuple[str, ...] = (),
         session_revision: int | None = None,
         budget: int | None = None,
+        exclude_candidate_ids: frozenset[str] = frozenset(),
     ) -> HypothesisPlan:
         """Generate a bounded, deterministic merged plan without executing actions."""
         cap = min(
@@ -531,6 +532,10 @@ class HypothesisPlanner:
                     else catalog_result.results
                 }
             )
+        if exclude_candidate_ids:
+            candidates = [
+                item for item in candidates if item.id not in exclude_candidate_ids
+            ]
         previously_investigated = set(query.investigated)
         candidates = [
             item.model_copy(
@@ -721,6 +726,7 @@ def generate_session_hypotheses(
     query: HypothesisQuery,
     *,
     budget: int | None = None,
+    exclude_candidate_ids: frozenset[str] = frozenset(),
 ) -> HypothesisPlan:
     """Convenience integration point that consumes one session's stored records."""
     snapshot = session_service.observation_snapshot(session_id)
@@ -852,4 +858,5 @@ def generate_session_hypotheses(
         authorization=authorization,
         session_revision=snapshot.session_revision,
         budget=budget,
+        exclude_candidate_ids=exclude_candidate_ids,
     )

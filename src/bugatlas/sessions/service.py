@@ -1162,6 +1162,7 @@ class SessionService:
             investigations = {item.id: item for item in bundle.investigations}
             activity_outcomes: list[ActivityOutcome] = []
             finding_ids: list[str] = []
+            resolved_investigation_ids: set[str] = set()
             for report in data.outcomes:
                 item = (
                     investigations.get(report.investigation_id)
@@ -1181,6 +1182,12 @@ class SessionService:
                         "investigation_not_found",
                         "Use an investigation from this session.",
                     )
+                if item.id in resolved_investigation_ids:
+                    raise SessionError(
+                        "duplicate_investigation",
+                        "An investigation can appear only once in an outcome batch, even when aliases are used.",
+                    )
+                resolved_investigation_ids.add(item.id)
                 if item.status != "in_progress":
                     raise SessionError(
                         "invalid_transition",

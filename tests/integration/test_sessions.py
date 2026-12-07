@@ -23,9 +23,11 @@ from bugatlas.sessions.models import (
     FindingReport,
     FindingWrite,
     HypothesisSource,
+    InvestigationOutcome,
     InvestigationSpec,
     ProgressInvestigation,
     Receipt,
+    RecordOutcomes,
     RegisterInvestigation,
     ReportInteractions,
     SessionContext,
@@ -418,6 +420,45 @@ def test_replays_duplicates_and_deliberate_regression(service: SessionService) -
     bundle = service.snapshot(first.session_id)
     assert len(bundle.activities) == repeat.revision == 4
     assert bundle.investigations[0].identity == bundle.investigations[1].identity
+
+
+def test_outcome_batch_rejects_aliases_for_same_investigation(
+    service: SessionService,
+) -> None:
+    candidate_id = "HYP-" + "a" * 24
+    running = active(service, charter(seeds=(EDIT,)))
+    registered = register(
+        service,
+        running,
+        source=HypothesisSource(
+            kind="generated",
+            hypothesis_id=candidate_id,
+            catalog_fingerprint=DIGEST,
+        ),
+    )
+    started = progress(service, registered)
+    batch = RecordOutcomes(
+        expected_revision=started.revision,
+        request_id="alias-outcomes",
+        outcomes=(
+            InvestigationOutcome(
+                candidate_id=candidate_id,
+                outcome="passed",
+                observations=("The value persisted after reopening.",),
+            ),
+            InvestigationOutcome(
+                investigation_id=registered.entity_id,
+                outcome="passed",
+                observations=("The same value persisted after reopening.",),
+            ),
+        ),
+    )
+
+    with error_code("duplicate_investigation"):
+        service.record_outcomes(started.session_id, batch)
+
+    assert service.show(started.session_id).revision == started.revision
+    service.validate(started.session_id)
 
 
 def test_progress_reset_and_context_prevents_stale_start(

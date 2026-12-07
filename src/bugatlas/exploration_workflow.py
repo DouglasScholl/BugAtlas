@@ -629,7 +629,17 @@ def register_exploration_tools(
                 sessions,
                 request.session_id,
                 query,
-                budget=50 if request.detail_candidate_id else request.remaining_budget,
+                budget=50,
+                exclude_candidate_ids=(
+                    frozenset(
+                        item.spec.source.hypothesis_id
+                        for item in sessions.snapshot(request.session_id).investigations
+                        if item.status == "finished"
+                        and item.spec.source.hypothesis_id is not None
+                    )
+                    if request.detail_candidate_id is None
+                    else frozenset()
+                ),
             )
             planning_revision = plan.session_revision or revision
             if snapshot.session_revision != planning_revision:
@@ -822,7 +832,29 @@ def register_exploration_tools(
         with configured() as sessions:
             snapshot = sessions.validate(request.session_id)
             summary = sessions.show(request.session_id)
-            if summary.revision != request.expected_revision:
+            replayed_completion = False
+            if (
+                request.complete
+                and summary.status == "completed"
+                and summary.revision != request.expected_revision
+            ):
+                # Let SessionService replay an exact completion receipt before
+                # the workflow applies its current-revision check.
+                sessions.change_status(
+                    request.session_id,
+                    StatusChange(
+                        expected_revision=request.expected_revision,
+                        request_id=request.request_id,
+                        status="completed",
+                        rationale=request.rationale,
+                    ),
+                )
+                summary = sessions.show(request.session_id)
+                replayed_completion = True
+            if (
+                summary.revision != request.expected_revision
+                and not replayed_completion
+            ):
                 raise SessionError(
                     "revision_conflict",
                     f"Current session revision is {summary.revision}; refresh and retry intentionally.",
@@ -831,7 +863,10 @@ def register_exploration_tools(
                 item for item in snapshot.investigations if item.status != "finished"
             )
             completed = False
-            if request.complete and (
+            if replayed_completion:
+                revision = summary.revision
+                completed = True
+            elif request.complete and (
                 not unresolved_records or request.acknowledge_unresolved
             ):
                 if summary.status != "completed":
