@@ -17,6 +17,7 @@ Use the [handoff template](../../templates/HANDOFF.md) to record a transfer. Kee
 | TASK-010 | [Packaging and installation experience](#task-010--packaging-and-installation-experience) | `feat/distribution-and-installation` | 2026-12-04 |
 | TASK-015 | [Observation and relationship engine](#task-015--observation-and-relationship-engine) | `feat/observation-relationship-engine` | 2026-12-07 |
 | TASK-016 | [Invariant and hypothesis engine](#task-016--invariant-and-hypothesis-engine) | `feat/invariant-hypothesis-engine` | 2026-12-07 |
+| TASK-017 | [Simplified MCP exploration workflow](#task-017--simplified-mcp-exploration-workflow) | `feat/simplified-mcp-exploration-workflow` | 2026-12-07 |
 
 ## TASK-001 — Repository bootstrap
 
@@ -192,3 +193,12 @@ Use the [handoff template](../../templates/HANDOFF.md) to record a transfer. Kee
 - Pull request — [private PR #19](https://github.com/DouglasScholl/BugAtlas/pull/19) against `main` at `cbc81de`. Python quality [run 47732375940](https://github.com/DouglasScholl/BugAtlas/actions/runs/47732375940) passed on Python 3.12/3.13/3.14; distributions [run 47732375890](https://github.com/DouglasScholl/BugAtlas/actions/runs/47732375890) passed Windows/Linux/macOS; template [run 47732375886](https://github.com/DouglasScholl/BugAtlas/actions/runs/47732375886) passed both checks. An automated review on `d638b80` raised three issues, addressed in `286190bef43ba25f2dbd78d403fe7b5e7426e50c`; all three review threads are resolved. That automated review is not an independent human review.
 - Current limits — fictional fixture judgments await independent semantic review. No human review submissions are recorded, so keep merge pending. Do not proceed to Phase 09.4.6.4.
 - Next action — obtain independent human review for PR #19; merge only if that review permits and the required checks remain passing. Do not proceed to Phase 09.4.6.4.
+
+## TASK-017 — Simplified MCP exploration workflow
+
+- Task — [TASK-017](TASKS.md#task-017--simplified-mcp-exploration-workflow), Phase 09.4.6.4.
+- Owner and branch — current session on `feat/simplified-mcp-exploration-workflow`, based on verified `origin/main` at `65cd516` with PR #19 integrated.
+- Changes — four additive high-level MCP tools; server-side terminology normalization; atomic initial observation and outcome batches; concise candidate responses with detail recovery; conservative scope validation; final checkpoint and paged unresolved work. Read [MCP contracts](../MCP.md#compact-exploration-workflow), [workflow evaluation](../SIMPLIFIED_MCP_WORKFLOW.md), [ADR 0016](../decisions/0016-compact-mcp-exploration-orchestration.md), and the [checkpoint](CHECKPOINTS.md#task-017--simplified-mcp-exploration-workflow).
+- Validation — Linux CPython 3.12.14: full suite passed 283 tests at 87% total package coverage. Ruff lint/format, strict Mypy, 572-path case collision scan, template, skills, skills evaluation, resources, catalog/rules, hypothesis/invariant evaluation and retrieval smoke passed. Wheel and sdist archive validation and outside-checkout smoke passed, including install, doctor, index, MCP, `uv tool install` and `uvx`. Windows/macOS hosted jobs remain pending.
+- Efficiency — scripted eight-investigation comparison measured high-level vs low-level at 4/38 calls, 8,743/11,760 request bytes, 18,311/49,427 response bytes and one local 375/983 ms summed latency sample. The low-level tool set cannot submit the same structured observations/relationships; see [method and limits](../SIMPLIFIED_MCP_WORKFLOW.md) and [machine-readable results](../../evaluation/mcp-workflow-phase-09-4-6-4.json). Separate recovery test: 12 calls, 3 deliberate rejections, 6,864 request bytes and 16,324 response bytes; shortlist 3,124 bytes and detail 2,714 bytes.
+- Open work — push the prepared changes and open the private PR. Wait for required hosted checks and independent review; do not merge until both allow it. Keep the repo private, do not inspect Almost Works and stop before Phase 09.4.6.5.

@@ -20,6 +20,7 @@ Allocate sequential IDs such as `TASK-001` in coordination with task owners. Use
 | [TASK-010](#task-010--packaging-and-installation-experience) | Packaging and installation experience (Phase 09.3) | High | `REVIEW` | Phase 09.3 session | `feat/distribution-and-installation` | 2026-12-04 |
 | [TASK-015](#task-015--observation-and-relationship-engine) | Observation and relationship engine (Phase 09.4.6.2) | High | `REVIEW` | Current session | `feat/observation-relationship-engine` | 2026-12-07 |
 | [TASK-016](#task-016--invariant-and-hypothesis-engine) | Invariant and hypothesis engine (Phase 09.4.6.3) | High | `IN_PROGRESS` | Current session | `feat/invariant-hypothesis-engine` | 2026-12-07 |
+| [TASK-017](#task-017--simplified-mcp-exploration-workflow) | Simplified MCP exploration workflow (Phase 09.4.6.4) | High | `IN_PROGRESS` | Current session | `feat/simplified-mcp-exploration-workflow` | 2026-12-07 |
 
 ## TASK-001 — Repository bootstrap
 
@@ -219,3 +220,14 @@ Markdown lacks atomic claiming. Coordinate claims through the Orchestrator. For 
 - Commits — `40a8a2c372e316fa56d4f2b6f127aee2f3401390` (initial implementation and evaluation); `d638b805b6b0524ca820987801fb1ae3180e9f38` and `7ad17bf88e647a57fccf2f1baf34accc8740ab0a` (documentation); `286190bef43ba25f2dbd78d403fe7b5e7426e50c` (review fixes); `d5aaded4a9ac16e13da006a1459eb8cf1b8dbf7c` (per-target scope defense).
 - Pull request — [private PR #19](https://github.com/DouglasScholl/BugAtlas/pull/19) targets `main` at `cbc81de`. Python quality [47732375940](https://github.com/DouglasScholl/BugAtlas/actions/runs/47732375940), distributions [47732375890](https://github.com/DouglasScholl/BugAtlas/actions/runs/47732375890), and template [47732375886](https://github.com/DouglasScholl/BugAtlas/actions/runs/47732375886) all pass on head `1980127`. Its first template title check failed; after adding a Conventional Commit scope, validation passed. An automated review reported three actionable issues, fixed in `286190b`; all threads are resolved. No independent human review is recorded.
 - Next action — obtain independent human review. Keep Phase 09.4.6.4 deferred and do not merge until that review allows it.
+
+## TASK-017 — Simplified MCP exploration workflow
+
+- Scope — Phase 09.4.6.4. Compose existing services into high-level start, explore, batch outcome and finish MCP tools. Preserve explicit scope, session revisions, evidence, transactional persistence, retries and compatibility. Keep the repository private, do not access Almost Works, and stop before Phase 09.4.6.5.
+- Base — verified `origin/main` at `65cd516`, including merged PR #19; branch `feat/simplified-mcp-exploration-workflow`.
+- Evidence — [workflow contract and measurements](../SIMPLIFIED_MCP_WORKFLOW.md), [MCP reference](../MCP.md#compact-exploration-workflow), and official-client STDIO regression in `tests/integration/test_exploration_workflow_stdio.py`.
+- Acceptance — compact four-tool workflow; accessible observation and invariant intelligence; batch outcomes; server-side normalization and metadata resolution; detailed candidate/report recovery; authorization and revision safety; compatibility; reproducible efficiency evaluation; Linux/macOS/Windows package checks and hosted CI.
+- Local validation — Linux CPython 3.12.14: 283 tests passed at 87% total package coverage. Ruff lint/format, strict Mypy, case-collision scan (572 paths), template validation, six Agent Skills/33 evaluation scenarios, package-resource sync, catalog/rules validators, hypothesis and invariant evaluation, and retrieval smoke passed. Wheel/sdist archive validation, outside-checkout install/smoke, doctor, index, MCP, `uv tool install`, and `uvx` passed. Windows/macOS hosted jobs remain pending.
+- Efficiency — a scripted eight-investigation workflow measured 4 high-level calls vs 38 low-level calls, request argument bytes 8,743 vs 11,760, and response content bytes 18,311 vs 49,427. One local summed latency sample was 375 ms vs 983 ms. The low-level MCP interface cannot submit the same structured observations/relationships; this difference is documented in the measurement artifact.
+- Status — local implementation and gates pass. Push the branch and open the private PR; hosted checks and independent review remain pending. Do not merge without required checks and independent review.
+- Status — not merged. Obtain independent review and required passing checks before merge.

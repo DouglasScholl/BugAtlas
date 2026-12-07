@@ -1,0 +1,52 @@
+# Simplified MCP workflow
+
+Phase 09.4.6.4 adds four additive MCP operations. See the [MCP contract](MCP.md#compact-exploration-workflow) for request examples and input meanings. The [machine-readable evaluation](../evaluation/mcp-workflow-phase-09-4-6-4.json) records the scripted measurements and limits.
+
+## Contracts and recovery
+
+- `start_exploration` starts a session with explicit target authorization, objective, budget and optional initial observations, or explicitly resumes a session by ID. Human labels are converted to stable internal target IDs. Starting plus initial observations is persisted in one transaction; activation is a separate revision protected by a stable request ID.
+- `explore_next` optionally submits an observation batch with `expected_revision` and `request_id`, then plans against the persisted observation snapshot and returns at most the requested number of compact candidates (three by default). The response reports both the observation revision and planning revision. Generated ready candidates are registered and started only when cited observations map unambiguously to an already authorized opportunity. Use `detail_candidate_id` for complete candidate details.
+- `record_outcomes` accepts one to twenty candidate or persisted investigation IDs and records the batch in one revision and transaction. Passed, suspected defect, confirmed defect, blocked and inconclusive outcomes retain agent observations, evidence handles, executed variations and effort. Confirmed defects require a validated finding report. A failure anywhere rolls back all items; an exact retry returns the original receipt.
+- `finish_exploration` validates the persisted session bundle, checks its revision, reports findings and a current checkpoint, and pages unresolved investigations. It completes only when no unresolved work remains or the caller sets `acknowledge_unresolved`; unresolved items remain in the response either way.
+
+Scope and authorization stay explicit. Missing scope never grants access. Unsupported but meaningful vocabulary is normalized and retained rather than rejected merely for lacking a catalog enum. Target, component, operation and condition checks still apply to observations and opportunity registration. State changes use session services and SQLite transactions. No browser connection or external model is introduced.
+
+## Compact output and detail
+
+The default shortlist includes stable candidate IDs, state, objective, applicability, prerequisites, complete suggested procedure, up to eight variation examples, expected relationship, oracle, uncertainty and estimated effort. Full candidate records can be recovered by ID. Report and unresolved pagination returns explicit continuation flags. Do not describe a page as complete while its continuation flag is true.
+
+Historical Phase 09.4.6.3 planner output had a median serialized response of 16,526 bytes. In the STDIO lifecycle regression, the default shortlist response was 3,124 bytes and the full detail response was 2,714 bytes. The default shortlist was 81.1% smaller than that earlier median. These are serialized JSON byte counts, not tokenizer measurements; the payload contents differ.
+
+## Scripted STDIO measurement
+
+The integration tests run an official MCP Python SDK client over real child-process STDIO and temporary SQLite stores. One recovery scenario covers a compact shortlist, candidate detail, restart recovery, out-of-scope rejection, stale revision, atomic rollback, idempotent replay, mixed passed/blocked outcomes and acknowledged finalization. A separate matched fictional eight-investigation workflow records 16 observations and eight relationships, submits eight outcomes (seven passed and one inconclusive) with evidence, variations and effort, and finalizes with a consistent checkpoint. Its low-level comparison progressively submits eight authorized opportunity surfaces, reads a checkpoint, registers and starts each investigation, records each result separately, then checkpoints, completes and reads a detailed report. Tool discovery and handshake are excluded from call counts.
+
+| Measurement | Result |
+| --- | ---: |
+| Matched eight-investigation workflow | High-level | Low-level |
+| --- | ---: | ---: |
+| MCP calls | 4 | 38 |
+| Separate administrative calls | 0 | 6, plus 24 per-investigation register/start/result calls |
+| Rejected requests | 0 | 0 |
+| Serialized request argument bytes | 8,743 | 11,760 |
+| Serialized response content bytes | 18,311 | 49,427 |
+| Summed tool-call latency (single local run) | 375 ms | 983 ms |
+| Persisted investigations and evidence references | 8 | 8 |
+| Outcome mix | 7 passed, 1 inconclusive | 7 passed, 1 inconclusive |
+| Coverage/checkpoint | Evaluation counts plus explicit gaps equal eight scoped opportunities; final checkpoint revision matches completion | Detailed report contains all eight results at its completion revision |
+
+The high-level flow used 89.5% fewer calls and serialized 62.9% fewer response bytes. Latency is one local sample and is not a performance guarantee. The low-level session MCP contract does not expose structured observation/relationship writes, so its comparison submits opportunity context rather than the high-level flow's full 16 observations and eight relationships. That favors the low-level request byte count and means these are equivalent investigation counts and outcomes, not identical observation payloads. The high-level result remains richer.
+
+Reproduce with:
+
+```sh
+UV_CACHE_DIR=/tmp/bugatlas-uv-cache uv run --locked pytest -s -q tests/integration/test_exploration_workflow_stdio.py
+```
+
+The separate recovery scenario measured 12 calls including three deliberate rejections (out-of-scope observation, stale revision and invalid outcome batch), 6,864 request argument bytes and 16,324 response content bytes. Its default shortlist was 3,124 bytes and candidate detail was 2,714 bytes. The eight-investigation comparison and this recovery scenario are scripted fixtures, not autonomous-agent behavior. The older pilot's 70-call observation remains historical and is not compared directly. No tokenizer was used, and no token savings or defect-detection improvement is claimed.
+
+## Compatibility and limits
+
+The four tools are additive; the existing catalog, retrieval, hypothesis and low-level session MCP tools and schemas remain available. Low-level session tools remain useful for explicit manual registration, custom context replacement, individual findings, transfer and detailed analysis. Candidate registration is intentionally conservative: an ambiguous candidate remains a suggestion until observations establish an authorized surface. Agent-defined investigations can be reported by their stable session investigation ID after registration through the existing tool. A passed representative never marks unexecuted variations as passed.
+
+The implementation does not include adaptive ranking, autonomous browser execution or a full Agent Skills rewrite; those are outside this phase.

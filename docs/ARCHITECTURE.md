@@ -46,6 +46,15 @@ and bounded variation services. A revision-consistent observation snapshot also 
 fixed session charter and scope. Candidate oracles distinguish stated requirements from
 observed and exploratory comparisons; no new MCP tools or browser execution are introduced.
 [Planner contract](HYPOTHESIS_PLANNER.md) · [ADR 0015](decisions/0015-invariant-hypothesis-planner.md)
+
+Phase 09.4.6.4 adds `start_exploration`, `explore_next`, `record_outcomes` and
+`finish_exploration` as a compact MCP orchestration layer over the existing session,
+observation, retrieval, invariant and hypothesis services. It resolves human terminology
+and unambiguous target metadata server-side while keeping authorization explicit. Outcome
+batches and initial observations reuse transactional session writes. Detailed candidates
+and reports remain available by stable ID and pagination; low-level tools stay additive
+for specialized control. [Workflow contract and measurements](SIMPLIFIED_MCP_WORKFLOW.md)
+· [ADR 0016](decisions/0016-compact-mcp-exploration-orchestration.md)
 The agent coordinates BugAtlas Skills, BugAtlas MCP and optional Playwright MCP: BugAtlas provides
 exploratory intelligence, while Playwright supplies browser automation. Browser interaction remains
 outside the BugAtlas runtime.
@@ -66,7 +75,7 @@ The roadmap determines when remaining interfaces become part of the package.
 | Session Management | Persist session charters, scope, investigations, outcomes and checkpoints through revisioned SQLite writes. [ADR 0009](decisions/0009-durable-exploration-sessions.md) |
 | Coverage Analysis | Compute explicit opportunity and evidence denominators from the latest context and historical investigations. Rank scoped next steps. |
 | Reporting | Convert session observations and findings into structured reports with prerequisites, steps, expected and observed behavior and references to sanitized evidence. |
-| MCP Interface | Validate STDIO tool inputs and delegate to retrieval and bounded hypothesis generation. Return schema-backed knowledge results and sanitized tool errors. [MCP guide](MCP.md) |
+| MCP Interface | Validate STDIO tool inputs and delegate to retrieval, bounded hypothesis generation and revisioned exploration orchestration. Return schema-backed knowledge results and sanitized tool errors. [MCP guide](MCP.md) |
 | Agent Skills | Provide six portable procedures for bounded functional QA and on-demand references. Validate source distributions and offline behavioral evaluation records. [ADR 0007](decisions/0007-portable-agent-skills.md) |
 | Benchmark Framework | Run controlled comparisons on authorized, intentionally defective fixtures. Record versions, budgets, scenarios, matching rules and observed outcomes. The benchmark consumes the supported interfaces. |
 
