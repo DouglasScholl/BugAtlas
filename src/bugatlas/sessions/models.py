@@ -323,6 +323,8 @@ class Receipt(Record):
     session_id: SessionID
     revision: Revision
     entity_id: str | None = None
+    recorded: int | None = Field(default=None, ge=1, le=20)
+    finding_ids: tuple[FindingID, ...] = ()
 
 
 class Header(Record):
@@ -423,6 +425,8 @@ class TestResult(Write):
     evidence: EvidenceNotes = ()
     confidence: Confidence | None = None
     interactions: CounterValue = 0
+    executed_variations: Annotated[tuple[Text, ...], Field(max_length=12)] = ()
+    agent_effort_seconds: CounterValue = 0
 
 
 class Investigation(Record):
@@ -437,6 +441,11 @@ class Investigation(Record):
     evidence: EvidenceNotes = ()
     confidence: Confidence | None = None
     interactions: Annotated[int, Field(strict=True, ge=0)] = 0
+    executed_variations: Annotated[tuple[Text, ...], Field(max_length=12)] = ()
+    agent_effort_seconds: CounterValue = 0
+    partial_observations: Notes = ()
+    partial_evidence: EvidenceNotes = ()
+    partial_executed_variations: Annotated[tuple[Text, ...], Field(max_length=12)] = ()
     progress_rationale: Text | None = None
     created_at: AwareDatetime
     updated_at: AwareDatetime
@@ -484,6 +493,75 @@ class FindingReport(Record):
         return self
 
 
+class InvestigationOutcome(Record):
+    investigation_id: InvestigationID | None = None
+    candidate_id: HypothesisID | None = None
+    outcome: Literal[
+        "passed", "suspected_defect", "confirmed_defect", "blocked", "inconclusive"
+    ]
+    observations: Annotated[tuple[Text, ...], Field(min_length=1, max_length=8)]
+    evidence: EvidenceNotes = ()
+    confidence: Confidence | None = None
+    executed_variations: Annotated[tuple[Text, ...], Field(max_length=12)] = ()
+    interactions: CounterValue = 0
+    agent_effort_seconds: CounterValue = 0
+    blocked_reason: Text | None = None
+    finding: FindingReport | None = None
+
+    @model_validator(mode="after")
+    def blocked_reason_matches(self) -> Self:
+        if (self.investigation_id is None) == (self.candidate_id is None):
+            raise ValueError("Supply exactly one investigation_id or candidate_id.")
+        if (self.outcome == "blocked") != (self.blocked_reason is not None):
+            raise ValueError(
+                "Blocked outcomes require blocked_reason; other outcomes omit it."
+            )
+        if self.finding is not None and self.outcome not in {
+            "suspected_defect",
+            "confirmed_defect",
+        }:
+            raise ValueError(
+                "A finding requires a suspected or confirmed defect outcome."
+            )
+        if self.outcome == "confirmed_defect" and self.finding is None:
+            raise ValueError(
+                "Confirmed defect outcomes require a validated finding report."
+            )
+        if (
+            self.finding is not None
+            and self.finding.classification in {"suspected_defect", "confirmed_defect"}
+            and self.finding.classification != self.outcome
+        ):
+            raise ValueError(
+                "Finding classification must match the recorded defect outcome."
+            )
+        return self
+
+
+class RecordOutcomes(Write):
+    outcomes: Annotated[
+        tuple[InvestigationOutcome, ...], Field(min_length=1, max_length=20)
+    ]
+
+    @model_validator(mode="after")
+    def unique_investigations(self) -> Self:
+        identities = {
+            item.investigation_id or item.candidate_id for item in self.outcomes
+        }
+        if len(identities) != len(self.outcomes):
+            raise ValueError(
+                "An investigation can appear only once in an outcome batch."
+            )
+        return self
+
+
+class OutcomeReceipt(Record):
+    session_id: SessionID
+    revision: Revision
+    recorded: int = Field(ge=1, le=20)
+    finding_ids: tuple[FindingID, ...] = ()
+
+
 class FindingWrite(Write):
     investigation_id: InvestigationID
     report: FindingReport
@@ -506,7 +584,24 @@ EventKind = Literal[
     "result_recorded",
     "finding_recorded",
     "observations_recorded",
+    "outcomes_recorded",
 ]
+
+
+class ActivityOutcome(Record):
+    investigation_id: InvestigationID
+    status: Literal["blocked", "finished"]
+    outcome: Outcome | None = None
+    interaction_delta: CounterValue = 0
+    effort_seconds: CounterValue = 0
+
+    @model_validator(mode="after")
+    def status_outcome(self) -> Self:
+        if (self.status == "finished") != (self.outcome is not None):
+            raise ValueError(
+                "Finished outcomes require a result; blocked outcomes omit it."
+            )
+        return self
 
 
 class Activity(Record):
@@ -515,6 +610,9 @@ class Activity(Record):
     entity_id: Label | None = None
     progress_status: InvestigationStatus | None = None
     interaction_delta: CounterValue = 0
+    effort_delta: CounterValue = 0
+    outcomes: Annotated[tuple[ActivityOutcome, ...], Field(max_length=20)] = ()
+    finding_ids: Annotated[tuple[FindingID, ...], Field(max_length=20)] = ()
     note: Text | None = None
     timestamp: AwareDatetime
 

@@ -38,7 +38,7 @@ def test_session_tool_contracts_and_safe_errors(tmp_path: Path) -> None:
     async def exercise() -> None:
         async with create_connected_server_and_client_session(server) as client:
             tools = {item.name: item for item in (await client.list_tools()).tools}
-            assert len(tools) == 22
+            assert len(tools) == 26
             assert {"delete_session", "import_session", "export_session"}.isdisjoint(
                 tools
             )

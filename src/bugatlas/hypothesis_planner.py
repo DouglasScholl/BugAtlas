@@ -9,6 +9,7 @@ from typing import Literal, Protocol
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from .context import ALIASES, slug
 from .heuristic_engine import HeuristicEngine
 from .hypothesis_models import (
     Applicability,
@@ -115,6 +116,7 @@ def _candidate_scope_violation(
             *(
                 (item.observation.subject,)
                 if item.observation.kind == "operation"
+                and item.observation.operation is None
                 else ()
             ),
             *(
@@ -411,13 +413,52 @@ class HypothesisPlanner:
             else:
                 observation_candidates.append(candidate)
         candidates = observation_candidates
-        catalog_result = (
-            self.catalog.generate_hypotheses(
-                query.model_copy(update={"detail": "detailed"})
+        catalog_result = None
+        if self.catalog:
+            taxonomy = self.catalog.retrieval.catalog.taxonomy
+
+            def known(values: tuple[str, ...], dimension: str) -> tuple[str, ...]:
+                aliases = ALIASES.get(dimension, {})
+                accepted = getattr(taxonomy, dimension)
+                return tuple(
+                    value
+                    for value in values
+                    if aliases.get(slug(value), slug(value)) in accepted
+                )
+
+            catalog_context = query.context.model_copy(
+                update={
+                    f"excluded_{dimension}": known(
+                        getattr(query.context, f"excluded_{dimension}"), dimension
+                    )
+                    for dimension in ("components", "operations")
+                }
             )
-            if self.catalog
-            else None
-        )
+            catalog_query = query.model_copy(
+                update={
+                    "context": catalog_context,
+                    "allowed_components": (
+                        known(query.allowed_components, "components")
+                        if query.allowed_components is not None
+                        else None
+                    ),
+                    "allowed_operations": (
+                        known(query.allowed_operations, "operations")
+                        if query.allowed_operations is not None
+                        else None
+                    ),
+                    "allowed_conditions": (
+                        known(query.allowed_conditions, "conditions")
+                        if query.allowed_conditions is not None
+                        else None
+                    ),
+                    "excluded_conditions": known(
+                        query.excluded_conditions, "conditions"
+                    ),
+                    "detail": "detailed",
+                }
+            )
+            catalog_result = self.catalog.generate_hypotheses(catalog_query)
         if catalog_result:
             for hypothesis in catalog_result.results:
                 detail = hypothesis.details

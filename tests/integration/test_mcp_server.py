@@ -46,6 +46,10 @@ TOOLS = KNOWLEDGE_TOOLS | {
     "manage_session_status",
     "get_session_checkpoint",
     "generate_session_report",
+    "start_exploration",
+    "explore_next",
+    "record_outcomes",
+    "finish_exploration",
 }
 
 

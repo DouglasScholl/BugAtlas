@@ -15,6 +15,7 @@ from ..retrieval import Retrieval
 from .analysis import TERMINAL, budget_for, coverage_for, elapsed, recommend, surfaces
 from .models import (
     Activity,
+    ActivityOutcome,
     BudgetStatus,
     Checkpoint,
     ContextChange,
@@ -36,6 +37,7 @@ from .models import (
     ProgressInvestigation,
     Receipt,
     Recommendation,
+    RecordOutcomes,
     RegisterInvestigation,
     ReportInteractions,
     RequestID,
@@ -294,8 +296,26 @@ class SessionService:
         self.planner = planner
         self.clock = clock
 
-    def create(self, data: CreateSession, request_id: RequestID) -> Receipt:
-        digest = _digest(("create", data.model_dump(mode="json")))
+    def create(
+        self,
+        data: CreateSession,
+        request_id: RequestID,
+        initial_observations: ObservationBatch | None = None,
+    ) -> Receipt:
+        if (
+            initial_observations is not None
+            and initial_observations.expected_revision != 1
+        ):
+            raise SessionError(
+                "invalid_observation",
+                "Initial observations use expected_revision 1.",
+            )
+        digest_payload = ("create", data.model_dump(mode="json"))
+        digest = _digest(
+            digest_payload
+            if initial_observations is None
+            else (*digest_payload, initial_observations.model_dump(mode="json"))
+        )
         with self.store.transaction(write=True) as db:
             previous = _replay(db, request_id, digest)
             if previous:
@@ -328,7 +348,40 @@ class SessionService:
                 activities=(Activity(revision=1, kind="created", timestamp=now),),
             )
             store_session(db, bundle)
-            receipt = Receipt(session_id=header.id, revision=1)
+            revision = 1
+            if initial_observations is not None:
+                _, note, _ = self._record_observations_in_transaction(
+                    db,
+                    header.id,
+                    initial_observations,
+                    bundle,
+                    now,
+                    2,
+                )
+                revision = 2
+                updated_header = header.model_copy(
+                    update={"revision": revision, "updated_at": now}
+                )
+                db.execute(
+                    "UPDATE sessions SET revision=?, updated_at=?, document=? WHERE id=?",
+                    (
+                        revision,
+                        now.isoformat(),
+                        updated_header.model_dump_json(),
+                        header.id,
+                    ),
+                )
+                insert_activity(
+                    db,
+                    header.id,
+                    Activity(
+                        revision=revision,
+                        kind="observations_recorded",
+                        timestamp=now,
+                        note=note,
+                    ),
+                )
+            receipt = Receipt(session_id=header.id, revision=revision)
             _store_request(db, request_id, digest, receipt)
             return receipt
 
@@ -345,6 +398,12 @@ class SessionService:
     def snapshot(self, session_id: str) -> SessionExport:
         with self.store.transaction() as db:
             return load_session(db, session_id)
+
+    def validate(self, session_id: str) -> SessionExport:
+        """Read a session and verify cross-record consistency before handoff."""
+        bundle = self.snapshot(session_id)
+        _validate_bundle(bundle)
+        return bundle
 
     def show(self, session_id: str) -> SessionSummary:
         with self.store.transaction() as db:
@@ -408,6 +467,9 @@ class SessionService:
                     interaction_delta=data.interactions
                     if isinstance(data, (TestResult, ReportInteractions))
                     else 0,
+                    effort_delta=data.agent_effort_seconds
+                    if isinstance(data, TestResult)
+                    else 0,
                 ),
             )
             receipt = Receipt(
@@ -469,137 +531,154 @@ class SessionService:
         def change(
             db: sqlite3.Connection, bundle: SessionExport, now: datetime
         ) -> tuple[dict[str, object], str | None, str | None]:
-            revision = bundle.session.revision + 1
-            keys: dict[str, str] = {}
-            seen_keys: set[str] = set()
-            for draft in data.observations:
-                if draft.key is not None:
-                    if draft.key in seen_keys:
-                        raise SessionError(
-                            "invalid_observation",
-                            "Batch-local observation keys must be unique.",
-                        )
-                    seen_keys.add(draft.key)
-                if not _observation_in_scope(bundle.session.scope, draft):
-                    raise SessionError(
-                        "out_of_scope",
-                        "An observation target, component, operation or condition is outside this session's authorized scope.",
-                    )
-                fingerprint = observation_fingerprint(draft)
-                observation_id = stable_id("OBS", (bundle.session.id, fingerprint))
-                row = db.execute(
-                    "SELECT document, created_revision FROM observations WHERE session_id = ? AND fingerprint = ?",
-                    (session_id, fingerprint),
-                ).fetchone()
-                evidence = tuple(sorted(set(draft.evidence)))
-                if row:
-                    current = Observation.model_validate_json(row[0])
-                    merged_evidence = tuple(
-                        dict.fromkeys((*current.observation.evidence, *evidence))
-                    )
-                    if len(merged_evidence) > 8:
-                        raise SessionError(
-                            "observation_limit",
-                            "An observation can retain at most eight evidence references.",
-                        )
-                    merged = current.observation.model_copy(
-                        update={"evidence": merged_evidence}
-                    )
-                    record = current.model_copy(
-                        update={
-                            "session_revision": revision,
-                            "updated_revision": revision,
-                            "observation": merged,
-                        }
-                    )
-                    db.execute(
-                        "UPDATE observations SET updated_revision = ?, document = ? WHERE session_id = ? AND id = ?",
-                        (
-                            revision,
-                            record.model_dump_json(),
-                            session_id,
-                            observation_id,
-                        ),
-                    )
-                else:
-                    record = Observation(
-                        id=observation_id,
-                        session_revision=revision,
-                        created_revision=revision,
-                        updated_revision=revision,
-                        observation=draft,
-                        fingerprint=fingerprint,
-                    )
-                    db.execute(
-                        "INSERT INTO observations VALUES (?, ?, ?, ?, ?, ?)",
-                        (
-                            session_id,
-                            observation_id,
-                            fingerprint,
-                            revision,
-                            revision,
-                            record.model_dump_json(),
-                        ),
-                    )
-                if draft.key is not None:
-                    keys[draft.key] = observation_id
-
-            known = {
-                row[0]
-                for row in db.execute(
-                    "SELECT id FROM observations WHERE session_id = ?", (session_id,)
-                )
-            }
-            for item in data.relationships:
-                missing_keys = set(item.observation_keys) - keys.keys()
-                if missing_keys:
-                    raise SessionError(
-                        "invalid_relationship",
-                        "Relationships must reference observation keys in this batch.",
-                    )
-                references = tuple(
-                    sorted(
-                        {
-                            *item.observation_ids,
-                            *(keys[key] for key in item.observation_keys),
-                        }
-                    )
-                )
-                if not set(references) <= known:
-                    raise SessionError(
-                        "invalid_relationship",
-                        "A relationship references an observation outside this session.",
-                    )
-                self._store_relationship(db, session_id, item, references, revision)
-
-            records = tuple(
-                Observation.model_validate_json(row[0])
-                for row in db.execute(
-                    "SELECT document FROM observations WHERE session_id = ? ORDER BY id",
-                    (session_id,),
-                )
+            return self._record_observations_in_transaction(
+                db, session_id, data, bundle, now, bundle.session.revision + 1
             )
-            for inferred, references in self._discover_relationships(records):
-                self._store_relationship(db, session_id, inferred, references, revision)
-            if (
-                db.execute(
-                    "SELECT COUNT(*) FROM observations WHERE session_id = ?",
-                    (session_id,),
-                ).fetchone()[0]
-                > MAX_OBSERVATIONS
-                or db.execute(
-                    "SELECT COUNT(*) FROM relationships WHERE session_id = ?",
-                    (session_id,),
-                ).fetchone()[0]
-                > MAX_RELATIONSHIPS
-            ):
-                raise SessionError(
-                    "observation_limit",
-                    "The session observation history is full. Start a follow-up session.",
-                )
-            return {}, f"{len(data.observations)} observations", None
 
         return self._mutate(session_id, data, "observations_recorded", change)
+
+    def _record_observations_in_transaction(
+        self,
+        db: sqlite3.Connection,
+        session_id: str,
+        data: ObservationBatch,
+        bundle: SessionExport,
+        now: datetime,
+        revision: int,
+    ) -> tuple[dict[str, object], str | None, str | None]:
+        if data.expected_revision != bundle.session.revision:
+            raise SessionError(
+                "revision_conflict",
+                "Reload the current session before recording observations.",
+            )
+        keys: dict[str, str] = {}
+        seen_keys: set[str] = set()
+        for draft in data.observations:
+            if draft.key is not None:
+                if draft.key in seen_keys:
+                    raise SessionError(
+                        "invalid_observation",
+                        "Batch-local observation keys must be unique.",
+                    )
+                seen_keys.add(draft.key)
+            if not _observation_in_scope(bundle.session.scope, draft):
+                raise SessionError(
+                    "out_of_scope",
+                    "An observation target, component, operation or condition is outside this session's authorized scope.",
+                )
+            fingerprint = observation_fingerprint(draft)
+            observation_id = stable_id("OBS", (bundle.session.id, fingerprint))
+            row = db.execute(
+                "SELECT document, created_revision FROM observations WHERE session_id = ? AND fingerprint = ?",
+                (session_id, fingerprint),
+            ).fetchone()
+            evidence = tuple(sorted(set(draft.evidence)))
+            if row:
+                current = Observation.model_validate_json(row[0])
+                merged_evidence = tuple(
+                    dict.fromkeys((*current.observation.evidence, *evidence))
+                )
+                if len(merged_evidence) > 8:
+                    raise SessionError(
+                        "observation_limit",
+                        "An observation can retain at most eight evidence references.",
+                    )
+                merged = current.observation.model_copy(
+                    update={"evidence": merged_evidence}
+                )
+                record = current.model_copy(
+                    update={
+                        "session_revision": revision,
+                        "updated_revision": revision,
+                        "observation": merged,
+                    }
+                )
+                db.execute(
+                    "UPDATE observations SET updated_revision = ?, document = ? WHERE session_id = ? AND id = ?",
+                    (
+                        revision,
+                        record.model_dump_json(),
+                        session_id,
+                        observation_id,
+                    ),
+                )
+            else:
+                record = Observation(
+                    id=observation_id,
+                    session_revision=revision,
+                    created_revision=revision,
+                    updated_revision=revision,
+                    observation=draft,
+                    fingerprint=fingerprint,
+                )
+                db.execute(
+                    "INSERT INTO observations VALUES (?, ?, ?, ?, ?, ?)",
+                    (
+                        session_id,
+                        observation_id,
+                        fingerprint,
+                        revision,
+                        revision,
+                        record.model_dump_json(),
+                    ),
+                )
+            if draft.key is not None:
+                keys[draft.key] = observation_id
+
+        known = {
+            row[0]
+            for row in db.execute(
+                "SELECT id FROM observations WHERE session_id = ?", (session_id,)
+            )
+        }
+        for item in data.relationships:
+            missing_keys = set(item.observation_keys) - keys.keys()
+            if missing_keys:
+                raise SessionError(
+                    "invalid_relationship",
+                    "Relationships must reference observation keys in this batch.",
+                )
+            references = tuple(
+                sorted(
+                    {
+                        *item.observation_ids,
+                        *(keys[key] for key in item.observation_keys),
+                    }
+                )
+            )
+            if not set(references) <= known:
+                raise SessionError(
+                    "invalid_relationship",
+                    "A relationship references an observation outside this session.",
+                )
+            self._store_relationship(db, session_id, item, references, revision)
+
+        records = tuple(
+            Observation.model_validate_json(row[0])
+            for row in db.execute(
+                "SELECT document FROM observations WHERE session_id = ? ORDER BY id",
+                (session_id,),
+            )
+        )
+        for inferred, references in self._discover_relationships(records):
+            self._store_relationship(db, session_id, inferred, references, revision)
+        if (
+            db.execute(
+                "SELECT COUNT(*) FROM observations WHERE session_id = ?",
+                (session_id,),
+            ).fetchone()[0]
+            > MAX_OBSERVATIONS
+            or db.execute(
+                "SELECT COUNT(*) FROM relationships WHERE session_id = ?",
+                (session_id,),
+            ).fetchone()[0]
+            > MAX_RELATIONSHIPS
+        ):
+            raise SessionError(
+                "observation_limit",
+                "The session observation history is full. Start a follow-up session.",
+            )
+        return {}, f"{len(data.observations)} observations", None
 
     @staticmethod
     def _store_relationship(
@@ -1030,6 +1109,11 @@ class SessionService:
                     "invalid_transition",
                     "Start the investigation before recording its result.",
                 )
+            if item.agent_effort_seconds + data.agent_effort_seconds > 100_000:
+                raise SessionError(
+                    "invalid_result",
+                    "Cumulative agent-reported effort cannot exceed 100000 seconds.",
+                )
             updated = item.model_copy(
                 update={
                     "status": "finished",
@@ -1038,6 +1122,9 @@ class SessionService:
                     "evidence": data.evidence,
                     "confidence": data.confidence,
                     "interactions": item.interactions + data.interactions,
+                    "executed_variations": data.executed_variations,
+                    "agent_effort_seconds": item.agent_effort_seconds
+                    + data.agent_effort_seconds,
                     "updated_at": now,
                 }
             )
@@ -1049,6 +1136,171 @@ class SessionService:
             return {}, item.id, data.outcome
 
         return self._mutate(session_id, data, "result_recorded", change)
+
+    def record_outcomes(self, session_id: str, data: RecordOutcomes) -> Receipt:
+        """Apply a bounded outcome batch in one revision and one SQLite transaction."""
+        digest = _digest(
+            ("outcomes_recorded", session_id, data.model_dump(mode="json"))
+        )
+        with self.store.transaction(write=True) as db:
+            previous = _replay(db, data.request_id, digest)
+            if previous:
+                return previous
+            bundle = load_session(db, session_id)
+            header = bundle.session
+            _check_revision(header, data.expected_revision)
+            if header.status in TERMINAL:
+                raise SessionError(
+                    "session_closed", "This session has reached its terminal state."
+                )
+            if header.revision >= 499:
+                raise SessionError(
+                    "session_limit",
+                    "Reserve the final revision for completion or cancellation.",
+                )
+            now = max(self.clock(), header.updated_at)
+            investigations = {item.id: item for item in bundle.investigations}
+            activity_outcomes: list[ActivityOutcome] = []
+            finding_ids: list[str] = []
+            for report in data.outcomes:
+                item = (
+                    investigations.get(report.investigation_id)
+                    if report.investigation_id is not None
+                    else next(
+                        (
+                            candidate
+                            for candidate in bundle.investigations
+                            if candidate.spec.source.hypothesis_id
+                            == report.candidate_id
+                        ),
+                        None,
+                    )
+                )
+                if item is None:
+                    raise SessionError(
+                        "investigation_not_found",
+                        "Use an investigation from this session.",
+                    )
+                if item.status != "in_progress":
+                    raise SessionError(
+                        "invalid_transition",
+                        "Start each investigation before recording its outcome.",
+                    )
+                if item.agent_effort_seconds + report.agent_effort_seconds > 100_000:
+                    raise SessionError(
+                        "invalid_result",
+                        "Cumulative agent-reported effort cannot exceed 100000 seconds.",
+                    )
+                if report.outcome == "blocked":
+                    updated = item.model_copy(
+                        update={
+                            "status": "blocked",
+                            "progress_rationale": report.blocked_reason,
+                            "partial_observations": report.observations,
+                            "partial_evidence": report.evidence,
+                            "partial_executed_variations": report.executed_variations,
+                            "interactions": item.interactions + report.interactions,
+                            "agent_effort_seconds": item.agent_effort_seconds
+                            + report.agent_effort_seconds,
+                            "updated_at": now,
+                        }
+                    )
+                    activity_status: Literal["blocked", "finished"] = "blocked"
+                    activity_outcome = None
+                else:
+                    updated = item.model_copy(
+                        update={
+                            "status": "finished",
+                            "outcome": report.outcome,
+                            "observations": report.observations,
+                            "evidence": report.evidence,
+                            "confidence": report.confidence,
+                            "executed_variations": report.executed_variations,
+                            "interactions": item.interactions + report.interactions,
+                            "agent_effort_seconds": item.agent_effort_seconds
+                            + report.agent_effort_seconds,
+                            "updated_at": now,
+                        }
+                    )
+                    _checked_result(updated)
+                    activity_status = "finished"
+                    activity_outcome = report.outcome
+                db.execute(
+                    "UPDATE investigations SET document=? WHERE session_id=? AND id=?",
+                    (updated.model_dump_json(), session_id, item.id),
+                )
+                if report.finding is not None:
+                    _checked_finding(updated, report.finding)
+                    if len(bundle.findings) + len(finding_ids) >= 100:
+                        raise SessionError(
+                            "session_limit", "The finding limit was reached."
+                        )
+                    if any(
+                        finding.investigation_id == item.id
+                        and finding.report.classification
+                        == report.finding.classification
+                        and clean(finding.report.title) == clean(report.finding.title)
+                        for finding in bundle.findings
+                    ):
+                        raise SessionError(
+                            "duplicate_finding",
+                            "This investigation already has a matching finding.",
+                        )
+                    finding = Finding(
+                        id=_id("FND"),
+                        investigation_id=item.id,
+                        report=report.finding,
+                        created_at=now,
+                    )
+                    insert_finding(db, session_id, finding)
+                    finding_ids.append(finding.id)
+                activity_outcomes.append(
+                    ActivityOutcome(
+                        investigation_id=item.id,
+                        status=activity_status,
+                        outcome=activity_outcome,
+                        interaction_delta=report.interactions,
+                        effort_seconds=report.agent_effort_seconds,
+                    )
+                )
+            revision = header.revision + 1
+            updated_header = header.model_copy(
+                update={"revision": revision, "updated_at": now}
+            )
+            cursor = db.execute(
+                "UPDATE sessions SET revision=?, updated_at=?, document=? WHERE id=? AND revision=?",
+                (
+                    revision,
+                    now.isoformat(),
+                    updated_header.model_dump_json(),
+                    session_id,
+                    data.expected_revision,
+                ),
+            )
+            if cursor.rowcount != 1:
+                raise SessionError(
+                    "revision_conflict", "Reload the current session before retrying."
+                )
+            insert_activity(
+                db,
+                session_id,
+                Activity(
+                    revision=revision,
+                    kind="outcomes_recorded",
+                    timestamp=now,
+                    note=f"Recorded {len(activity_outcomes)} outcomes.",
+                    outcomes=tuple(activity_outcomes),
+                    finding_ids=tuple(finding_ids),
+                ),
+            )
+            receipt = Receipt(
+                session_id=session_id,
+                revision=revision,
+                recorded=len(activity_outcomes),
+                finding_ids=tuple(finding_ids),
+            )
+            _store_request(db, data.request_id, digest, receipt)
+            return receipt
 
     def record_finding(self, session_id: str, data: FindingWrite) -> Receipt:
         def change(
@@ -1349,6 +1601,12 @@ def _validate_bundle(bundle: SessionExport) -> None:
         for event in bundle.activities
         if event.kind == "finding_recorded"
     }
+    findings.update(
+        finding_id
+        for event in bundle.activities
+        if event.kind == "outcomes_recorded"
+        for finding_id in event.finding_ids
+    )
     if (
         len(investigations) != len(bundle.investigations)
         or founding != investigations.keys()
@@ -1362,12 +1620,14 @@ def _validate_bundle(bundle: SessionExport) -> None:
     progress: dict[str, InvestigationStatus] = {}
     result_outcomes: dict[str, str | None] = {}
     interactions: dict[str, int] = {}
+    effort_seconds: dict[str, int] = {}
     for event in bundle.activities:
         if event.kind not in {
             "investigation_registered",
             "investigation_progressed",
             "result_recorded",
             "interactions_reported",
+            "outcomes_recorded",
         }:
             continue
         key = event.entity_id or ""
@@ -1382,6 +1642,30 @@ def _validate_bundle(bundle: SessionExport) -> None:
                 )
             progress[key] = "planned"
             interactions[key] = 0
+            effort_seconds[key] = 0
+            continue
+        if event.kind == "outcomes_recorded":
+            for outcome in event.outcomes:
+                target = outcome.investigation_id
+                prior_status = progress.get(target)
+                if (
+                    prior_status is None
+                    or prior_status != "in_progress"
+                    or (
+                        outcome.status != "finished"
+                        and outcome.status
+                        not in INVESTIGATION_TRANSITIONS[prior_status]
+                    )
+                ):
+                    raise SessionError(
+                        "invalid_import",
+                        "Outcome batch has an invalid investigation transition.",
+                    )
+                progress[target] = outcome.status
+                interactions[target] += outcome.interaction_delta
+                effort_seconds[target] += outcome.effort_seconds
+                if outcome.status == "finished":
+                    result_outcomes[target] = outcome.outcome
             continue
         state = progress.get(key)
         if state is None:
@@ -1409,6 +1693,7 @@ def _validate_bundle(bundle: SessionExport) -> None:
                     "Result or interactions require a started investigation.",
                 )
             interactions[key] += event.interaction_delta
+            effort_seconds[key] += event.effort_delta
             if event.kind == "result_recorded":
                 progress[key] = "finished"
                 result_outcomes[key] = event.note
@@ -1419,6 +1704,7 @@ def _validate_bundle(bundle: SessionExport) -> None:
             context_version is None
             or item.status != progress[item.id]
             or item.interactions != interactions[item.id]
+            or item.agent_effort_seconds != effort_seconds[item.id]
             or (
                 item.status == "finished"
                 and result_outcomes.get(item.id) != item.outcome
