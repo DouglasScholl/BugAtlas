@@ -203,5 +203,5 @@ Markdown lacks atomic claiming. Coordinate claims through the Orchestrator. For 
 - Base — verified private `origin/main` at `b5d4892253d28098f9447d6fa2257f99707bcfa5`; implementation branch `feat/observation-relationship-engine`.
 - Evidence — [observation schema, semantics and limitations](../OBSERVATIONS.md), [ADR 0014](../decisions/0014-observation-relationship-engine.md), and [verification checkpoint](CHECKPOINTS.md#task-015--observation-and-relationship-engine).
 - Acceptance — compact multi-observation writes, stable IDs and deduplication, contradictory and incomplete facts preserved, relationships cited or explicitly inferred, deterministic identity-based discovery only, SQLite migration and restart/export recovery, scope restriction, generic domain fixtures and prior session tests intact.
-- Pull request — [private PR #18](https://github.com/DouglasScholl/BugAtlas/pull/18), head `4995ead43caf458415212fcce87b69eea96a18b7`.
-- Status — implementation and local Linux validation are complete. Hosted quality and Windows/macOS package checks, independent review and integration remain pending. No defect-discovery improvement is claimed.
+- Pull request — [private PR #18](https://github.com/DouglasScholl/BugAtlas/pull/18), including implementation fix `f0c9c4ddcd7b3cb9f1cfb8e9bdbf501d41d9b1bf`.
+- Status — implementation, review fixes and local Linux validation are complete. Updated-head hosted quality and Windows/macOS package checks, independent review and integration remain pending. No defect-discovery improvement is claimed.
