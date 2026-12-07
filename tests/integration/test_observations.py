@@ -258,6 +258,89 @@ def test_relationship_discovery_requires_structured_identity(tmp_path: Path) -> 
     assert service.relationships(session_id) == relationships
 
 
+def test_shared_data_discovery_bounds_evidence_for_large_batches(
+    tmp_path: Path,
+) -> None:
+    service, session_id = create_service(tmp_path / "sessions.db")
+    observations = tuple(
+        {
+            "key": f"ticket-{index}",
+            "kind": "entity",
+            "subject": f"Ticket observation {index}",
+            "entity_id": "ticket-shared",
+            "target": "ticket_editor" if index < 13 else "support_dashboard",
+        }
+        for index in range(26)
+    )
+
+    batch(service, session_id, "many-shared-observations", observations=observations)
+
+    shared = [
+        item for item in service.relationships(session_id) if item.kind == "shared_data"
+    ]
+    assert len(shared) == 1
+    assert len(shared[0].observation_ids) == 2
+    assert len(shared[0].observation_ids) <= 12
+
+
+@pytest.mark.parametrize("provenance", ["unknown", "excluded"])
+def test_parent_child_discovery_ignores_unknown_and_excluded_children(
+    tmp_path: Path, provenance: str
+) -> None:
+    service, session_id = create_service(tmp_path / "sessions.db")
+    batch(
+        service,
+        session_id,
+        "uncertain-child",
+        observations=(
+            {"kind": "entity", "subject": "Parent", "entity_id": "parent-1"},
+            {
+                "kind": "entity",
+                "subject": "Unconfirmed child",
+                "entity_id": "child-1",
+                "parent_entity_id": "parent-1",
+                "provenance": provenance,
+            },
+        ),
+    )
+    assert not [
+        item
+        for item in service.relationships(session_id)
+        if item.kind == "parent_child"
+    ]
+
+
+def test_parent_child_discovery_preserves_hypothetical_status_and_confidence(
+    tmp_path: Path,
+) -> None:
+    service, session_id = create_service(tmp_path / "sessions.db")
+    batch(
+        service,
+        session_id,
+        "hypothetical-child",
+        observations=(
+            {"kind": "entity", "subject": "Parent", "entity_id": "parent-1"},
+            {
+                "kind": "entity",
+                "subject": "Possible child",
+                "entity_id": "child-1",
+                "parent_entity_id": "parent-1",
+                "provenance": "hypothesis",
+                "confidence": "low",
+            },
+        ),
+    )
+
+    parent_child = [
+        item
+        for item in service.relationships(session_id)
+        if item.kind == "parent_child"
+    ]
+    assert len(parent_child) == 1
+    assert parent_child[0].provenance == "hypothesis"
+    assert parent_child[0].confidence == "low"
+
+
 def test_relationship_requires_valid_evidence_or_explicit_inference(
     tmp_path: Path,
 ) -> None:

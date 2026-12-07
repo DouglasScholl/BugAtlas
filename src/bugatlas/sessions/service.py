@@ -6,6 +6,7 @@ import sqlite3
 from collections.abc import Callable
 from datetime import UTC, datetime
 from pathlib import Path
+from typing import Literal
 from uuid import uuid4
 
 from ..context import clean, slug
@@ -54,6 +55,7 @@ from .observations import (
     Observation,
     ObservationBatch,
     ObservationDraft,
+    Provenance,
     Relationship,
     RelationshipDraft,
     observation_fingerprint,
@@ -667,7 +669,10 @@ class SessionService:
             targets = sorted(by_target)
             if len(targets) > 1:
                 refs = tuple(
-                    sorted(item.id for group in by_target.values() for item in group)
+                    sorted(
+                        min(group, key=lambda item: item.id).id
+                        for group in by_target.values()
+                    )
                 )
                 relationship_draft = RelationshipDraft(
                     kind="shared_data",
@@ -681,22 +686,60 @@ class SessionService:
                 )
         for child in observations:
             parent_id = child.observation.parent_entity_id
-            if not parent_id:
+            if not parent_id or child.observation.provenance in {"unknown", "excluded"}:
                 continue
-            parents = entities.get(clean(parent_id), [])
-            refs = tuple(sorted({child.id, *(parent.id for parent in parents)}))
-            if parents and child.id not in {parent.id for parent in parents}:
-                relationship_draft = RelationshipDraft(
-                    kind="parent_child",
-                    observation_ids=refs,
-                    description="A reported parent entity identifier matches the referenced entity.",
-                    provenance="observed",
-                    confidence="high",
-                )
-                discovered[relationship_fingerprint(relationship_draft, refs)] = (
-                    relationship_draft,
-                    refs,
-                )
+            parents = [
+                item
+                for item in entities.get(clean(parent_id), [])
+                if item.id != child.id
+            ]
+            if not parents:
+                continue
+            parent = min(
+                parents,
+                key=lambda item: (
+                    {
+                        "observed": 0,
+                        "stated_requirement": 1,
+                        "inferred": 2,
+                        "hypothesis": 3,
+                    }.get(item.observation.provenance, 4),
+                    item.id,
+                ),
+            )
+            refs = tuple(sorted({child.id, parent.id}))
+            cited = (child.observation, parent.observation)
+            provenances = {item.provenance for item in cited}
+            provenance: Provenance = (
+                "hypothesis"
+                if "hypothesis" in provenances
+                else "inferred"
+                if "inferred" in provenances
+                else "stated_requirement"
+                if "stated_requirement" in provenances
+                else "observed"
+            )
+            confidences: list[Literal["low", "medium", "high"]] = []
+            for evidence_item in cited:
+                if evidence_item.confidence is not None:
+                    confidences.append(evidence_item.confidence)
+            confidence: Literal["low", "medium", "high"] | None = next(
+                (level for level in ("low", "medium", "high") if level in confidences),
+                None,
+            )
+            if provenance == "inferred" and confidence is None:
+                confidence = "low"
+            relationship_draft = RelationshipDraft(
+                kind="parent_child",
+                observation_ids=refs,
+                description="A reported parent entity identifier matches the referenced entity.",
+                provenance=provenance,
+                confidence=confidence,
+            )
+            discovered[relationship_fingerprint(relationship_draft, refs)] = (
+                relationship_draft,
+                refs,
+            )
         return tuple(discovered[key] for key in sorted(discovered))
 
     def observations(self, session_id: str) -> tuple[Observation, ...]:

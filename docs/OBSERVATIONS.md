@@ -94,10 +94,13 @@ The service resolves batch keys to stable observation IDs in the same transactio
 Deterministic discovery is deliberately narrow:
 
 - A `shared_data` relationship is inferred when the same explicit `entity_id` appears in
-  observations attached to more than one target. It cites the participating observations
-  and uses medium confidence. It does not assert persistence or equivalent behavior.
+  observations attached to more than one target. It cites one stable representative
+  observation from each target and uses medium confidence. It does not assert persistence
+  or equivalent behavior.
 - A `parent_child` relationship is recorded when a structured `parent_entity_id` matches
-  another observation's `entity_id`. It cites the child and all matching parent records.
+  another observation's `entity_id`. It cites the child and a matching parent observation.
+  Unknown and excluded children are ignored; the relationship keeps the least certain
+  provenance and confidence among its cited observations.
 - Other relationships are recorded only when supplied by the agent. Domain labels or
   words that happen to appear together never create an edge.
 
