@@ -9,7 +9,7 @@ PR #18 integrated session-scoped observations, relationships, structured input d
 
 ## Decision
 
-Add a pure invariant registry and bounded variation planner, then compose their candidates with the existing catalog output in a reusable Python service. Keep catalog `Hypothesis` results intact, return a common investigation envelope with stable references, and expose no new MCP tools in this phase. Make a revision-consistent observation snapshot containing the session charter and scope so candidate generation cannot widen authorization.
+Add a pure invariant registry and bounded variation planner, then compose their candidates with the existing catalog output in a reusable Python service. Keep catalog `Hypothesis` results intact, return a common investigation envelope with stable references, and expose no new MCP tools in this phase. Make a revision-consistent observation snapshot containing the session charter and scope so candidate generation cannot widen authorization. Check each cited session observation against its target's component and operation scope, and drop relationships with out-of-scope citations.
 
 Classify candidates as ready, conditional, context discovery or inapplicable. Keep requirement-backed oracles distinct from observed relationships and exploratory comparisons. Require explicit idempotency wording before treating repetition as an invariant. Require safe interruption authorization and a recovery rule before suggesting an interruption test. Unknown constraints remain assumptions or discovery needs.
 

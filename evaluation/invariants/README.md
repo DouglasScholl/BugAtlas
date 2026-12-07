@@ -29,7 +29,7 @@ results. Candidate oracle provenance counts are 36 catalog-rule, 34
 observed-relationship, 6 stated-requirement and 4 exploratory. All nine
 variation kinds appear. Median estimated setup plus verification is 2 units;
 median candidate payload is 16,526 bytes and maximum is 19,967 bytes. Median
-planning latency is 25.146 ms. Two variation assumptions are explicitly
+planning latency is 24.49 ms. Two variation assumptions are explicitly
 disclosed in the fixture output. Every case stores concrete observation records
 and structured dimensions directly in its JSON fixture; the evaluator uses the
 expected-family label only to score output and never reads invariant
