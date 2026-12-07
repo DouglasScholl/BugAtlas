@@ -26,3 +26,15 @@ for root-cause evidence, metrics, regressions and limitations.
 The Windows package failure root cause is confirmed in [Windows CI findings](WINDOWS_CI.md).
 The implementation's Linux-local checks do not resolve the blocker: hosted Windows, Linux,
 and macOS package checks must pass on the Phase 09.4.4 pull request.
+
+## Phase 09.4.6 follow-up backlog
+
+| ID | Finding | Disposition | Follow-up |
+| --- | --- | --- | --- |
+| IMP-014 | Exploratory reports need a durable model for partial observations and functional relationships. | Phase 09.4.6.2 introduces persistent provenance-aware observation and relationship records with narrow structured discovery. | Evaluate through human-reviewed fictional scenarios; do not infer effectiveness from structural tests. |
+| IMP-015 | Input variation and invariant checks need observed dimensions before they can be grounded. | This phase records supported values, boundaries, equivalence classes and operation sequences. | Design bounded systematic and combinatorial variation with explicit scope and invariant evidence. |
+| IMP-016 | Browser observations may omit useful rendered or underlying visibility. | No direct browser integration is added. | Investigate what rendered, network, storage and accessibility evidence existing authorized tools can expose safely. |
+| IMP-017 | Synthetic state-changing actions need clearer authorization boundaries. | No synthetic operation is executed by this phase. | Define explicit setup, mutation, cleanup and authorization rules before future recommendations or execution. |
+
+See the [observation schema](OBSERVATIONS.md). The three earlier pilots are descriptive and
+do not show comparative effectiveness.

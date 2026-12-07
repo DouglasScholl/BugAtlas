@@ -15,6 +15,7 @@ Use the [handoff template](../../templates/HANDOFF.md) to record a transfer. Kee
 | TASK-008 | [Installation and onboarding documentation](#task-008--installation-and-onboarding-documentation) | `docs/installation-and-onboarding` | 2026-12-04 |
 | TASK-009 | [GitHub presentation and visual identity](#task-009--github-presentation-and-visual-identity) | `docs/github-presentation-and-branding` | 2026-12-04 |
 | TASK-010 | [Packaging and installation experience](#task-010--packaging-and-installation-experience) | `feat/distribution-and-installation` | 2026-12-04 |
+| TASK-015 | [Observation and relationship engine](#task-015--observation-and-relationship-engine) | `feat/observation-relationship-engine` | 2026-12-07 |
 
 ## TASK-001 — Repository bootstrap
 
@@ -167,3 +168,12 @@ Use the [handoff template](../../templates/HANDOFF.md) to record a transfer. Kee
 - Scope — keep the repository private; do not modify Almost Works or start the benchmark.
 - Pull request — [private PR #17](https://github.com/DouglasScholl/BugAtlas/pull/17) is open from `fix/skills-null-manifest-rollback` against `main` at `1fda082`; current head `56bb411`. Runs [47666180657](https://github.com/DouglasScholl/BugAtlas/actions/runs/47666180657) (Python 3.12/3.13/3.14), [47666180743](https://github.com/DouglasScholl/BugAtlas/actions/runs/47666180743) (Windows/Linux/macOS distribution smoke), and [47666180763](https://github.com/DouglasScholl/BugAtlas/actions/runs/47666180763) (both template jobs) passed. No independent human review is recorded yet.
 - Next action — obtain independent human review for PR #17. Do not merge until it passes. Keep the repository private and do not begin the benchmark.
+
+## TASK-015 — Observation and relationship engine
+
+- Task — [TASK-015](TASKS.md#task-015--observation-and-relationship-engine), Phase 09.4.6.2.
+- Owner and branch — current session on `feat/observation-relationship-engine`, based on verified `origin/main` at `b5d4892253d28098f9447d6fa2257f99707bcfa5`.
+- Changes — add session-scoped observation/relationship contracts, SQLite migration 3, a revisioned batch service with stable IDs and deduplication, narrow identity-based relation discovery, portability validation and compact summaries. Public MCP inventory remains unchanged. See [schema guide](../OBSERVATIONS.md) and [ADR 0014](../decisions/0014-observation-relationship-engine.md).
+- Scope — Phase 09.4.6.2 only. Do not implement 09.4.6.3, inspect or change Almost Works, or make a comparative effectiveness claim.
+- Validation — Linux CPython 3.12.14: 260 tests passed, 92% package coverage; Ruff lint/format, strict Mypy, project validators, evaluation smoke, MCP/session smoke, template and path collision checks passed. Wheel and sdist archive checks and outside-checkout smoke passed; Windows/macOS hosted checks remain pending. See the [TASK-015 checkpoint](CHECKPOINTS.md#task-015--observation-and-relationship-engine) for measurements and results.
+- Next action — commit atomic stages, push and open the PR. Wait for hosted checks and independent review; merge only if both permit it.

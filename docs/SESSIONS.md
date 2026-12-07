@@ -21,6 +21,9 @@ index. BugAtlas index builds refuse to replace an identified session database.
 | `findings` | Investigation-linked structured reports |
 | `activities` | Append-only revision history, changes, rationales and reported interaction deltas |
 | `requests` | Local write digests and receipts used to replay exact retries |
+| `observations` | Stable, deduplicated agent-reported facts with session revision provenance |
+| `relationships` | Grounded or explicitly inferred functional links |
+| `relationship_observations` | Same-session evidence references enforced by SQLite foreign keys |
 
 SQLite `application_id` distinguishes the store. Migration 1 creates the five domain
 tables and their links. Migration 2 adds the request ledger. Version changes run inside
@@ -30,6 +33,13 @@ within one transaction. With uncertain delivery, retry the identical request and
 ID. A new request ID is necessary for a deliberate change. A stale revision returns
 `revision_conflict` with the current revision. Transaction failure leaves the prior
 committed state intact. Unsupported or damaged stores return actionable errors for review.
+
+Migration 3 adds the observation and relationship tables without rewriting existing
+session or context documents. Existing migration 1/2 stores upgrade on open. Observation
+writes use the same revision check and request replay ledger; batches and relationships
+commit with their activity record. Older portable exports may omit observation arrays and
+continue to import. New export contents and API contracts are described in the
+[observation guide](OBSERVATIONS.md).
 
 The session store assumes a trusted local filesystem and OS access controls. New stores
 and CLI exports request owner-only file modes on POSIX. Restrict the parent directory

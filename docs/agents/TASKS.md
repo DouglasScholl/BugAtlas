@@ -18,6 +18,7 @@ Allocate sequential IDs such as `TASK-001` in coordination with task owners. Use
 | [TASK-008](#task-008--installation-and-onboarding-documentation) | Installation and onboarding documentation | High | `REVIEW` | Current session | `docs/installation-and-onboarding` | 2026-12-04 |
 | [TASK-009](#task-009--github-presentation-and-visual-identity) | GitHub presentation and visual identity | High | `REVIEW` | Phase 09.2 session | `docs/github-presentation-and-branding` | 2026-12-04 |
 | [TASK-010](#task-010--packaging-and-installation-experience) | Packaging and installation experience (Phase 09.3) | High | `REVIEW` | Phase 09.3 session | `feat/distribution-and-installation` | 2026-12-04 |
+| [TASK-015](#task-015--observation-and-relationship-engine) | Observation and relationship engine (Phase 09.4.6.2) | High | `REVIEW` | Current session | `feat/observation-relationship-engine` | 2026-12-07 |
 
 ## TASK-001 — Repository bootstrap
 
@@ -195,3 +196,11 @@ Markdown lacks atomic claiming. Coordinate claims through the Orchestrator. For 
 - Local validation — CPython 3.12.14: 244 tests passed; Ruff, formatting, strict Mypy, doctor, package-resource, skill, fixture, catalog, rule, hypothesis, retrieval, MCP, session, index and template checks passed. Wheel and sdist outside-checkout smoke passed, including installation, doctor, MCP, index, sessions and skill operations.
 - Hosted validation — PR #16 runs 47596280834 passed the fresh Windows checkout/collision/clean-status step and the Windows, Linux and macOS package installs; its smoke includes doctor. Run 47596280800 passed Python 3.12/3.13/3.14; run 47596280768 passed both template jobs.
 - Integration — private [PR #16](https://github.com/DouglasScholl/BugAtlas/pull/16) merged into `main` at `1fda082`; its review history contains only an automated Codex comment. See TASK-013 for the active rollback follow-up.
+
+## TASK-015 — Observation and relationship engine
+
+- Scope — Phase 09.4.6.2. Add progressive, domain-independent observations and functional relationships to persistent sessions; preserve uncertainty, provenance, evidence handles, scope, revisions, retry behavior and compatibility. Prepare generic input dimensions for later variation without adding hypothesis generation or MCP tools. Do not inspect or modify Almost Works.
+- Base — verified private `origin/main` at `b5d4892253d28098f9447d6fa2257f99707bcfa5`; implementation branch `feat/observation-relationship-engine`.
+- Evidence — [observation schema, semantics and limitations](../OBSERVATIONS.md), [ADR 0014](../decisions/0014-observation-relationship-engine.md), and [verification checkpoint](CHECKPOINTS.md#task-015--observation-and-relationship-engine).
+- Acceptance — compact multi-observation writes, stable IDs and deduplication, contradictory and incomplete facts preserved, relationships cited or explicitly inferred, deterministic identity-based discovery only, SQLite migration and restart/export recovery, scope restriction, generic domain fixtures and prior session tests intact.
+- Status — implementation and local Linux validation are complete. Hosted quality and Windows/macOS package checks, independent review and integration remain pending. No defect-discovery improvement is claimed.
