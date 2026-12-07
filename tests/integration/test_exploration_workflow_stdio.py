@@ -2,6 +2,7 @@
 
 import asyncio
 import json
+import sqlite3
 import sys
 import time
 from datetime import timedelta
@@ -876,5 +877,246 @@ def test_eight_investigation_batch_uses_one_outcome_and_finish_call(
             )
         )
         await _close(transport, client)
+
+    asyncio.run(exercise())
+
+
+def test_fictional_cross_domain_lifecycles_persist_zero_defect_results(
+    tmp_path: Path,
+) -> None:
+    """Exercise the high-level contract with unrelated open application vocabulary."""
+
+    async def exercise() -> None:
+        WORKFLOW_METRICS.update(
+            calls=0, request_bytes=0, response_bytes=0, rejected=0, latency_ms=0.0
+        )
+        domains = (
+            ("e-commerce", "product editor", "line item total", "change quantity"),
+            ("helpdesk", "ticket editor", "priority label", "change priority"),
+            ("CRM", "lead workspace", "lead stage", "move stage"),
+            ("inventory", "stock ledger", "available units", "adjust stock"),
+            ("scheduling", "appointment board", "appointment time", "reschedule"),
+            ("generic CRUD", "access form", "member role", "update role"),
+        )
+        transport, client = await _connect(tmp_path)
+        completed: list[tuple[str, str]] = []
+        investigations_recorded = 0
+        for index, (domain, target, component, operation) in enumerate(domains):
+            start = await _call(
+                client,
+                "start_exploration",
+                {
+                    "request": {
+                        "objective": f"Explore one authorized {domain} update.",
+                        "request_id": f"{index}-start",
+                        "scope": {
+                            "environment": f"fictional disposable {domain} fixture",
+                            "statement": f"The user authorizes a synthetic {operation} in this fixture.",
+                            "targets": [
+                                {
+                                    "label": target,
+                                    "components": [component],
+                                    "operations": [operation],
+                                    "opportunities": [
+                                        {"component": component, "operation": operation}
+                                    ],
+                                }
+                            ],
+                        },
+                    }
+                },
+            )
+            assert start["status"] == "active" and start["revision"] == 2
+
+            exploration = await _call(
+                client,
+                "explore_next",
+                {
+                    "request": {
+                        "session_id": start["session_id"],
+                        "expected_revision": start["revision"],
+                        "request_id": f"{index}-observations",
+                        "remaining_budget": 4,
+                        "observations": {
+                            "observations": [
+                                {
+                                    "key": "before",
+                                    "kind": "attribute",
+                                    "subject": f"{component} before update",
+                                    "detail": "A fictional sample value is displayed.",
+                                    "target": target,
+                                    "component": component,
+                                    "operation": operation,
+                                    "entity_id": f"synthetic-{index}",
+                                    "attribute": "sample value",
+                                    "value": "sample A",
+                                    "evidence": [f"fictional-{index}-before"],
+                                    "dimensions": [
+                                        {
+                                            "name": "sample value",
+                                            "supported_values": [
+                                                "sample A",
+                                                "sample B",
+                                            ],
+                                        }
+                                    ],
+                                },
+                                {
+                                    "key": "save",
+                                    "kind": "operation",
+                                    "subject": f"save {component}",
+                                    "target": target,
+                                    "component": component,
+                                    "operation": operation,
+                                    "entity_id": f"synthetic-{index}",
+                                    "evidence": [f"fictional-{index}-save"],
+                                },
+                            ],
+                            "relationships": [
+                                {
+                                    "kind": "operation_sequence",
+                                    "observation_keys": ["before", "save"],
+                                    "description": "Saving the sample update should preserve the displayed value.",
+                                    "provenance": "observed",
+                                }
+                            ],
+                        },
+                    }
+                },
+            )
+            candidates = [
+                item
+                for item in exploration["candidates"]
+                if item["state"] == "ready" and item["investigation_id"]
+            ]
+            assert candidates, (
+                f"No grounded candidate for fictional {domain}: {exploration}"
+            )
+            assert all(item["procedure"] for item in candidates)
+            assert exploration["observation_count"] == 2
+
+            outcome = await _call(
+                client,
+                "record_outcomes",
+                {
+                    "request": {
+                        "session_id": start["session_id"],
+                        "expected_revision": exploration["revision"],
+                        "request_id": f"{index}-passed",
+                        "outcomes": [
+                            {
+                                "candidate_id": item["id"],
+                                "outcome": "passed",
+                                "observations": [
+                                    "The fictional sample value remained consistent after reopening."
+                                ],
+                                "evidence": [
+                                    {
+                                        "reference": f"fictional-{index}-after-{candidate_index}",
+                                        "observation": "The sample value remained consistent.",
+                                    }
+                                ],
+                                "executed_variations": [
+                                    item["variations"][0]["id"]
+                                    if item["variations"]
+                                    else f"update {component}, save, reopen"
+                                ],
+                                "interactions": 3,
+                                "agent_effort_seconds": 20,
+                            }
+                            for candidate_index, item in enumerate(candidates)
+                        ],
+                    }
+                },
+            )
+            assert outcome["recorded"] == len(candidates)
+            investigations_recorded += outcome["recorded"]
+            next_plan = await _call(
+                client,
+                "explore_next",
+                {"request": {"session_id": start["session_id"], "remaining_budget": 4}},
+            )
+            assert not (
+                {item["id"] for item in candidates}
+                & {item["id"] for item in next_plan["candidates"]}
+            )
+            finish = await _call(
+                client,
+                "finish_exploration",
+                {
+                    "request": {
+                        "session_id": start["session_id"],
+                        "expected_revision": next_plan["revision"],
+                        "request_id": f"{index}-finish",
+                        "acknowledge_unresolved": True,
+                    }
+                },
+            )
+            assert finish["completed"]
+            assert finish["report"]["findings"] == []
+            assert (
+                finish["report"]["checkpoint"]["session"]["revision"]
+                == finish["revision"]
+            )
+            assert finish["report"]["coverage"]["counts"]["evaluated"] == 1
+            assert isinstance(finish["unresolved"], list)
+            completed.append((domain, start["session_id"]))
+
+        assert WORKFLOW_METRICS["calls"] == 30
+        assert WORKFLOW_METRICS["rejected"] == 0
+        await _close(transport, client)
+
+        with sqlite3.connect(tmp_path / "sessions.sqlite3") as db:
+            for domain, session_id in completed:
+                session_document = db.execute(
+                    "SELECT document FROM sessions WHERE id = ?", (session_id,)
+                ).fetchone()[0]
+                observation_count = db.execute(
+                    "SELECT count(*) FROM observations WHERE session_id = ?",
+                    (session_id,),
+                ).fetchone()[0]
+                relationship_count = db.execute(
+                    "SELECT count(*) FROM relationships WHERE session_id = ?",
+                    (session_id,),
+                ).fetchone()[0]
+                investigation_rows = db.execute(
+                    "SELECT document FROM investigations WHERE session_id = ?",
+                    (session_id,),
+                ).fetchall()
+                assert observation_count == 2, domain
+                assert relationship_count == 1, domain
+                investigations = [json.loads(row[0]) for row in investigation_rows]
+                assert any(item["outcome"] == "passed" for item in investigations), (
+                    domain
+                )
+                assert all(
+                    item["outcome"] in {"passed", "not_evaluated"}
+                    for item in investigations
+                ), domain
+                assert all(
+                    item["executed_variations"]
+                    for item in investigations
+                    if item["outcome"] == "passed"
+                ), domain
+                finding_count = db.execute(
+                    "SELECT count(*) FROM findings WHERE session_id = ?", (session_id,)
+                ).fetchone()[0]
+                assert json.loads(session_document)["status"] == "completed", domain
+                assert finding_count == 0, domain
+
+        print(
+            "CROSS_DOMAIN_MCP_METRICS "
+            + json.dumps(
+                {
+                    **WORKFLOW_METRICS,
+                    "bugatlas_calls": WORKFLOW_METRICS["calls"],
+                    "domains": len(domains),
+                    "admin_calls": 0,
+                    "candidate_detail_requests": 0,
+                    "investigations_recorded": investigations_recorded,
+                },
+                sort_keys=True,
+            )
+        )
 
     asyncio.run(exercise())

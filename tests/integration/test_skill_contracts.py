@@ -18,6 +18,7 @@ REPO = Path(__file__).resolve().parents[2]
 MCP_REFERENCE = REPO / "skills/bug-discovery/references/bugatlas-mcp.md"
 SESSION_REFERENCE = REPO / "skills/exploratory-testing/references/session-mcp.md"
 CONTEXT_REFERENCE = REPO / "skills/context-analysis/references/context-model.md"
+OBSERVATION_REFERENCE = REPO / "skills/context-analysis/references/observations.md"
 OUTCOME_REFERENCE = (
     REPO / "skills/bug-reporting/references/outcomes-and-finalization.md"
 )
@@ -50,7 +51,12 @@ def test_documented_mcp_inventory_examples_and_resources(tmp_path: Path) -> None
             for token in markdown.parse(path.read_text(encoding="utf-8"))
             if token.type == "fence" and token.info == "json"
         ]
-        for path in (MCP_REFERENCE, CONTEXT_REFERENCE, OUTCOME_REFERENCE)
+        for path in (
+            MCP_REFERENCE,
+            CONTEXT_REFERENCE,
+            OBSERVATION_REFERENCE,
+            OUTCOME_REFERENCE,
+        )
     }
     assert all(len(items) == 1 for items in examples.values())
 
@@ -98,6 +104,16 @@ def test_documented_mcp_inventory_examples_and_resources(tmp_path: Path) -> None
                 }
             )
             assert len(validated_batch.observations) == 4
+            progressive_batch = examples[OBSERVATION_REFERENCE][0]
+            assert set(progressive_batch) == {"observations", "relationships"}
+            validated_progressive_batch = ObservationBatch.model_validate(
+                {
+                    **progressive_batch,
+                    "expected_revision": 1,
+                    "request_id": "observation-example-1",
+                }
+            )
+            assert len(validated_progressive_batch.observations) == 4
             outcome_request = {
                 "session_id": "SES-00000000000000000000000000000000",
                 "expected_revision": 7,

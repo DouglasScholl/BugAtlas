@@ -2,7 +2,9 @@
 
 from datetime import UTC, datetime
 
-from bugatlas.adaptive_planning import adapt_plan
+import pytest
+
+from bugatlas.adaptive_planning import adapt_plan, recover_registered_followup
 from bugatlas.hypothesis_planner import HypothesisPlan, InvestigationCandidate
 from bugatlas.input_variation import VariationCase, VariationPlan
 from bugatlas.sessions.analysis import coverage_for, opportunity_id
@@ -292,6 +294,179 @@ def test_interaction_budget_filters_expensive_work_but_keeps_options_diverse() -
         )
         <= 2
     )
+
+
+@pytest.mark.parametrize("status", ("planned", "in_progress", "deferred"))
+def test_active_or_deferred_candidate_is_not_recommended_again(status: str) -> None:
+    original = candidate("8")
+    active = prior("8", "not_evaluated", ()).model_copy(update={"status": status})
+
+    result = adapt_plan(
+        plan(original),
+        bundle((active,)),
+        candidate_limit=3,
+        remaining_interactions=None,
+    )
+
+    assert result.candidates == ()
+
+
+def test_fully_executed_variation_set_has_no_redundant_followup() -> None:
+    original = candidate("9")
+    completed = prior(
+        "9",
+        "passed",
+        ("VAR-00000000000000000001", "VAR-00000000000000000002"),
+    )
+
+    result = adapt_plan(
+        plan(original),
+        bundle((completed,)),
+        candidate_limit=3,
+        remaining_interactions=None,
+    )
+
+    assert result.candidates == ()
+
+
+def test_not_applicable_investigation_does_not_create_an_adaptive_followup() -> None:
+    original = candidate("20")
+    not_applicable = prior("20", "passed", ()).model_copy(
+        update={"outcome": "not_applicable"}
+    )
+
+    result = adapt_plan(
+        plan(original),
+        bundle((not_applicable,)),
+        candidate_limit=3,
+        remaining_interactions=None,
+    )
+
+    assert result.candidates == ()
+
+
+def test_registered_adaptive_followup_recovers_from_persisted_lineage() -> None:
+    original = candidate("10")
+    completed = prior("10", "passed", ("VAR-00000000000000000001",))
+    expected = adapt_plan(
+        plan(original),
+        bundle((completed,)),
+        candidate_limit=3,
+        remaining_interactions=None,
+    ).candidates[0]
+    registered = prior("11", "not_evaluated", ()).model_copy(
+        update={
+            "spec": prior("11", "not_evaluated", ()).spec.model_copy(
+                update={
+                    "source": HypothesisSource(
+                        kind="generated",
+                        hypothesis_id=expected.id,
+                        catalog_fingerprint=FINGERPRINT,
+                    ),
+                    "parent_candidate_id": original.id,
+                }
+            ),
+            "status": "in_progress",
+        }
+    )
+    session = bundle((completed, registered))
+
+    recovered = recover_registered_followup(plan(original), session, expected.id)
+    missing = recover_registered_followup(plan(original), session, "HYP-" + "f" * 24)
+
+    assert recovered is not None
+    assert recovered.id == expected.id
+    assert recovered.parent_candidate_id == original.id
+    assert recovered.strategy == "vary_conditions"
+    assert recovered.variations.cases[0].status == "untested"
+    assert recovered.procedure == original.procedure
+    assert missing is None
+
+
+def test_completed_session_keeps_static_plan_without_adaptive_reordering() -> None:
+    original = candidate("12")
+    completed_session = bundle().model_copy(
+        update={"session": bundle().session.model_copy(update={"status": "completed"})}
+    )
+
+    result = adapt_plan(
+        plan(original),
+        completed_session,
+        candidate_limit=1,
+        remaining_interactions=0,
+    )
+
+    assert result.candidates == (original,)
+
+
+def test_stated_requirement_relationship_is_labeled_as_equivalent_operation_check() -> (
+    None
+):
+    original = candidate("13").model_copy(
+        update={"oracle_provenance": "stated_requirement"}
+    )
+
+    result = adapt_plan(
+        plan(original),
+        bundle(),
+        candidate_limit=1,
+        remaining_interactions=None,
+    )
+
+    assert result.candidates[0].strategy == "compare_equivalent_operations"
+
+
+def test_catalog_and_variation_candidates_get_source_specific_strategy_labels() -> None:
+    catalog_candidate = candidate("14", source="catalog")
+    invariant_candidate = candidate("15", source="invariant")
+
+    result = adapt_plan(
+        plan(catalog_candidate, invariant_candidate),
+        bundle(),
+        candidate_limit=2,
+        remaining_interactions=None,
+    )
+    strategies = {item.id: item.strategy for item in result.candidates}
+
+    assert strategies[catalog_candidate.id] == "explore_functionality"
+    assert strategies[invariant_candidate.id] == "vary_conditions"
+
+
+def test_aggregate_budget_skips_candidate_after_first_selection() -> None:
+    affordable = candidate("16", effort="low").model_copy(
+        update={"score": 80, "deduplication_context": "relationship-a"}
+    )
+    individually_affordable = candidate(
+        "17", effort="high", source="catalog"
+    ).model_copy(update={"score": 80, "deduplication_context": "catalog-b"})
+
+    result = adapt_plan(
+        plan(affordable, individually_affordable),
+        bundle(),
+        candidate_limit=2,
+        remaining_interactions=6,
+    )
+
+    assert [item.id for item in result.candidates] == [affordable.id]
+
+
+def test_selecting_another_functional_area_discloses_the_strategy_switch() -> None:
+    first = candidate("18").model_copy(
+        update={"score": 80, "deduplication_context": "shared_data"}
+    )
+    second = candidate("19", source="catalog").model_copy(
+        update={"score": 80, "deduplication_context": "state_workflow"}
+    )
+
+    result = adapt_plan(
+        plan(first, second),
+        bundle(),
+        candidate_limit=2,
+        remaining_interactions=2,
+    )
+
+    assert len(result.candidates) == 2
+    assert result.candidates[1].strategy == "switch_functional_area"
 
 
 def test_unobserved_registered_target_remains_explicitly_unknown() -> None:
