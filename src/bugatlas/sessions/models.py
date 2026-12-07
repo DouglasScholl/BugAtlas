@@ -505,6 +505,7 @@ EventKind = Literal[
     "interactions_reported",
     "result_recorded",
     "finding_recorded",
+    "observations_recorded",
 ]
 
 
@@ -518,6 +519,23 @@ class Activity(Record):
     timestamp: AwareDatetime
 
 
+class StoredObservation(Record):
+    id: str
+    fingerprint: Annotated[str, StringConstraints(pattern=r"^[0-9a-f]{64}$")]
+    created_revision: Revision
+    updated_revision: Revision
+    document: dict[str, object]
+
+
+class StoredRelationship(Record):
+    id: str
+    fingerprint: Annotated[str, StringConstraints(pattern=r"^[0-9a-f]{64}$")]
+    created_revision: Revision
+    updated_revision: Revision
+    document: dict[str, object]
+    observation_ids: Annotated[tuple[str, ...], Field(max_length=12)]
+
+
 class SessionExport(Record):
     schema_version: Literal["1.0"] = "1.0"
     session: Header
@@ -525,6 +543,10 @@ class SessionExport(Record):
     investigations: Annotated[tuple[Investigation, ...], Field(max_length=100)] = ()
     findings: Annotated[tuple[Finding, ...], Field(max_length=100)] = ()
     activities: Annotated[tuple[Activity, ...], Field(min_length=1, max_length=500)]
+    observations: Annotated[tuple[StoredObservation, ...], Field(max_length=1200)] = ()
+    relationships: Annotated[
+        tuple[StoredRelationship, ...], Field(max_length=1200)
+    ] = ()
 
 
 class Opportunity(Record):

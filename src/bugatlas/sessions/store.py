@@ -17,6 +17,8 @@ from .models import (
     Header,
     Investigation,
     SessionExport,
+    StoredObservation,
+    StoredRelationship,
 )
 
 APPLICATION_ID = 0x42534753  # BSGS
@@ -59,6 +61,35 @@ MIGRATIONS = (
             id TEXT PRIMARY KEY, session_id TEXT NOT NULL REFERENCES sessions(id) ON DELETE CASCADE,
             digest TEXT NOT NULL, receipt TEXT NOT NULL
         )""",
+    ),
+    (
+        """CREATE TABLE observations (
+            session_id TEXT NOT NULL REFERENCES sessions(id) ON DELETE CASCADE,
+            id TEXT NOT NULL, fingerprint TEXT NOT NULL,
+            created_revision INTEGER NOT NULL CHECK(created_revision >= 1),
+            updated_revision INTEGER NOT NULL CHECK(updated_revision >= created_revision),
+            document TEXT NOT NULL, PRIMARY KEY(session_id, id),
+            UNIQUE(session_id, fingerprint)
+        )""",
+        """CREATE TABLE relationships (
+            session_id TEXT NOT NULL REFERENCES sessions(id) ON DELETE CASCADE,
+            id TEXT NOT NULL, fingerprint TEXT NOT NULL,
+            created_revision INTEGER NOT NULL CHECK(created_revision >= 1),
+            updated_revision INTEGER NOT NULL CHECK(updated_revision >= created_revision),
+            document TEXT NOT NULL, PRIMARY KEY(session_id, id),
+            UNIQUE(session_id, fingerprint)
+        )""",
+        """CREATE TABLE relationship_observations (
+            session_id TEXT NOT NULL, relationship_id TEXT NOT NULL,
+            observation_id TEXT NOT NULL,
+            PRIMARY KEY(session_id, relationship_id, observation_id),
+            FOREIGN KEY(session_id, relationship_id)
+                REFERENCES relationships(session_id, id) ON DELETE CASCADE,
+            FOREIGN KEY(session_id, observation_id)
+                REFERENCES observations(session_id, id) ON DELETE CASCADE
+        )""",
+        "CREATE INDEX observation_fingerprint ON observations(session_id, fingerprint)",
+        "CREATE INDEX relationship_fingerprint ON relationships(session_id, fingerprint)",
     ),
 )
 SCHEMA_VERSION = len(MIGRATIONS)
@@ -281,6 +312,39 @@ def load_session(db: sqlite3.Connection, session_id: str) -> SessionExport:
                 (session_id,),
             )
         ),
+        observations=tuple(
+            StoredObservation(
+                id=row[0],
+                fingerprint=row[1],
+                created_revision=row[2],
+                updated_revision=row[3],
+                document=json.loads(row[4]),
+            )
+            for row in db.execute(
+                "SELECT id, fingerprint, created_revision, updated_revision, document FROM observations WHERE session_id = ? ORDER BY created_revision, id",
+                (session_id,),
+            )
+        ),
+        relationships=tuple(
+            StoredRelationship(
+                id=row[0],
+                fingerprint=row[1],
+                created_revision=row[2],
+                updated_revision=row[3],
+                document=json.loads(row[4]),
+                observation_ids=tuple(
+                    link[0]
+                    for link in db.execute(
+                        "SELECT observation_id FROM relationship_observations WHERE session_id = ? AND relationship_id = ? ORDER BY observation_id",
+                        (session_id, row[0]),
+                    )
+                ),
+            )
+            for row in db.execute(
+                "SELECT id, fingerprint, created_revision, updated_revision, document FROM relationships WHERE session_id = ? ORDER BY created_revision, id",
+                (session_id,),
+            )
+        ),
     )
 
 
@@ -346,3 +410,36 @@ def store_session(db: sqlite3.Connection, bundle: SessionExport) -> None:
         insert_finding(db, bundle.session.id, finding)
     for activity in bundle.activities:
         insert_activity(db, bundle.session.id, activity)
+    for observation_data in bundle.observations:
+        db.execute(
+            "INSERT INTO observations VALUES (?, ?, ?, ?, ?, ?)",
+            (
+                bundle.session.id,
+                observation_data.id,
+                observation_data.fingerprint,
+                observation_data.created_revision,
+                observation_data.updated_revision,
+                json.dumps(
+                    observation_data.document, sort_keys=True, ensure_ascii=False
+                ),
+            ),
+        )
+    for relationship_data in bundle.relationships:
+        db.execute(
+            "INSERT INTO relationships VALUES (?, ?, ?, ?, ?, ?)",
+            (
+                bundle.session.id,
+                relationship_data.id,
+                relationship_data.fingerprint,
+                relationship_data.created_revision,
+                relationship_data.updated_revision,
+                json.dumps(
+                    relationship_data.document, sort_keys=True, ensure_ascii=False
+                ),
+            ),
+        )
+        for observation_id in relationship_data.observation_ids:
+            db.execute(
+                "INSERT INTO relationship_observations VALUES (?, ?, ?)",
+                (bundle.session.id, relationship_data.id, observation_id),
+            )
