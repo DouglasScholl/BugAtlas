@@ -55,6 +55,29 @@ def test_valid_fixture(knowledge: Path) -> None:
     assert catalog.taxonomy.categories[pattern.category].prefix == "DATA"
 
 
+def test_runtime_observability_patterns_have_oracles_exclusions_and_safe_evidence() -> (
+    None
+):
+    catalog = load_catalog(SOURCE)
+    patterns = {pattern.id: pattern for pattern in catalog.patterns}
+    heuristics = {heuristic.id: heuristic for heuristic in catalog.heuristics}
+
+    response_mismatch = patterns["RECOV-009"]
+    feedback_gap = patterns["RECOV-010"]
+    correlation = heuristics["HEUR-026"]
+    assert response_mismatch.applicability.applies_when
+    assert response_mismatch.applicability.does_not_apply_when
+    assert response_mismatch.oracles[0].basis == "documented_contract"
+    assert any("sanitized" in item.lower() for item in response_mismatch.evidence)
+    assert any("replay" in item.lower() for item in response_mismatch.safety)
+    assert feedback_gap.applicability.applies_when
+    assert feedback_gap.applicability.does_not_apply_when
+    assert feedback_gap.oracles[0].basis == "documented_contract"
+    assert any("MCP" in item for item in feedback_gap.false_positives)
+    assert "resilience" in correlation.compatible_categories
+    assert any("missing entry" in item for item in correlation.limitations)
+
+
 def test_explicit_heuristic_link_survives_category_mismatch(knowledge: Path) -> None:
     edit_yaml(
         knowledge / HEURISTIC,

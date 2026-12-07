@@ -13,6 +13,8 @@ BugAtlas reads original, versioned YAML records for exploratory functional testi
 
 ## Contribute
 
+The current source catalog contains 102 patterns and 26 heuristics under taxonomy/content version `1.0.0`. Runtime observability adds two resilience patterns and one correlation heuristic, each at entry content version `1.0.0`, after comparison with existing partial-persistence, retry, duplicate-effect and recovery guidance; see [pattern notes](patterns/README.md). No shared vocabulary changed, so the taxonomy version remains `1.0.0`.
+
 1. Search the directory names and existing entry names for the proposed failure mechanism or reasoning strategy. Improve a related entry if the mechanism, oracle and investigation already match.
 2. Choose the primary category and allocate an unused ID in its prefix. Allocate a `HEUR` ID for a heuristic. Use the exact ID as the filename with a `.yaml` extension.
 3. Copy the corresponding template. Replace the illustrative values with concise, original guidance and identify the applicable contract, uncertainties, false positives and evidence. Pick controlled terms and add a source only where it supports the method used.

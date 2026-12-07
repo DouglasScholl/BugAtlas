@@ -1,0 +1,69 @@
+id: RECOV-009
+name: Successful HTTP Response Masks Application Failure
+schema_version: '1.0'
+knowledge_version: 1.0.0
+status: active
+review_status: needs_human_review
+category: resilience
+secondary_categories:
+- data_integrity
+description: A successful transport status is presented as operation success although the response or permitted read shows functional failure.
+failure_mechanism: The client treats transport completion as fulfillment of the application operation.
+impact: Users may rely on a change that was rejected or only partly applied.
+risk:
+  default: high
+  rationale: A positive status or success message can hide an unmet functional postcondition.
+applicability:
+  applies_when:
+  - An authorized operation has a documented functional postcondition and response details are safely available.
+  does_not_apply_when:
+  - The response only acknowledges accepted asynchronous work that remains within its documented pending interval.
+  - The operation reports an expected validation result and the interface explains it accurately.
+  components:
+  - form
+  - workflow
+  operations:
+  - create
+  - update
+  - submit
+  conditions:
+  - partial_completion
+  - stale_state
+  domains: []
+signals:
+- A 2xx response carries an application-level failure summary while the interface announces success.
+- The documented result is absent from an authorized read after the stated completion point.
+hypotheses:
+- The client interprets transport success without checking the operation result.
+exploration:
+- Perform one authorized operation on synthetic data and record its visible result.
+- When available without exposing sensitive content, inspect the associated response summary and compare it with the documented postcondition.
+- After the documented completion point, use an ordinary authorized read to check the same entity and intended change.
+oracles:
+- basis: documented_contract
+  check: The operation reaches its documented functional postcondition or clearly reports failure by its completion point.
+  uncertainty: A 2xx status alone does not establish that the application operation succeeded.
+expected_behavior: Transport acceptance, application outcome, user feedback, and the documented result do not contradict one another.
+evidence:
+- Authorized user action and completion point
+- Sanitized method, route, status, and short response summary when available
+- Visible feedback and permitted read-back
+- Relative sequence and reproduction conditions
+false_positives:
+- Accepted asynchronous work may not be complete until its documented terminal state.
+- The application may normalize values or apply a documented eventual-consistency interval.
+- Expected validation failures can use successful transport statuses.
+safety:
+- Use only authorized workflows and synthetic records; retain sanitized evidence handles, not credentials, headers, cookies, tokens, personal information, or full bodies.
+- Do not replay requests, probe endpoints, or infer a server-side cause from status or message alone.
+related_patterns:
+- DATA-001
+- RECOV-004
+related_heuristics:
+- HEUR-005
+- HEUR-013
+tags:
+- response_application_outcome_mismatch
+references:
+- oracles
+- sbtm
