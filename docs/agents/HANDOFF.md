@@ -18,6 +18,7 @@ Use the [handoff template](../../templates/HANDOFF.md) to record a transfer. Kee
 | TASK-015 | [Observation and relationship engine](#task-015--observation-and-relationship-engine) | `feat/observation-relationship-engine` | 2026-12-07 |
 | TASK-016 | [Invariant and hypothesis engine](#task-016--invariant-and-hypothesis-engine) | `feat/invariant-hypothesis-engine` | 2026-12-07 |
 | TASK-017 | [Simplified MCP exploration workflow](#task-017--simplified-mcp-exploration-workflow) | `feat/simplified-mcp-exploration-workflow` | 2026-12-07 |
+| TASK-019 | [Agent Skills Refactoring](#task-019--agent-skills-refactoring) | `refactor/observation-driven-agent-skills` | 2026-12-07 |
 
 ## TASK-001 — Repository bootstrap
 
@@ -216,3 +217,15 @@ Use the [handoff template](../../templates/HANDOFF.md) to record a transfer. Kee
 - Pending — independent human review only. Keep the PR unmerged until independent review permits integration.
 - Constraints — keep repository private. No direct browser execution, no external LLM, no Almost Works source/solution/ground-truth, no package publishing, and no Phase 09.4.6.6.
 - Next action — complete package smoke, commit and push the branch, open the private PR, and record hosted results.
+
+## TASK-019 — Agent Skills Refactoring
+
+- Task — [TASK-019](TASKS.md#task-019--agent-skills-refactoring), Phase 09.4.6.6.
+- Base and branch — verified `origin/main` at `04c2529` (PR #21 merge); `refactor/observation-driven-agent-skills`.
+- Objective — align six agent skills with the four-tool observation-driven, invariant-based and adaptive workflow. Keep primary files concise, put procedures in skill-local references, refresh fictional scenarios and evaluation documentation, synchronize packaged resources, and investigate browser visibility guidance without adding browser integration.
+- Current changes — six primary files have distinct responsibilities; new references cover observation batching, candidate selection, bounded variation, oracle/recovery, outcome/finalization and the compact workflow. Skills document authorized synthetic transitions and host-controlled headed browser configuration; the reported visibility cause remains unresolved. Evaluation fixture expands from 33 to 39 scenarios, with 113 evaluation rows pending review across the three arms and four knowledge-arm cases inapplicable. No behavior runs have been performed.
+- Local validation — Linux CPython 3.12.14: 290 tests passed, 88% total package coverage. Ruff lint/format, strict Mypy, skill/evaluation, catalog/rules, template, package-resource, and 596-path collision checks passed. Hypothesis, retrieval, intelligence, invariant and adaptive offline evaluations passed. Linux wheel/sdist archives validated (367,754/225,410 bytes); outside-checkout smoke passed, including MCP startup, skill install/uninstall, CLI, `uv tool install` and `uvx`.
+- Behavioral status — 39 fictional scenarios and 11 rubric dimensions; 113 planned scenario/arm evaluations remain `not_evaluated`, and four knowledge-assisted rows are `not_applicable`. No autonomous agent runs were performed.
+- Browser visibility — inspected BugAtlas setup guides and skills; they configure Playwright separately and do not set launch mode. Host-side headed mode plus an interactive display is documented where supported. Available information did not reproduce the pilot difference; it remains unresolved.
+- Delivery — commits `18ae335` and `fb9b86d` pushed; private [PR #22](https://github.com/DouglasScholl/BugAtlas/pull/22) is open. Hosted Python 3.12/3.13/3.14, Windows/Linux/macOS distribution, and template/evidence checks pass. The automated contract finding was fixed and answered. No independent human review or merge. Keep repository private and do not proceed to Phase 09.4.6.7.
+- Next action — obtain independent human review. Do not merge without independent review and required checks.

@@ -4,14 +4,14 @@ The [catalog](../knowledge/README.md) holds patterns and heuristics. [Retrieval]
 
 | Skill | Activate for | Main handoff |
 | --- | --- | --- |
-| [exploratory-testing](exploratory-testing/SKILL.md) | A bounded session across a workflow or module | Charter, investigation decisions and session summary |
-| [context-analysis](context-analysis/SKILL.md) | An unfamiliar workflow or an unclear dependency | Compact application map with provenance and query facets |
-| [bug-discovery](bug-discovery/SKILL.md) | A search for functional hypotheses grounded in that context | Prioritized hypotheses, oracles and relevant catalog IDs |
-| [edge-case-analysis](edge-case-analysis/SKILL.md) | A boundary, state change, interruption or feature interaction worth examining | Small set of discriminating comparisons |
-| [bug-investigation](bug-investigation/SKILL.md) | A known symptom that needs validation | Sourced oracle, observations, classification and evidence |
-| [bug-reporting](bug-reporting/SKILL.md) | A request to communicate a finding from evidence | Markdown report or JSON document |
+| [exploratory-testing](exploratory-testing/SKILL.md) | A bounded adaptive session across an authorized workflow | Four-tool flow, outcomes, gaps and final checkpoint |
+| [context-analysis](context-analysis/SKILL.md) | Unfamiliar context or a functional relationship | Compact observation batch with provenance and unknowns |
+| [bug-discovery](bug-discovery/SKILL.md) | Choosing what to investigate next | Grounded candidates and a falsifiable comparison |
+| [edge-case-analysis](edge-case-analysis/SKILL.md) | Meaningful input, state, persistence or operation variation | Bounded variations with controlled comparison and oracle |
+| [bug-investigation](bug-investigation/SKILL.md) | A suspicious result needing validation | Reproduction, oracle, classification and evidence |
+| [bug-reporting](bug-reporting/SKILL.md) | Communicating outcomes or finalizing a session | Accurate batched outcomes, limitations and checkpoint |
 
-Only the matching skill needs to load at first. For full sessions, the primary skill hands summaries to the relevant named skills as the workflow progresses. Each skill remains usable independently. If skill composition is unavailable in a host, use the primary workflow's concise guidance or invoke individual skills where the host allows. Supporting references and templates are linked within their own skill folder. The descriptions fit the portable two-field frontmatter and the skills use no client-specific hooks, preapproved tools or required scripts.
+Only the matching skill needs to load at first. A full session normally uses `start_exploration`, `explore_next`, `record_outcomes`, and `finish_exploration`; companion skills and extra tools are optional when their specific work is needed. Supporting procedures and examples are progressive-disclosure references. The descriptions fit portable frontmatter and use no client-specific hooks, preapproved tools or required scripts.
 
 For shared or interrupted work, use the optional persistent session tools. The primary skill
 links their live-schema workflow. Keep one-off requests lightweight and use session-local notes

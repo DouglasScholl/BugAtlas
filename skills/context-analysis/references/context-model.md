@@ -1,37 +1,31 @@
-# Application context
+# Compact application context
 
-Keep a compact map with the following information. Label each relevant claim as:
+Keep a short map of the facts needed to choose a safe and useful next experiment:
 
-- **Observed** — directly seen through an authorized surface.
-- **Specified** — stated in a user or product requirement, with its source.
-- **Inferred** — a supported relationship that still needs verification.
-- **Proposed** — a testing condition, not evidence that the feature exists.
-- **Unknown** — not established by the current context.
-- **Excluded** — explicitly outside authorization or the requested test scope.
+- Objective, authorized targets/operations, exclusions, data limits and budgets.
+- Relevant entities, components, attributes, operations, states and observed transitions.
+- Requirements and their sources, constraints, boundaries and completion points.
+- Supported functional relationships, dependencies, derived values and persistence reads.
+- Important unknowns and unanswered questions.
 
-- Objective, authorized surface and exclusions, including workflows not represented by canonical operations.
-- Components and permitted actions grouped by feature.
-- Starting state, relevant transitions and dependent inputs or representations.
-- Rules and sources, boundary conditions and observable completion points.
-- Where values are stored or can be read back through supported workflows.
-- Synthetic data constraints, inferred relationships and important unknowns.
+At claim level, distinguish `observed`, `stated_requirement`, `inferred`, `hypothesis`, `unknown`, and `excluded`. Keep contradictions separate. Give confidence and rationale for inferences. A domain label does not imply unseen workflows such as billing or refunds. Unknown terminology may remain free text; a taxonomy warning is not proof of absence.
 
-Maintain provenance at the claim level in this map. The retrieval query accepts a compact `origins` mapping with `observed`, `specified`, `inferred` or `unknown` values. When a facet mixes sources, summarize provenance in the map and omit a misleading aggregate origin. A generic domain name does not imply billing, refunds, subscriptions, administration or another unseen workflow. Unknowns belong in the summary. Use free text for a useful term that has no confirmed vocabulary mapping; a taxonomy warning is not evidence that the feature is absent. Keep authorization exclusions in the charter and query when the structured operation or component is recognized.
+## Example batch
 
-Illustrative `search_bug_patterns` arguments for a helpdesk edit screen, after seeing a form and Save action and learning the domain from the charter. The description contains synthesized observations and no customer record values.
+Fictional helpdesk edit form. Submit only observations actually supported by the authorized view and source note. In persistent exploration, send a meaningful batch with `start_exploration` or `explore_next` rather than making one administrative write per observation.
 
 ```json
 {
-  "query": {
-    "domains": ["helpdesk"],
-    "components": ["form", "dropdown"],
-    "operations": ["update"],
-    "text": "Ticket category selection changes the visible subcategory options.",
-    "origins": {"domains": "specified", "components": "observed"},
-    "detail": "compact"
-  },
-  "limit": 3
+  "observations": [
+    {"key":"category","kind":"attribute","subject":"Ticket category","target":"Ticket editor","attribute":"category","value":"Network","provenance":"observed","evidence":["screen-2"]},
+    {"key":"subcategory","kind":"attribute","subject":"Ticket subcategory options","target":"Ticket editor","attribute":"subcategory","value":"Options changed after category selection","provenance":"observed","evidence":["screen-3"]},
+    {"kind":"constraint","subject":"Only valid category and subcategory pairs may be saved","provenance":"stated_requirement","evidence":["product-note-1"]},
+    {"kind":"note","subject":"Whether the pair remains valid after reopening","provenance":"unknown"}
+  ],
+  "relationships": [
+    {"kind":"dependent_attribute","observation_keys":["category","subcategory"],"description":"The visible subcategory options changed after category selection.","provenance":"observed"}
+  ]
 }
 ```
 
-If the suspected dependency remains unobserved, label it as an inference and use a hypothesis when testing it. Keep authorization rules outside retrieval too. Vocabulary and exclusions guide search, while the charter governs execution.
+Standalone catalog retrieval is optional only when a specific knowledge lookup can change a focused decision. Prefer the high-level exploration plan for session work. Do not call taxonomy tools to force every observation into fixed labels, and do not repeat searches when context is unchanged.

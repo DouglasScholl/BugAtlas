@@ -9,13 +9,18 @@ from jsonschema.exceptions import ValidationError
 from markdown_it import MarkdownIt
 from mcp.shared.memory import create_connected_server_and_client_session
 
+from bugatlas.exploration_workflow import OutcomeBatchInput
 from bugatlas.knowledge import load_catalog
 from bugatlas.mcp_server import ServerConfig, create_server
+from bugatlas.sessions.observations import ObservationBatch
 
 REPO = Path(__file__).resolve().parents[2]
 MCP_REFERENCE = REPO / "skills/bug-discovery/references/bugatlas-mcp.md"
 SESSION_REFERENCE = REPO / "skills/exploratory-testing/references/session-mcp.md"
 CONTEXT_REFERENCE = REPO / "skills/context-analysis/references/context-model.md"
+OUTCOME_REFERENCE = (
+    REPO / "skills/bug-reporting/references/outcomes-and-finalization.md"
+)
 
 
 def test_documented_mcp_inventory_examples_and_resources(tmp_path: Path) -> None:
@@ -39,13 +44,15 @@ def test_documented_mcp_inventory_examples_and_resources(tmp_path: Path) -> None
         for item in token.children or []
         if item.type == "code_inline" and item.content.startswith("bugatlas://")
     }
-    examples = [
-        json.loads(token.content)
-        for path in (MCP_REFERENCE, CONTEXT_REFERENCE)
-        for token in markdown.parse(path.read_text(encoding="utf-8"))
-        if token.type == "fence" and token.info == "json"
-    ]
-    assert len(examples) == 2
+    examples = {
+        path: [
+            json.loads(token.content)
+            for token in markdown.parse(path.read_text(encoding="utf-8"))
+            if token.type == "fence" and token.info == "json"
+        ]
+        for path in (MCP_REFERENCE, CONTEXT_REFERENCE, OUTCOME_REFERENCE)
+    }
+    assert all(len(items) == 1 for items in examples.values())
 
     async def exercise() -> None:
         server = create_server(
@@ -75,15 +82,33 @@ def test_documented_mcp_inventory_examples_and_resources(tmp_path: Path) -> None
             } == {"exploratory_testing_brief"}
             tool = tools["search_bug_patterns"]
             assert tool.outputSchema is not None
-            for arguments in examples:
-                Draft202012Validator(tool.inputSchema).validate(arguments)
-                result = await session.call_tool(tool.name, arguments)
-                assert not result.isError, result.content
-                assert result.structuredContent is not None
-                Draft202012Validator(tool.outputSchema).validate(
-                    result.structuredContent
-                )
-                assert result.structuredContent["metadata"]["detail"] == "compact"
+            arguments = examples[MCP_REFERENCE][0]
+            Draft202012Validator(tool.inputSchema).validate(arguments)
+            result = await session.call_tool(tool.name, arguments)
+            assert not result.isError, result.content
+            assert result.structuredContent is not None
+            Draft202012Validator(tool.outputSchema).validate(result.structuredContent)
+            assert result.structuredContent["metadata"]["detail"] == "compact"
+            batch = examples[CONTEXT_REFERENCE][0]
+            validated_batch = ObservationBatch.model_validate(
+                {
+                    **batch,
+                    "expected_revision": 1,
+                    "request_id": "context-example-1",
+                }
+            )
+            assert len(validated_batch.observations) == 4
+            outcome_request = {
+                "session_id": "SES-00000000000000000000000000000000",
+                "expected_revision": 7,
+                "request_id": "tickets-outcomes-02",
+                **examples[OUTCOME_REFERENCE][0],
+            }
+            validated_outcomes = OutcomeBatchInput.model_validate(outcome_request)
+            assert len(validated_outcomes.outcomes) == 2
+            Draft202012Validator(tools["record_outcomes"].inputSchema).validate(
+                {"request": outcome_request}
+            )
 
     asyncio.run(exercise())
 

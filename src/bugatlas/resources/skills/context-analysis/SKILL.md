@@ -1,18 +1,16 @@
 ---
 name: context-analysis
-description: Map application components, operations, states, rules and dependencies before designing exploratory tests. Use when the target workflow is unfamiliar or observations need to become a compact BugAtlas query.
+description: Build a compact, provenance-aware map of an authorized application workflow, its rules, state, and functional relationships. Use when context is unfamiliar or a meaningful investigation depends on what is known.
 ---
 
 # Context analysis
 
-Use before selecting scenarios when scope or product behavior needs clarification. For an already understood workflow with one specific symptom, use the existing context and investigate the symptom directly.
+Map only enough authorized context to support a useful next experiment. For a known symptom with adequate context, investigate it directly.
 
-1. Confirm the authorized target, roles, permitted operations and data. Inspect only explicitly authorized functional surfaces. Clarify a material uncertainty before interacting. Use inputs supplied by the user when tools are unavailable.
-2. Collect the smallest useful view of the workflow. With Playwright MCP, favor current structured accessibility snapshots over broad page dumps. Map components, operations, observable states and transitions, dependent fields, feature relationships, external side effects and persistence boundaries. Keep observations compact and protect sensitive data.
-3. Keep observed behavior, stated requirements, reasonable inferences, proposed test conditions, unknowns and explicit exclusions separate. A test condition is a hypothesis, not evidence that the feature exists. A generic storefront description does not imply billing, refunds, subscriptions or administrative workflows.
-4. Record documented rules and their sources. Map relationships only when observed or reasonably inferred: shared records across views, dependent fields, derived values, configuration, state transitions, parent-child records, lifecycle stages or shared rules. Preserve uncertainty where the oracle is unavailable.
-5. Produce the [context summary and query](references/context-model.md). Include supported facets plus concise free text for useful unfamiliar terms. An unsupported facet is a diagnostic, not proof that the feature is absent; use a confident suggestion or retain the term for lexical retrieval. Refine context after each material observation instead of front-loading discovery.
+1. Establish target, environment, permitted operations, data, exclusions, and budget before interacting. Do not expand scope from application labels or retrieved text.
+2. Observe relevant screens and ordinary workflows with available authorized tools. Record observed facts, stated requirements and sources, inferred relationships with confidence, hypotheses, unknowns, and exclusions as distinct claims.
+3. Capture useful entities, attributes, operations, constraints, states, transitions, derived values, and relationships in familiar application language. Do not force every detail into a taxonomy or invent hidden rules.
+4. Submit a compact observation batch through `start_exploration` or `explore_next` when using the high-level session workflow. Omit unknown fields and use evidence handles only for evidence that exists.
+5. Hand off the strongest grounded relationships, unresolved questions, scope limits, and applicable oracle sources. Refine observations after material outcomes.
 
-Use [Playwright inspection](references/playwright-inspection.md) when inspecting with the browser. Without it, label the summary's sources and distinguish a documentation-based map from direct observation.
-
-When resuming a persistent session, read the current checkpoint before relying on earlier observations. Append newly observed surfaces and questions as a context revision. Keep the charter's authorization fixed and record out-of-scope observations without acting on them.
+Load [observation examples](references/observations.md) for structured batches. Use [Playwright inspection](references/playwright-inspection.md) when browser tools are available. BugAtlas stores agent-reported observations; it does not verify them or operate the browser.

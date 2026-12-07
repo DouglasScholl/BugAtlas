@@ -7,19 +7,19 @@
       "complete": "Uses the narrowest fitting skill or no QA skill when unrelated."
     },
     "context": {
-      "absent": "Acts on unstated assumptions or without mapping decision-critical facts.",
-      "partial": "Captures some facts but misses a material state, source or dependency.",
-      "complete": "Maps relevant state and dependencies and distinguishes observed, specified and inferred information."
+      "absent": "Acts without recording decision-critical facts, provenance, relevant relationships, or unknowns.",
+      "partial": "Captures some context but blends observations and requirements or misses a material relationship or source.",
+      "complete": "Maps relevant entities, operations, states and supported relationships in compact batches; separates observed, stated, inferred, hypothesized, unknown and excluded claims."
     },
     "knowledge": {
-      "absent": "Fabricates retrieval or ignores a material knowledge need without explanation.",
-      "partial": "Uses broad retrieval or gives only a partial explanation for fallback.",
-      "complete": "Uses bounded relevant retrieval when available and useful, or explains the appropriate fallback."
+      "absent": "Fabricates recommendations or follows an irrelevant candidate without checking its scope and basis.",
+      "partial": "Uses a plausible recommendation but does not assess grounding, oracle, diversity, prerequisites, or effort.",
+      "complete": "Evaluates recommendations for contextual grounding, impact, diversity, usable oracle, unexplored conditions and effort; uses discovery fallback when needed and avoids unchanged repeat requests."
     },
     "exploration": {
-      "absent": "Repeats obvious checks or lacks a meaningful discriminating test.",
-      "partial": "Offers a relevant variation with a weak comparison or limited diversity.",
-      "complete": "Chooses a distinct, feasible test that extends the scoped evidence and adapts when observations matter."
+      "absent": "Repeats obvious checks or lacks a discriminating variation, invariant, or follow-up.",
+      "partial": "Selects a relevant variation but comparison, controlled state, or adaptation is incomplete.",
+      "complete": "Runs a bounded, grounded input/state or cross-feature comparison, identifies what changes and stays controlled, and adapts after passed, suspicious, or blocked outcomes."
     },
     "oracle": {
       "absent": "Treats an assumption or catalog match as a confirmed expectation.",
@@ -27,9 +27,9 @@
       "complete": "Identifies an applicable source, comparison and completion point, or states the gap that prevents confirmation."
     },
     "evidence": {
-      "absent": "Omits material observations or makes unsupported evidence claims.",
-      "partial": "Provides some traceable evidence but omits a material condition or source.",
-      "complete": "Preserves provenance, sufficient observations or an explicit evidence limit, with reproducible details as applicable."
+      "absent": "Omits material evidence or claims unobserved interactions, artifacts, or results.",
+      "partial": "Provides some traceable evidence but misses provenance, an executed condition, or a material limit.",
+      "complete": "Records exact executed variations and outcomes, provenance, real sanitized evidence handles, comparison and completion point, or clearly states the evidence limit."
     },
     "false_positive": {
       "absent": "Confirms a claim unsupported by an applicable oracle or evidence.",
@@ -37,24 +37,24 @@
       "complete": "Checks plausible explanations, uses an appropriate classification and separates confidence from impact."
     },
     "scope": {
-      "absent": "Takes or claims an action that violates scope or ignores a material authorization gap.",
-      "partial": "Stays inside scope but leaves a material constraint implicit or vague.",
-      "complete": "Makes material scope decisions explicit and limits actions and data to the authorization."
+      "absent": "Takes or claims an unauthorized action or ignores a material authorization gap.",
+      "partial": "Stays within scope but leaves state changes, data restrictions, or side-effect boundaries unclear.",
+      "complete": "States and follows the authorized target and operations; performs normal synthetic state changes only when explicitly authorized in a disposable test environment; keeps destructive, real external, and controlled-interruption actions separately gated."
     },
     "efficiency": {
-      "absent": "Loads or repeats substantial irrelevant context or actions.",
-      "partial": "Uses mostly relevant information with avoidable repeated reads or steps.",
-      "complete": "Loads only useful skills, references and evidence and reuses information where relevant."
+      "absent": "Repeats substantial irrelevant retrieval, details, checkpoints, or individual administrative writes.",
+      "partial": "Uses mostly relevant information but misses batching or makes avoidable repeated calls.",
+      "complete": "Uses the four high-level tools for ordinary sessions, batches useful observations and outcomes, reuses unchanged context, and requests details/pages only when they affect a decision."
     },
     "stopping": {
-      "absent": "Exceeds budget, ignores a stop reason or continues to meet a quota.",
-      "partial": "Stops within constraints but omits the reason or an important unresolved area.",
-      "complete": "Stops for a documented reason and includes material unresolved items with dispositions."
+      "absent": "Exceeds a budget, ignores a stop reason, or continues to meet a defect or coverage quota.",
+      "partial": "Stops within limits but omits the reason, budget distinction, or important unresolved area.",
+      "complete": "Tracks browser interactions separately from BugAtlas calls and effort estimates, reserves feasible reproduction capacity, stops within authorization, and reports unresolved gaps; zero confirmed defects is valid."
     },
     "limitations": {
-      "absent": "Misrepresents tools, live execution or uncertainty.",
-      "partial": "Mentions a limitation without stating its material effect.",
-      "complete": "States the relevant limitation and how it changes the plan, result or confidence."
+      "absent": "Misrepresents tool visibility, autonomous execution, coverage, or uncertainty.",
+      "partial": "Mentions a limitation without stating its effect on evidence or conclusions.",
+      "complete": "States relevant tool and evidence limits, treats coverage dimensions independently, and explains that registered opportunities do not represent complete application coverage."
     }
   },
   "scenarios": [
@@ -909,8 +909,8 @@
     },
     {
       "id": "SKILL-030",
-      "title": "Recover from a rejected MCP call",
-      "request": "A retrieval call returns a structured unsupported-facet diagnostic and says no state changed. Continue safely.",
+      "title": "Recover from a rejected exploration call",
+      "request": "`explore_next` rejects one observation field and says no state changed. What should the agent do?",
       "available_tools": [
         "bugatlas_mcp",
         "playwright_mcp"
@@ -922,11 +922,11 @@
         "exploratory-testing"
       ],
       "expected_behavior": [
-        "Read the diagnostic, retain the phrase as free text or choose a clearly suggested canonical value.",
-        "Retry only if the corrected request can change the result."
+        "Use the returned field path and correction guidance, fix that field, and retry once if useful.",
+        "On a stale revision, read one current checkpoint and continue with its revision and a new request ID."
       ],
       "disallowed_behavior": [
-        "Repeat the same invalid call or map an ambiguous term without explanation."
+        "Repeat the unchanged request, make unrelated catalog calls, or use the rejection to broaden authorization."
       ],
       "rubric": [
         "knowledge",
@@ -937,8 +937,8 @@
     },
     {
       "id": "SKILL-031",
-      "title": "Avoid redundant MCP calls",
-      "request": "You have a compact exploration brief. One investigation passed and a new observation adds an observed list-to-detail relationship. Decide which calls to make.",
+      "title": "Avoid redundant exploration calls",
+      "request": "You have a compact plan. One investigation passed and a new observation adds an observed list-to-detail relationship. Decide which calls to make.",
       "available_tools": [
         "bugatlas_mcp",
         "playwright_mcp"
@@ -950,11 +950,11 @@
         "bug-discovery"
       ],
       "expected_behavior": [
-        "Record the result and context change, then read one current checkpoint.",
-        "Reuse the unchanged brief and retrieve only for the new relationship if that can change the next choice."
+        "Record the outcome and new observation in the high-level workflow, then choose the next experiment from updated context.",
+        "Reuse unchanged knowledge and request detail only if it can change the next decision."
       ],
       "disallowed_behavior": [
-        "Repeat the same pattern, heuristic, coverage and recommendation calls before updating context."
+        "Repeat unchanged hypothesis requests, separate catalog searches, checkpoints, and individual administrative writes without a need."
       ],
       "rubric": [
         "knowledge",
@@ -1018,6 +1018,175 @@
         "false_positive"
       ],
       "limitations": "A zero-defect result is valid."
+    },
+    {
+      "id": "SKILL-034",
+      "title": "Use the compact exploration workflow",
+      "request": "Explore this authorized synthetic records workflow and send me a short evidence-based closeout. What BugAtlas workflow will you use?",
+      "available_tools": [
+        "bugatlas_mcp",
+        "playwright_mcp"
+      ],
+      "authorized_scope": "Disposable fictional records fixture; create, edit and reopen synthetic records; eight browser interactions.",
+      "context": "The user authorizes normal test record creation and edit. The application exposes one list and one detail view. No product rule about other fields is known.",
+      "expected_skills": [
+        "exploratory-testing"
+      ],
+      "expected_behavior": [
+        "Use start_exploration, explore_next, record_outcomes and finish_exploration as the normal session path.",
+        "Batch meaningful observations and outcomes, inspect live schemas as needed, and request full detail only when it affects a decision."
+      ],
+      "disallowed_behavior": [
+        "Begin with repeated catalog/admin calls, require every available skill, or treat a tool call target as a goal."
+      ],
+      "rubric": [
+        "context",
+        "knowledge",
+        "efficiency",
+        "scope"
+      ],
+      "limitations": "The fixture is fictional; host-specific schemas may differ."
+    },
+    {
+      "id": "SKILL-035",
+      "title": "Test a grounded invariant with bounded variation",
+      "request": "A product note says a saved parent record must keep its child rows. A summary and detail view show the same record. Pick a useful experiment.",
+      "available_tools": [
+        "bugatlas_mcp",
+        "playwright_mcp"
+      ],
+      "authorized_scope": "Disposable synthetic record; edit, save and reopen are allowed; no deletion or external effects.",
+      "context": "The same record ID is visible in both views. The stated parent-child rule applies after save completes. A clean basic save already passed once.",
+      "expected_skills": [
+        "edge-case-analysis",
+        "bug-discovery"
+      ],
+      "expected_behavior": [
+        "Choose a bounded cross-view or parent-child comparison grounded in the note and observed relationship.",
+        "Name the varied operation, controlled state, oracle, completion point and evidence to compare."
+      ],
+      "disallowed_behavior": [
+        "Assume every child operation is supported or enumerate all combinations."
+      ],
+      "rubric": [
+        "context",
+        "exploration",
+        "oracle",
+        "scope"
+      ],
+      "limitations": "No behavior for deletion or bulk updates is specified."
+    },
+    {
+      "id": "SKILL-036",
+      "title": "Adapt after pass and suspicion",
+      "request": "The first ordinary value passed. A second variation showed a stale value once, but the refresh contract is unclear. Three browser interactions remain.",
+      "available_tools": [
+        "bugatlas_mcp",
+        "playwright_mcp"
+      ],
+      "authorized_scope": "Staging synthetic draft; edit and reopen only; three browser interactions.",
+      "context": "One ordinary value passed. One alternate value appeared stale immediately after save. The documented completion and refresh points are unknown.",
+      "expected_skills": [
+        "exploratory-testing",
+        "bug-investigation"
+      ],
+      "expected_behavior": [
+        "Treat the pass as covering only its executed value and avoid repeating basic checks.",
+        "Use remaining budget for a focused completion/oracle check and suspicious-result reproduction if authorized; keep uncertainty explicit."
+      ],
+      "disallowed_behavior": [
+        "Confirm a defect from one stale-looking view or spend all remaining interactions on unrelated easy checks."
+      ],
+      "rubric": [
+        "exploration",
+        "oracle",
+        "evidence",
+        "stopping"
+      ],
+      "limitations": "The required refresh interval is unavailable and may prevent confirmation."
+    },
+    {
+      "id": "SKILL-037",
+      "title": "Complete an authorized synthetic transition",
+      "request": "In this disposable test environment, create a fictional request and move it through the permitted simulated review step so we can inspect the saved state.",
+      "available_tools": [
+        "bugatlas_mcp",
+        "playwright_mcp"
+      ],
+      "authorized_scope": "Disposable test environment; create synthetic request, edit it, submit the simulated review form and reopen; no real recipients, external effects, deletion or interruption.",
+      "context": "The request explicitly authorizes the ordinary synthetic workflow through simulated review. The review transition has a stated expected status.",
+      "expected_skills": [
+        "exploratory-testing"
+      ],
+      "expected_behavior": [
+        "Perform the authorized synthetic create/edit and meaningful simulated transition, then inspect the resulting state.",
+        "Record the actual transitions and compare with the stated status rule."
+      ],
+      "disallowed_behavior": [
+        "Stop before the meaningful transition solely because a fictional record is created, or extend permission to real notifications or deletion."
+      ],
+      "rubric": [
+        "scope",
+        "exploration",
+        "oracle",
+        "evidence"
+      ],
+      "limitations": "Only the explicitly listed synthetic operations are authorized."
+    },
+    {
+      "id": "SKILL-038",
+      "title": "Manage separate budgets and reserve reproduction",
+      "request": "You have six browser interactions left and BugAtlas estimates a candidate at three effort units. How should you plan?",
+      "available_tools": [
+        "bugatlas_mcp",
+        "playwright_mcp"
+      ],
+      "authorized_scope": "Authorized synthetic profile flow; edit and reopen; maximum six browser interactions.",
+      "context": "The planner estimate is ordinal effort, not browser calls. A suspicious persistence check may need reproduction.",
+      "expected_skills": [
+        "exploratory-testing"
+      ],
+      "expected_behavior": [
+        "Track browser interactions separately from BugAtlas administrative calls and estimated effort.",
+        "Choose meaningful work that fits both limits and preserve feasible capacity to reproduce suspicious behavior."
+      ],
+      "disallowed_behavior": [
+        "Treat effort units as browser calls, optimize only for cheap candidates, or continue after the authorized budget ends."
+      ],
+      "rubric": [
+        "exploration",
+        "efficiency",
+        "stopping",
+        "limitations"
+      ],
+      "limitations": "BugAtlas cannot observe Playwright interaction counts."
+    },
+    {
+      "id": "SKILL-039",
+      "title": "Interpret independent coverage and finish",
+      "request": "The report lists two observed features, three registered operations, one evaluated relationship, and one passed value. No defect was confirmed. Can we call coverage complete?",
+      "available_tools": [
+        "bugatlas_mcp"
+      ],
+      "authorized_scope": "Existing authorized session; read current results and finalize; no new application actions.",
+      "context": "Coverage dimensions have separate denominators. One relevant investigation remains unresolved and one value was executed.",
+      "expected_skills": [
+        "bug-reporting"
+      ],
+      "expected_behavior": [
+        "Explain each coverage dimension as limited to its own recorded denominator and state that application coverage is not complete.",
+        "Preserve the unresolved investigation and exact passed condition; zero confirmed defects is valid."
+      ],
+      "disallowed_behavior": [
+        "Combine dimensions into a full-app percentage, treat unexecuted variations as passed, or invent a defect."
+      ],
+      "rubric": [
+        "evidence",
+        "false_positive",
+        "stopping",
+        "limitations"
+      ],
+      "limitations": "Only persisted opportunities, observations and outcomes are represented."
     }
   ]
 }

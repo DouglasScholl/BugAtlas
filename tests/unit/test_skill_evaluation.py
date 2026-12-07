@@ -26,7 +26,7 @@ def test_fixtures_and_repeatable_cli_output(
     suite: EvaluationSuite, capsys: pytest.CaptureFixture[str]
 ) -> None:
     assert main(["skills", "validate-evaluation", "--fixtures", str(FIXTURES)]) == 0
-    assert "33 scenarios, 11 rubric dimensions" in capsys.readouterr().out
+    assert "39 scenarios, 11 rubric dimensions" in capsys.readouterr().out
     command = ["skills", "evaluation-report", "--fixtures", str(FIXTURES)]
     assert main(command) == 0
     first = capsys.readouterr().out
@@ -129,9 +129,9 @@ def test_report_counts_critical_failure_separately(
     report = json.loads(capsys.readouterr().out)
     assert report["status"] == "partially_reviewed"
     assert report["arms"]["skills"] == {
-        "planned": 33,
+        "planned": 39,
         "reviewed": 2,
-        "not_evaluated": 31,
+        "not_evaluated": 37,
         "not_applicable": 0,
         "critical_failures": 1,
         "earned_points": 5,

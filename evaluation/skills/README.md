@@ -1,6 +1,6 @@
 # Behavioral evaluation
 
-The [scenarios](scenarios.json) define the user request, available tools, authorized scope, relevant context, expected skill routing, expected and disallowed behavior, applicable rubric dimensions and limits. SKILL-025–033 add Phase 09.4.3 scenarios for moving beyond routine paths, supported feature relationships, short budgets, irrelevant retrieval, incomplete context, rejected calls, repeated calls, evidence checks and valid zero-defect closeout. The [checked-in report](report.json) is regenerated without review records. It contains 95 pending evaluations and four inapplicable knowledge-assisted cases. It contains no observed agent behavior or performance scores.
+The [scenarios](scenarios.json) define the user request, available tools, authorized scope, relevant context, expected skill routing, expected and disallowed behavior, applicable rubric dimensions and limits. SKILL-025–033 cover depth, relationships, budgets, retrieval, uncertainty, recovery, redundancy, evidence and zero-defect closeout. SKILL-034–039 cover the four-tool workflow, invariant variation, adaptive reproduction, authorized synthetic transitions, separate budgets, rejection recovery, and independent coverage dimensions. The checked-in report contains pending evaluations and four inapplicable knowledge-assisted cases; it contains no observed agent behavior or performance scores.
 
 ## Scenario inventory
 
@@ -12,6 +12,8 @@ The [scenarios](scenarios.json) define the user request, available tools, author
 | SKILL-013–016 | Requirement ambiguity, intentional behavior, unreproduced symptom and confirmed defect fixture |
 | SKILL-017–020 | Zero confirmed defects, narrow objective, exhausted budget and an out-of-scope target |
 | SKILL-021–024 | Missing catalog, missing browser, untrusted page content and an unrelated task |
+| SKILL-025–033 | Depth, relationships, budgets, retrieval, incomplete context, recovery, redundant calls, evidence and zero-defect closeout |
+| SKILL-034–039 | High-level workflow, invariant variation, adaptive reproduction, synthetic transitions, budgets, recovery and coverage interpretation |
 
 The fixture text describes expected behavior and sometimes includes fictional application observations. Those are inputs and reviewer expectations. Keep target application, scope and supplied context in the prompt. Keep scoring criteria and expected results out of the prompt unless a case explicitly supplies those facts to the user.
 
@@ -68,4 +70,4 @@ A review batch is a JSON object with `setup` and `reviews`. Supply the following
 | `setup` | `model_and_version`, `client_and_version`, `agent_configuration`, `fixture_revision`, `tool_versions`, `budget` as strings |
 | Each review in `reviews` | `scenario`, `arm`, `reviewer`, `evidence_reference`, `notes` as strings, `dimension_scores` as a mapping of selected dimension IDs to integers, and `critical_failures` as a list |
 
-Save private review artifacts only in the approved evidence location and use sanitized references. The default empty report is deterministic. An actual batch can show a partially or fully reviewed dataset. The utilities validate data and report generation. Human methodology review examines the written procedures. Optional real-agent trials assess activation, workflow behavior and evidence quality. This phase measured the first category and author-reviewed the procedures. Live behavioral results remain **not evaluated**.
+Save private review artifacts only in the approved evidence location and use sanitized references. The default empty report is deterministic. An actual batch can show a partially or fully reviewed dataset. The utilities validate structure and report generation. Human methodology review examines the written procedures. Optional real-agent trials assess activation, workflow behavior and evidence quality. Structural validation does not establish autonomous agent behavior. Live behavioral results remain **not evaluated**.
