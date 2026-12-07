@@ -30,7 +30,7 @@ incomplete run in B, and four valid and one failed run in C. The invalid run rec
 fictional reset-verification failure; it is retained, not silently replaced. These
 statuses make paired denominators visibly differ from run-distribution counts.
 
-The benchmark-focused test selection contains 58 tests and passes in 138.00 seconds.
+The benchmark-focused test selection contains 59 tests and passes in 159.73 seconds.
 Coverage is 83% across `benchmark/` (1,496 statements); analytics 87%, evaluator 88%,
 CLI 78%, validator 77%, and schedule 100%. This coverage is separate from the installed
 BugAtlas runtime package coverage. The subprocess-driven lifecycle verifies real CLI
