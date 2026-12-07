@@ -25,12 +25,15 @@ measure usefulness or defect discovery.
 The current Linux CPython 3.12.14 run reports a previous and new median of 5
 candidates, 100% labeled-family availability and contextual grounding, 0
 duplicate candidates, 0 explicit-exclusion violations and deterministic
-results. Candidate oracle provenance counts are 36 catalog-rule, 36
-observed-relationship, 4 stated-requirement and 4 exploratory. All nine
+results. Candidate oracle provenance counts are 36 catalog-rule, 34
+observed-relationship, 6 stated-requirement and 4 exploratory. All nine
 variation kinds appear. Median estimated setup plus verification is 2 units;
-median candidate payload is 16,558 bytes and maximum is 19,999 bytes. Median
-planning latency is about 25 ms. Two variation assumptions are explicitly
-disclosed in the fixture output.
+median candidate payload is 16,526 bytes and maximum is 19,967 bytes. Median
+planning latency is 25.146 ms. Two variation assumptions are explicitly
+disclosed in the fixture output. Every case stores concrete observation records
+and structured dimensions directly in its JSON fixture; the evaluator uses the
+expected-family label only to score output and never reads invariant
+prerequisites to construct its inputs.
 
 These results describe only the supplied fictional development and held-out
 fixtures on this runtime. They do not show real-world defect discovery gains,
