@@ -236,9 +236,8 @@ def coverage_for(bundle: SessionExport) -> Coverage:
         item for item in bundle.investigations if item.spec.source.hypothesis_id
     )
     surface_denominator = len(known_surfaces)
-    finished_surface_numerator = len(
-        finished_opportunities & {item.id for item in records}
-    )
+    known_surface_ids = {item.id for item in known_surfaces}
+    finished_surface_numerator = len(finished_opportunities & known_surface_ids)
     variation_executed = sum(
         variation_status_counts[state]
         for state in ("passed", "failed", "blocked", "inconclusive", "executed")

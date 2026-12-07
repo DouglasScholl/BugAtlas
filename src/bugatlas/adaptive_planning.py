@@ -162,6 +162,29 @@ def _adapt_candidate(
     return None
 
 
+def recover_registered_followup(
+    plan: HypothesisPlan, session: SessionExport, candidate_id: str
+) -> InvestigationCandidate | None:
+    """Rebuild the procedure for a registered adaptive follow-up on detail reads."""
+    for original in plan.candidates:
+        history = _history(original, session.investigations)
+        registered = next(
+            (
+                item
+                for item in history
+                if item.spec.source.hypothesis_id == candidate_id
+            ),
+            None,
+        )
+        if registered is None:
+            continue
+        previous = tuple(item for item in history if item.id != registered.id)
+        recovered = _adapt_candidate(original, previous, session)
+        if recovered is not None and recovered.id == candidate_id:
+            return recovered
+    return None
+
+
 def adapt_plan(
     plan: HypothesisPlan,
     session: SessionExport,

@@ -301,3 +301,53 @@ def test_unobserved_registered_target_remains_explicitly_unknown() -> None:
     assert observed.numerator == 0 and observed.denominator == 1
     assert coverage.unknown_areas
     assert observed.applicability == "partial"
+
+
+def test_not_applicable_opportunities_do_not_inflate_entity_coverage() -> None:
+    load_surface = Surface(target="target_one", component="editor", operation="load")
+    close_surface = Surface(target="target_one", component="editor", operation="close")
+    first = prior("6", "passed", ()).model_copy(
+        update={
+            "surface": SURFACE,
+            "outcome": "not_applicable",
+            "spec": prior("6", "passed", ()).spec.model_copy(
+                update={"opportunity_id": opportunity_id(SURFACE)}
+            ),
+        }
+    )
+    second = prior("7", "passed", ()).model_copy(
+        update={
+            "surface": load_surface,
+            "outcome": "not_applicable",
+            "spec": prior("7", "passed", ()).spec.model_copy(
+                update={"opportunity_id": opportunity_id(load_surface)}
+            ),
+        }
+    )
+    result = bundle((first, second))
+    target = result.session.scope.targets[0].model_copy(
+        update={"operations": ("save", "load", "close")}
+    )
+    scope = result.session.scope.model_copy(update={"targets": (target,)})
+    contexts = (
+        *result.contexts[:-1],
+        result.contexts[-1].model_copy(
+            update={
+                "context": result.contexts[-1].context.model_copy(
+                    update={"surfaces": (load_surface, close_surface)}
+                )
+            }
+        ),
+    )
+    result = result.model_copy(
+        update={
+            "session": result.session.model_copy(update={"scope": scope}),
+            "contexts": contexts,
+        }
+    )
+
+    coverage = coverage_for(result)
+    dimension = coverage.dimensions["entity_operation"]
+    assert dimension.numerator == 0
+    assert dimension.denominator == 1
+    assert dimension.ratio == 0

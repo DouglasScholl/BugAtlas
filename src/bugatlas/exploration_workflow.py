@@ -22,7 +22,7 @@ from pydantic import (
     model_validator,
 )
 
-from .adaptive_planning import adapt_plan
+from .adaptive_planning import adapt_plan, recover_registered_followup
 from .context import ALIASES, Application, Query, slug
 from .heuristic_engine import HeuristicEngine
 from .hypothesis_models import HypothesisQuery
@@ -639,6 +639,14 @@ def register_exploration_tools(
             )
             planning_bundle = sessions.snapshot(request.session_id)
             execution_budget = budget_for(planning_bundle, sessions.clock())
+            if request.detail_candidate_id and not any(
+                item.id == request.detail_candidate_id for item in plan.candidates
+            ):
+                recovered = recover_registered_followup(
+                    plan, planning_bundle, request.detail_candidate_id
+                )
+                if recovered is not None:
+                    plan = plan.model_copy(update={"candidates": (recovered,)})
             if not (
                 request.detail_candidate_id
                 and any(

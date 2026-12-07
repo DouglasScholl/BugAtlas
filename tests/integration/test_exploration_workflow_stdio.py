@@ -391,6 +391,26 @@ def test_complete_workflow_survives_restart_and_batch_retry(tmp_path: Path) -> N
             item["strategy"] == "increase_depth"
             for item in prerequisite_change["candidates"]
         )
+        followup = next(
+            item
+            for item in prerequisite_change["candidates"]
+            if item["strategy"] == "increase_depth"
+        )
+        followup_detail = await _call(
+            client,
+            "explore_next",
+            {
+                "request": {
+                    "session_id": session_id,
+                    "detail_candidate_id": followup["id"],
+                }
+            },
+        )
+        assert followup_detail["detail"]["id"] == followup["id"]
+        assert followup_detail["detail"]["procedure"]
+        assert (
+            followup_detail["detail_investigation_id"] == followup["investigation_id"]
+        )
         finished_candidate_ids = {
             item["candidate_id"]
             for item in outcome["outcomes"]
@@ -448,7 +468,7 @@ def test_complete_workflow_survives_restart_and_batch_retry(tmp_path: Path) -> N
             client, "finish_exploration", completion_request
         )
         assert completion_replay == acknowledged
-        assert WORKFLOW_METRICS["calls"] == 18
+        assert WORKFLOW_METRICS["calls"] == 19
         assert WORKFLOW_METRICS["rejected"] == 3
         print(
             "SCRIPTED_MCP_METRICS "
