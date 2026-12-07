@@ -185,3 +185,7 @@ after selecting the store. SQLite removes linked rows and receipts. Backups and 
 filesystem remnants have separate retention rules.
 
 [Executed recovery demonstration and deterministic evaluation](../evaluation/sessions/README.md) · [ADR 0009](decisions/0009-durable-exploration-sessions.md)
+
+Coverage reports preserve the original opportunity metrics and add independent evidence
+dimensions with denominators, applicability, evidence, limitations, and explicit unknown
+areas. They do not combine dimensions into a universal percentage. See [coverage contracts](HYPOTHESIS_PLANNER.md#multidimensional-coverage).

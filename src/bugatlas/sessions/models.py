@@ -382,6 +382,14 @@ class HypothesisSource(Record):
         return self
 
 
+class PlannedVariation(Record):
+    """A bounded proposed variation retained for later outcome accounting."""
+
+    id: Annotated[str, StringConstraints(pattern=r"^VAR-[0-9a-f]{20}$")]
+    kind: Label
+    dimensions: Annotated[tuple[Label, ...], Field(max_length=8)] = ()
+
+
 class InvestigationSpec(Record):
     opportunity_id: OpportunityID
     hypothesis: Text
@@ -392,6 +400,13 @@ class InvestigationSpec(Record):
     potential_impact: Text | None = None
     cost: Cost = "unknown"
     repeat_rationale: Text | None = None
+    planned_variations: Annotated[
+        tuple[PlannedVariation, ...], Field(max_length=64)
+    ] = ()
+    parent_candidate_id: (
+        Annotated[str, StringConstraints(pattern=r"^HYP-[0-9a-f]{24}$")] | None
+    ) = None
+    planned_relationship_ids: Annotated[tuple[str, ...], Field(max_length=12)] = ()
 
 
 class RegisterInvestigation(Write):
@@ -437,6 +452,7 @@ class Investigation(Record):
     identity: Annotated[str, StringConstraints(pattern=r"^[0-9a-f]{64}$")]
     status: InvestigationStatus = "planned"
     outcome: Outcome = "not_evaluated"
+    outcome_revision: Revision | None = None
     observations: Notes = ()
     evidence: EvidenceNotes = ()
     confidence: Confidence | None = None
@@ -660,6 +676,29 @@ class Metric(Record):
     ratio: float | None
 
 
+class CoverageDimension(Record):
+    """Independent denominator and evidence contract for one coverage view."""
+
+    numerator: int
+    denominator: int
+    ratio: float | None
+    applicability: Literal["applicable", "partial", "unknown", "not_applicable"]
+    evidence: tuple[str, ...] = ()
+    limitations: tuple[str, ...] = ()
+
+
+class VariationCoverage(Record):
+    denominator: int
+    proposed: int
+    executed: int
+    passed: int
+    failed: int
+    blocked: int
+    inconclusive: int
+    untested: int
+    applicability: Literal["applicable", "partial", "unknown", "not_applicable"]
+
+
 class Coverage(Record):
     session_revision: Revision
     context_revision: Revision
@@ -669,6 +708,11 @@ class Coverage(Record):
     counts: dict[OpportunityStatus, int]
     distribution: dict[str, dict[str, dict[OpportunityStatus, int]]]
     opportunities: tuple[Opportunity, ...]
+    dimensions: dict[str, CoverageDimension] = Field(default_factory=dict)
+    unknown_areas: tuple[str, ...] = ()
+    variation_status_counts: dict[str, int] = Field(default_factory=dict)
+    variation_kinds: dict[str, VariationCoverage] = Field(default_factory=dict)
+    variation_dimensions: dict[str, VariationCoverage] = Field(default_factory=dict)
 
 
 class Recommendation(Record):

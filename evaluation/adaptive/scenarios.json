@@ -1,0 +1,28 @@
+{
+  "schema_version": "1.0",
+  "limitations": [
+    "Fictional authored scenarios only; no application, browser, defect, or ground-truth claim.",
+    "Development and held-out cases use disjoint IDs and distinct fictional operation labels.",
+    "Effort values are ordinal planning units, not measured execution time."
+  ],
+  "development": [
+    {"id":"dev-record-save","area":"record editor","outcome":"passed","executed_case":0,"new_observation":false,"budget":4},
+    {"id":"dev-search-filter","area":"search panel","outcome":"suspected_defect","executed_case":1,"new_observation":true,"budget":6},
+    {"id":"dev-workflow-transfer","area":"handoff view","outcome":"blocked","executed_case":null,"new_observation":false,"budget":3},
+    {"id":"dev-state-transition","area":"status board","outcome":"inconclusive","executed_case":0,"new_observation":true,"budget":2},
+    {"id":"dev-derived-value","area":"summary view","outcome":"passed","executed_case":1,"new_observation":false,"budget":5},
+    {"id":"dev-equivalent-action","area":"alternate editor","outcome":"blocked","executed_case":null,"new_observation":true,"budget":6},
+    {"id":"dev-boundary-value","area":"input panel","outcome":"passed","executed_case":0,"new_observation":true,"budget":1},
+    {"id":"dev-operation-order","area":"workflow panel","outcome":"suspected_defect","executed_case":0,"new_observation":false,"budget":6}
+  ],
+  "held_out": [
+    {"id":"held-parent-child","area":"linked records","outcome":"inconclusive","executed_case":1,"new_observation":false,"budget":3},
+    {"id":"held-configuration","area":"preferences view","outcome":"passed","executed_case":2,"new_observation":true,"budget":4},
+    {"id":"held-recovery","area":"draft recovery","outcome":"blocked","executed_case":null,"new_observation":false,"budget":2},
+    {"id":"held-entity-state","area":"status editor","outcome":"suspected_defect","executed_case":2,"new_observation":true,"budget":6},
+    {"id":"held-derived-calculation","area":"totals panel","outcome":"passed","executed_case":0,"new_observation":false,"budget":2},
+    {"id":"held-cross-feature","area":"linked view","outcome":"blocked","executed_case":null,"new_observation":true,"budget":5},
+    {"id":"held-empty-boundary","area":"input dialog","outcome":"inconclusive","executed_case":0,"new_observation":true,"budget":4},
+    {"id":"held-operation-sequence","area":"review flow","outcome":"passed","executed_case":1,"new_observation":false,"budget":3}
+  ]
+}

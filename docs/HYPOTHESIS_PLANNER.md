@@ -68,4 +68,57 @@ uv run --locked python scripts/evaluate-invariants.py --output evaluation/invari
 
 Development and held-out fictional fixtures are separate. The offline comparison passes the same `HypothesisQuery` and observation descriptions to the previous catalog generator and to the new planner. Labels identify intended invariant families, not defects. The report measures candidate availability, family matching, grounding, oracle provenance, variation kinds, duplicates, exclusions, deterministic output, estimated setup/verification count, serialized bytes and local latency. Negative fixtures require no ready result for empty and excluded context.
 
-The fixture judgments are author-written and have not had independent semantic review. The results do not show real-world defect discovery improvement. Latency is a local single-process measurement. The planner cannot decide product-specific requirements, verify evidence, infer hidden business rules, or estimate real execution time. Future adaptive planning remains Phase 09.4.6.5.
+The fixture judgments are author-written and have not had independent semantic review. The results do not show real-world defect discovery improvement. Latency is a local single-process measurement. The planner cannot decide product-specific requirements, verify evidence, infer hidden business rules, or estimate real execution time.
+
+## Adaptive planning and recorded variation outcomes (Phase 09.4.6.5)
+
+The existing planner is followed by one deterministic adaptive ranking pass in
+`explore_next`; this is not a competing planner. The pass uses persisted investigation
+lineage, outcomes, executed variation IDs, scoped observations, candidate source, oracle
+provenance, estimated effort and the agent-reported remaining interaction budget.
+
+Strategies label why a candidate was selected: explore functionality, investigate a
+relationship, vary conditions, increase depth after a prerequisite change, verify a
+suspected defect, compare equivalent operations, or switch to another available source.
+Scores and selection reasons are ordering signals, not calibrated defect probabilities.
+A pass applies only to executed variation IDs. Unexecuted proposals remain available.
+Suspected outcomes yield focused reproduction. Blocked candidates stay suppressed until
+a newer observation shares the cited target and operation scope. Planned and in-progress
+work is not recommended again.
+
+Generated investigations persist up to 64 variation IDs, their kind and input dimensions,
+candidate lineage, and cited relationship IDs. Existing outcome writes store executed IDs,
+so `proposed`, `executed`, `passed`, `failed`, `blocked`, `inconclusive` and `untested`
+states can be recovered after process restart. Legacy free-text variation reports still
+count as agent-reported execution but cannot be assigned to a specific dimension. Values
+remain generic; the planner does not force exhaustive testing.
+
+Candidate effort is an estimate in ordinal units (low/medium/high = 1/3/6). The requested
+shortlist limit is honored up to 20 and defaults to three. If the agent reports a remaining
+interaction budget, the selected candidates fit their aggregate estimated effort where
+possible. This does not observe browser or Playwright calls. Storage/revision limits,
+session planning limits, and agent-reported execution budget remain distinct; MCP
+administrative calls are not browser interactions. Continuing work requires caller
+authorization.
+
+## Multidimensional coverage
+
+Existing opportunity metrics are preserved. `Coverage.dimensions` adds independent
+denominators; no combined percentage is produced:
+
+| Dimension | Denominator | Evidence and limitation |
+| --- | --- | --- |
+| `observed_feature` | Explicit applicable registered opportunities | Matching non-excluded observations; unknown features outside the registered scope are not counted. |
+| `entity_operation` | Explicit applicable registered opportunities | Opportunities linked to finished investigations; does not enumerate all entities or operations. |
+| `functional_relationship` | Persisted observed relationships | Relationships cited by finished generated investigations. |
+| `failure_mechanism` | Persisted investigations | Finished outcomes over registered investigations, not all possible mechanisms. |
+| `executed_variation` | Persisted generated proposals plus legacy reported cases | Matched outcomes per ID; legacy labels cannot be assigned to dimensions. |
+| `hypothesis_evaluation` | Persisted generated hypothesis investigations | Finished outcomes; unregistered or omitted candidates are excluded. |
+
+Each dimension carries numerator, denominator, applicability, evidence and limitations.
+Targets with no non-excluded observations appear in `unknown_areas`. These measures
+describe recorded session evidence, not complete application coverage.
+
+Fictional development and held-out comparisons can be reproduced with
+`uv run --locked python scripts/evaluate-adaptive-planning.py`; see [evaluation notes](../evaluation/adaptive/README.md).
+The offline results are structural and do not establish improved defect discovery.

@@ -15,6 +15,7 @@ from .models import (
     BudgetMeter,
     BudgetStatus,
     Coverage,
+    CoverageDimension,
     Header,
     Investigation,
     Metric,
@@ -25,6 +26,7 @@ from .models import (
     SessionExport,
     SessionScope,
     Surface,
+    VariationCoverage,
     surface_key,
 )
 
@@ -137,6 +139,228 @@ def coverage_for(bundle: SessionExport) -> Coverage:
     evidence_items = [
         item for item in bundle.investigations if item.outcome in EVIDENCE_OUTCOMES
     ]
+    # Keep every view's denominator separate. These are evidence-accounting
+    # measures, not estimates of total application coverage.
+    observations: list[dict[str, object]] = []
+    for record in bundle.observations:
+        observation_document = record.document.get("observation", {})
+        if isinstance(observation_document, dict):
+            observations.append(observation_document)
+    known_surfaces = tuple(
+        item for item in records if item.status not in COVERAGE_EXCLUSIONS
+    )
+    observed_surface_keys = {
+        (
+            observation.get("target"),
+            observation.get("component"),
+            observation.get("operation"),
+        )
+        for observation in observations
+        if observation.get("provenance") not in {"excluded", "unknown"}
+    }
+    observed_surface_count = sum(
+        1
+        for opportunity in known_surfaces
+        if (
+            opportunity.surface.target,
+            opportunity.surface.component,
+            opportunity.surface.operation,
+        )
+        in observed_surface_keys
+    )
+    finished_opportunities = {
+        item.spec.opportunity_id
+        for item in bundle.investigations
+        if item.status == "finished"
+    }
+    relationship_ids = {item.id for item in bundle.relationships}
+    relationship_evaluated = {
+        relationship_id
+        for item in bundle.investigations
+        if item.status == "finished"
+        for relationship_id in item.spec.planned_relationship_ids
+        if relationship_id in relationship_ids
+    }
+    proposed = [
+        (investigation, variation)
+        for investigation in bundle.investigations
+        for variation in investigation.spec.planned_variations
+    ]
+    variation_status_counts: Counter[str] = Counter()
+    variation_status_rows: list[tuple[str, tuple[str, ...], str]] = []
+    outcome_status = {
+        "passed": "passed",
+        "suspected_defect": "failed",
+        "confirmed_defect": "failed",
+        "blocked": "blocked",
+        "inconclusive": "inconclusive",
+    }
+    for investigation, variation in proposed:
+        reported = set(investigation.executed_variations) | set(
+            investigation.partial_executed_variations
+        )
+        if variation.id in reported:
+            state = (
+                "blocked"
+                if investigation.status == "blocked"
+                else outcome_status.get(investigation.outcome, "executed")
+            )
+        elif investigation.status == "finished":
+            state = "untested"
+        else:
+            state = "proposed"
+        variation_status_counts[state] += 1
+        variation_status_rows.append((variation.kind, variation.dimensions, state))
+    planned_ids = {
+        variation.id
+        for investigation, variation in proposed
+        if investigation.spec.source.hypothesis_id
+    }
+    legacy_executed = [
+        (investigation, variation_id)
+        for investigation in bundle.investigations
+        for variation_id in (
+            *investigation.executed_variations,
+            *investigation.partial_executed_variations,
+        )
+        if variation_id not in planned_ids
+    ]
+    for investigation, _variation_id in legacy_executed:
+        state = (
+            "blocked"
+            if investigation.status == "blocked"
+            else outcome_status.get(investigation.outcome, "executed")
+        )
+        variation_status_counts[state] += 1
+    generated = tuple(
+        item for item in bundle.investigations if item.spec.source.hypothesis_id
+    )
+    surface_denominator = len(known_surfaces)
+    known_surface_ids = {item.id for item in known_surfaces}
+    finished_surface_numerator = len(finished_opportunities & known_surface_ids)
+    variation_executed = sum(
+        variation_status_counts[state]
+        for state in ("passed", "failed", "blocked", "inconclusive", "executed")
+    )
+
+    def variation_groups(index: int) -> dict[str, VariationCoverage]:
+        grouped: dict[str, Counter[str]] = defaultdict(Counter)
+        for kind, variation_dimensions, state in variation_status_rows:
+            labels = (kind,) if index == 0 else variation_dimensions
+            for label in labels:
+                grouped[label][state] += 1
+        return {
+            label: VariationCoverage(
+                denominator=sum(counts.values()),
+                proposed=counts["proposed"],
+                executed=counts["executed"]
+                + counts["passed"]
+                + counts["failed"]
+                + counts["blocked"]
+                + counts["inconclusive"],
+                passed=counts["passed"],
+                failed=counts["failed"],
+                blocked=counts["blocked"],
+                inconclusive=counts["inconclusive"],
+                untested=counts["untested"],
+                applicability="partial",
+            )
+            for label, counts in sorted(grouped.items())
+        }
+
+    variation_kinds = variation_groups(0)
+    variation_dimensions = variation_groups(1)
+    dimensions = {
+        "observed_feature": CoverageDimension(
+            numerator=observed_surface_count,
+            denominator=surface_denominator,
+            ratio=observed_surface_count / surface_denominator
+            if surface_denominator
+            else None,
+            applicability="partial" if surface_denominator else "unknown",
+            evidence=(
+                f"{observed_surface_count} registered opportunities have a matching non-excluded observation",
+            ),
+            limitations=(
+                "Denominator contains only explicitly registered in-scope opportunities; undiscovered features are not counted.",
+            ),
+        ),
+        "entity_operation": CoverageDimension(
+            numerator=finished_surface_numerator,
+            denominator=surface_denominator,
+            ratio=finished_surface_numerator / surface_denominator
+            if surface_denominator
+            else None,
+            applicability="partial" if surface_denominator else "unknown",
+            evidence=(
+                "Finished investigation outcomes linked to registered opportunities.",
+            ),
+            limitations=(
+                "Does not establish coverage of every entity, state, or operation in the application.",
+            ),
+        ),
+        "functional_relationship": CoverageDimension(
+            numerator=len(relationship_evaluated),
+            denominator=len(relationship_ids),
+            ratio=len(relationship_evaluated) / len(relationship_ids)
+            if relationship_ids
+            else None,
+            applicability="partial" if relationship_ids else "unknown",
+            evidence=(
+                f"{len(relationship_ids)} persisted relationships; evaluated links come from registered candidates citing those IDs.",
+            ),
+            limitations=(
+                "Only generated investigations that retain relationship IDs are counted.",
+            ),
+        ),
+        "failure_mechanism": CoverageDimension(
+            numerator=sum(item.status == "finished" for item in bundle.investigations),
+            denominator=len(bundle.investigations),
+            ratio=sum(item.status == "finished" for item in bundle.investigations)
+            / len(bundle.investigations)
+            if bundle.investigations
+            else None,
+            applicability="partial" if bundle.investigations else "unknown",
+            evidence=("Persisted investigation outcomes and named hypotheses.",),
+            limitations=(
+                "The denominator contains registered investigations only, not all possible failure mechanisms.",
+            ),
+        ),
+        "executed_variation": CoverageDimension(
+            numerator=variation_executed,
+            denominator=len(proposed) + len(legacy_executed),
+            ratio=variation_executed / (len(proposed) + len(legacy_executed))
+            if proposed or legacy_executed
+            else None,
+            applicability="partial" if proposed or legacy_executed else "unknown",
+            evidence=(f"Variation states: {dict(variation_status_counts)}",),
+            limitations=(
+                "Known generated proposals and separately reported legacy variations form this denominator; legacy labels cannot be classified by dimension.",
+            ),
+        ),
+        "hypothesis_evaluation": CoverageDimension(
+            numerator=sum(item.status == "finished" for item in generated),
+            denominator=len(generated),
+            ratio=sum(item.status == "finished" for item in generated) / len(generated)
+            if generated
+            else None,
+            applicability="partial" if generated else "unknown",
+            evidence=("Generated hypothesis candidates persisted as investigations.",),
+            limitations=(
+                "Unregistered or omitted planner candidates are not in the denominator.",
+            ),
+        ),
+    }
+    observed_targets = {
+        observation.get("target")
+        for observation in observations
+        if observation.get("provenance") not in {"excluded", "unknown"}
+    }
+    unknown_areas = tuple(
+        f"Target {target.label} has no non-excluded observation in this session."
+        for target in bundle.session.scope.targets
+        if target.id not in observed_targets
+    )
     return Coverage(
         session_revision=bundle.session.revision,
         context_revision=bundle.session.context_revision,
@@ -154,6 +378,11 @@ def coverage_for(bundle: SessionExport) -> Coverage:
         counts=dict(counts),
         distribution=distribution,
         opportunities=tuple(records),
+        dimensions=dimensions,
+        unknown_areas=unknown_areas,
+        variation_status_counts=dict(variation_status_counts),
+        variation_kinds=variation_kinds,
+        variation_dimensions=variation_dimensions,
     )
 
 

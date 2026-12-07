@@ -81,6 +81,13 @@ Windows package install remains the acceptance check for the originally reported
 The distribution smoke also checks package resources and skill installation with a
 read-only installed package directory on Unix-like systems.
 
+Phase 09.4.6.5 adds direct adaptive-ranking scenarios for passed representatives,
+suspected outcomes, blocked prerequisites, aggregate effort budgets and diverse sources.
+The official MCP STDIO regression covers persisted variation proposals/results, restart
+recovery, coverage dimensions, exclusions, outcome replay and finalization. Run
+`uv run --locked python scripts/evaluate-adaptive-planning.py` for paired static/adaptive
+fictional development and held-out comparisons; its results do not claim defect discovery.
+
 ## Definition of Done
 
 1. Meet the task's observable acceptance criteria and keep changes within scope.

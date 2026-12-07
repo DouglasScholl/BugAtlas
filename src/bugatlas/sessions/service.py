@@ -1202,6 +1202,7 @@ class SessionService:
                     updated = item.model_copy(
                         update={
                             "status": "blocked",
+                            "outcome_revision": bundle.session.revision + 1,
                             "progress_rationale": report.blocked_reason,
                             "partial_observations": report.observations,
                             "partial_evidence": report.evidence,
@@ -1218,6 +1219,7 @@ class SessionService:
                     updated = item.model_copy(
                         update={
                             "status": "finished",
+                            "outcome_revision": bundle.session.revision + 1,
                             "outcome": report.outcome,
                             "observations": report.observations,
                             "evidence": report.evidence,

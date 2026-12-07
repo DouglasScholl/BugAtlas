@@ -22,6 +22,15 @@ from .sessions.observations import Observation, ObservationSnapshot, Relationshi
 
 CandidateSource = Literal["catalog", "relationship", "invariant"]
 CandidateState = Literal["ready", "conditional", "context_discovery", "inapplicable"]
+InvestigationStrategy = Literal[
+    "explore_functionality",
+    "investigate_relationship",
+    "vary_conditions",
+    "increase_depth",
+    "verify_suspected_defect",
+    "compare_equivalent_operations",
+    "switch_functional_area",
+]
 MAX_PLAN_BYTES = 192 * 1024
 MAX_RELATIONSHIPS_SCANNED = 200
 _CATALOG_STATES: dict[Applicability, CandidateState] = {
@@ -43,6 +52,8 @@ class InvestigationCandidate(BaseModel):
     model_config = ConfigDict(frozen=True, extra="forbid")
 
     id: str
+    strategy: InvestigationStrategy = "explore_functionality"
+    parent_candidate_id: str | None = None
     source: CandidateSource
     state: CandidateState
     objective: str
@@ -278,8 +289,8 @@ def _relationship_candidates(
                 ),
                 authorization_constraints=(
                     "Follow the session charter and target exclusions.",
-                    "Use synthetic records for ordinary create/update checks only in the explicitly authorized test environment.",
-                    "Do not delete data, trigger external effects, or interrupt processing without separate explicit authorization.",
+                    "Ordinary create, update, and simulated workflow completion with fictional records is eligible only when the session explicitly authorizes a disposable test environment and the operation is in scope.",
+                    "Deletion, real external transactions, or separately restricted operations require their own explicit authorization.",
                 ),
                 score=55.0 if state == "ready" else 35.0,
                 ranking_signals=(
@@ -361,7 +372,8 @@ def _invariant_candidate(
         ),
         authorization_constraints=(
             "Follow the session charter and target exclusions.",
-            "Do not introduce destructive actions, external effects, or controlled interruption without separate explicit authorization.",
+            "Ordinary create, update, and simulated workflow completion with fictional records is eligible only when the session explicitly authorizes a disposable test environment and the operation is in scope.",
+            "Deletion, real external transactions, or separately restricted operations require their own explicit authorization.",
         ),
         score=score,
         ranking_signals=(

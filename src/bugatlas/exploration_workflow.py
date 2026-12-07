@@ -22,6 +22,7 @@ from pydantic import (
     model_validator,
 )
 
+from .adaptive_planning import adapt_plan, recover_registered_followup
 from .context import ALIASES, Application, Query, slug
 from .heuristic_engine import HeuristicEngine
 from .hypothesis_models import HypothesisQuery
@@ -30,7 +31,7 @@ from .hypothesis_planner import (
     InvestigationCandidate,
     generate_session_hypotheses,
 )
-from .sessions.analysis import opportunity_id
+from .sessions.analysis import budget_for, opportunity_id
 from .sessions.models import (
     Budget,
     CreateSession,
@@ -38,6 +39,7 @@ from .sessions.models import (
     InvestigationOutcome,
     InvestigationSpec,
     OutcomeReceipt,
+    PlannedVariation,
     ProgressInvestigation,
     RecordOutcomes,
     RegisterInvestigation,
@@ -223,6 +225,7 @@ class ExploreNext(Contract):
 
 class CandidateBrief(Contract):
     id: str
+    strategy: str
     investigation_id: str | None = None
     state: str
     objective: str
@@ -234,6 +237,7 @@ class CandidateBrief(Contract):
     oracle: str
     uncertainty: str
     effort: str
+    selection_reasons: tuple[str, ...] = ()
 
 
 class ExploreResponse(Contract):
@@ -445,6 +449,7 @@ def _brief(
 ) -> CandidateBrief:
     return CandidateBrief(
         id=candidate.id,
+        strategy=candidate.strategy,
         investigation_id=investigation_id,
         state=candidate.state,
         objective=candidate.objective,
@@ -458,6 +463,7 @@ def _brief(
         oracle=candidate.oracle,
         uncertainty=candidate.oracle_uncertainty,
         effort=candidate.effort,
+        selection_reasons=candidate.ranking_signals[-4:],
     )
 
 
@@ -630,17 +636,33 @@ def register_exploration_tools(
                 request.session_id,
                 query,
                 budget=50,
-                exclude_candidate_ids=(
-                    frozenset(
-                        item.spec.source.hypothesis_id
-                        for item in sessions.snapshot(request.session_id).investigations
-                        if item.status == "finished"
-                        and item.spec.source.hypothesis_id is not None
-                    )
-                    if request.detail_candidate_id is None
-                    else frozenset()
-                ),
             )
+            planning_bundle = sessions.snapshot(request.session_id)
+            execution_budget = budget_for(planning_bundle, sessions.clock())
+            if request.detail_candidate_id and not any(
+                item.id == request.detail_candidate_id for item in plan.candidates
+            ):
+                recovered = recover_registered_followup(
+                    plan, planning_bundle, request.detail_candidate_id
+                )
+                if recovered is not None:
+                    plan = plan.model_copy(update={"candidates": (recovered,)})
+            if not (
+                request.detail_candidate_id
+                and any(
+                    item.id == request.detail_candidate_id for item in plan.candidates
+                )
+            ):
+                plan = adapt_plan(
+                    plan,
+                    planning_bundle,
+                    candidate_limit=request.remaining_budget,
+                    remaining_interactions=(
+                        None
+                        if request.detail_candidate_id
+                        else execution_budget.interactions.remaining
+                    ),
+                )
             planning_revision = plan.session_revision or revision
             if snapshot.session_revision != planning_revision:
                 raise SessionError(
@@ -676,7 +698,18 @@ def register_exploration_tools(
                     f"The session changed from revision {planning_revision} to {owned_revision} while planning. Retry with a fresh shortlist.",
                 )
             registered: dict[str, str] = {}
+            registration_budget_available = all(
+                meter.remaining is None or meter.remaining > 0
+                for meter in (
+                    execution_budget.investigations,
+                    execution_budget.hypotheses,
+                    execution_budget.active_seconds,
+                    execution_budget.interactions,
+                )
+            )
             for candidate in selected:
+                if not registration_budget_available:
+                    break
                 if candidate.state != "ready":
                     continue
                 if sessions.show(request.session_id).revision != owned_revision:
@@ -724,6 +757,18 @@ def register_exploration_tools(
                             oracle_source=source_ref,
                             preconditions=candidate.prerequisites[:8],
                             cost=candidate.effort,
+                            planned_variations=tuple(
+                                PlannedVariation(
+                                    id=variation.id,
+                                    kind=variation.kind,
+                                    dimensions=variation.observation_dimensions,
+                                )
+                                for variation in candidate.variations.cases
+                            ),
+                            parent_candidate_id=(
+                                candidate.parent_candidate_id or candidate.id
+                            ),
+                            planned_relationship_ids=candidate.relationship_ids,
                         ),
                     )
                     receipt = sessions.manage_investigation(
@@ -805,7 +850,11 @@ def register_exploration_tools(
                 next_action=(
                     "Inspect the requested candidate procedure, then record its outcome."
                     if detail
-                    else "Investigate a shortlist item within the charter; report new observations or outcomes next."
+                    else (
+                        "The declared investigation budget is reached; review these suggestions and authorize more work only if appropriate."
+                        if not registration_budget_available
+                        else "Investigate a shortlist item within the charter; report new observations or outcomes next."
+                    )
                 ),
             )
 
