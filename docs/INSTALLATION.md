@@ -261,6 +261,15 @@ Current supported Python metadata is 3.12 and newer.
    bugatlas skills install --client codex
    ```
 
+   To upgrade a tool installation with a newly downloaded private wheel, close Codex first,
+   then run:
+
+   ```powershell
+   uv tool install --force --from $wheel bugatlas
+   bugatlas skills install --client codex
+   bugatlas doctor
+   ```
+
 3. Open `$HOME\.codex\config.toml` in a text editor and add the BugAtlas TOML entry above,
    preserving its existing content. Add the Playwright MCP JSON-equivalent TOML block below
    only if Node.js 20+ is installed:

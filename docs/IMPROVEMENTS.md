@@ -38,3 +38,31 @@ and macOS package checks must pass on the Phase 09.4.4 pull request.
 
 See the [observation schema](OBSERVATIONS.md). The three earlier pilots are descriptive and
 do not show comparative effectiveness.
+
+## Phase 09.4.6.7 disposition audit
+
+Statuses below describe the implemented guidance and contracts reviewed during TASK-020.
+They do not imply agent performance or defect-discovery improvement. Evidence is in the
+[integration report](INTEGRATION_VALIDATION.md), cited tests and earlier linked phase
+records.
+
+| ID | Status | Evidence and remaining work |
+| --- | --- | --- |
+| IMP-001 | partially resolved | Legacy signatures, explicit migration authorization, backups and rollback are implemented and distribution smoke is covered; a real Windows legacy-copy dogfood remains unverified. |
+| IMP-002 | resolved | Codex destination defaults and install/validation paths are covered by skill CLI tests and package smoke. Recheck if host conventions change. |
+| IMP-003 | partially resolved | Failure messages include operation and recovery guidance; actual Windows permission and locked-file behavior was not exercised locally. |
+| IMP-004 | partially resolved | Windows shutdown/update/restart guidance is documented; an actual locked running-server upgrade was not performed. |
+| IMP-005 | resolved | `docs/INSTALLATION.md` consolidates source, wheel/sdist, upgrade and client setup; source and archive smoke validate CLI flows. |
+| IMP-006 | partially resolved | Context ranking and fixtures exist, but authored judgments include regressions and have not received independent review. |
+| IMP-007 | partially resolved | Common aliases and open-vocabulary retention are implemented; no new live application vocabulary or independent terminology review was performed here. |
+| IMP-008 | resolved | Controlled MCP schema failures return actionable field diagnostics and no state change; recovery is exercised through STDIO. Original pilot payloads remain unavailable. |
+| IMP-009 | resolved | Progressive context writes preserve omitted fields and are covered by service and MCP regression tests. |
+| IMP-010 | partially resolved | Coverage-first registration guidance and independent dimensions are tested; browser interactions remain agent-reported and cannot be observed by BugAtlas. |
+| IMP-011 | resolved | Current checkpoint/report revisions are compared in STDIO and session integration tests, including restart recovery. |
+| IMP-012 | partially resolved | All six skills describe deeper investigation and adaptive stopping; actual model/agent trials remain `not_evaluated`. |
+| IMP-013 | partially resolved | Ordinal effort and MCP call efficiency are measured on fictional workflows; no authorized browser call comparison has been run. |
+| IMP-014 | partially resolved | Six-domain STDIO runs persist observations and relationships; independent semantic review of scenarios is still needed. |
+| IMP-015 | partially resolved | Structured bounded variations, outcomes and coverage persist across runs; product-specific oracle quality is not evaluated by these scripted fixtures. |
+| IMP-016 | unresolved | Host-side headed/display guidance is documented, but no pilot traces establish why visibility differed. |
+| IMP-017 | partially resolved | Skills require explicit authorization for ordinary synthetic state changes; no model execution assessed whether agents follow that rule. |
+| IMP-026 | partially resolved | Variation lineage and completed-work suppression are validated through adaptive STDIO; the fictional ranking evaluation is not independent or behavioral evidence. |

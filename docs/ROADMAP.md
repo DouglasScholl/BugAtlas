@@ -25,7 +25,11 @@ The GitHub repository must stay private until the project owner explicitly autho
 | 09.4.6.4 | Simplified MCP Workflow | Compose session, observation, retrieval and hypothesis services into compact start, explore, batch outcome and finish operations while preserving authorization, evidence, revision and recovery contracts. See [workflow contract and evaluation](SIMPLIFIED_MCP_WORKFLOW.md). |
 | 09.4.6.5 | Adaptive Planning and Coverage | Rank existing candidates using persisted observations, outcomes, variation executions, uncertainty and budgets; track systematic variation states and independent evidence coverage dimensions through the existing four high-level MCP tools. See [planner contract and evaluation](HYPOTHESIS_PLANNER.md#adaptive-planning-and-recorded-variation-outcomes-phase-09465). |
 | 09.4.6.6 | Agent Skills Refactoring | Align all six skills with observation-driven, invariant-based and adaptive exploration through the four high-level MCP tools; improve observation quality, budgets, evidence discipline, coverage interpretation, behavioral scenarios and packaged resources. No new tools or browser integration. |
+| 09.4.6.7 | Integration and Validation | Verify the complete adaptive workflow through official MCP STDIO, persistent stores, source and package installs, cross-domain fictional sessions, skill contracts and release gates. Prepare the third pilot without running it. See [validation report](INTEGRATION_VALIDATION.md). |
 ## Phase 09 work tracking
 
 Phase 09.2 is TASK-009 and Phase 09.3 is TASK-010 on
 [the task board](agents/TASKS.md). Phase 09.4.2 pilot hardening is TASK-011; Phase 09.4.3 is TASK-012; Phase 09.4.6.2 is TASK-015; Phase 09.4.6.3 is TASK-016; Phase 09.4.6.4 is TASK-017; Phase 09.4.6.5 is TASK-018; and Phase 09.4.6.6 is TASK-019. Browser visibility cause remains unresolved after documentation review.
+
+Phase 09.4.6.7 integration validation is TASK-020. See the [operator checklist and pilot
+protocol](THIRD_PILOT.md); the pilot itself remains unstarted.

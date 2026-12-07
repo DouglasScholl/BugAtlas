@@ -28,3 +28,4 @@ Keep historical ADRs. Link old and new records when replacing a decision and upd
 - [ADR 0015 — Observation-driven invariant and hypothesis planner](0015-invariant-hypothesis-planner.md)
 - [ADR 0016 — Compact MCP exploration orchestration](0016-compact-mcp-exploration-orchestration.md)
 - [ADR 0017 — Adaptive exploration planning and multidimensional coverage](0017-adaptive-exploration-planning-and-coverage.md)
+- [ADR 0018 — Validate adaptive exploration at the MCP boundary](0018-integration-validation-boundary.md)
