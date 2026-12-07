@@ -3,10 +3,13 @@
 from __future__ import annotations
 
 import argparse
+import copy
 import hashlib
 import json
 import os
+import shutil
 import sys
+import tempfile
 from pathlib import Path
 from typing import Any
 
@@ -23,6 +26,7 @@ from .evaluator import (
     prepare_review_export,
     validate_adjudications,
 )
+from .schedule import generate_schedule
 from .validate import validate_bundle, validate_contract
 
 
@@ -35,19 +39,59 @@ def _read(path: Path) -> dict[str, Any]:
 
 def _write(path: Path, value: Any, *, exclusive: bool = False) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
-    mode = "x" if exclusive else "w"
-    with path.open(mode, encoding="utf-8", newline="\n") as stream:
-        json.dump(value, stream, ensure_ascii=False, indent=2, sort_keys=True)
-        stream.write("\n")
-    path.chmod(0o600)
+    temporary: Path | None = None
+    try:
+        with tempfile.NamedTemporaryFile(
+            mode="w",
+            encoding="utf-8",
+            newline="\n",
+            dir=path.parent,
+            prefix=f".{path.name}.",
+            suffix=".tmp",
+            delete=False,
+        ) as stream:
+            temporary = Path(stream.name)
+            json.dump(value, stream, ensure_ascii=False, indent=2, sort_keys=True)
+            stream.write("\n")
+            stream.flush()
+            os.fsync(stream.fileno())
+        temporary.chmod(0o600)
+        if exclusive:
+            os.link(temporary, path)
+            temporary.unlink()
+        else:
+            os.replace(temporary, path)
+    finally:
+        if temporary is not None:
+            temporary.unlink(missing_ok=True)
 
 
 def _write_text(path: Path, value: str, *, exclusive: bool = True) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
-    mode = "x" if exclusive else "w"
-    with path.open(mode, encoding="utf-8", newline="\n") as stream:
-        stream.write(value)
-    path.chmod(0o600)
+    temporary: Path | None = None
+    try:
+        with tempfile.NamedTemporaryFile(
+            mode="w",
+            encoding="utf-8",
+            newline="\n",
+            dir=path.parent,
+            prefix=f".{path.name}.",
+            suffix=".tmp",
+            delete=False,
+        ) as stream:
+            temporary = Path(stream.name)
+            stream.write(value)
+            stream.flush()
+            os.fsync(stream.fileno())
+        temporary.chmod(0o600)
+        if exclusive:
+            os.link(temporary, path)
+            temporary.unlink()
+        else:
+            os.replace(temporary, path)
+    finally:
+        if temporary is not None:
+            temporary.unlink(missing_ok=True)
 
 
 def _load_reviews(path: Path | None) -> list[dict[str, Any]] | None:
@@ -57,6 +101,44 @@ def _load_reviews(path: Path | None) -> list[dict[str, Any]] | None:
     if not isinstance(value, list) or not all(isinstance(row, dict) for row in value):
         raise ValueError("review ledger must be a JSON array of objects")
     return value
+
+
+def _verify_adjudication_history(path: Path) -> list[dict[str, Any]]:
+    if not path.exists():
+        return []
+    history: list[dict[str, Any]] = []
+    previous_by_finding: dict[str, str] = {}
+    seen_ids: set[str] = set()
+    for index, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+        if not line:
+            continue
+        row = json.loads(line)
+        if not isinstance(row, dict) or not isinstance(row.get("record"), dict):
+            raise TypeError(f"adjudication history entry {index} is malformed")
+        unsigned = dict(row)
+        digest = unsigned.pop("entry_sha256", None)
+        actual = hashlib.sha256(
+            json.dumps(
+                unsigned, ensure_ascii=False, sort_keys=True, separators=(",", ":")
+            ).encode("utf-8")
+        ).hexdigest()
+        if digest is not None and digest != actual:
+            raise ValueError(f"adjudication history digest changed at entry {index}")
+        record = row["record"]
+        validate_contract("adjudication_decision", record)
+        finding_id = record["finding_id"]
+        expected_prior = previous_by_finding.get(finding_id)
+        if (
+            row.get("sequence") != index
+            or row.get("record_id") != record["record_id"]
+            or row.get("supersedes_record_id") != expected_prior
+            or record["record_id"] in seen_ids
+        ):
+            raise ValueError(f"adjudication history chain is invalid at entry {index}")
+        previous_by_finding[finding_id] = record["record_id"]
+        seen_ids.add(record["record_id"])
+        history.append(row)
+    return history
 
 
 def collect(
@@ -72,7 +154,23 @@ def collect(
         reviews = bundle["reviewer_ledger"]
     if reviews is not None:
         validate_adjudications(bundle, reviews)
-    target.mkdir(mode=0o700, parents=True)
+    target.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+    staging = Path(
+        tempfile.mkdtemp(prefix=f".{target.name}.staging-", dir=target.parent)
+    )
+    try:
+        _collect_into(bundle, staging, reviews)
+        if target.exists():
+            raise FileExistsError(f"collection store already exists: {target}")
+        os.rename(staging, target)
+    except BaseException:
+        shutil.rmtree(staging, ignore_errors=True)
+        raise
+
+
+def _collect_into(
+    bundle: dict[str, Any], target: Path, reviews: list[dict[str, Any]] | None
+) -> None:
     for name in (
         "raw-execution",
         "reviewer-materials",
@@ -159,6 +257,21 @@ def verify_store(target: Path) -> None:
         actual = hashlib.sha256(path.read_bytes()).hexdigest()
         if actual != item["sha256"]:
             raise ValueError(f"integrity digest changed: {item['path']}")
+    history_path = target / "adjudications" / "adjudication_history.jsonl"
+    _verify_adjudication_history(history_path)
+    history_relative = str(history_path.relative_to(target))
+    expected_paths = seen | ({history_relative} if history_path.exists() else set())
+    actual_paths = {
+        str(path.relative_to(target))
+        for path in target.rglob("*")
+        if path.is_file() and path != inventory_file
+    }
+    if actual_paths != expected_paths:
+        added = sorted(actual_paths - expected_paths)
+        missing = sorted(expected_paths - actual_paths)
+        raise ValueError(
+            f"integrity inventory contents changed: added={added}, missing={missing}"
+        )
 
 
 def append_adjudication(store: Path, record_path: Path) -> None:
@@ -171,11 +284,7 @@ def append_adjudication(store: Path, record_path: Path) -> None:
         )
     history: list[dict[str, Any]] = []
     if history_path.exists():
-        history = [
-            json.loads(line)
-            for line in history_path.read_text(encoding="utf-8").splitlines()
-            if line
-        ]
+        history = _verify_adjudication_history(history_path)
     if any(row["record"]["record_id"] == record["record_id"] for row in history):
         raise ValueError(f"adjudication record already exists: {record['record_id']}")
     previous = next(
@@ -192,11 +301,16 @@ def append_adjudication(store: Path, record_path: Path) -> None:
         "supersedes_record_id": previous["record"]["record_id"] if previous else None,
         "record": record,
     }
-    with history_path.open("a", encoding="utf-8", newline="\n") as stream:
-        stream.write(
-            json.dumps(entry, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
-            + "\n"
-        )
+    entry["entry_sha256"] = hashlib.sha256(
+        json.dumps(
+            entry, ensure_ascii=False, sort_keys=True, separators=(",", ":")
+        ).encode("utf-8")
+    ).hexdigest()
+    existing = history_path.read_text(encoding="utf-8") if history_path.exists() else ""
+    appended = json.dumps(
+        entry, ensure_ascii=False, sort_keys=True, separators=(",", ":")
+    )
+    _write_text(history_path, existing + appended + "\n", exclusive=False)
     history_path.chmod(0o600)
 
 
@@ -251,6 +365,20 @@ def parser() -> argparse.ArgumentParser:
     command.add_argument("--run-id", required=True)
     command.add_argument("--output", type=Path, required=True)
     command.add_argument("--reviews", type=Path)
+    command = commands.add_parser(
+        "evaluate-bundle",
+        help="evaluate every run with the existing evaluator into one validated bundle",
+    )
+    command.add_argument("--input", type=Path, required=True)
+    command.add_argument("--output", type=Path, required=True)
+    command.add_argument("--reviews", type=Path)
+    command = commands.add_parser(
+        "randomize-schedule",
+        help="write a reproducible matched-block arm order from an explicit seed",
+    )
+    command.add_argument("--block", action="append", required=True)
+    command.add_argument("--seed", required=True)
+    command.add_argument("--output", type=Path, required=True)
     command = commands.add_parser(
         "export-result", help="validate and export one existing result"
     )
@@ -330,6 +458,28 @@ def main(argv: list[str] | None = None) -> int:
             )
             _write(args.output, result, exclusive=True)
             print(f"Validated result {result['record_id']} written to {args.output}")
+        elif args.command == "evaluate-bundle":
+            bundle = _read(args.input)
+            reviews = _load_reviews(args.reviews)
+            run_ids = [row["record_id"] for row in bundle.get("run_manifest", [])]
+            if not run_ids:
+                raise ValueError(f"input bundle has no runs: {args.input}")
+            output_bundle = copy.deepcopy(bundle)
+            # Keep prior results in the source file; stale results are replaced only
+            # in this new, exclusively created output artifact.
+            output_bundle["validated_run_result"] = []
+            output_bundle["aggregate_summary"] = []
+            results = [
+                evaluate_run(output_bundle, run_id, reviews) for run_id in run_ids
+            ]
+            output_bundle["validated_run_result"] = results
+            validate_bundle(output_bundle, allow_partial_blocks=True)
+            _write(args.output, output_bundle, exclusive=True)
+            print(f"Evaluated {len(results)} runs from {args.input} into {args.output}")
+        elif args.command == "randomize-schedule":
+            schedule = generate_schedule(args.block, args.seed)
+            _write(args.output, schedule, exclusive=True)
+            print(f"Randomized matched-block schedule written to {args.output}")
         elif args.command == "export-result":
             bundle = _read(args.input)
             validate_bundle(bundle, allow_partial_blocks=True)
