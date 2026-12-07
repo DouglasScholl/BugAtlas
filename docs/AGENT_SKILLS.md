@@ -77,7 +77,7 @@ Procedures and examples are in 21 progressive-disclosure reference files (55,204
 
 The runtime observability reference is 6,448 UTF-8 bytes. Two compact, fictional examples using existing record shapes serialize to 238 bytes for one observation with two sanitized evidence handles, and 172 bytes for one outcome evidence item. These are illustrative JSON byte counts, not observed agent payloads or token measurements. The 51-scenario fixture is 67,578 bytes; its report remains `not_evaluated` apart from inapplicable rows.
 
-Agent Skills have no separate numeric content-version field. Pin this revision by its Git commit SHA in an operator record. The catalog taxonomy/content version remains `1.0.0`; the new RECOV-009, RECOV-010 and HEUR-026 entries each declare content version `1.0.0`.
+Agent Skills have no separate numeric content-version field. Pin this revision by its Git commit SHA in an operator record: the IMP-028 skill content is at `059c021` (combined PR head `2ad7276`). The catalog taxonomy/content version remains `1.0.0`; the new RECOV-009, RECOV-010 and HEUR-026 entries each declare content version `1.0.0` in commit `7a426df`.
 
 The structural evaluation suite now has 51 fictional scenarios and 11 rubric dimensions, including independent cases for HTTP 500/422/200 application failure, contradictory success, relevant and historical exceptions, polling and duplicate effects, cancellation, recovery, unavailable tools, redaction and zero-defect reporting. The checked-in report contains only pending or inapplicable rows; no autonomous agent run was performed, and behavioral results remain **not evaluated**. Source and packaged skill/fixture equality is a required package check.
 
