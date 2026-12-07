@@ -363,6 +363,9 @@ def evaluate_run(
                 key=lambda row: row["record_id"],
             )
         ),
+        "investigations": _digest(
+            sorted(investigations, key=lambda row: row["record_id"])
+        ),
         "ground_truth": _digest(truth),
     }
     depth_metric = (
@@ -712,6 +715,7 @@ def prepare_review_export(
         export["evidence"].append(
             {
                 "opaque_run_id": run_map[item["run_id"]],
+                "opaque_evidence_id": evidence_map[item["record_id"]],
                 "evidence": scrub(
                     {k: v for k, v in item.items() if k not in {"record_id", "run_id"}}
                 ),

@@ -308,9 +308,13 @@ def main(argv: list[str] | None = None) -> int:
                     f"expected exactly one existing validated result for {args.run_id}"
                 )
             validate_contract("validated_run_result", rows[0])
-            validate_adjudications(bundle, _load_reviews(args.reviews))
-            _write(args.output, rows[0], exclusive=True)
-            print(f"Exported {rows[0]['record_id']} to {args.output}")
+            result = evaluate_run(bundle, args.run_id, _load_reviews(args.reviews))
+            if rows[0] != result:
+                raise ValueError(
+                    f"existing validated result for {args.run_id} does not match deterministic recalculation"
+                )
+            _write(args.output, result, exclusive=True)
+            print(f"Exported {result['record_id']} to {args.output}")
         return 0
     except (OSError, ValueError, TypeError, KeyError, json.JSONDecodeError) as error:
         print(f"benchmark: {error}", file=sys.stderr)

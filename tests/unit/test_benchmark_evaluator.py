@@ -77,6 +77,7 @@ def test_result_is_deterministic_and_records_input_digests(
         "evidence",
         "adjudications",
         "reviewer_ledger",
+        "investigations",
         "ground_truth",
     }
     assert all(len(value) == 64 for value in first["input_digests"].values())
@@ -332,6 +333,10 @@ def test_review_export_uses_opaque_structured_identifiers(
         for reference in finding["finding"].get("evidence_ids", [])
     }
     assert not original_ids & exported_ids
+    opaque_evidence_ids = {row["opaque_evidence_id"] for row in export["evidence"]}
+    assert len(opaque_evidence_ids) == len(bundle["evidence_record"])
+    assert all(item.startswith("E-") for item in opaque_evidence_ids)
+    assert not original_ids & opaque_evidence_ids
     assert join["mapping"]
     assert all("arm" not in item for item in export["runs"])
 
@@ -421,3 +426,41 @@ def test_evaluation_rejects_changed_inputs_against_prior_v11_result(
     evidence["description"] = "Changed fictional evidence content."
     with pytest.raises(ValueError, match="inputs for run-C-01 changed"):
         evaluate_run(bundle, "run-C-01")
+
+
+def test_investigation_records_are_part_of_prior_result_provenance(
+    bundle: dict[str, Any],
+) -> None:
+    previous = evaluate_run(bundle, "run-C-01")
+    bundle["validated_run_result"] = [previous]
+    investigation = next(
+        row for row in bundle["investigation_record"] if row["run_id"] == "run-C-01"
+    )
+    investigation["actual_variation_signature"] = "sig:changed-investigation"
+    with pytest.raises(ValueError, match="inputs for run-C-01 changed"):
+        evaluate_run(bundle, "run-C-01")
+
+
+def test_export_result_rejects_tampered_metrics(
+    bundle: dict[str, Any], tmp_path: Path
+) -> None:
+    result = evaluate_run(bundle, "run-C-01")
+    result["duplicate_finding_rate"]["value"] = 0.25
+    bundle["validated_run_result"] = [result]
+    input_path = _write_record(tmp_path, "bundle.json", bundle)
+    output_path = tmp_path / "result.json"
+    assert (
+        cli.main(
+            [
+                "export-result",
+                "--input",
+                str(input_path),
+                "--run-id",
+                "run-C-01",
+                "--output",
+                str(output_path),
+            ]
+        )
+        == 2
+    )
+    assert not output_path.exists()

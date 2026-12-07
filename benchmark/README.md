@@ -153,11 +153,12 @@ trial or comparison claim.
 ## Integrity and limitations
 
 Collection digests detect changed imported files. Evaluation digests cover the run
-manifest, raw report, submitted findings, evidence records, adjudications and frozen
-ground truth, and independent reviewer decisions. Collection hashes cover the imported
-files; evaluation hashes use canonical JSON values, so serialization whitespace alone
-does not change a result digest. Neither proves the truth of an observation, authenticity
-of external artifact handles, reviewer independence, or correctness of an oracle.
+manifest, raw report, submitted findings, evidence records, investigation records,
+adjudications, frozen ground truth and independent reviewer decisions. Collection hashes
+cover the imported files; evaluation hashes use canonical JSON values, so serialization
+whitespace alone does not change a result digest. Neither proves the truth of an
+observation, authenticity of external artifact handles, reviewer independence, or
+correctness of an oracle.
 Directory separation does not itself enforce access. Blinding is partial by design and
 requires reviewer limitation notes. Aggregation and cross-arm comparisons are outside
 this per-run evaluator phase.
