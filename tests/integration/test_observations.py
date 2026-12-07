@@ -6,6 +6,8 @@ import pytest
 from pydantic import ValidationError
 
 from bugatlas.cli import main
+from bugatlas.hypothesis_models import HypothesisQuery
+from bugatlas.hypothesis_planner import HypothesisPlanner, generate_session_hypotheses
 from bugatlas.sessions.models import (
     CreateSession,
     SessionContext,
@@ -504,6 +506,101 @@ def test_compact_payload_size_and_operation_count(tmp_path: Path) -> None:
     receipt = service.record_observations(session_id, payload)
     assert receipt.revision == 2  # One transaction for five facts and one relationship.
     assert len(service.observations(session_id)) == 5
+
+
+def test_snapshot_planning_uses_one_revision_and_fixed_session_scope(
+    tmp_path: Path,
+) -> None:
+    service, session_id = create_service(tmp_path / "sessions.db")
+    batch(
+        service,
+        session_id,
+        "planner-observations",
+        observations=(
+            {
+                "key": "editor-value",
+                "kind": "attribute",
+                "subject": "Ticket status",
+                "target": "ticket_editor",
+                "component": "form",
+                "entity_id": "ticket-1",
+                "attribute": "status",
+                "operation": "read",
+                "value": "open",
+                "provenance": "observed",
+            },
+            {
+                "key": "dashboard-value",
+                "kind": "attribute",
+                "subject": "Dashboard status",
+                "target": "support_dashboard",
+                "component": "table",
+                "entity_id": "ticket-1",
+                "attribute": "status",
+                "operation": "read",
+                "value": "open",
+                "provenance": "observed",
+            },
+        ),
+    )
+    plan = generate_session_hypotheses(
+        HypothesisPlanner(),
+        service,
+        session_id,
+        HypothesisQuery(objective="Compare the observed ticket views", limit=8),
+    )
+    assert plan.session_revision == service.show(session_id).revision
+    assert plan.candidates
+    assert all(candidate.observation_ids for candidate in plan.candidates)
+    authorization = " ".join(
+        constraint
+        for candidate in plan.candidates
+        for constraint in candidate.authorization_constraints
+    )
+    assert "Fictional fixture" in authorization
+    assert "production" in authorization
+    assert "sandbox ticket" in authorization
+
+    snapshot = service.observation_snapshot(session_id)
+    outside_scope = snapshot.observations[0].model_copy(
+        update={
+            "id": "OBS-" + "c" * 24,
+            "observation": snapshot.observations[0].observation.model_copy(
+                update={"target": "production"}
+            ),
+            "fingerprint": "c" * 64,
+        }
+    )
+    cross_scope_edge = snapshot.relationships[0].model_copy(
+        update={
+            "id": "REL-" + "d" * 24,
+            "observation_ids": (snapshot.observations[0].id, outside_scope.id),
+            "fingerprint": "d" * 64,
+        }
+    )
+    untrusted_snapshot = snapshot.model_copy(
+        update={
+            "observations": (*snapshot.observations, outside_scope),
+            "relationships": (*snapshot.relationships, cross_scope_edge),
+        }
+    )
+
+    class SnapshotReader:
+        def observation_snapshot(self, requested_id: str):
+            assert requested_id == session_id
+            return untrusted_snapshot
+
+    defensive_plan = generate_session_hypotheses(
+        HypothesisPlanner(),
+        SnapshotReader(),
+        session_id,
+        HypothesisQuery(objective="Compare the observed ticket views", limit=8),
+    )
+    assert defensive_plan.candidates
+    assert all(
+        outside_scope.id not in candidate.observation_ids
+        for candidate in defensive_plan.candidates
+    )
 
 
 def test_agent_can_submit_and_recover_batch_through_cli(

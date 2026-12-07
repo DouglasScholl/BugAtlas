@@ -2,7 +2,7 @@
 
 | Field | Status |
 | --- | --- |
-| Current phase | TASK-015 — Phase 09.4.6.2 observation and relationship engine, in progress on `feat/observation-relationship-engine`, based on verified `origin/main` at `b5d4892253d28098f9447d6fa2257f99707bcfa5` |
+| Current phase | TASK-016 — Phase 09.4.6.3 invariant and hypothesis engine, in progress on `feat/invariant-hypothesis-engine`, based on verified `origin/main` at `cbc81de` (PR #18 integrated) |
 | Updated | 2026-12-07 |
 | Current distribution | Phase 09.3 packages the catalog and six Agent Skills in wheel and sdist artifacts. The source-checkout guidance and wheel limitation below describe the earlier Phase 09.1 state. See [TASK-010](agents/TASKS.md#task-010--packaging-and-installation-experience). |
 | Integrated in Phase 02 | YAML taxonomy, 100 defect patterns across 12 categories, 25 heuristics, typed catalog loading, validation and statistics CLI, and a catalog validation step in the Python CI matrix. |
@@ -32,6 +32,7 @@
 | Phase 09.4.4 | PR #15 merged into `main` at `b8c47bc`; Windows, Linux and macOS package checks, Python 3.12/3.13/3.14, and both template checks passed on its head. |
 | Phase 09.4.5 hotfix | PR #16 merged the path-collision fix into `main` at `1fda082`; the fresh Windows checkout/collision scan and Windows/Linux/macOS distribution checks, Python 3.12/3.13/3.14 and template checks passed. See [TASK-014](agents/TASKS.md#task-014--windows-path-collision-hotfix) and [Windows findings](WINDOWS_CI.md). No benchmark has started. |
 | Phase 09.4.6.2 | Local implementation and Linux validation complete on `feat/observation-relationship-engine`; [private PR #18](https://github.com/DouglasScholl/BugAtlas/pull/18) includes fix commit `f0c9c4d`. All 264 tests and local gates passed; hosted Python 3.12/3.13/3.14, Windows/Linux/macOS package, and template checks passed. The 1,843-byte fixture records five observations plus one relationship. Review fixes bound shared-data evidence and preserve uncertain parent-child claims. See [schema and limits](OBSERVATIONS.md), [TASK-015](agents/TASKS.md#task-015--observation-and-relationship-engine), and [checkpoint](agents/CHECKPOINTS.md#task-015--observation-and-relationship-engine). Independent review remains pending; no full hypothesis engine or MCP tools are added. |
-| Next priority | Obtain independent human review of TASK-015 before integration. Keep the repository private and defer benchmark work. |
+| Phase 09.4.6.3 | Implementation and local validation complete on `feat/invariant-hypothesis-engine`: 280 tests pass; quality gates, 572-path collision validation, wheel/sdist checks and outside-checkout smoke pass. Three automated review findings were fixed, with per-target session authorization tightened. Fictional evaluation covers 8 development and 8 held-out cases. [Planner guide](HYPOTHESIS_PLANNER.md) · [evaluation report](../evaluation/invariants/report.json) · [TASK-016](agents/TASKS.md#task-016--invariant-and-hypothesis-engine). Private [PR #19](https://github.com/DouglasScholl/BugAtlas/pull/19) has passing Python, Windows/Linux/macOS distribution, and template checks. Independent human review is pending. |
+| Next priority | Obtain independent human review for PR #19. Keep the repository private. Do not proceed to Phase 09.4.6.4. |
 
 See the [task board](agents/TASKS.md), [handoff](agents/HANDOFF.md), [roadmap](ROADMAP.md) and [decisions](decisions/README.md), plus [presentation demo notes](DEMO.md). Use Git for the history and update this summary when the state materially changes.

@@ -57,6 +57,13 @@ contradictions, open terminology, relationship grounding, deduplication, progres
 scope, input dimensions, migration, export/import, CLI reporting and restart recovery. These
 structural checks do not measure defect discovery. [Observation model and evaluation limits](OBSERVATIONS.md)
 
+Phase 09.4.6.3 covers applicability for every invariant family, oracle provenance, exclusions,
+unknown and conflicting evidence, deterministic IDs, variation boundaries and pairwise budgets,
+session-revision snapshots, scope intersections, empty-context discovery and the previous
+catalog generator. Development and held-out fictional cases are separate. Run
+`uv run --locked python scripts/evaluate-invariants.py` for paired offline measurements.
+[Planner semantics and limits](HYPOTHESIS_PLANNER.md)
+
 Phase 09.4.2 adds structured MCP validation diagnostics, progressive context patch checks,
 and an official Python SDK STDIO regression that starts a second server process against
 the same isolated temporary databases. The scenario records synthetic fixture markers

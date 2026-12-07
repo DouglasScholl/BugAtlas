@@ -55,6 +55,7 @@ from .observations import (
     Observation,
     ObservationBatch,
     ObservationDraft,
+    ObservationSnapshot,
     Provenance,
     Relationship,
     RelationshipDraft,
@@ -806,6 +807,32 @@ class SessionService:
             ),
             "truncated": len(observations) > bounded_limit,
         }
+
+    def observation_snapshot(self, session_id: str) -> ObservationSnapshot:
+        """Read observation records, revision and fixed authorization in one transaction."""
+        with self.store.transaction() as db:
+            header = get_header(db, session_id)
+            observations = tuple(
+                Observation.model_validate_json(row[0])
+                for row in db.execute(
+                    "SELECT document FROM observations WHERE session_id = ? ORDER BY created_revision, id",
+                    (session_id,),
+                )
+            )
+            relationships = tuple(
+                Relationship.model_validate_json(row[0])
+                for row in db.execute(
+                    "SELECT document FROM relationships WHERE session_id = ? ORDER BY created_revision, id",
+                    (session_id,),
+                )
+            )
+        return ObservationSnapshot(
+            session_revision=header.revision,
+            charter=header.charter,
+            scope=header.scope,
+            observations=observations,
+            relationships=relationships,
+        )
 
     def change_status(self, session_id: str, data: StatusChange) -> Receipt:
         def change(

@@ -102,6 +102,16 @@ Keep the generated shortlist within `max_generated`. Optional diversification pr
 
 Defaults are 60 examined, 30 generated and 5 returned. Python and CLI ceilings are 200, 100 and 50 respectively. MCP also applies its configured maximum of at most 20 returned and its existing input size ceiling. Responses cap the combined serialized hypothesis records at 192 KiB, independently of metadata and the bounded rejection sample. The engine reports examined, accepted, rejected, duplicates, generated and returned counts and the applicable limits. The index is reused. No covering array or exhaustive combination guarantee is implemented.
 
+## Observation-driven planner
+
+Phase 09.4.6.3 composes this unchanged catalog generator with cited relationship and
+invariant-derived candidates. Use the reusable [invariant and hypothesis planner](HYPOTHESIS_PLANNER.md)
+when session observations should inform a bounded experiment list. It retains catalog
+hypothesis IDs and results while adding evidence references, oracle provenance, uncertainty,
+variation plans and authorization constraints. A session helper reads the charter, scope and
+observation records at one revision and intersects the query with that scope. No public MCP
+tools were added in this phase.
+
 ## Progressive disclosure and MCP
 
 Compact hypotheses expose IDs, statement, applicability, concise rationale, dimensions, cost, scores and linked source IDs. Detailed results add the compatibility signals and missing prerequisites, oracle, expected evidence, investigation, risk, alternatives, safety and ranking contributions. Use the existing detail tools for complete pattern and heuristic entries. Three new read-only MCP tools are available with the source rule catalog. [MCP tool contracts](MCP.md#contextual-hypothesis-tools)

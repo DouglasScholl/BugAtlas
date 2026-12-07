@@ -1,0 +1,285 @@
+{
+  "schema_version": "1",
+  "environment": {
+    "python": "3.12.14",
+    "platform": "Linux-6.18.64-x86_64-with-glibc2.41"
+  },
+  "method": "Same independent fictional observation records and HypothesisQuery are passed to the previous catalog generator and the new composite planner. Labels identify expected invariant families only; they do not represent defects or real-world quality.",
+  "development_cases": 8,
+  "held_out_cases": 8,
+  "metrics": {
+    "previous_catalog_candidate_median": 5.0,
+    "new_candidate_median": 5.0,
+    "labeled_family_availability": 1.0,
+    "contextual_grounding_mean": 1.0,
+    "oracle_provenance_counts": {
+      "catalog_rule": 36,
+      "exploratory": 4,
+      "observed_relationship": 34,
+      "stated_requirement": 6
+    },
+    "variation_kinds": [
+      "boundary",
+      "equivalence_class",
+      "interior",
+      "invalid",
+      "metamorphic",
+      "operation_sequence",
+      "pairwise",
+      "state_dependent",
+      "valid"
+    ],
+    "duplicate_candidates": 0,
+    "duplicate_rate": 0.0,
+    "explicit_exclusion_violations": 0,
+    "deterministic": true,
+    "estimated_setup_plus_verification_median": 2.0,
+    "payload_bytes_median": 16525.5,
+    "payload_bytes_max": 19967,
+    "planning_latency_ms_median": 24.49,
+    "disclosed_variation_assumptions": 2
+  },
+  "negative_cases": [
+    {
+      "id": "no-application-context",
+      "ready": false,
+      "expected_ready": false,
+      "unsupported_visible": true,
+      "pass": true
+    },
+    {
+      "id": "excluded-only-relation",
+      "ready": false,
+      "expected_ready": false,
+      "unsupported_visible": true,
+      "pass": true
+    },
+    {
+      "id": "unknown-business-constraint",
+      "ready": false,
+      "expected_ready": false,
+      "unsupported_visible": true,
+      "pass": true
+    },
+    {
+      "id": "inferred-weak-oracle",
+      "ready": false,
+      "expected_ready": false,
+      "unsupported_visible": true,
+      "pass": true
+    },
+    {
+      "id": "unsupported-configuration-invariant",
+      "ready": true,
+      "expected_ready": true,
+      "unsupported_visible": true,
+      "pass": true
+    },
+    {
+      "id": "conflicting-recorded-values",
+      "ready": true,
+      "expected_ready": true,
+      "unsupported_visible": true,
+      "pass": true
+    }
+  ],
+  "cases": [
+    {
+      "id": "shop-shared-view",
+      "split": "development",
+      "catalog_candidates_before": 5,
+      "candidates_after": 5,
+      "ready": 2,
+      "conditional": 0,
+      "context_suggestions": 0,
+      "labeled_family_present": true,
+      "payload_bytes": 19967,
+      "latency_ms": 27.691
+    },
+    {
+      "id": "support-persistence",
+      "split": "development",
+      "catalog_candidates_before": 5,
+      "candidates_after": 5,
+      "ready": 2,
+      "conditional": 0,
+      "context_suggestions": 0,
+      "labeled_family_present": true,
+      "payload_bytes": 15889,
+      "latency_ms": 26.566
+    },
+    {
+      "id": "crm-dependent-field",
+      "split": "development",
+      "catalog_candidates_before": 5,
+      "candidates_after": 5,
+      "ready": 2,
+      "conditional": 0,
+      "context_suggestions": 0,
+      "labeled_family_present": true,
+      "payload_bytes": 15897,
+      "latency_ms": 24.443
+    },
+    {
+      "id": "stock-boundary",
+      "split": "development",
+      "catalog_candidates_before": 5,
+      "candidates_after": 5,
+      "ready": 1,
+      "conditional": 1,
+      "context_suggestions": 0,
+      "labeled_family_present": true,
+      "payload_bytes": 18427,
+      "latency_ms": 24.719
+    },
+    {
+      "id": "schedule-state",
+      "split": "development",
+      "catalog_candidates_before": 5,
+      "candidates_after": 5,
+      "ready": 2,
+      "conditional": 0,
+      "context_suggestions": 0,
+      "labeled_family_present": true,
+      "payload_bytes": 16333,
+      "latency_ms": 24.537
+    },
+    {
+      "id": "admin-transfer",
+      "split": "development",
+      "catalog_candidates_before": 5,
+      "candidates_after": 5,
+      "ready": 2,
+      "conditional": 0,
+      "context_suggestions": 0,
+      "labeled_family_present": true,
+      "payload_bytes": 16547,
+      "latency_ms": 24.29
+    },
+    {
+      "id": "crud-order",
+      "split": "development",
+      "catalog_candidates_before": 5,
+      "candidates_after": 5,
+      "ready": 4,
+      "conditional": 1,
+      "context_suggestions": 0,
+      "labeled_family_present": true,
+      "payload_bytes": 19132,
+      "latency_ms": 25.267
+    },
+    {
+      "id": "calculation-derived",
+      "split": "development",
+      "catalog_candidates_before": 5,
+      "candidates_after": 5,
+      "ready": 2,
+      "conditional": 0,
+      "context_suggestions": 0,
+      "labeled_family_present": true,
+      "payload_bytes": 16417,
+      "latency_ms": 23.896
+    },
+    {
+      "id": "commerce-parent",
+      "split": "held_out",
+      "catalog_candidates_before": 5,
+      "candidates_after": 5,
+      "ready": 2,
+      "conditional": 0,
+      "context_suggestions": 0,
+      "labeled_family_present": true,
+      "payload_bytes": 15801,
+      "latency_ms": 53.473
+    },
+    {
+      "id": "desk-recovery",
+      "split": "held_out",
+      "catalog_candidates_before": 5,
+      "candidates_after": 5,
+      "ready": 4,
+      "conditional": 1,
+      "context_suggestions": 0,
+      "labeled_family_present": true,
+      "payload_bytes": 16537,
+      "latency_ms": 34.383
+    },
+    {
+      "id": "crm-views",
+      "split": "held_out",
+      "catalog_candidates_before": 5,
+      "candidates_after": 5,
+      "ready": 2,
+      "conditional": 0,
+      "context_suggestions": 0,
+      "labeled_family_present": true,
+      "payload_bytes": 16491,
+      "latency_ms": 23.996
+    },
+    {
+      "id": "inventory-derived",
+      "split": "held_out",
+      "catalog_candidates_before": 5,
+      "candidates_after": 5,
+      "ready": 2,
+      "conditional": 0,
+      "context_suggestions": 0,
+      "labeled_family_present": true,
+      "payload_bytes": 17262,
+      "latency_ms": 24.192
+    },
+    {
+      "id": "calendar-workflow",
+      "split": "held_out",
+      "catalog_candidates_before": 5,
+      "candidates_after": 5,
+      "ready": 2,
+      "conditional": 0,
+      "context_suggestions": 0,
+      "labeled_family_present": true,
+      "payload_bytes": 16514,
+      "latency_ms": 23.943
+    },
+    {
+      "id": "dashboard-constraint",
+      "split": "held_out",
+      "catalog_candidates_before": 5,
+      "candidates_after": 5,
+      "ready": 1,
+      "conditional": 1,
+      "context_suggestions": 0,
+      "labeled_family_present": true,
+      "payload_bytes": 15929,
+      "latency_ms": 23.944
+    },
+    {
+      "id": "crud-reversible",
+      "split": "held_out",
+      "catalog_candidates_before": 5,
+      "candidates_after": 5,
+      "ready": 4,
+      "conditional": 1,
+      "context_suggestions": 0,
+      "labeled_family_present": true,
+      "payload_bytes": 17845,
+      "latency_ms": 32.942
+    },
+    {
+      "id": "calc-equivalent",
+      "split": "held_out",
+      "catalog_candidates_before": 5,
+      "candidates_after": 5,
+      "ready": 4,
+      "conditional": 1,
+      "context_suggestions": 0,
+      "labeled_family_present": true,
+      "payload_bytes": 16770,
+      "latency_ms": 24.033
+    }
+  ],
+  "limitations": [
+    "Fixture labels are author judgments and have not undergone independent semantic review.",
+    "Counts, timing, and structural matching do not establish defect discovery improvements.",
+    "The previous engine can use catalog and query context but does not consume structured observation relationships."
+  ]
+}

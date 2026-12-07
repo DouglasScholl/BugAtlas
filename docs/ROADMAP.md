@@ -21,7 +21,8 @@ The GitHub repository must stay private until the project owner explicitly autho
 | 09.4.2 | Technical Hardening After Pilot Testing | Actionable MCP validation, progressive session updates, reliable investigation and coverage tracking, checkpoint consistency, recovery guidance, and a controlled STDIO integration regression. See [verified findings](PILOT_HARDENING.md). |
 | 09.4.3 | Exploratory Intelligence Refinement | Context normalization and retrieval, grounded hypotheses, investigation depth, budget-aware recommendations, adaptive skills, and reproducible fictional evaluation. See [phase evidence](EXPLORATORY_INTELLIGENCE.md). |
 | 09.4.6.2 | Observation and Relationship Engine | Record progressive, provenance-aware observations, structured variation dimensions and cited or explicitly inferred functional relationships in persistent sessions. Prepare for future systematic variation without implementing hypothesis generation. See [schema and semantics](OBSERVATIONS.md). |
+| 09.4.6.3 | Invariant and Hypothesis Engine | Turn observations, relationships, catalog rules and domain-independent invariants into bounded, sourced investigations with explicit oracle confidence and input variation. See [planner contract and evaluation](HYPOTHESIS_PLANNER.md). |
 ## Phase 09 work tracking
 
 Phase 09.2 is TASK-009 and Phase 09.3 is TASK-010 on
-[the task board](agents/TASKS.md). Phase 09.4.2 pilot hardening is TASK-011; Phase 09.4.3 is TASK-012; Phase 09.4.6.2 is TASK-015. Systematic variation, browser visibility investigation and state-changing operation authorization remain follow-up backlog items.
+[the task board](agents/TASKS.md). Phase 09.4.2 pilot hardening is TASK-011; Phase 09.4.3 is TASK-012; Phase 09.4.6.2 is TASK-015; Phase 09.4.6.3 is TASK-016. Browser visibility investigation and clearer state-changing operation authorization remain follow-up items. The adaptive planner is planned for Phase 09.4.6.5.

@@ -1,0 +1,22 @@
+{
+  "version": "1",
+  "judgments": "Held-out labels identify the authored relationship family only. Structured variation values are fictional fixture constraints. Expected output is an investigation candidate, not a predicted defect.",
+  "cases": [
+    {"id": "commerce-parent", "split": "held_out", "domain": "e-commerce", "relationship": "parent_child", "expected_family": "parent_child", "observations": [{"kind": "entity", "subject": "order line", "entity_id": "line-7", "parent_entity_id": "order-7", "operation": "read"}]},
+    {"id": "desk-recovery", "split": "held_out", "domain": "helpdesk", "relationship": "operation_sequence", "expected_family": "recovery", "observations": [{"kind": "operation", "subject": "resume ticket import", "detail": "controlled_interruption authorized at test checkpoint", "provenance": "stated_requirement", "operation": "update"}]},
+    {"id": "crm-views", "split": "held_out", "domain": "CRM", "relationship": "shared_data", "expected_family": "view_consistency", "observations": [{"kind": "entity", "subject": "customer", "entity_id": "customer-2", "operation": "read"}, {"kind": "attribute", "subject": "customer status", "entity_id": "customer-2", "attribute": "status", "value": "active", "operation": "read"}]},
+    {
+      "id": "inventory-derived",
+      "split": "held_out",
+      "domain": "inventory",
+      "relationship": "derived_calculation",
+      "expected_family": "derived_value",
+      "observations": [{"kind": "derived_value", "subject": "inventory valuation", "detail": "quantity times unit price", "entity_id": "stock-6", "operation": "update"}],
+      "dimensions": [{"name": "unit price", "supported_values": [10, 20, 30], "equivalence_classes": [{"label": "observed prices", "values": [10, 30]}]}]
+    },
+    {"id": "calendar-workflow", "split": "held_out", "domain": "scheduling", "relationship": "workflow_transfer", "expected_family": "workflow_transfer", "observations": [{"kind": "attribute", "subject": "reservation timezone", "entity_id": "reservation-9", "attribute": "timezone", "operation": "update"}, {"kind": "operation", "subject": "transfer reservation", "entity_id": "reservation-9", "operation": "update"}]},
+    {"id": "dashboard-constraint", "split": "held_out", "domain": "administrative dashboard", "relationship": "business_constraint", "expected_family": "boundary", "observations": [{"kind": "constraint", "subject": "page size range", "detail": "Specified page size 1 to 50", "provenance": "stated_requirement", "operation": "update"}]},
+    {"id": "crud-reversible", "split": "held_out", "domain": "generic CRUD", "relationship": "operation_sequence", "expected_family": "reversibility", "observations": [{"kind": "operation", "subject": "archive then restore record", "entity_id": "record-42", "operation": "update", "dimensions": [{"name": "paired operations", "operation_sequences": [["archive", "restore"]]}]}]},
+    {"id": "calc-equivalent", "split": "held_out", "domain": "generic calculation", "relationship": "operation_sequence", "expected_family": "equivalent_operations", "observations": [{"kind": "operation", "subject": "calculate total in summary and invoice", "entity_id": "invoice-6", "operation": "read"}]}
+  ]
+}
