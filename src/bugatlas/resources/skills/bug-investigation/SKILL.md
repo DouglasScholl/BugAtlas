@@ -14,3 +14,5 @@ Determine what the evidence supports. For planning new areas, use exploratory te
 5. Classify as confirmed defect only when a reproducible result contradicts an applicable oracle with sufficient evidence. Otherwise use suspected, passed, blocked, inconclusive, or requirement ambiguity as supported.
 
 Load [oracle and reproduction guidance](references/oracle-and-reproduction.md) for evidence standards and rejected-call recovery. Do not invent evidence, interactions, requirements, or root cause.
+
+When supported, correlate a suspicious signal with the authorized action, visible result, response/application outcome, and meaningful completion point. Reproduce safely and check the applicable oracle; see [oracle and reproduction guidance](references/oracle-and-reproduction.md).

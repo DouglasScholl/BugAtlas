@@ -2,6 +2,8 @@
 
 ## Classify only what evidence supports
 
+For technical evidence, record the associated action, sanitized method/route, status or failure category, short response summary, sanitized console text, relative sequence/time, visible result, reproduction conditions and genuine evidence handle when available. Keep credentials, authorization headers, cookies, session tokens, personal information and unnecessary request/response bodies out of session records. Separate captured observations from inference. State when network or console capability was unavailable or uninspected; do not claim that no errors occurred.
+
 - **Confirmed defect:** reproducible contradiction of an applicable oracle with sufficient evidence.
 - **Suspected defect:** credible anomaly, but oracle, reproduction, or evidence is incomplete.
 - **Passed:** the exact executed conditions met the stated comparison. Untested proposals remain untested.

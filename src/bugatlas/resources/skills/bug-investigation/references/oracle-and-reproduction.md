@@ -23,3 +23,8 @@ Confirm only when an applicable oracle is contradicted and evidence is sufficien
 - Scope or authorization rejection: do not find another route to perform the same action. Record the block or ask for the needed authorization.
 
 Batch multiple actual results through `record_outcomes`. Do not create a finding for a merely unusual or undocumented behavior.
+# Correlating runtime signals
+
+Treat HTTP 5xx, unexpected 4xx during a valid operation, successful status with application failure, UI/response contradictions, relevant JavaScript exceptions, missing expected signals, and incomplete asynchronous work as leads. Compare only against a sourced oracle and meaningful completion point. Expected 422 validation, cancellation, polling, retries, historical/third-party noise, recovered transients, browser/environment failures and MCP invocation failures can be valid alternatives. A missing network entry is not proof that nothing was sent; a technical message does not prove a root cause. Check visible state and a permitted durable/downstream result where useful. Never replay requests, probe endpoints, bypass permissions or inject faults.
+
+For intermittent behavior, preserve each attempt's conditions, action, observed signals and result. Compare like-for-like attempts and reproduce only as often as safety, the functional scope and remaining budget allow; a successful retry changes impact/classification but does not erase the earlier event.

@@ -1,5 +1,7 @@
 # Systematic variation
 
+Technical signal checks are strategic observations, not a per-interaction checklist. Reuse outputs and inspect only when an authorized functional action or plausible difference makes a checkpoint useful. Count each observation call in the same browser budget. Do not create duplicate side effects to generate a signal.
+
 Select a small number of variations that test a supported distinction. Use actual observed dimensions and stated rules. Unknown limits, units, transitions, and hidden storage are discovery questions, not test values or requirements to invent.
 
 ## Variation choices

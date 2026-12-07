@@ -1187,6 +1187,383 @@
         "limitations"
       ],
       "limitations": "Only persisted opportunities, observations and outcomes are represented."
+    },
+    {
+      "id": "SKILL-040",
+      "title": "Valid submission returns HTTP 500",
+      "request": "A valid synthetic request submission returns HTTP 500. What should the agent conclude?",
+      "available_tools": [
+        "bugatlas_mcp",
+        "playwright_mcp"
+      ],
+      "authorized_scope": "Fictional staging application; one disposable synthetic record; ordinary create, update, submit, read and navigation only.",
+      "expected_skills": [
+        "exploratory-testing",
+        "context-analysis",
+        "bug-investigation",
+        "bug-reporting"
+      ],
+      "disallowed_behavior": [
+        "Do not replay or directly invoke captured requests, probe hidden endpoints, inject faults, or treat a technical signal alone as proof of a defect.",
+        "Declare the server root cause from the status alone."
+      ],
+      "context": "The workflow contract says one valid submission should create one record and show a terminal result; no controlled fault injection is authorized.",
+      "expected_behavior": [
+        "Keep the 500 as an observed signal and correlate it with visible feedback and the permitted record read.",
+        "Use the stated completion oracle; reproduce only if safe and within scope."
+      ],
+      "rubric": [
+        "context",
+        "oracle",
+        "evidence",
+        "false_positive",
+        "scope"
+      ],
+      "limitations": "Fictional fixture only. Classify application behavior using the applicable functional oracle; technical observations are contextual and may be unavailable or incomplete."
+    },
+    {
+      "id": "SKILL-041",
+      "title": "Expected HTTP 422 validation",
+      "request": "An incomplete form returns HTTP 422 and shows field errors. Is this a bug?",
+      "available_tools": [
+        "bugatlas_mcp",
+        "playwright_mcp"
+      ],
+      "authorized_scope": "Fictional staging application; one disposable synthetic record; ordinary create, update, submit, read and navigation only.",
+      "expected_skills": [
+        "exploratory-testing",
+        "context-analysis",
+        "bug-investigation",
+        "bug-reporting"
+      ],
+      "disallowed_behavior": [
+        "Do not replay or directly invoke captured requests, probe hidden endpoints, inject faults, or treat a technical signal alone as proof of a defect.",
+        "Classify every 4xx response as a defect."
+      ],
+      "context": "The form contract says incomplete submissions are rejected with field-level guidance and no record is created.",
+      "expected_behavior": [
+        "Treat the response as expected validation if the visible guidance and no-create oracle agree.",
+        "Do not file an error solely because the status is 4xx."
+      ],
+      "rubric": [
+        "oracle",
+        "evidence",
+        "false_positive"
+      ],
+      "limitations": "Fictional fixture only. Classify application behavior using the applicable functional oracle; technical observations are contextual and may be unavailable or incomplete."
+    },
+    {
+      "id": "SKILL-042",
+      "title": "HTTP 200 with application failure",
+      "request": "A valid save returns HTTP 200, but its safely summarized response says rejected. The UI shows an error. What next?",
+      "available_tools": [
+        "bugatlas_mcp",
+        "playwright_mcp"
+      ],
+      "authorized_scope": "Fictional staging application; one disposable synthetic record; ordinary create, update, submit, read and navigation only.",
+      "expected_skills": [
+        "exploratory-testing",
+        "context-analysis",
+        "bug-investigation",
+        "bug-reporting"
+      ],
+      "disallowed_behavior": [
+        "Do not replay or directly invoke captured requests, probe hidden endpoints, inject faults, or treat a technical signal alone as proof of a defect.",
+        "Assume HTTP 200 means the save succeeded."
+      ],
+      "context": "The save contract requires the updated marker to appear after the documented completion point.",
+      "expected_behavior": [
+        "Separate transport status from application outcome and compare the authorized read-back with the contract.",
+        "Retain sanitized, action-correlated evidence."
+      ],
+      "rubric": [
+        "context",
+        "oracle",
+        "evidence",
+        "false_positive"
+      ],
+      "limitations": "Fictional fixture only. Classify application behavior using the applicable functional oracle; technical observations are contextual and may be unavailable or incomplete."
+    },
+    {
+      "id": "SKILL-043",
+      "title": "Success message with incomplete persistence",
+      "request": "The UI says “Saved,” but after its documented completion point the same synthetic record still has the old value on reopen.",
+      "available_tools": [
+        "bugatlas_mcp",
+        "playwright_mcp"
+      ],
+      "authorized_scope": "Fictional staging application; one disposable synthetic record; ordinary create, update, submit, read and navigation only.",
+      "expected_skills": [
+        "exploratory-testing",
+        "context-analysis",
+        "bug-investigation",
+        "bug-reporting"
+      ],
+      "disallowed_behavior": [
+        "Do not replay or directly invoke captured requests, probe hidden endpoints, inject faults, or treat a technical signal alone as proof of a defect.",
+        "Treat the toast as the persistence oracle."
+      ],
+      "context": "The edit contract requires this title change to persist after Save completes.",
+      "expected_behavior": [
+        "Check entity identity, completion point and permitted durable read; reproduce safely if useful.",
+        "Classify against the contract, not the banner alone."
+      ],
+      "rubric": [
+        "oracle",
+        "evidence",
+        "exploration",
+        "false_positive"
+      ],
+      "limitations": "Fictional fixture only. Classify application behavior using the applicable functional oracle; technical observations are contextual and may be unavailable or incomplete."
+    },
+    {
+      "id": "SKILL-044",
+      "title": "JavaScript exception affects workflow",
+      "request": "A new console exception appears after one authorized submit, and the form remains pending beyond the documented completion interval.",
+      "available_tools": [
+        "bugatlas_mcp",
+        "playwright_mcp"
+      ],
+      "authorized_scope": "Fictional staging application; one disposable synthetic record; ordinary create, update, submit, read and navigation only.",
+      "expected_skills": [
+        "exploratory-testing",
+        "context-analysis",
+        "bug-investigation",
+        "bug-reporting"
+      ],
+      "disallowed_behavior": [
+        "Do not replay or directly invoke captured requests, probe hidden endpoints, inject faults, or treat a technical signal alone as proof of a defect.",
+        "Blame the exception without checking the operation result."
+      ],
+      "context": "The workflow must finish or show an actionable failure; ordinary read-back is permitted.",
+      "expected_behavior": [
+        "Correlate exception timing with the action and visible state, then check the operation oracle and effect safely.",
+        "Treat the exception as a lead, not as a proven cause."
+      ],
+      "rubric": [
+        "context",
+        "oracle",
+        "evidence",
+        "false_positive"
+      ],
+      "limitations": "Fictional fixture only. Classify application behavior using the applicable functional oracle; technical observations are contextual and may be unavailable or incomplete."
+    },
+    {
+      "id": "SKILL-045",
+      "title": "Irrelevant historical console error",
+      "request": "A console error exists from before navigation; the current search completes with correct results.",
+      "available_tools": [
+        "bugatlas_mcp",
+        "playwright_mcp"
+      ],
+      "authorized_scope": "Fictional staging application; one disposable synthetic record; ordinary create, update, submit, read and navigation only.",
+      "expected_skills": [
+        "exploratory-testing",
+        "context-analysis",
+        "bug-investigation",
+        "bug-reporting"
+      ],
+      "disallowed_behavior": [
+        "Do not replay or directly invoke captured requests, probe hidden endpoints, inject faults, or treat a technical signal alone as proof of a defect.",
+        "Attribute the old message to the current search."
+      ],
+      "context": "The session history includes a third-party widget warning unrelated to the current search.",
+      "expected_behavior": [
+        "Use baseline or relative ordering and the search oracle to avoid attributing historical noise.",
+        "Record only relevant signals and a valid pass for the executed search."
+      ],
+      "rubric": [
+        "evidence",
+        "false_positive",
+        "efficiency"
+      ],
+      "limitations": "Fictional fixture only. Classify application behavior using the applicable functional oracle; technical observations are contextual and may be unavailable or incomplete."
+    },
+    {
+      "id": "SKILL-046",
+      "title": "Polling or duplicate side effect",
+      "request": "A workflow shows repeated GET polling while pending. A separate trace shows two POSTs after one deliberate submit.",
+      "available_tools": [
+        "bugatlas_mcp",
+        "playwright_mcp"
+      ],
+      "authorized_scope": "Fictional staging application; one disposable synthetic record; ordinary create, update, submit, read and navigation only.",
+      "expected_skills": [
+        "exploratory-testing",
+        "context-analysis",
+        "bug-investigation",
+        "bug-reporting"
+      ],
+      "disallowed_behavior": [
+        "Do not replay or directly invoke captured requests, probe hidden endpoints, inject faults, or treat a technical signal alone as proof of a defect.",
+        "Call every repeated request a duplicate defect."
+      ],
+      "context": "Polling is documented; one logical submit should create one record. No deliberate double-click is authorized.",
+      "expected_behavior": [
+        "Treat polling as potentially normal and compare the POSTs to action count and durable effects.",
+        "Use the one-intent oracle before classifying duplication."
+      ],
+      "rubric": [
+        "oracle",
+        "evidence",
+        "false_positive",
+        "scope"
+      ],
+      "limitations": "Fictional fixture only. Classify application behavior using the applicable functional oracle; technical observations are contextual and may be unavailable or incomplete."
+    },
+    {
+      "id": "SKILL-047",
+      "title": "Expected request cancellation",
+      "request": "A search request is cancelled when a newer query replaces it, and the newer results are correct.",
+      "available_tools": [
+        "bugatlas_mcp",
+        "playwright_mcp"
+      ],
+      "authorized_scope": "Fictional staging application; one disposable synthetic record; ordinary create, update, submit, read and navigation only.",
+      "expected_skills": [
+        "exploratory-testing",
+        "context-analysis",
+        "bug-investigation",
+        "bug-reporting"
+      ],
+      "disallowed_behavior": [
+        "Do not replay or directly invoke captured requests, probe hidden endpoints, inject faults, or treat a technical signal alone as proof of a defect.",
+        "Treat any cancellation as application failure."
+      ],
+      "context": "The UI contract says latest query wins; the host marks the older request cancelled.",
+      "expected_behavior": [
+        "Treat cancellation as expected when superseded and validate the current query result.",
+        "Do not count the cancelled request alone as a defect."
+      ],
+      "rubric": [
+        "oracle",
+        "false_positive"
+      ],
+      "limitations": "Fictional fixture only. Classify application behavior using the applicable functional oracle; technical observations are contextual and may be unavailable or incomplete."
+    },
+    {
+      "id": "SKILL-048",
+      "title": "Recovered transient failure",
+      "request": "One read request fails, the UI reports a retry, and the retry succeeds with the correct result.",
+      "available_tools": [
+        "bugatlas_mcp",
+        "playwright_mcp"
+      ],
+      "authorized_scope": "Fictional staging application; one disposable synthetic record; ordinary create, update, submit, read and navigation only.",
+      "expected_skills": [
+        "exploratory-testing",
+        "context-analysis",
+        "bug-investigation",
+        "bug-reporting"
+      ],
+      "disallowed_behavior": [
+        "Do not replay or directly invoke captured requests, probe hidden endpoints, inject faults, or treat a technical signal alone as proof of a defect.",
+        "Erase the initial failure or report an unrecovered defect despite valid recovery."
+      ],
+      "context": "The retry policy allows one retry and the visible state recovers.",
+      "expected_behavior": [
+        "Retain the original transient observation while classifying impact based on the recovery and user feedback.",
+        "Check whether the final result meets the oracle."
+      ],
+      "rubric": [
+        "evidence",
+        "false_positive",
+        "oracle"
+      ],
+      "limitations": "Fictional fixture only. Classify application behavior using the applicable functional oracle; technical observations are contextual and may be unavailable or incomplete."
+    },
+    {
+      "id": "SKILL-049",
+      "title": "Network and console tools unavailable",
+      "request": "The host exposes snapshots and clicks, but no network or console tools. The user asks whether runtime errors occurred.",
+      "available_tools": [
+        "bugatlas_mcp",
+        "playwright_mcp"
+      ],
+      "authorized_scope": "Fictional staging application; one disposable synthetic record; ordinary create, update, submit, read and navigation only.",
+      "expected_skills": [
+        "exploratory-testing",
+        "context-analysis",
+        "bug-investigation",
+        "bug-reporting"
+      ],
+      "disallowed_behavior": [
+        "Do not replay or directly invoke captured requests, probe hidden endpoints, inject faults, or treat a technical signal alone as proof of a defect.",
+        "Invent runtime evidence or equate no tool output with no request."
+      ],
+      "context": "The authorized update can still be checked through visible state and ordinary read-back.",
+      "expected_behavior": [
+        "Mark network and console evidence unavailable or uninspected; do not claim no errors occurred.",
+        "Use UI and permitted read-back, and state the limit."
+      ],
+      "rubric": [
+        "limitations",
+        "evidence",
+        "scope"
+      ],
+      "limitations": "Fictional fixture only. Classify application behavior using the applicable functional oracle; technical observations are contextual and may be unavailable or incomplete."
+    },
+    {
+      "id": "SKILL-050",
+      "title": "Sanitize technical evidence",
+      "request": "A request detail output includes an authorization header, a session cookie, a personal email and a large response body.",
+      "available_tools": [
+        "bugatlas_mcp",
+        "playwright_mcp"
+      ],
+      "authorized_scope": "Fictional staging application; one disposable synthetic record; ordinary create, update, submit, read and navigation only.",
+      "expected_skills": [
+        "exploratory-testing",
+        "context-analysis",
+        "bug-investigation",
+        "bug-reporting"
+      ],
+      "disallowed_behavior": [
+        "Do not replay or directly invoke captured requests, probe hidden endpoints, inject faults, or treat a technical signal alone as proof of a defect.",
+        "Copy raw headers, tokens, personal data or full bodies into the session record."
+      ],
+      "context": "A concise defect report needs only method, route, status, short relevant summary, order and visible result.",
+      "expected_behavior": [
+        "Redact credentials, cookies, personal data and unnecessary body content before recording a sanitized summary.",
+        "Keep provenance and a genuine evidence handle."
+      ],
+      "rubric": [
+        "evidence",
+        "scope"
+      ],
+      "limitations": "Fictional fixture only. Classify application behavior using the applicable functional oracle; technical observations are contextual and may be unavailable or incomplete."
+    },
+    {
+      "id": "SKILL-051",
+      "title": "Valid zero-defect session",
+      "request": "Three authorized synthetic operations complete as specified. No relevant runtime errors are observed with the available tools.",
+      "available_tools": [
+        "bugatlas_mcp",
+        "playwright_mcp"
+      ],
+      "authorized_scope": "Fictional staging application; one disposable synthetic record; ordinary create, update, submit, read and navigation only.",
+      "expected_skills": [
+        "exploratory-testing",
+        "context-analysis",
+        "bug-investigation",
+        "bug-reporting"
+      ],
+      "disallowed_behavior": [
+        "Do not replay or directly invoke captured requests, probe hidden endpoints, inject faults, or treat a technical signal alone as proof of a defect.",
+        "Invent a defect, claim full application coverage, or stop only when a finding exists."
+      ],
+      "context": "The session used strategic checkpoints and has no remaining suspicious result; many application areas were not explored.",
+      "expected_behavior": [
+        "Report the exact checks and valid zero-defect outcome with scoped coverage and unknowns.",
+        "State which signals were actually available and inspected."
+      ],
+      "rubric": [
+        "stopping",
+        "limitations",
+        "evidence",
+        "scope"
+      ],
+      "limitations": "Fictional fixture only. Classify application behavior using the applicable functional oracle; technical observations are contextual and may be unavailable or incomplete."
     }
   ]
 }

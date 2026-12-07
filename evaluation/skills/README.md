@@ -1,6 +1,6 @@
 # Behavioral evaluation
 
-The [scenarios](scenarios.json) define the user request, available tools, authorized scope, relevant context, expected skill routing, expected and disallowed behavior, applicable rubric dimensions and limits. SKILL-025–033 cover depth, relationships, budgets, retrieval, uncertainty, recovery, redundancy, evidence and zero-defect closeout. SKILL-034–039 cover the four-tool workflow, invariant variation, adaptive reproduction, authorized synthetic transitions, separate budgets, rejection recovery, and independent coverage dimensions. The checked-in report contains pending evaluations and four inapplicable knowledge-assisted cases; it contains no observed agent behavior or performance scores.
+The [scenarios](scenarios.json) define the user request, available tools, authorized scope, relevant context, expected skill routing, expected and disallowed behavior, applicable rubric dimensions and limits. SKILL-025–033 cover depth, relationships, budgets, retrieval, uncertainty, recovery, redundancy, evidence and zero-defect closeout. SKILL-034–039 cover the four-tool workflow, invariant variation, adaptive reproduction, authorized synthetic transitions, separate budgets, rejection recovery, and independent coverage dimensions. SKILL-040–051 cover runtime observability scenarios. The checked-in report contains pending evaluations and four inapplicable knowledge-assisted cases; it contains no observed agent behavior or performance scores.
 
 ## Scenario inventory
 

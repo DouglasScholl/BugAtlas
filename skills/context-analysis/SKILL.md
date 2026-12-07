@@ -14,3 +14,5 @@ Map only enough authorized context to support a useful next experiment. For a kn
 5. Hand off the strongest grounded relationships, unresolved questions, scope limits, and applicable oracle sources. Refine observations after material outcomes.
 
 Load [observation examples](references/observations.md) for structured batches. Use [Playwright inspection](references/playwright-inspection.md) when browser tools are available. BugAtlas stores agent-reported observations; it does not verify them or operate the browser.
+
+For meaningful operations, correlate visible behavior with network and console signals when the host exposes them; see [runtime observability](references/runtime-observability.md). Technical errors are investigation leads, not defect verdicts.

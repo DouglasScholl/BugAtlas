@@ -14,3 +14,5 @@ Select what could reveal a meaningful defect. For a known symptom needing valida
 5. Adapt priorities after outcomes and observations. Reuse prior retrieval when context is unchanged; request detail only when it changes the decision. Record only knowledge IDs actually used.
 
 Load [candidate selection](references/candidate-selection.md) for ranking, fallback, and concise examples. Recommendations are leads; only an applicable oracle and observed evidence support a defect finding.
+
+Newly observed network or console errors can focus the next authorized investigation, but do not establish a defect or root cause alone. Check whether the signal is new, action-related and relevant to a functional oracle before selecting a reproduction.

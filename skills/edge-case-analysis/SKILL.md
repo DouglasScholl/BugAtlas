@@ -14,3 +14,5 @@ Choose variations that distinguish plausible behavior. A passing representative 
 5. Compare with recorded outcomes before repeating. A passed value does not cover unexecuted variations; a blocked check is retryable only after its prerequisite changes.
 
 Load [variation methods](references/systematic-variation.md) for compact fictional examples and decision rules. For suspicious results, use `bug-investigation` to validate the oracle and reproduce.
+
+Vary technical checks only when an observed action, supported capability, or plausible functional difference justifies it. Do not trigger repeated side effects to generate signals; see [variation methods](references/systematic-variation.md).
