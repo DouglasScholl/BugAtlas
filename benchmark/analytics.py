@@ -95,8 +95,6 @@ def _public_arm_configuration(config: dict[str, Any]) -> dict[str, Any]:
         "model",
         "model_version",
         "reasoning_effort",
-        "agent_client",
-        "agent_client_version",
         "browser_tool_version",
         "fresh_isolated_session",
         "browser_call_limit",

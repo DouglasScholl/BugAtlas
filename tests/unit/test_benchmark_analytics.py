@@ -719,6 +719,30 @@ def test_five_block_manual_statistics_pairing_and_defect_totals() -> None:
     assert report["sources"][0]["fictional_data"] is True
 
 
+def test_legacy_arm_configurations_get_explicit_client_fallback() -> None:
+    bundle, reviews = _synthetic_five_blocks()
+    for configuration in bundle["arm_configuration"]:
+        configuration["contract_version"] = "1.0.0"
+        configuration.pop("agent_client")
+        configuration.pop("agent_client_version")
+    bundle["validated_run_result"] = []
+    bundle["validated_run_result"] = [
+        evaluate_run(bundle, row["record_id"], reviews)
+        for row in bundle["run_manifest"]
+    ]
+
+    report = aggregate_bundles([bundle], reviews=reviews)
+
+    configurations = report["cohorts"][0]["conditions"]["arm_configurations"]
+    assert {
+        configuration["agent_client"] for configuration in configurations.values()
+    } == {"not_recorded"}
+    assert {
+        configuration["agent_client_version"]
+        for configuration in configurations.values()
+    } == {"not_recorded"}
+
+
 def test_zero_pair_csv_rows_match_header_columns() -> None:
     bundle, reviews = _synthetic_five_blocks()
     rows = list(
