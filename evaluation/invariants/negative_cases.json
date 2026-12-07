@@ -2,11 +2,11 @@
   "version": "1",
   "judgments": "These cases label planner behavior, not defects. Empty, excluded, unknown and weak evidence must not yield ready normative checks. Conflicting observations stay visible. Unsupported invariant families are reported while a grounded relationship comparison may still be offered.",
   "cases": [
-    {"id": "no-application-context", "mode": "empty", "split": "held_out", "expected_ready": false},
-    {"id": "excluded-only-relation", "mode": "excluded", "split": "held_out", "relationship": "shared_data", "expected_family": "view_consistency", "expected_ready": false},
-    {"id": "unknown-business-constraint", "mode": "unknown", "split": "held_out", "relationship": "business_constraint", "expected_family": "boundary", "expected_ready": false},
-    {"id": "inferred-weak-oracle", "mode": "weak", "split": "held_out", "relationship": "shared_data", "expected_family": "view_consistency", "expected_ready": false},
-    {"id": "unsupported-configuration-invariant", "mode": "unsupported", "split": "held_out", "relationship": "configuration_dependent", "expected_family": "view_consistency", "expected_ready": true, "unsupported_visible": true},
-    {"id": "conflicting-recorded-values", "mode": "conflict", "split": "held_out", "relationship": "shared_data", "expected_family": "view_consistency", "expected_ready": true}
+    {"id": "no-application-context", "mode": "empty", "split": "held_out", "observations": [], "expected_ready": false},
+    {"id": "excluded-only-relation", "mode": "excluded", "split": "held_out", "relationship": "shared_data", "expected_family": "view_consistency", "observations": [{"kind": "entity", "subject": "excluded order", "entity_id": "order-x", "operation": "read"}, {"kind": "attribute", "subject": "excluded order status", "entity_id": "order-x", "attribute": "status", "operation": "read"}], "expected_ready": false},
+    {"id": "unknown-business-constraint", "mode": "unknown", "split": "held_out", "relationship": "business_constraint", "expected_family": "boundary", "observations": [{"kind": "constraint", "subject": "unknown size limit", "detail": "size limit not observed", "provenance": "unknown", "operation": "create"}], "expected_ready": false},
+    {"id": "inferred-weak-oracle", "mode": "weak", "split": "held_out", "relationship": "shared_data", "expected_family": "view_consistency", "observations": [{"kind": "entity", "subject": "possible shared record", "entity_id": "record-w", "operation": "read"}, {"kind": "attribute", "subject": "possible shared value", "entity_id": "record-w", "attribute": "status", "operation": "read"}], "expected_ready": false},
+    {"id": "unsupported-configuration-invariant", "mode": "unsupported", "split": "held_out", "relationship": "configuration_dependent", "observations": [{"kind": "entity", "subject": "configured record", "entity_id": "record-c", "operation": "read"}, {"kind": "attribute", "subject": "configured value", "entity_id": "record-c", "attribute": "value", "operation": "read"}], "expected_ready": true, "unsupported_visible": true},
+    {"id": "conflicting-recorded-values", "mode": "conflict", "split": "held_out", "relationship": "shared_data", "expected_family": "view_consistency", "observations": [{"kind": "attribute", "subject": "view one status", "entity_id": "record-v", "attribute": "status", "value": "open", "operation": "read"}, {"kind": "attribute", "subject": "view two status", "entity_id": "record-v", "attribute": "status", "value": "closed", "operation": "read"}], "expected_ready": true}
   ]
 }

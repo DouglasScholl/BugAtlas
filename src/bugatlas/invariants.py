@@ -199,6 +199,17 @@ def _normalized(value: str | None) -> str:
     return re.sub(r"\s+", " ", (value or "").strip().casefold())
 
 
+def _affirmative_idempotency_requirement(records: tuple[Observation, ...]) -> bool:
+    affirmative = re.compile(
+        r"\b(?:is|are|must be|shall be|should be|required to be)\s+(?:idempotent|repeat[- ]safe)\b"
+    )
+    return any(
+        item.observation.provenance == "stated_requirement"
+        and affirmative.search(_normalized(item.observation.detail)) is not None
+        for item in records
+    )
+
+
 def _status(
     definition: InvariantDefinition,
     records: tuple[Observation, ...],
@@ -288,10 +299,9 @@ def evaluate_invariants(
                 continue
             supported.add(definition.id)
             # Repeated create is not generically idempotent. Require an explicit statement.
-            if definition.id == "idempotency" and not any(
-                "idempot" in _normalized(item.observation.detail)
-                or "repeat-safe" in _normalized(item.observation.detail)
-                for item in cited
+            if (
+                definition.id == "idempotency"
+                and not _affirmative_idempotency_requirement(cited)
             ):
                 status = "conditional"
                 prereqs = (

@@ -72,6 +72,36 @@ def relationship(
     )
 
 
+def fixture_observations(
+    fixture: dict[str, object], index: int
+) -> tuple[Observation, ...]:
+    entries = fixture.get("observations")
+    assert isinstance(entries, list) and entries
+    records = []
+    for offset, entry in enumerate(entries, start=1):
+        assert isinstance(entry, dict)
+        data = dict(entry)
+        if offset == 1 and fixture.get("dimensions"):
+            data.setdefault("dimensions", fixture["dimensions"])
+        data["dimensions"] = tuple(
+            InputDimension.model_validate(item) for item in data.get("dimensions", ())
+        )
+        if data.get("provenance") == "inferred":
+            data.setdefault("confidence", "medium")
+        draft = ObservationDraft.model_validate(data)
+        records.append(
+            Observation(
+                id=f"OBS-{index:08x}{offset:016x}",
+                session_revision=2,
+                created_revision=2,
+                updated_revision=2,
+                observation=draft,
+                fingerprint="c" * 64,
+            )
+        )
+    return tuple(records)
+
+
 def test_definitions_are_bounded_and_have_applicability_contracts() -> None:
     definitions = invariant_definitions()
     assert len(definitions) >= 12
@@ -108,6 +138,9 @@ def test_development_and_held_out_fixtures_are_independent_and_cover_domains() -
     assert {
         case["domain"] for case in development["cases"] + held_out["cases"]
     } == expected_domains
+    assert all(
+        case.get("observations") for case in development["cases"] + held_out["cases"]
+    )
 
 
 def test_fictional_fixtures_generate_their_independently_labeled_families() -> None:
@@ -115,23 +148,10 @@ def test_fictional_fixtures_generate_their_independently_labeled_families() -> N
         ROOT / "evaluation/invariants/development_cases.json",
         ROOT / "evaluation/invariants/held_out_cases.json",
     )
-    definitions = {item.id: item for item in invariant_definitions()}
     for path in paths:
         suite = json.loads(path.read_text())
         for index, case in enumerate(suite["cases"], start=1):
-            definition = definitions[case["expected_family"]]
-            provenance = (
-                "stated_requirement" if case.get("requires_condition") else "observed"
-            )
-            records = tuple(
-                observation(
-                    f"{index:02x}{offset:022x}",
-                    kind,
-                    provenance=provenance,
-                    detail=case.get("requires_condition"),
-                )
-                for offset, kind in enumerate(definition.required_kinds, start=1)
-            )
+            records = fixture_observations(case, index)
             edge = relationship(f"{index:024x}", case["relationship"], records)
             evaluated = evaluate_invariants(records, (edge,))
             found = {item.family: item for item in evaluated.candidates}
@@ -257,6 +277,72 @@ def test_create_is_not_assumed_idempotent() -> None:
     assert candidate.applicability == "conditional"
     assert "not assumed idempotent" in " ".join(candidate.prerequisites)
     assert candidate.oracle_strength == "exploratory"
+
+
+def test_idempotency_requires_affirmative_stated_requirement() -> None:
+    edge = lambda item: relationship("4", "operation_sequence", (item,))
+    negated = observation(
+        "c",
+        "operation",
+        provenance="stated_requirement",
+        detail="Creating a record is not idempotent",
+    )
+    mentioned = observation("d", "operation", detail="This flow mentions idempotency")
+    affirmed = observation(
+        "e",
+        "operation",
+        provenance="stated_requirement",
+        detail="The operation must be idempotent",
+    )
+    for item in (negated, mentioned):
+        candidate = next(
+            candidate
+            for candidate in evaluate_invariants((item,), (edge(item),)).candidates
+            if candidate.family == "idempotency"
+        )
+        assert candidate.applicability == "conditional"
+        assert candidate.oracle_strength == "exploratory"
+        assert any(
+            "Confirm that this operation" in text for text in candidate.prerequisites
+        )
+    candidate = next(
+        candidate
+        for candidate in evaluate_invariants((affirmed,), (edge(affirmed),)).candidates
+        if candidate.family == "idempotency"
+    )
+    assert candidate.applicability == "ready"
+    assert candidate.oracle_strength == "stated_requirement"
+
+
+def test_observation_candidates_respect_query_allowlists_and_exclusions() -> None:
+    item = observation("f", "attribute")
+    edge = relationship("f", "dependent_attribute", (item,))
+    read_only = HypothesisQuery(
+        objective="Check the dependency", allowed_operations=("read",)
+    )
+    result = HypothesisPlanner().generate(
+        read_only, observations=(item,), relationships=(edge,)
+    )
+    assert not result.candidates
+    assert any("outside request scope" in reason for _, reason in result.omitted)
+
+    excluded_condition = item.model_copy(
+        update={
+            "observation": item.observation.model_copy(
+                update={"condition": "archived records"}
+            )
+        }
+    )
+    excluded_query = HypothesisQuery(
+        objective="Check the dependency", excluded_conditions=("archived records",)
+    )
+    result = HypothesisPlanner().generate(
+        excluded_query,
+        observations=(excluded_condition,),
+        relationships=(edge,),
+    )
+    assert not result.candidates
+    assert any("explicitly excluded" in reason for _, reason in result.omitted)
 
 
 def test_stated_requirement_strengthens_oracle_provenance() -> None:

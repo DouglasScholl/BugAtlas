@@ -15,13 +15,11 @@ from bugatlas.context import Query
 from bugatlas.heuristic_engine import HeuristicEngine
 from bugatlas.hypothesis_models import HypothesisQuery
 from bugatlas.hypothesis_planner import HypothesisPlanner
-from bugatlas.invariants import InvariantDefinition, invariant_definitions
 from bugatlas.retrieval import Retrieval
 from bugatlas.sessions.observations import (
     InputDimension,
     Observation,
     ObservationDraft,
-    Provenance,
     Relationship,
 )
 
@@ -59,30 +57,22 @@ def fixtures() -> tuple[Fixture, ...]:
 
 
 def make_records(
-    case: Fixture, index: int, definitions: dict[str, InvariantDefinition]
+    case: Fixture, index: int
 ) -> tuple[tuple[Observation, ...], tuple[Relationship, ...]]:
-    definition = definitions[case["expected_family"]]
-    provenance: Provenance = (
-        "stated_requirement" if case.get("requires_condition") else "observed"
-    )
-    dimensions = tuple(
-        InputDimension.model_validate(item) for item in case.get("dimensions", ())
-    )
     records: list[Observation] = []
-    for offset, kind in enumerate(definition.required_kinds, start=1):
+    for offset, item in enumerate(case.get("observations", ()), start=1):
         observation_id = f"OBS-{index:08x}{offset:016x}"
-        draft = ObservationDraft(
-            kind=cast(ObservationKind, kind),
-            subject=f"{case['domain']} {kind}",
-            detail=case.get("requires_condition"),
-            target="synthetic_target",
-            operation="update",
-            attribute="value",
-            provenance=provenance,
-            confidence="medium" if provenance == "inferred" else None,
-            state=case.get("state") if kind == "state" else None,
-            dimensions=dimensions if offset == 1 else (),
+        values = dict(item)
+        values.setdefault("target", "synthetic_target")
+        if offset == 1 and case.get("dimensions"):
+            values.setdefault("dimensions", case["dimensions"])
+        values["dimensions"] = tuple(
+            InputDimension.model_validate(dimension)
+            for dimension in values.get("dimensions", ())
         )
+        if values.get("provenance") == "inferred":
+            values.setdefault("confidence", "medium")
+        draft = ObservationDraft.model_validate(values)
         records.append(
             Observation(
                 id=observation_id,
@@ -101,7 +91,7 @@ def make_records(
         updated_revision=1,
         kind=case["relationship"],
         observation_ids=tuple(item.id for item in records),
-        description=f"Observed {case['relationship'].replace('_', ' ')} in fictional {case['domain']} fixture.",
+        description=f"Observed {case['relationship'].replace('_', ' ')} in fictional {case.get('domain', 'negative')} fixture.",
         provenance="observed",
         fingerprint=(f"{index:064x}"),
     )
@@ -130,9 +120,6 @@ def payload_size(value: object) -> int:
 
 def evaluate() -> dict[str, Any]:
     cases = fixtures()
-    definitions: dict[str, InvariantDefinition] = {
-        item.id: item for item in invariant_definitions()
-    }
     previous_counts: list[int] = []
     candidate_counts: list[int] = []
     grounded: list[float] = []
@@ -156,7 +143,7 @@ def evaluate() -> dict[str, Any]:
         previous_engine = HeuristicEngine(KNOWLEDGE, retrieval)
         planner = HypothesisPlanner(previous_engine)
         for index, case in enumerate(cases, start=1):
-            observations, relationships = make_records(case, index, definitions)
+            observations, relationships = make_records(case, index)
             query = query_for(case, observations)
             started = perf_counter()
             previous = previous_engine.generate_hypotheses(query)
@@ -249,15 +236,11 @@ def evaluate() -> dict[str, Any]:
                 )
             else:
                 case_fixture = {
-                    "expected_family": case.get("expected_family", "view_consistency"),
+                    **case,
                     "domain": "fictional",
                     "relationship": case.get("relationship", "shared_data"),
                 }
-                eval_records, eval_relationships = make_records(
-                    case_fixture,
-                    1000,
-                    definitions,
-                )
+                eval_records, eval_relationships = make_records(case_fixture, 1000)
                 if mode == "conflict":
                     eval_records = tuple(
                         item.model_copy(

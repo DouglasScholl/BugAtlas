@@ -100,6 +100,90 @@ def _identifier(
     return "HYP-" + hashlib.sha256(data.encode()).hexdigest()[:24]
 
 
+def _candidate_scope_violation(
+    candidate: InvestigationCandidate,
+    observations: tuple[Observation, ...],
+    query: HypothesisQuery,
+) -> str | None:
+    """Reject observation candidates whose cited operations leave request scope."""
+    cited = tuple(item for item in observations if item.id in candidate.observation_ids)
+    operation_values = {
+        value.casefold().strip()
+        for item in cited
+        for value in (
+            *((item.observation.operation,) if item.observation.operation else ()),
+            *(
+                (item.observation.subject,)
+                if item.observation.kind == "operation"
+                else ()
+            ),
+            *(
+                operation
+                for dimension in item.observation.dimensions
+                for sequence in dimension.operation_sequences
+                for operation in sequence
+            ),
+        )
+    }
+    component_values = {
+        value.casefold().strip()
+        for item in cited
+        for value in (
+            *((item.observation.component,) if item.observation.component else ()),
+            *(
+                (item.observation.subject,)
+                if item.observation.kind == "component"
+                else ()
+            ),
+        )
+    }
+    condition_values = {
+        value.casefold().strip()
+        for item in cited
+        for value in (
+            *((item.observation.condition,) if item.observation.condition else ()),
+            *(
+                (item.observation.subject,)
+                if item.observation.kind == "condition"
+                else ()
+            ),
+        )
+    }
+    allowed_dimensions = (
+        ("operation", query.allowed_operations, operation_values),
+        ("component", query.allowed_components, component_values),
+        ("condition", query.allowed_conditions, condition_values),
+    )
+    for label, allowed, observed in allowed_dimensions:
+        if allowed is None:
+            continue
+        allowed_values = {item.casefold().strip() for item in allowed}
+        if not observed:
+            return f"omitted: request restricts {label}s but cited observations do not identify one"
+        outside = sorted(observed - allowed_values)
+        if outside:
+            return f"omitted: cited {label}s outside request scope: {', '.join(outside[:5])}"
+
+    exclusions = {
+        "operation": {
+            value.casefold().strip() for value in query.context.excluded_operations
+        },
+        "component": {
+            value.casefold().strip() for value in query.context.excluded_components
+        },
+        "condition": {value.casefold().strip() for value in query.excluded_conditions},
+    }
+    for label, observed in (
+        ("operation", operation_values),
+        ("component", component_values),
+        ("condition", condition_values),
+    ):
+        excluded = sorted(observed & exclusions[label])
+        if excluded:
+            return f"omitted: cited {label}s explicitly excluded: {', '.join(excluded[:5])}"
+    return None
+
+
 def _relationship_candidates(
     observations: tuple[Observation, ...], relationships: tuple[Relationship, ...]
 ) -> list[InvestigationCandidate]:
@@ -318,6 +402,15 @@ class HypothesisPlanner:
             _invariant_candidate(item, observations, considered_relationships)
             for item in invariant_evaluation.candidates
         )
+        scope_omitted = []
+        observation_candidates = []
+        for candidate in candidates:
+            reason = _candidate_scope_violation(candidate, observations, query)
+            if reason:
+                scope_omitted.append((candidate.id, reason))
+            else:
+                observation_candidates.append(candidate)
+        candidates = observation_candidates
         catalog_result = (
             self.catalog.generate_hypotheses(
                 query.model_copy(update={"detail": "detailed"})
@@ -496,7 +589,7 @@ class HypothesisPlanner:
             selected_items.append(candidate)
             remaining_bytes -= candidate_size
         selected = tuple(selected_items)
-        omitted = [
+        omitted = scope_omitted + [
             (
                 item.id,
                 f"ranked after the result limit (source={item.source}, state={item.state}, score={item.score:.2f})",
