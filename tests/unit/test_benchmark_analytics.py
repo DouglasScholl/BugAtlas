@@ -424,6 +424,63 @@ def test_five_block_manual_statistics_pairing_and_defect_totals() -> None:
     assert report["sources"][0]["fictional_data"] is True
 
 
+def test_zero_pair_csv_rows_match_header_columns() -> None:
+    bundle, reviews = _synthetic_five_blocks()
+    rows = list(
+        csv.reader(
+            render_csv(aggregate_bundles([bundle], reviews=reviews)).splitlines()
+        )
+    )
+    header = rows[0]
+    no_telemetry_pair = next(
+        row
+        for row in rows[1:]
+        if row[1] == "comparison"
+        and row[7] == "bugatlas_calls"
+        and row[11] == "B minus A"
+    )
+
+    assert len(no_telemetry_pair) == len(header) == 18
+    assert no_telemetry_pair[7] == "bugatlas_calls"
+    assert no_telemetry_pair[11] == "B minus A"
+    assert no_telemetry_pair[12] == "0"
+
+
+def test_html_renders_a_partial_cohort_without_absent_arm_configuration() -> None:
+    bundle, reviews = _synthetic_five_blocks()
+    absent_runs = {
+        run["record_id"] for run in bundle["run_manifest"] if run["arm"] == "C"
+    }
+    bundle["arm_configuration"] = [
+        config for config in bundle["arm_configuration"] if config["arm"] != "C"
+    ]
+    bundle["run_manifest"] = [
+        run for run in bundle["run_manifest"] if run["record_id"] not in absent_runs
+    ]
+    bundle["raw_agent_report"] = [
+        report
+        for report in bundle["raw_agent_report"]
+        if report["run_id"] not in absent_runs
+    ]
+    for record_type in (
+        "evidence_record",
+        "submitted_finding",
+        "adjudication_decision",
+        "validated_run_result",
+    ):
+        bundle[record_type] = [
+            row for row in bundle[record_type] if row["run_id"] not in absent_runs
+        ]
+    reviews = [review for review in reviews if review["run_id"] not in absent_runs]
+
+    report = aggregate_bundles([bundle], reviews=reviews)
+    html_report = render_html(report)
+
+    assert (
+        '<td>C</td><td colspan="6">No configured arm in this cohort</td>' in html_report
+    )
+
+
 def test_status_missing_zero_denominator_and_missing_arm_are_explicit() -> None:
     bundle, reviews = _synthetic_five_blocks()
     runs = {row["record_id"]: row for row in bundle["run_manifest"]}

@@ -1049,7 +1049,12 @@ def render_html(report: dict[str, Any]) -> str:
             "<h3>Experimental arm configurations</h3><table><thead><tr><th>Arm</th><th>Model revision</th><th>Reasoning effort</th><th>Host digest</th><th>Browser tool</th><th>Skills revision</th><th>BugAtlas MCP revision</th></tr></thead><tbody>"
         )
         for arm in ARMS:
-            config = cond["arm_configurations"][arm]
+            config = cond["arm_configurations"].get(arm)
+            if config is None:
+                body.append(
+                    f'<tr><td>{arm}</td><td colspan="6">No configured arm in this cohort</td></tr>'
+                )
+                continue
             skills = config["skills_revision"]
             mcp = config["bugatlas_mcp_version"]
             cells = (
@@ -1247,7 +1252,6 @@ def render_csv(report: dict[str, Any]) -> str:
                                 label,
                                 "comparison",
                                 cohort["cohort_id"],
-                                "",
                                 "",
                                 "",
                                 "",
