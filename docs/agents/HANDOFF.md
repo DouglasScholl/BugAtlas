@@ -22,6 +22,7 @@ Use the [handoff template](../../templates/HANDOFF.md) to record a transfer. Kee
 | TASK-020 | [Integration and validation](#task-020--integration-and-validation) | `test/adaptive-exploration-integration` | 2026-12-07 |
 | TASK-021 | [Benchmark protocol and contracts](#task-021--benchmark-protocol-and-contracts) | `feat/benchmark-protocol-and-contracts` | 2026-12-07 |
 | TASK-022 | [Benchmark evaluator](#task-022--benchmark-evaluator) | `feat/benchmark-evaluator` | 2026-12-07 |
+| TASK-023 | [Analytics and reporting](#task-023--analytics-and-reporting) | `feat/benchmark-analytics-reporting` | 2026-12-07 |
 
 ## TASK-001 — Repository bootstrap
 
@@ -268,3 +269,14 @@ Use the [handoff template](../../templates/HANDOFF.md) to record a transfer. Kee
 - CLI round trip — temporary fictional store passed review export, opaque-reference mapping, adjudication validation, evaluation, collection and digest verification. No formal run was executed.
 - Delivery — implementation commit `6188365b87944ba1896870d6f58854d21fe0b771`, review-fix commit `e360c1d`, and documentation commits are pushed; private [PR #25](https://github.com/DouglasScholl/BugAtlas/pull/25) is open. The PR-evidence check first failed because the description did not use the required template; it now passes. On review-fix head `601cc47`, hosted [Python quality](https://github.com/DouglasScholl/BugAtlas/actions/runs/47851757851), [Python distributions](https://github.com/DouglasScholl/BugAtlas/actions/runs/47851757888) and [template validation](https://github.com/DouglasScholl/BugAtlas/actions/runs/47851757998) all passed. No independent human review is recorded.
 - Next action — obtain independent human review. Keep PR #25 unmerged until that review is complete. Keep the pilot and official benchmark unstarted.
+
+## TASK-023 — Analytics and reporting
+
+- Task — [TASK-023](TASKS.md#task-023--analytics-and-reporting), Phase 09.5-P3.
+- Base — fetched `origin/main` and verified PR #25 merged at `bb101f8103438505634ede24e89ec81d90b19695`; branch `feat/benchmark-analytics-reporting`.
+- Scope — standalone analytics over fictional evaluator bundles; no runtime, Skills, MCP, external benchmark execution, or Phase 09.5-P4.
+- Design — `benchmark/analytics.py` validates and recalculates every v1.2 result before aggregation. Cohort conditions include benchmark/protocol/app/data/task revisions and all three arm configurations. A separate analytics schema preserves cohort provenance and missing-data states.
+- Implementation — deterministic run/arm distributions; B−A, C−B and C−A paired comparisons; sample-limited defect identity summaries; local JSON/CSV/Markdown/HTML exports; aggregate/compare/report/export-summary CLI operations; five-block independent synthetic regression dataset.
+- Versioning — v1.2 adds benchmark, application-environment and arm-configuration digests. v1.0/v1.1 contracts remain supported for historical validation; analytics requires freshly exported v1.2 results.
+- Validation — CPython 3.12.14: 346 tests passed (88% repository package coverage); focused analytics tests include five fictional blocks and every export format. Ruff check/format, strict Mypy, fictional bundle/adjudication validators and template validation passed. Hosted workflows and independent review remain pending.
+- Next action — inspect staged diff for scope and restricted data, commit and push the feature branch, open a private PR and address review/hosted findings. Do not run agent trials/official benchmark or begin P4; do not merge without independent review and required checks.

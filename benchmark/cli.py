@@ -10,6 +10,13 @@ import sys
 from pathlib import Path
 from typing import Any
 
+from .analytics import (
+    aggregate_bundles,
+    render_csv,
+    render_html,
+    render_markdown,
+    validate_analytics,
+)
 from .evaluator import (
     evaluate_run,
     map_review_ledger,
@@ -32,6 +39,14 @@ def _write(path: Path, value: Any, *, exclusive: bool = False) -> None:
     with path.open(mode, encoding="utf-8", newline="\n") as stream:
         json.dump(value, stream, ensure_ascii=False, indent=2, sort_keys=True)
         stream.write("\n")
+    path.chmod(0o600)
+
+
+def _write_text(path: Path, value: str, *, exclusive: bool = True) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    mode = "x" if exclusive else "w"
+    with path.open(mode, encoding="utf-8", newline="\n") as stream:
+        stream.write(value)
     path.chmod(0o600)
 
 
@@ -243,6 +258,26 @@ def parser() -> argparse.ArgumentParser:
     command.add_argument("--run-id", required=True)
     command.add_argument("--output", type=Path, required=True)
     command.add_argument("--reviews", type=Path)
+    for name, help_text in (
+        ("aggregate", "freshness-check results and build deterministic arm summaries"),
+        ("compare", "export matched-block comparison tables from validated inputs"),
+    ):
+        command = commands.add_parser(name, help=help_text)
+        command.add_argument("--input", type=Path, action="append", required=True)
+        command.add_argument("--output", type=Path, required=True)
+        command.add_argument("--reviews", type=Path)
+        command.add_argument("--include-defect-identities", action="store_true")
+    command = commands.add_parser(
+        "report", help="render a portable Markdown or self-contained HTML report"
+    )
+    command.add_argument("--input", type=Path, required=True)
+    command.add_argument("--output", type=Path, required=True)
+    command.add_argument("--format", choices=("markdown", "html"), required=True)
+    command = commands.add_parser(
+        "export-summary", help="export run-level and paired comparison CSV"
+    )
+    command.add_argument("--input", type=Path, required=True)
+    command.add_argument("--output", type=Path, required=True)
     return root
 
 
@@ -309,12 +344,56 @@ def main(argv: list[str] | None = None) -> int:
                 )
             validate_contract("validated_run_result", rows[0])
             result = evaluate_run(bundle, args.run_id, _load_reviews(args.reviews))
-            if rows[0] != result:
+            if rows[0].get("contract_version") == "1.2.0" and rows[0] != result:
                 raise ValueError(
                     f"existing validated result for {args.run_id} does not match deterministic recalculation"
                 )
             _write(args.output, result, exclusive=True)
-            print(f"Exported {result['record_id']} to {args.output}")
+            if rows[0].get("contract_version") == "1.2.0":
+                print(f"Exported {result['record_id']} to {args.output}")
+            else:
+                print(
+                    f"Re-evaluated legacy result {result['record_id']} as v1.2 at {args.output}"
+                )
+        elif args.command in {"aggregate", "compare"}:
+            report = aggregate_bundles(
+                [_read(path) for path in args.input],
+                reviews=_load_reviews(args.reviews),
+                include_defect_identities=args.include_defect_identities,
+            )
+            if args.command == "aggregate":
+                _write(args.output, report, exclusive=True)
+            else:
+                comparisons = {
+                    "record_type": "bugatlas_comparison_export",
+                    "schema_version": "1.0.0",
+                    "data_label": report["data_label"],
+                    "sources": report["sources"],
+                    "cohorts": [
+                        {
+                            "cohort_id": cohort["cohort_id"],
+                            "comparisons": cohort["comparisons"],
+                        }
+                        for cohort in report["cohorts"]
+                    ],
+                }
+                _write(args.output, comparisons, exclusive=True)
+            print(f"{args.command.capitalize()} results written to {args.output}")
+        elif args.command == "report":
+            report = _read(args.input)
+            validate_analytics(report)
+            rendered = (
+                render_markdown(report)
+                if args.format == "markdown"
+                else render_html(report)
+            )
+            _write_text(args.output, rendered, exclusive=True)
+            print(f"{args.format.capitalize()} report written to {args.output}")
+        elif args.command == "export-summary":
+            report = _read(args.input)
+            validate_analytics(report)
+            _write_text(args.output, render_csv(report), exclusive=True)
+            print(f"CSV summary written to {args.output}")
         return 0
     except (OSError, ValueError, TypeError, KeyError, json.JSONDecodeError) as error:
         print(f"benchmark: {error}", file=sys.stderr)

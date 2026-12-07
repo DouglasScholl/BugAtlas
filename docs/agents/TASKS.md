@@ -26,6 +26,7 @@ Allocate sequential IDs such as `TASK-001` in coordination with task owners. Use
 | [TASK-020](#task-020--integration-and-validation) | Integration and validation (Phase 09.4.6.7) | High | `REVIEW` | Current session | `test/adaptive-exploration-integration` | 2026-12-07 |
 | [TASK-021](#task-021--benchmark-protocol-and-contracts) | Benchmark protocol and contracts (Phase 09.5-P1) | High | `REVIEW` | Current session | `feat/benchmark-protocol-and-contracts` | 2026-12-07 |
 | [TASK-022](#task-022--benchmark-evaluator) | Benchmark evaluator (Phase 09.5-P2) | High | `REVIEW` | Current session | `feat/benchmark-evaluator` | 2026-12-07 |
+| [TASK-023](#task-023--analytics-and-reporting) | Analytics and reporting (Phase 09.5-P3) | High | `REVIEW` | Current session | `feat/benchmark-analytics-reporting` | 2026-12-07 |
 
 ## TASK-001 — Repository bootstrap
 
@@ -295,3 +296,13 @@ Markdown lacks atomic claiming. Coordinate claims through the Orchestrator. For 
 - Review fixes — resolved automated findings for opaque evidence IDs in reviewer packets, deterministic result recalculation before export, and investigation-record input digests.
 - Delivery — implementation commit `6188365b87944ba1896870d6f58854d21fe0b771`, review-fix commit `e360c1d`, and documentation commits are pushed; private [PR #25](https://github.com/DouglasScholl/BugAtlas/pull/25) is open. The PR-evidence check first failed because the description did not use the required template; it now passes. On review-fix head `601cc47`, hosted [Python quality](https://github.com/DouglasScholl/BugAtlas/actions/runs/47851757851), [Python distributions](https://github.com/DouglasScholl/BugAtlas/actions/runs/47851757888) and [template validation](https://github.com/DouglasScholl/BugAtlas/actions/runs/47851757998) all passed. No independent human review is recorded.
 - Next action — obtain independent human review. Do not merge until review is complete. Keep trials and Phase 09.5-P3 out of scope.
+
+## TASK-023 — Analytics and reporting
+
+- Scope — Phase 09.5-P3. Implement deterministic aggregation and paired A/B/C comparisons from current evaluator results, defect discovery summaries, exploration/efficiency metrics and portable JSON, CSV, Markdown and self-contained HTML. Use fictional matched blocks only. No runtime, Agent Skills or MCP changes; do not run agent trials, inspect external challenge materials, execute the official benchmark or proceed to Phase 09.5-P4.
+- Base — fetched and verified `origin/main` at PR #25 merge `bb101f8103438505634ede24e89ec81d90b19695`; branch `feat/benchmark-analytics-reporting`.
+- Acceptance — preserve every run and metric-specific missing reason; reject stale/duplicate/replacement/incompatible inputs; pair only completed valid same-block runs; distinguish paired and independent median differences and summed versus cumulative distinct defects; escape HTML/CSV output; never export restricted adjudication or reproduction data; refuse finalized-output overwrite.
+- Architecture — standalone `benchmark/analytics.py`; separate versioned analytics report schema; additive v1.2 result provenance digests cover benchmark definition, environment and arm configuration in addition to existing inputs. Older contracts remain readable but cannot be silently upgraded for analytics.
+- Evidence — [benchmark analytics guide](../../benchmark/README.md), [checkpoint](CHECKPOINTS.md#task-023--analytics-and-reporting), [handoff](HANDOFF.md#task-023--analytics-and-reporting), and [ADR 0021](../decisions/0021-deterministic-benchmark-analytics.md).
+- Validation — CPython 3.12.14: 346 tests passed (88% repository package coverage); focused analytics tests cover five fictional matched blocks and all four export formats. Ruff check/format, strict Mypy, fictional bundle and adjudication validators, and repository template validation passed. Hosted workflows and independent review are pending.
+- Next action — commit and open a private PR, then address hosted or review findings. Keep the PR unmerged until required checks and independent review allow. Keep the official benchmark and Phase 09.5-P4 out of scope.

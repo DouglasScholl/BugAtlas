@@ -1,7 +1,8 @@
 # Data contracts and storage boundary
 
 The JSON Schema file `schemas/contracts.v1.schema.json` defines the v1 collection
-records; `schemas/contracts.v1.1.schema.json` extends validated results. The separate
+records; `schemas/contracts.v1.1.schema.json` extends validated results and
+`schemas/contracts.v1.2.schema.json` adds condition-record digests. The separate
 `schemas/reviewer-ledger.v1.schema.json` defines independent initial reviewer decisions.
 `record_id` is an opaque stable identifier; references use these IDs. Timestamps
 use ISO 8601 with an explicit offset. Revisions and digests identify the exact protocol,
@@ -21,8 +22,9 @@ sanitized handles, not embedded credentials or private URLs.
 | `evaluator_ground_truth` | Frozen eligible known defects, requirements, oracle and confirmation criteria, digest. | Synthetic contract fixture only in this repository; any real instance is evaluator-only external data and never enters the runtime |
 | `adjudication_decision` | Final blind-review decision, optional known match, duplicate parent, disagreement, rationale and cited evidence. | Restricted evaluator store |
 | `independent_review_decision` | One reviewer's initial choice, rationale, evidence, blinding status and limitations. Corrections supersede by append-only reference. | Restricted reviewer/evaluator store |
-| `validated_run_result` | Per-run adjudicated counts, defined metrics, available telemetry, missing-data notes and v1.1 calculation provenance. | De-identified analysis store |
-| `aggregate_summary` | Per-arm counts/distributions and matched differences. | De-identified analysis store |
+| `validated_run_result` | Per-run adjudicated counts, defined metrics, available telemetry, missing-data notes and v1.2 calculation provenance. | De-identified analysis store |
+| `aggregate_summary` | Legacy fixed-size aggregate contract retained for existing P1 inputs. | De-identified analysis store |
+| P3 analytics report | Versioned cohorts, run results, arm distributions, paired differences, defect/exploration summaries and source digests. | De-identified analysis store |
 
 The single frozen truth record is scoped to the benchmark ID, which must cover one
 application revision, dataset revision and task revision across its runs. The validator
@@ -69,6 +71,10 @@ production truth or private report artifacts.
 
 The v1.1 result extension adds duplicate rate, evidence-quality score distribution,
 investigation count/range, executed signatures, relationship denominator state, token
-source, evaluator and frozen revisions, input digests and warnings. Run, ground-truth and
+source, evaluator and frozen revisions, input digests and warnings. The v1.2 extension
+adds canonical digests for the benchmark definition, application environment and arm
+configuration, so changes to model or application conditions invalidate a prior result.
+Analytics accepts only recalculated v1.2 results; older result contracts remain valid for
+historical source records and are not silently upgraded. Run, ground-truth and
 adjudication revisions remain explicit fields rather than inferred from titles or
 similarity.

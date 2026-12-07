@@ -72,6 +72,9 @@ def test_result_is_deterministic_and_records_input_digests(
     assert first["input_digests"] == evaluate_run(bundle, "run-C-01")["input_digests"]
     assert set(first["input_digests"]) == {
         "run_manifest",
+        "benchmark_definition",
+        "application_environment",
+        "arm_configuration",
         "raw_report",
         "findings",
         "evidence",
