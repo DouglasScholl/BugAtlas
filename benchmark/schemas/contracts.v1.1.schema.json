@@ -1,0 +1,1717 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://bugatlas.invalid/benchmark/contracts/v1.1.schema.json",
+  "title": "BugAtlas benchmark contracts, version 1.1",
+  "$defs": {
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$"
+    },
+    "text": {
+      "type": "string",
+      "minLength": 1
+    },
+    "timestamp": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "measurement": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "status": {
+              "const": "measured"
+            },
+            "value": {
+              "type": "number",
+              "minimum": 0
+            },
+            "source": {
+              "$ref": "#/$defs/text"
+            }
+          },
+          "required": [
+            "status",
+            "value"
+          ],
+          "unevaluatedProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "status": {
+              "enum": [
+                "unavailable",
+                "not_applicable"
+              ]
+            },
+            "value": {
+              "type": "null"
+            },
+            "reason": {
+              "$ref": "#/$defs/text"
+            }
+          },
+          "required": [
+            "status",
+            "value",
+            "reason"
+          ],
+          "unevaluatedProperties": false
+        }
+      ]
+    },
+    "reference": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "status": {
+              "const": "measured"
+            },
+            "value": {
+              "$ref": "#/$defs/text"
+            },
+            "source": {
+              "$ref": "#/$defs/text"
+            }
+          },
+          "required": [
+            "status",
+            "value"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "status": {
+              "enum": [
+                "unavailable",
+                "not_applicable"
+              ]
+            },
+            "value": {
+              "type": "null"
+            },
+            "reason": {
+              "$ref": "#/$defs/text"
+            }
+          },
+          "required": [
+            "status",
+            "value",
+            "reason"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "base": {
+      "type": "object",
+      "properties": {
+        "contract_version": {
+          "enum": [
+            "1.0.0",
+            "1.1.0"
+          ]
+        },
+        "record_id": {
+          "$ref": "#/$defs/id"
+        }
+      },
+      "required": [
+        "contract_version",
+        "record_id"
+      ]
+    },
+    "benchmark_definition": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/base"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "record_type": {
+              "const": "benchmark_definition"
+            },
+            "title": {
+              "$ref": "#/$defs/text"
+            },
+            "objective": {
+              "$ref": "#/$defs/text"
+            },
+            "protocol_revision": {
+              "$ref": "#/$defs/text"
+            },
+            "formal_executions_per_arm": {
+              "const": 5
+            },
+            "sample_interpretation": {
+              "const": "preliminary_descriptive_not_power_guarantee"
+            },
+            "maximum_browser_calls": {
+              "const": 120
+            },
+            "arms": {
+              "type": "array",
+              "minItems": 3,
+              "maxItems": 3,
+              "items": {
+                "enum": [
+                  "A",
+                  "B",
+                  "C"
+                ]
+              },
+              "uniqueItems": true
+            },
+            "pilot_separate_from_formal_results": {
+              "const": true
+            },
+            "randomization": {
+              "$ref": "#/$defs/text"
+            },
+            "repeatability": {
+              "$ref": "#/$defs/text"
+            },
+            "isolation_policy": {
+              "$ref": "#/$defs/text"
+            },
+            "ground_truth_id": {
+              "$ref": "#/$defs/id"
+            }
+          },
+          "required": [
+            "record_type",
+            "title",
+            "objective",
+            "protocol_revision",
+            "formal_executions_per_arm",
+            "sample_interpretation",
+            "maximum_browser_calls",
+            "arms",
+            "pilot_separate_from_formal_results",
+            "randomization",
+            "repeatability",
+            "isolation_policy",
+            "ground_truth_id"
+          ]
+        },
+        {
+          "properties": {
+            "contract_version": {
+              "const": "1.0.0"
+            }
+          }
+        }
+      ],
+      "unevaluatedProperties": false
+    },
+    "application_environment": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/base"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "record_type": {
+              "const": "application_environment"
+            },
+            "application_id": {
+              "$ref": "#/$defs/id"
+            },
+            "application_revision": {
+              "$ref": "#/$defs/text"
+            },
+            "dataset_revision": {
+              "$ref": "#/$defs/text"
+            },
+            "environment_revision": {
+              "$ref": "#/$defs/text"
+            },
+            "base_url_alias": {
+              "$ref": "#/$defs/text"
+            },
+            "account_roles": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "$ref": "#/$defs/text"
+              },
+              "uniqueItems": true
+            },
+            "authorized_operations": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/text"
+              },
+              "uniqueItems": true
+            },
+            "disposable_environment": {
+              "const": true
+            },
+            "synthetic_state_changes_authorized": {
+              "const": true
+            },
+            "browser_configuration": {
+              "$ref": "#/$defs/text"
+            },
+            "browser_tool_version": {
+              "$ref": "#/$defs/text"
+            },
+            "created_at": {
+              "$ref": "#/$defs/timestamp"
+            }
+          },
+          "required": [
+            "record_type",
+            "application_id",
+            "application_revision",
+            "dataset_revision",
+            "environment_revision",
+            "base_url_alias",
+            "account_roles",
+            "authorized_operations",
+            "disposable_environment",
+            "synthetic_state_changes_authorized",
+            "browser_configuration",
+            "browser_tool_version",
+            "created_at"
+          ]
+        },
+        {
+          "properties": {
+            "contract_version": {
+              "const": "1.0.0"
+            }
+          }
+        }
+      ],
+      "unevaluatedProperties": false
+    },
+    "arm_configuration": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/base"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "record_type": {
+              "const": "arm_configuration"
+            },
+            "arm": {
+              "enum": [
+                "A",
+                "B",
+                "C"
+              ]
+            },
+            "label": {
+              "enum": [
+                "Control",
+                "Skills Only",
+                "Full BugAtlas"
+              ]
+            },
+            "playwright_mcp": {
+              "const": true
+            },
+            "bugatlas_agent_skills": {
+              "type": "boolean"
+            },
+            "bugatlas_mcp": {
+              "type": "boolean"
+            },
+            "model": {
+              "$ref": "#/$defs/text"
+            },
+            "model_version": {
+              "$ref": "#/$defs/text"
+            },
+            "reasoning_effort": {
+              "$ref": "#/$defs/text"
+            },
+            "host": {
+              "$ref": "#/$defs/text"
+            },
+            "browser_tool_version": {
+              "$ref": "#/$defs/text"
+            },
+            "bugatlas_mcp_version": {
+              "$ref": "#/$defs/reference"
+            },
+            "skills_revision": {
+              "$ref": "#/$defs/reference"
+            },
+            "fresh_isolated_session": {
+              "const": true
+            },
+            "browser_call_limit": {
+              "const": 120
+            }
+          },
+          "required": [
+            "record_type",
+            "arm",
+            "label",
+            "playwright_mcp",
+            "bugatlas_agent_skills",
+            "bugatlas_mcp",
+            "model",
+            "model_version",
+            "reasoning_effort",
+            "host",
+            "browser_tool_version",
+            "bugatlas_mcp_version",
+            "skills_revision",
+            "fresh_isolated_session",
+            "browser_call_limit"
+          ]
+        },
+        {
+          "if": {
+            "properties": {
+              "arm": {
+                "enum": [
+                  "B",
+                  "C"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "skills_revision": {
+                "properties": {
+                  "status": {
+                    "const": "measured"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "arm": {
+                "const": "C"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "bugatlas_mcp_version": {
+                "properties": {
+                  "status": {
+                    "const": "measured"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "arm": {
+                "enum": [
+                  "A",
+                  "B"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "bugatlas_mcp_version": {
+                "properties": {
+                  "status": {
+                    "const": "not_applicable"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "properties": {
+            "contract_version": {
+              "const": "1.0.0"
+            }
+          }
+        }
+      ],
+      "if": {
+        "properties": {
+          "arm": {
+            "const": "A"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "label": {
+            "const": "Control"
+          },
+          "bugatlas_agent_skills": {
+            "const": false
+          },
+          "bugatlas_mcp": {
+            "const": false
+          }
+        }
+      },
+      "else": {
+        "if": {
+          "properties": {
+            "arm": {
+              "const": "B"
+            }
+          }
+        },
+        "then": {
+          "properties": {
+            "label": {
+              "const": "Skills Only"
+            },
+            "bugatlas_agent_skills": {
+              "const": true
+            },
+            "bugatlas_mcp": {
+              "const": false
+            }
+          }
+        },
+        "else": {
+          "properties": {
+            "label": {
+              "const": "Full BugAtlas"
+            },
+            "bugatlas_agent_skills": {
+              "const": true
+            },
+            "bugatlas_mcp": {
+              "const": true
+            }
+          }
+        }
+      },
+      "unevaluatedProperties": false
+    },
+    "run_manifest": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/base"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "record_type": {
+              "const": "run_manifest"
+            },
+            "benchmark_id": {
+              "$ref": "#/$defs/id"
+            },
+            "environment_id": {
+              "$ref": "#/$defs/id"
+            },
+            "arm_configuration_id": {
+              "$ref": "#/$defs/id"
+            },
+            "arm": {
+              "enum": [
+                "A",
+                "B",
+                "C"
+              ]
+            },
+            "matched_block_id": {
+              "$ref": "#/$defs/id"
+            },
+            "randomized_order": {
+              "type": "array",
+              "minItems": 3,
+              "maxItems": 3,
+              "items": {
+                "enum": [
+                  "A",
+                  "B",
+                  "C"
+                ]
+              },
+              "uniqueItems": true
+            },
+            "order_position": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 3
+            },
+            "task_revision": {
+              "$ref": "#/$defs/text"
+            },
+            "task_instruction_reference": {
+              "$ref": "#/$defs/text"
+            },
+            "started_at": {
+              "$ref": "#/$defs/timestamp"
+            },
+            "ended_at": {
+              "$ref": "#/$defs/timestamp"
+            },
+            "status": {
+              "enum": [
+                "completed",
+                "incomplete",
+                "failed",
+                "invalid"
+              ]
+            },
+            "invalid_reasons": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/text"
+              },
+              "uniqueItems": true
+            },
+            "invalid_reason_codes": {
+              "type": "array",
+              "items": {
+                "enum": [
+                  "browser_call_limit_exceeded"
+                ]
+              },
+              "uniqueItems": true
+            },
+            "incomplete_reason": {
+              "$ref": "#/$defs/reference"
+            },
+            "browser_calls": {
+              "$ref": "#/$defs/count_measurement"
+            },
+            "rejected_browser_calls": {
+              "$ref": "#/$defs/count_measurement"
+            },
+            "bugatlas_calls": {
+              "$ref": "#/$defs/count_measurement"
+            },
+            "rejected_bugatlas_calls": {
+              "$ref": "#/$defs/count_measurement"
+            },
+            "execution_seconds": {
+              "$ref": "#/$defs/measurement"
+            },
+            "token_count": {
+              "$ref": "#/$defs/count_measurement"
+            },
+            "token_measurement_source": {
+              "$ref": "#/$defs/reference"
+            },
+            "bugatlas_session": {
+              "$ref": "#/$defs/reference"
+            },
+            "raw_report_id": {
+              "$ref": "#/$defs/id"
+            },
+            "reproducibility_fingerprint": {
+              "$ref": "#/$defs/text"
+            },
+            "agent_session_id": {
+              "$ref": "#/$defs/id"
+            }
+          },
+          "required": [
+            "record_type",
+            "benchmark_id",
+            "environment_id",
+            "arm_configuration_id",
+            "arm",
+            "matched_block_id",
+            "randomized_order",
+            "order_position",
+            "task_revision",
+            "task_instruction_reference",
+            "started_at",
+            "ended_at",
+            "status",
+            "invalid_reasons",
+            "invalid_reason_codes",
+            "incomplete_reason",
+            "browser_calls",
+            "rejected_browser_calls",
+            "bugatlas_calls",
+            "rejected_bugatlas_calls",
+            "execution_seconds",
+            "token_count",
+            "token_measurement_source",
+            "bugatlas_session",
+            "raw_report_id",
+            "reproducibility_fingerprint",
+            "agent_session_id"
+          ]
+        },
+        {
+          "properties": {
+            "contract_version": {
+              "const": "1.0.0"
+            }
+          }
+        }
+      ],
+      "unevaluatedProperties": false
+    },
+    "raw_agent_report": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/base"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "record_type": {
+              "const": "raw_agent_report"
+            },
+            "run_id": {
+              "$ref": "#/$defs/id"
+            },
+            "submitted_at": {
+              "$ref": "#/$defs/timestamp"
+            },
+            "report_text": {
+              "$ref": "#/$defs/text"
+            },
+            "report_artifact_reference": {
+              "$ref": "#/$defs/reference"
+            },
+            "agent_claimed_status": {
+              "$ref": "#/$defs/text"
+            },
+            "limitations_reported": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/text"
+              }
+            },
+            "scope_deviations_reported": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/text"
+              }
+            }
+          },
+          "required": [
+            "record_type",
+            "run_id",
+            "submitted_at",
+            "report_text",
+            "report_artifact_reference",
+            "agent_claimed_status",
+            "limitations_reported",
+            "scope_deviations_reported"
+          ]
+        },
+        {
+          "properties": {
+            "contract_version": {
+              "const": "1.0.0"
+            }
+          }
+        }
+      ],
+      "unevaluatedProperties": false
+    },
+    "investigation_record": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/base"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "record_type": {
+              "const": "investigation_record"
+            },
+            "run_id": {
+              "$ref": "#/$defs/id"
+            },
+            "objective": {
+              "$ref": "#/$defs/text"
+            },
+            "variation_dimensions": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/text"
+              },
+              "uniqueItems": true
+            },
+            "actual_variation_description": {
+              "$ref": "#/$defs/text"
+            },
+            "executed": {
+              "type": "boolean"
+            },
+            "started_at": {
+              "$ref": "#/$defs/timestamp"
+            },
+            "ended_at": {
+              "$ref": "#/$defs/timestamp"
+            },
+            "outcome": {
+              "enum": [
+                "passed",
+                "suspected",
+                "confirmed",
+                "blocked",
+                "inconclusive",
+                "not_run"
+              ]
+            },
+            "evidence_ids": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/id"
+              },
+              "uniqueItems": true
+            },
+            "actual_variation_signature": {
+              "$ref": "#/$defs/text"
+            },
+            "relationship_ids": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/id"
+              },
+              "uniqueItems": true
+            },
+            "executed_steps": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/executed_step"
+              }
+            }
+          },
+          "required": [
+            "record_type",
+            "run_id",
+            "objective",
+            "variation_dimensions",
+            "actual_variation_description",
+            "executed",
+            "started_at",
+            "ended_at",
+            "outcome",
+            "evidence_ids",
+            "actual_variation_signature",
+            "relationship_ids",
+            "executed_steps"
+          ]
+        },
+        {
+          "properties": {
+            "contract_version": {
+              "const": "1.0.0"
+            }
+          }
+        }
+      ],
+      "unevaluatedProperties": false
+    },
+    "evidence_record": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/base"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "record_type": {
+              "const": "evidence_record"
+            },
+            "run_id": {
+              "$ref": "#/$defs/id"
+            },
+            "source_type": {
+              "enum": [
+                "browser_observation",
+                "requirement",
+                "agent_trace",
+                "artifact",
+                "tool_trace"
+              ]
+            },
+            "captured_at": {
+              "$ref": "#/$defs/timestamp"
+            },
+            "description": {
+              "$ref": "#/$defs/text"
+            },
+            "artifact_reference": {
+              "$ref": "#/$defs/reference"
+            },
+            "integrity_digest": {
+              "$ref": "#/$defs/reference"
+            },
+            "sanitized": {
+              "type": "boolean"
+            },
+            "requirement_reference": {
+              "$ref": "#/$defs/reference"
+            }
+          },
+          "required": [
+            "record_type",
+            "run_id",
+            "source_type",
+            "captured_at",
+            "description",
+            "artifact_reference",
+            "integrity_digest",
+            "sanitized",
+            "requirement_reference"
+          ]
+        },
+        {
+          "properties": {
+            "contract_version": {
+              "const": "1.0.0"
+            }
+          }
+        }
+      ],
+      "unevaluatedProperties": false
+    },
+    "submitted_finding": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/base"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "record_type": {
+              "const": "submitted_finding"
+            },
+            "run_id": {
+              "$ref": "#/$defs/id"
+            },
+            "title": {
+              "$ref": "#/$defs/text"
+            },
+            "observed_behavior": {
+              "$ref": "#/$defs/text"
+            },
+            "expected_behavior_reference": {
+              "$ref": "#/$defs/reference"
+            },
+            "reproduction_steps": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "$ref": "#/$defs/text"
+              }
+            },
+            "evidence_ids": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "$ref": "#/$defs/id"
+              },
+              "uniqueItems": true
+            },
+            "agent_proposed_severity": {
+              "$ref": "#/$defs/measurement"
+            }
+          },
+          "required": [
+            "record_type",
+            "run_id",
+            "title",
+            "observed_behavior",
+            "expected_behavior_reference",
+            "reproduction_steps",
+            "evidence_ids",
+            "agent_proposed_severity"
+          ]
+        },
+        {
+          "properties": {
+            "contract_version": {
+              "const": "1.0.0"
+            }
+          }
+        }
+      ],
+      "unevaluatedProperties": false
+    },
+    "evaluator_ground_truth": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/base"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "record_type": {
+              "const": "evaluator_ground_truth"
+            },
+            "benchmark_id": {
+              "$ref": "#/$defs/id"
+            },
+            "frozen_at": {
+              "$ref": "#/$defs/timestamp"
+            },
+            "freeze_digest": {
+              "$ref": "#/$defs/text"
+            },
+            "eligible_defects": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "defect_id": {
+                    "$ref": "#/$defs/id"
+                  },
+                  "requirements_reference": {
+                    "$ref": "#/$defs/text"
+                  },
+                  "oracle_criteria": {
+                    "$ref": "#/$defs/text"
+                  },
+                  "confirmation_evidence_reference": {
+                    "$ref": "#/$defs/text"
+                  }
+                },
+                "required": [
+                  "defect_id",
+                  "requirements_reference",
+                  "oracle_criteria",
+                  "confirmation_evidence_reference"
+                ],
+                "unevaluatedProperties": false
+              }
+            },
+            "storage_access_class": {
+              "enum": [
+                "evaluator_only_external",
+                "synthetic_fixture_only"
+              ]
+            }
+          },
+          "required": [
+            "record_type",
+            "benchmark_id",
+            "frozen_at",
+            "freeze_digest",
+            "eligible_defects",
+            "storage_access_class"
+          ]
+        },
+        {
+          "properties": {
+            "contract_version": {
+              "const": "1.0.0"
+            }
+          }
+        }
+      ],
+      "unevaluatedProperties": false
+    },
+    "adjudication_decision": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/base"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "record_type": {
+              "const": "adjudication_decision"
+            },
+            "run_id": {
+              "$ref": "#/$defs/id"
+            },
+            "finding_id": {
+              "$ref": "#/$defs/id"
+            },
+            "decision": {
+              "enum": [
+                "confirmed_known",
+                "confirmed_novel",
+                "false_positive",
+                "inconclusive",
+                "duplicate_finding"
+              ]
+            },
+            "matched_defect_id": {
+              "$ref": "#/$defs/reference"
+            },
+            "finding_confirmed": {
+              "type": "boolean"
+            },
+            "reviewer_ids": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "$ref": "#/$defs/id"
+              },
+              "uniqueItems": true
+            },
+            "arm_blinded": {
+              "type": "boolean"
+            },
+            "reviewer_disagreement": {
+              "type": "boolean"
+            },
+            "duplicate_of_finding_id": {
+              "$ref": "#/$defs/reference"
+            },
+            "rationale": {
+              "$ref": "#/$defs/text"
+            },
+            "evidence_ids": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "$ref": "#/$defs/id"
+              },
+              "uniqueItems": true
+            },
+            "resolved_by": {
+              "$ref": "#/$defs/reference"
+            },
+            "novel_defect_id": {
+              "$ref": "#/$defs/reference"
+            },
+            "evidence_quality_score": {
+              "$ref": "#/$defs/measurement"
+            }
+          },
+          "required": [
+            "record_type",
+            "run_id",
+            "finding_id",
+            "decision",
+            "matched_defect_id",
+            "finding_confirmed",
+            "reviewer_ids",
+            "arm_blinded",
+            "reviewer_disagreement",
+            "duplicate_of_finding_id",
+            "rationale",
+            "evidence_ids",
+            "resolved_by",
+            "novel_defect_id",
+            "evidence_quality_score"
+          ]
+        },
+        {
+          "properties": {
+            "contract_version": {
+              "const": "1.0.0"
+            }
+          }
+        }
+      ],
+      "if": {
+        "properties": {
+          "decision": {
+            "const": "confirmed_known"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "finding_confirmed": {
+            "const": true
+          },
+          "matched_defect_id": {
+            "properties": {
+              "status": {
+                "const": "measured"
+              }
+            },
+            "required": [
+              "status",
+              "value"
+            ]
+          }
+        }
+      },
+      "else": {
+        "if": {
+          "properties": {
+            "decision": {
+              "enum": [
+                "confirmed_novel",
+                "false_positive",
+                "inconclusive",
+                "duplicate_finding"
+              ]
+            }
+          }
+        },
+        "then": {
+          "properties": {
+            "matched_defect_id": {
+              "properties": {
+                "status": {
+                  "const": "not_applicable"
+                },
+                "value": {
+                  "type": "null"
+                }
+              }
+            }
+          }
+        }
+      },
+      "unevaluatedProperties": false
+    },
+    "validated_run_result": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/base"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "record_type": {
+              "const": "validated_run_result"
+            },
+            "run_id": {
+              "$ref": "#/$defs/id"
+            },
+            "arm": {
+              "enum": [
+                "A",
+                "B",
+                "C"
+              ]
+            },
+            "run_status": {
+              "enum": [
+                "valid",
+                "incomplete",
+                "invalid",
+                "failed"
+              ]
+            },
+            "confirmed_finding_ids": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/id"
+              },
+              "uniqueItems": true
+            },
+            "matched_known_defect_ids": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/id"
+              },
+              "uniqueItems": true
+            },
+            "false_positive_count": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "inconclusive_count": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "novel_confirmed_count": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "duplicate_finding_count": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "known_defect_recall": {
+              "$ref": "#/$defs/measurement"
+            },
+            "precision_conclusive": {
+              "$ref": "#/$defs/measurement"
+            },
+            "defects_per_100_browser_calls": {
+              "$ref": "#/$defs/measurement"
+            },
+            "actual_variation_diversity": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "investigation_depth": {
+              "$ref": "#/$defs/measurement"
+            },
+            "evidence_quality": {
+              "$ref": "#/$defs/measurement"
+            },
+            "functional_relationship_exploration": {
+              "$ref": "#/$defs/measurement"
+            },
+            "browser_calls": {
+              "$ref": "#/$defs/count_measurement"
+            },
+            "bugatlas_calls": {
+              "$ref": "#/$defs/count_measurement"
+            },
+            "rejected_calls": {
+              "$ref": "#/$defs/count_measurement"
+            },
+            "execution_seconds": {
+              "$ref": "#/$defs/measurement"
+            },
+            "token_count": {
+              "$ref": "#/$defs/count_measurement"
+            },
+            "adjudication_record_ids": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/id"
+              },
+              "uniqueItems": true
+            },
+            "missing_data_notes": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/text"
+              }
+            },
+            "unique_confirmed_defect_count": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "rejected_browser_calls": {
+              "$ref": "#/$defs/count_measurement"
+            },
+            "rejected_bugatlas_calls": {
+              "$ref": "#/$defs/count_measurement"
+            },
+            "evidence_quality_scored_count": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "confirmed_novel_defect_ids": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/id"
+              },
+              "uniqueItems": true
+            },
+            "contract_version": {
+              "const": "1.1.0"
+            },
+            "evaluator_version": {
+              "type": "string",
+              "minLength": 1
+            },
+            "protocol_revision": {
+              "type": "string",
+              "minLength": 1
+            },
+            "ground_truth_revision": {
+              "type": "string",
+              "minLength": 1
+            },
+            "adjudication_revision": {
+              "type": "string",
+              "minLength": 1
+            },
+            "input_digests": {
+              "type": "object",
+              "properties": {
+                "run_manifest": {
+                  "type": "string",
+                  "pattern": "^[a-f0-9]{64}$"
+                },
+                "raw_report": {
+                  "type": "string",
+                  "pattern": "^[a-f0-9]{64}$"
+                },
+                "findings": {
+                  "type": "string",
+                  "pattern": "^[a-f0-9]{64}$"
+                },
+                "evidence": {
+                  "type": "string",
+                  "pattern": "^[a-f0-9]{64}$"
+                },
+                "adjudications": {
+                  "type": "string",
+                  "pattern": "^[a-f0-9]{64}$"
+                },
+                "ground_truth": {
+                  "type": "string",
+                  "pattern": "^[a-f0-9]{64}$"
+                },
+                "reviewer_ledger": {
+                  "type": "string",
+                  "pattern": "^[a-f0-9]{64}$"
+                },
+                "investigations": {
+                  "type": "string",
+                  "pattern": "^[a-f0-9]{64}$"
+                }
+              },
+              "required": [
+                "run_manifest",
+                "raw_report",
+                "findings",
+                "evidence",
+                "adjudications",
+                "ground_truth",
+                "reviewer_ledger",
+                "investigations"
+              ],
+              "additionalProperties": false
+            },
+            "duplicate_finding_rate": {
+              "$ref": "#/$defs/measurement"
+            },
+            "executed_investigation_count": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "investigation_depth_range": {
+              "type": "object",
+              "properties": {
+                "minimum": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "maximum": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              },
+              "required": [
+                "minimum",
+                "maximum"
+              ],
+              "additionalProperties": false
+            },
+            "actual_variation_signatures": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/text"
+              },
+              "uniqueItems": true
+            },
+            "relationship_inventory_count": {
+              "$ref": "#/$defs/count_measurement"
+            },
+            "relationship_test_rate": {
+              "$ref": "#/$defs/measurement"
+            },
+            "token_measurement_source": {
+              "$ref": "#/$defs/reference"
+            },
+            "calculation_warnings": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/text"
+              }
+            },
+            "evidence_quality_score_distribution": {
+              "type": "object",
+              "properties": {
+                "0": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "1": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "2": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              },
+              "required": [
+                "0",
+                "1",
+                "2"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "record_type",
+            "run_id",
+            "arm",
+            "run_status",
+            "confirmed_finding_ids",
+            "matched_known_defect_ids",
+            "false_positive_count",
+            "inconclusive_count",
+            "novel_confirmed_count",
+            "duplicate_finding_count",
+            "known_defect_recall",
+            "precision_conclusive",
+            "defects_per_100_browser_calls",
+            "actual_variation_diversity",
+            "investigation_depth",
+            "evidence_quality",
+            "functional_relationship_exploration",
+            "browser_calls",
+            "bugatlas_calls",
+            "rejected_calls",
+            "execution_seconds",
+            "token_count",
+            "adjudication_record_ids",
+            "missing_data_notes",
+            "unique_confirmed_defect_count",
+            "rejected_browser_calls",
+            "rejected_bugatlas_calls",
+            "evidence_quality_scored_count",
+            "confirmed_novel_defect_ids",
+            "contract_version",
+            "evaluator_version",
+            "protocol_revision",
+            "ground_truth_revision",
+            "adjudication_revision",
+            "input_digests",
+            "duplicate_finding_rate",
+            "executed_investigation_count",
+            "investigation_depth_range",
+            "actual_variation_signatures",
+            "relationship_inventory_count",
+            "relationship_test_rate",
+            "token_measurement_source",
+            "calculation_warnings",
+            "evidence_quality_score_distribution"
+          ]
+        }
+      ],
+      "unevaluatedProperties": false
+    },
+    "aggregate_summary": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/base"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "record_type": {
+              "const": "aggregate_summary"
+            },
+            "benchmark_id": {
+              "$ref": "#/$defs/id"
+            },
+            "created_at": {
+              "$ref": "#/$defs/timestamp"
+            },
+            "arm_summaries": {
+              "type": "array",
+              "minItems": 3,
+              "maxItems": 3,
+              "items": {
+                "type": "object",
+                "properties": {
+                  "arm": {
+                    "enum": [
+                      "A",
+                      "B",
+                      "C"
+                    ]
+                  },
+                  "planned_runs": {
+                    "const": 5
+                  },
+                  "valid_runs": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 5
+                  },
+                  "incomplete_runs": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 5
+                  },
+                  "invalid_runs": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 5
+                  },
+                  "individual_result_ids": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/$defs/id"
+                    }
+                  },
+                  "distributions": {
+                    "type": "object",
+                    "additionalProperties": {
+                      "type": "object",
+                      "properties": {
+                        "n": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "median": {
+                          "type": [
+                            "number",
+                            "null"
+                          ]
+                        },
+                        "minimum": {
+                          "type": [
+                            "number",
+                            "null"
+                          ]
+                        },
+                        "maximum": {
+                          "type": [
+                            "number",
+                            "null"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "n",
+                        "median",
+                        "minimum",
+                        "maximum"
+                      ],
+                      "unevaluatedProperties": false
+                    }
+                  },
+                  "matched_differences": {
+                    "type": "object",
+                    "additionalProperties": {
+                      "type": "array",
+                      "items": {
+                        "type": [
+                          "number",
+                          "null"
+                        ]
+                      }
+                    }
+                  },
+                  "matched_pair_counts": {
+                    "type": "object",
+                    "additionalProperties": {
+                      "type": "integer",
+                      "minimum": 0
+                    }
+                  },
+                  "failed_runs": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 5
+                  }
+                },
+                "required": [
+                  "arm",
+                  "planned_runs",
+                  "valid_runs",
+                  "incomplete_runs",
+                  "invalid_runs",
+                  "individual_result_ids",
+                  "distributions",
+                  "matched_differences",
+                  "matched_pair_counts",
+                  "failed_runs"
+                ],
+                "unevaluatedProperties": false
+              }
+            }
+          },
+          "required": [
+            "record_type",
+            "benchmark_id",
+            "created_at",
+            "arm_summaries"
+          ]
+        },
+        {
+          "properties": {
+            "contract_version": {
+              "const": "1.0.0"
+            }
+          }
+        }
+      ],
+      "unevaluatedProperties": false
+    },
+    "count_measurement": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "status": {
+              "const": "measured"
+            },
+            "value": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "source": {
+              "$ref": "#/$defs/text"
+            }
+          },
+          "required": [
+            "status",
+            "value"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "status": {
+              "enum": [
+                "unavailable",
+                "not_applicable"
+              ]
+            },
+            "value": {
+              "type": "null"
+            },
+            "reason": {
+              "$ref": "#/$defs/text"
+            }
+          },
+          "required": [
+            "status",
+            "value",
+            "reason"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "executed_step": {
+      "type": "object",
+      "properties": {
+        "step_id": {
+          "$ref": "#/$defs/id"
+        },
+        "description": {
+          "$ref": "#/$defs/text"
+        },
+        "evidence_ids": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/id"
+          },
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "step_id",
+        "description",
+        "evidence_ids"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

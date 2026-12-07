@@ -9,7 +9,7 @@
 | 05 | Agent Skills | Six portable exploratory QA skills, offline validation and behavioral evaluation fixtures. [Agent Skills](AGENT_SKILLS.md) |
 | 06 | Heuristic Engine | Combine compatible testing dimensions into contextual hypotheses with explainable ranking and offline evaluation. [Heuristic engine](HEURISTIC_ENGINE.md) |
 | 07 | Session and Coverage Management | Persist hypotheses, findings and context, measure scoped opportunity coverage and recover across agents. [Sessions](SESSIONS.md) |
-| 08 | Benchmark Framework | Prepare a reproducible, model-independent comparison protocol and versioned result contracts for Playwright-only, Skills-only and full BugAtlas arms. Keep evaluator truth external and do not copy application materials into BugAtlas. See [benchmark preparation](../benchmark/README.md). |
+| 08 | Benchmark Framework | Prepare a reproducible, model-independent comparison protocol, isolated collection workflow and deterministic per-run evaluator for Playwright-only, Skills-only and full BugAtlas arms. Keep evaluator truth external and do not copy application materials into BugAtlas. No agent trials or cross-arm analytics are included. See [benchmark preparation](../benchmark/README.md). |
 | 09 | Adoption and Release Preparation | Complete user-facing documentation, security review, distribution and installation experience, and release validation. Phase 09.3 packaging work is being prepared on [TASK-010](agents/TASKS.md#task-010--packaging-and-installation-experience). Repository publication remains a separate decision requiring explicit owner authorization. |
 
 The GitHub repository must stay private until the project owner explicitly authorizes publication. See [project state](PROJECT_STATE.md) for progress and the [task board](agents/TASKS.md) for work that can be claimed.
@@ -37,3 +37,10 @@ protocol](THIRD_PILOT.md); the pilot itself remains unstarted.
 Phase 09.5-P1 prepares benchmark methodology, contracts and synthetic fixtures as
 TASK-021. It does not run the pilot or formal agent trials and does not authorize access
 to application solutions or evaluator truth.
+
+Phase 09.5-P2 (TASK-022) implements local collection, restricted-directory preparation,
+opaque reviewer exports, append-only reviewer/adjudication records and deterministic
+per-run metric calculation. It extends the result schema to v1.1 where v1.0 cannot
+represent the required fields. Actual access control still requires an approved storage
+provider and policy; this phase's Unix file modes are only local permission boundaries.
+The official benchmark, third pilot and aggregate/cross-arm analysis remain unstarted.

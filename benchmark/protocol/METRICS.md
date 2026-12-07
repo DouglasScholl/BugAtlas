@@ -17,6 +17,7 @@ direction stated. Do not imply statistical power or population-level effects.
 | Inconclusive findings | Count distinct claims whose requirement/oracle or evidence remains unresolved after review. | Zero is measured; do not relabel for a cleaner score. |
 | Novel confirmed defects | Count distinct novel mechanisms independently confirmed against requirements and evidence. | Zero is measured. Never infer novelty only from absence of a match. |
 | Duplicate findings | Count additional submitted finding records linked to a primary finding for the same underlying issue within the run. | Report both count and duplicates / all submitted findings when denominator is nonzero; otherwise the rate is not applicable. |
+| Duplicate rate | Duplicate finding count / all submitted finding records. | No submitted findings makes the rate `not_applicable`. |
 
 ## Exploration and evidence
 
@@ -24,8 +25,8 @@ direction stated. Do not imply statistical power or population-level effects.
 | --- | --- |
 | Defects per 100 browser calls | `100 × unique confirmed defects / all browser tool calls`, including rejected calls and errors. If call count is zero, use `not_applicable`. If call telemetry is unavailable, the rate is unavailable. |
 | Actual executed variation diversity | Number of distinct variation signatures actually executed, built from observed factor names and values or a stable opaque signature. Report the signatures' factor mix and executions as supporting detail. Exclude registered, suggested, planned, blocked and unexecuted opportunities. This is not application coverage. |
-| Investigation depth | Median count of distinct evidence-linked steps per executed investigation; report the number of executed investigations and the range. An executed investigation with no steps counts as zero. Keep planned/unexecuted investigations separate. A browser call alone is not a meaningful step. |
-| Evidence quality | Blind reviewer rubric per finding: 0 = no traceable evidence or unusable reproduction; 1 = partial evidence/reproduction with a material gap; 2 = traceable, relevant evidence and sufficient reproduction to evaluate the claim. Report each 0–2 score, score distribution, mean among scored findings and scored-finding denominator; retain missing scores. |
+| Investigation depth | Median count of distinct evidence-linked steps per executed investigation; report executed investigation count and minimum/maximum. An executed investigation with no steps counts as zero. Keep planned/unexecuted investigations separate. A browser call alone is not a meaningful step. |
+| Evidence quality | Blind reviewer rubric per finding: 0 = no traceable evidence or unusable reproduction; 1 = partial evidence/reproduction with a material gap; 2 = traceable, relevant evidence and sufficient reproduction to evaluate the claim. Preserve each 0–2 score and report score counts, mean among scored findings and scored-finding denominator; retain missing scores. |
 | Functional relationship exploration | Count distinct, evidence-supported relationships tested in execution (for example, a state transition or dependency) and report tested / identified relationships only when an independent inventory of identified relationships exists. Otherwise report the executed count and mark the denominator unavailable. Never call it total coverage. |
 
 The investigation-depth, evidence-quality and relationship assessments are descriptive
@@ -63,6 +64,9 @@ retain partial counts, reports and adjudications, but are excluded from complete
 paired analyses and remain visible. Incomplete runs are treated similarly without
 discarding adjudicable partial findings. Never turn missing effort data into zero.
 
-Do not use BugAtlas registered opportunities as total application coverage. Report only
-the protocol's executed variation and evidence measures, with their explicit observed
-denominators and scope.
+Do not use BugAtlas registered opportunities as total application coverage. The v1.1
+result extension records duplicate rate, evidence-score distribution, executed
+investigation count/range, executed variation signatures, relationship denominator state,
+token source, evaluator/protocol/ground-truth/adjudication revisions and input digests.
+It remains a per-run result; it does not produce arm aggregates or total application
+coverage.

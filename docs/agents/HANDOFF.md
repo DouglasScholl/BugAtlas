@@ -21,6 +21,7 @@ Use the [handoff template](../../templates/HANDOFF.md) to record a transfer. Kee
 | TASK-019 | [Agent Skills Refactoring](#task-019--agent-skills-refactoring) | `refactor/observation-driven-agent-skills` | 2026-12-07 |
 | TASK-020 | [Integration and validation](#task-020--integration-and-validation) | `test/adaptive-exploration-integration` | 2026-12-07 |
 | TASK-021 | [Benchmark protocol and contracts](#task-021--benchmark-protocol-and-contracts) | `feat/benchmark-protocol-and-contracts` | 2026-12-07 |
+| TASK-022 | [Benchmark evaluator](#task-022--benchmark-evaluator) | `feat/benchmark-evaluator` | 2026-12-07 |
 
 ## TASK-001 — Repository bootstrap
 
@@ -254,3 +255,16 @@ Use the [handoff template](../../templates/HANDOFF.md) to record a transfer. Kee
 - Method limitations — five planned runs per arm are descriptive only; model nondeterminism, finite ground truth, imperfect blinding, novel-defect grouping, unequal total tool effort and unavailable token counters constrain interpretation.
 - Delivery — commit `365aad36e958558af9630e22f33cc6a7810e1cb7` is pushed to `feat/benchmark-protocol-and-contracts`; private [PR #24](https://github.com/DouglasScholl/BugAtlas/pull/24) is open. Template and PR-evidence checks pass; other hosted checks are in progress on the current head.
 - Next action — monitor hosted checks and independent review. Keep PR #24 unmerged until required checks and independent human review allow integration. Do not run trials or proceed to Phase 09.5-P2.
+
+## TASK-022 — Benchmark evaluator
+
+- Task — [TASK-022](TASKS.md#task-022--benchmark-evaluator), Phase 09.5-P2.
+- Base — fetched `origin/main` and verified PR #24 merged at `baec87f7a9306640a36a6de4ac8e8d285c69e786`; branch `feat/benchmark-evaluator`.
+- Scope boundary — standalone local benchmark preparation/evaluation only. Fictional data only. No runtime, Skills or MCP changes; do not inspect Almost Works materials, conduct agent trials, start the official benchmark or proceed to Phase 09.5-P3.
+- Architecture — reuse v1 collection records and `validate.py`; versioned v1.1 adds required per-run metric/provenance fields. A separate v1 reviewer ledger preserves individual decisions and blinding limitations. Results are calculated only from explicit final adjudications.
+- Files — `benchmark/evaluator.py`, `benchmark/cli.py`, v1.1 result schema, reviewer-ledger schema and `tests/unit/test_benchmark_evaluator.py`. Main procedure and storage notes are in [benchmark README](../../benchmark/README.md).
+- Local findings — 338 tests passed in 115.59s on Linux CPython 3.12.14 at 88% package coverage; focused benchmark contract/evaluator tests: 36 passed. Three automated review findings were fixed: opaque evidence IDs in reviewer packets, deterministic recalculation before result export, and investigation-record input digests. Ruff check/format, strict Mypy for `src benchmark`, template, path collision (609 paths), package resources, skills/evaluation/catalog/rules, benchmark CLI checks and hypothesis smoke passed. `actionlint` is unavailable in this environment. Initial `uv run` attempts could not create files in `/home/agent/.cache/uv` (read-only); checks ran with the existing `.venv` executables.
+- Access note — the collector creates separate directories with restrictive local Unix modes and an intake digest inventory. Those modes are a logical filesystem boundary, not an access-control provider. Reviewer exports have a separately written join map and warn that free text/evidence can reveal arms.
+- CLI round trip — temporary fictional store passed review export, opaque-reference mapping, adjudication validation, evaluation, collection and digest verification. No formal run was executed.
+- Delivery — implementation commit `6188365b87944ba1896870d6f58854d21fe0b771`, review-fix commit `e360c1d`, and documentation commits are pushed; private [PR #25](https://github.com/DouglasScholl/BugAtlas/pull/25) is open. The PR-evidence check first failed because the description did not use the required template; it now passes. On review-fix head `601cc47`, hosted [Python quality](https://github.com/DouglasScholl/BugAtlas/actions/runs/47851757851), [Python distributions](https://github.com/DouglasScholl/BugAtlas/actions/runs/47851757888) and [template validation](https://github.com/DouglasScholl/BugAtlas/actions/runs/47851757998) all passed. No independent human review is recorded.
+- Next action — obtain independent human review. Keep PR #25 unmerged until that review is complete. Keep the pilot and official benchmark unstarted.

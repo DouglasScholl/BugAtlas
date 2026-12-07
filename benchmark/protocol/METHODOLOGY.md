@@ -100,10 +100,14 @@ Give agents only the task, authorized scope, user role, environment entry point 
 reporting requirements. Agents must not see solutions, seeded defect triggers, prior
 findings, application source, evaluator records, other arms' outputs or post-run
 adjudication. Keep raw reports in a restricted execution store. Keep the ground-truth
-store, adjudication workspace and aggregate results in separate access-controlled
-locations. Ground truth must not be mounted or copied into BugAtlas runtime storage,
-installed packages, skill references, CI artifacts or any agent-accessible workspace.
-Only the later analysis stage may join de-identified results to frozen ground truth.
+store, reviewer materials, adjudication workspace and validated results in separate
+restricted locations. The local P2 collection command creates a directory layout and
+restrictive Unix modes; those are logical separation, not proof of independent access
+control. Before any real trial, an owner must configure and record actual access rules,
+owners, retention and backup policy for each boundary. Ground truth must not be mounted
+or copied into BugAtlas runtime storage, installed packages, skill references, CI
+artifacts or any agent-accessible workspace. Only the later analysis stage may join
+de-identified results to frozen ground truth.
 
 The task prompt should be authored independently from evaluator labels. It must not
 hint at the number, type or location of seeded defects. Use only fictional examples in

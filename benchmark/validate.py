@@ -18,6 +18,8 @@ from jsonschema import Draft202012Validator, FormatChecker  # type: ignore[impor
 ROOT = Path(__file__).resolve().parent
 SCHEMA_PATH = ROOT / "schemas" / "contracts.v1.schema.json"
 SCHEMA: dict[str, Any] = json.loads(SCHEMA_PATH.read_text(encoding="utf-8"))
+SCHEMA_V11_PATH = ROOT / "schemas" / "contracts.v1.1.schema.json"
+SCHEMA_V11: dict[str, Any] = json.loads(SCHEMA_V11_PATH.read_text(encoding="utf-8"))
 RECORD_TYPES = frozenset(SCHEMA["$defs"])
 
 
@@ -33,8 +35,10 @@ def validate_contract(record_type: str, record: dict[str, Any]) -> None:
         "base",
     }:
         raise ValueError(f"unknown benchmark record type: {record_type}")
+    contract_version = record.get("contract_version", "1.0.0")
+    selected_schema = SCHEMA_V11 if contract_version == "1.1.0" else SCHEMA
     validator = Draft202012Validator(
-        {**SCHEMA, "$ref": f"#/$defs/{record_type}"},
+        {**selected_schema, "$ref": f"#/$defs/{record_type}"},
         format_checker=FormatChecker(),
     )
     errors = sorted(validator.iter_errors(record), key=lambda error: list(error.path))
@@ -46,7 +50,9 @@ def validate_contract(record_type: str, record: dict[str, Any]) -> None:
         raise ValueError(f"invalid {record_type}: {details}")
 
 
-def validate_bundle(bundle: dict[str, Any]) -> None:
+def validate_bundle(
+    bundle: dict[str, Any], *, allow_partial_blocks: bool = False
+) -> None:
     """Validate records and links for a fictional benchmark bundle.
 
     Expected keys are named after the contracts' `record_type` values and map
@@ -201,7 +207,12 @@ def validate_bundle(bundle: dict[str, Any]) -> None:
             )
 
     for block_id, block in block_runs.items():
-        if len(block) != 3 or {row["arm"] for row in block} != {"A", "B", "C"}:
+        block_arm_names = {row["arm"] for row in block}
+        if (
+            len(block) > 3
+            or len(block_arm_names) != len(block)
+            or (not allow_partial_blocks and block_arm_names != {"A", "B", "C"})
+        ):
             raise ValueError(f"matched block {block_id} must contain one run per arm")
         reference = block[0]
         for row in block[1:]:
@@ -213,8 +224,13 @@ def validate_bundle(bundle: dict[str, Any]) -> None:
             ):
                 if row[field] != reference[field]:
                     raise ValueError(f"matched block {block_id} differs in {field}")
-        if {row["order_position"] for row in block} != {1, 2, 3}:
-            raise ValueError(f"matched block {block_id} has repeated order positions")
+        order_positions = {row["order_position"] for row in block}
+        if len(order_positions) != len(block) or (
+            len(block) == 3 and order_positions != {1, 2, 3}
+        ):
+            raise ValueError(
+                f"matched block {block_id} has repeated or incomplete order positions"
+            )
         block_arms = {row["arm"]: arms[row["arm_configuration_id"]] for row in block}
         arm_records = list(block_arms.values())
         for field in (
@@ -226,10 +242,35 @@ def validate_bundle(bundle: dict[str, Any]) -> None:
         ):
             if len({arm[field] for arm in arm_records}) != 1:
                 raise ValueError(f"matched block {block_id} differs in {field}")
-        if block_arms["B"]["skills_revision"] != block_arms["C"]["skills_revision"]:
+        if (
+            "B" in block_arms
+            and "C" in block_arms
+            and block_arms["B"]["skills_revision"] != block_arms["C"]["skills_revision"]
+        ):
             raise ValueError(
                 f"matched block {block_id} uses different Agent Skills revisions"
             )
+
+    evaluator_scopes = {
+        (
+            require(run["environment_id"], "application_environment", run["record_id"])[
+                "application_id"
+            ],
+            require(run["environment_id"], "application_environment", run["record_id"])[
+                "application_revision"
+            ],
+            require(run["environment_id"], "application_environment", run["record_id"])[
+                "dataset_revision"
+            ],
+            run["task_revision"],
+            run["task_instruction_reference"],
+        )
+        for run in runs.values()
+    }
+    if len(evaluator_scopes) > 1:
+        raise ValueError(
+            "one frozen ground-truth revision cannot span different application, dataset or task scopes"
+        )
 
     for row in records["investigation_record"]:
         require(row["run_id"], "run_manifest", row["record_id"])

@@ -287,6 +287,21 @@ Record the full SHA and branch availability. Describe staged and unstaged change
 - Delivery — commit `365aad36e958558af9630e22f33cc6a7810e1cb7` is pushed; private [PR #24](https://github.com/DouglasScholl/BugAtlas/pull/24) is open. Template and PR-evidence checks passed on its initial head; remaining checks are running.
 - Next action — monitor hosted checks and independent review. Keep PR #24 unmerged if required checks or independent approval are absent. Do not run any agent trials or proceed to Phase 09.5-P2.
 
+## TASK-022 — Benchmark evaluator
+
+- Date — 2026-12-07.
+- Base — fetched `origin/main` and verified PR #24 merge at `baec87f7a9306640a36a6de4ac8e8d285c69e786`; branch `feat/benchmark-evaluator`.
+- Scope — local collection/evaluation only with fictional records. No runtime, Agent Skills or MCP changes. No Almost Works inspection, agent trial, official benchmark or Phase 09.5-P3.
+- Architecture — existing `validate.py` now permits an explicitly partial matched block for independent local run evaluation while retaining strict A/B/C validation by default. Added v1.1 result and reviewer-ledger schemas, a local CLI, deterministic run calculation and independent reviewer records. `validate_bundle` remains the cross-record validator.
+- Manual fictional checks — A: 0 confirmed and 0/6 calls gives measured defect rate 0. B: one novel confirmation, one inconclusive claim, precision 1/1, 1.5 mean evidence score and 100/9 ≈ 11.11 defects per 100 browser calls. C: one known match, one duplicate among two submitted findings (rate 0.5), recall 1/1, 12.5 defects per 100 browser calls, 12 BugAtlas calls, 8 browser calls and 4,120 measured tokens.
+- Focused validation — 36 benchmark contract/evaluator tests passed after three automated review fixes. Full suite: 338 passed in 115.59s on Linux CPython 3.12.14 at 88% package coverage. Ruff check/format, strict Mypy for `src benchmark`, template validation, 609-path collision scan, package-resource sync, six-skill and evaluation validation, catalog/rule validation, benchmark bundle/reviewer checks and the 7-case offline hypothesis smoke passed. `actionlint` was unavailable because it is not installed.
+- Environment note — `uv run --locked` could not acquire its lock because `/home/agent/.cache/uv` is read-only. Equivalent focused checks ran directly from the already-present `.venv` executables.
+- Integrity/access — intake SHA-256 manifest plus verify-store; evaluation digests cover run manifest, raw report, findings, evidence, investigation records, adjudications, reviewer ledger and ground truth. Directory separation and mode bits are logical local boundaries only. Blinding remains imperfect, and reviewer limitations are mandatory.
+- CLI round trip — local temporary-store pass through `prepare-review`, `map-reviews`, `validate-adjudications`, `evaluate`, `collect` and `verify-store`. Synthetic run C result: one known defect, one duplicate / two reports, 8 browser calls, 12 BugAtlas calls, 4,120 tokens, 12.5 defects per 100 browser calls.
+- Review fixes — reviewer packets now include opaque evidence IDs, `export-result` deterministically recalculates results before writing, and investigation records are included in the v1.1 input digest contract. Regression tests cover each finding.
+- Delivery — implementation commit `6188365b87944ba1896870d6f58854d21fe0b771`, review-fix commit `e360c1d`, and documentation commits are pushed; private [PR #25](https://github.com/DouglasScholl/BugAtlas/pull/25) is open. The PR-evidence workflow initially failed because the description did not use the required template; the corrected description passes. On review-fix head `601cc47`, hosted [Python quality](https://github.com/DouglasScholl/BugAtlas/actions/runs/47851757851), [Python distributions](https://github.com/DouglasScholl/BugAtlas/actions/runs/47851757888) and [template validation](https://github.com/DouglasScholl/BugAtlas/actions/runs/47851757998) all passed. No independent human review is recorded.
+- Next action — monitor hosted checks and obtain independent human review. Keep PR #25 unmerged until required checks pass and independent review is complete. Keep formal runs and Phase 09.5-P3 out of scope.
+
 ## TASK-019 — Agent Skills Refactoring
 
 - Date — 2026-12-07.

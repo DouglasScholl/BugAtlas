@@ -21,16 +21,19 @@ version and report the effect on every arm.
    repeatable or otherwise sufficient evidence under its relevant conditions.
 3. **Classify independently.** Two reviewers independently choose confirmed known,
    confirmed novel, false positive, inconclusive or duplicate finding, and write a
-   rationale citing evidence and requirement references. Hide the arm where practical.
-   Record whether blinding succeeded and any reviewer disagreement.
+   rationale citing evidence and requirement references. Store each initial choice in
+   the versioned reviewer ledger (`reviewer-ledger.v1.schema.json`). Hide the arm where
+   practical. Record whether blinding succeeded and a non-empty limitation note even when
+   reviewers believe blinding succeeded.
 4. **Match only after confirmation.** A confirmed finding is compared with eligible
    frozen defect records using its mechanism, affected behavior, conditions and expected
    outcome. Confirmation alone never creates a known-defect match. Leave the known match
    not applicable for novel, false-positive, inconclusive and duplicate decisions.
 5. **Resolve differences.** Reviewers discuss disagreements against the frozen criteria
-   and evidence. A third independent reviewer resolves unresolved cases. Preserve both
-   initial decisions, the final decision, reviewer IDs, rationale, evidence and resolver.
-   If evidence cannot decide, retain `inconclusive`; do not force consensus by guessing.
+   and evidence. A third independent reviewer records a separate decision and resolves
+   unresolved cases. Preserve both initial decisions, the third review when used, the
+   final decision, reviewer IDs, rationale, evidence and resolver. If evidence cannot
+   decide, retain `inconclusive`; do not force consensus by guessing.
 6. **Validate and lock.** A data custodian checks references, duplicate relationships,
    one-match-per-known-defect-per-run and metric consistency. Lock the adjudication set
    before revealing arm labels or producing arm comparisons.
@@ -66,3 +69,10 @@ confirmed known findings, duplicate parent when applicable, reviewer IDs, blind 
 disagreement status, rationale, cited evidence IDs and resolver or an explicit
 not-applicable reason. Preserve source reports unchanged. Corrections are appended as
 new adjudication versions; never overwrite the raw report or prior reviewer record.
+
+The local `append-adjudication` operation stores each finalized correction in an
+append-only JSONL history and links it to the preceding decision for that finding. Use
+the latest decision per finding for evaluation while retaining all prior versions. The
+reviewer ledger likewise retains superseded entries and validates the active revision
+chain. Automated validation checks record consistency; it does not establish reviewer
+independence or the factual correctness of a decision.
