@@ -9,7 +9,7 @@
 | 05 | Agent Skills | Six portable exploratory QA skills, offline validation and behavioral evaluation fixtures. [Agent Skills](AGENT_SKILLS.md) |
 | 06 | Heuristic Engine | Combine compatible testing dimensions into contextual hypotheses with explainable ranking and offline evaluation. [Heuristic engine](HEURISTIC_ENGINE.md) |
 | 07 | Session and Coverage Management | Persist hypotheses, findings and context, measure scoped opportunity coverage and recover across agents. [Sessions](SESSIONS.md) |
-| 08 | Benchmark Framework | Use the separate Almost Works application as an optional, independently maintained evaluation target. Define a reproducible comparison procedure without copying its source, dependencies, data, images, or hidden evaluator materials into BugAtlas. |
+| 08 | Benchmark Framework | Prepare a reproducible, model-independent comparison protocol and versioned result contracts for Playwright-only, Skills-only and full BugAtlas arms. Keep evaluator truth external and do not copy application materials into BugAtlas. See [benchmark preparation](../benchmark/README.md). |
 | 09 | Adoption and Release Preparation | Complete user-facing documentation, security review, distribution and installation experience, and release validation. Phase 09.3 packaging work is being prepared on [TASK-010](agents/TASKS.md#task-010--packaging-and-installation-experience). Repository publication remains a separate decision requiring explicit owner authorization. |
 
 The GitHub repository must stay private until the project owner explicitly authorizes publication. See [project state](PROJECT_STATE.md) for progress and the [task board](agents/TASKS.md) for work that can be claimed.
@@ -33,3 +33,7 @@ Phase 09.2 is TASK-009 and Phase 09.3 is TASK-010 on
 
 Phase 09.4.6.7 integration validation is TASK-020. See the [operator checklist and pilot
 protocol](THIRD_PILOT.md); the pilot itself remains unstarted.
+
+Phase 09.5-P1 prepares benchmark methodology, contracts and synthetic fixtures as
+TASK-021. It does not run the pilot or formal agent trials and does not authorize access
+to application solutions or evaluator truth.

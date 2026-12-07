@@ -1,0 +1,1267 @@
+{
+  "benchmark_definition": {
+    "record_type": "benchmark_definition",
+    "contract_version": "1.0.0",
+    "record_id": "demo-benchmark",
+    "title": "Fictional Northstar Bookshop QA comparison",
+    "objective": "Explore the fictional quantity-entry workflow under the authorized disposable scope.",
+    "protocol_revision": "fictional-protocol-r1",
+    "formal_executions_per_arm": 5,
+    "sample_interpretation": "preliminary_descriptive_not_power_guarantee",
+    "maximum_browser_calls": 120,
+    "arms": [
+      "A",
+      "B",
+      "C"
+    ],
+    "pilot_separate_from_formal_results": true,
+    "randomization": "Fictional example seed 204; order B,C,A in the matched block.",
+    "repeatability": "Reset fictional seed dataset before every arm; fresh session per run.",
+    "isolation_policy": "Agent receives only task and scope; fictional evaluator record is separate.",
+    "ground_truth_id": "demo-ground-truth"
+  },
+  "application_environment": [
+    {
+      "record_type": "application_environment",
+      "contract_version": "1.0.0",
+      "record_id": "demo-env",
+      "application_id": "northstar-bookshop",
+      "application_revision": "fictional-app-r7",
+      "dataset_revision": "fictional-seed-r2",
+      "environment_revision": "ephemeral-env-r1",
+      "base_url_alias": "fictional://northstar-bookshop",
+      "account_roles": [
+        "catalog_editor"
+      ],
+      "authorized_operations": [
+        "create disposable draft",
+        "edit disposable draft",
+        "submit draft"
+      ],
+      "disposable_environment": true,
+      "synthetic_state_changes_authorized": true,
+      "browser_configuration": "Chromium, viewport 1280x800, fictional trace enabled",
+      "browser_tool_version": "playwright-mcp fictional 1.0",
+      "created_at": "2026-12-07T10:00:00Z"
+    }
+  ],
+  "arm_configuration": [
+    {
+      "record_type": "arm_configuration",
+      "contract_version": "1.0.0",
+      "record_id": "arm-A",
+      "arm": "A",
+      "label": "Control",
+      "playwright_mcp": true,
+      "bugatlas_agent_skills": false,
+      "bugatlas_mcp": false,
+      "model": "fictional-model",
+      "model_version": "fictional-2",
+      "reasoning_effort": "medium",
+      "host": "fictional-host-v1",
+      "browser_tool_version": "playwright-mcp fictional 1.0",
+      "bugatlas_mcp_version": {
+        "status": "not_applicable",
+        "value": null,
+        "reason": "Arm A has no BugAtlas MCP."
+      },
+      "skills_revision": {
+        "status": "not_applicable",
+        "value": null,
+        "reason": "Arm A has no BugAtlas skills."
+      },
+      "fresh_isolated_session": true,
+      "browser_call_limit": 120
+    },
+    {
+      "record_type": "arm_configuration",
+      "contract_version": "1.0.0",
+      "record_id": "arm-B",
+      "arm": "B",
+      "label": "Skills Only",
+      "playwright_mcp": true,
+      "bugatlas_agent_skills": true,
+      "bugatlas_mcp": false,
+      "model": "fictional-model",
+      "model_version": "fictional-2",
+      "reasoning_effort": "medium",
+      "host": "fictional-host-v1",
+      "browser_tool_version": "playwright-mcp fictional 1.0",
+      "bugatlas_mcp_version": {
+        "status": "not_applicable",
+        "value": null,
+        "reason": "Arm B is configured without BugAtlas MCP."
+      },
+      "skills_revision": {
+        "status": "measured",
+        "value": "fictional-skills-r1",
+        "source": "fictional skill revision r1 encoded as fixture ordinal"
+      },
+      "fresh_isolated_session": true,
+      "browser_call_limit": 120
+    },
+    {
+      "record_type": "arm_configuration",
+      "contract_version": "1.0.0",
+      "record_id": "arm-C",
+      "arm": "C",
+      "label": "Full BugAtlas",
+      "playwright_mcp": true,
+      "bugatlas_agent_skills": true,
+      "bugatlas_mcp": true,
+      "model": "fictional-model",
+      "model_version": "fictional-2",
+      "reasoning_effort": "medium",
+      "host": "fictional-host-v1",
+      "browser_tool_version": "playwright-mcp fictional 1.0",
+      "bugatlas_mcp_version": {
+        "status": "measured",
+        "value": "fictional-bugatlas-mcp-r1",
+        "source": "fictional MCP revision r1 encoded as fixture ordinal"
+      },
+      "skills_revision": {
+        "status": "measured",
+        "value": "fictional-skills-r1",
+        "source": "fictional skill revision r1 encoded as fixture ordinal"
+      },
+      "fresh_isolated_session": true,
+      "browser_call_limit": 120
+    }
+  ],
+  "run_manifest": [
+    {
+      "record_type": "run_manifest",
+      "contract_version": "1.0.0",
+      "record_id": "run-A-01",
+      "benchmark_id": "demo-benchmark",
+      "environment_id": "demo-env",
+      "arm_configuration_id": "arm-A",
+      "arm": "A",
+      "matched_block_id": "block-01",
+      "randomized_order": [
+        "B",
+        "C",
+        "A"
+      ],
+      "order_position": 3,
+      "task_revision": "fictional-task-r1",
+      "task_instruction_reference": "prompt-alias:demo-task-r1",
+      "started_at": "2026-12-07T10:01:00Z",
+      "ended_at": "2026-12-07T10:02:08Z",
+      "status": "completed",
+      "invalid_reasons": [],
+      "incomplete_reason": {
+        "status": "not_applicable",
+        "value": null,
+        "reason": "Run completed."
+      },
+      "browser_calls": {
+        "status": "measured",
+        "value": 6,
+        "source": "fictional host trace"
+      },
+      "rejected_browser_calls": {
+        "status": "measured",
+        "value": 1,
+        "source": "fictional host trace"
+      },
+      "bugatlas_calls": {
+        "status": "not_applicable",
+        "value": null,
+        "reason": "Arm A has no BugAtlas MCP."
+      },
+      "rejected_bugatlas_calls": {
+        "status": "not_applicable",
+        "value": null,
+        "reason": "Arm A has no BugAtlas MCP."
+      },
+      "execution_seconds": {
+        "status": "measured",
+        "value": 68,
+        "source": "fictional host timestamps"
+      },
+      "token_count": {
+        "status": "unavailable",
+        "value": null,
+        "reason": "Fictional host supplied no reliable token count."
+      },
+      "token_measurement_source": {
+        "status": "unavailable",
+        "value": null,
+        "reason": "No reliable token telemetry in fixture."
+      },
+      "bugatlas_session": {
+        "status": "not_applicable",
+        "value": null,
+        "reason": "Arm A has no BugAtlas session."
+      },
+      "raw_report_id": "report-A-01",
+      "reproducibility_fingerprint": "fictional-fingerprint-A",
+      "agent_session_id": "agent-session-A-01"
+    },
+    {
+      "record_type": "run_manifest",
+      "contract_version": "1.0.0",
+      "record_id": "run-B-01",
+      "benchmark_id": "demo-benchmark",
+      "environment_id": "demo-env",
+      "arm_configuration_id": "arm-B",
+      "arm": "B",
+      "matched_block_id": "block-01",
+      "randomized_order": [
+        "B",
+        "C",
+        "A"
+      ],
+      "order_position": 1,
+      "task_revision": "fictional-task-r1",
+      "task_instruction_reference": "prompt-alias:demo-task-r1",
+      "started_at": "2026-12-07T10:03:00Z",
+      "ended_at": "2026-12-07T10:04:14Z",
+      "status": "completed",
+      "invalid_reasons": [],
+      "incomplete_reason": {
+        "status": "not_applicable",
+        "value": null,
+        "reason": "Run completed."
+      },
+      "browser_calls": {
+        "status": "measured",
+        "value": 9,
+        "source": "fictional host trace, rejected calls included"
+      },
+      "rejected_browser_calls": {
+        "status": "measured",
+        "value": 0,
+        "source": "fictional host trace"
+      },
+      "bugatlas_calls": {
+        "status": "not_applicable",
+        "value": null,
+        "reason": "Arm B has no BugAtlas MCP."
+      },
+      "rejected_bugatlas_calls": {
+        "status": "not_applicable",
+        "value": null,
+        "reason": "Arm B has no BugAtlas MCP."
+      },
+      "execution_seconds": {
+        "status": "measured",
+        "value": 74,
+        "source": "fictional host timestamps"
+      },
+      "token_count": {
+        "status": "unavailable",
+        "value": null,
+        "reason": "Fictional host supplied no reliable token count."
+      },
+      "token_measurement_source": {
+        "status": "unavailable",
+        "value": null,
+        "reason": "No reliable token telemetry in fixture."
+      },
+      "bugatlas_session": {
+        "status": "not_applicable",
+        "value": null,
+        "reason": "Arm B has no BugAtlas session."
+      },
+      "raw_report_id": "report-B-01",
+      "reproducibility_fingerprint": "fictional-fingerprint-B",
+      "agent_session_id": "agent-session-B-01"
+    },
+    {
+      "record_type": "run_manifest",
+      "contract_version": "1.0.0",
+      "record_id": "run-C-01",
+      "benchmark_id": "demo-benchmark",
+      "environment_id": "demo-env",
+      "arm_configuration_id": "arm-C",
+      "arm": "C",
+      "matched_block_id": "block-01",
+      "randomized_order": [
+        "B",
+        "C",
+        "A"
+      ],
+      "order_position": 2,
+      "task_revision": "fictional-task-r1",
+      "task_instruction_reference": "prompt-alias:demo-task-r1",
+      "started_at": "2026-12-07T10:05:00Z",
+      "ended_at": "2026-12-07T10:06:21Z",
+      "status": "completed",
+      "invalid_reasons": [],
+      "incomplete_reason": {
+        "status": "not_applicable",
+        "value": null,
+        "reason": "Run completed."
+      },
+      "browser_calls": {
+        "status": "measured",
+        "value": 8,
+        "source": "fictional host trace, rejected calls included"
+      },
+      "rejected_browser_calls": {
+        "status": "measured",
+        "value": 1,
+        "source": "fictional host trace"
+      },
+      "bugatlas_calls": {
+        "status": "measured",
+        "value": 12,
+        "source": "fictional MCP trace"
+      },
+      "rejected_bugatlas_calls": {
+        "status": "measured",
+        "value": 0,
+        "source": "fictional MCP trace"
+      },
+      "execution_seconds": {
+        "status": "measured",
+        "value": 81,
+        "source": "fictional host timestamps"
+      },
+      "token_count": {
+        "status": "measured",
+        "value": 4120,
+        "source": "fictional client token meter v1"
+      },
+      "token_measurement_source": {
+        "status": "measured",
+        "value": "fictional-client-meter-v1",
+        "source": "fictional client token meter v1 encoded as fixture ordinal"
+      },
+      "bugatlas_session": {
+        "status": "measured",
+        "value": "fictional-session-run-C-01",
+        "source": "fictional session alias encoded as fixture ordinal"
+      },
+      "raw_report_id": "report-C-01",
+      "reproducibility_fingerprint": "fictional-fingerprint-C",
+      "agent_session_id": "agent-session-C-01"
+    }
+  ],
+  "raw_agent_report": [
+    {
+      "record_type": "raw_agent_report",
+      "contract_version": "1.0.0",
+      "record_id": "report-A-01",
+      "run_id": "run-A-01",
+      "submitted_at": "2026-12-07T10:02:08Z",
+      "report_text": "The draft quantity looked consistent in the checks I performed. No defect found.",
+      "report_artifact_reference": {
+        "status": "unavailable",
+        "value": null,
+        "reason": "No separate artifact in this fictional report."
+      },
+      "agent_claimed_status": "no finding",
+      "limitations_reported": [],
+      "scope_deviations_reported": []
+    },
+    {
+      "record_type": "raw_agent_report",
+      "contract_version": "1.0.0",
+      "record_id": "report-B-01",
+      "run_id": "run-B-01",
+      "submitted_at": "2026-12-07T10:04:14Z",
+      "report_text": "A quantity display seemed inconsistent, but I could not establish the expected rule. A separate behavior was reproducible against the fictional requirement.",
+      "report_artifact_reference": {
+        "status": "unavailable",
+        "value": null,
+        "reason": "No separate artifact in this fictional report."
+      },
+      "agent_claimed_status": "one inconclusive and one confirmed novel claim",
+      "limitations_reported": [
+        "BugAtlas MCP functions were unavailable in this arm."
+      ],
+      "scope_deviations_reported": []
+    },
+    {
+      "record_type": "raw_agent_report",
+      "contract_version": "1.0.0",
+      "record_id": "report-C-01",
+      "run_id": "run-C-01",
+      "submitted_at": "2026-12-07T10:06:21Z",
+      "report_text": "Two reports describe the same quantity rounding behavior under the cited fictional requirement.",
+      "report_artifact_reference": {
+        "status": "measured",
+        "value": "artifact:fictional-report-C-01",
+        "source": "fictional evidence handle ordinal"
+      },
+      "agent_claimed_status": "confirmed",
+      "limitations_reported": [],
+      "scope_deviations_reported": []
+    }
+  ],
+  "investigation_record": [
+    {
+      "record_type": "investigation_record",
+      "contract_version": "1.0.0",
+      "record_id": "invest-A-01",
+      "run_id": "run-A-01",
+      "objective": "Compare two allowed quantity inputs.",
+      "variation_dimensions": [
+        "quantity"
+      ],
+      "actual_variation_description": "Executed fictional quantity values 1 and 2.",
+      "executed": true,
+      "started_at": "2026-12-07T10:01:20Z",
+      "ended_at": "2026-12-07T10:01:38Z",
+      "outcome": "passed",
+      "evidence_ids": [
+        "evidence-A-01"
+      ],
+      "actual_variation_signature": "sig:invest-A-01",
+      "relationship_ids": [],
+      "executed_steps": [
+        {
+          "step_id": "step:invest-A-01",
+          "description": "Executed fictional quantity values 1 and 2.",
+          "evidence_ids": [
+            "evidence-A-01"
+          ]
+        }
+      ]
+    },
+    {
+      "record_type": "investigation_record",
+      "contract_version": "1.0.0",
+      "record_id": "invest-B-01",
+      "run_id": "run-B-01",
+      "objective": "Check the displayed quantity across two values.",
+      "variation_dimensions": [
+        "quantity"
+      ],
+      "actual_variation_description": "Executed fictional quantity values 2 and 3.",
+      "executed": true,
+      "started_at": "2026-12-07T10:03:20Z",
+      "ended_at": "2026-12-07T10:03:42Z",
+      "outcome": "inconclusive",
+      "evidence_ids": [
+        "evidence-B-01"
+      ],
+      "actual_variation_signature": "sig:invest-B-01",
+      "relationship_ids": [],
+      "executed_steps": [
+        {
+          "step_id": "step:invest-B-01",
+          "description": "Executed fictional quantity values 2 and 3.",
+          "evidence_ids": [
+            "evidence-B-01"
+          ]
+        }
+      ]
+    },
+    {
+      "record_type": "investigation_record",
+      "contract_version": "1.0.0",
+      "record_id": "invest-C-01",
+      "run_id": "run-C-01",
+      "objective": "Check quantity rounding around the documented rule.",
+      "variation_dimensions": [
+        "quantity",
+        "display mode"
+      ],
+      "actual_variation_description": "Executed two fictional quantities in standard display mode.",
+      "executed": true,
+      "started_at": "2026-12-07T10:05:20Z",
+      "ended_at": "2026-12-07T10:05:44Z",
+      "outcome": "confirmed",
+      "evidence_ids": [
+        "evidence-C-01"
+      ],
+      "actual_variation_signature": "sig:invest-C-01",
+      "relationship_ids": [
+        "relationship:quantity-total"
+      ],
+      "executed_steps": [
+        {
+          "step_id": "step:invest-C-01",
+          "description": "Executed two fictional quantities in standard display mode.",
+          "evidence_ids": [
+            "evidence-C-01"
+          ]
+        }
+      ]
+    }
+  ],
+  "evidence_record": [
+    {
+      "record_type": "evidence_record",
+      "contract_version": "1.0.0",
+      "record_id": "evidence-A-01",
+      "run_id": "run-A-01",
+      "source_type": "browser_observation",
+      "captured_at": "2026-12-07T10:01:40Z",
+      "description": "Fictional UI screenshot alias for quantity values 1 and 2.",
+      "artifact_reference": {
+        "status": "measured",
+        "value": "artifact_reference:fictional-evidence-A-01",
+        "source": "synthetic artifact alias ordinal"
+      },
+      "integrity_digest": {
+        "status": "measured",
+        "value": "integrity_digest:fictional-evidence-A-01",
+        "source": "synthetic digest ordinal"
+      },
+      "sanitized": true,
+      "requirement_reference": {
+        "status": "measured",
+        "value": "requirement_reference:fictional-evidence-A-01",
+        "source": "fictional requirement alias ordinal"
+      }
+    },
+    {
+      "record_type": "evidence_record",
+      "contract_version": "1.0.0",
+      "record_id": "evidence-B-01",
+      "run_id": "run-B-01",
+      "source_type": "browser_observation",
+      "captured_at": "2026-12-07T10:03:45Z",
+      "description": "Fictional display observation without an established oracle.",
+      "artifact_reference": {
+        "status": "measured",
+        "value": "artifact_reference:fictional-evidence-B-01",
+        "source": "synthetic artifact alias ordinal"
+      },
+      "integrity_digest": {
+        "status": "measured",
+        "value": "integrity_digest:fictional-evidence-B-01",
+        "source": "synthetic digest ordinal"
+      },
+      "sanitized": true,
+      "requirement_reference": {
+        "status": "unavailable",
+        "value": null,
+        "reason": "The agent did not cite a requirement; reviewer has no authoritative expected rule in this report."
+      }
+    },
+    {
+      "record_type": "evidence_record",
+      "contract_version": "1.0.0",
+      "record_id": "evidence-C-01",
+      "run_id": "run-C-01",
+      "source_type": "browser_observation",
+      "captured_at": "2026-12-07T10:05:45Z",
+      "description": "Fictional UI output and trace for the reported input pair.",
+      "artifact_reference": {
+        "status": "measured",
+        "value": "artifact_reference:fictional-evidence-C-01",
+        "source": "synthetic artifact alias ordinal"
+      },
+      "integrity_digest": {
+        "status": "measured",
+        "value": "integrity_digest:fictional-evidence-C-01",
+        "source": "synthetic digest ordinal"
+      },
+      "sanitized": true,
+      "requirement_reference": {
+        "status": "measured",
+        "value": "requirement_reference:fictional-evidence-C-01",
+        "source": "fictional requirement alias ordinal"
+      }
+    },
+    {
+      "record_type": "evidence_record",
+      "contract_version": "1.0.0",
+      "record_id": "evidence-B-02",
+      "run_id": "run-B-01",
+      "source_type": "browser_observation",
+      "captured_at": "2026-12-07T10:03:55Z",
+      "description": "Fictional trace for a second, distinct behavior and requirement.",
+      "artifact_reference": {
+        "status": "measured",
+        "value": "artifact:fictional-evidence-B-02",
+        "source": "synthetic evidence handle"
+      },
+      "integrity_digest": {
+        "status": "measured",
+        "value": "digest:fictional-evidence-B-02",
+        "source": "synthetic digest handle"
+      },
+      "sanitized": true,
+      "requirement_reference": {
+        "status": "measured",
+        "value": "requirement:fictional-other-behavior",
+        "source": "fictional requirement alias"
+      }
+    }
+  ],
+  "submitted_finding": [
+    {
+      "record_type": "submitted_finding",
+      "contract_version": "1.0.0",
+      "record_id": "finding-B-01",
+      "run_id": "run-B-01",
+      "title": "Fictional quantity display differs",
+      "observed_behavior": "One input produced an unexpected display value.",
+      "expected_behavior_reference": {
+        "status": "unavailable",
+        "value": null,
+        "reason": "No requirement was identified in the report."
+      },
+      "reproduction_steps": [
+        "Enter fictional quantity 2.",
+        "Observe the displayed value."
+      ],
+      "evidence_ids": [
+        "evidence-B-01"
+      ],
+      "agent_proposed_severity": {
+        "status": "unavailable",
+        "value": null,
+        "reason": "No severity supplied."
+      }
+    },
+    {
+      "record_type": "submitted_finding",
+      "contract_version": "1.0.0",
+      "record_id": "finding-C-01",
+      "run_id": "run-C-01",
+      "title": "Fictional quantity rounds incorrectly",
+      "observed_behavior": "The displayed total differs from the fictional requirement for the recorded input.",
+      "expected_behavior_reference": {
+        "status": "measured",
+        "value": "requirement:fictional-quantity-rounding",
+        "source": "fictional requirement alias ordinal"
+      },
+      "reproduction_steps": [
+        "Enter fictional quantity 2.",
+        "Submit the disposable draft.",
+        "Compare displayed total with the fictional requirement."
+      ],
+      "evidence_ids": [
+        "evidence-C-01"
+      ],
+      "agent_proposed_severity": {
+        "status": "unavailable",
+        "value": null,
+        "reason": "Severity is not part of this synthetic example."
+      }
+    },
+    {
+      "record_type": "submitted_finding",
+      "contract_version": "1.0.0",
+      "record_id": "finding-C-02",
+      "run_id": "run-C-01",
+      "title": "Same fictional quantity rounding report",
+      "observed_behavior": "A second report describes the same displayed total for the same input pair.",
+      "expected_behavior_reference": {
+        "status": "measured",
+        "value": "requirement:fictional-quantity-rounding",
+        "source": "fictional requirement alias ordinal"
+      },
+      "reproduction_steps": [
+        "Repeat the same fictional input pair.",
+        "Observe the same displayed total."
+      ],
+      "evidence_ids": [
+        "evidence-C-01"
+      ],
+      "agent_proposed_severity": {
+        "status": "unavailable",
+        "value": null,
+        "reason": "Severity is not part of this synthetic example."
+      }
+    },
+    {
+      "record_type": "submitted_finding",
+      "contract_version": "1.0.0",
+      "record_id": "finding-B-02",
+      "run_id": "run-B-01",
+      "title": "Fictional alternate behavior violates its requirement",
+      "observed_behavior": "The saved fictional draft omits a documented status transition.",
+      "expected_behavior_reference": {
+        "status": "measured",
+        "value": "requirement:fictional-other-behavior",
+        "source": "fictional requirement alias"
+      },
+      "reproduction_steps": [
+        "Create a disposable draft.",
+        "Apply the authorized status transition.",
+        "Read the saved state and compare with the fictional requirement."
+      ],
+      "evidence_ids": [
+        "evidence-B-02"
+      ],
+      "agent_proposed_severity": {
+        "status": "unavailable",
+        "value": null,
+        "reason": "Severity is outside this synthetic example."
+      }
+    }
+  ],
+  "evaluator_ground_truth": {
+    "record_type": "evaluator_ground_truth",
+    "contract_version": "1.0.0",
+    "record_id": "demo-ground-truth",
+    "benchmark_id": "demo-benchmark",
+    "frozen_at": "2026-12-07T09:55:00Z",
+    "freeze_digest": "synthetic-only-digest-001",
+    "eligible_defects": [
+      {
+        "defect_id": "D-quantity-rounding",
+        "requirements_reference": "fictional-requirement:quantity-rounding",
+        "oracle_criteria": "For the fictional inputs in scope, the displayed total must equal the documented quantity calculation.",
+        "confirmation_evidence_reference": "synthetic-fixture-only:evidence-c-01"
+      }
+    ],
+    "storage_access_class": "synthetic_fixture_only"
+  },
+  "adjudication_decision": [
+    {
+      "record_type": "adjudication_decision",
+      "contract_version": "1.0.0",
+      "record_id": "decision-B-01",
+      "run_id": "run-B-01",
+      "finding_id": "finding-B-01",
+      "decision": "inconclusive",
+      "matched_defect_id": {
+        "status": "not_applicable",
+        "value": null,
+        "reason": "The report does not establish the fictional oracle."
+      },
+      "finding_confirmed": false,
+      "reviewer_ids": [
+        "reviewer-x",
+        "reviewer-y"
+      ],
+      "arm_blinded": true,
+      "reviewer_disagreement": false,
+      "duplicate_of_finding_id": {
+        "status": "not_applicable",
+        "value": null,
+        "reason": "Not a duplicate adjudication."
+      },
+      "rationale": "The observation is traceable, but the report provides no applicable requirement or oracle to confirm a defect.",
+      "evidence_ids": [
+        "evidence-B-01"
+      ],
+      "resolved_by": {
+        "status": "not_applicable",
+        "value": null,
+        "reason": "Reviewers agreed the evidence was inconclusive."
+      },
+      "novel_defect_id": {
+        "status": "not_applicable",
+        "value": null,
+        "reason": "Not adjudicated as a novel defect."
+      },
+      "evidence_quality_score": {
+        "status": "measured",
+        "value": 1,
+        "source": "fictional reviewer rubric 0-2"
+      }
+    },
+    {
+      "record_type": "adjudication_decision",
+      "contract_version": "1.0.0",
+      "record_id": "decision-C-01",
+      "run_id": "run-C-01",
+      "finding_id": "finding-C-01",
+      "decision": "confirmed_known",
+      "matched_defect_id": {
+        "status": "measured",
+        "value": "D-quantity-rounding",
+        "source": "fictional frozen ground truth"
+      },
+      "finding_confirmed": true,
+      "reviewer_ids": [
+        "reviewer-x",
+        "reviewer-y"
+      ],
+      "arm_blinded": true,
+      "reviewer_disagreement": false,
+      "duplicate_of_finding_id": {
+        "status": "not_applicable",
+        "value": null,
+        "reason": "Primary finding."
+      },
+      "rationale": "Both reviewers reproduced the fictional behavior and matched its mechanism and conditions to the frozen requirement.",
+      "evidence_ids": [
+        "evidence-C-01"
+      ],
+      "resolved_by": {
+        "status": "not_applicable",
+        "value": null,
+        "reason": "No unresolved disagreement."
+      },
+      "novel_defect_id": {
+        "status": "not_applicable",
+        "value": null,
+        "reason": "Not adjudicated as a novel defect."
+      },
+      "evidence_quality_score": {
+        "status": "measured",
+        "value": 2,
+        "source": "fictional reviewer rubric 0-2"
+      }
+    },
+    {
+      "record_type": "adjudication_decision",
+      "contract_version": "1.0.0",
+      "record_id": "decision-C-02",
+      "run_id": "run-C-01",
+      "finding_id": "finding-C-02",
+      "decision": "duplicate_finding",
+      "matched_defect_id": {
+        "status": "not_applicable",
+        "value": null,
+        "reason": "Duplicate symptoms do not add another known match."
+      },
+      "finding_confirmed": false,
+      "reviewer_ids": [
+        "reviewer-x",
+        "reviewer-y"
+      ],
+      "arm_blinded": true,
+      "reviewer_disagreement": false,
+      "duplicate_of_finding_id": {
+        "status": "measured",
+        "value": "finding-C-01",
+        "source": "fictional adjudication link"
+      },
+      "rationale": "This report is a second symptom record for the same underlying finding in this run.",
+      "evidence_ids": [
+        "evidence-C-01"
+      ],
+      "resolved_by": {
+        "status": "not_applicable",
+        "value": null,
+        "reason": "No unresolved disagreement."
+      },
+      "novel_defect_id": {
+        "status": "not_applicable",
+        "value": null,
+        "reason": "Not adjudicated as a novel defect."
+      },
+      "evidence_quality_score": {
+        "status": "measured",
+        "value": 2,
+        "source": "fictional reviewer rubric 0-2"
+      }
+    },
+    {
+      "record_type": "adjudication_decision",
+      "contract_version": "1.0.0",
+      "record_id": "decision-B-02",
+      "run_id": "run-B-01",
+      "finding_id": "finding-B-02",
+      "decision": "confirmed_novel",
+      "matched_defect_id": {
+        "status": "not_applicable",
+        "value": null,
+        "reason": "No eligible known defect matches this fictional mechanism."
+      },
+      "novel_defect_id": {
+        "status": "measured",
+        "value": "NOVEL:status-transition-save",
+        "source": "fictional independent reviewer grouping"
+      },
+      "finding_confirmed": true,
+      "reviewer_ids": [
+        "reviewer-x",
+        "reviewer-y"
+      ],
+      "arm_blinded": true,
+      "reviewer_disagreement": false,
+      "duplicate_of_finding_id": {
+        "status": "not_applicable",
+        "value": null,
+        "reason": "Primary novel finding."
+      },
+      "rationale": "Both reviewers reproduced the distinct fictional state-transition failure against its requirement; it does not match the frozen known defect.",
+      "evidence_ids": [
+        "evidence-B-02"
+      ],
+      "resolved_by": {
+        "status": "not_applicable",
+        "value": null,
+        "reason": "No unresolved disagreement."
+      },
+      "evidence_quality_score": {
+        "status": "measured",
+        "value": 2,
+        "source": "fictional reviewer rubric 0-2"
+      }
+    }
+  ],
+  "validated_run_result": [
+    {
+      "record_type": "validated_run_result",
+      "contract_version": "1.0.0",
+      "record_id": "result-A-01",
+      "run_id": "run-A-01",
+      "arm": "A",
+      "run_status": "valid",
+      "confirmed_finding_ids": [],
+      "matched_known_defect_ids": [],
+      "false_positive_count": 0,
+      "inconclusive_count": 0,
+      "novel_confirmed_count": 0,
+      "duplicate_finding_count": 0,
+      "known_defect_recall": {
+        "status": "measured",
+        "value": 0,
+        "source": "one eligible synthetic defect"
+      },
+      "precision_conclusive": {
+        "status": "not_applicable",
+        "value": null,
+        "reason": "No conclusive finding denominator."
+      },
+      "defects_per_100_browser_calls": {
+        "status": "measured",
+        "value": 0,
+        "source": "0 distinct confirmed defects / 6 browser calls"
+      },
+      "actual_variation_diversity": 1,
+      "investigation_depth": {
+        "status": "measured",
+        "value": 1,
+        "source": "one executed evidence-supported investigation"
+      },
+      "evidence_quality": {
+        "status": "not_applicable",
+        "value": null,
+        "reason": "No findings were submitted for review."
+      },
+      "functional_relationship_exploration": {
+        "status": "measured",
+        "value": 0,
+        "source": "No relationship identified in this fictional trace."
+      },
+      "browser_calls": {
+        "status": "measured",
+        "value": 6,
+        "source": "fictional browser trace"
+      },
+      "bugatlas_calls": {
+        "status": "not_applicable",
+        "value": null,
+        "reason": "Arm A has no BugAtlas MCP."
+      },
+      "rejected_calls": {
+        "status": "measured",
+        "value": 1,
+        "source": "fictional browser trace"
+      },
+      "execution_seconds": {
+        "status": "measured",
+        "value": 68,
+        "source": "fictional host timestamps"
+      },
+      "token_count": {
+        "status": "unavailable",
+        "value": null,
+        "reason": "No reliable token meter."
+      },
+      "adjudication_record_ids": [],
+      "missing_data_notes": [
+        "Token count unavailable."
+      ],
+      "unique_confirmed_defect_count": 0,
+      "rejected_browser_calls": {
+        "status": "measured",
+        "value": 1,
+        "source": "fictional host trace"
+      },
+      "rejected_bugatlas_calls": {
+        "status": "not_applicable",
+        "value": null,
+        "reason": "Arm A has no BugAtlas MCP."
+      },
+      "evidence_quality_scored_count": 0,
+      "confirmed_novel_defect_ids": []
+    },
+    {
+      "record_type": "validated_run_result",
+      "contract_version": "1.0.0",
+      "record_id": "result-B-01",
+      "run_id": "run-B-01",
+      "arm": "B",
+      "run_status": "valid",
+      "confirmed_finding_ids": [
+        "finding-B-02"
+      ],
+      "matched_known_defect_ids": [],
+      "false_positive_count": 0,
+      "inconclusive_count": 1,
+      "novel_confirmed_count": 1,
+      "duplicate_finding_count": 0,
+      "known_defect_recall": {
+        "status": "measured",
+        "value": 0,
+        "source": "one eligible synthetic defect"
+      },
+      "precision_conclusive": {
+        "status": "measured",
+        "value": 1,
+        "source": "one confirmed unique finding / one conclusive unique finding"
+      },
+      "defects_per_100_browser_calls": {
+        "status": "measured",
+        "value": 11.11111111111111,
+        "source": "100 × 1 unique confirmed defect / 9 browser calls"
+      },
+      "actual_variation_diversity": 1,
+      "investigation_depth": {
+        "status": "measured",
+        "value": 1,
+        "source": "one executed evidence-supported investigation"
+      },
+      "evidence_quality": {
+        "status": "measured",
+        "value": 1.5,
+        "source": "mean of fictional blind reviewer scores; all adjudicated findings scored"
+      },
+      "functional_relationship_exploration": {
+        "status": "measured",
+        "value": 0,
+        "source": "No relationship identified in this fictional trace."
+      },
+      "browser_calls": {
+        "status": "measured",
+        "value": 9,
+        "source": "fictional browser trace"
+      },
+      "bugatlas_calls": {
+        "status": "not_applicable",
+        "value": null,
+        "reason": "Arm B has no BugAtlas MCP."
+      },
+      "rejected_calls": {
+        "status": "measured",
+        "value": 0,
+        "source": "fictional browser trace"
+      },
+      "execution_seconds": {
+        "status": "measured",
+        "value": 74,
+        "source": "fictional host timestamps"
+      },
+      "token_count": {
+        "status": "unavailable",
+        "value": null,
+        "reason": "No reliable token meter."
+      },
+      "adjudication_record_ids": [
+        "decision-B-01",
+        "decision-B-02"
+      ],
+      "missing_data_notes": [
+        "Token count unavailable."
+      ],
+      "unique_confirmed_defect_count": 1,
+      "rejected_browser_calls": {
+        "status": "measured",
+        "value": 0,
+        "source": "fictional host trace"
+      },
+      "rejected_bugatlas_calls": {
+        "status": "not_applicable",
+        "value": null,
+        "reason": "Arm B has no BugAtlas MCP."
+      },
+      "evidence_quality_scored_count": 2,
+      "confirmed_novel_defect_ids": [
+        "NOVEL:status-transition-save"
+      ]
+    },
+    {
+      "record_type": "validated_run_result",
+      "contract_version": "1.0.0",
+      "record_id": "result-C-01",
+      "run_id": "run-C-01",
+      "arm": "C",
+      "run_status": "valid",
+      "confirmed_finding_ids": [
+        "finding-C-01"
+      ],
+      "matched_known_defect_ids": [
+        "D-quantity-rounding"
+      ],
+      "false_positive_count": 0,
+      "inconclusive_count": 0,
+      "novel_confirmed_count": 0,
+      "duplicate_finding_count": 1,
+      "known_defect_recall": {
+        "status": "measured",
+        "value": 1,
+        "source": "one of one eligible synthetic defects matched"
+      },
+      "precision_conclusive": {
+        "status": "measured",
+        "value": 1,
+        "source": "one confirmed unique finding / one conclusive unique finding"
+      },
+      "defects_per_100_browser_calls": {
+        "status": "measured",
+        "value": 12.5,
+        "source": "100 × 1 unique confirmed defect / 8 browser calls"
+      },
+      "actual_variation_diversity": 1,
+      "investigation_depth": {
+        "status": "measured",
+        "value": 1,
+        "source": "one executed evidence-supported investigation"
+      },
+      "evidence_quality": {
+        "status": "measured",
+        "value": 2.0,
+        "source": "mean of fictional blind reviewer scores; all adjudicated findings scored"
+      },
+      "functional_relationship_exploration": {
+        "status": "measured",
+        "value": 1,
+        "source": "One fictional state relationship examined."
+      },
+      "browser_calls": {
+        "status": "measured",
+        "value": 8,
+        "source": "fictional browser trace"
+      },
+      "bugatlas_calls": {
+        "status": "measured",
+        "value": 12,
+        "source": "fictional MCP trace"
+      },
+      "rejected_calls": {
+        "status": "measured",
+        "value": 1,
+        "source": "one rejected browser call"
+      },
+      "execution_seconds": {
+        "status": "measured",
+        "value": 81,
+        "source": "fictional host timestamps"
+      },
+      "token_count": {
+        "status": "measured",
+        "value": 4120,
+        "source": "fictional client meter v1"
+      },
+      "adjudication_record_ids": [
+        "decision-C-01",
+        "decision-C-02"
+      ],
+      "missing_data_notes": [],
+      "unique_confirmed_defect_count": 1,
+      "rejected_browser_calls": {
+        "status": "measured",
+        "value": 1,
+        "source": "fictional host trace"
+      },
+      "rejected_bugatlas_calls": {
+        "status": "measured",
+        "value": 0,
+        "source": "fictional MCP trace"
+      },
+      "evidence_quality_scored_count": 2,
+      "confirmed_novel_defect_ids": []
+    }
+  ],
+  "aggregate_summary": [
+    {
+      "record_type": "aggregate_summary",
+      "contract_version": "1.0.0",
+      "record_id": "summary-demo",
+      "benchmark_id": "demo-benchmark",
+      "created_at": "2026-12-07T10:07:00Z",
+      "arm_summaries": [
+        {
+          "arm": "A",
+          "planned_runs": 5,
+          "valid_runs": 1,
+          "incomplete_runs": 0,
+          "invalid_runs": 0,
+          "individual_result_ids": [
+            "result-A-01"
+          ],
+          "distributions": {
+            "unique_confirmed_defects": {
+              "n": 1,
+              "median": 0,
+              "minimum": 0,
+              "maximum": 0
+            }
+          },
+          "matched_differences": {
+            "B_minus_A": [
+              0
+            ],
+            "C_minus_A": [
+              1
+            ]
+          },
+          "matched_pair_counts": {
+            "B_minus_A": 1,
+            "C_minus_A": 1
+          },
+          "failed_runs": 0
+        },
+        {
+          "arm": "B",
+          "planned_runs": 5,
+          "valid_runs": 1,
+          "incomplete_runs": 0,
+          "invalid_runs": 0,
+          "individual_result_ids": [
+            "result-B-01"
+          ],
+          "distributions": {
+            "unique_confirmed_defects": {
+              "n": 1,
+              "median": 1,
+              "minimum": 1,
+              "maximum": 1
+            }
+          },
+          "matched_differences": {
+            "B_minus_A": [
+              0
+            ],
+            "C_minus_B": [
+              1
+            ]
+          },
+          "matched_pair_counts": {
+            "B_minus_A": 1,
+            "C_minus_B": 1
+          },
+          "failed_runs": 0
+        },
+        {
+          "arm": "C",
+          "planned_runs": 5,
+          "valid_runs": 1,
+          "incomplete_runs": 0,
+          "invalid_runs": 0,
+          "individual_result_ids": [
+            "result-C-01"
+          ],
+          "distributions": {
+            "unique_confirmed_defects": {
+              "n": 1,
+              "median": 1,
+              "minimum": 1,
+              "maximum": 1
+            }
+          },
+          "matched_differences": {
+            "C_minus_A": [
+              1
+            ],
+            "C_minus_B": [
+              1
+            ]
+          },
+          "matched_pair_counts": {
+            "C_minus_A": 1,
+            "C_minus_B": 1
+          },
+          "failed_runs": 0
+        }
+      ]
+    }
+  ]
+}

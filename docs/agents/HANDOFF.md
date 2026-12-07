@@ -20,6 +20,7 @@ Use the [handoff template](../../templates/HANDOFF.md) to record a transfer. Kee
 | TASK-017 | [Simplified MCP exploration workflow](#task-017--simplified-mcp-exploration-workflow) | `feat/simplified-mcp-exploration-workflow` | 2026-12-07 |
 | TASK-019 | [Agent Skills Refactoring](#task-019--agent-skills-refactoring) | `refactor/observation-driven-agent-skills` | 2026-12-07 |
 | TASK-020 | [Integration and validation](#task-020--integration-and-validation) | `test/adaptive-exploration-integration` | 2026-12-07 |
+| TASK-021 | [Benchmark protocol and contracts](#task-021--benchmark-protocol-and-contracts) | `feat/benchmark-protocol-and-contracts` | 2026-12-07 |
 
 ## TASK-001 — Repository bootstrap
 
@@ -238,7 +239,17 @@ Use the [handoff template](../../templates/HANDOFF.md) to record a transfer. Kee
 - Work completed — reviewed project instructions, current state, roadmap, handoffs, checkpoints, architecture decisions, MCP/observation/planner/workflow/skill documentation, code and CI gates. Added an official-client STDIO regression that runs six independent fictional domain lifecycles and inspects SQLite after process shutdown, meaningful adaptive-planner branch tests, and a live-schema observation example assertion. Added the integration report, pilot protocol and ADR 0018.
 - Observed cross-domain trace — 30 tool calls across six sessions; 24 persisted passed investigations, 12 observations, six relationships and zero findings. Request/response sizes were 18,646/134,070 JSON bytes; summed local tool latency was 2,804 ms. This is scripted fixture evidence only.
 - Local validation — 302 tests passed in 112.48s on Linux CPython 3.12.14 at 88% total statement coverage; adaptive planner coverage rose from 82% to 100%. Ruff, format, strict Mypy, template, 596-path collision scan, package resources, six skills, catalog/rules, doctor with isolated writable paths, source sync, MCP and session demos, offline evaluations and distribution archive validation passed. Outside-checkout smoke passed for wheel and sdist.
-- Hosted PR — private [PR #23](https://github.com/DouglasScholl/BugAtlas/pull/23) on final implementation head `76c15f3` passed Python 3.12/3.13/3.14 [run 47827955012](https://github.com/DouglasScholl/BugAtlas/actions/runs/47827955012), Windows/Linux/macOS distribution [run 47827955091](https://github.com/DouglasScholl/BugAtlas/actions/runs/47827955091), and template/evidence [run 47828098573](https://github.com/DouglasScholl/BugAtlas/actions/runs/47828098573). An initial evidence check flagged the missing title scope; after title correction, the evidence run passed.
-- Limitations — no browser was launched; no evidence is available to resolve the reported browser visibility cause. Skill behavior remains `not_evaluated`. No independent review or merge is recorded; keep PR #23 open and unmerged.
+- Hosted PR — private [PR #23](https://github.com/DouglasScholl/BugAtlas/pull/23) merged at `732afea33abf9b6b4a578e01b429e317295b2271` from head `fa9d538`. Python 3.12/3.13/3.14, Windows/Linux/macOS distribution and both template checks passed in runs `47828668292`, `47828668264`, `47828668246` and `47828728931`.
+- Limitations — no browser was launched; no evidence is available to resolve the reported browser visibility cause. Skill behavior remains `not_evaluated`. GitHub reports no submitted PR review and an empty review decision; independent human review remains a governance follow-up after merge.
 - Constraints — keep the repository private. Do not inspect Almost Works source/data/challenge materials/solution/ground truth/prior report. Do not run the pilot or benchmark, publish a package, or proceed to Phase 09.4.7.
-- Next action — finish outside-checkout smoke and update its evidence, inspect the final diff, commit and push, open a private PR, inspect CI/review state, and leave it unmerged if independent human approval is absent.
+- Next action — prepare Phase 09.5-P1 protocol and contracts; do not run the pilot or formal agent trials.
+
+## TASK-021 — Benchmark protocol and contracts
+
+- Task — [TASK-021](TASKS.md#task-021--benchmark-protocol-and-contracts), Phase 09.5-P1.
+- Base — verified fetched `origin/main` at PR #23 merge `732afea`; branch `feat/benchmark-protocol-and-contracts`.
+- Scope — benchmark preparation documents, schemas, validation helpers and fictional contract fixtures. No live agent trial, target application source, solution or real evaluator record may be accessed.
+- Work — experimental design defines arms A/B/C and the 120 browser-call ceiling; Skills Only runs without MCP and logs unavailable functions. Metrics, blind adjudication, isolation, missing-data and reproducibility rules are documented. Draft v1 contracts share a result shape and distinguish zero from unavailable.
+- Validation — 316 tests passed in 114.32s on Linux CPython 3.12.14 at 88% package statement coverage; the focused contract suite passes 14 tests. Ruff check/format, strict Mypy for `src` and the helper, template validation, 599-path collision scan, skills/evaluation/catalog/rule validators, schema/fixture validation and 7-case offline hypothesis smoke passed.
+- Method limitations — five planned runs per arm are descriptive only; model nondeterminism, finite ground truth, imperfect blinding, novel-defect grouping, unequal total tool effort and unavailable token counters constrain interpretation.
+- Next action — inspect the final staged diff, commit and push the branch, open a private PR, then monitor hosted checks and independent review. Keep the PR unmerged until required checks and independent review allow integration. Do not run trials or proceed to Phase 09.5-P2.

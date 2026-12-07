@@ -92,10 +92,13 @@ passed doctor and MCP startup/handshake, and passed `uv tool install` and `uvx`;
 index and doctor timings are recorded in the checkpoint. Hosted checks passed on final
 implementation head `76c15f3`: Python 3.12/3.13/3.14 in [run 47827955012](https://github.com/DouglasScholl/BugAtlas/actions/runs/47827955012), Windows/Linux/macOS package install in [run 47827955091](https://github.com/DouglasScholl/BugAtlas/actions/runs/47827955091), and template/evidence checks in [run 47828098573](https://github.com/DouglasScholl/BugAtlas/actions/runs/47828098573). A first evidence attempt failed only because the PR title lacked the required scope; the title was fixed and the final run passed.
 
-Independent human review has not been submitted; automated review is not a substitute. The
-behavioral report is unreviewed, catalog and authored evaluation labels still need semantic
-review, and browser visibility root cause remains unresolved. No pilot, formal benchmark,
-package publication or Phase 09.4.7 work occurred.
+Private [PR #23](https://github.com/DouglasScholl/BugAtlas/pull/23) merged to `main` at
+`732afea33abf9b6b4a578e01b429e317295b2271`; its final head `fa9d538` passed the Python
+3.12/3.13/3.14, Windows/Linux/macOS distribution and template/evidence checks. GitHub
+reports no submitted review and an empty review decision; independent human review remains
+a governance follow-up. The behavioral report is unreviewed, catalog and authored
+evaluation labels still need semantic review, and browser visibility root cause remains
+unresolved. No pilot, formal benchmark, package publication or Phase 09.4.7 work occurred.
 
 See [the task record](agents/TASKS.md#task-020--integration-and-validation),
 [the checkpoint](agents/CHECKPOINTS.md#task-020--integration-validation), and [the pilot
