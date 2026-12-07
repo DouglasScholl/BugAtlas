@@ -137,28 +137,88 @@ and state_changed: false. Correct the named field and retry once; do not loop. F
 transfer and deletion use the local CLI.
 [Tool names and arguments](../skills/exploratory-testing/references/session-mcp.md) · [Storage and contracts](SESSIONS.md)
 
+### Compact exploration workflow
+
+For an ordinary exploratory session, use these four higher-level tools. They compose
+the existing session, observation, invariant, retrieval and hypothesis services; they
+do not connect to or control a browser.
+
+| Tool | Contract |
+| --- | --- |
+| `start_exploration` | `request` with `mode="start"`, objective, explicit `scope` (`environment`, authorization `statement`, and one or more labeled targets with components and operations), optional budget/context/initial observations, and a stable request ID. Use `mode="resume"` with only `resume_session_id` to resume. Returns session ID, revision, status and concise guidance. |
+| `explore_next` | `request` with session ID, optional expected revision and request ID plus a batch of observations, optional focus and remaining candidate budget. Returns observation counts and up to three compact candidates by default. Supply `detail_candidate_id` to recover the complete candidate record. |
+| `record_outcomes` | `request` with session ID, expected revision, request ID and 1–20 outcomes. Each item identifies one persisted investigation or generated candidate, and carries outcome, observations, evidence handles, executed variations, interactions, effort, and optional validated defect report. A batch commits in one revision or rolls back in full. |
+| `finish_exploration` | `request` with session ID, expected revision and request ID, with optional `complete`, pagination, and `acknowledge_unresolved`. Validates session consistency and returns a compact checkpoint/report, findings and a paged unresolved list. Unresolved work is never silently dropped. |
+
+Scope is always explicit. Human-readable component, operation and condition terms are
+normalized centrally; open vocabulary is retained. Target labels are resolved to
+internal IDs by the service. An unambiguous single component/operation pair can be
+used as a seed automatically. Missing authorization never expands access. Candidate
+registration requires a cited observation and an opportunity that is already in the
+authorized scope; other candidates remain suggestions and may need context discovery.
+An agent may report an investigation already registered in the same session by its
+stable investigation ID. Confirmed defects still require a valid finding report,
+evidence and an appropriate oracle.
+
+Every write uses expected revisions and request IDs. For an exact retry, resend the
+identical request with the same ID. After a revision conflict, read the current
+checkpoint, reconcile the work, then submit a new intentional request ID. Tool errors
+name safe field paths and the reason; correct the request before retrying. Candidate
+detail is recovered by stable ID, and report/unresolved pagination uses explicit
+`offset`, `limit` and `*_has_more` fields. Structured output schemas are discoverable
+from MCP; inspect them before use.
+
+```json
+{
+  "request": {
+    "objective": "Check whether a saved profile name is retained",
+    "request_id": "profile-start-1",
+    "scope": {
+      "environment": "fictional disposable profile fixture",
+      "statement": "The user authorizes inspection and edits to the synthetic profile only.",
+      "targets": [{"label": "Profile form", "components": ["form"], "operations": ["edit"]}]
+    },
+    "initial_observations": {
+      "observations": [{"subject": "profile name field", "kind": "attribute", "target": "Profile form", "component": "form", "operation": "edit", "attribute": "name", "value": "Sample", "evidence": ["fixture-before"]}]
+    }
+  }
+}
+```
+
+Call `explore_next` with the returned session ID and revision, inspect a candidate's
+procedure/oracle, and request full details only when needed. Record several results in
+one `record_outcomes` call. Call `finish_exploration` with the latest revision. A
+passed representative covers only the reported execution and variations; it does not
+mark unexecuted variations as passed. `blocked`, `inconclusive` and zero-defect sessions
+are valid outcomes.
+
+The four tools are additive. Existing retrieval, hypothesis, session and report tools
+remain available for specialized workflows and backward compatibility. See [Phase
+09.4.6.4 contract and evaluation](SIMPLIFIED_MCP_WORKFLOW.md) for measured call and
+serialized-byte comparisons and known limits.
+
 ### Recommended agent workflow
 
-1. Record only observed functionality, stated requirements, supported inferences, explicit
-   exclusions and unknowns. A domain name alone does not establish billing, refunds,
-   subscriptions, administration or other workflows.
-2. Call `get_exploration_brief` once for the objective and compact context. It combines
-   the initial pattern and heuristic searches.
-3. Read warnings and applicability. Fetch one or two full records only when their oracle,
-   false positives or safety guidance can change the investigation. Use `get_taxonomy`
-   only for a genuinely ambiguous term.
-4. Generate hypotheses only for an observed or reasonably inferred relationship the brief
-   leaves unresolved. Check prerequisites: compatible is ready for review; conditional
-   needs prerequisite checks; insufficient context first needs discovery.
-5. For a persistent session, use one checkpoint to select current gaps and recommendations.
-   After a result or context patch, fetch a checkpoint at the new revision. Read full coverage
-   or paged reports only when their extra detail matters.
-6. Adapt from passed and suspicious results, respect the remaining budget, and stop when
-   appropriate. Zero confirmed defects is valid. BugAtlas cannot observe Playwright calls.
+1. Begin with only observed behavior, stated requirements, supported inferences, explicit
+   exclusions and unknowns. A domain label does not authorize or imply extra product
+   workflows.
+2. For a persistent investigation, call `start_exploration` with an explicit target scope,
+   objective, budget and any initial observations. Resume only by explicitly naming its
+   session ID.
+3. Call `explore_next` with the current revision when adding observations. Review candidate
+   applicability and prerequisites; request full candidate detail only when needed. Do not
+   run a candidate whose oracle or authorization is unclear.
+4. Batch completed or partial work in one `record_outcomes` call. Report only variations
+   actually executed and keep evidence references linked to the observation.
+5. Call `finish_exploration` with the latest revision. Resolve or acknowledge visible
+   unresolved work intentionally; use its pagination flags or request a detailed report
+   when needed. Zero confirmed defects is valid.
 
-This selection flow uses one initial brief, optional detail and optional hypothesis
-generation. It reduces repeated retrieval and repeated reads of unchanged session state.
-These counts refer to MCP calls; browser interaction counts remain agent-supplied.
+For a focused one-off search without a persistent session, `get_exploration_brief` still
+combines the initial pattern and heuristic searches. Use the advanced retrieval, hypothesis
+and session tools for manual registrations, individual finding workflows, custom context,
+transfer or full denominators. BugAtlas cannot observe Playwright calls; agents supply their
+own actual interaction and effort counts.
 
 ## Client setup
 

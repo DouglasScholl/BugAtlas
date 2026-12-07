@@ -1,0 +1,763 @@
+"""End-to-end compact exploration through separate official MCP STDIO clients."""
+
+import asyncio
+import json
+import sys
+import time
+from datetime import timedelta
+from pathlib import Path
+
+from jsonschema import Draft202012Validator
+from mcp import ClientSession, StdioServerParameters
+from mcp.client.stdio import stdio_client
+
+ROOT = Path(__file__).resolve().parents[2]
+WORKFLOW_TOOLS = {
+    "start_exploration",
+    "explore_next",
+    "record_outcomes",
+    "finish_exploration",
+}
+RESPONSE_LIMIT_BYTES = 16_526  # Phase 09.4.6.3 median serialized planner payload.
+WORKFLOW_METRICS = {
+    "calls": 0,
+    "request_bytes": 0,
+    "response_bytes": 0,
+    "rejected": 0,
+    "latency_ms": 0.0,
+}
+
+
+def _parameters(directory: Path) -> StdioServerParameters:
+    executable = Path(sys.executable).parent / (
+        "bugatlas.exe" if sys.platform == "win32" else "bugatlas"
+    )
+    return StdioServerParameters(
+        command=str(executable),
+        cwd=str(ROOT),
+        args=[
+            "mcp",
+            "serve",
+            "--transport",
+            "stdio",
+            "--root",
+            str(ROOT / "knowledge"),
+            "--index",
+            str(directory / "index.sqlite3"),
+            "--session-store",
+            str(directory / "sessions.sqlite3"),
+        ],
+    )
+
+
+async def _connect(directory: Path):
+    transport = stdio_client(_parameters(directory))
+    reader, writer = await transport.__aenter__()
+    client = ClientSession(reader, writer, read_timeout_seconds=timedelta(seconds=30))
+    await client.__aenter__()
+    await client.initialize()
+    return transport, client
+
+
+async def _close(transport, client) -> None:
+    await client.__aexit__(None, None, None)
+    await transport.__aexit__(None, None, None)
+
+
+async def _call(client: ClientSession, name: str, arguments: dict) -> dict:
+    tools = {tool.name: tool for tool in (await client.list_tools()).tools}
+    Draft202012Validator(tools[name].inputSchema).validate(arguments)
+    started = time.perf_counter()
+    response = await client.call_tool(name, arguments)
+    elapsed_ms = (time.perf_counter() - started) * 1000
+    _measure(arguments, response, elapsed_ms)
+    assert not response.isError, response.content
+    assert response.structuredContent is not None
+    assert tools[name].outputSchema is not None
+    Draft202012Validator(tools[name].outputSchema).validate(response.structuredContent)
+    return response.structuredContent
+
+
+def _measure(arguments: dict, response, elapsed_ms: float = 0.0) -> None:
+    WORKFLOW_METRICS["calls"] += 1
+    WORKFLOW_METRICS["request_bytes"] += len(
+        json.dumps(arguments, ensure_ascii=False, separators=(",", ":")).encode()
+    )
+    payload = response.structuredContent
+    if payload is None:
+        payload = [item.model_dump(mode="json") for item in response.content]
+        if response.isError:
+            WORKFLOW_METRICS["rejected"] += 1
+    WORKFLOW_METRICS["response_bytes"] += len(
+        json.dumps(payload, ensure_ascii=False, separators=(",", ":")).encode()
+    )
+    WORKFLOW_METRICS["latency_ms"] += elapsed_ms
+
+
+def test_complete_workflow_survives_restart_and_batch_retry(tmp_path: Path) -> None:
+    async def exercise() -> None:
+        WORKFLOW_METRICS.update(
+            calls=0, request_bytes=0, response_bytes=0, rejected=0, latency_ms=0.0
+        )
+        transport, client = await _connect(tmp_path)
+        tools = {tool.name: tool for tool in (await client.list_tools()).tools}
+        assert WORKFLOW_TOOLS <= tools.keys()
+        assert len(tools) == 26
+        for name in WORKFLOW_TOOLS:
+            annotations = tools[name].annotations
+            assert annotations and annotations.destructiveHint is False
+            assert annotations.idempotentHint is True
+
+        start = await _call(
+            client,
+            "start_exploration",
+            {
+                "request": {
+                    "objective": "Explore whether a saved ticket title stays consistent.",
+                    "request_id": "workflow-create",
+                    "scope": {
+                        "environment": "fictional disposable helpdesk fixture",
+                        "statement": "The user authorizes read and update checks on the synthetic ticket editor only.",
+                        "targets": [
+                            {
+                                "label": "Ticket editor",
+                                "components": ["form"],
+                                "operations": ["edit"],
+                            }
+                        ],
+                    },
+                    "initial_observations": {
+                        "observations": [
+                            {
+                                "key": "title-field",
+                                "kind": "attribute",
+                                "subject": "ticket title",
+                                "detail": "The title field shows the value Draft.",
+                                "target": "Ticket editor",
+                                "component": "form",
+                                "operation": "edit",
+                                "entity_id": "synthetic-ticket-1",
+                                "attribute": "title",
+                                "value": "Draft",
+                                "evidence": ["fixture-title-before"],
+                            },
+                            {
+                                "key": "save-action",
+                                "kind": "operation",
+                                "subject": "save ticket title",
+                                "target": "Ticket editor",
+                                "component": "form",
+                                "operation": "edit",
+                                "entity_id": "synthetic-ticket-1",
+                                "evidence": ["fixture-save-action"],
+                            },
+                        ],
+                        "relationships": [
+                            {
+                                "kind": "operation_sequence",
+                                "observation_keys": ["title-field", "save-action"],
+                                "description": "Editing the title and saving should preserve the reported title value.",
+                                "provenance": "observed",
+                            }
+                        ],
+                    },
+                }
+            },
+        )
+        assert start["status"] == "active" and start["revision"] == 3
+        session_id = start["session_id"]
+
+        shortlist = await _call(
+            client,
+            "explore_next",
+            {"request": {"session_id": session_id, "remaining_budget": 3}},
+        )
+        shortlist_bytes = len(
+            json.dumps(shortlist, ensure_ascii=False, separators=(",", ":")).encode()
+        )
+        assert shortlist_bytes < RESPONSE_LIMIT_BYTES
+        assert shortlist["observation_count"] == 2
+        ready = [item for item in shortlist["candidates"] if item["state"] == "ready"]
+        assert ready, json.dumps(shortlist, indent=2)
+        registered = [item for item in ready if item["investigation_id"]]
+        assert registered
+        candidate_id = ready[0]["id"]
+
+        detail = await _call(
+            client,
+            "explore_next",
+            {
+                "request": {
+                    "session_id": session_id,
+                    "detail_candidate_id": candidate_id,
+                }
+            },
+        )
+        assert detail["detail"]["id"] == candidate_id
+        assert detail["detail"]["procedure"]
+        detail_bytes = len(
+            json.dumps(detail, ensure_ascii=False, separators=(",", ":")).encode()
+        )
+        assert detail_bytes < RESPONSE_LIMIT_BYTES
+        assert detail["detail_investigation_id"] == ready[0]["investigation_id"]
+        current_revision = detail["revision"]
+        await _close(transport, client)
+
+        transport, client = await _connect(tmp_path)
+        bad_scope = await client.call_tool(
+            "explore_next",
+            {
+                "request": {
+                    "session_id": session_id,
+                    "expected_revision": current_revision,
+                    "request_id": "workflow-out-of-scope",
+                    "observations": {
+                        "observations": [
+                            {"subject": "other target", "target": "Production"}
+                        ]
+                    },
+                }
+            },
+        )
+        _measure(
+            {
+                "request": {
+                    "session_id": session_id,
+                    "expected_revision": current_revision,
+                    "request_id": "workflow-out-of-scope",
+                    "observations": {
+                        "observations": [
+                            {"subject": "other target", "target": "Production"}
+                        ]
+                    },
+                }
+            },
+            bad_scope,
+        )
+        assert bad_scope.isError
+        unchanged = await _call(client, "get_test_session", {"session_id": session_id})
+        assert unchanged["revision"] == current_revision
+
+        outcome = {
+            "session_id": session_id,
+            "expected_revision": current_revision,
+            "request_id": "workflow-results",
+            "outcomes": [
+                {
+                    "candidate_id": item["id"],
+                    "outcome": "blocked" if index == 1 else "passed",
+                    "observations": [
+                        "The saved title remained Draft after reopening."
+                        if index != 1
+                        else "The fixture account did not have permission to reopen the synthetic ticket."
+                    ],
+                    "evidence": [
+                        {
+                            "reference": f"fixture-title-after-{index}",
+                            "observation": "Title remained Draft after reopen.",
+                        }
+                    ],
+                    "executed_variations": ["edit title, save, reopen"],
+                    "interactions": 4,
+                    "agent_effort_seconds": 42,
+                    **(
+                        {"blocked_reason": "The fixture denied the reopen operation."}
+                        if index == 1
+                        else {}
+                    ),
+                }
+                for index, item in enumerate(registered, start=1)
+            ],
+        }
+        stale = dict(outcome, expected_revision=current_revision - 1)
+        stale_response = await client.call_tool("record_outcomes", {"request": stale})
+        _measure({"request": stale}, stale_response)
+        assert stale_response.isError
+        # The invalid second item proves that a batch rolls back its valid first item.
+        rollback = dict(outcome)
+        rollback["outcomes"] = [
+            *outcome["outcomes"],
+            {
+                "investigation_id": "INV-" + "0" * 32,
+                "outcome": "passed",
+                "observations": ["Must roll back with the invalid batch item."],
+            },
+        ]
+        rollback_response = await client.call_tool(
+            "record_outcomes", {"request": rollback}
+        )
+        _measure({"request": rollback}, rollback_response)
+        assert rollback_response.isError
+        unchanged = await _call(client, "get_test_session", {"session_id": session_id})
+        assert unchanged["revision"] == current_revision
+
+        result = await _call(client, "record_outcomes", {"request": outcome})
+        replay = await _call(client, "record_outcomes", {"request": outcome})
+        assert result == replay and result["recorded"] == len(registered)
+        finished_candidate_ids = {
+            item["candidate_id"]
+            for item in outcome["outcomes"]
+            if item["outcome"] != "blocked"
+        }
+        assert finished_candidate_ids
+        next_shortlist = await _call(
+            client,
+            "explore_next",
+            {"request": {"session_id": session_id, "remaining_budget": 3}},
+        )
+        assert not (
+            finished_candidate_ids
+            & {item["id"] for item in next_shortlist["candidates"]}
+        )
+        historical_detail = await _call(
+            client,
+            "explore_next",
+            {
+                "request": {
+                    "session_id": session_id,
+                    "detail_candidate_id": next(iter(finished_candidate_ids)),
+                }
+            },
+        )
+        assert historical_detail["detail"]["id"] in finished_candidate_ids
+        assert historical_detail["detail_investigation_id"]
+        finish = await _call(
+            client,
+            "finish_exploration",
+            {
+                "request": {
+                    "session_id": session_id,
+                    "expected_revision": historical_detail["revision"],
+                    "request_id": "workflow-finish",
+                }
+            },
+        )
+        blocked = [item for item in finish["unresolved"] if item["status"] == "blocked"]
+        assert blocked
+        assert not finish["completed"] and finish["status"] == "active"
+        assert finish["report"]["checkpoint"]["findings"] == []
+        completion_request = {
+            "request": {
+                "session_id": session_id,
+                "expected_revision": finish["revision"],
+                "request_id": "workflow-finish-ack",
+                "acknowledge_unresolved": True,
+            }
+        }
+        acknowledged = await _call(client, "finish_exploration", completion_request)
+        assert acknowledged["completed"]
+        assert acknowledged["unresolved"] == finish["unresolved"]
+        completion_replay = await _call(
+            client, "finish_exploration", completion_request
+        )
+        assert completion_replay == acknowledged
+        assert WORKFLOW_METRICS["calls"] == 15
+        assert WORKFLOW_METRICS["rejected"] == 3
+        print(
+            "SCRIPTED_MCP_METRICS "
+            + json.dumps(
+                {
+                    **WORKFLOW_METRICS,
+                    "registered_candidates": len(registered),
+                    "default_shortlist_response_bytes": shortlist_bytes,
+                    "candidate_detail_response_bytes": detail_bytes,
+                },
+                sort_keys=True,
+            )
+        )
+        await _close(transport, client)
+
+    asyncio.run(exercise())
+
+
+def test_minimal_scope_normalizes_open_terms_and_resume_is_explicit(
+    tmp_path: Path,
+) -> None:
+    async def exercise() -> None:
+        transport, client = await _connect(tmp_path)
+        start = await _call(
+            client,
+            "start_exploration",
+            {
+                "request": {
+                    "objective": "Inspect a fictional widget renderer",
+                    "request_id": "minimal-start",
+                    "scope": {
+                        "environment": "disposable local fixture",
+                        "statement": "The user authorizes checks on this fictional widget only.",
+                        "targets": [
+                            {
+                                "label": "Widget renderer",
+                                "components": ["glyph render"],
+                                "operations": ["publish record"],
+                            }
+                        ],
+                    },
+                }
+            },
+        )
+        assert start["status"] == "active" and start["revision"] == 2
+        invalid_resume = await client.call_tool(
+            "start_exploration",
+            {
+                "request": {
+                    "mode": "resume",
+                    "resume_session_id": start["session_id"],
+                    "budget": {"investigations": 3},
+                }
+            },
+        )
+        assert invalid_resume.isError
+        resumed = await _call(
+            client,
+            "start_exploration",
+            {
+                "request": {
+                    "mode": "resume",
+                    "resume_session_id": start["session_id"],
+                }
+            },
+        )
+        assert resumed["resumed"] and resumed["revision"] == start["revision"]
+        await _close(transport, client)
+
+    asyncio.run(exercise())
+
+
+def test_eight_investigation_batch_uses_one_outcome_and_finish_call(
+    tmp_path: Path,
+) -> None:
+    async def exercise() -> None:
+        WORKFLOW_METRICS.update(
+            calls=0, request_bytes=0, response_bytes=0, rejected=0, latency_ms=0.0
+        )
+        transport, client = await _connect(tmp_path)
+        opportunities = [
+            {"component": f"field {index}", "operation": "edit"}
+            for index in range(1, 9)
+        ]
+        observations = []
+        relationships = []
+        for index in range(1, 9):
+            before_key = f"before-{index}"
+            save_key = f"save-{index}"
+            component = f"field {index}"
+            observations.extend(
+                [
+                    {
+                        "key": before_key,
+                        "kind": "attribute",
+                        "subject": f"synthetic profile field {index}",
+                        "detail": f"Field {index} initially contains Sample {index}.",
+                        "target": "Synthetic profile",
+                        "component": component,
+                        "operation": "edit",
+                        "entity_id": f"profile-{index}",
+                        "attribute": "value",
+                        "value": f"Sample {index}",
+                        "evidence": [f"before-{index}"],
+                    },
+                    {
+                        "key": save_key,
+                        "kind": "operation",
+                        "subject": f"save synthetic profile field {index}",
+                        "target": "Synthetic profile",
+                        "component": component,
+                        "operation": "edit",
+                        "entity_id": f"profile-{index}",
+                        "evidence": [f"save-action-{index}"],
+                    },
+                ]
+            )
+            relationships.append(
+                {
+                    "kind": "operation_sequence",
+                    "observation_keys": [before_key, save_key],
+                    "description": f"Saving field {index} should preserve its entered value.",
+                    "provenance": "observed",
+                }
+            )
+        start = await _call(
+            client,
+            "start_exploration",
+            {
+                "request": {
+                    "objective": "Explore persistence of eight independent synthetic profile fields.",
+                    "request_id": "eight-start",
+                    "scope": {
+                        "environment": "fictional disposable profile fixture",
+                        "statement": "The user authorizes edits to the synthetic profile fixture only.",
+                        "targets": [
+                            {
+                                "label": "Synthetic profile",
+                                "components": [
+                                    f"field {index}" for index in range(1, 9)
+                                ],
+                                "operations": ["edit"],
+                                "opportunities": opportunities,
+                            }
+                        ],
+                    },
+                    "initial_observations": {
+                        "observations": observations,
+                        "relationships": relationships,
+                    },
+                }
+            },
+        )
+        exploration = await _call(
+            client,
+            "explore_next",
+            {
+                "request": {
+                    "session_id": start["session_id"],
+                    "remaining_budget": 8,
+                }
+            },
+        )
+        candidates = [
+            item
+            for item in exploration["candidates"]
+            if item["state"] == "ready" and item["investigation_id"]
+        ][:8]
+        assert len(candidates) == 8, json.dumps(exploration, indent=2)
+        outcome = await _call(
+            client,
+            "record_outcomes",
+            {
+                "request": {
+                    "session_id": start["session_id"],
+                    "expected_revision": exploration["revision"],
+                    "request_id": "eight-outcomes",
+                    "outcomes": [
+                        {
+                            "candidate_id": item["id"],
+                            "outcome": "inconclusive" if index == 1 else "passed",
+                            "observations": [
+                                f"Field {index} retained its value after reopening."
+                            ],
+                            "evidence": [
+                                {
+                                    "reference": f"after-{index}",
+                                    "observation": f"Field {index} was retained.",
+                                }
+                            ],
+                            "executed_variations": [
+                                f"edit field {index}, save, reopen"
+                            ],
+                            "interactions": 3,
+                            "agent_effort_seconds": 30,
+                        }
+                        for index, item in enumerate(candidates, start=1)
+                    ],
+                }
+            },
+        )
+        finish = await _call(
+            client,
+            "finish_exploration",
+            {
+                "request": {
+                    "session_id": start["session_id"],
+                    "expected_revision": outcome["revision"],
+                    "request_id": "eight-finish",
+                }
+            },
+        )
+        assert outcome["recorded"] == 8
+        assert finish["completed"] and not finish["unresolved"]
+        coverage = finish["report"]["coverage"]
+        assert (
+            coverage["counts"]["evaluated"]
+            + len(finish["report"]["checkpoint"]["gaps"])
+            == 8
+        )
+        assert WORKFLOW_METRICS["calls"] == 4
+        assert WORKFLOW_METRICS["rejected"] == 0
+
+        high_level_metrics = WORKFLOW_METRICS.copy()
+        WORKFLOW_METRICS.update(
+            calls=0, request_bytes=0, response_bytes=0, rejected=0, latency_ms=0.0
+        )
+        low_scope = {
+            "environment": "fictional disposable profile fixture",
+            "targets": [
+                {
+                    "id": "synthetic_profile",
+                    "label": "Synthetic profile",
+                    "components": [f"field_{index}" for index in range(1, 9)],
+                    "operations": ["edit"],
+                }
+            ],
+            "seeds": [
+                {
+                    "target": "synthetic_profile",
+                    "component": f"field_{index}",
+                    "operation": "edit",
+                }
+                for index in range(1, 9)
+            ],
+        }
+        low_create = await _call(
+            client,
+            "create_test_session",
+            {
+                "request_id": "low-create",
+                "session": {
+                    "objective": "Explore persistence of eight independent synthetic profile fields.",
+                    "charter": "The user authorizes edits to the synthetic profile fixture only.",
+                    "scope": low_scope,
+                    "context": {
+                        "summary": "Eight synthetic fields are available for editing."
+                    },
+                    "budget": {"investigations": 8},
+                },
+            },
+        )
+        low_session_id = low_create["session_id"]
+        activation = await _call(
+            client,
+            "manage_session_status",
+            {
+                "session_id": low_session_id,
+                "change": {
+                    "expected_revision": low_create["revision"],
+                    "request_id": "low-activate",
+                    "status": "active",
+                    "rationale": "Start the synthetic field exploration.",
+                },
+            },
+        )
+        low_revision = activation["revision"]
+        for index in range(1, 9):
+            progressive = await _call(
+                client,
+                "update_session_context",
+                {
+                    "session_id": low_session_id,
+                    "change": {
+                        "expected_revision": low_revision,
+                        "request_id": f"low-observation-{index}",
+                        "context": {
+                            "surfaces": [
+                                {
+                                    "target": "synthetic_profile",
+                                    "component": f"field_{index}",
+                                    "operation": "edit",
+                                }
+                            ]
+                        },
+                    },
+                },
+            )
+            low_revision = progressive["revision"]
+        checkpoint = await _call(
+            client,
+            "get_session_checkpoint",
+            {"session_id": low_session_id, "known_revision": low_revision},
+        )
+        assert len(checkpoint["gaps"]) == 8
+        for index, gap in enumerate(checkpoint["gaps"], start=1):
+            registered = await _call(
+                client,
+                "manage_investigation",
+                {
+                    "session_id": low_session_id,
+                    "change": {
+                        "expected_revision": low_revision,
+                        "request_id": f"low-register-{index}",
+                        "action": "register",
+                        "investigation": {
+                            "opportunity_id": gap["id"],
+                            "hypothesis": f"Field {index} may not retain its saved value.",
+                            "oracle": f"Field {index} should retain the submitted value.",
+                            "cost": "low",
+                        },
+                    },
+                },
+            )
+            low_revision = registered["revision"]
+            started = await _call(
+                client,
+                "manage_investigation",
+                {
+                    "session_id": low_session_id,
+                    "change": {
+                        "expected_revision": low_revision,
+                        "request_id": f"low-start-{index}",
+                        "action": "progress",
+                        "investigation_id": registered["entity_id"],
+                        "status": "in_progress",
+                        "rationale": "Run this field's representative save and reopen check.",
+                    },
+                },
+            )
+            low_revision = started["revision"]
+            result = await _call(
+                client,
+                "record_test_result",
+                {
+                    "session_id": low_session_id,
+                    "result": {
+                        "expected_revision": low_revision,
+                        "request_id": f"low-result-{index}",
+                        "investigation_id": registered["entity_id"],
+                        "outcome": "inconclusive" if index == 1 else "passed",
+                        "observations": [
+                            f"Field {index} retained its value after reopening."
+                        ],
+                        "evidence": [
+                            {
+                                "reference": f"low-after-{index}",
+                                "observation": f"Field {index} was retained.",
+                            }
+                        ],
+                        "executed_variations": [f"edit field {index}, save, reopen"],
+                        "interactions": 3,
+                        "agent_effort_seconds": 30,
+                    },
+                },
+            )
+            low_revision = result["revision"]
+        await _call(
+            client,
+            "get_session_checkpoint",
+            {"session_id": low_session_id, "known_revision": low_revision},
+        )
+        completed = await _call(
+            client,
+            "manage_session_status",
+            {
+                "session_id": low_session_id,
+                "change": {
+                    "expected_revision": low_revision,
+                    "request_id": "low-finish",
+                    "status": "completed",
+                    "rationale": "All eight synthetic investigations are complete.",
+                },
+            },
+        )
+        low_report = await _call(
+            client,
+            "generate_session_report",
+            {
+                "session_id": low_session_id,
+                "detail": "detailed",
+                "limit": 20,
+            },
+        )
+        assert completed["revision"] == low_report["checkpoint"]["session"]["revision"]
+        assert len(low_report["investigations"]) == 8
+        assert len(low_report["findings"]) == 0
+        assert WORKFLOW_METRICS["calls"] == 38
+        assert WORKFLOW_METRICS["rejected"] == 0
+        print(
+            "SCRIPTED_EIGHT_METRICS "
+            + json.dumps(
+                {"high_level": high_level_metrics, "low_level": WORKFLOW_METRICS},
+                sort_keys=True,
+            )
+        )
+        await _close(transport, client)
+
+    asyncio.run(exercise())

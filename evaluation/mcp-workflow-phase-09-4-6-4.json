@@ -1,0 +1,58 @@
+{
+  "method": {
+    "transport": "official Python MCP SDK over child-process STDIO",
+    "environment": {
+      "system": "Linux",
+      "python": "3.12.14",
+      "mcp": "1.30.0",
+      "sqlite": "3.53.1"
+    },
+    "counted_calls": "tools/call requests only; handshake and tool discovery excluded",
+    "serialized_bytes": "UTF-8 JSON bytes of tool arguments and structured response content; JSON-RPC envelopes excluded",
+    "latency": "one warm local run; summed client call_tool elapsed time, not a guarantee",
+    "workflow": "eight investigations, 16 structured observations, eight relationships, seven passed and one inconclusive, evidence references, executed variations, effort, checkpoint recovery and final report",
+    "limitation": "The low-level MCP session interface does not expose structured observation and relationship writes; its equivalent scope is submitted as eight progressive opportunity context updates."
+  },
+  "high_level": {
+    "calls": 4,
+    "administrative_calls": 0,
+    "rejected_requests": 0,
+    "request_argument_bytes": 8743,
+    "response_content_bytes": 18311,
+    "summed_latency_ms": 375.422,
+    "investigations": 8,
+    "outcomes": {"passed": 7, "inconclusive": 1},
+    "persisted_evidence_references": 8,
+    "coverage_consistent": true,
+    "checkpoint_revision_consistent": true
+  },
+  "low_level": {
+    "calls": 38,
+    "administrative_calls": 6,
+    "rejected_requests": 0,
+    "request_argument_bytes": 11760,
+    "response_content_bytes": 49427,
+    "summed_latency_ms": 982.789,
+    "per_investigation_register_start_result_calls": 24,
+    "investigations": 8,
+    "outcomes": {"passed": 7, "inconclusive": 1},
+    "persisted_evidence_references": 8,
+    "checkpoint_revision_consistent": true
+  },
+  "recovery_scenario": {
+    "calls": 12,
+    "rejected_requests": 3,
+    "request_argument_bytes": 6864,
+    "response_content_bytes": 16324,
+    "default_shortlist_response_bytes": 3124,
+    "candidate_detail_response_bytes": 2714,
+    "planner_reference_median_bytes": 16526
+  },
+  "claims": {
+    "matched_call_reduction_fraction": 0.8947,
+    "matched_response_byte_reduction_fraction": 0.6295,
+    "token_savings_measured": false,
+    "autonomous_agent_behavior_measured": false,
+    "defect_detection_improvement_measured": false
+  }
+}
