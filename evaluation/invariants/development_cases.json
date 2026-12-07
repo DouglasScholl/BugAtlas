@@ -1,0 +1,28 @@
+{
+  "version": "1",
+  "judgments": "Authored fixture labels identify only the relationship explicitly present in each synthetic record. Structured variation values are fictional fixture constraints, not generic product assumptions. No fixture label asserts a defect or real product behavior.",
+  "cases": [
+    {
+      "id": "shop-shared-view",
+      "split": "development",
+      "domain": "e-commerce",
+      "relationship": "shared_data",
+      "expected_family": "view_consistency",
+      "dimensions": [{"name": "quantity", "supported_values": [1, 2, 3], "boundaries": [{"kind": "minimum", "value": 1}], "equivalence_classes": [{"label": "supported counts", "values": [1, 3]}]}, {"name": "format", "supported_values": ["compact", "expanded"]}]
+    },
+    {"id": "support-persistence", "split": "development", "domain": "helpdesk", "relationship": "cross_feature_persistence", "expected_family": "persistence"},
+    {"id": "crm-dependent-field", "split": "development", "domain": "CRM", "relationship": "dependent_attribute", "expected_family": "dependent_attribute"},
+    {
+      "id": "stock-boundary",
+      "split": "development",
+      "domain": "inventory",
+      "relationship": "business_constraint",
+      "expected_family": "boundary",
+      "dimensions": [{"name": "stated quantity floor", "boundaries": [{"kind": "minimum", "value": 1}, {"kind": "above", "value": 12}]}]
+    },
+    {"id": "schedule-state", "split": "development", "domain": "scheduling", "relationship": "state_dependent_operation", "expected_family": "state_transition", "state": "draft", "alternate_states": ["active", "paused"]},
+    {"id": "admin-transfer", "split": "development", "domain": "administrative dashboard", "relationship": "workflow_transfer", "expected_family": "workflow_transfer"},
+    {"id": "crud-order", "split": "development", "domain": "generic CRUD", "relationship": "operation_sequence", "expected_family": "operation_order", "dimensions": [{"name": "supported order", "operation_sequences": [["save", "reopen"], ["edit", "save", "reopen"]]}]},
+    {"id": "calculation-derived", "split": "development", "domain": "generic calculation", "relationship": "derived_calculation", "expected_family": "derived_value"}
+  ]
+}

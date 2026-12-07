@@ -6,6 +6,8 @@ import pytest
 from pydantic import ValidationError
 
 from bugatlas.cli import main
+from bugatlas.hypothesis_models import HypothesisQuery
+from bugatlas.hypothesis_planner import HypothesisPlanner, generate_session_hypotheses
 from bugatlas.sessions.models import (
     CreateSession,
     SessionContext,
@@ -504,6 +506,56 @@ def test_compact_payload_size_and_operation_count(tmp_path: Path) -> None:
     receipt = service.record_observations(session_id, payload)
     assert receipt.revision == 2  # One transaction for five facts and one relationship.
     assert len(service.observations(session_id)) == 5
+
+
+def test_snapshot_planning_uses_one_revision_and_fixed_session_scope(
+    tmp_path: Path,
+) -> None:
+    service, session_id = create_service(tmp_path / "sessions.db")
+    batch(
+        service,
+        session_id,
+        "planner-observations",
+        observations=(
+            {
+                "key": "editor-value",
+                "kind": "attribute",
+                "subject": "Ticket status",
+                "target": "ticket_editor",
+                "entity_id": "ticket-1",
+                "attribute": "status",
+                "value": "open",
+                "provenance": "observed",
+            },
+            {
+                "key": "dashboard-value",
+                "kind": "attribute",
+                "subject": "Dashboard status",
+                "target": "support_dashboard",
+                "entity_id": "ticket-1",
+                "attribute": "status",
+                "value": "open",
+                "provenance": "observed",
+            },
+        ),
+    )
+    plan = generate_session_hypotheses(
+        HypothesisPlanner(),
+        service,
+        session_id,
+        HypothesisQuery(objective="Compare the observed ticket views", limit=8),
+    )
+    assert plan.session_revision == service.show(session_id).revision
+    assert plan.candidates
+    assert all(candidate.observation_ids for candidate in plan.candidates)
+    authorization = " ".join(
+        constraint
+        for candidate in plan.candidates
+        for constraint in candidate.authorization_constraints
+    )
+    assert "Fictional fixture" in authorization
+    assert "production" in authorization
+    assert "sandbox ticket" in authorization
 
 
 def test_agent_can_submit_and_recover_batch_through_cli(

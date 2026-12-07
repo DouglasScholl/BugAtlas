@@ -1,0 +1,21 @@
+{
+  "version": "1",
+  "judgments": "Held-out labels identify the authored relationship family only. Structured variation values are fictional fixture constraints. Expected output is an investigation candidate, not a predicted defect.",
+  "cases": [
+    {"id": "commerce-parent", "split": "held_out", "domain": "e-commerce", "relationship": "parent_child", "expected_family": "parent_child"},
+    {"id": "desk-recovery", "split": "held_out", "domain": "helpdesk", "relationship": "operation_sequence", "expected_family": "recovery", "requires_condition": "controlled interruption"},
+    {"id": "crm-views", "split": "held_out", "domain": "CRM", "relationship": "shared_data", "expected_family": "view_consistency"},
+    {
+      "id": "inventory-derived",
+      "split": "held_out",
+      "domain": "inventory",
+      "relationship": "derived_calculation",
+      "expected_family": "derived_value",
+      "dimensions": [{"name": "unit price", "supported_values": [10, 20, 30], "equivalence_classes": [{"label": "observed prices", "values": [10, 30]}]}]
+    },
+    {"id": "calendar-workflow", "split": "held_out", "domain": "scheduling", "relationship": "workflow_transfer", "expected_family": "workflow_transfer"},
+    {"id": "dashboard-constraint", "split": "held_out", "domain": "administrative dashboard", "relationship": "business_constraint", "expected_family": "boundary"},
+    {"id": "crud-reversible", "split": "held_out", "domain": "generic CRUD", "relationship": "operation_sequence", "expected_family": "reversibility", "dimensions": [{"name": "paired operations", "operation_sequences": [["archive", "restore"]]}]},
+    {"id": "calc-equivalent", "split": "held_out", "domain": "generic calculation", "relationship": "operation_sequence", "expected_family": "equivalent_operations"}
+  ]
+}

@@ -8,7 +8,7 @@ from typing import Annotated, Literal
 
 from pydantic import Field, StringConstraints, model_validator
 
-from .models import Label, Record, Text, Write
+from .models import Label, Record, SessionScope, Text, Write
 
 ObservationID = Annotated[str, StringConstraints(pattern=r"^OBS-[0-9a-f]{24}$")]
 RelationshipID = Annotated[str, StringConstraints(pattern=r"^REL-[0-9a-f]{24}$")]
@@ -145,6 +145,16 @@ class Relationship(Record):
     provenance: Provenance
     confidence: Literal["low", "medium", "high"] | None = None
     fingerprint: str = Field(pattern=r"^[0-9a-f]{64}$")
+
+
+class ObservationSnapshot(Record):
+    """Revision-consistent session records and fixed authorization context."""
+
+    session_revision: int = Field(ge=1, le=500)
+    charter: Text
+    scope: SessionScope
+    observations: tuple[Observation, ...] = Field(max_length=1200)
+    relationships: tuple[Relationship, ...] = Field(max_length=1200)
 
 
 def stable_id(prefix: str, value: object) -> str:
