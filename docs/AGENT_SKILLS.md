@@ -16,12 +16,14 @@ Skill and fixture text was authored for BugAtlas. Upstream projects informed arc
 
 | Skill | Main responsibility | Handoff |
 | --- | --- | --- |
-| exploratory-testing | Orchestrate scope, budgets, adaptive experiments, and session closeout | Current objective, observations, outcomes, gaps and checkpoint |
-| context-analysis | Capture structured observations and grounded functional relationships | Compact provenance-aware batch and unknowns |
-| bug-discovery | Evaluate and select diverse grounded candidates | Falsifiable experiment, oracle and rationale |
+| exploratory-testing | Orchestrate scope, budgets, strategic observability checkpoints, adaptive experiments, and session closeout | Current objective, observations, outcomes, gaps and checkpoint |
+| context-analysis | Capture structured observations and grounded functional relationships, including available runtime signals | Compact provenance-aware batch, signal limits and unknowns |
+| bug-discovery | Evaluate and select diverse grounded candidates, using technical anomalies as leads | Falsifiable experiment, oracle and rationale |
 | edge-case-analysis | Choose bounded input, state and operation variations | Controlled comparison and exact conditions |
-| bug-investigation | Reproduce suspicious behavior and validate an oracle | Classification and traceable evidence |
-| bug-reporting | Record accurate outcomes and finalize evidence | Findings, unresolved items and coverage limits |
+| bug-investigation | Correlate technical signals, reproduce suspicious behavior, and validate an oracle | Classification and traceable evidence |
+| bug-reporting | Record accurate outcomes, sanitized technical evidence, and finalize | Findings, unresolved items and coverage limits |
+
+The [runtime observability reference](../skills/context-analysis/references/runtime-observability.md) documents live capability discovery, three complementary evidence layers, contextual signal interpretation, compact sanitized evidence and safe fallbacks. The reference is loaded from context-analysis on demand; primary skill instructions remain concise. Existing observation provenance and outcome evidence contracts are reused without a typed runtime-event schema.
 
 The recommended persistent-session sequence is `start_exploration` → observe through authorized host tools → `explore_next` → focused experiments → batched `record_outcomes` → `finish_exploration`. Observe first, submit meaningful batches, and request only the candidate detail or report pages needed for a decision. Use low-level MCP tools for a specific need the high-level workflow does not cover. No agent needs every skill or every available tool.
 
@@ -61,19 +63,23 @@ All examples use fictional application data and outcomes. They are instructional
 
 The six entry points now divide responsibility: context analysis reports provenance-aware observations; exploratory testing orchestrates the adaptive four-tool workflow and separate budgets; bug discovery evaluates candidates; edge-case analysis plans bounded variation; investigation validates oracles and reproduction; reporting batches outcomes and finalizes coverage accurately. Companion skills and tools are optional. Instructions that overlap on scope and evidence refer to the same shared constraints; each skill owns its task-specific decision and handoff.
 
-Procedures and examples are in 20 progressive-disclosure reference files (45,971 bytes total). The compact primary instruction sizes below include frontmatter and line endings. Sizes are UTF-8 source measurements, not model-token estimates. Packaged resources are synchronized copies; the prior Phase 05 table below is retained as a historical delivery snapshot.
+Procedures and examples are in 21 progressive-disclosure reference files (55,204 bytes total). The compact primary instruction sizes below include frontmatter and line endings. Sizes are UTF-8 source measurements, not model-token estimates. Packaged resources are synchronized copies; the prior Phase 05 table below is retained as a historical delivery snapshot.
 
 | Skill | Lines | Bytes |
 | --- | ---: | ---: |
-| exploratory-testing | 19 | 2,337 |
-| context-analysis | 16 | 1,682 |
-| bug-discovery | 16 | 1,650 |
-| edge-case-analysis | 16 | 1,565 |
-| bug-investigation | 16 | 1,701 |
-| bug-reporting | 16 | 1,565 |
-| **Total** | **99** | **10,500** |
+| exploratory-testing | 21 | 2,647 |
+| context-analysis | 18 | 1,927 |
+| bug-discovery | 18 | 1,905 |
+| edge-case-analysis | 18 | 1,808 |
+| bug-investigation | 18 | 1,984 |
+| bug-reporting | 18 | 1,771 |
+| **Total** | **111** | **12,042** |
 
-The structural evaluation suite now has 39 fictional scenarios and 11 rubric dimensions. The checked-in report contains 113 pending arm/scenario evaluations and four inapplicable knowledge-assisted rows. This confirms fixture and report generation only; no autonomous agent run was performed, and behavioral results remain **not evaluated**. Source and packaged skill/fixture equality passed locally.
+The runtime observability reference is 6,448 UTF-8 bytes. Two compact, fictional examples using existing record shapes serialize to 238 bytes for one observation with two sanitized evidence handles, and 172 bytes for one outcome evidence item. These are illustrative JSON byte counts, not observed agent payloads or token measurements. The 51-scenario fixture is 67,578 bytes; its report remains `not_evaluated` apart from inapplicable rows.
+
+Agent Skills have no separate numeric content-version field. Pin this revision by its Git commit SHA in an operator record: the IMP-028 skill content is at `059c021` (combined PR head `2ad7276`). The catalog taxonomy/content version remains `1.0.0`; the new RECOV-009, RECOV-010 and HEUR-026 entries each declare content version `1.0.0` in commit `7a426df`.
+
+The structural evaluation suite now has 51 fictional scenarios and 11 rubric dimensions, including independent cases for HTTP 500/422/200 application failure, contradictory success, relevant and historical exceptions, polling and duplicate effects, cancellation, recovery, unavailable tools, redaction and zero-defect reporting. The checked-in report contains only pending or inapplicable rows; no autonomous agent run was performed, and behavioral results remain **not evaluated**. Source and packaged skill/fixture equality is a required package check.
 
 Browser launch mode remains a host/Playwright MCP configuration choice. None of the reviewed BugAtlas setup guidance sets a headless launch flag; pilot execution traces were not available to establish the reported visibility difference. The cause remains unresolved. A headed session and desktop/display are a supported host-side option where that host and Playwright MCP version permit it; BugAtlas adds no browser integration.
 

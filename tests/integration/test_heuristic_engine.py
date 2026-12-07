@@ -547,7 +547,7 @@ def test_cli(
     ]
     assert main(legacy) == 0
     assert "Returned" in capsys.readouterr().out
-    assert len(load_catalog(ROOT).patterns) == 100
+    assert len(load_catalog(ROOT).patterns) == 102
 
 
 def test_hypothesis_payload_limit_keeps_compact_explanation_available(

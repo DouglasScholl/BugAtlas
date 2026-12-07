@@ -17,3 +17,5 @@ Use this as the session-level workflow. Load only relevant companion skills and 
 Normal create, edit, test-form submission, and simulated workflow transitions are allowed when explicitly authorized in a disposable test environment. Do not expand that authorization to deletion, real external effects, or controlled interruption.
 
 Load [workflow and observation examples](references/agent-workflow.md) for request patterns, batching, adaptive choices, budgets, and coverage. Use `context-analysis`, `bug-discovery`, `edge-case-analysis`, `bug-investigation`, or `bug-reporting` only when its task is needed.
+
+Use strategic runtime checkpoints after meaningful create, update, search, submit, transition, and simulated completion operations when supported. Count inspection calls in the browser budget; do not inspect logs after every interaction. Follow the detailed [workflow guidance](references/agent-workflow.md).

@@ -14,3 +14,5 @@ Report what was actually observed and what remains unknown. Do not require a def
 5. Use the [report template](assets/bug-report.md) or [schema](assets/bug-report.schema.json) when requested. Include only real BugAtlas IDs and evidence. Never fabricate browser actions, evidence handles, or findings.
 
 Load [outcome and finalization guidance](references/outcomes-and-finalization.md) for compact batches, classification, and coverage language. External issue creation is outside this workflow.
+
+Include only sanitized technical evidence that was actually captured; label unavailable or uninspected signals explicitly. See [outcome and finalization guidance](references/outcomes-and-finalization.md).
