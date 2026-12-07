@@ -1,3 +1,6 @@
 # Benchmarks
 
-Phase 08 will add an intentionally defective test fixture and a repeatable comparison between baseline and BugAtlas-assisted agents. Record fixture versions, scenarios, budgets, defect matching and observed results. See the [roadmap](../docs/ROADMAP.md).
+The current benchmark preparation protocol and versioned result contracts are in
+[`benchmark/`](../benchmark/README.md). This directory remains reserved for later
+benchmark reports. Do not place application source, real solutions, seeded defect
+triggers or evaluator-only ground truth in the repository.
