@@ -6,9 +6,10 @@ import sqlite3
 from collections.abc import Callable
 from datetime import UTC, datetime
 from pathlib import Path
+from typing import Literal
 from uuid import uuid4
 
-from ..context import clean
+from ..context import clean, slug
 from ..heuristic_engine import HeuristicEngine
 from ..retrieval import Retrieval
 from .analysis import TERMINAL, budget_for, coverage_for, elapsed, recommend, surfaces
@@ -41,6 +42,7 @@ from .models import (
     SessionContext,
     SessionExport,
     SessionReport,
+    SessionScope,
     SessionStatus,
     SessionSummary,
     StatusChange,
@@ -48,6 +50,17 @@ from .models import (
     TestResult,
     Write,
     surface_key,
+)
+from .observations import (
+    Observation,
+    ObservationBatch,
+    ObservationDraft,
+    Provenance,
+    Relationship,
+    RelationshipDraft,
+    observation_fingerprint,
+    relationship_fingerprint,
+    stable_id,
 )
 from .store import (
     SessionError,
@@ -62,6 +75,8 @@ from .store import (
 )
 
 MAX_EXPORT_BYTES = 4 * 1024 * 1024
+MAX_OBSERVATIONS = 1200
+MAX_RELATIONSHIPS = 1200
 SESSION_TRANSITIONS: dict[SessionStatus, set[SessionStatus]] = {
     "created": {"active", "cancelled"},
     "active": {"paused", "blocked", "completed", "cancelled"},
@@ -132,6 +147,39 @@ def _find_investigation(bundle: SessionExport, investigation_id: str) -> Investi
             return item
     raise SessionError(
         "investigation_not_found", "Use an investigation from this session."
+    )
+
+
+def _observation_in_scope(scope: SessionScope, draft: ObservationDraft) -> bool:
+    """Check supplied target, component, operation and condition against the charter."""
+    targets = {target.id: target for target in scope.targets}
+    target = targets.get(draft.target or "")
+    operation = slug(draft.operation) if draft.operation else None
+    component = slug(draft.component) if draft.component else None
+    condition = slug(draft.condition) if draft.condition else None
+    has_scope_anchor = any(
+        value is not None for value in (component, operation, condition)
+    )
+    in_scope = (
+        (
+            target is not None
+            and (component is None or component in target.components)
+            and (operation is None or operation in target.operations)
+            and (condition is None or condition in target.conditions)
+        )
+        if draft.target
+        else any(
+            (component is None or component in candidate.components)
+            and (operation is None or operation in candidate.operations)
+            and (condition is None or condition in candidate.conditions)
+            for candidate in scope.targets
+        )
+    )
+    return not (
+        ((draft.target is not None or has_scope_anchor) and not in_scope)
+        or (draft.target is not None and draft.target in scope.excluded_targets)
+        or (operation is not None and operation in scope.excluded_operations)
+        or (condition is not None and condition in scope.excluded_conditions)
     )
 
 
@@ -413,6 +461,351 @@ class SessionService:
             return {"context_revision": revision}, str(revision), None
 
         return self._mutate(session_id, data, "context_updated", change)
+
+    def record_observations(self, session_id: str, data: ObservationBatch) -> Receipt:
+        """Record a bounded batch of observations and grounded or inferred links."""
+
+        def change(
+            db: sqlite3.Connection, bundle: SessionExport, now: datetime
+        ) -> tuple[dict[str, object], str | None, str | None]:
+            revision = bundle.session.revision + 1
+            keys: dict[str, str] = {}
+            seen_keys: set[str] = set()
+            for draft in data.observations:
+                if draft.key is not None:
+                    if draft.key in seen_keys:
+                        raise SessionError(
+                            "invalid_observation",
+                            "Batch-local observation keys must be unique.",
+                        )
+                    seen_keys.add(draft.key)
+                if not _observation_in_scope(bundle.session.scope, draft):
+                    raise SessionError(
+                        "out_of_scope",
+                        "An observation target, component, operation or condition is outside this session's authorized scope.",
+                    )
+                fingerprint = observation_fingerprint(draft)
+                observation_id = stable_id("OBS", (bundle.session.id, fingerprint))
+                row = db.execute(
+                    "SELECT document, created_revision FROM observations WHERE session_id = ? AND fingerprint = ?",
+                    (session_id, fingerprint),
+                ).fetchone()
+                evidence = tuple(sorted(set(draft.evidence)))
+                if row:
+                    current = Observation.model_validate_json(row[0])
+                    merged_evidence = tuple(
+                        dict.fromkeys((*current.observation.evidence, *evidence))
+                    )
+                    if len(merged_evidence) > 8:
+                        raise SessionError(
+                            "observation_limit",
+                            "An observation can retain at most eight evidence references.",
+                        )
+                    merged = current.observation.model_copy(
+                        update={"evidence": merged_evidence}
+                    )
+                    record = current.model_copy(
+                        update={
+                            "session_revision": revision,
+                            "updated_revision": revision,
+                            "observation": merged,
+                        }
+                    )
+                    db.execute(
+                        "UPDATE observations SET updated_revision = ?, document = ? WHERE session_id = ? AND id = ?",
+                        (
+                            revision,
+                            record.model_dump_json(),
+                            session_id,
+                            observation_id,
+                        ),
+                    )
+                else:
+                    record = Observation(
+                        id=observation_id,
+                        session_revision=revision,
+                        created_revision=revision,
+                        updated_revision=revision,
+                        observation=draft,
+                        fingerprint=fingerprint,
+                    )
+                    db.execute(
+                        "INSERT INTO observations VALUES (?, ?, ?, ?, ?, ?)",
+                        (
+                            session_id,
+                            observation_id,
+                            fingerprint,
+                            revision,
+                            revision,
+                            record.model_dump_json(),
+                        ),
+                    )
+                if draft.key is not None:
+                    keys[draft.key] = observation_id
+
+            known = {
+                row[0]
+                for row in db.execute(
+                    "SELECT id FROM observations WHERE session_id = ?", (session_id,)
+                )
+            }
+            for item in data.relationships:
+                missing_keys = set(item.observation_keys) - keys.keys()
+                if missing_keys:
+                    raise SessionError(
+                        "invalid_relationship",
+                        "Relationships must reference observation keys in this batch.",
+                    )
+                references = tuple(
+                    sorted(
+                        {
+                            *item.observation_ids,
+                            *(keys[key] for key in item.observation_keys),
+                        }
+                    )
+                )
+                if not set(references) <= known:
+                    raise SessionError(
+                        "invalid_relationship",
+                        "A relationship references an observation outside this session.",
+                    )
+                self._store_relationship(db, session_id, item, references, revision)
+
+            records = tuple(
+                Observation.model_validate_json(row[0])
+                for row in db.execute(
+                    "SELECT document FROM observations WHERE session_id = ? ORDER BY id",
+                    (session_id,),
+                )
+            )
+            for inferred, references in self._discover_relationships(records):
+                self._store_relationship(db, session_id, inferred, references, revision)
+            if (
+                db.execute(
+                    "SELECT COUNT(*) FROM observations WHERE session_id = ?",
+                    (session_id,),
+                ).fetchone()[0]
+                > MAX_OBSERVATIONS
+                or db.execute(
+                    "SELECT COUNT(*) FROM relationships WHERE session_id = ?",
+                    (session_id,),
+                ).fetchone()[0]
+                > MAX_RELATIONSHIPS
+            ):
+                raise SessionError(
+                    "observation_limit",
+                    "The session observation history is full. Start a follow-up session.",
+                )
+            return {}, f"{len(data.observations)} observations", None
+
+        return self._mutate(session_id, data, "observations_recorded", change)
+
+    @staticmethod
+    def _store_relationship(
+        db: sqlite3.Connection,
+        session_id: str,
+        draft: RelationshipDraft,
+        references: tuple[str, ...],
+        revision: int,
+    ) -> None:
+        fingerprint = relationship_fingerprint(draft, references)
+        row = db.execute(
+            "SELECT 1 FROM relationships WHERE session_id = ? AND fingerprint = ?",
+            (session_id, fingerprint),
+        ).fetchone()
+        if row:
+            return
+        relationship_id = stable_id("REL", (session_id, fingerprint))
+        record = Relationship(
+            id=relationship_id,
+            session_revision=revision,
+            created_revision=revision,
+            updated_revision=revision,
+            kind=draft.kind,
+            observation_ids=references,
+            description=draft.description,
+            provenance=draft.provenance,
+            confidence=draft.confidence,
+            fingerprint=fingerprint,
+        )
+        db.execute(
+            "INSERT INTO relationships VALUES (?, ?, ?, ?, ?, ?)",
+            (
+                session_id,
+                relationship_id,
+                fingerprint,
+                revision,
+                revision,
+                record.model_dump_json(),
+            ),
+        )
+        for observation_id in references:
+            db.execute(
+                "INSERT INTO relationship_observations VALUES (?, ?, ?)",
+                (session_id, relationship_id, observation_id),
+            )
+
+    @staticmethod
+    def _discover_relationships(
+        observations: tuple[Observation, ...],
+    ) -> tuple[tuple[RelationshipDraft, tuple[str, ...]], ...]:
+        """Infer only links explicitly supported by entity and parent identifiers."""
+        entities: dict[str, list[Observation]] = {}
+        for item in observations:
+            observation_draft = item.observation
+            if observation_draft.entity_id and observation_draft.provenance not in {
+                "unknown",
+                "excluded",
+            }:
+                entities.setdefault(clean(observation_draft.entity_id), []).append(item)
+        discovered: dict[str, tuple[RelationshipDraft, tuple[str, ...]]] = {}
+        for members in entities.values():
+            by_target: dict[str, list[Observation]] = {}
+            for item in members:
+                if item.observation.target:
+                    by_target.setdefault(clean(item.observation.target), []).append(
+                        item
+                    )
+            targets = sorted(by_target)
+            if len(targets) > 1:
+                refs = tuple(
+                    sorted(
+                        min(group, key=lambda item: item.id).id
+                        for group in by_target.values()
+                    )
+                )
+                relationship_draft = RelationshipDraft(
+                    kind="shared_data",
+                    description="The same structured entity identifier was reported in multiple views.",
+                    provenance="inferred",
+                    confidence="medium",
+                )
+                discovered[relationship_fingerprint(relationship_draft, refs)] = (
+                    relationship_draft,
+                    refs,
+                )
+        for child in observations:
+            parent_id = child.observation.parent_entity_id
+            if not parent_id or child.observation.provenance in {"unknown", "excluded"}:
+                continue
+            parents = [
+                item
+                for item in entities.get(clean(parent_id), [])
+                if item.id != child.id
+            ]
+            if not parents:
+                continue
+            parent = min(
+                parents,
+                key=lambda item: (
+                    {
+                        "observed": 0,
+                        "stated_requirement": 1,
+                        "inferred": 2,
+                        "hypothesis": 3,
+                    }.get(item.observation.provenance, 4),
+                    item.id,
+                ),
+            )
+            refs = tuple(sorted({child.id, parent.id}))
+            cited = (child.observation, parent.observation)
+            provenances = {item.provenance for item in cited}
+            provenance: Provenance = (
+                "hypothesis"
+                if "hypothesis" in provenances
+                else "inferred"
+                if "inferred" in provenances
+                else "stated_requirement"
+                if "stated_requirement" in provenances
+                else "observed"
+            )
+            confidences: list[Literal["low", "medium", "high"]] = []
+            for evidence_item in cited:
+                if evidence_item.confidence is not None:
+                    confidences.append(evidence_item.confidence)
+            confidence: Literal["low", "medium", "high"] | None = next(
+                (level for level in ("low", "medium", "high") if level in confidences),
+                None,
+            )
+            if provenance == "inferred" and confidence is None:
+                confidence = "low"
+            relationship_draft = RelationshipDraft(
+                kind="parent_child",
+                observation_ids=refs,
+                description="A reported parent entity identifier matches the referenced entity.",
+                provenance=provenance,
+                confidence=confidence,
+            )
+            discovered[relationship_fingerprint(relationship_draft, refs)] = (
+                relationship_draft,
+                refs,
+            )
+        return tuple(discovered[key] for key in sorted(discovered))
+
+    def observations(self, session_id: str) -> tuple[Observation, ...]:
+        with self.store.transaction() as db:
+            return tuple(
+                Observation.model_validate_json(row[0])
+                for row in db.execute(
+                    "SELECT document FROM observations WHERE session_id = ? ORDER BY created_revision, id",
+                    (session_id,),
+                )
+            )
+
+    def relationships(self, session_id: str) -> tuple[Relationship, ...]:
+        with self.store.transaction() as db:
+            return tuple(
+                Relationship.model_validate_json(row[0])
+                for row in db.execute(
+                    "SELECT document FROM relationships WHERE session_id = ? ORDER BY created_revision, id",
+                    (session_id,),
+                )
+            )
+
+    def observation_summary(
+        self, session_id: str, limit: int = 12
+    ) -> dict[str, object]:
+        """Return a compact, deterministic summary for agent recovery context."""
+        with self.store.transaction() as db:
+            revision = get_header(db, session_id).revision
+            observations = tuple(
+                Observation.model_validate_json(row[0])
+                for row in db.execute(
+                    "SELECT document FROM observations WHERE session_id = ? ORDER BY created_revision, id",
+                    (session_id,),
+                )
+            )
+            relationships = tuple(
+                Relationship.model_validate_json(row[0])
+                for row in db.execute(
+                    "SELECT document FROM relationships WHERE session_id = ? ORDER BY created_revision, id",
+                    (session_id,),
+                )
+            )
+        counts: dict[str, int] = {}
+        for item in observations:
+            counts[item.observation.provenance] = (
+                counts.get(item.observation.provenance, 0) + 1
+            )
+        bounded_limit = max(0, limit)
+        recent = observations[-bounded_limit:] if bounded_limit else ()
+        return {
+            "session_revision": revision,
+            "observation_count": len(observations),
+            "relationship_count": len(relationships),
+            "provenance_counts": dict(sorted(counts.items())),
+            "recent_observations": tuple(
+                {
+                    "id": item.id,
+                    "kind": item.observation.kind,
+                    "subject": item.observation.subject,
+                    "provenance": item.observation.provenance,
+                    "target": item.observation.target,
+                }
+                for item in recent
+            ),
+            "truncated": len(observations) > bounded_limit,
+        }
 
     def change_status(self, session_id: str, data: StatusChange) -> Receipt:
         def change(
@@ -1045,3 +1438,88 @@ def _validate_bundle(bundle: SessionExport) -> None:
                 "invalid_import", "A finding has no linked investigation result."
             )
         _checked_finding(record, finding.report)
+
+    observation_records: dict[str, Observation] = {}
+    observation_fingerprints: set[str] = set()
+    for observation_data in bundle.observations:
+        try:
+            observation_record = Observation.model_validate(observation_data.document)
+            fingerprint = observation_data.fingerprint
+            created = observation_data.created_revision
+            updated = observation_data.updated_revision
+        except (KeyError, TypeError, ValueError) as error:
+            raise SessionError(
+                "invalid_import", "An imported observation is malformed."
+            ) from error
+        observation_event = events.get(updated)
+        observation_created_event = events.get(created)
+        if (
+            observation_record.id != observation_data.id
+            or observation_record.id != stable_id("OBS", (header.id, fingerprint))
+            or observation_record.fingerprint != fingerprint
+            or observation_record.created_revision != created
+            or observation_record.updated_revision != updated
+            or not 1 <= created <= updated <= header.revision
+            or observation_event is None
+            or observation_event.kind != "observations_recorded"
+            or observation_created_event is None
+            or observation_created_event.kind != "observations_recorded"
+            or fingerprint in observation_fingerprints
+            or observation_record.id in observation_records
+            or observation_fingerprint(observation_record.observation) != fingerprint
+            or not _observation_in_scope(header.scope, observation_record.observation)
+        ):
+            raise SessionError(
+                "invalid_import", "An imported observation has inconsistent provenance."
+            )
+        observation_records[observation_record.id] = observation_record
+        observation_fingerprints.add(fingerprint)
+
+    relationship_ids: set[str] = set()
+    relationship_fingerprints: set[str] = set()
+    for relationship_data in bundle.relationships:
+        try:
+            relationship_record = Relationship.model_validate(
+                relationship_data.document
+            )
+            fingerprint = relationship_data.fingerprint
+            created = relationship_data.created_revision
+            updated = relationship_data.updated_revision
+            references = relationship_data.observation_ids
+        except (KeyError, TypeError, ValueError) as error:
+            raise SessionError(
+                "invalid_import", "An imported relationship is malformed."
+            ) from error
+        relationship_event = events.get(updated)
+        relationship_created_event = events.get(created)
+        draft = RelationshipDraft(
+            kind=relationship_record.kind,
+            observation_ids=references,
+            description=relationship_record.description,
+            provenance=relationship_record.provenance,
+            confidence=relationship_record.confidence,
+        )
+        if (
+            relationship_record.id != relationship_data.id
+            or relationship_record.id != stable_id("REL", (header.id, fingerprint))
+            or relationship_record.fingerprint != fingerprint
+            or relationship_record.created_revision != created
+            or relationship_record.updated_revision != updated
+            or tuple(sorted(relationship_record.observation_ids))
+            != tuple(sorted(references))
+            or not set(references) <= observation_records.keys()
+            or not 1 <= created <= updated <= header.revision
+            or relationship_event is None
+            or relationship_event.kind != "observations_recorded"
+            or relationship_created_event is None
+            or relationship_created_event.kind != "observations_recorded"
+            or fingerprint in relationship_fingerprints
+            or relationship_record.id in relationship_ids
+            or relationship_fingerprint(draft, references) != fingerprint
+        ):
+            raise SessionError(
+                "invalid_import",
+                "An imported relationship has inconsistent provenance.",
+            )
+        relationship_ids.add(relationship_record.id)
+        relationship_fingerprints.add(fingerprint)

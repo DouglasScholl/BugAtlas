@@ -256,6 +256,9 @@ def test_sqlite_schema_migrates_and_keeps_data(
     path = service.store.path
     with sqlite3.connect(path) as db:
         db.execute("DROP TABLE requests")
+        db.execute("DROP TABLE relationship_observations")
+        db.execute("DROP TABLE relationships")
+        db.execute("DROP TABLE observations")
         db.execute("PRAGMA user_version = 1")
     recovered = SessionService(path, DIGEST, clock=clock)
     assert recovered.show(record.session_id).revision == 1

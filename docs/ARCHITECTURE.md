@@ -34,6 +34,12 @@ See [exploratory intelligence](EXPLORATORY_INTELLIGENCE.md) and [ADR 0012](decis
 The Phase 07 [session service](SESSIONS.md) persists charters, versioned context and
 evidence-linked outcomes in a dedicated SQLite store. It derives coverage and recommendations
 from recorded scope and opportunities and uses the retrieval and heuristic engines when available.
+
+Phase 09.4.6.2 adds a revisioned observation and relationship extension within that session
+store. Agents can progressively record partial facts, requirements, hypotheses, unknowns,
+exclusions, input dimensions and cited links. Deterministic discovery only joins explicit
+entity identifiers across targets or parent identifiers. The service is reusable without
+changing the public MCP inventory. [Schema and semantics](OBSERVATIONS.md) · [ADR 0014](decisions/0014-observation-relationship-engine.md)
 The agent coordinates BugAtlas Skills, BugAtlas MCP and optional Playwright MCP: BugAtlas provides
 exploratory intelligence, while Playwright supplies browser automation. Browser interaction remains
 outside the BugAtlas runtime.
@@ -48,7 +54,7 @@ The roadmap determines when remaining interfaces become part of the package.
 | Module | Responsibility and current implementation |
 | --- | --- |
 | Knowledge Catalog | Load and validate versioned YAML taxonomy, patterns and heuristics. Expose typed records with stable IDs and structured diagnostics. |
-| Context Analysis | Represent agent-supplied features, roles, states and constraints as typed application context. Preserve unknowns explicitly. |
+| Context Analysis | Represent agent-supplied features, roles, states and constraints as typed application context. Preserve unknowns explicitly. Observation records add progressive evidence and relationships separately from opportunity context. |
 | Retrieval Engine | Accept validated context and filters. Index catalog records locally and return ranked matches with reasons, source IDs and stable tie-breaking. |
 | Heuristic Engine | Compose bounded authored variants, enforce scope and constraints, rank and diversify hypotheses, and return traceable sources and context. [ADR 0008](decisions/0008-bounded-contextual-hypotheses.md) |
 | Session Management | Persist session charters, scope, investigations, outcomes and checkpoints through revisioned SQLite writes. [ADR 0009](decisions/0009-durable-exploration-sessions.md) |
@@ -63,7 +69,7 @@ The roadmap determines when remaining interfaces become part of the package.
 1. Contributors author human-readable YAML. Catalog validation checks schemas, controlled vocabularies and referential integrity before returning the source snapshot. The retrieval phase can then build a local index.
 2. An agent supplies application characteristics. Context Analysis validates the input and preserves unknowns for filtering and ranking.
 3. Retrieval returns explainable matches. The Heuristic Engine combines compatible dimensions into hypotheses with source IDs.
-4. The agent chooses hypotheses and uses Playwright MCP for browser interactions. Session Management records scoped, sanitized observations supplied by the agent.
+4. The agent chooses hypotheses and uses Playwright MCP for browser interactions. Session Management records scoped, sanitized outcomes; its observation extension retains richer partial facts and supported functional relationships.
 5. Coverage Analysis and Reporting consume session records. The benchmark measures outcomes using pinned fixtures, agent configuration and documented budgets.
 
 ## Dependency rules

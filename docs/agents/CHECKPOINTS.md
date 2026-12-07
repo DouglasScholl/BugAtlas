@@ -17,6 +17,7 @@ Use the [checkpoint template](../../templates/CHECKPOINT.md) after planning, fun
 | TASK-013 | [Installation, usability and Windows CI](#task-013--phase-0944-initial-checkpoint) | `fix/windows-ci-installation-and-usability` | 2026-12-05 |
 | TASK-014 | [Windows path-collision hotfix](#task-014--windows-path-collision-hotfix) | `fix/windows-path-collision` | 2026-12-06 |
 | TASK-010 | [Packaging and installation experience](#task-010--packaging-and-installation-experience) | `feat/distribution-and-installation` | 2026-12-04 |
+| TASK-015 | [Observation and relationship engine](#task-015--observation-and-relationship-engine) | `feat/observation-relationship-engine` | 2026-12-07 |
 
 Record the full SHA and branch availability. Describe staged and unstaged changes and worktree access. Publish the checkpoint on the authorized branch or in the official tracker. If a session stops unexpectedly, recover the most recent accessible checkpoint using the [protocol](PROTOCOL.md).
 
@@ -205,3 +206,18 @@ Record the full SHA and branch availability. Describe staged and unstaged change
 - Scope — Almost Works was not modified; benchmark work did not start. Repository remains private.
 - Pull request — [private PR #16](https://github.com/DouglasScholl/BugAtlas/pull/16), implementation commit `3c99e08c2b4f2bdd49d1fb74a6d0326f089406b7`. Required hosted checks pass.
 - Next action — obtain independent review on PR #16 before merging.
+
+## TASK-015 — Observation and relationship engine
+
+- Date — 2026-12-07.
+- Base — verified `origin/main` at `b5d4892253d28098f9447d6fa2257f99707bcfa5`; branch `feat/observation-relationship-engine`.
+- Changes — observation and variation contracts, provenance-aware relationship records, SQLite migration 3, revisioned batch service, deterministic structured-ID discovery, session export/import support, compact summary and fictional regression cases. Public MCP inventory unchanged. See [guide](../OBSERVATIONS.md) and [ADR 0014](../decisions/0014-observation-relationship-engine.md).
+- Review fixes — automated review identified unbounded shared-data evidence references and parent-child discovery that could turn uncertain evidence into an observed relationship. Shared-data edges now cite one stable observation per target; parent-child edges ignore unknown/excluded children and carry the least certain cited provenance and confidence. Added regression coverage for 26 observations across two targets and unknown, excluded and hypothetical parent-child evidence.
+- Local validation — Linux, CPython 3.12.14, SQLite 3.53.1: 264 tests passed at 92% package coverage; new observation models covered 99% of statements, session service 89%, and session store 82%. Ruff lint/format, strict Mypy, skill validation (6 skills, 33 evaluation scenarios), package-resource validation, catalog (100 patterns / 25 heuristics), combination rules (32), hypothesis smoke (44 fixtures / 7 evaluated cases), retrieval smoke, real MCP STDIO, cross-process session recovery, template validation and tracked-path collision scan passed. After a final self-reference guard adjustment, all 19 observation integration tests, Ruff, format and strict Mypy passed again.
+- Package validation — Linux wheel (326,331 bytes) and sdist (189,943 bytes) archive checks and outside-checkout smoke passed. Both distributions passed install, index, skills, sessions and MCP checks; wheel/sdist index builds took 0.950s / 0.964s, first MCP startup took 1.578s / 1.492s, and doctor took 1.635s / 1.495s. uv tool install and uvx passed for both. Windows and macOS package checks are pending hosted PR CI.
+- Payload — the fictional five-observation/one-relationship batch serialized to 1,843 bytes. Reporting and compact recovery take three service calls: read the session revision, submit one batch transaction, then read one compact summary.
+- Commits — `468ec63df533e62d08c41a013f0293a2ebaa2524` (feature and tests); `4995ead43caf458415212fcce87b69eea96a18b7` (documentation); `f0c9c4ddcd7b3cb9f1cfb8e9bdbf501d41d9b1bf` (relationship evidence fixes).
+- Hosted validation — [Python quality run 47722867150](https://github.com/DouglasScholl/BugAtlas/actions/runs/47722867150) passed on Python 3.12/3.13/3.14; [distribution run 47722867178](https://github.com/DouglasScholl/BugAtlas/actions/runs/47722867178) passed Windows/Linux/macOS package smoke; [template run 47722867171](https://github.com/DouglasScholl/BugAtlas/actions/runs/47722867171) passed both template checks. All three passed on PR head `93bd4bf9b6e317b2e8ab4880babeca89dd6ccea9`.
+- Pull request — [private PR #18](https://github.com/DouglasScholl/BugAtlas/pull/18), against `main` at `b5d4892253d28098f9447d6fa2257f99707bcfa5`. Both automated review threads are resolved. No independent human review submissions are recorded; leave integration pending until review.
+- Limits — tests verify model, transaction, provenance, scope and recovery structure; they do not measure defect discovery. Pilot evidence remains descriptive and does not establish comparative effectiveness.
+- Open — record completed hosted results, obtain independent review, and keep integration pending until both permit merge.

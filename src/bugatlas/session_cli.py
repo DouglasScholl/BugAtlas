@@ -31,6 +31,7 @@ from .sessions.models import (
     StatusChange,
     TestResult,
 )
+from .sessions.observations import ObservationBatch
 from .sessions.service import MAX_EXPORT_BYTES, SessionService
 from .sessions.store import SessionError, default_store
 
@@ -56,6 +57,10 @@ def add_session_commands(
         "complete",
         "cancel",
         "context",
+        "observe",
+        "observations",
+        "relationships",
+        "observation-summary",
         "investigation",
         "result",
         "finding",
@@ -74,6 +79,7 @@ def add_session_commands(
         if action in {
             "create",
             "context",
+            "observe",
             "investigation",
             "result",
             "finding",
@@ -364,6 +370,16 @@ def _run(args: argparse.Namespace, service: SessionService) -> object:
         return service.update_context(
             key, ContextChange.model_validate_json(_file(args.file, 65_536))
         )
+    if action == "observe":
+        return service.record_observations(
+            key, ObservationBatch.model_validate_json(_file(args.file, 65_536))
+        )
+    if action == "observations":
+        return service.observations(key)
+    if action == "relationships":
+        return service.relationships(key)
+    if action == "observation-summary":
+        return service.observation_summary(key)
     if action == "investigation":
         return service.manage_investigation(
             key,
