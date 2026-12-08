@@ -21,9 +21,12 @@ that a human consented. Existing headers with no manifest remain readable as leg
 are never backfilled with invented provenance.
 
 Normalize explicit allow and deny entries before checking their intersection. Reject
-conflicts before persistence. Preserve narrative restrictions and require an explicit
-caller resolution for restriction-like text; do not parse natural-language statements as
-executable policy. Scope errors identify the relevant boundary and recovery action.
+conflicts in new session creation and manifest-bearing imports before persistence. Keep
+the shared scope model able to read historical overlaps: existing exclusions already
+take precedence when evaluating a legacy scope. Preserve narrative restrictions and
+require an explicit caller resolution for restriction-like text; do not parse
+natural-language statements as executable policy. Scope errors identify the relevant
+boundary and recovery action.
 
 Add a default-off `discover_components` flag on each target. When enabled, it permits
 recording observations of newly discovered components on that target while continuing to
@@ -39,6 +42,8 @@ stored digest. Context updates cannot modify authorization.
 
 - Historical SQLite rows and exports stay readable; an absent manifest means unverified
   legacy provenance.
+- Historical allow/deny overlaps remain readable with denial precedence. New records and
+  manifest-bearing imports reject those overlaps before writing.
 - An intact digest detects accidental content mismatch but is not tamper-proof against an
   actor who can edit both the scope and digest.
 - A completely unrelated session cannot be compared with an unavailable original user
@@ -51,5 +56,6 @@ stored digest. Context updates cannot modify authorization.
 
 Fictional official-SDK STDIO and temporary-SQLite regressions cover canonical conflicts,
 ambiguous prose, rejected-write state, discovery boundaries, context immutability,
-manifest persistence, linked resume comparison, import/export, restart, and legacy
-behavior. These checks do not measure autonomous agent performance.
+manifest persistence, linked resume comparison, import/export, restart, legacy activation,
+and historical allow/deny overlap compatibility. These checks do not measure autonomous
+agent performance.

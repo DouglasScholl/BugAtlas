@@ -35,6 +35,7 @@ from bugatlas.sessions.models import (
     StatusChange,
     Surface,
     Target,
+    authorization_digest,
 )
 from bugatlas.sessions.models import TestResult as ResultWrite
 from bugatlas.sessions.service import SessionService
@@ -733,6 +734,46 @@ def test_authorization_manifest_survives_export_and_rejects_altered_or_legacy_sc
             ),
         )
     assert legacy.show(created.session_id).revision == 2
+
+
+def test_scope_conflicts_reject_new_records_but_preserve_legacy_reads(
+    service: SessionService, tmp_path: Path, clock: Clock
+) -> None:
+    request = charter()
+    target = request.scope.targets[0].model_copy(
+        update={"operations": (*request.scope.targets[0].operations, "delete")}
+    )
+    conflicting_scope = request.scope.model_copy(update={"targets": (target,)})
+    conflicting_request = request.model_copy(update={"scope": conflicting_scope})
+    with error_code("authorization_conflict"):
+        service.create(conflicting_request, "new-conflicting-authorization")
+    assert service.list() == ()
+
+    created = service.create(charter(), "legacy-overlap-source")
+    legacy_payload = json.loads(service.export(created.session_id))
+    legacy_payload["session"].pop("authorization_manifest")
+    legacy_payload["session"]["scope"]["targets"][0]["operations"].append("delete")
+    legacy = SessionService(tmp_path / "legacy-overlap.db", DIGEST, clock=clock)
+    legacy.import_bundle(json.dumps(legacy_payload).encode())
+    restored = legacy.snapshot(created.session_id).session
+    assert restored.authorization_manifest is None
+    assert restored.scope.targets[0].operations == ("update", "read", "delete")
+    assert not restored.scope.permits(
+        Surface(target="tickets", component="form", operation="delete")
+    )
+    assert legacy.list()
+    assert legacy.export(created.session_id)
+
+    manifest_payload = json.loads(service.export(created.session_id))
+    manifest_payload["session"]["scope"]["targets"][0]["operations"].append("delete")
+    scope = SessionScope.model_validate(manifest_payload["session"]["scope"])
+    manifest_payload["session"]["authorization_manifest"]["digest"] = (
+        authorization_digest(manifest_payload["session"]["charter"], scope)
+    )
+    imported = SessionService(tmp_path / "manifest-overlap.db", DIGEST, clock=clock)
+    with error_code("authorization_conflict"):
+        imported.import_bundle(json.dumps(manifest_payload).encode())
+    assert imported.list() == ()
 
 
 def test_component_discovery_is_target_and_operation_bounded() -> None:

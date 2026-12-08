@@ -28,7 +28,8 @@ enforce an action performed by an external browser. Narrative restrictions remai
 restriction-like wording must be explicitly resolved by the caller and prohibitions must
 also be represented structurally. Natural-language text is never parsed as executable
 policy. Canonically equivalent allow/deny conflicts are rejected before any session is
-persisted.
+persisted for new session creation and manifest-bearing imports. Legacy records with a
+historical overlap remain readable; explicit denials continue to take precedence.
 
 Valid broad discovery explicitly enables component discovery for one approved target:
 

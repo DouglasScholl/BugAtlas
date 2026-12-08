@@ -203,23 +203,25 @@ class SessionScope(Record):
             raise ValueError("Seed opportunities must be distinct.")
         if any(not self.permits(item) for item in self.seeds):
             raise ValueError("Seed opportunities must be within scope.")
-        if {item.id for item in self.targets} & set(self.excluded_targets):
-            raise ValueError("An authorized target is also explicitly prohibited.")
-        allowed_operations = {
-            operation for target in self.targets for operation in target.operations
-        }
-        allowed_conditions = {
-            condition for target in self.targets for condition in target.conditions
-        }
-        if allowed_operations & set(self.excluded_operations):
-            raise ValueError(
-                "An operation is both authorized and explicitly prohibited."
-            )
-        if allowed_conditions & set(self.excluded_conditions):
-            raise ValueError(
-                "A condition is both authorized and explicitly prohibited."
-            )
         return self
+
+
+def scope_authorization_conflicts(scope: SessionScope) -> tuple[str, ...]:
+    """Return canonical allow/deny overlaps without changing legacy read behavior."""
+    conflicts: list[str] = []
+    if {item.id for item in scope.targets} & set(scope.excluded_targets):
+        conflicts.append("target")
+    allowed_operations = {
+        operation for target in scope.targets for operation in target.operations
+    }
+    if allowed_operations & set(scope.excluded_operations):
+        conflicts.append("operation")
+    allowed_conditions = {
+        condition for target in scope.targets for condition in target.conditions
+    }
+    if allowed_conditions & set(scope.excluded_conditions):
+        conflicts.append("condition")
+    return tuple(conflicts)
 
 
 class SessionContext(Record):

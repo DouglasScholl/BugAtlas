@@ -56,6 +56,7 @@ from .models import (
     TestResult,
     Write,
     authorization_digest,
+    scope_authorization_conflicts,
     surface_key,
 )
 from .observations import (
@@ -334,6 +335,13 @@ class SessionService:
         request_id: RequestID,
         initial_observations: ObservationBatch | None = None,
     ) -> Receipt:
+        conflicts = scope_authorization_conflicts(data.scope)
+        if conflicts:
+            categories = ", ".join(conflicts)
+            raise SessionError(
+                "authorization_conflict",
+                f"The structured {categories} scope is both allowed and explicitly prohibited. Correct the scope before creating the session; prohibitions remain controlling.",
+            )
         narrative = " ".join((data.charter, *data.scope.exclusions))
         if (
             _has_restriction_language(narrative)
@@ -1580,6 +1588,14 @@ class SessionService:
                     "The exported authorization manifest does not match its recorded scope. Recover an intact export and resolve the mismatch before importing.",
                 ) from None
             raise
+        if (
+            bundle.session.authorization_manifest is not None
+            and scope_authorization_conflicts(bundle.session.scope)
+        ):
+            raise SessionError(
+                "authorization_conflict",
+                "The imported manifest contains overlapping allowed and prohibited scope. Recover the original structured authorization and resolve the conflict before importing.",
+            )
         _validate_bundle(bundle)
         with self.store.transaction(write=True) as db:
             if db.execute(

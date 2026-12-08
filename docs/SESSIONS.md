@@ -68,12 +68,14 @@ backups, export files and filesystem remnants follow your local retention policy
 
 Every lifecycle transition has a rationale. A session's structured allowlists and exclusions
 stay fixed. New context can describe a surface outside the charter as out of scope, and
-a scope expansion requires explicit new authorization. Canonical allow/deny conflicts are
-rejected before persistence. Put permitted targets, components, operations and conditions
-in typed scope fields. Restriction-like narrative is preserved but is not parsed into
-executable policy; the caller must resolve ambiguous wording and express enforceable
-prohibitions in structured exclusions. The recorded resolution and manifest digest do not
-prove that a human approved the request.
+a scope expansion requires explicit new authorization. Canonically overlapping
+allow/deny entries are rejected for new sessions and manifest-bearing imports before
+persistence. Historical records without provenance remain readable when their old scope
+overlaps; explicit exclusions continue to take precedence. Put permitted targets,
+components, operations and conditions in typed scope fields. Restriction-like narrative
+is preserved but is not parsed into executable policy; the caller must resolve ambiguous
+wording and express enforceable prohibitions in structured exclusions. The recorded
+resolution and manifest digest do not prove that a human approved the request.
 
 Targets can opt into `discover_components` when application-wide functional discovery
 within that already authorized target is intended. This permits observations of new

@@ -60,6 +60,7 @@ not asserted as current behavior. Evidence of unchanged state is required for re
 - Explicit canonical allow/deny conflicts fail closed before persistence.
 - New headers carry a versioned content digest and request-recorded provenance label; context writes cannot change it.
 - Checkpoint, restart, export and import retain the manifest; linked resume compares a supplied digest. Altered content is rejected, while a legacy export without a manifest remains identifiable.
+- Historical allow/deny overlaps remain readable with explicit denials taking precedence; new sessions and manifest-bearing imports reject overlaps before persistence.
 - Discovery is separately opted into per target and permits observations of new components only when the operation remains authorized.
 - New targets and operations remain rejected. Actual scope expansion requires an explicit replacement authorization request by the operator; no automatic widening occurs.
 - Restriction-like text is retained and requires explicit caller resolution; BugAtlas does not interpret sentences as executable policy or verify who supplied them.
@@ -103,6 +104,7 @@ The 12 investigation interactions are explicitly separate from the 0 browser cal
 | `test_contract_regression_baseline_stdio.py::test_url_scope_statement_is_schema_valid_but_rejected_before_write` | IMP-030 sanitized URL despite advertised schema validity; no-state rejection followed by a corrected request |
 | `test_contract_regression_baseline_stdio.py::test_authorization_conflicts_ambiguity_and_scoped_discovery` | IMP-031 conflicting/ambiguous authorization rejection, empty-store assertions, request-digest recovery, protected context updates, permitted scoped discovery, and rejected target/operation expansion |
 | `test_sessions.py::test_authorization_manifest_survives_export_and_rejects_altered_or_legacy_scope` | Manifest stability through context updates and checkpoint, export/import integrity, altered export rejection, and legacy activation blocking |
+| `test_sessions.py::test_scope_conflicts_reject_new_records_but_preserve_legacy_reads` | New writes and manifest imports reject conflicts; historical overlap loads/export and keeps denial precedence |
 | `test_contract_regression_baseline_stdio.py::test_context_facts_reject_free_form_keys_without_revision_change` | IMP-029 canonical fact taxonomy rejects free-form keys without a write |
 | `test_contract_regression_baseline_stdio.py::test_observation_keys_do_not_resolve_across_batches` | IMP-034 cross-batch keys are rejected and the session revision remains unchanged |
 | `test_contract_regression_baseline_stdio.py::test_checkpoint_stop_means_no_registered_opportunity_not_product_exhaustion` | IMP-032/034 checkpoint recommends `stop` with zero registered seeds despite a multi-component, multi-operation scope; this does not establish product exhaustion |
