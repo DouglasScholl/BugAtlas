@@ -836,6 +836,7 @@ class Recommendation(Record):
         "reproduce",
         "resume",
         "clarify",
+        "discover",
         "stop",
         "hypothesis",
     ]
@@ -850,6 +851,62 @@ class Recommendation(Record):
     relevance: float
     contributions: dict[str, float]
     priority: float
+    termination_reason: (
+        Literal[
+            "no_registered_actionable_opportunities",
+            "further_authorized_discovery",
+            "budget_exhausted",
+            "authorization_prevents_progress",
+            "investigation_blocked",
+            "diminishing_returns",
+            "agent_selected",
+            "session_cancelled",
+        ]
+        | None
+    ) = Field(
+        default=None,
+        description="Why termination is suggested, if applicable. This is distinct from session status and registered-work completion.",
+    )
+    uncertainty: Notes = Field(
+        default=(),
+        description="Relevant limits, including functionality not represented by registered opportunities.",
+    )
+    known_gaps: Notes = Field(
+        default=(),
+        description="Known unresolved investigations, opportunities, questions, or observed functionality without a matching opportunity.",
+    )
+
+
+class ExplorationLifecycle(Record):
+    session_completed: bool
+    session_terminated: bool
+    registered_investigations: int
+    resolved_investigations: int
+    unresolved_investigations: int
+    registered_opportunities: int
+    actionable_registered_opportunities: int
+    registered_opportunities_exhausted: bool
+    functional_discovery: Literal["incomplete", "authorized", "blocked", "unknown"] = (
+        Field(
+            description="Whether authorized functional discovery remains incomplete, is available with sufficient current context, or is blocked; never a claim of product completeness."
+        )
+    )
+    product_exploration_complete: Literal[False] = False
+    termination_reason: (
+        Literal[
+            "no_registered_actionable_opportunities",
+            "further_authorized_discovery",
+            "budget_exhausted",
+            "authorization_prevents_progress",
+            "investigation_blocked",
+            "diminishing_returns",
+            "agent_selected",
+            "session_cancelled",
+        ]
+        | None
+    ) = None
+    uncertainty: Notes = ()
+    known_gaps: Notes = ()
 
 
 class InvestigationSummary(Record):
@@ -893,6 +950,7 @@ class Checkpoint(Record):
     gaps: tuple[Opportunity, ...]
     unresolved_questions: Notes
     budget: BudgetStatus
+    lifecycle: ExplorationLifecycle
     recommendations: tuple[Recommendation, ...]
     stale: bool
     truncated: bool

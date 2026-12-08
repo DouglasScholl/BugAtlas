@@ -1,0 +1,80 @@
+# Exploration lifecycle
+
+Phase 09.4.8.4 (IMP-032/034) keeps session status, investigation outcomes, opportunity
+coverage and product discovery as separate views. The high-level MCP workflow continues
+to use the existing adaptive planner and four workflow tools.
+
+## Lifecycle meanings
+
+| Field | Meaning |
+| --- | --- |
+| Session completion | `session.status` and `lifecycle.session_completed` describe whether this session was deliberately completed or cancelled. |
+| Investigation completion | `registered_investigations`, `resolved_investigations` and `unresolved_investigations` describe recorded investigations only. Deferred and blocked work remains visible. |
+| Registered-opportunity exhaustion | `registered_opportunities_exhausted` means there is no currently unexplored registered opportunity. It says nothing about functionality absent from the register. |
+| Functional discovery | `functional_discovery` reports `incomplete` when authorized target context still needs discovery, `authorized` when more observation is in scope but current context gives no specific discovery gap, and `blocked` when no authorized target/operation is available. It never expands authorization. |
+| Incomplete discovery | Unobserved targets, missing relationships, open questions and observed functionality without a matching registered opportunity remain gaps or discovery cues. Product-wide completeness is always unknown. |
+| Remaining effort | Existing budget meters preserve configured limits, agent-reported interaction counts, and `null` where a limit is unknown. BugAtlas does not observe external browser calls. |
+| Termination | `termination_reason` distinguishes no registered actionable work, further authorized discovery, exhausted budget, authorization block, blocked investigations, diminishing returns, and agent-selected completion. |
+
+An empty seed set or a completed investigation set never implies that the product was
+fully explored. `product_exploration_complete` is explicitly `false`; unknown features
+are represented as uncertainty. A completed session can still have acknowledged gaps.
+
+## Discovery and adaptation
+
+When the registered shortlist is absent or does not use the available context, the
+existing planner response and checkpoint can recommend a discovery pass. Deterministic
+signals include missing observations for an authorized target, open context questions,
+multiple observations without a recorded relationship, newly observed functionality
+without a matching opportunity, deferred or blocked work, untested states/dimensions,
+and configured remaining effort. These signals guide an observation or mapping step;
+they do not invent a feature, requirement, oracle, target, or operation.
+
+The planner still ranks grounded investigations, variations, relationship coverage,
+reproduction candidates and effort together. Outcome lineage suppresses completed or
+unchanged candidate follow-ups; a new observation or changed prerequisite can make a
+follow-up useful again. Discovery guidance is bounded to the existing authorized scope.
+`discover_components` permits recording a newly seen component only on that target;
+operations still require authorization, and new targets or operations require explicit
+scope authorization. Authorization manifests and legacy compatibility are unchanged.
+
+Repeated calls with unchanged inputs are not new evidence. Agents should add meaningful
+observations/outcomes before requesting a fresh shortlist. If enough context exists and
+another pass has little expected value, the planner may recommend diminishing returns.
+No agent has to consume all configured interactions or continue unproductive testing.
+
+## Cross-batch observation references
+
+`explore_next` returns at most twelve recent `observation_references`, each containing a
+stable session-owned ID and a compact subject/kind/provenance summary. In a later batch,
+include that ID in `relationships[].observation_ids` alongside IDs or keys for new
+observations. The earlier observation itself does not need to be resubmitted. Batch-local
+`observation_keys` remain batch-local.
+
+The session service validates every ID against the current session inside the existing
+transaction. Foreign or nonexistent IDs fail without revision changes. Stable identity,
+session ownership, optimistic revision checks, request idempotency, atomic persistence
+and restart behavior remain enforced.
+
+## Recommendations and completion
+
+Recommendations include `termination_reason`, `known_gaps` and `uncertainty`. Reasons
+include `no_registered_actionable_opportunities`, `further_authorized_discovery`,
+`budget_exhausted`, `authorization_prevents_progress`, `investigation_blocked`,
+`diminishing_returns`, `agent_selected` and `session_cancelled`. `session_completed` is
+true only for completed sessions; `session_terminated` also covers cancellation. The
+uncertainty text identifies that unregistered product functionality may remain. A budget
+limit of `null` stays unknown;
+it is not interpreted as zero or as unlimited external browser calls.
+
+`finish_exploration` can deliberately complete early, even when unknown functionality may
+exist. It requires `acknowledge_unresolved=true` when registered investigations, known
+opportunity gaps, open questions or observed-but-unregistered functionality remain. The
+response includes the acknowledged gap list and the report retains deferred/blocked
+investigations, findings, discovery limitations, budget information, and the explicit
+termination assessment.
+
+These fields and guidance are additive. Existing session statuses, recommendation kinds,
+coverage denominators, authorization manifests and MCP request envelopes remain
+compatible. This phase adds no browser-call accounting, browser integration, external
+LLM, knowledge catalog content, or autonomous-agent evaluation.

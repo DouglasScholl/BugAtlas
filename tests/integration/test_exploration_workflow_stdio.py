@@ -12,6 +12,9 @@ from jsonschema import Draft202012Validator
 from mcp import ClientSession, StdioServerParameters
 from mcp.client.stdio import stdio_client
 
+from bugatlas.exploration_workflow import _has_remaining_execution_budget
+from bugatlas.sessions.models import BudgetMeter, BudgetStatus
+
 ROOT = Path(__file__).resolve().parents[2]
 WORKFLOW_TOOLS = {
     "start_exploration",
@@ -30,6 +33,27 @@ WORKFLOW_METRICS = {
     "recovery_attempts": 0,
     "latency_ms": 0.0,
 }
+
+
+def test_discovery_execution_budget_gate_preserves_unknown_budget() -> None:
+    unlimited_unknown = BudgetMeter(limit=None, used=0, remaining=None, source="agent")
+    no_active_limit = BudgetMeter(limit=None, used=0, remaining=None, source="system")
+    unknown = BudgetStatus(
+        investigations=unlimited_unknown,
+        hypotheses=unlimited_unknown,
+        active_seconds=no_active_limit,
+        interactions=unlimited_unknown,
+        exhausted=(),
+    )
+    exhausted = unknown.model_copy(
+        update={
+            "interactions": BudgetMeter(limit=1, used=1, remaining=0, source="agent"),
+            "exhausted": ("interactions",),
+        }
+    )
+
+    assert _has_remaining_execution_budget(unknown)
+    assert not _has_remaining_execution_budget(exhausted)
 
 
 def _parameters(directory: Path) -> StdioServerParameters:
@@ -805,6 +829,8 @@ def test_eight_investigation_batch_uses_one_outcome_and_finish_call(
                     "session_id": start["session_id"],
                     "expected_revision": outcome["revision"],
                     "request_id": "eight-finish",
+                    "acknowledge_unresolved": True,
+                    "rationale": "Finish after acknowledging the inconclusive result and remaining registered gaps.",
                 }
             },
         )

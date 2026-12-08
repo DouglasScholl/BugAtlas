@@ -15,7 +15,15 @@ from pydantic import ValidationError
 from ..context import clean, slug
 from ..heuristic_engine import HeuristicEngine
 from ..retrieval import Retrieval
-from .analysis import TERMINAL, budget_for, coverage_for, elapsed, recommend, surfaces
+from .analysis import (
+    TERMINAL,
+    budget_for,
+    coverage_for,
+    elapsed,
+    lifecycle_for,
+    recommend,
+    surfaces,
+)
 from .models import (
     Activity,
     ActivityOutcome,
@@ -1533,6 +1541,7 @@ class SessionService:
             gaps=tuple(gaps[:8]),
             unresolved_questions=current.context.questions,
             budget=budget,
+            lifecycle=lifecycle_for(bundle, coverage, budget),
             recommendations=self._recommend(bundle, coverage, budget, 5),
             stale=known_revision is not None and known_revision < header.revision,
             truncated=max(len(active), len(completed), len(findings)) > 6

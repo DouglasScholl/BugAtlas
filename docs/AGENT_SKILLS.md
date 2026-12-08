@@ -63,17 +63,17 @@ All examples use fictional application data and outcomes. They are instructional
 
 The six entry points now divide responsibility: context analysis reports provenance-aware observations; exploratory testing orchestrates the adaptive four-tool workflow and separate budgets; bug discovery evaluates candidates; edge-case analysis plans bounded variation; investigation validates oracles and reproduction; reporting batches outcomes and finalizes coverage accurately. Companion skills and tools are optional. Instructions that overlap on scope and evidence refer to the same shared constraints; each skill owns its task-specific decision and handoff.
 
-Procedures and examples are in 21 progressive-disclosure reference files (55,204 bytes total). The compact primary instruction sizes below include frontmatter and line endings. Sizes are UTF-8 source measurements, not model-token estimates. Packaged resources are synchronized copies; the prior Phase 05 table below is retained as a historical delivery snapshot.
+Procedures and examples are in 21 progressive-disclosure reference files (60,136 bytes total). The compact primary instruction sizes below include frontmatter and line endings. Sizes are UTF-8 source measurements, not model-token estimates. Packaged resources are synchronized copies; the prior Phase 05 table below is retained as a historical delivery snapshot.
 
 | Skill | Lines | Bytes |
 | --- | ---: | ---: |
-| exploratory-testing | 21 | 2,647 |
+| exploratory-testing | 24 | 3,894 |
 | context-analysis | 18 | 1,927 |
-| bug-discovery | 18 | 1,905 |
+| bug-discovery | 18 | 2,143 |
 | edge-case-analysis | 18 | 1,808 |
 | bug-investigation | 18 | 1,984 |
 | bug-reporting | 18 | 1,771 |
-| **Total** | **111** | **12,042** |
+| **Total** | **114** | **13,527** |
 
 The runtime observability reference is 6,448 UTF-8 bytes. Two compact, fictional examples using existing record shapes serialize to 238 bytes for one observation with two sanitized evidence handles, and 172 bytes for one outcome evidence item. These are illustrative JSON byte counts, not observed agent payloads or token measurements. The 51-scenario fixture is 67,578 bytes; its report remains `not_evaluated` apart from inapplicable rows.
 
@@ -101,17 +101,27 @@ The 11 references total 17,119 bytes with a median of 1,520 bytes. The four temp
 
 | Skill | Reference | Bytes |
 | --- | --- | ---: |
-| bug-discovery | `bugatlas-mcp.md` | 3,395 |
-| bug-discovery | `risk-prioritization.md` | 813 |
+| exploratory-testing | `agent-workflow.md` | 6,667 |
+| bug-discovery | `bugatlas-mcp.md` | 4,950 |
+| bug-discovery | `candidate-selection.md` | 2,223 |
+| bug-discovery | `risk-prioritization.md` | 1,336 |
 | bug-investigation | `evidence-standards.md` | 1,260 |
+| bug-investigation | `oracle-and-reproduction.md` | 3,116 |
 | bug-investigation | `test-oracles.md` | 1,775 |
-| context-analysis | `context-model.md` | 1,661 |
-| context-analysis | `playwright-inspection.md` | 1,520 |
+| bug-reporting | `outcomes-and-finalization.md` | 3,826 |
+| context-analysis | `context-model.md` | 2,373 |
+| context-analysis | `observations.md` | 2,632 |
+| context-analysis | `playwright-inspection.md` | 2,163 |
+| context-analysis | `runtime-observability.md` | 6,448 |
 | edge-case-analysis | `exploration-dimensions.md` | 1,261 |
+| edge-case-analysis | `investigation-depth.md` | 972 |
 | edge-case-analysis | `reasoning-examples.md` | 1,104 |
+| edge-case-analysis | `systematic-variation.md` | 2,579 |
+| exploratory-testing | `investigation-depth.md` | 1,656 |
 | exploratory-testing | `methodology.md` | 1,775 |
-| exploratory-testing | `stopping-criteria.md` | 945 |
-| exploratory-testing | `workflow.md` | 1,610 |
+| exploratory-testing | `session-mcp.md` | 7,831 |
+| exploratory-testing | `stopping-criteria.md` | 1,516 |
+| exploratory-testing | `workflow.md` | 2,673 |
 
 ## Verification boundaries
 

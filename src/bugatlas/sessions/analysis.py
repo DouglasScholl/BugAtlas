@@ -4,6 +4,7 @@ import hashlib
 import json
 from collections import Counter, defaultdict
 from datetime import datetime
+from typing import Literal
 
 from ..context import Query
 from ..heuristic_engine import HeuristicEngine
@@ -16,6 +17,7 @@ from .models import (
     BudgetStatus,
     Coverage,
     CoverageDimension,
+    ExplorationLifecycle,
     Header,
     Investigation,
     Metric,
@@ -26,9 +28,55 @@ from .models import (
     SessionExport,
     SessionScope,
     Surface,
+    Target,
     VariationCoverage,
     surface_key,
 )
+
+
+def _effective_discovery_targets(bundle: SessionExport) -> tuple[Target, ...]:
+    """Return targets with at least one operation permitted after explicit exclusions."""
+    effective: list[Target] = []
+    for target in bundle.session.scope.targets:
+        component = target.components[0] if target.components else "discovery_probe"
+        if any(
+            bundle.session.scope.permits(
+                Surface(target=target.id, component=component, operation=operation)
+            )
+            for operation in target.operations
+        ):
+            effective.append(target)
+    return tuple(effective)
+
+
+def _observed_unregistered_functionality(
+    observations: tuple[object, ...], opportunities: tuple[Opportunity, ...]
+) -> bool:
+    """Detect functional coordinates that have no compatible registered surface."""
+    registered = tuple(
+        (item.surface.target, item.surface.component, item.surface.operation)
+        for item in opportunities
+    )
+    for record in observations:
+        document = getattr(record, "document", {})
+        raw = document.get("observation", {}) if isinstance(document, dict) else {}
+        if not isinstance(raw, dict):
+            continue
+        if raw.get("provenance") in {"unknown", "excluded"}:
+            continue
+        if raw.get("component") is None and raw.get("operation") is None:
+            continue
+        coordinates = (raw.get("target"), raw.get("component"), raw.get("operation"))
+        if not any(
+            all(
+                value is None or value == candidate
+                for value, candidate in zip(coordinates, surface, strict=True)
+            )
+            for surface in registered
+        ):
+            return True
+    return False
+
 
 TERMINAL = {"completed", "cancelled"}
 COVERAGE_EXCLUSIONS = {"out_of_scope", "not_applicable"}
@@ -553,6 +601,9 @@ def _recommendation(
     budget_penalty: int = 0,
     cost: Cost = "unknown",
     impact: RiskLevel | None = None,
+    termination_reason: str | None = None,
+    uncertainty: tuple[str, ...] = (),
+    known_gaps: tuple[str, ...] = (),
     **links: object,
 ) -> Recommendation:
     points = {
@@ -574,8 +625,125 @@ def _recommendation(
             "cost": cost,
             "estimated_interactions": ESTIMATED_INTERACTIONS[cost],
             "impact": impact,
+            "termination_reason": termination_reason,
+            "uncertainty": uncertainty,
+            "known_gaps": known_gaps,
             **links,
         }
+    )
+
+
+def lifecycle_for(
+    bundle: SessionExport, coverage: Coverage, budget: BudgetStatus
+) -> ExplorationLifecycle:
+    """Describe recorded-work completion without inferring product exhaustion."""
+    actionable = [
+        item for item in coverage.opportunities if item.status == "unexplored"
+    ]
+    unresolved = [item for item in bundle.investigations if item.status != "finished"]
+    known_gaps = [
+        f"{item.id}: registered opportunity is {item.status}"
+        for item in coverage.opportunities
+        if item.status not in {"evaluated", "not_applicable", "out_of_scope"}
+    ]
+    known_gaps.extend(
+        f"{item.id}: investigation is {item.status}" for item in unresolved
+    )
+    known_gaps.extend(bundle.contexts[-1].context.questions)
+    observed_unregistered = _observed_unregistered_functionality(
+        bundle.observations, coverage.opportunities
+    )
+    if observed_unregistered:
+        known_gaps.append(
+            "Observed functional coordinates are not represented by a registered opportunity."
+        )
+    if not coverage.opportunities:
+        known_gaps.append("No functional opportunities are registered.")
+    targets = _effective_discovery_targets(bundle)
+    functional_discovery: Literal["incomplete", "authorized", "blocked", "unknown"] = (
+        "authorized" if targets else "blocked"
+    )
+    uncertainty = [
+        "The application may contain functionality that has not been observed or registered.",
+        "Registered opportunity coverage does not estimate total product coverage.",
+    ]
+    if any(not target.discover_components for target in targets):
+        uncertainty.append(
+            "Unlisted components may be recorded only on targets with component discovery enabled; new targets and operations still require explicit authorization."
+        )
+    if budget.interactions.limit is None:
+        uncertainty.append(
+            "The configured agent-reported interaction limit is unknown; external browser calls are not observed."
+        )
+    exhausted = bool(
+        budget.interactions.remaining == 0 or budget.active_seconds.remaining == 0
+    )
+    observed_targets: set[object] = set()
+    for observation_record in bundle.observations:
+        raw = observation_record.document.get("observation", {})
+        if isinstance(raw, dict):
+            observed_targets.add(raw.get("target"))
+    missing_target_context = any(
+        target.id not in observed_targets for target in targets
+    )
+    context_incomplete = (
+        not bundle.observations
+        or bool(bundle.contexts[-1].context.questions)
+        or (len(bundle.observations) > 1 and not bundle.relationships)
+    )
+    discovery_needed = (
+        context_incomplete or missing_target_context or observed_unregistered
+    )
+    if functional_discovery == "authorized" and discovery_needed:
+        functional_discovery = "incomplete"
+    termination_reason: (
+        Literal[
+            "no_registered_actionable_opportunities",
+            "further_authorized_discovery",
+            "budget_exhausted",
+            "authorization_prevents_progress",
+            "investigation_blocked",
+            "diminishing_returns",
+            "agent_selected",
+            "session_cancelled",
+        ]
+        | None
+    ) = (
+        "agent_selected"
+        if bundle.session.status == "completed"
+        else "session_cancelled"
+        if bundle.session.status == "cancelled"
+        else "budget_exhausted"
+        if exhausted
+        else "investigation_blocked"
+        if not actionable
+        and (
+            any(item.status == "blocked" for item in unresolved)
+            or any(item.status == "blocked" for item in coverage.opportunities)
+        )
+        else "further_authorized_discovery"
+        if not actionable and functional_discovery == "incomplete" and discovery_needed
+        else "authorization_prevents_progress"
+        if not actionable and functional_discovery == "blocked"
+        else "diminishing_returns"
+        if not actionable and functional_discovery == "authorized"
+        else "no_registered_actionable_opportunities"
+        if not actionable
+        else None
+    )
+    return ExplorationLifecycle(
+        session_completed=bundle.session.status == "completed",
+        session_terminated=bundle.session.status in TERMINAL,
+        registered_investigations=len(bundle.investigations),
+        resolved_investigations=len(bundle.investigations) - len(unresolved),
+        unresolved_investigations=len(unresolved),
+        registered_opportunities=len(coverage.opportunities),
+        actionable_registered_opportunities=len(actionable),
+        registered_opportunities_exhausted=not actionable,
+        functional_discovery=functional_discovery,
+        termination_reason=termination_reason,
+        uncertainty=tuple(dict.fromkeys(uncertainty)),
+        known_gaps=tuple(dict.fromkeys(known_gaps))[:8],
     )
 
 
@@ -588,9 +756,18 @@ def recommend(
     limit: int,
 ) -> tuple[Recommendation, ...]:
     status = bundle.session.status
+    lifecycle = lifecycle_for(bundle, coverage, budget)
     if status in TERMINAL:
         return (
-            _recommendation("stop", f"The session is {status}. Review its report."),
+            _recommendation(
+                "stop",
+                f"The session is {status}. Review its report; this status does not establish that product exploration is complete.",
+                termination_reason=(
+                    "agent_selected" if status == "completed" else "session_cancelled"
+                ),
+                uncertainty=lifecycle.uncertainty,
+                known_gaps=lifecycle.known_gaps,
+            ),
         )
     hard = {"active_seconds", "interactions"}.intersection(budget.exhausted)
     if hard:
@@ -598,6 +775,9 @@ def recommend(
             _recommendation(
                 "stop",
                 "Execution budget exhausted. Record existing evidence and close or pause the session.",
+                termination_reason="budget_exhausted",
+                uncertainty=lifecycle.uncertainty,
+                known_gaps=lifecycle.known_gaps,
             ),
         )
     if status != "active":
@@ -710,11 +890,70 @@ def recommend(
                 contribution=18,
             )
         )
+    observed_targets: set[object] = set()
+    for observation_record in bundle.observations:
+        raw = observation_record.document.get("observation", {})
+        if isinstance(raw, dict):
+            observed_targets.add(raw.get("target"))
+    discovery_targets = tuple(
+        target
+        for target in _effective_discovery_targets(bundle)
+        if target.id not in observed_targets
+    )
+    context_incomplete = (
+        not bundle.observations
+        or bool(bundle.contexts[-1].context.questions)
+        or (len(bundle.observations) > 1 and not bundle.relationships)
+    )
+    observed_unregistered = _observed_unregistered_functionality(
+        bundle.observations, coverage.opportunities
+    )
+    if lifecycle.functional_discovery in {"authorized", "incomplete"} and (
+        context_incomplete or discovery_targets or observed_unregistered
+    ):
+        labels = tuple(target.label for target in discovery_targets[:4])
+        scope_note = " Map observed components within the listed targets; record a new component only where discover_components is enabled, and do not execute a new operation or target."
+        suggestions.append(
+            _recommendation(
+                "discover",
+                "Observe and map the authorized application context before choosing or refreshing investigations."
+                + (
+                    " Targets needing context: " + ", ".join(labels) + "."
+                    if labels
+                    else ""
+                )
+                + scope_note,
+                relevance=48,
+                contribution=16,
+                readiness=5,
+                cost="low",
+                termination_reason="further_authorized_discovery",
+                uncertainty=lifecycle.uncertainty,
+                known_gaps=lifecycle.known_gaps,
+            )
+        )
     if not suggestions:
+        reason_code = (
+            lifecycle.termination_reason or "no_registered_actionable_opportunities"
+        )
+        stop_reason = (
+            "Further authorized discovery is available."
+            if reason_code == "further_authorized_discovery"
+            else "Authorization prevents progress because no target with allowed components and operations is available."
+            if reason_code == "authorization_prevents_progress"
+            else "Known gaps are blocked; change a prerequisite before retrying."
+            if reason_code == "investigation_blocked"
+            else "The current context has limited new information to guide another investigation. Further work may have diminishing returns, and undiscovered functionality remains uncertain."
+            if reason_code == "diminishing_returns"
+            else "No registered opportunity is currently actionable. This does not mean product functionality is exhausted; review the known gaps and uncertainty before selecting completion."
+        )
         suggestions.append(
             _recommendation(
                 "stop",
-                "No actionable in-scope opportunities remain under the current charter and budget.",
+                stop_reason,
+                termination_reason=reason_code,
+                uncertainty=lifecycle.uncertainty,
+                known_gaps=lifecycle.known_gaps,
             )
         )
     if short_budget:
