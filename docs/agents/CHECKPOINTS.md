@@ -374,3 +374,14 @@ Record the full SHA and branch availability. Describe staged and unstaged change
 - Validation — Linux CPython 3.12.14: 362 tests passed at 88% coverage; Ruff, formatting, strict Mypy, template, package-resource sync, case-collision scan, catalog/rules/skills/fixtures, five offline evaluations, and wheel/sdist outside-checkout smoke passed. Hosted checks and independent review remain pending. Behavioral evaluations remain `not_evaluated`; pilot and benchmark were not run.
 - Delivery — commits `7a426df`, `059c021` and `2ad7276` are on private [PR #28](https://github.com/DouglasScholl/BugAtlas/pull/28). Hosted checks and independent review are pending.
 - Next action — monitor CI/review, address any valid findings, and keep the PR unmerged until required checks and independent human review allow. Do not run the pilot or benchmark.
+
+## TASK-028 — Authorization hardening (in progress)
+
+- Base: verified `origin/main` `4926a784396bf70e79a4e34e2b3aa706106ed5a2`; branch `fix/authorization-preservation`.
+- Preserve control: pre-correction runtime and SDK revision pins plus the pilot protocol SHA-256 remain recorded in `MCP_CONTRACT_REGRESSION_BASELINE.md`; do not alter `docs/THIRD_PILOT.md`.
+- Implemented: additive manifest/digest, explicit conflict/ambiguity enforcement, per-target component discovery without operation expansion, linked-resume digest comparison, legacy protections, checkpoint/export/import preservation, authorization Skill guidance and package sync.
+- Review fix: conflict checks now apply on new creation and manifest-bearing imports, while legacy allow/deny overlaps remain readable with denial precedence.
+- Validation: full suite 374 passed in 318.53s at 88% package coverage. Ruff, format, strict Mypy, Skills/fixtures/catalog/rules, resource sync, release metadata, template, 640-path collision, wheel/sdist validation and outside-checkout smoke passed. No browser, agent trial, official benchmark or real session database was used.
+- Pilot control: `docs/THIRD_PILOT.md` SHA-256 is unchanged at `09fd882c41d317ead85bf6453a3f4d7f2cffd5edc875fd23a10545a46ba4b1c4`.
+- Delivery: implementation review fix is pushed to private [PR #31](https://github.com/DouglasScholl/BugAtlas/pull/31); automated P1 thread answered and resolved. Hosted checks passed on pre-fix head `6f5d7845a3d3981328afb7aa0dbcef4fce10c4ae`. On `05d98fdec1d92be8393057b9f8cecf8102f02e93`, all hosted jobs failed to start because GitHub reported a billing/spending-limit block. Reruns confirmed the same block. Independent human review remains pending; no reviewer is configured/requested.
+- Next: keep unmerged until latest-head hosted checks can run and independent review allows. Stop before Phase 09.4.8.3.

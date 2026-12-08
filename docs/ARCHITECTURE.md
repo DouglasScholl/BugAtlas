@@ -34,6 +34,12 @@ See [exploratory intelligence](EXPLORATORY_INTELLIGENCE.md) and [ADR 0012](decis
 The Phase 07 [session service](SESSIONS.md) persists charters, versioned context and
 evidence-linked outcomes in a dedicated SQLite store. It derives coverage and recommendations
 from recorded scope and opportunities and uses the retrieval and heuristic engines when available.
+IMP-031 adds an optional v1.0 request-recorded authorization manifest to new session headers.
+Its digest identifies charter and structured scope content; it does not attest to human consent.
+Legacy records without the field remain unverified. Per-target component discovery is separate
+from allowed operations, and observation recording never authorizes execution. See [session
+authorization and compatibility](SESSIONS.md#lifecycle-and-investigation-records) and
+[ADR 0023](decisions/0023-authorization-manifest-and-scoped-discovery.md).
 
 The standalone [benchmark evaluator](../benchmark/README.md) imports versioned run and
 review records, prepares opaque reviewer bundles, validates human adjudications and

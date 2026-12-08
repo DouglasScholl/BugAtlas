@@ -265,42 +265,102 @@ def test_url_scope_statement_is_schema_valid_but_rejected_before_write(
     asyncio.run(exercise())
 
 
-def test_structured_scope_and_narrative_exclusion_are_not_equivalent(
-    tmp_path: Path,
-) -> None:
+def test_authorization_conflicts_ambiguity_and_scoped_discovery(tmp_path: Path) -> None:
     async def exercise() -> None:
         transport, client = await _connect(tmp_path)
         try:
+            base = {
+                "objective": "Characterize a synthetic account control panel.",
+                "request_id": "account-panel-auth",
+                "scope": {
+                    "environment": "fictional account panel fixture",
+                    "statement": "Do not delete synthetic profile records.",
+                    "excluded_operations": ["do not delete profile records"],
+                    "targets": [
+                        {
+                            "label": "Account panel",
+                            "components": ["profile records"],
+                            "operations": ["delete profile"],
+                        }
+                    ],
+                },
+            }
+            ambiguous = await _rejected(client, "start_exploration", {"request": base})
+            assert "authorization_ambiguous" in str(ambiguous)
+            with sqlite3.connect(tmp_path / "sessions.sqlite3") as db:
+                assert db.execute("SELECT count(*) FROM sessions").fetchone()[0] == 0
+
+            contradictory = json.loads(json.dumps(base))
+            contradictory["request_id"] = "account-panel-conflict"
+            contradictory["scope"]["restriction_resolution"] = (
+                "represented_by_structured_scope"
+            )
+            contradictory["scope"]["excluded_operations"] = ["DELETE-profile"]
+            conflict = await _rejected(
+                client, "start_exploration", {"request": contradictory}
+            )
+            assert "authorization_conflict" in str(conflict)
+            with sqlite3.connect(tmp_path / "sessions.sqlite3") as db:
+                assert db.execute("SELECT count(*) FROM sessions").fetchone()[0] == 0
+
             started = await _call(
                 client,
                 "start_exploration",
                 {
                     "request": {
-                        "objective": "Characterize a synthetic account control panel.",
-                        "request_id": "account-panel-auth",
+                        "objective": "Discover account panel features in a fictional fixture.",
+                        "request_id": "account-panel-discovery",
                         "scope": {
                             "environment": "fictional account panel fixture",
-                            "statement": "Do not delete synthetic profile records.",
-                            "excluded_operations": ["do not delete profile records"],
+                            "statement": "Explore authorized read operations in the synthetic account panel.",
                             "targets": [
                                 {
                                     "label": "Account panel",
-                                    "components": ["profile records"],
-                                    "operations": ["delete profile"],
+                                    "components": ["profile summary"],
+                                    "operations": ["read"],
+                                    "discover_components": True,
                                 }
                             ],
+                            "excluded_operations": ["delete"],
                         },
                     }
                 },
             )
-            in_scope = {
-                "key": "synthetic-delete-control",
-                "kind": "operation",
-                "subject": "A profile deletion control is present in the fixture.",
+            assert started["authorization_digest"]
+            resumed = await _call(
+                client,
+                "start_exploration",
+                {
+                    "request": {
+                        "mode": "resume",
+                        "resume_session_id": started["session_id"],
+                        "expected_authorization_digest": started[
+                            "authorization_digest"
+                        ],
+                    }
+                },
+            )
+            assert resumed["authorization_digest"] == started["authorization_digest"]
+            altered = await _rejected(
+                client,
+                "start_exploration",
+                {
+                    "request": {
+                        "mode": "resume",
+                        "resume_session_id": started["session_id"],
+                        "expected_authorization_digest": "0" * 64,
+                    }
+                },
+            )
+            assert "authorization_provenance_altered" in str(altered)
+            discovered = {
+                "key": "new-read-component",
+                "kind": "component",
+                "subject": "A newly observed read-only component is present.",
                 "target": "Account panel",
-                "component": "profile records",
-                "operation": "delete profile",
-                "evidence": ["fixture-control-only"],
+                "component": "notification preferences",
+                "operation": "read",
+                "evidence": ["fixture-observation"],
             }
             accepted = await _call(
                 client,
@@ -309,40 +369,135 @@ def test_structured_scope_and_narrative_exclusion_are_not_equivalent(
                     "request": {
                         "session_id": started["session_id"],
                         "expected_revision": started["revision"],
-                        "request_id": "record-contradictory-control",
-                        "observations": {"observations": [in_scope]},
+                        "request_id": "record-new-component",
+                        "observations": {"observations": [discovered]},
                     }
                 },
             )
             assert accepted["observation_count"] == 1
+            revision = accepted["revision"]
+            context_auth_arguments = {
+                "session_id": started["session_id"],
+                "change": {
+                    "expected_revision": revision,
+                    "request_id": "context-cannot-change-auth",
+                    "context": {
+                        "summary": "A context-only update.",
+                        "authorization_manifest": {"digest": "0" * 64},
+                    },
+                },
+            }
+            context_tool = (await _tool_map(client))["update_session_context"]
+            assert not Draft202012Validator(context_tool.inputSchema).is_valid(
+                context_auth_arguments
+            )
+            context_auth_write = await client.call_tool(
+                "update_session_context", context_auth_arguments
+            )
+            assert context_auth_write.isError
 
-            # Structured allowlist enforcement still rejects unknown scope and
-            # does not implicitly expand authorization during discovery.
-            for index, change in enumerate(
+            for index, (change, expected_error) in enumerate(
                 (
-                    {"target": "Unknown panel"},
-                    {"component": "unknown component"},
-                    {"operation": "unknown operation"},
+                    ({"target": "Unknown panel"}, "authorization_unknown_target"),
+                    ({"operation": "submit"}, "authorization_operation"),
+                    ({"operation": "delete"}, "authorization_prohibited"),
                 ),
                 start=1,
             ):
-                observation = {**in_scope, **change, "key": f"unknown-{index}"}
-                await _rejected(
+                rejected = await _rejected(
                     client,
                     "explore_next",
                     {
                         "request": {
                             "session_id": started["session_id"],
-                            "expected_revision": accepted["revision"],
-                            "request_id": f"unknown-scope-{index}",
-                            "observations": {"observations": [observation]},
+                            "expected_revision": revision,
+                            "request_id": f"out-of-scope-{index}",
+                            "observations": {
+                                "observations": [
+                                    {
+                                        **discovered,
+                                        **change,
+                                        "key": f"out-of-scope-{index}",
+                                    }
+                                ]
+                            },
                         }
                     },
                 )
+                assert expected_error in str(rejected)
+
+            narrow = await _call(
+                client,
+                "start_exploration",
+                {
+                    "request": {
+                        "objective": "Inspect one explicitly named profile component.",
+                        "request_id": "narrow-profile-start",
+                        "scope": {
+                            "environment": "fictional narrow profile fixture",
+                            "statement": "Explore authorized read operations on the profile summary.",
+                            "targets": [
+                                {
+                                    "label": "Narrow profile",
+                                    "components": ["profile summary"],
+                                    "operations": ["read"],
+                                }
+                            ],
+                        },
+                    }
+                },
+            )
+            component_error = await _rejected(
+                client,
+                "explore_next",
+                {
+                    "request": {
+                        "session_id": narrow["session_id"],
+                        "expected_revision": narrow["revision"],
+                        "request_id": "narrow-new-component",
+                        "observations": {
+                            "observations": [
+                                {
+                                    **discovered,
+                                    "key": "narrow-new-component",
+                                    "target": "Narrow profile",
+                                    "component": "notification preferences",
+                                }
+                            ]
+                        },
+                    }
+                },
+            )
+            assert "authorization_component_outside_scope" in str(component_error)
             unchanged = await _call(
                 client, "get_test_session", {"session_id": started["session_id"]}
             )
-            assert unchanged["revision"] == accepted["revision"]
+            assert unchanged["revision"] == revision
+            with sqlite3.connect(tmp_path / "sessions.sqlite3") as db:
+                row = db.execute(
+                    "SELECT document FROM sessions WHERE id = ?",
+                    (started["session_id"],),
+                ).fetchone()
+                legacy_header = json.loads(row[0])
+                legacy_header.pop("authorization_manifest")
+                db.execute(
+                    "UPDATE sessions SET document = ? WHERE id = ?",
+                    (json.dumps(legacy_header), started["session_id"]),
+                )
+            legacy_resume = await _rejected(
+                client,
+                "start_exploration",
+                {
+                    "request": {
+                        "mode": "resume",
+                        "resume_session_id": started["session_id"],
+                        "expected_authorization_digest": started[
+                            "authorization_digest"
+                        ],
+                    }
+                },
+            )
+            assert "authorization_provenance_missing" in str(legacy_resume)
         finally:
             await _close(transport, client)
 

@@ -50,6 +50,7 @@ def create_service(path: Path) -> tuple[SessionService, str]:
                     ),
                 ),
                 excluded_targets=("production",),
+                narrative_resolution="represented_by_structured_scope",
             ),
             context=SessionContext(
                 summary="Only partial application details are known."
@@ -382,14 +383,14 @@ def test_scope_rejects_unauthorized_target_and_unknown_terms_are_accepted(
     tmp_path: Path,
 ) -> None:
     service, session_id = create_service(tmp_path / "sessions.db")
-    with pytest.raises(SessionError, match="outside this session"):
+    with pytest.raises(SessionError, match="outside the recorded authorization"):
         batch(
             service,
             session_id,
             "out-of-scope",
             observations=({"subject": "Production dashboard", "target": "production"},),
         )
-    with pytest.raises(SessionError, match="outside this session"):
+    with pytest.raises(SessionError, match="outside the recorded authorization"):
         batch(
             service,
             session_id,

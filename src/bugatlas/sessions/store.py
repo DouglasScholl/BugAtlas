@@ -9,6 +9,8 @@ from collections.abc import Iterator
 from contextlib import closing, contextmanager
 from pathlib import Path
 
+from pydantic import ValidationError
+
 from ..paths import writable_dir
 from .models import (
     Activity,
@@ -278,7 +280,18 @@ def get_header(db: sqlite3.Connection, session_id: str) -> Header:
     ).fetchone()
     if row is None:
         raise SessionError("session_not_found", "Use an existing session identifier.")
-    return Header.model_validate_json(row[0])
+    try:
+        return Header.model_validate_json(row[0])
+    except ValidationError as error:
+        if any(
+            "Authorization manifest content" in str(issue.get("msg", ""))
+            for issue in error.errors(include_input=False)
+        ):
+            raise SessionError(
+                "authorization_provenance_altered",
+                "The stored authorization manifest does not match its scope. Restore a verified session copy and resolve the mismatch before continuing.",
+            ) from None
+        raise
 
 
 def load_session(db: sqlite3.Connection, session_id: str) -> SessionExport:

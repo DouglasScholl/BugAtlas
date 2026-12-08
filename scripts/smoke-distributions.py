@@ -136,6 +136,7 @@ def main() -> int:
                         "charter": "Use only the local packaging smoke fixture.",
                         "scope": {
                             "environment": "Synthetic local fixture",
+                            "narrative_resolution": "represented_by_structured_scope",
                             "targets": [
                                 {
                                     "id": "form",

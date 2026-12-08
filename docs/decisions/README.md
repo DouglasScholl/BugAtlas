@@ -33,3 +33,4 @@ Keep historical ADRs. Link old and new records when replacing a decision and upd
 - [ADR 0020 — Keep benchmark evaluation local and review-driven](0020-benchmark-evaluator-boundary.md)
 - [ADR 0021 — Deterministic benchmark analytics and report isolation](0021-deterministic-benchmark-analytics.md)
 - [ADR 0022 — Benchmark integration and operator workflow](0022-benchmark-integration-and-operator-workflow.md)
+- [ADR 0023 — Authorization manifest and scoped discovery](0023-authorization-manifest-and-scoped-discovery.md)

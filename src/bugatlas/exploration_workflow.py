@@ -85,6 +85,7 @@ class ScopeTarget(Contract):
     operations: Annotated[tuple[Term, ...], Field(min_length=1, max_length=16)]
     conditions: Annotated[tuple[Term, ...], Field(max_length=16)] = ()
     opportunities: Annotated[tuple[OpportunityInput, ...], Field(max_length=30)] = ()
+    discover_components: bool = False
 
 
 class OpportunityInput(Contract):
@@ -102,6 +103,12 @@ class AuthorizedScope(Contract):
     excluded_targets: Annotated[tuple[Term, ...], Field(max_length=12)] = ()
     excluded_operations: Annotated[tuple[Term, ...], Field(max_length=16)] = ()
     excluded_conditions: Annotated[tuple[Term, ...], Field(max_length=16)] = ()
+    restriction_resolution: (
+        Literal["represented_by_structured_scope", "context_only"] | None
+    ) = Field(
+        default=None,
+        description="Resolve restriction-like narrative explicitly; this records the caller's interpretation and does not prove human approval.",
+    )
 
 
 class WorkflowObservation(Contract):
@@ -165,6 +172,9 @@ class StartExploration(Contract):
         | None
     ) = None
     resume_session_id: SessionID | None = None
+    expected_authorization_digest: (
+        Annotated[str, StringConstraints(pattern=r"^[0-9a-f]{64}$")] | None
+    ) = None
 
     @model_validator(mode="after")
     def mode_fields(self) -> StartExploration:
@@ -181,6 +191,7 @@ class StartExploration(Contract):
         elif not self.resume_session_id or self.model_fields_set - {
             "mode",
             "resume_session_id",
+            "expected_authorization_digest",
         }:
             raise ValueError(
                 "Resuming requires only resume_session_id and mode='resume'."
@@ -193,6 +204,7 @@ class StartResponse(Contract):
     revision: int
     status: SessionStatus
     resumed: bool
+    authorization_digest: str | None = None
     guidance: tuple[str, ...]
 
 
@@ -311,6 +323,29 @@ def _target_id(label: str) -> str:
     return f"target_{digest}"
 
 
+def _has_restriction_language(value: str) -> bool:
+    """Flag obvious restriction wording for caller resolution; never parse it as policy."""
+    return (
+        re.search(
+            r"\b(?:do\s+not|don't|must\s+not|never|only|except|exclud(?:e|es|ed|ing)|without|outside|restricted\s+to|prohibit(?:ed)?|forbid(?:den)?)\b",
+            value,
+            re.IGNORECASE,
+        )
+        is not None
+    )
+
+
+def _has_direct_prohibition(value: str) -> bool:
+    return (
+        re.search(
+            r"\b(?:do\s+not|don't|must\s+not|should\s+not|never|no|cannot|can't|prohibit(?:ed)?|forbid(?:den)?)\b",
+            value,
+            re.IGNORECASE,
+        )
+        is not None
+    )
+
+
 def _scope(value: AuthorizedScope) -> SessionScope:
     targets = tuple(
         Target(
@@ -331,6 +366,7 @@ def _scope(value: AuthorizedScope) -> SessionScope:
                     _canonical(term, "conditions") for term in item.conditions
                 )
             ),
+            discover_components=item.discover_components,
         )
         for item in value.targets
     )
@@ -380,34 +416,63 @@ def _scope(value: AuthorizedScope) -> SessionScope:
         raise SessionError(
             "invalid_scope", "List at most 30 explicit opportunities per session."
         )
+    excluded_targets = tuple(
+        dict.fromkeys(_target_id(term) for term in value.excluded_targets)
+    )
+    excluded_operations = tuple(
+        dict.fromkeys(
+            _canonical(term, "operations") for term in value.excluded_operations
+        )
+    )
+    excluded_conditions = tuple(
+        dict.fromkeys(
+            _canonical(term, "conditions") for term in value.excluded_conditions
+        )
+    )
+    if (
+        {item.id for item in targets} & set(excluded_targets)
+        or {operation for item in targets for operation in item.operations}
+        & set(excluded_operations)
+        or {condition for item in targets for condition in item.conditions}
+        & set(excluded_conditions)
+    ):
+        raise SessionError(
+            "authorization_conflict",
+            "A canonical target, operation or condition is both authorized and explicitly prohibited. Correct the structured scope before starting.",
+        )
     return SessionScope(
         environment=value.environment,
         targets=targets,
-        excluded_targets=tuple(
-            dict.fromkeys(_target_id(term) for term in value.excluded_targets)
-        ),
-        excluded_operations=tuple(
-            dict.fromkeys(
-                _canonical(term, "operations") for term in value.excluded_operations
-            )
-        ),
-        excluded_conditions=tuple(
-            dict.fromkeys(
-                _canonical(term, "conditions") for term in value.excluded_conditions
-            )
-        ),
+        excluded_targets=excluded_targets,
+        excluded_operations=excluded_operations,
+        excluded_conditions=excluded_conditions,
         seeds=tuple(seeds),
+        narrative_resolution=value.restriction_resolution,
     )
 
 
 def _observations(value: ObservationInput, scope: SessionScope) -> ObservationBatch:
     target_by_label = {slug(item.label): item.id for item in scope.targets}
+    target_by_id = {item.id: item for item in scope.targets}
     records: list[ObservationDraft] = []
     for item in value.observations:
         if item.target and slug(item.target) not in target_by_label:
             raise SessionError(
-                "out_of_scope",
-                f"Unknown target label '{item.target}'. Use a label in the authorized session scope.",
+                "authorization_unknown_target",
+                "The target is not in the authorized session scope. Recover the original authorization or obtain explicit authorization before adding a target.",
+            )
+        target_label = slug(item.target) if item.target else ""
+        target = target_by_id.get(target_by_label.get(target_label, ""))
+        operation = _canonical(item.operation, "operations") if item.operation else None
+        if operation and operation in scope.excluded_operations:
+            raise SessionError(
+                "authorization_prohibited",
+                "This operation is explicitly prohibited by the session scope. Preserve the prohibition and request explicit scope resolution from the authorizing person.",
+            )
+        if target and operation and operation not in target.operations:
+            raise SessionError(
+                "authorization_operation",
+                "This operation is not authorized for the target. Recover the saved scope or obtain explicit authorization before expanding it.",
             )
         records.append(
             ObservationDraft(
@@ -537,19 +602,58 @@ def register_exploration_tools(
         with configured() as sessions:
             if request.mode == "resume":
                 assert request.resume_session_id is not None
-                summary = sessions.show(request.resume_session_id)
+                bundle = sessions.snapshot(request.resume_session_id)
+                header = bundle.session
+                saved_digest = (
+                    header.authorization_manifest.digest
+                    if header.authorization_manifest
+                    else None
+                )
+                if saved_digest is None:
+                    raise SessionError(
+                        "authorization_provenance_missing",
+                        "This linked session is legacy and has no authorization manifest. Recover its original scope and restrictions, then resolve authorization before resuming; do not substitute a weaker scope.",
+                    )
+                if request.expected_authorization_digest is not None and (
+                    request.expected_authorization_digest != saved_digest
+                ):
+                    raise SessionError(
+                        "authorization_provenance_altered",
+                        "The linked session authorization manifest is missing or differs. Recover the original manifest and resolve the mismatch before resuming.",
+                    )
                 return StartResponse(
-                    session_id=summary.id,
-                    revision=summary.revision,
-                    status=summary.status,
+                    session_id=header.id,
+                    revision=header.revision,
+                    status=header.status,
                     resumed=True,
+                    authorization_digest=saved_digest,
                     guidance=(
                         "Continue only within the saved charter and target scope.",
+                        "A legacy session without a manifest must be resolved from its original scope before it can be resumed.",
                         "Call explore_next with the latest revision when recording new observations.",
                         "Use finish_exploration for checkpoint, gaps and final report.",
                     ),
                 )
             assert request.objective and request.scope and request.request_id
+            if _has_restriction_language(request.scope.statement) and (
+                request.scope.restriction_resolution is None
+            ):
+                raise SessionError(
+                    "authorization_ambiguous",
+                    "The narrative contains restriction-like wording. Resolve its meaning in restriction_resolution and encode each prohibition in the structured exclusion fields before starting; do not remove a restriction to bypass this check.",
+                )
+            if _has_direct_prohibition(request.scope.statement) and (
+                request.scope.restriction_resolution == "context_only"
+                or not (
+                    request.scope.excluded_targets
+                    or request.scope.excluded_operations
+                    or request.scope.excluded_conditions
+                )
+            ):
+                raise SessionError(
+                    "authorization_ambiguous",
+                    "A direct narrative prohibition must remain preserved and also be represented in structured exclusions before starting.",
+                )
             scope = _scope(request.scope)
             session = CreateSession(
                 objective=request.objective,
@@ -582,11 +686,15 @@ def register_exploration_tools(
             )
             receipt = sessions.change_status(receipt.session_id, activation)
             summary = sessions.show(receipt.session_id)
+            manifest = sessions.snapshot(
+                receipt.session_id
+            ).session.authorization_manifest
             return StartResponse(
                 session_id=receipt.session_id,
                 revision=summary.revision,
                 status=summary.status,
                 resumed=False,
+                authorization_digest=manifest.digest if manifest else None,
                 guidance=(
                     "The charter and scope are fixed. Missing scope information never grants access.",
                     "Use explore_next to add observations and request a shortlist of one to three candidates.",

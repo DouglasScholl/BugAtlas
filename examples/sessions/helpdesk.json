@@ -14,6 +14,7 @@
     ],
     "exclusions": ["Production, deletion and customer records are outside this charter."],
     "excluded_operations": ["delete"],
+    "narrative_resolution": "represented_by_structured_scope",
     "seeds": [
       {"target": "tickets", "component": "form", "operation": "update", "condition": "dependent_values"}
     ]

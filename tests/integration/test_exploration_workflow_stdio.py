@@ -119,6 +119,7 @@ def test_complete_workflow_survives_restart_and_batch_retry(tmp_path: Path) -> N
                     "scope": {
                         "environment": "fictional disposable helpdesk fixture",
                         "statement": "The user authorizes read and update checks on the synthetic ticket editor only.",
+                        "restriction_resolution": "represented_by_structured_scope",
                         "targets": [
                             {
                                 "label": "Ticket editor",
@@ -554,6 +555,7 @@ def test_minimal_scope_normalizes_open_terms_and_resume_is_explicit(
                     "scope": {
                         "environment": "disposable local fixture",
                         "statement": "The user authorizes checks on this fictional widget only.",
+                        "restriction_resolution": "represented_by_structured_scope",
                         "targets": [
                             {
                                 "label": "Widget renderer",
@@ -656,6 +658,7 @@ def test_eight_investigation_batch_uses_one_outcome_and_finish_call(
                     "scope": {
                         "environment": "fictional disposable profile fixture",
                         "statement": "The user authorizes edits to the synthetic profile fixture only.",
+                        "restriction_resolution": "represented_by_structured_scope",
                         "targets": [
                             {
                                 "label": "Synthetic profile",
@@ -750,6 +753,7 @@ def test_eight_investigation_batch_uses_one_outcome_and_finish_call(
         )
         low_scope = {
             "environment": "fictional disposable profile fixture",
+            "narrative_resolution": "represented_by_structured_scope",
             "targets": [
                 {
                     "id": "synthetic_profile",
