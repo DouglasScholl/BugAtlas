@@ -382,5 +382,5 @@ Record the full SHA and branch availability. Describe staged and unstaged change
 - Implemented: additive manifest/digest, explicit conflict/ambiguity enforcement, per-target component discovery without operation expansion, linked-resume digest comparison, legacy protections, checkpoint/export/import preservation, authorization Skill guidance and package sync.
 - Validation: full suite 373 passed in 323.76s at 88% package coverage. Ruff, format, strict Mypy, Skills/fixtures/catalog/rules, resource sync, release metadata, template, 639-path collision, wheel/sdist validation and outside-checkout smoke passed. No browser, agent trial, official benchmark or real session database was used.
 - Pilot control: `docs/THIRD_PILOT.md` SHA-256 is unchanged at `09fd882c41d317ead85bf6453a3f4d7f2cffd5edc875fd23a10545a46ba4b1c4`.
-- Remaining: commit/push, open the private PR, hosted checks and independent review. See [TASK-028 handoff](HANDOFF.md#task-028--authorization-hardening).
-- Next: monitor review/checks, fix valid findings, and stop before Phase 09.4.8.3.
+- Delivery: commit `8469f7c15b608d00dc3c9b2dba8578631babda45` is pushed to private [PR #31](https://github.com/DouglasScholl/BugAtlas/pull/31); the template workflow is queued. Other hosted checks and independent review are pending; no independent reviewer is configured/requested yet.
+- Next: monitor review/checks, fix valid findings, keep unmerged until required checks and independent review allow, and stop before Phase 09.4.8.3.
