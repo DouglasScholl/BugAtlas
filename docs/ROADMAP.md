@@ -32,6 +32,7 @@ The GitHub repository must stay private until the project owner explicitly autho
 | 09.4.8.2 | Authorization Hardening (IMP-031 / TASK-028) | Preserve request-recorded authorization manifests, reject structured conflicts and unresolved restrictions, support explicitly scoped component discovery, and retain legacy compatibility without claiming human approval or external enforcement. No browser/agent trials or Phase 09.4.8.3. |
 | 09.4.8.3 | MCP Contract Usability (IMP-029/030 / TASK-029) | Make initialization requirements, input constraints, diagnostics, candidate eligibility, oracle provenance and evidence handles usable through public contracts. Preserve IMP-031 guarantees, Skills Only compatibility and unresolved omitted/null observation behavior. Validate with official SDK STDIO and temporary SQLite; no browser or agent trials. |
 | 09.4.8.4 | Exploration Lifecycle (IMP-032/034 / TASK-030) | Separate session/investigation/opportunity completion, incomplete discovery, remaining effort and actual termination; integrate bounded deterministic discovery into the adaptive planner; expose cross-batch observation IDs; require explicit acknowledgment of known unresolved work while allowing justified early completion. Preserve IMP-031 and legacy contracts. |
+| 09.4.8.5 | Telemetry and Accounting (IMP-033 / TASK-032) | Record bounded server-observed MCP dispatch metadata separately from agent-reported interactions and explicit host/agent measurements. Preserve missing statuses, session/authorization guarantees and frozen benchmark records. No Inspector UI or browser integration. See [telemetry](TELEMETRY.md). |
 ## Phase 09 work tracking
 
 Phase 09.2 is TASK-009 and Phase 09.3 is TASK-010 on
@@ -69,3 +70,9 @@ Engine remain deferred roadmap items; this phase does not implement them.
 Phase 09.4.8.4 addresses IMP-032/034 only. Lifecycle status and discovery uncertainty are
 additive; completing registered work never implies product-wide exploration completion.
 The existing adaptive planner and high-level MCP workflow remain the planning path.
+
+Phase 09.4.8.5 (TASK-032) addresses IMP-033. Server-observed calls, explicit external
+reports, agent-reported investigation interactions, outcomes and coverage remain distinct.
+Its local telemetry database is separate from revisioned sessions. It does not retroactively
+validate pilot counts, change benchmark protocols, observe browser tools or expose an
+Inspector UI.

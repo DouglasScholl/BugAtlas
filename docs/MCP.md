@@ -19,6 +19,7 @@ client or the [SDK demo](../scripts/demo-mcp.py) to connect.
 | `--root` | `BUGATLAS_ROOT` | bundled read-only catalog |
 | `--index` | `BUGATLAS_INDEX` | platform user cache, namespaced by catalog |
 | `--session-store` | `BUGATLAS_SESSION_STORE` | platform user data directory |
+| `--telemetry-store` | `BUGATLAS_TELEMETRY_STORE` | beside the session store |
 | `--log-level` | `BUGATLAS_LOG_LEVEL` | `WARNING` |
 | `--default-limit` | `BUGATLAS_DEFAULT_LIMIT` | 5 |
 | `--max-limit` | `BUGATLAS_MAX_LIMIT` | 20 |
@@ -36,6 +37,11 @@ The installed wheel includes Python modules, catalog, schemas, rules, and skill 
 No path override is needed for ordinary use. Set explicit `--root`, `--index`, or
 `--session-store` paths only for advanced configuration. See the platform-specific writable
 locations and migration contract in the [installation guide](INSTALLATION.md).
+
+The telemetry database is separate from the revisioned session database and can be
+overridden independently. BugAtlas call counts reflect requests that reach server
+dispatch; external browser/network/console activity remains host-reported or unavailable.
+See [metric definitions, privacy and retention](TELEMETRY.md).
 
 The dependency is the official Python SDK's bundled FastMCP. The lockfile resolves
 `mcp==1.30.0`. The separate FastMCP distribution has its own release line.

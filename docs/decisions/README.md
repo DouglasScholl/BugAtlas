@@ -35,3 +35,4 @@ Keep historical ADRs. Link old and new records when replacing a decision and upd
 - [ADR 0022 — Benchmark integration and operator workflow](0022-benchmark-integration-and-operator-workflow.md)
 - [ADR 0023 — Authorization manifest and scoped discovery](0023-authorization-manifest-and-scoped-discovery.md)
 - [ADR 0024 — Exploration lifecycle and discovery guidance](0024-exploration-lifecycle-and-discovery.md)
+- [ADR 0025 — Local provenance-aware telemetry](0025-local-provenance-aware-telemetry.md)
