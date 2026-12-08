@@ -1,0 +1,130 @@
+# MCP contract regression baseline — Phase 09.4.8.1
+
+## Purpose and provenance
+
+This is a reproducible **pre-correction characterization**, not a desired contract.
+It carries forward the synthetic findings in [MCP_CONTRACT_AUDIT.md](MCP_CONTRACT_AUDIT.md)
+and keeps every future acceptance scenario explicitly pending. No runtime, public schema,
+Agent Skill, knowledge pattern, pilot configuration, or real session database was changed.
+
+| Baseline item | Pinned value |
+| --- | --- |
+| Fetched `origin/main` | `658cb20f2dc91f558ab9585a2320aa9335f23722` (PR #29 merge) |
+| Audit runtime under test | `55663980ef73ed18c4138770c354536d9747b00d` (PR #28 merge; PR #29 changes are documentation only) |
+| Skills | No numeric version; six-skill content revision `059c021` (IMP-028); combined PR head `2ad7276` |
+| Knowledge catalog | Taxonomy/content `1.0.0`; RECOV-009, RECOV-010 and HEUR-026 each `1.0.0`, introduced at `7a426df` |
+| Official MCP client | Locked Python SDK `mcp==1.30.0` |
+| Runtime | Linux, CPython 3.12.14 (as recorded by the audit) |
+| Persistence | Per-test temporary SQLite index/session files only |
+| Existing third-pilot protocol | `docs/THIRD_PILOT.md`, SHA-256 `09fd882c41d317ead85bf6453a3f4d7f2cffd5edc875fd23a10545a46ba4b1c4` (unchanged) |
+
+Rebuild and validate from a checkout of this revision with:
+
+```sh
+uv sync --locked
+UV_CACHE_DIR=/tmp/bugatlas-uv-cache uv run --locked pytest -q tests/integration/test_contract_regression_baseline_stdio.py tests/integration/test_exploration_workflow_stdio.py
+```
+
+The fixture processes use the installed `bugatlas mcp serve --transport stdio` executable,
+`ClientSession` from the official SDK, and temporary SQLite paths. The suite does not use a
+browser, an agent host, Almost Works materials, a user session store, or the official benchmark.
+The existing pilot protocol and configuration are left byte-for-byte unchanged.
+
+## Verified current behavior and future acceptance
+
+All cases below are fictional. A pending criterion describes a later corrective phase; it is
+not asserted as current behavior. Evidence of unchanged state is required for rejected writes.
+
+| Case and improvement | Current server behavior and advertised contract | Rejection state evidence | Future acceptance criteria | Security / compatibility implications |
+| --- | --- | --- | --- | --- |
+| High-level label vs low-level target ID — IMP-029 | `start_exploration` accepts human `label` and canonicalizes an internal ID. Low-level `Target.id` requires `^[a-z][a-z0-9_]{0,63}$`; labels, hyphenated values, UUIDs and URLs are not equivalent IDs. | Existing low-level validation and workflow tests; rejected writes validate before creation. | Descriptions distinguish labels from internal IDs; high and low level variants have examples and clear errors. | Additive description/schema guidance; never reinterpret persisted IDs. |
+| Conditional start/resume fields — IMP-029 | MCP JSON Schema marks fields optional; runtime requires objective, explicit scope and request ID for start, and only mode + session ID for resume. | New characterization asserts schema-valid `{mode: start}` is rejected and temporary session table remains empty before a corrected request succeeds. | Advertised input represents conditional requirements; valid start and resume succeed, invalid combinations clearly identify required fields. | Preserve request envelope and make schema evolution additive. |
+| Sanitized URL/text — IMP-030 | Schema permits ordinary bounded strings, but `Text`/`Label` runtime validators reject URLs (`://`), credentials, controls and line breaks. | Audit synthetic rejected writes occur before persistence; no raw sensitive input should appear in diagnostics. | Public constraints or safe descriptions explain rejected text; diagnostics identify field/rule without echoing secrets. | Keep sanitization; do not weaken input security to match an incomplete schema. |
+| Evidence handles with dots, slashes, length — IMP-030 | `Evidence.reference` is 1–80 chars matching `^[A-Za-z0-9][A-Za-z0-9_-]*$`; schema/diagnostic currently gives a generic string expectation. | Audit observed session revision unchanged at 4 after `.playwright-mcp/page-1`; `page_1` then succeeded. | Advertise regex and bounds; actionable path and a safe handle example; rejected outcome has no receipt/state change. | Retain opaque sanitized handles; additive diagnostics only. |
+| Candidate without persisted investigation — IMP-030 | Syntactically valid candidate ID can be rejected as `investigation_not_found` unless linked investigation is persisted in this session. | Audit observed revision 4 and no receipt after rejection. | Candidate readiness and registration prerequisites are explicit; usable candidate can be registered or recovery steps identify the right persisted investigation. | Do not treat planner visibility as durable authorization or investigation. |
+| Literal `oracle_source` — IMP-030 | A confirmed outcome's finding must repeat the recorded oracle source exactly; paraphrase passes the input schema but fails service validation. | Audit observed revision 5 unchanged after paraphrase; exact saved source succeeded at revision 6. | Explain retrieval/copy path and literal comparison before write; preserve provenance check. | Keep source binding strict; avoid semantic guessing. |
+| Cross-batch relationships — IMP-034 | `observation_keys` resolve only within the current submitted batch. `observation_ids` can refer to saved observations in the session, but high-level responses return counts rather than a discoverable ID catalog. | Rejected unknown IDs/keys must leave revision and relationship count unchanged. | Public workflow exposes safe stable IDs or an equivalent lookup and clearly demonstrates linking a later observation to an earlier batch. | Additive response/data support; preserve session ownership checks and reject foreign IDs. |
+| Free-form facts vs canonical taxonomy — IMP-029/030 | Context `facts` and hypothesis facts are maps of canonical `Fact` keys to enumerated `Origin` values. Free-form facts are rejected; descriptive prose belongs in summary/questions/observations. | Existing model validation prevents write; characterization verifies no revision increase for invalid taxonomy. | Descriptions point free-form notes to text fields and enumerate accepted taxonomy; recovery is clear. | Keep canonical taxonomy for machine-readable facts; do not silently coerce arbitrary keys. |
+| Unknown target/component/operation — IMP-031/034 | Structured session allowlist is enforced. Unknown or out-of-scope observation references fail with `out_of_scope`; unknown functionality is not automatically added. | Audit and existing scope tests inspect revision after rejection; no write is accepted. | Remain fail-closed; distinguish already authorized discovery from genuinely new scope and provide explicit approval path. | No automatic authorization expansion. |
+| Contradictory structured permission and narrative prohibition — IMP-031 | Narrative statement/exclusion text is stored but not semantically interpreted. Structured allowed operation can remain permitted despite prose such as “do not delete profile records”; canonical structured exclusions are enforced. | Synthetic audit fixture showed accepted observation and persisted narrative alongside unchanged allowlist. This is a current enforcement limitation, not acceptable policy. | Detect explicit structured allow/deny conflicts and reject them; preserve immutable approved manifest/provenance across recovery and handoff; no automatic scope expansion; discover within already authorized operations; require explicit approval for new targets/operations. | Never blindly infer policy from natural language or relax scope validation. Preserve historical session compatibility and distinguish recorded text from enforced permissions. |
+| Stop with no actionable registered surface — IMP-032/034 | Checkpoint may recommend `stop` when no actionable opportunity is registered, even if the product may have unknown functionality. | Synthetic audit had zero registered opportunities; the recommendation did not prove product exploration was complete. | Report registered work, unresolved gaps, unknown surface areas and budgets separately; never infer global exhaustion from an empty denominator. | Keep current status/lifecycle meanings readable; add fields/text additively. |
+| Interactions vs browser calls — IMP-033 | Investigation `interactions` are values reported by the agent. BugAtlas does not observe Playwright calls. Reported pilot totals (about 23 vs 47) cannot be reconciled. | No rejected write is implicated; these are distinct measurement sources. | Report Browser calls, BugAtlas MCP calls and per-investigation interactions separately, with source, period and missing/unknown status; do not infer external calls. | Preserve historical values as self-reported; missing telemetry is not zero. |
+| `explore_next` omitted or null observations — unresolved | Advertised schema accepts omission and `null`; current STDIO server accepts both. The pilot rejection remains unexplained. | New test confirms both calls leave revision unchanged; this is a successful no-op, not a rejected write. | Keep uncertainty until host/version/original payload evidence exists; do not invent a cause. | No behavior change is proposed from this evidence alone. |
+
+### Authorization acceptance checklist (pending)
+
+- Explicit allow/deny conflicts fail closed.
+- Authorization provenance is immutable and tied to the approved structured manifest.
+- Recovery and handoff preserve all approved restrictions; absent or altered manifests require approval.
+- No path automatically adds targets, components, operations, or conditions to scope.
+- Discovery within operations already authorized remains possible and records unknowns as observations.
+- Any genuinely expanded target or operation requires explicit approval before use.
+- Natural-language restrictions are retained as context, not blindly parsed as executable policy.
+
+## Agent-facing scripted journey and measurements
+
+`tests/integration/test_exploration_workflow_stdio.py::test_complete_workflow_survives_restart_and_batch_retry`
+is a **scripted contract fixture**, not an agent trial. It uses a fictional helpdesk ticket editor,
+starts with incomplete functional context, uses the human label “Ticket editor”, records observations,
+generates and registers a ready candidate, rejects a stale/revision-conflict request, recovers, records
+batched outcomes, and completes with unresolved work acknowledged. Its observed fixture counters are:
+
+| Measurement | Scripted value |
+| --- | ---: |
+| BugAtlas MCP calls | 24 |
+| Rejected calls | 7 |
+| Recovery calls after rejection | 3 (corrected outcome batch, corrected batch after revision/atomic rejections, unresolved-gap acknowledgment) |
+| Request payload bytes | 9,946 |
+| Response payload bytes | 66,194 |
+| Default shortlist response bytes | 5,657 (limit 16,526) |
+| Candidate-detail response bytes | 3,308 (limit 16,526) |
+| Registered candidates | 3 |
+| Scripted MCP-call latency sum | 1,369.45 ms (environment-specific; not an agent-performance measure) |
+| Investigation interactions | 12 agent-reported total (4 for each of 3 outcomes) |
+| Browser calls | 0; no browser was run |
+
+The test prints exact call/rejection and request/response byte totals when run; recovery calls are
+counted from its explicit sequence of corrected requests. Totals above came from one local run.
+Do not treat scripted counters, fictional
+outcomes or payload size as autonomous agent performance, token savings, usability evidence, or bug
+discovery effectiveness. The separate cross-domain scripted fixture is likewise not an agent trial.
+The 12 investigation interactions are explicitly separate from the 0 browser calls and 24 MCP calls.
+
+## Test-to-improvement map
+
+| Test / artifact | Characterizes |
+| --- | --- |
+| `test_contract_regression_baseline_stdio.py::test_schema_valid_start_rejection_has_no_persisted_session` | IMP-029 schema/runtime conditional start mismatch, no-state rejection and corrected human-label request |
+| `test_contract_regression_baseline_stdio.py::test_low_level_ids_are_canonical_while_workflow_uses_labels` | IMP-029 low-level `Key` versus high-level human label; invalid ID leaves the session store empty |
+| `test_contract_regression_baseline_stdio.py::test_explore_next_omitted_and_null_observations_are_accepted` | Unresolved omitted/null pilot finding over real STDIO |
+| `test_contract_regression_baseline_stdio.py::test_url_scope_statement_is_schema_valid_but_rejected_before_write` | IMP-030 sanitized URL despite advertised schema validity; no-state rejection followed by a corrected request |
+| `test_contract_regression_baseline_stdio.py::test_structured_scope_and_narrative_exclusion_are_not_equivalent` | IMP-031 narrative restriction remains non-executable; unknown target, component and operation remain rejected with unchanged revision |
+| `test_contract_regression_baseline_stdio.py::test_context_facts_reject_free_form_keys_without_revision_change` | IMP-029 canonical fact taxonomy rejects free-form keys without a write |
+| `test_contract_regression_baseline_stdio.py::test_observation_keys_do_not_resolve_across_batches` | IMP-034 cross-batch keys are rejected and the session revision remains unchanged |
+| `test_contract_regression_baseline_stdio.py::test_checkpoint_stop_means_no_registered_opportunity_not_product_exhaustion` | IMP-032/034 checkpoint recommends `stop` with zero registered seeds despite a multi-component, multi-operation scope; this does not establish product exhaustion |
+| `test_contract_regression_baseline_stdio.py::test_confirmed_finding_requires_literal_recorded_oracle_source` | IMP-030 paraphrased `oracle_source` is rejected without a write; copying the persisted source succeeds |
+| `test_exploration_workflow_stdio.py::test_complete_workflow_survives_restart_and_batch_retry` | IMP-030 unregistered candidate and evidence dot/slash/length failures, corrected batch, state preservation and call/payload metrics |
+| `test_exploration_workflow_stdio.py` | IMP-029 workflow labels/normalization, IMP-030 recovery and batch candidate lifecycle, IMP-032 unresolved finish, call and payload instrumentation |
+| `test_session_stdio_regression.py`, `test_session_mcp.py`, `test_sessions.py` | Low-level identifiers, structured scope enforcement, evidence/outcome/finding/session persistence and domain validation |
+| Existing service/integration tests and audit record | IMP-033 interactions are agent-reported rather than browser-call telemetry |
+| Pending future acceptance | IMP-031 immutable authorization provenance through recovery/handoff and explicit approval transitions; IMP-032 distinct stop/budget meanings; IMP-034 discoverable persisted observation IDs and bounded unknown-function discovery |
+
+The audit's one-off temporary repro scripts were not carried forward. The maintained SDK/STDIO suite
+now reproduces the principal input, state and recovery limitations with durable fictional cases;
+service-level oracle and termination findings remain mapped to existing integration coverage.
+Authorization provenance across future recovery/handoff and explicit approval for expanded scope are
+future acceptance requirements, not current capabilities or passing tests. Future fixes must update
+these characterizations and add acceptance tests without weakening assertions.
+
+## Remaining uncertainties and exclusions
+
+- Original pilot requests, exact host SDK version and per-call traces remain unavailable. No reproduced
+  payload is represented as an original pilot request.
+- The reported `explore_next` rejection has no current server reproduction with omitted or null
+  observations; host, version, envelope and request differences remain unknown.
+- Candidate persistence, exact oracle source, rejection counts and interaction totals from the pilot
+  cannot be mapped to individual calls.
+- No browser calls or real agent trials were run. No Almost Works source, data, challenge, solution or
+  ground truth was accessed; no official benchmark ran; no UI or runtime fix was made.
+- Hosted checks and independent review are pending for this branch until a PR is opened. Merge remains
+  gated on required checks and independent review.

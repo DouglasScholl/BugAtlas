@@ -1,5 +1,14 @@
 # Checkpoints
 
+## TASK-027 — MCP contract regression baseline
+
+- Base — `origin/main` `658cb20f2dc91f558ab9585a2320aa9335f23722`, including PR #29; audited runtime `55663980ef73ed18c4138770c354536d9747b00d`.
+- Revisions recorded — Agent Skills `059c021` / combined head `2ad7276`; catalog taxonomy/content `1.0.0`, RECOV-009/010 and HEUR-026 content `1.0.0`; official SDK `mcp==1.30.0`.
+- Work — official real-STDIO fixtures and report created; no production code/schema/Skill/catalog/pilot changes. The report marks current behavior, pending acceptance, security/compatibility effects and unresolved audit-only evidence.
+- Validation — full suite 371 passed in 280.15 s on Linux CPython 3.12.14 at 88% package coverage; 13 focused STDIO/workflow tests passed. Ruff check/format, strict Mypy (`src benchmark`), template, 637-path collision scan, six-Skill and catalog (102 patterns/26 heuristics) validators passed. Hosted checks and independent review remain pending.
+- Scripted journey metrics — 24 BugAtlas MCP calls, 7 rejected, 3 recovery calls, 9,946 request bytes, 66,194 response bytes, 5,657-byte shortlist, 3,308-byte detail, 3 candidates and 12 agent-reported investigation interactions. Browser calls were 0 because none were run; scripted metrics do not establish agent performance.
+- Next — review and commit the diff, push and open the private PR. Do not proceed to Phase 09.4.8.2.
+
 ## TASK-024 — Benchmark integration and validation
 
 - Date — 2026-12-07.

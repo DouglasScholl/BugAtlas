@@ -90,5 +90,9 @@ implemented in this diagnostic phase. The pilot reports are not original request
 | IMP-033 | Session interaction counters are agent-reported per investigation; BugAtlas does not directly see Playwright calls, so 23 recorded versus 47 browser calls cannot be reconciled from current data. | Preserve source and missingness for Browser, BugAtlas MCP and investigation interaction counters as separate measurements. | Test omitted versus zero telemetry, call failures/inspections and report aggregation; do not infer external calls. |
 | IMP-034 | Coverage and recommendations depend on recorded surfaces and do not enumerate all unknown application functionality. | Offer bounded discovery for authorized but unobserved functionality and show unknown areas without granting new permissions. | Test discovery with zero/multiple surfaces, remaining/exhausted budgets, and newly found but unauthorized components/targets. |
 
+Phase 09.4.8.1 records the audited behavior and separates passing characterizations from
+future acceptance criteria in the [MCP contract regression baseline](MCP_CONTRACT_REGRESSION_BASELINE.md).
+The baseline does not close or downgrade IMP-029–034; corrective implementation remains pending.
+
 Priority, modules, compatibility, acceptance criteria and regression requirements are
 specified in the [MCP contract audit](MCP_CONTRACT_AUDIT.md#ações-corretivas-propostas-backlog-não-implementação).

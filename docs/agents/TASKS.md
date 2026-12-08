@@ -29,6 +29,7 @@ Allocate sequential IDs such as `TASK-001` in coordination with task owners. Use
 | [TASK-023](#task-023--analytics-and-reporting) | Analytics and reporting (Phase 09.5-P3) | High | `REVIEW` | Current session | `feat/benchmark-analytics-reporting` | 2026-12-07 |
 | [TASK-024](#task-024--benchmark-integration-and-validation) | Benchmark integration and validation (Phase 09.5-P4) | High | `REVIEW` | Current session | `test/benchmark-integration-validation` | 2026-12-07 |
 | [TASK-025](#task-025--runtime-observability-and-silent-failure-detection) | Runtime observability and silent failure detection (IMP-028) | High | `IN_PROGRESS` | Current session | `feat/runtime-observability` | 2026-12-07 |
+| [TASK-027](#task-027--mcp-contract-regression-baseline) | MCP contract regression baseline (Phase 09.4.8.1) | High | `REVIEW` | Current session | `phase-09.4.8.1-contract-regression` | 2026-12-08 |
 
 ## TASK-001 — Repository bootstrap
 
@@ -344,3 +345,13 @@ Markdown lacks atomic claiming. Coordinate claims through the Orchestrator. For 
 - Delivery — documentation/backlog/handoff only. Use Conventional Commits without AI co-authorship trailers; push a dedicated private branch and open a PR. Merge only after required checks and independent review permit.
 - Status — audit/backlog delivered in commit `368b0e9`; official SDK/STDIO reproductions and four selected integration files report 80 passing tests on Linux CPython 3.12.14. `python3 -I scripts/validate-template.py` and `git diff --check` pass. Private [PR #29](https://github.com/DouglasScholl/BugAtlas/pull/29) is open; all eight hosted checks pass. No independent review is recorded.
 - Next action — obtain authorized independent review; keep PR #29 unmerged until review permits. Do not implement IMP-029–034 in this task.
+
+## TASK-027 — MCP contract regression baseline
+
+- Scope — Phase 09.4.8.1. Turn verified synthetic findings from the MCP contract audit into permanent official-SDK STDIO characterizations and an agent-facing regression baseline before corrective implementation. Preserve runtime, public schemas, Skills, knowledge patterns, the pilot configuration and repository privacy. Do not inspect Almost Works, use real session databases, run browser/agent trials or execute the official benchmark.
+- Base — fetched and verified `origin/main` at `658cb20f2dc91f558ab9585a2320aa9335f23722`, PR #29 merge. Audited runtime baseline is `55663980ef73ed18c4138770c354536d9747b00d` (documentation-only PR #29 afterward).
+- Pinned revisions — six Agent Skills revision `059c021` (combined PR head `2ad7276`); catalog taxonomy/content `1.0.0`, with RECOV-009, RECOV-010 and HEUR-026 at `1.0.0` from `7a426df`; Python SDK `mcp==1.30.0`.
+- Artifacts — [MCP contract regression baseline](../MCP_CONTRACT_REGRESSION_BASELINE.md), official STDIO characterization tests, and updates to IMP backlog, roadmap, task board, project state, checkpoint and handoff. Existing official-SDK workflow fixture retains its call/payload counters and represents scripted contract use only, not autonomous agent performance.
+- Validation — Linux CPython 3.12.14: full suite 371 passed in 280.15 s at 88% package coverage; 13 focused SDK/STDIO workflow tests passed. Ruff check/format, strict Mypy (`src benchmark`), template, 637-path collision, six-Skill and 102-pattern/26-heuristic catalog validators passed. Hosted checks and independent review pending. Temporary SQLite only; no browser or real agent trial.
+- Delivery — use atomic Conventional Commits without AI co-authorship trailers; push a dedicated branch and open a private PR. Keep repository private; merge only when required checks and independent review allow.
+- Next action — commit, push and open the PR; monitor hosted checks and independent review. Do not proceed to Phase 09.4.8.2.
