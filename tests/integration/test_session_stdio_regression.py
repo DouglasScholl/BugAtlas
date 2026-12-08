@@ -477,9 +477,10 @@ def test_maximum_authorized_discovery_targets_over_official_stdio(
             assert final_checkpoint["session"]["revision"] == revision
             assert final_checkpoint["session"]["status"] == "active"
             assert final_checkpoint["scope"] == checkpoint["scope"]
-            assert final_checkpoint["authorization_manifest"] == checkpoint[
-                "authorization_manifest"
-            ]
+            assert (
+                final_checkpoint["authorization_manifest"]
+                == checkpoint["authorization_manifest"]
+            )
         finally:
             await close(transport, client)
 
