@@ -27,6 +27,8 @@ Use the [handoff template](../../templates/HANDOFF.md) to record a transfer. Kee
 | TASK-024 | [Benchmark integration and validation](#task-024--benchmark-integration-and-validation) | `test/benchmark-integration-validation` | 2026-12-07 |
 | TASK-025 | [Runtime observability and silent failure detection](#task-025--runtime-observability-and-silent-failure-detection) | `feat/runtime-observability` | 2026-12-07 |
 | TASK-026 | [MCP contract audit](#task-026--mcp-contract-audit) | `docs/mcp-contract-audit` | 2026-12-08 |
+| TASK-032 | [Telemetry and accounting](#task-032--telemetry-and-accounting) | `feat/exploration-telemetry` | 2026-12-08 |
+| TASK-033 | [Post-pilot integrated validation](#task-033--post-pilot-integrated-validation) | `test/post-pilot-integration-validation` | 2026-12-08 |
 
 ## TASK-001 — Repository bootstrap
 
@@ -404,3 +406,14 @@ Use the [handoff template](../../templates/HANDOFF.md) to record a transfer. Kee
 - Availability and policy — Actions is owner-disabled. Hosted Python 3.13/3.14 and Windows/macOS validation are unavailable here. Workflow files, branch protections and repository privacy were not changed. No independent review is recorded until a reviewer submits one; merge remains gated on independent review and the approved temporary policy.
 - Delivery — private [PR #35](https://github.com/DouglasScholl/BugAtlas/pull/35) is open against `main` on `feat/exploration-telemetry`; review-fix commit `16da11de6818a511dca96cfbe29cfe0a9d7dccca` is pushed and its automated P2 thread is resolved. Independent human review remains pending. Owner-disabled Actions prevents hosted checks; keep the PR unmerged until approved policy permits.
 - Next — obtain independent review and address further findings if submitted. Do not proceed to Phase 09.4.8.6.
+
+## TASK-033 — Post-pilot integrated validation
+
+- Task/base — [TASK-033](TASKS.md#task-033--post-pilot-integrated-validation), Phase 09.4.8.6. Branch `test/post-pilot-integration-validation`, based on verified PR #35 merge `fc4edae8c7ea04bd0f9208d4cd6ba23dad823b13`; fix `16da11de6818a511dca96cfbe29cfe0a9d7dccca` is included.
+- Goal — validate post-pilot hardening through official SDK STDIO and temporary SQLite, assess contract/Skill/install readiness, preserve uncertainty, and prepare a separate future pilot runbook. No browser, agent, Almost Works, real session DB, or official benchmark execution.
+- Artifacts — [integrated validation](../POST_PILOT_VALIDATION.md), [post-hardening pilot runbook](../POST_HARDENING_PILOT_RUNBOOK.md), task/checkpoint updates. `docs/THIRD_PILOT.md` remains unchanged.
+- Validation — Linux CPython 3.12.14: full suite 401 passed in 313.88 s at 87%; 19 focused SDK/STDIO tests passed. Ruff, format, strict Mypy, Skills/catalog/rule/package-resource/template/release/collision validators, package builds, isolated install/doctor/MCP smoke and forced reinstall passed. Detailed commands and evidence are in the validation report.
+- Measurement limits — 24-call contract workflow: 7 intentional negative tests, zero unexpected rejections, three recoveries, four supplemental low-level calls, 10,005 request and 79,030 response bytes. Scripted measurements are not autonomous-agent performance or token savings. Original omitted/null observations rejection remains unresolved because current STDIO accepts both and original traces are missing.
+- Readiness — NO-GO pending independent human review, hosted/platform checks, pilot-host live schemas and approval of an isolated disposable target. Actions remains owner-disabled. Equivalent control and official benchmark remain separate pending work.
+- Delivery — commits `7c26b95` and `a5e8e4c6910e2f31c62e4106774548fb174bf156` are pushed to private [PR #36](https://github.com/DouglasScholl/BugAtlas/pull/36), open and unmerged. No reviews, inline threads or commit statuses are recorded.
+- Next — obtain independent human review and address findings; retain the NO-GO pilot decision until outstanding host/platform gates pass. Do not start the pilot, benchmark or Phase 09.4.9.

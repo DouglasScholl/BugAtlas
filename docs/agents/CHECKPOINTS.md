@@ -50,6 +50,7 @@ Use the [checkpoint template](../../templates/CHECKPOINT.md) after planning, fun
 | TASK-019 | [Agent Skills Refactoring](#task-019--agent-skills-refactoring) | `refactor/observation-driven-agent-skills` | 2026-12-07 |
 | TASK-023 | [Analytics and reporting](#task-023--analytics-and-reporting) | `feat/benchmark-analytics-reporting` | 2026-12-07 |
 | TASK-032 | [Telemetry and accounting](#task-032--telemetry-and-accounting-implementation-checkpoint) | `feat/exploration-telemetry` | 2026-12-08 |
+| TASK-033 | [Post-pilot integrated validation](#task-033--post-pilot-integrated-validation-checkpoint) | `test/post-pilot-integration-validation` | 2026-12-08 |
 
 Record the full SHA and branch availability. Describe staged and unstaged changes and worktree access. Publish the checkpoint on the authorized branch or in the official tracker. If a session stops unexpectedly, recover the most recent accessible checkpoint using the [protocol](PROTOCOL.md).
 
@@ -435,3 +436,17 @@ Record the full SHA and branch availability. Describe staged and unstaged change
 - Platform — GitHub Actions remains owner-disabled; no hosted Python 3.13/3.14, Windows or macOS checks ran. Workflows and protection settings were not changed. Independent review is pending. The repository remains private.
 - Review and delivery — automated P2 on PR #35 was fixed in `16da11de6818a511dca96cfbe29cfe0a9d7dccca`; the inline thread is resolved. Private [PR #35](https://github.com/DouglasScholl/BugAtlas/pull/35) is open. No independent human review or hosted status checks are recorded; Actions remains owner-disabled.
 - Next — address findings if submitted and obtain independent human review. Keep the PR open and unmerged until the approved temporary validation and review policy permits. Do not proceed to Phase 09.4.8.6.
+
+## TASK-033 — Post-pilot integrated validation checkpoint
+
+- Date — 2026-12-08.
+- Base — fetched `origin/main` at verified PR #35 merge `fc4edae8c7ea04bd0f9208d4cd6ba23dad823b13`; telemetry fix `16da11de6818a511dca96cfbe29cfe0a9d7dccca` is an ancestor. Branch `test/post-pilot-integration-validation`.
+- Scope — official SDK real-STDIO validation with fictional domains and temporary SQLite; contract and telemetry regression; six Skills, package and local quality gates; validation report and separate pilot runbook. No browser, agent, benchmark, real session database or Almost Works inspection.
+- Results — full suite 401 passed in 313.88 s at 87% coverage (5,779 statements); focused workflow/contract/telemetry tests 19 passed. Full command list, cross-domain and measurement records are in [POST_PILOT_VALIDATION.md](../POST_PILOT_VALIDATION.md).
+- Scripted measurements — 24 calls, 7 intentional negative/rejected calls, 0 unexpected rejects, 3 recovery attempts, 4 supplemental low-level calls, 10,005 request bytes and 79,030 response bytes. Eight investigations: 4 high-level calls vs 38 low-level. Six fictional domains: 30 calls and 24 outcomes. No browser calls. These are fixture measurements only.
+- Compatibility — all six Skills and packaged resources validate; 51 skill fixtures, catalog/rules, wheel/sdist, outside-checkout clean install, doctor, MCP STDIO, `uv tool install`, `uvx` and forced reinstall smoke pass. Hosted/platform limits and exact commands are reported in the validation report.
+- Frozen records — `docs/THIRD_PILOT.md` SHA-256 remained `09fd882c41d317ead85bf6453a3f4d7f2cffd5edc875fd23a10545a46ba4b1c4`. No browser/autonomous-agent trial or official benchmark.
+- Formatting — pre-existing base mismatch at `tests/integration/test_session_stdio_regression.py:480` was confirmed formatting-only and fixed in separate commit `7c26b95`.
+- Readiness — NO-GO pending independent review, hosted/platform checks, live pilot host schema/version verification and approved isolated target. Original omitted/null observations report remains unresolved; no cause inferred.
+- Delivery — commits `7c26b95` and `a5e8e4c6910e2f31c62e4106774548fb174bf156` are pushed to private [PR #36](https://github.com/DouglasScholl/BugAtlas/pull/36). The PR is open and unmerged; no reviews, inline threads or commit statuses are recorded yet.
+- Next — obtain independent review and address findings; keep Actions policy unchanged. Do not start the pilot, equivalent control, official benchmark or Phase 09.4.9.
