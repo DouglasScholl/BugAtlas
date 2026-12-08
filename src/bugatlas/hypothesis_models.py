@@ -27,7 +27,10 @@ class HypothesisQuery(BaseModel):
         str, StringConstraints(strip_whitespace=True, min_length=1, max_length=400)
     ]
     context: Query = Field(default_factory=Query)
-    facts: dict[Fact, Origin] = Field(default_factory=dict)
+    facts: dict[Fact, Origin] = Field(
+        default_factory=dict,
+        description="Enumerated canonical taxonomy fact keys and origin values. Free-form observations belong in context, entity, or text; arbitrary fact keys are not accepted.",
+    )
     entity: Annotated[str, StringConstraints(strip_whitespace=True, max_length=150)] = (
         ""
     )

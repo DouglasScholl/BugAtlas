@@ -80,18 +80,28 @@ async def _rejected(client: ClientSession, name: str, arguments: dict) -> dict:
     return diagnostic
 
 
-def test_schema_valid_start_rejection_has_no_persisted_session(tmp_path: Path) -> None:
+def test_start_schema_documents_conditional_fields_and_minimal_resume(
+    tmp_path: Path,
+) -> None:
     async def exercise() -> None:
         transport, client = await _connect(tmp_path)
         try:
             tools = await _tool_map(client)
-            # The advertised schema accepts this shape; the cross-field validator rejects it.
+            # Start requirements are now visible in the advertised schema and rejected pre-call.
             arguments = {"request": {"mode": "start"}}
-            Draft202012Validator(tools["start_exploration"].inputSchema).validate(
-                arguments
+            schema = tools["start_exploration"].inputSchema
+            assert not Draft202012Validator(schema).is_valid(arguments)
+            assert any(
+                definition.get("examples")
+                for definition in schema.get("$defs", {}).values()
             )
-            diagnostic = await _rejected(client, "start_exploration", arguments)
+            missing = await client.call_tool("start_exploration", arguments)
+            assert missing.isError
+            diagnostic = json.loads(missing.content[0].text)
             assert diagnostic["error"] == "invalid_arguments"
+            assert diagnostic["state_changed"] is False
+            assert "request.objective" in diagnostic["details"][0]["expected"]
+            assert "scope" in diagnostic["details"][0]["expected"]
             with sqlite3.connect(tmp_path / "sessions.sqlite3") as db:
                 assert db.execute("SELECT count(*) FROM sessions").fetchone()[0] == 0
 
@@ -100,6 +110,7 @@ def test_schema_valid_start_rejection_has_no_persisted_session(tmp_path: Path) -
                 "start_exploration",
                 {
                     "request": {
+                        "mode": "start",
                         "objective": "Explore a fictional greenhouse inventory panel.",
                         "request_id": "greenhouse-start",
                         "scope": {
@@ -118,6 +129,27 @@ def test_schema_valid_start_rejection_has_no_persisted_session(tmp_path: Path) -
             )
             assert started["status"] == "active"
             assert started["revision"] == 2
+            resumed = await _call(
+                client,
+                "start_exploration",
+                {
+                    "request": {
+                        "mode": "resume",
+                        "resume_session_id": started["session_id"],
+                    }
+                },
+            )
+            assert resumed["resumed"] is True
+            assert resumed["authorization_digest"] == started["authorization_digest"]
+            assert not Draft202012Validator(schema).is_valid(
+                {
+                    "request": {
+                        "mode": "resume",
+                        "resume_session_id": started["session_id"],
+                        "objective": "extra",
+                    }
+                }
+            )
         finally:
             await _close(transport, client)
 
@@ -140,6 +172,10 @@ def test_low_level_ids_are_canonical_while_workflow_uses_labels(
             assert not Draft202012Validator(tool.inputSchema).is_valid(arguments)
             response = await client.call_tool("create_test_session", arguments)
             assert response.isError
+            diagnostic = json.loads(response.content[0].text)
+            assert diagnostic["error"] == "invalid_arguments"
+            assert any("pattern" in item["expected"] for item in diagnostic["details"])
+            assert "local-app" not in json.dumps(diagnostic)
             with sqlite3.connect(tmp_path / "sessions.sqlite3") as db:
                 assert db.execute("SELECT count(*) FROM sessions").fetchone()[0] == 0
 
@@ -207,22 +243,32 @@ def test_explore_next_omitted_and_null_observations_are_accepted(
     asyncio.run(exercise())
 
 
-def test_url_scope_statement_is_schema_valid_but_rejected_before_write(
+def test_sanitized_scope_statement_constraints_are_public_and_rejected_prewrite(
     tmp_path: Path,
 ) -> None:
     async def exercise() -> None:
         transport, client = await _connect(tmp_path)
         try:
-            rejected = await _rejected(
-                client,
-                "start_exploration",
-                {
+            tool = (await _tool_map(client))["start_exploration"]
+            schema = tool.inputSchema
+            schema_text = json.dumps(schema)
+            assert "credential-like values" in schema_text
+            assert "not" in schema_text and "pattern" in schema_text
+            for index, statement in enumerate(
+                (
+                    "Authorized fixture: https://greenhouse.example.invalid",
+                    "Authorization: Bearer abcdef1234567890",
+                    "single line\nsecond line",
+                ),
+                start=1,
+            ):
+                arguments = {
                     "request": {
                         "objective": "Explore a fictional greenhouse inventory panel.",
-                        "request_id": "greenhouse-url-reject",
+                        "request_id": f"greenhouse-sanitized-{index}",
                         "scope": {
                             "environment": "fictional greenhouse fixture",
-                            "statement": "Authorized fixture: https://greenhouse.example.invalid",
+                            "statement": statement,
                             "targets": [
                                 {
                                     "label": "Inventory panel",
@@ -232,9 +278,37 @@ def test_url_scope_statement_is_schema_valid_but_rejected_before_write(
                             ],
                         },
                     }
-                },
+                }
+                assert not Draft202012Validator(schema).is_valid(arguments)
+                result = await client.call_tool("start_exploration", arguments)
+                assert result.isError
+                diagnostic = json.loads(result.content[0].text)
+                assert diagnostic["error"] == "invalid_arguments"
+                assert diagnostic["state_changed"] is False
+                assert statement not in json.dumps(diagnostic)
+            unsafe_label = {
+                "request": {
+                    "objective": "Explore a fictional greenhouse panel.",
+                    "request_id": "greenhouse-label-reject",
+                    "scope": {
+                        "environment": "fictional greenhouse fixture",
+                        "statement": "Read synthetic greenhouse rows.",
+                        "targets": [
+                            {
+                                "label": "https://private.example.invalid",
+                                "components": ["quantity editor"],
+                                "operations": ["update"],
+                            }
+                        ],
+                    },
+                }
+            }
+            assert not Draft202012Validator(schema).is_valid(unsafe_label)
+            unsafe_label_result = await client.call_tool(
+                "start_exploration", unsafe_label
             )
-            assert "message" in rejected or rejected["error"] == "invalid_arguments"
+            assert unsafe_label_result.isError
+            assert "private.example.invalid" not in str(unsafe_label_result.content)
             with sqlite3.connect(tmp_path / "sessions.sqlite3") as db:
                 assert db.execute("SELECT count(*) FROM sessions").fetchone()[0] == 0
             accepted = await _call(
@@ -243,7 +317,7 @@ def test_url_scope_statement_is_schema_valid_but_rejected_before_write(
                 {
                     "request": {
                         "objective": "Explore a fictional greenhouse inventory panel.",
-                        "request_id": "greenhouse-url-corrected",
+                        "request_id": "greenhouse-sanitized-corrected",
                         "scope": {
                             "environment": "fictional greenhouse fixture",
                             "statement": "Authorized read and update checks on synthetic rows.",
@@ -259,6 +333,73 @@ def test_url_scope_statement_is_schema_valid_but_rejected_before_write(
                 },
             )
             assert accepted["status"] == "active"
+        finally:
+            await _close(transport, client)
+
+    asyncio.run(exercise())
+
+
+def test_observation_scalar_sanitizer_is_advertised_and_redacted(
+    tmp_path: Path,
+) -> None:
+    async def exercise() -> None:
+        transport, client = await _connect(tmp_path)
+        try:
+            started = await _call(
+                client,
+                "start_exploration",
+                {
+                    "request": {
+                        "objective": "Explore a fictional catalog panel.",
+                        "request_id": "scalar-sanitizer-start",
+                        "scope": {
+                            "environment": "fictional catalog fixture",
+                            "statement": "Read synthetic catalog rows.",
+                            "targets": [
+                                {
+                                    "label": "Catalog panel",
+                                    "components": ["product list"],
+                                    "operations": ["read"],
+                                }
+                            ],
+                        },
+                    }
+                },
+            )
+            arguments = {
+                "request": {
+                    "session_id": started["session_id"],
+                    "expected_revision": started["revision"],
+                    "request_id": "scalar-sanitizer-reject",
+                    "observations": {
+                        "observations": [
+                            {
+                                "subject": "listed count",
+                                "target": "Catalog panel",
+                                "component": "product list",
+                                "operation": "read",
+                                "value": "Authorization: Bearer private-marker-token",
+                            }
+                        ]
+                    },
+                }
+            }
+            schema = (await _tool_map(client))["explore_next"].inputSchema
+            schema_text = json.dumps(schema)
+            assert '"not"' in schema_text and "credential-like" in schema_text
+            assert not Draft202012Validator(schema).is_valid(arguments)
+            result = await client.call_tool("explore_next", arguments)
+            assert result.isError
+            diagnostic = json.loads(result.content[0].text)
+            assert diagnostic["error"] == "invalid_arguments"
+            assert diagnostic["state_changed"] is False
+            assert "private-marker-token" not in json.dumps(diagnostic)
+            current = await _call(
+                client,
+                "get_test_session",
+                {"session_id": started["session_id"]},
+            )
+            assert current["revision"] == started["revision"]
         finally:
             await _close(transport, client)
 

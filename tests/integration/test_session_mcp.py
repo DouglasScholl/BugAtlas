@@ -232,7 +232,7 @@ def test_session_tool_contracts_and_safe_errors(tmp_path: Path) -> None:
             }
             assert {item["expected"] for item in missing["details"]} == {
                 "object",
-                "string",
+                "string; pattern `^[A-Za-z0-9][A-Za-z0-9_-]{0,99}$`",
             }
             diagnostic = await invalid(
                 "update_session_context",

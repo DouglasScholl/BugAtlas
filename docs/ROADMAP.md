@@ -30,6 +30,7 @@ The GitHub repository must stay private until the project owner explicitly autho
 | 09.4.7.2 | MCP Contract Audit (TASK-026) | Verify reported MCP contract findings using synthetic cases, official SDK STDIO and isolated SQLite; document uncertainties and corrective backlog IMP-029–034. PR #29 merged at `658cb20`. |
 | 09.4.8.1 | Contract Regression Baseline (TASK-027) | Preserve the audited runtime and skill/catalog revisions, turn findings into passing baseline characterizations, document future acceptance criteria and agent-facing scripted payload/call measures. No corrective behavior changes. |
 | 09.4.8.2 | Authorization Hardening (IMP-031 / TASK-028) | Preserve request-recorded authorization manifests, reject structured conflicts and unresolved restrictions, support explicitly scoped component discovery, and retain legacy compatibility without claiming human approval or external enforcement. No browser/agent trials or Phase 09.4.8.3. |
+| 09.4.8.3 | MCP Contract Usability (IMP-029/030 / TASK-029) | Make initialization requirements, input constraints, diagnostics, candidate eligibility, oracle provenance and evidence handles usable through public contracts. Preserve IMP-031 guarantees, Skills Only compatibility and unresolved omitted/null observation behavior. Validate with official SDK STDIO and temporary SQLite; no browser or agent trials. |
 ## Phase 09 work tracking
 
 Phase 09.2 is TASK-009 and Phase 09.3 is TASK-010 on
@@ -60,5 +61,6 @@ validation.
 Phase 09.4.8.1 (TASK-027) records the pre-correction MCP contract baseline, including
 official-SDK STDIO characterizations, pinned runtime/Skill/catalog revisions, recovery
 criteria, authorization requirements and scripted call/payload measurements. Phase
-09.4.8.2 implements only IMP-031 authorization preservation and scoped discovery. Do not
-proceed to Phase 09.4.8.3.
+09.4.8.2 implements IMP-031 authorization preservation and scoped discovery. Phase
+09.4.8.3 addresses IMP-029/030 only. Future Obsidian vault refinement and a Product Context
+Engine remain deferred roadmap items; this phase does not implement them.

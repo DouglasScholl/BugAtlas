@@ -36,6 +36,7 @@ from bugatlas.sessions.models import (
     Surface,
     Target,
     authorization_digest,
+    canonical_evidence_handle,
 )
 from bugatlas.sessions.models import TestResult as ResultWrite
 from bugatlas.sessions.service import SessionService
@@ -43,6 +44,20 @@ from bugatlas.sessions.store import SCHEMA_VERSION, SessionError, SessionStore
 
 ROOT = Path(__file__).resolve().parents[2]
 DIGEST = "a" * 64
+
+
+def test_playwright_evidence_handles_are_deterministic_and_session_scoped() -> None:
+    locator = r"C:\private\playwright\trace.zip"
+    session_one = "SES-" + "1" * 32
+    session_two = "SES-" + "2" * 32
+    first = canonical_evidence_handle(session_one, locator)
+    assert first == canonical_evidence_handle(session_one, locator)
+    assert first != canonical_evidence_handle(session_one, locator.replace("\\", "/"))
+    assert first != canonical_evidence_handle(session_two, locator)
+    assert len(first) <= 80
+    assert "/" not in first and "private" not in first
+
+
 EDIT = Surface(
     target="tickets",
     component="form",

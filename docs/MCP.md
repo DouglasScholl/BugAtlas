@@ -132,9 +132,12 @@ current revision, and an entity_id when an investigation or finding was created.
 an exact delivery retry, resend the identical request with its original ID. A revision
 conflict does not change state: retrieve get_session_checkpoint (optionally passing the
 last known revision), reconcile, then make a new intentional write with a new ID.
-Validation errors include the tool, safe field paths, correction guidance, retryability
-and state_changed: false. Correct the named field and retry once; do not loop. File
-transfer and deletion use the local CLI.
+Schema-validation errors include the tool, safe field paths, expected types and
+constraints, correction guidance and retryability. They report `state_changed: false`
+only when rejected before tool execution. Domain, authorization and revision errors keep
+distinct codes; runtime failures omit `state_changed` unless no-write behavior is proven.
+Correct the named field and retry once; do not loop. File transfer and deletion use the
+local CLI.
 [Tool names and arguments](../skills/exploratory-testing/references/session-mcp.md) · [Storage and contracts](SESSIONS.md)
 
 ### Compact exploration workflow
@@ -145,20 +148,27 @@ do not connect to or control a browser.
 
 | Tool | Contract |
 | --- | --- |
-| `start_exploration` | `request` with `mode="start"`, objective, explicit `scope` (`environment`, authorization `statement`, and one or more labeled targets with components and operations), optional budget/context/initial observations, and a stable request ID. Restriction-like narrative needs caller resolution; `discover_components` is a per-target opt-in. Use `mode="resume"` with `resume_session_id` and optionally the saved `expected_authorization_digest`. Returns a content digest, not proof of approval. |
+| `start_exploration` | Start requires objective, explicit `scope` (`environment`, authorization `statement`, and one or more targets with human-readable `label`, components and operations), and stable `request_id`; budget/context/initial observations are optional. Resume requires `mode="resume"` and `resume_session_id`, optionally `expected_authorization_digest`, and rejects start-only fields. Restriction-like narrative needs caller resolution; `discover_components` is a per-target opt-in. Returns a content digest, not proof of approval. |
 | `explore_next` | `request` with session ID, optional expected revision and request ID plus a batch of observations, optional focus and remaining candidate budget. Returns observation counts and up to three compact candidates by default. Supply `detail_candidate_id` to recover the complete candidate record. |
-| `record_outcomes` | `request` with session ID, expected revision, request ID and 1–20 outcomes. Each item identifies one persisted investigation or generated candidate, and carries outcome, observations, evidence handles, executed variations, interactions, effort, and optional validated defect report. A batch commits in one revision or rolls back in full. |
+| `record_outcomes` | `request` with session ID, expected revision, request ID and 1–20 outcomes. Each item identifies one in-progress persisted investigation, by `investigation_id`, or a same-session `candidate_id` whose response has `outcome_eligible: true`. Items carry outcome, observations, evidence handles, executed variations, interactions, effort, and optional validated defect report. A batch commits in one revision or rolls back in full. |
 | `finish_exploration` | `request` with session ID, expected revision and request ID, with optional `complete`, pagination, and `acknowledge_unresolved`. Validates session consistency and returns a compact checkpoint/report, findings and a paged unresolved list. Unresolved work is never silently dropped. |
 
-Scope is always explicit. Human-readable component, operation and condition terms are
-normalized centrally; open vocabulary is retained. Target labels are resolved to
-internal IDs by the service. An unambiguous single component/operation pair can be
-used as a seed automatically. Missing authorization never expands access. Candidate
-registration requires a cited observation and an opportunity that is already in the
-authorized scope; other candidates remain suggestions and may need context discovery.
-An agent may report an investigation already registered in the same session by its
-stable investigation ID. Confirmed defects still require a valid finding report,
-evidence and an appropriate oracle.
+Scope is always explicit. Human-readable target labels are distinct from low-level
+canonical target identifiers (`Target.id`, such as `local_app`, must match
+`^[a-z][a-z0-9_]{0,63}$`). High-level `ScopeTarget.label` accepts a readable label such as
+`Inventory panel`; BugAtlas derives its stable session target ID. Do not copy labels into
+low-level ID fields or present internal IDs as an initialization requirement.
+Human-readable component, operation and condition terms use deterministic aliases where
+defined; open vocabulary is retained. An unambiguous single component/operation pair can
+be used as a seed automatically. Missing authorization never expands access. Candidate
+responses distinguish `suggestion`, `conditionally_applicable`, `ready_to_register`,
+`registered_in_progress`, and `registered_not_in_progress`. Only `outcome_eligible: true`
+candidates can be sent to `record_outcomes`; use their returned investigation ID or
+same-session candidate ID. A ready but unregistered candidate needs observations that
+ground an already authorized target/component/operation opportunity, then another
+`explore_next` call. Never invent a persisted investigation or treat a suggestion as
+started. Confirmed defects still require a valid finding report, saved evidence and an
+appropriate oracle.
 
 Every write uses expected revisions and request IDs. For an exact retry, resend the
 identical request with the same ID. After a revision conflict, read the current
@@ -169,8 +179,58 @@ detail is recovered by stable ID, and report/unresolved pagination uses explicit
 from MCP; inspect them before use.
 
 ```json
+{"request":{"mode":"start","objective":"Explore a fictional inventory panel","request_id":"inventory-start-1","scope":{"environment":"fictional inventory fixture","statement":"Read and update synthetic inventory rows.","targets":[{"label":"Inventory panel","components":["quantity editor"],"operations":["update"]}]}}}
+```
+
+Minimal linked resume (replace the example with the ID returned by start):
+
+```json
+{"request":{"mode":"resume","resume_session_id":"SES-00000000000000000000000000000000"}}
+```
+
+The start schema advertises the conditional required fields and includes these examples.
+Initial scope needs only readable target labels and known operations; do not require a
+complete product map or low-level identifier for initial exploration.
+
+Validation diagnostics identify safe field paths and report accepted types, enumeration
+values, patterns, string lengths, collection limits, numeric bounds and known cross-field
+rules. They include correction guidance without repeating rejected values. Sanitized text
+is single-line and rejects URLs, credential-like text and control characters. Put free-form
+observations in summary/questions/observations; canonical `facts` use only taxonomy values
+advertised in the live schema. Descriptive observations, human labels, canonical taxonomy,
+enumerated facts and persisted IDs remain distinct. Unambiguous aliases are normalized
+deterministically; arbitrary facts are not silently coerced.
+
+### Evidence reference mapping
+
+Playwright artifact paths are not valid `Evidence.reference` values and are never stored
+as references. Derive a stable session-scoped handle locally; this reads no file and sends
+only the resulting handle plus a safe evidence description to BugAtlas:
+
+```python
+from bugatlas.sessions.models import canonical_evidence_handle
+
+reference = canonical_evidence_handle(session_id, artifact_path)
+```
+
+The helper hashes the exact locator string and session ID with SHA-256, and returns
+`playwright_<full-digest>`. It does not normalize or resolve paths, open files or return
+the locator, so distinct locator strings are not merged by path rewriting. The session ID
+makes the same artifact path produce a different handle in another session; repeating the
+same locator in the same session recovers the same handle. Keep any handle-to-path lookup
+in the authorized local evidence store, not in MCP payloads or BugAtlas session data. The
+full digest avoids truncation-based collisions.
+
+For confirmed findings, copy the exact `oracle_source` shown on a registered candidate or
+`detail_oracle_source` returned by `explore_next`. The service compares it literally to the
+saved source; it does not infer or accept paraphrases. If no saved oracle source is
+returned, do not claim a confirmed finding until a valid source is recorded through the
+supported investigation workflow.
+
+```json
 {
   "request": {
+    "mode": "start",
     "objective": "Check whether a saved profile name is retained",
     "request_id": "profile-start-1",
     "scope": {

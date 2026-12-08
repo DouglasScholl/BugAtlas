@@ -1,5 +1,11 @@
 # Auditoria de usabilidade e contratos MCP — Phase 09.4.7.2
 
+> **Atualização Phase 09.4.8.3:** a auditoria abaixo continua sendo a observação histórica
+> pré-correção; consulte [MCP_CONTRACT_REGRESSION_BASELINE.md](MCP_CONTRACT_REGRESSION_BASELINE.md)
+> e [SIMPLIFIED_MCP_WORKFLOW.md](SIMPLIFIED_MCP_WORKFLOW.md) para os contratos corrigidos,
+> exemplos, evidências de regressão e limitações. IMP-029/030 foram endereçados sem alterar
+> o envelope `request`, sem enfraquecer a sanitização e sem mexer nas garantias IMP-031.
+
 **Base verificada:** `origin/main` em `55663980ef73ed18c4138770c354536d9747b00d` (merge do PR #28).
 **Branch:** `docs/mcp-contract-audit`.
 **Escopo:** diagnóstico; nenhum comportamento, schema público, Agent Skill ou padrão de conhecimento foi alterado.
@@ -190,6 +196,25 @@ Referências: [workflow STDIO](../tests/integration/test_exploration_workflow_st
 - **Compatibilidade:** manter erros existentes reconhecíveis/códigos de domínio e shape MCP sempre que possível; incluir detalhes/correções de forma aditiva; nunca refletir inputs sensíveis ou logs crus.
 - **Critérios de aceite:** padrão/enum/limite e paths exatos aparecem como dicas seguras; regras cruzadas dizem quais campos combinar; mensagens de serviço indicam prerequisite e caminho de recuperação; rejected request sempre comprova sem mudança; chamadas corrigidas concluem sem retry loop.
 - **Regressões necessárias:** pontos, barra e comprimentos de evidence; URL/credencial/newline; modo e campos condicionais; exclusividade candidate/investigation; blocked_reason; paráfrase e correspondência literal de oracle source; error output sem conteúdo sensível; SDK verifica estado antes/depois.
+
+#### Resultado corretivo Phase 09.4.8.3
+
+- O schema público agora expressa os requisitos condicionais de início/retomada e fornece
+  exemplos mínimos. `label` high-level é texto humano; o `Target.id` low-level continua
+  canônico e restrito por regex.
+- Diagnósticos estruturados incluem paths seguros, tipo/enum/pattern/limites e regras
+  condicionais conhecidas. Valores rejeitados e dados privados não são ecoados.
+- Erros preservam categorias de validação, domínio, revisão e autorização. Apenas
+  validações pré-execução reportam `state_changed: false`; outras falhas não afirmam esse
+  fato sem garantia demonstrada.
+- Candidate responses distinguem sugestão, aplicabilidade condicional, prontidão,
+  registro e elegibilidade para outcome. Confirmados continuam ligados a `oracle_source`
+  literal salvo, agora recuperável pela resposta high-level.
+- `canonical_evidence_handle` gera um SHA-256 completo, determinístico e ligado à sessão
+  sobre a string exata do locator, sem reescrevê-lo, abrir arquivos ou persisti-lo. A referência local deve ser guardada em local
+  autorizado; o caminho não é incluído nos payloads.
+- Regressões usam o SDK MCP oficial sobre STDIO e SQLite temporário. A falha relatada de
+  observações omitidas/null continua sem reprodução e não foi alterada.
 
 ### IMP-031 — Preservação de autorização
 
