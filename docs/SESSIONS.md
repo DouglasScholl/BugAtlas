@@ -41,6 +41,16 @@ commit with their activity record. Older portable exports may omit observation a
 continue to import. New export contents and API contracts are described in the
 [observation guide](OBSERVATIONS.md).
 
+Authorization provenance is an additive optional field in the session header's JSON
+document, so it requires no SQLite table migration and does not change IDs or revision
+semantics. Newly created sessions store a v1.0 manifest with a SHA-256 digest over the
+charter and structured scope. Context updates cannot alter it. Checkpoints, restarts,
+handoff reports and exports preserve it; imports validate the digest. A legacy header or
+historical export without the field remains readable and is identified as unverified.
+It is never backfilled with fabricated approval. Legacy scope still remains subject to
+its explicit structured boundaries, and a legacy session cannot be activated without
+recovering its original authorization provenance.
+
 The session store assumes a trusted local filesystem and OS access controls. New stores
 and CLI exports request owner-only file modes on POSIX. Restrict the parent directory
 and configure permissions for existing stores and Windows. Data is plaintext. SQLite
@@ -58,9 +68,24 @@ backups, export files and filesystem remnants follow your local retention policy
 
 Every lifecycle transition has a rationale. A session's structured allowlists and exclusions
 stay fixed. New context can describe a surface outside the charter as out of scope, and
-a scope expansion requires a new authorized charter. Put permitted targets, components,
-operations and conditions in typed scope fields. Narrative exclusions remain human-readable
-instructions, so express enforceable restrictions in the structured exclusions too.
+a scope expansion requires explicit new authorization. Canonical allow/deny conflicts are
+rejected before persistence. Put permitted targets, components, operations and conditions
+in typed scope fields. Restriction-like narrative is preserved but is not parsed into
+executable policy; the caller must resolve ambiguous wording and express enforceable
+prohibitions in structured exclusions. The recorded resolution and manifest digest do not
+prove that a human approved the request.
+
+Targets can opt into `discover_components` when application-wide functional discovery
+within that already authorized target is intended. This permits observations of new
+components only; target, operation and condition boundaries remain in force, and recording
+a feature never authorizes executing an operation. The default is false and existing
+narrow scopes retain their meaning.
+
+For linked recovery, compare the saved manifest digest with the digest returned in the
+checkpoint or start response. A missing or changed manifest requires recovery of an intact
+original record or explicit scope resolution. BugAtlas cannot compare a completely
+unrelated new session with an original user message that is no longer available, verify
+human consent, or enforce actions performed by an external browser.
 
 Register a manual, pattern-linked or generated hypothesis against a current opportunity.
 Catalog-backed registrations carry the source fingerprint. Progress moves from planned

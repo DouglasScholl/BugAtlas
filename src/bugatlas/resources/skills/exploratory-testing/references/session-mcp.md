@@ -33,6 +33,10 @@ Use finish output and its pagination flags. Retrieve extra report pages or full 
 - Revision conflict: read the current checkpoint, reconcile intervening state, and use the latest revision with a new request ID.
 - Uncertain delivery: replay the exact same request with the original request ID.
 - Scope rejection: stop that action and record the block; a tool error does not expand permission.
+- Preserve the original structured allowlists, denials and narrative restrictions in every retry, checkpoint and handoff. Do not remove or soften a prohibition to get past an error.
+- For linked resume, compare the checkpoint authorization digest with the saved value when available. A digest identifies stored content; it does not prove who approved it. If a manifest is missing or differs, stop and recover the original record or ask the authorizing person to resolve it. Legacy sessions without provenance are not verified.
+- Record newly observed components without individual approval only when component discovery is explicitly enabled for that already authorized target and the operation remains allowed. Observation does not authorize executing that operation. A new target or operation needs explicit scope authorization before use.
+- If restriction wording is ambiguous, preserve it and request clarification. Do not treat narrative text as executable policy, infer a broader permission, or claim BugAtlas verified human consent.
 
 ## Low-level tools
 

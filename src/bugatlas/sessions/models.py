@@ -1,5 +1,7 @@
 """Typed session requests, records and portable reports."""
 
+import hashlib
+import json
 import re
 from typing import Annotated, Literal, Self
 
@@ -117,6 +119,10 @@ class Target(Record):
     components: Keys
     operations: Keys
     conditions: Keys = ()
+    discover_components: bool = Field(
+        default=False,
+        description="Allow recording newly observed components on this target; this does not authorize their operations.",
+    )
 
 
 class Surface(Record):
@@ -167,6 +173,9 @@ class SessionScope(Record):
     excluded_operations: Keys = ()
     excluded_conditions: Keys = ()
     seeds: Surfaces = ()
+    narrative_resolution: (
+        Literal["represented_by_structured_scope", "context_only"] | None
+    ) = None
 
     def permits(self, surface: Surface) -> bool:
         if (
@@ -180,7 +189,7 @@ class SessionScope(Record):
             return False
         return any(
             target.id == surface.target
-            and surface.component in target.components
+            and (surface.component in target.components or target.discover_components)
             and surface.operation in target.operations
             and (surface.condition is None or surface.condition in target.conditions)
             for target in self.targets
@@ -194,6 +203,22 @@ class SessionScope(Record):
             raise ValueError("Seed opportunities must be distinct.")
         if any(not self.permits(item) for item in self.seeds):
             raise ValueError("Seed opportunities must be within scope.")
+        if {item.id for item in self.targets} & set(self.excluded_targets):
+            raise ValueError("An authorized target is also explicitly prohibited.")
+        allowed_operations = {
+            operation for target in self.targets for operation in target.operations
+        }
+        allowed_conditions = {
+            condition for target in self.targets for condition in target.conditions
+        }
+        if allowed_operations & set(self.excluded_operations):
+            raise ValueError(
+                "An operation is both authorized and explicitly prohibited."
+            )
+        if allowed_conditions & set(self.excluded_conditions):
+            raise ValueError(
+                "A condition is both authorized and explicitly prohibited."
+            )
         return self
 
 
@@ -261,6 +286,15 @@ class BudgetStatus(Record):
     active_seconds: BudgetMeter
     interactions: BudgetMeter
     exhausted: tuple[str, ...]
+
+
+class AuthorizationManifest(Record):
+    """Request-recorded scope content; its digest is not proof of human approval."""
+
+    schema_version: Literal["1.0"] = "1.0"
+    digest: Fingerprint
+    provenance: Literal["request_recorded"] = "request_recorded"
+    narrative_status: Literal["clear", "resolved_by_request"] = "clear"
 
 
 class CreateSession(Record):
@@ -343,6 +377,28 @@ class Header(Record):
     active_since: AwareDatetime | None = None
     elapsed_seconds: Annotated[float, Field(ge=0, allow_inf_nan=False)] = 0
     completion_rationale: Text | None = None
+    authorization_manifest: AuthorizationManifest | None = None
+
+    @model_validator(mode="after")
+    def authorization_integrity(self) -> Self:
+        if self.authorization_manifest is not None:
+            expected = authorization_digest(self.charter, self.scope)
+            if self.authorization_manifest.digest != expected:
+                raise ValueError(
+                    "Authorization manifest content does not match its digest."
+                )
+        return self
+
+
+def authorization_digest(charter: str, scope: SessionScope) -> str:
+    """Identify represented scope content, without asserting who approved it."""
+    canonical = json.dumps(
+        {"charter": charter, "scope": scope.model_dump(mode="json")},
+        ensure_ascii=False,
+        sort_keys=True,
+        separators=(",", ":"),
+    )
+    return hashlib.sha256(canonical.encode("utf-8")).hexdigest()
 
 
 class ContextVersion(Record):
@@ -771,6 +827,7 @@ class Checkpoint(Record):
     constraints: Notes
     current_context: ContextVersion
     catalog_fingerprint: Fingerprint
+    authorization_manifest: AuthorizationManifest | None = None
     completion_rationale: Text | None = None
     catalog_state: Literal["matched", "changed", "unavailable"]
     active: tuple[InvestigationSummary, ...]

@@ -3,9 +3,11 @@
 ## Purpose and provenance
 
 This is a reproducible **pre-correction characterization**, not a desired contract.
-It carries forward the synthetic findings in [MCP_CONTRACT_AUDIT.md](MCP_CONTRACT_AUDIT.md)
-and keeps every future acceptance scenario explicitly pending. No runtime, public schema,
-Agent Skill, knowledge pattern, pilot configuration, or real session database was changed.
+It carries forward the synthetic findings in [MCP_CONTRACT_AUDIT.md](MCP_CONTRACT_AUDIT.md).
+The first five sections pin the pre-correction control; its runtime revision, SDK,
+fictional request configuration, and pilot protocol remain unchanged for equivalent
+comparisons. The IMP-031 rows below record corrected behavior on this branch. No real
+session database was read or changed.
 
 | Baseline item | Pinned value |
 | --- | --- |
@@ -46,20 +48,21 @@ not asserted as current behavior. Evidence of unchanged state is required for re
 | Cross-batch relationships — IMP-034 | `observation_keys` resolve only within the current submitted batch. `observation_ids` can refer to saved observations in the session, but high-level responses return counts rather than a discoverable ID catalog. | Rejected unknown IDs/keys must leave revision and relationship count unchanged. | Public workflow exposes safe stable IDs or an equivalent lookup and clearly demonstrates linking a later observation to an earlier batch. | Additive response/data support; preserve session ownership checks and reject foreign IDs. |
 | Free-form facts vs canonical taxonomy — IMP-029/030 | Context `facts` and hypothesis facts are maps of canonical `Fact` keys to enumerated `Origin` values. Free-form facts are rejected; descriptive prose belongs in summary/questions/observations. | Existing model validation prevents write; characterization verifies no revision increase for invalid taxonomy. | Descriptions point free-form notes to text fields and enumerate accepted taxonomy; recovery is clear. | Keep canonical taxonomy for machine-readable facts; do not silently coerce arbitrary keys. |
 | Unknown target/component/operation — IMP-031/034 | Structured session allowlist is enforced. Unknown or out-of-scope observation references fail with `out_of_scope`; unknown functionality is not automatically added. | Audit and existing scope tests inspect revision after rejection; no write is accepted. | Remain fail-closed; distinguish already authorized discovery from genuinely new scope and provide explicit approval path. | No automatic authorization expansion. |
-| Contradictory structured permission and narrative prohibition — IMP-031 | Narrative statement/exclusion text is stored but not semantically interpreted. Structured allowed operation can remain permitted despite prose such as “do not delete profile records”; canonical structured exclusions are enforced. | Synthetic audit fixture showed accepted observation and persisted narrative alongside unchanged allowlist. This is a current enforcement limitation, not acceptable policy. | Detect explicit structured allow/deny conflicts and reject them; preserve immutable approved manifest/provenance across recovery and handoff; no automatic scope expansion; discover within already authorized operations; require explicit approval for new targets/operations. | Never blindly infer policy from natural language or relax scope validation. Preserve historical session compatibility and distinguish recorded text from enforced permissions. |
+| Contradictory structured permission and narrative prohibition — IMP-031 | Pre-correction control: narrative restrictions were stored but not semantically enforced. Structured allowed operation could remain permitted despite prose such as “do not delete profile records”. | The pre-correction fixture and source revision are retained above; current official-SDK STDIO regression asserts a rejected request leaves the store empty. | Canonically conflicting structured allow/deny entries fail before persistence. Restriction-like prose requires an explicit caller resolution and structured prohibitions where applicable. | Natural language is never executed as policy. Resolution records the caller's interpretation; it is not proof of human approval. |
+| Authorization provenance, recovery and handoff — IMP-031 | Pre-correction headers had no authorization provenance field; checkpoints and exports carried scope but no integrity identifier. | Current session tests verify stable manifest digest through context mutation, checkpoint, export/import, and restart; altered exports and mismatched linked-resume digests are rejected. Legacy imports remain explicitly without a manifest. | New records carry versioned request-recorded manifests; linked resume can compare the expected digest; missing or altered manifests require recovery of the original record. | A digest identifies represented content and is not a signature or proof of human consent. Unlinked sessions cannot be compared to an unavailable original user message. |
+| Discovery inside approved scope — IMP-031 | Pre-correction discovery rejected every component not already listed. | Official-SDK STDIO records a newly observed component when target-specific component discovery is explicitly enabled, then rejects a new operation and target without changing revision. | Explicit discovery flag allows recording newly observed components only under an existing target and its authorized operations. | Recording an observation does not authorize executing an operation. Narrow scopes keep their prior meaning; no target or operation wildcard is introduced. |
 | Stop with no actionable registered surface — IMP-032/034 | Checkpoint may recommend `stop` when no actionable opportunity is registered, even if the product may have unknown functionality. | Synthetic audit had zero registered opportunities; the recommendation did not prove product exploration was complete. | Report registered work, unresolved gaps, unknown surface areas and budgets separately; never infer global exhaustion from an empty denominator. | Keep current status/lifecycle meanings readable; add fields/text additively. |
 | Interactions vs browser calls — IMP-033 | Investigation `interactions` are values reported by the agent. BugAtlas does not observe Playwright calls. Reported pilot totals (about 23 vs 47) cannot be reconciled. | No rejected write is implicated; these are distinct measurement sources. | Report Browser calls, BugAtlas MCP calls and per-investigation interactions separately, with source, period and missing/unknown status; do not infer external calls. | Preserve historical values as self-reported; missing telemetry is not zero. |
 | `explore_next` omitted or null observations — unresolved | Advertised schema accepts omission and `null`; current STDIO server accepts both. The pilot rejection remains unexplained. | New test confirms both calls leave revision unchanged; this is a successful no-op, not a rejected write. | Keep uncertainty until host/version/original payload evidence exists; do not invent a cause. | No behavior change is proposed from this evidence alone. |
 
-### Authorization acceptance checklist (pending)
+### IMP-031 corrected acceptance checklist
 
-- Explicit allow/deny conflicts fail closed.
-- Authorization provenance is immutable and tied to the approved structured manifest.
-- Recovery and handoff preserve all approved restrictions; absent or altered manifests require approval.
-- No path automatically adds targets, components, operations, or conditions to scope.
-- Discovery within operations already authorized remains possible and records unknowns as observations.
-- Any genuinely expanded target or operation requires explicit approval before use.
-- Natural-language restrictions are retained as context, not blindly parsed as executable policy.
+- Explicit canonical allow/deny conflicts fail closed before persistence.
+- New headers carry a versioned content digest and request-recorded provenance label; context writes cannot change it.
+- Checkpoint, restart, export and import retain the manifest; linked resume compares a supplied digest. Altered content is rejected, while a legacy export without a manifest remains identifiable.
+- Discovery is separately opted into per target and permits observations of new components only when the operation remains authorized.
+- New targets and operations remain rejected. Actual scope expansion requires an explicit replacement authorization request by the operator; no automatic widening occurs.
+- Restriction-like text is retained and requires explicit caller resolution; BugAtlas does not interpret sentences as executable policy or verify who supplied them.
 
 ## Agent-facing scripted journey and measurements
 
@@ -98,7 +101,8 @@ The 12 investigation interactions are explicitly separate from the 0 browser cal
 | `test_contract_regression_baseline_stdio.py::test_low_level_ids_are_canonical_while_workflow_uses_labels` | IMP-029 low-level `Key` versus high-level human label; invalid ID leaves the session store empty |
 | `test_contract_regression_baseline_stdio.py::test_explore_next_omitted_and_null_observations_are_accepted` | Unresolved omitted/null pilot finding over real STDIO |
 | `test_contract_regression_baseline_stdio.py::test_url_scope_statement_is_schema_valid_but_rejected_before_write` | IMP-030 sanitized URL despite advertised schema validity; no-state rejection followed by a corrected request |
-| `test_contract_regression_baseline_stdio.py::test_structured_scope_and_narrative_exclusion_are_not_equivalent` | IMP-031 narrative restriction remains non-executable; unknown target, component and operation remain rejected with unchanged revision |
+| `test_contract_regression_baseline_stdio.py::test_authorization_conflicts_ambiguity_and_scoped_discovery` | IMP-031 conflicting/ambiguous authorization rejection, empty-store assertions, request-digest recovery, protected context updates, permitted scoped discovery, and rejected target/operation expansion |
+| `test_sessions.py::test_authorization_manifest_survives_export_and_rejects_altered_or_legacy_scope` | Manifest stability through context updates and checkpoint, export/import integrity, altered export rejection, and legacy activation blocking |
 | `test_contract_regression_baseline_stdio.py::test_context_facts_reject_free_form_keys_without_revision_change` | IMP-029 canonical fact taxonomy rejects free-form keys without a write |
 | `test_contract_regression_baseline_stdio.py::test_observation_keys_do_not_resolve_across_batches` | IMP-034 cross-batch keys are rejected and the session revision remains unchanged |
 | `test_contract_regression_baseline_stdio.py::test_checkpoint_stop_means_no_registered_opportunity_not_product_exhaustion` | IMP-032/034 checkpoint recommends `stop` with zero registered seeds despite a multi-component, multi-operation scope; this does not establish product exhaustion |

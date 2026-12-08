@@ -30,6 +30,7 @@ Allocate sequential IDs such as `TASK-001` in coordination with task owners. Use
 | [TASK-024](#task-024--benchmark-integration-and-validation) | Benchmark integration and validation (Phase 09.5-P4) | High | `REVIEW` | Current session | `test/benchmark-integration-validation` | 2026-12-07 |
 | [TASK-025](#task-025--runtime-observability-and-silent-failure-detection) | Runtime observability and silent failure detection (IMP-028) | High | `IN_PROGRESS` | Current session | `feat/runtime-observability` | 2026-12-07 |
 | [TASK-027](#task-027--mcp-contract-regression-baseline) | MCP contract regression baseline (Phase 09.4.8.1) | High | `REVIEW` | Current session | `phase-09.4.8.1-contract-regression` | 2026-12-08 |
+| [TASK-028](#task-028--authorization-hardening) | Authorization hardening (IMP-031 / Phase 09.4.8.2) | High | `IN_PROGRESS` | Current session | `fix/authorization-preservation` | 2026-12-08 |
 
 ## TASK-001 — Repository bootstrap
 
@@ -356,3 +357,14 @@ Markdown lacks atomic claiming. Coordinate claims through the Orchestrator. For 
 - Commit — baseline implementation `913158bac6632f168e5cfcadddb90f78ef4f5072` (`test(mcp): add contract regression baseline`).
 - Delivery — commits `913158b`, `b2ebfbc` and `ff15fa8` are pushed to private [PR #30](https://github.com/DouglasScholl/BugAtlas/pull/30). All eight hosted checks passed on head `ff15fa86db131fa3ab08eba08360aecff28b99ee`: Python 3.12/3.13/3.14, Linux/macOS/Windows package installs, and both template/evidence checks. No independent review is recorded. Keep the PR unmerged until independent review allows.
 - Next action — monitor hosted checks and review findings. Do not proceed to Phase 09.4.8.2.
+
+
+## TASK-028 — Authorization hardening
+
+- Scope — Phase 09.4.8.2 / IMP-031 only. Separate structured authorization from narrative restrictions and mutable context; preserve scope through session recovery, checkpoint, handoff and import/export; allow explicitly opted-in component discovery within target/operation bounds; retain historical compatibility. No new MCP tools, browser/agent trials, benchmark execution, UI, real session database access, Almost Works inspection, or Phase 09.4.8.3.
+- Base — fetched `origin/main` and verified PR #30 merge `4926a784396bf70e79a4e34e2b3aa706106ed5a2`; branch `fix/authorization-preservation`. The pre-correction control remains pinned in [MCP_CONTRACT_REGRESSION_BASELINE.md](../MCP_CONTRACT_REGRESSION_BASELINE.md): audited runtime `55663980ef73ed18c4138770c354536d9747b00d`, official SDK `mcp==1.30.0`, fictional protocol configuration and the unchanged `docs/THIRD_PILOT.md` SHA-256.
+- Design — additive v1.0 request-recorded manifest in existing session header JSON; digest covers charter and structured scope but does not prove human approval. Legacy records without a manifest stay identifiable/unverified. Reject canonical structured allow/deny conflicts and unresolved restriction-like prose before writing. `discover_components` is per-target and defaults false; it permits observation only and does not widen targets, operations or conditions.
+- Validation — Linux CPython 3.12.14: 373 tests passed in 323.76s at 88% package coverage. Ruff check/format and strict Mypy (`src benchmark`) passed; six Skills, 51 behavioral scenarios/11 dimensions, 102 patterns/26 heuristics, 32 rules, package-resource sync, release metadata, template and 639-path collision checks passed. Wheel and sdist archive validation plus outside-checkout install/CLI smoke passed; `uv tool install` and `uvx` passed for both archives. Official SDK/STDIO regressions use temporary SQLite stores and fictional domains only. No browser, agent trial, official benchmark or real session database was used.
+- Status — implementation and local validation complete; hosted checks and independent review pending. The pilot protocol/configuration remains byte-for-byte unchanged.
+- Delivery — update IMP-031, ADR, architecture, session/MCP docs, project state, roadmap, handoff and source/package Skill references.
+- Next action — commit atomically, push and open a private PR. Do not merge without required checks and independent review. Do not proceed to Phase 09.4.8.3.

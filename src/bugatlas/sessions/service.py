@@ -2,12 +2,15 @@
 
 import hashlib
 import json
+import re
 import sqlite3
 from collections.abc import Callable
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Literal
 from uuid import uuid4
+
+from pydantic import ValidationError
 
 from ..context import clean, slug
 from ..heuristic_engine import HeuristicEngine
@@ -16,6 +19,7 @@ from .analysis import TERMINAL, budget_for, coverage_for, elapsed, recommend, su
 from .models import (
     Activity,
     ActivityOutcome,
+    AuthorizationManifest,
     BudgetStatus,
     Checkpoint,
     ContextChange,
@@ -51,6 +55,7 @@ from .models import (
     Surface,
     TestResult,
     Write,
+    authorization_digest,
     surface_key,
 )
 from .observations import (
@@ -116,6 +121,29 @@ def _digest(value: object) -> str:
     return hashlib.sha256(payload).hexdigest()
 
 
+def _has_restriction_language(value: str) -> bool:
+    """Flag obvious restriction prose for resolution without executing it as policy."""
+    return (
+        re.search(
+            r"\b(?:do\s+not|don't|must\s+not|never|only|except|exclud(?:e|es|ed|ing)|without|outside|restricted\s+to|prohibit(?:ed)?|forbid(?:den)?)\b",
+            value,
+            re.IGNORECASE,
+        )
+        is not None
+    )
+
+
+def _has_direct_prohibition(value: str) -> bool:
+    return (
+        re.search(
+            r"\b(?:do\s+not|don't|must\s+not|should\s+not|never|no|cannot|can't|prohibit(?:ed)?|forbid(?:den)?)\b",
+            value,
+            re.IGNORECASE,
+        )
+        is not None
+    )
+
+
 def investigation_identity(
     spec: InvestigationSpec, surface: Surface, context_revision: int
 ) -> str:
@@ -166,7 +194,11 @@ def _observation_in_scope(scope: SessionScope, draft: ObservationDraft) -> bool:
     in_scope = (
         (
             target is not None
-            and (component is None or component in target.components)
+            and (
+                component is None
+                or component in target.components
+                or target.discover_components
+            )
             and (operation is None or operation in target.operations)
             and (condition is None or condition in target.conditions)
         )
@@ -302,6 +334,27 @@ class SessionService:
         request_id: RequestID,
         initial_observations: ObservationBatch | None = None,
     ) -> Receipt:
+        narrative = " ".join((data.charter, *data.scope.exclusions))
+        if (
+            _has_restriction_language(narrative)
+            and data.scope.narrative_resolution is None
+        ):
+            raise SessionError(
+                "authorization_ambiguous",
+                "Restriction-like narrative must be resolved and represented in structured exclusions before session creation.",
+            )
+        if _has_direct_prohibition(narrative) and (
+            data.scope.narrative_resolution == "context_only"
+            or not (
+                data.scope.excluded_targets
+                or data.scope.excluded_operations
+                or data.scope.excluded_conditions
+            )
+        ):
+            raise SessionError(
+                "authorization_ambiguous",
+                "A direct narrative prohibition must remain preserved and also be represented in structured exclusions before session creation.",
+            )
         if (
             initial_observations is not None
             and initial_observations.expected_revision != 1
@@ -321,6 +374,14 @@ class SessionService:
             if previous:
                 return previous
             now = self.clock()
+            manifest = AuthorizationManifest(
+                digest=authorization_digest(data.charter, data.scope),
+                narrative_status=(
+                    "resolved_by_request"
+                    if data.scope.narrative_resolution is not None
+                    else "clear"
+                ),
+            )
             header = Header(
                 id=_id("SES"),
                 objective=data.objective,
@@ -334,6 +395,7 @@ class SessionService:
                 context_revision=1,
                 created_at=now,
                 updated_at=now,
+                authorization_manifest=manifest,
             )
             bundle = SessionExport(
                 session=header,
@@ -562,9 +624,28 @@ class SessionService:
                     )
                 seen_keys.add(draft.key)
             if not _observation_in_scope(bundle.session.scope, draft):
+                code = "authorization_component_outside_scope"
+                target = next(
+                    (
+                        item
+                        for item in bundle.session.scope.targets
+                        if item.id == draft.target
+                    ),
+                    None,
+                )
+                if (
+                    draft.target in bundle.session.scope.excluded_targets
+                    or draft.operation in bundle.session.scope.excluded_operations
+                    or draft.condition in bundle.session.scope.excluded_conditions
+                ):
+                    code = "authorization_prohibited"
+                elif target is None:
+                    code = "authorization_unknown_target"
+                elif draft.operation and draft.operation not in target.operations:
+                    code = "authorization_operation"
                 raise SessionError(
-                    "out_of_scope",
-                    "An observation target, component, operation or condition is outside this session's authorized scope.",
+                    code,
+                    "The observation is outside the recorded authorization. Check the checkpoint scope; use explicit target/operation authorization for expansion, or record a newly observed component only when component discovery is enabled for this target.",
                 )
             fingerprint = observation_fingerprint(draft)
             observation_id = stable_id("OBS", (bundle.session.id, fingerprint))
@@ -922,6 +1003,11 @@ class SessionService:
                 raise SessionError(
                     "invalid_transition",
                     f"Cannot move a session from {header.status} to {data.status}.",
+                )
+            if data.status == "active" and header.authorization_manifest is None:
+                raise SessionError(
+                    "authorization_provenance_missing",
+                    "This legacy session has no recorded authorization provenance. Recover the original scope and restrictions, or create a new explicitly scoped session before activation.",
                 )
             if header.revision >= 499 and data.status not in TERMINAL:
                 raise SessionError(
@@ -1424,6 +1510,7 @@ class SessionService:
             constraints=header.constraints,
             current_context=current,
             catalog_fingerprint=header.catalog_fingerprint,
+            authorization_manifest=header.authorization_manifest,
             completion_rationale=header.completion_rationale,
             catalog_state=(
                 "unavailable"
@@ -1481,7 +1568,18 @@ class SessionService:
     def import_bundle(self, payload: bytes) -> Receipt:
         if len(payload) > MAX_EXPORT_BYTES:
             raise SessionError("import_limit", "The import exceeds the supported size.")
-        bundle = SessionExport.model_validate_json(payload)
+        try:
+            bundle = SessionExport.model_validate_json(payload)
+        except ValidationError as error:
+            if any(
+                "Authorization manifest content" in str(issue.get("msg", ""))
+                for issue in error.errors(include_input=False)
+            ):
+                raise SessionError(
+                    "authorization_provenance_altered",
+                    "The exported authorization manifest does not match its recorded scope. Recover an intact export and resolve the mismatch before importing.",
+                ) from None
+            raise
         _validate_bundle(bundle)
         with self.store.transaction(write=True) as db:
             if db.execute(

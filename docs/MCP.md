@@ -145,7 +145,7 @@ do not connect to or control a browser.
 
 | Tool | Contract |
 | --- | --- |
-| `start_exploration` | `request` with `mode="start"`, objective, explicit `scope` (`environment`, authorization `statement`, and one or more labeled targets with components and operations), optional budget/context/initial observations, and a stable request ID. Use `mode="resume"` with only `resume_session_id` to resume. Returns session ID, revision, status and concise guidance. |
+| `start_exploration` | `request` with `mode="start"`, objective, explicit `scope` (`environment`, authorization `statement`, and one or more labeled targets with components and operations), optional budget/context/initial observations, and a stable request ID. Restriction-like narrative needs caller resolution; `discover_components` is a per-target opt-in. Use `mode="resume"` with `resume_session_id` and optionally the saved `expected_authorization_digest`. Returns a content digest, not proof of approval. |
 | `explore_next` | `request` with session ID, optional expected revision and request ID plus a batch of observations, optional focus and remaining candidate budget. Returns observation counts and up to three compact candidates by default. Supply `detail_candidate_id` to recover the complete candidate record. |
 | `record_outcomes` | `request` with session ID, expected revision, request ID and 1–20 outcomes. Each item identifies one persisted investigation or generated candidate, and carries outcome, observations, evidence handles, executed variations, interactions, effort, and optional validated defect report. A batch commits in one revision or rolls back in full. |
 | `finish_exploration` | `request` with session ID, expected revision and request ID, with optional `complete`, pagination, and `acknowledge_unresolved`. Validates session consistency and returns a compact checkpoint/report, findings and a paged unresolved list. Unresolved work is never silently dropped. |
@@ -176,6 +176,7 @@ from MCP; inspect them before use.
     "scope": {
       "environment": "fictional disposable profile fixture",
       "statement": "The user authorizes inspection and edits to the synthetic profile only.",
+      "restriction_resolution": "represented_by_structured_scope",
       "targets": [{"label": "Profile form", "components": ["form"], "operations": ["edit"]}]
     },
     "initial_observations": {
@@ -196,6 +197,31 @@ The four tools are additive. Existing retrieval, hypothesis, session and report 
 remain available for specialized workflows and backward compatibility. See [Phase
 09.4.6.4 contract and evaluation](SIMPLIFIED_MCP_WORKFLOW.md) for measured call and
 serialized-byte comparisons and known limits.
+
+#### Authorization and recovery
+
+New session headers carry a versioned authorization manifest. Its digest identifies the
+charter and structured target scope, including denials and component-discovery settings.
+Checkpoints and handoff reports include the manifest; exports/imports and restarts preserve
+it. Context updates cannot change authorization. Legacy sessions and exports without a
+manifest remain identifiable as unverified. A linked resume can compare the digest from
+the prior checkpoint. Missing or altered manifests require recovery of the original
+record; an unrelated new session cannot be compared with an unavailable original message.
+
+The digest is not a signature and does not prove that a human approved the request. The
+server does not enforce external browser actions. Natural-language restrictions are kept
+as narrative; restriction-like wording needs explicit caller resolution and each
+executable prohibition must be in structured exclusions. Conflicts after canonical
+normalization fail before persistence. Errors distinguish unknown targets, unauthorized
+operations, explicit prohibitions, out-of-scope components, ambiguous authorization,
+conflicting allow/deny entries, and missing or altered provenance. They direct recovery
+or explicit scope resolution without recommending removal of a prohibition.
+
+Set `discover_components: true` only when functional discovery is authorized across the
+named target. It allows recording observed components while operation checks remain
+unchanged. Observing a feature does not authorize executing it. New targets or operations
+remain outside scope until explicitly authorized. Without this flag, narrow component
+scopes retain their original meaning.
 
 ### Recommended agent workflow
 

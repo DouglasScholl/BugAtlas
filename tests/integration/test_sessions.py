@@ -88,12 +88,13 @@ def charter(
                     id="tickets",
                     label="Dedicated tickets",
                     components=("form", "dropdown"),
-                    operations=("update", "read", "delete"),
+                    operations=("update", "read"),
                     conditions=("dependent_values",),
                 ),
             ),
             excluded_operations=("delete",),
             exclusions=("Production records are excluded.",),
+            narrative_resolution="represented_by_structured_scope",
             seeds=seeds,
         ),
         context=SessionContext(
@@ -685,6 +686,91 @@ def test_export_import_collision_roundtrip_and_tamper(
     assert not fresh.list()
     with pytest.raises(ValidationError):
         fresh.import_bundle(b"not json")
+
+
+def test_authorization_manifest_survives_export_and_rejects_altered_or_legacy_scope(
+    service: SessionService, tmp_path: Path, clock: Clock
+) -> None:
+    created = service.create(charter(), "authorization-create")
+    header = service.snapshot(created.session_id).session
+    manifest = header.authorization_manifest
+    assert manifest is not None
+    assert manifest.provenance == "request_recorded"
+    assert len(manifest.digest) == 64
+    checkpoint = service.checkpoint(created.session_id)
+    assert checkpoint.authorization_manifest == manifest
+
+    update = ContextChange(
+        expected_revision=1,
+        request_id="authorization-context-only",
+        context={"summary": "An updated fictional observation context."},
+    )
+    service.update_context(created.session_id, update)
+    assert (
+        service.snapshot(created.session_id).session.authorization_manifest == manifest
+    )
+
+    payload = json.loads(service.export(created.session_id))
+    payload["session"]["charter"] += " Altered in transit."
+    tampered = SessionService(tmp_path / "tampered.db", DIGEST, clock=clock)
+    with error_code("authorization_provenance_altered"):
+        tampered.import_bundle(json.dumps(payload).encode())
+    assert not tampered.list()
+
+    legacy_payload = json.loads(service.export(created.session_id))
+    legacy_payload["session"].pop("authorization_manifest")
+    legacy = SessionService(tmp_path / "legacy.db", DIGEST, clock=clock)
+    legacy.import_bundle(json.dumps(legacy_payload).encode())
+    assert legacy.snapshot(created.session_id).session.authorization_manifest is None
+    with error_code("authorization_provenance_missing"):
+        legacy.change_status(
+            created.session_id,
+            StatusChange(
+                expected_revision=2,
+                request_id="legacy-activation",
+                status="active",
+                rationale="Request activation of a legacy fixture.",
+            ),
+        )
+    assert legacy.show(created.session_id).revision == 2
+
+
+def test_component_discovery_is_target_and_operation_bounded() -> None:
+    broad = SessionScope(
+        environment="fictional catalog fixture",
+        targets=(
+            Target(
+                id="catalog",
+                label="Catalog panel",
+                components=("product_list",),
+                operations=("read",),
+                discover_components=True,
+            ),
+        ),
+    )
+    assert broad.permits(
+        Surface(target="catalog", component="recommendations", operation="read")
+    )
+    assert not broad.permits(
+        Surface(target="catalog", component="recommendations", operation="submit")
+    )
+    assert not broad.permits(
+        Surface(target="other", component="recommendations", operation="read")
+    )
+    narrow = SessionScope(
+        environment="fictional narrow fixture",
+        targets=(
+            Target(
+                id="catalog",
+                label="Catalog panel",
+                components=("product_list",),
+                operations=("read",),
+            ),
+        ),
+    )
+    assert not narrow.permits(
+        Surface(target="catalog", component="recommendations", operation="read")
+    )
 
 
 def test_append_only_history_and_explicit_deletion(service: SessionService) -> None:

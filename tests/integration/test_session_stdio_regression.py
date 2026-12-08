@@ -75,6 +75,7 @@ def test_pilot_session_lifecycle_survives_stdio_restart(tmp_path: Path) -> None:
                         "charter": "Use only the synthetic commerce fixture scope.",
                         "scope": {
                             "environment": "Fictional e-commerce fixture",
+                            "narrative_resolution": "represented_by_structured_scope",
                             "targets": [
                                 {
                                     "id": "storefront",
@@ -322,6 +323,11 @@ def test_pilot_session_lifecycle_survives_stdio_restart(tmp_path: Path) -> None:
             )
             assert recovered["stale"] is True
             assert recovered["session"]["revision"] == revision
+            assert recovered["authorization_manifest"]["schema_version"] == "1.0"
+            assert len(recovered["authorization_manifest"]["digest"]) == 64
+            assert (
+                recovered["authorization_manifest"]["provenance"] == "request_recorded"
+            )
             assert (
                 recovered["current_context"]["context"]["facts"]["documented_rule"]
                 == "unknown"

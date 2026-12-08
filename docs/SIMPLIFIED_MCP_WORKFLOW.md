@@ -11,6 +11,79 @@ Phase 09.4.6.4 adds four additive MCP operations. See the [MCP contract](MCP.md#
 
 Scope and authorization stay explicit. Missing scope never grants access. Unsupported but meaningful vocabulary is normalized and retained rather than rejected merely for lacking a catalog enum. Target, component, operation and condition checks still apply to observations and opportunity registration. State changes use session services and SQLite transactions. No browser connection or external model is introduced.
 
+## IMP-031 authorization contract
+
+New session headers carry an optional additive v1.0 manifest. Its digest covers the
+recorded charter and structured scope, including prohibitions, narrative-resolution state
+and target-level component discovery. The manifest is returned in checkpoints and
+handoff reports and survives process restart, export and import. Linked resume can include
+`expected_authorization_digest`; the server checks it against the saved session. Altered
+stored/exported content and a missing or mismatching linked manifest require recovery of
+the original record. Historical records without the field remain legacy/unverified and
+are not silently upgraded.
+
+The digest is a content identifier, not a signature or proof of human approval. BugAtlas
+cannot recover an unrelated original user message that is unavailable, verify consent, or
+enforce an action performed by an external browser. Narrative restrictions remain stored;
+restriction-like wording must be explicitly resolved by the caller and prohibitions must
+also be represented structurally. Natural-language text is never parsed as executable
+policy. Canonically equivalent allow/deny conflicts are rejected before any session is
+persisted.
+
+Valid broad discovery explicitly enables component discovery for one approved target:
+
+```json
+{
+  "request": {
+    "objective": "Discover features of a fictional catalog panel",
+    "request_id": "catalog-discovery-1",
+    "scope": {
+      "environment": "fictional catalog fixture",
+      "statement": "Explore authorized read operations in the catalog fixture.",
+      "targets": [{
+        "label": "Catalog panel",
+        "components": ["product list"],
+        "operations": ["read"],
+        "discover_components": true
+      }]
+    }
+  }
+}
+```
+
+An observation may record a newly seen component when it uses this target and an already
+authorized operation. It does not authorize executing a newly observed operation.
+Narrow scopes default `discover_components` to false. New target/operation requests fail
+with an actionable authorization error and require explicit scope authorization.
+
+Invalid canonical allow/deny conflict; this request is rejected without a session:
+
+```json
+{
+  "request": {
+    "objective": "Inspect a fictional account panel",
+    "request_id": "account-conflict-1",
+    "scope": {
+      "environment": "fictional account fixture",
+      "statement": "Use the synthetic account fixture.",
+      "targets": [{
+        "label": "Account panel",
+        "components": ["profile records"],
+        "operations": ["Delete-profile"]
+      }],
+      "excluded_operations": ["delete profile"]
+    }
+  }
+}
+```
+
+Restriction-like text without caller resolution is also rejected before persistence. For
+example, “Do not delete profile records” stays preserved in the request but cannot serve as
+an executable denial. Resolve it using a structured exclusion for the operation after
+clarifying its meaning; never remove a restriction to bypass an error. Error categories
+distinguish unknown target, unauthorized operation, prohibited operation, component outside
+scope, ambiguity, conflicting permissions, and missing or altered provenance.
+
 The existing observation and outcome contracts accept concise technical observations and sanitized evidence handles, but define no typed network-event record. Agents can include the authorized action, sanitized route/status or failure category, relevant response summary, console note, relative sequence, visible result and genuine evidence handle in ordinary observation/evidence text. Do not persist raw headers, cookies, tokens, personal information or full bodies. Unavailable capabilities remain unknown; there is no new session schema or MCP operation.
 
 ## Compact output and detail
