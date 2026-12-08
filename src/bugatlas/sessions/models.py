@@ -17,6 +17,7 @@ from pydantic import (
 
 from ..hypothesis_models import HypothesisID, Origin
 from ..knowledge.models import Cost, Fact, RiskLevel
+from ..telemetry import TelemetrySummary
 
 SECRET_SHAPE = re.compile(
     r"://|\b(?:authorization|cookie|set-cookie|password|secret|api[-_ ]?key|access[-_ ]?token)\s*[:=]"
@@ -958,6 +959,7 @@ class Checkpoint(Record):
     recommendations: tuple[Recommendation, ...]
     stale: bool
     truncated: bool
+    telemetry: TelemetrySummary | None = None
 
 
 class SessionReport(Record):
