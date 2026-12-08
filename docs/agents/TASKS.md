@@ -33,6 +33,7 @@ Allocate sequential IDs such as `TASK-001` in coordination with task owners. Use
 | [TASK-028](#task-028--authorization-hardening) | Authorization hardening (IMP-031 / Phase 09.4.8.2) | High | `REVIEW` | Current session | `fix/authorization-preservation` | 2026-12-08 |
 | [TASK-029](#task-029--mcp-contract-usability) | MCP contract usability (IMP-029/030 / Phase 09.4.8.3) | High | `REVIEW` | Current session | `fix/mcp-contract-usability` | 2026-12-08 |
 | [TASK-030](#task-030--exploration-lifecycle) | Exploration lifecycle (IMP-032/034 / Phase 09.4.8.4) | High | `REVIEW` | Current session | `fix/exploration-lifecycle` | 2026-12-08 |
+| [TASK-031](#task-031--lifecycle-reason-length-hotfix) | Lifecycle recommendation reason length hotfix | High | `REVIEW` | Current session | `fix/lifecycle-reason-length` | 2026-12-08 |
 
 ## TASK-001 — Repository bootstrap
 
@@ -401,3 +402,12 @@ Markdown lacks atomic claiming. Coordinate claims through the Orchestrator. For 
 - Exclusions and unavailable checks — hosted GitHub Actions is owner-disabled by the repository owner. No hosted Python 3.13/3.14, Windows, or macOS checks ran; local environment is Linux/Python 3.12.14. No browser/autonomous-agent trial, Almost Works inspection, real user session DB, official benchmark, Inspector, or Context Engine implementation. Workflows and protection settings are unchanged.
 - Review follow-up — automated review identified four issues: effective-scope discovery, hard-budget suppression, contextual-note classification, and inactive-session guidance. All are fixed with regressions in `1d6fbae4d3746a996d6b173637f05cefde2c4212` and `9997e684f67be5c8ba8b0f8a1291079f0009c481`; full local tests and package smoke passed on the latest source/test commit. Updated PR-head review remains pending.
 - Delivery — implementation commits `9254e0b608cd4f4aec4b800e05614a5dfd69bbbf`, `1d6fbae4d3746a996d6b173637f05cefde2c4212`, and `9997e684f67be5c8ba8b0f8a1291079f0009c481` are pushed to private [PR #33](https://github.com/DouglasScholl/BugAtlas/pull/33) against `main` at `b7ac167102987f230900063556343e832f10d228`. PR remains open and unmerged; hosted checks are unavailable under the owner-disabled policy. No independent human review was recorded. Keep unmerged until findings are addressed and the approved temporary policy permits integration. Do not proceed to Phase 09.4.8.5.
+
+## TASK-031 — Lifecycle reason length hotfix
+
+- Scope — Phase 09.4.8.4.1 correction for the unresolved automated P2 finding on PR #33. Bound discovery reasons, preserve full authorized target records and known discovery gaps in structured fields, and inspect other dynamically constructed lifecycle messages. No unrelated lifecycle redesign.
+- Base — fetched `origin/main` and verified PR #33 merge at `8528a983c5a48db5e215336e8d79ff8e2de0e23a`; branch `fix/lifecycle-reason-length`.
+- Constraints — preserve authorization, lifecycle semantics, sanitization and compatibility. Do not raise global text limits or modify workflow files. Keep the repository private and independent review requirements in effect. Do not start IMP-033, telemetry, Inspector or Context Engine work.
+- Acceptance — reproduce the overlong reason; cover three, four and twelve authorized targets, Unicode labels, the exact text boundary, recommendation/checkpoint/report success, known gaps and read-only state; include official SDK STDIO using a temporary SQLite store.
+- Validation — full local suite, Ruff, formatting, strict Mypy, applicable validators, wheel/sdist builds and installation smoke. Record hosted and platform-specific checks unavailable under owner-disabled Actions.
+- Status — implementation and local validation complete on `e4a9624b1723d528a8bae24bd252cecc37190ca4`. Commit, push and PR delivery are tracked below. Keep Actions workflows unchanged and require independent review.

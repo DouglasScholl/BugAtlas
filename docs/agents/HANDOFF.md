@@ -16,6 +16,7 @@ Use the [handoff template](../../templates/HANDOFF.md) to record a transfer. Kee
 | TASK-009 | [GitHub presentation and visual identity](#task-009--github-presentation-and-visual-identity) | `docs/github-presentation-and-branding` | 2026-12-04 |
 | TASK-010 | [Packaging and installation experience](#task-010--packaging-and-installation-experience) | `feat/distribution-and-installation` | 2026-12-04 |
 | TASK-015 | [Observation and relationship engine](#task-015--observation-and-relationship-engine) | `feat/observation-relationship-engine` | 2026-12-07 |
+| TASK-031 | [Lifecycle reason length hotfix](#task-031--lifecycle-reason-length-hotfix) | `fix/lifecycle-reason-length` | 2026-12-08 |
 | TASK-016 | [Invariant and hypothesis engine](#task-016--invariant-and-hypothesis-engine) | `feat/invariant-hypothesis-engine` | 2026-12-07 |
 | TASK-017 | [Simplified MCP exploration workflow](#task-017--simplified-mcp-exploration-workflow) | `feat/simplified-mcp-exploration-workflow` | 2026-12-07 |
 | TASK-019 | [Agent Skills Refactoring](#task-019--agent-skills-refactoring) | `refactor/observation-driven-agent-skills` | 2026-12-07 |
@@ -380,3 +381,14 @@ Use the [handoff template](../../templates/HANDOFF.md) to record a transfer. Kee
 - Review follow-up — four automated findings (effective authorization, exhausted budgets, context-only notes, inactive sessions) were fixed and validated in `1d6fbae4d3746a996d6b173637f05cefde2c4212` and `9997e684f67be5c8ba8b0f8a1291079f0009c481`. Recheck the updated PR head.
 - Delivery — implementation commits `9254e0b608cd4f4aec4b800e05614a5dfd69bbbf`, `1d6fbae4d3746a996d6b173637f05cefde2c4212`, and `9997e684f67be5c8ba8b0f8a1291079f0009c481` are pushed to private [PR #33](https://github.com/DouglasScholl/BugAtlas/pull/33), based on `b7ac167102987f230900063556343e832f10d228`. Open and unmerged. Hosted checks are absent under owner-disabled Actions; independent human review is pending.
 - Next — address review findings and keep the PR unmerged until approved temporary validation and independent review policy permits integration. Do not start Phase 09.4.8.5.
+
+## TASK-031 — Lifecycle reason length hotfix
+
+- Task/base — [TASK-031](TASKS.md#task-031--lifecycle-reason-length-hotfix), Phase 09.4.8.4.1; fetched and verified PR #33 merge `8528a983c5a48db5e215336e8d79ff8e2de0e23a`; branch `fix/lifecycle-reason-length`.
+- Finding — the automated P2 on PR #33 reproduces from three authorized maximum-length target labels: a 590-character reason violates `Recommendation.reason`'s 500-character limit and raises Pydantic validation during recommendation construction.
+- Implementation — concise reason plus additive structured `discovery_targets`, preserving full IDs, labels and authorization details. Discovery gaps and uncertainty stay in their existing fields. No global text limit or authorization behavior changes.
+- Regression — three/four/twelve target counts, 100-character international labels, boundary reason, checkpoint/report/recommendation generation, known gaps and read-only session state. Official SDK coverage uses a temporary SQLite store.
+- Validation — Linux CPython 3.12.14 full suite: 389 passed in 297.84s at 87% coverage; final focused regressions: 5 passed. Ruff, formatting, strict Mypy, skills/catalog/rule/template validators, seven-case hypothesis smoke, wheel/sdist validation and install smoke passed. Hosted Actions is owner-disabled; hosted CI and hosted Python 3.13/3.14 plus Windows/macOS checks are unavailable. Workflows remain unchanged. See [checkpoint](CHECKPOINTS.md#task-031--lifecycle-reason-length-hotfix-implementation-checkpoint).
+- Delivery — functional commit `e4a9624b1723d528a8bae24bd252cecc37190ca4` is created; branch push and private PR are pending. Preserve the independent review requirement.
+- Scope — no IMP-033, telemetry, Inspector, Context Engine, browser trial, official benchmark or unrelated refactor.
+- Next action — finish local gates, push the branch and open a private PR. Obtain independent review and address findings; do not merge outside the approved process.

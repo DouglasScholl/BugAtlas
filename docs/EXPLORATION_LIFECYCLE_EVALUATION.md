@@ -33,3 +33,19 @@ This is a scripted protocol comparison, not a real-agent trial. A single scenari
 cannot establish general recommendation diversity, agent usefulness, or defect
 detection performance. No browser calls, autonomous agents, Almost Works material,
 real session data, or official benchmark were used.
+
+## Lifecycle recommendation reason regression
+
+The PR #33 review supplied three authorized targets with 100-character labels. The
+original discovery reason concatenated the labels into a 590-character
+`Recommendation.reason`, exceeding its 500-character model limit and raising a
+Pydantic `ValidationError`. The hotfix keeps the reason concise and returns complete
+authorized target records in `discovery_targets`; `known_gaps` and uncertainty remain
+separate structured fields.
+
+`tests/integration/test_sessions.py` checks three, four and twelve maximum-length
+targets, including a 100-character international label, the text boundary, preserved
+gaps, and read-only recommendation/checkpoint/report calls. The official SDK STDIO
+regression in `tests/integration/test_session_stdio_regression.py` exercises twelve
+targets over a temporary SQLite store and validates checkpoint and report responses.
+These tests assert that reads do not change session revision or status.
