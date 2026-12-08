@@ -99,6 +99,7 @@ class TelemetryStore:
     def __init__(self, path: Path) -> None:
         self.path = path.expanduser().resolve()
         self.session_resolver: Callable[[str], bool] | None = None
+        self._pending_event_recording_failures = 0
         try:
             self.path.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
             with sqlite3.connect(self.path, timeout=2) as db:
@@ -133,7 +134,8 @@ class TelemetryStore:
                     CREATE TABLE IF NOT EXISTS store_state (
                         id INTEGER PRIMARY KEY CHECK(id=1),
                         events_truncated INTEGER NOT NULL DEFAULT 0,
-                        reports_truncated INTEGER NOT NULL DEFAULT 0
+                        reports_truncated INTEGER NOT NULL DEFAULT 0,
+                        event_recording_failures INTEGER NOT NULL DEFAULT 0
                     );
                     INSERT OR IGNORE INTO store_state(id) VALUES(1);
                     """
@@ -143,6 +145,13 @@ class TelemetryStore:
                 }
                 if "currency" not in report_columns:
                     db.execute("ALTER TABLE reports ADD COLUMN currency TEXT")
+                state_columns = {
+                    row[1] for row in db.execute("PRAGMA table_info(store_state)")
+                }
+                if "event_recording_failures" not in state_columns:
+                    db.execute(
+                        "ALTER TABLE store_state ADD COLUMN event_recording_failures INTEGER NOT NULL DEFAULT 0"
+                    )
                 db.commit()
             self.cleanup()
         except (OSError, sqlite3.Error) as error:
@@ -165,6 +174,15 @@ class TelemetryStore:
             session_id = None
         try:
             with sqlite3.connect(self.path, timeout=2) as db:
+                if self._pending_event_recording_failures:
+                    cursor = db.execute(
+                        "UPDATE store_state SET event_recording_failures=event_recording_failures+? WHERE id=1",
+                        (self._pending_event_recording_failures,),
+                    )
+                    if cursor.rowcount != 1:
+                        raise sqlite3.OperationalError(
+                            "Telemetry state row is unavailable."
+                        )
                 db.execute(
                     "INSERT INTO events(timestamp,tool_name,duration_ms,result,error_category,session_id,request_bytes,response_bytes) VALUES(?,?,?,?,?,?,?,?)",
                     (
@@ -179,9 +197,12 @@ class TelemetryStore:
                     ),
                 )
                 db.commit()
-            self.cleanup()
         except sqlite3.Error as error:
+            self._pending_event_recording_failures += 1
+            self._persist_pending_event_recording_failures()
             raise TelemetryUnavailable("Telemetry write failed.") from error
+        self._pending_event_recording_failures = 0
+        self.cleanup()
 
     def report(self, measurement: ReportedMeasurement) -> None:
         if measurement.session_id is not None and not SESSION_ID_PATTERN.fullmatch(
@@ -228,13 +249,17 @@ class TelemetryStore:
                     "SELECT COUNT(*), SUM(result='accepted'), SUM(result='rejected'), SUM(error_category='validation_error'), SUM(error_category='domain_error'), SUM(duration_ms), SUM(request_bytes), SUM(response_bytes), SUM(request_bytes IS NOT NULL), SUM(response_bytes IS NOT NULL) FROM events WHERE session_id=?",
                     (session_id,),
                 ).fetchone()
-                truncated = db.execute(
-                    "SELECT events_truncated FROM store_state WHERE id=1"
-                ).fetchone()[0]
+                state = db.execute(
+                    "SELECT events_truncated,event_recording_failures FROM store_state WHERE id=1"
+                ).fetchone()
         except sqlite3.Error as error:
             raise TelemetryUnavailable("Telemetry read failed.") from error
+        assert state is not None
+        truncated = state[0]
         if truncated:
             return unavailable_summary("retention_window_exceeded")
+        if self._pending_event_recording_failures or state[1]:
+            return unavailable_summary("event_recording_incomplete")
         assert row is not None
         return TelemetrySummary(
             status="measured",
@@ -299,7 +324,7 @@ class TelemetryStore:
         try:
             with sqlite3.connect(self.path, timeout=2) as db:
                 state = db.execute(
-                    "SELECT events_truncated,reports_truncated FROM store_state WHERE id=1"
+                    "SELECT events_truncated,reports_truncated,event_recording_failures FROM store_state WHERE id=1"
                 ).fetchone()
                 counts = db.execute(
                     "SELECT (SELECT COUNT(*) FROM events),(SELECT COUNT(*) FROM reports)"
@@ -310,6 +335,12 @@ class TelemetryStore:
         return {
             "events_truncated": bool(state[0]),
             "measurements_truncated": bool(state[1]),
+            "events_recording_failed": bool(
+                state[2] or self._pending_event_recording_failures
+            ),
+            "event_recording_failures": (
+                state[2] + self._pending_event_recording_failures
+            ),
             "retained_events": counts[0],
             "retained_measurements": counts[1],
         }
@@ -342,6 +373,23 @@ class TelemetryStore:
                     )
         except (OSError, sqlite3.Error) as error:
             raise TelemetryUnavailable("Telemetry cleanup failed.") from error
+
+    def _persist_pending_event_recording_failures(self) -> None:
+        pending = self._pending_event_recording_failures
+        if not pending:
+            return
+        try:
+            with sqlite3.connect(self.path, timeout=2) as db:
+                cursor = db.execute(
+                    "UPDATE store_state SET event_recording_failures=event_recording_failures+? WHERE id=1",
+                    (pending,),
+                )
+                if cursor.rowcount != 1:
+                    return
+                db.commit()
+        except sqlite3.Error:
+            return
+        self._pending_event_recording_failures = 0
 
 
 class TelemetryUnavailable(RuntimeError):

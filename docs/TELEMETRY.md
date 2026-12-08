@@ -87,11 +87,15 @@ and external measurements. Inspector reads are limited to 500 rows per call.
 No automatic export, network transmission, or external monitoring service is used.
 
 Telemetry initialization, write, or cleanup failures are logged with a fixed
-warning and do not stop normal MCP tool execution. An unavailable store makes
-summary measurements null with an unavailable status. Per-event write failures
-may leave a physical call unrecorded; the service does not pretend the record is
-complete. Storage availability can therefore be partial and consumers must
-check status rather than treating absent data as zero.
+warning and do not stop normal MCP tool execution. A failed event insert sets a
+sticky store-state failure count. Session summaries then return
+`status="unavailable"` with `event_recording_incomplete`, even after later writes
+recover or the process restarts. `storage_status()` exposes the failure flag and
+count. If even the state-marker write fails, the process keeps a pending
+in-memory failure; it reports summaries as unavailable and retries persisting
+the marker with the next successful event write. If the process exits before
+storage becomes writable, that unpersisted marker cannot survive the restart.
+Consumers must check status rather than treating absent data as zero.
 
 ## Benchmark compatibility and limits
 

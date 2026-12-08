@@ -249,45 +249,74 @@ def test_stdio_tool_execution_survives_telemetry_write_failure(
         db.execute(
             "CREATE TRIGGER reject_events BEFORE INSERT ON events BEGIN SELECT RAISE(ABORT, 'fixture failure'); END"
         )
-    executable = Path(sys.executable).parent / (
-        "bugatlas.exe" if sys.platform == "win32" else "bugatlas"
-    )
+    session_id: str
 
     async def exercise() -> None:
-        transport = stdio_client(
-            StdioServerParameters(
-                command=str(executable),
-                cwd=str(ROOT),
-                args=[
-                    "mcp",
-                    "serve",
-                    "--transport",
-                    "stdio",
-                    "--root",
-                    str(ROOT / "knowledge"),
-                    "--index",
-                    str(tmp_path / "index.sqlite3"),
-                    "--session-store",
-                    str(tmp_path / "sessions.sqlite3"),
-                    "--telemetry-store",
-                    str(telemetry_path),
-                ],
-            )
-        )
-        reader, writer = await transport.__aenter__()
-        client = ClientSession(
-            reader, writer, read_timeout_seconds=timedelta(seconds=30)
-        )
-        await client.__aenter__()
+        nonlocal session_id
+        transport, client = await _connect(tmp_path)
         try:
-            await client.initialize()
-            result = await client.call_tool("get_catalog_info", {})
-            assert not result.isError, result.content
-            assert result.structuredContent["patterns"] == 102
+            started = await client.call_tool(
+                "start_exploration",
+                {
+                    "request": {
+                        "mode": "start",
+                        "objective": "Explore a fictional greenhouse inventory panel.",
+                        "request_id": "telemetry-write-failure",
+                        "scope": {
+                            "environment": "fictional greenhouse fixture",
+                            "statement": "Read and update synthetic inventory rows.",
+                            "targets": [
+                                {
+                                    "label": "Inventory panel",
+                                    "components": ["quantity editor"],
+                                    "operations": ["update"],
+                                }
+                            ],
+                        },
+                    }
+                },
+            )
+            assert not started.isError, started.content
+            session_id = started.structuredContent["session_id"]
+            checkpoint = await client.call_tool(
+                "get_session_checkpoint", {"session_id": session_id}
+            )
+            assert not checkpoint.isError, checkpoint.content
+            telemetry = checkpoint.structuredContent["telemetry"]
+            assert telemetry["status"] == "unavailable"
+            assert telemetry["unavailable_reason"] == "event_recording_incomplete"
+            assert telemetry["observed_calls"] is None
         finally:
-            await client.__aexit__(None, None, None)
-            await transport.__aexit__(None, None, None)
+            await _close(transport, client)
 
     asyncio.run(exercise())
+
+    after_failure = TelemetryStore(telemetry_path)
+    failure_status = after_failure.storage_status()
+    assert failure_status["events_recording_failed"] is True
+    assert failure_status["event_recording_failures"] == 2
+    assert failure_status["retained_events"] == 0
+
     with sqlite3.connect(telemetry_path) as db:
-        assert db.execute("SELECT COUNT(*) FROM events").fetchone()[0] == 0
+        db.execute("DROP TRIGGER reject_events")
+
+    async def recovered_process() -> None:
+        transport, client = await _connect(tmp_path)
+        try:
+            checkpoint = await client.call_tool(
+                "get_session_checkpoint", {"session_id": session_id}
+            )
+            assert not checkpoint.isError, checkpoint.content
+            telemetry = checkpoint.structuredContent["telemetry"]
+            assert telemetry["status"] == "unavailable"
+            assert telemetry["unavailable_reason"] == "event_recording_incomplete"
+            assert telemetry["observed_calls"] is None
+        finally:
+            await _close(transport, client)
+
+    asyncio.run(recovered_process())
+    after_recovery = TelemetryStore(telemetry_path).storage_status()
+    assert after_recovery["event_recording_failures"] == 2
+    assert after_recovery["retained_events"] == 1
+    with sqlite3.connect(telemetry_path) as db:
+        assert db.execute("SELECT COUNT(*) FROM events").fetchone()[0] == 1

@@ -194,6 +194,9 @@ interaction counts retain their prior semantics.
 Future acceptance tests should continue to exercise pre-session failures without fabricated sessions,
 multiple sessions and restart, physical retries and idempotent logical replay, revision conflict,
 bounded retention, unavailable response measurements, report provenance, exported-session
-compatibility, telemetry degradation and unchanged authorization/session revisions. Tests must use
-official SDK STDIO and temporary SQLite stores. These counters do not retroactively verify pilot
-results, and telemetry remains independent from official benchmark measurements.
+compatibility, telemetry degradation and unchanged authorization/session revisions. Event insert
+failures must persist an incomplete-summary state through a later successful write and process
+restart; a rejected failure-marker write must remain visible in-process and be persisted after
+recovery. Tests must use official SDK STDIO and temporary SQLite stores. These counters do not
+retroactively verify pilot results, and telemetry remains independent from official benchmark
+measurements.

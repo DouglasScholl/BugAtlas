@@ -49,6 +49,104 @@ def test_telemetry_store_tracks_calls_and_bounds_retention(tmp_path) -> None:
     ]
 
 
+def test_failed_event_write_stays_incomplete_after_recovery_and_restart(
+    tmp_path,
+) -> None:
+    telemetry_path = tmp_path / "telemetry.sqlite3"
+    store = TelemetryStore(telemetry_path)
+    with sqlite3.connect(telemetry_path) as db:
+        db.executescript(
+            """
+            CREATE TRIGGER reject_events BEFORE INSERT ON events
+            BEGIN SELECT RAISE(ABORT, 'fixture failure'); END;
+            CREATE TRIGGER reject_failure_marker
+            BEFORE UPDATE OF event_recording_failures ON store_state
+            BEGIN SELECT RAISE(ABORT, 'fixture failure'); END;
+            """
+        )
+
+    with pytest.raises(TelemetryUnavailable):
+        store.record_call(
+            tool_name="get_catalog_info",
+            duration_ms=0,
+            result="accepted",
+            error_category=None,
+            session_id=None,
+            request_bytes=0,
+            response_bytes=0,
+        )
+
+    summary = store.summary("SES-" + "a" * 32)
+    assert summary.status == "unavailable"
+    assert summary.unavailable_reason == "event_recording_incomplete"
+    assert summary.observed_calls is None
+    assert store.storage_status()["events_recording_failed"] is True
+    assert store.storage_status()["event_recording_failures"] == 1
+
+    with sqlite3.connect(telemetry_path) as db:
+        db.execute("DROP TRIGGER reject_events")
+        db.execute("DROP TRIGGER reject_failure_marker")
+
+    # The next successful write persists the in-memory loss marker with the row.
+    store.record_call(
+        tool_name="get_catalog_info",
+        duration_ms=1,
+        result="accepted",
+        error_category=None,
+        session_id="SES-" + "a" * 32,
+        request_bytes=0,
+        response_bytes=0,
+    )
+    reopened = TelemetryStore(telemetry_path)
+    recovered_summary = reopened.summary("SES-" + "a" * 32)
+    assert recovered_summary.status == "unavailable"
+    assert recovered_summary.unavailable_reason == "event_recording_incomplete"
+    assert recovered_summary.observed_calls is None
+    assert reopened.storage_status()["event_recording_failures"] == 1
+
+
+def test_existing_store_state_is_migrated_for_event_failures(tmp_path) -> None:
+    telemetry_path = tmp_path / "legacy-telemetry.sqlite3"
+    with sqlite3.connect(telemetry_path) as db:
+        db.executescript(
+            """
+            CREATE TABLE events(
+                id INTEGER PRIMARY KEY,
+                timestamp TEXT NOT NULL,
+                tool_name TEXT NOT NULL,
+                duration_ms REAL NOT NULL,
+                result TEXT NOT NULL,
+                error_category TEXT,
+                session_id TEXT,
+                request_bytes INTEGER,
+                response_bytes INTEGER
+            );
+            CREATE TABLE reports(
+                id INTEGER PRIMARY KEY,
+                timestamp TEXT NOT NULL,
+                metric TEXT NOT NULL,
+                status TEXT NOT NULL,
+                value INTEGER,
+                provenance TEXT NOT NULL,
+                session_id TEXT,
+                reason TEXT
+            );
+            CREATE TABLE store_state(
+                id INTEGER PRIMARY KEY CHECK(id=1),
+                events_truncated INTEGER NOT NULL DEFAULT 0,
+                reports_truncated INTEGER NOT NULL DEFAULT 0
+            );
+            INSERT INTO store_state(id) VALUES(1);
+            """
+        )
+
+    store = TelemetryStore(telemetry_path)
+    status = store.storage_status()
+    assert status["events_truncated"] is False
+    assert status["events_recording_failed"] is False
+    assert status["event_recording_failures"] == 0
+
+
 def test_external_measurements_keep_provenance_and_missing_distinct(tmp_path) -> None:
     store = TelemetryStore(tmp_path / "telemetry.sqlite3")
     store.report(
@@ -197,6 +295,8 @@ def test_retention_keeps_only_the_most_recent_bounded_events(
     assert store.storage_status() == {
         "events_truncated": True,
         "measurements_truncated": False,
+        "events_recording_failed": False,
+        "event_recording_failures": 0,
         "retained_events": 2,
         "retained_measurements": 0,
     }
