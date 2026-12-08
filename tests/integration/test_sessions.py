@@ -45,7 +45,11 @@ from bugatlas.sessions.models import (
     canonical_evidence_handle,
 )
 from bugatlas.sessions.models import TestResult as ResultWrite
-from bugatlas.sessions.observations import ObservationBatch, ObservationDraft
+from bugatlas.sessions.observations import (
+    ObservationBatch,
+    ObservationDraft,
+    RelationshipDraft,
+)
 from bugatlas.sessions.service import SessionService
 from bugatlas.sessions.store import SCHEMA_VERSION, SessionError, SessionStore
 
@@ -525,11 +529,25 @@ def test_sufficient_context_reports_diminishing_returns_not_exhaustion(
             request_id="sufficient-context-observation",
             observations=(
                 ObservationDraft(
+                    key="authorized-read",
                     kind="component",
                     subject="Ticket form",
                     target="tickets",
                     component="form",
                     operation="read",
+                ),
+                ObservationDraft(
+                    key="context-note",
+                    kind="note",
+                    subject="The fixture was quiet during the check.",
+                ),
+            ),
+            relationships=(
+                RelationshipDraft(
+                    kind="operation_sequence",
+                    observation_keys=("authorized-read", "context-note"),
+                    description="The note records the context of the read.",
+                    provenance="observed",
                 ),
             ),
         ),
@@ -539,6 +557,7 @@ def test_sufficient_context_reports_diminishing_returns_not_exhaustion(
 
     assert checkpoint.lifecycle.termination_reason == "diminishing_returns"
     assert checkpoint.lifecycle.functional_discovery == "authorized"
+    assert checkpoint.lifecycle.known_gaps == ()
     assert checkpoint.recommendations[0].kind == "stop"
     assert checkpoint.recommendations[0].termination_reason == "diminishing_returns"
     assert any(

@@ -1217,7 +1217,8 @@ def register_exploration_tools(
                         "Observe and map the existing authorized targets before requesting another shortlist. Record a newly observed component only when that target has discover_components=true; a new target or operation requires explicit authorization.",
                     )
                     if (
-                        not detail
+                        latest.session.status == "active"
+                        and not detail
                         and len(actionable) < request.remaining_budget
                         and current_lifecycle.functional_discovery == "incomplete"
                         and _has_remaining_execution_budget(current_budget)
@@ -1225,7 +1226,13 @@ def register_exploration_tools(
                     else ()
                 ),
                 next_action=(
-                    "Inspect the requested candidate procedure, then record its outcome."
+                    "Start a new session with explicit authorization before continuing exploration."
+                    if latest.session.status in {"completed", "cancelled"}
+                    else "Resolve the blocking condition and reactivate the session before continuing."
+                    if latest.session.status == "blocked"
+                    else "Activate or resume the session before continuing exploration."
+                    if latest.session.status in {"created", "paused"}
+                    else "Inspect the requested candidate procedure, then record its outcome."
                     if detail
                     else (
                         "The declared investigation budget is reached; review these suggestions and authorize more work only if appropriate."

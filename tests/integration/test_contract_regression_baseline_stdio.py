@@ -1057,6 +1057,71 @@ def test_explore_next_offers_discovery_for_incomplete_application_context(
                 in (response["discovery_guidance"][0])
             )
             assert response["observation_references"] == []
+            paused = await _call(
+                client,
+                "manage_session_status",
+                {
+                    "session_id": started["session_id"],
+                    "change": {
+                        "expected_revision": response["revision"],
+                        "request_id": "incomplete-context-pause",
+                        "status": "paused",
+                        "rationale": "Pause the synthetic exploration session.",
+                    },
+                },
+            )
+            while_paused = await _call(
+                client,
+                "explore_next",
+                {
+                    "request": {
+                        "session_id": started["session_id"],
+                        "remaining_budget": 3,
+                    }
+                },
+            )
+            assert while_paused["discovery_guidance"] == []
+            assert "resume" in while_paused["next_action"]
+            active = await _call(
+                client,
+                "manage_session_status",
+                {
+                    "session_id": started["session_id"],
+                    "change": {
+                        "expected_revision": paused["revision"],
+                        "request_id": "incomplete-context-reactivate",
+                        "status": "active",
+                        "rationale": "Resume the synthetic exploration session.",
+                    },
+                },
+            )
+            finished = await _call(
+                client,
+                "finish_exploration",
+                {
+                    "request": {
+                        "session_id": started["session_id"],
+                        "expected_revision": active["revision"],
+                        "request_id": "incomplete-context-finish",
+                        "complete": True,
+                        "acknowledge_unresolved": True,
+                        "rationale": "Stop after acknowledging the remaining discovery uncertainty.",
+                    }
+                },
+            )
+            assert finished["completed"]
+            after_finish = await _call(
+                client,
+                "explore_next",
+                {
+                    "request": {
+                        "session_id": started["session_id"],
+                        "remaining_budget": 3,
+                    }
+                },
+            )
+            assert after_finish["discovery_guidance"] == []
+            assert "new session" in after_finish["next_action"]
         finally:
             await _close(transport, client)
 

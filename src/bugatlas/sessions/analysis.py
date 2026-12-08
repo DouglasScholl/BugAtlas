@@ -49,6 +49,35 @@ def _effective_discovery_targets(bundle: SessionExport) -> tuple[Target, ...]:
     return tuple(effective)
 
 
+def _observed_unregistered_functionality(
+    observations: tuple[object, ...], opportunities: tuple[Opportunity, ...]
+) -> bool:
+    """Detect functional coordinates that have no compatible registered surface."""
+    registered = tuple(
+        (item.surface.target, item.surface.component, item.surface.operation)
+        for item in opportunities
+    )
+    for record in observations:
+        document = getattr(record, "document", {})
+        raw = document.get("observation", {}) if isinstance(document, dict) else {}
+        if not isinstance(raw, dict):
+            continue
+        if raw.get("provenance") in {"unknown", "excluded"}:
+            continue
+        if raw.get("component") is None and raw.get("operation") is None:
+            continue
+        coordinates = (raw.get("target"), raw.get("component"), raw.get("operation"))
+        if not any(
+            all(
+                value is None or value == candidate
+                for value, candidate in zip(coordinates, surface, strict=True)
+            )
+            for surface in registered
+        ):
+            return True
+    return False
+
+
 TERMINAL = {"completed", "cancelled"}
 COVERAGE_EXCLUSIONS = {"out_of_scope", "not_applicable"}
 EVIDENCE_OUTCOMES = {"passed", "confirmed_defect", "suspected_defect", "inconclusive"}
@@ -621,29 +650,13 @@ def lifecycle_for(
         f"{item.id}: investigation is {item.status}" for item in unresolved
     )
     known_gaps.extend(bundle.contexts[-1].context.questions)
-    represented = {
-        (
-            item.surface.target,
-            item.surface.component,
-            item.surface.operation,
+    observed_unregistered = _observed_unregistered_functionality(
+        bundle.observations, coverage.opportunities
+    )
+    if observed_unregistered:
+        known_gaps.append(
+            "Observed functional coordinates are not represented by a registered opportunity."
         )
-        for item in coverage.opportunities
-    }
-    observed_unregistered = False
-    for record in bundle.observations:
-        raw = record.document.get("observation", {})
-        if not isinstance(raw, dict):
-            continue
-        key = (raw.get("target"), raw.get("component"), raw.get("operation"))
-        if (
-            raw.get("provenance") not in {"unknown", "excluded"}
-            and key not in represented
-        ):
-            observed_unregistered = True
-            label = "/".join(str(value) for value in key if value is not None)
-            known_gaps.append(
-                f"Observed functionality {label or record.id} has no registered opportunity."
-            )
     if not coverage.opportunities:
         known_gaps.append("No functional opportunities are registered.")
     targets = _effective_discovery_targets(bundle)
@@ -892,25 +905,8 @@ def recommend(
         or bool(bundle.contexts[-1].context.questions)
         or (len(bundle.observations) > 1 and not bundle.relationships)
     )
-    known_opportunities = {
-        (
-            item.surface.target,
-            item.surface.component,
-            item.surface.operation,
-        )
-        for item in coverage.opportunities
-    }
-    observed_unregistered = any(
-        isinstance(raw, dict)
-        and raw.get("provenance") not in {"unknown", "excluded"}
-        and (
-            raw.get("target"),
-            raw.get("component"),
-            raw.get("operation"),
-        )
-        not in known_opportunities
-        for record in bundle.observations
-        for raw in (record.document.get("observation", {}),)
+    observed_unregistered = _observed_unregistered_functionality(
+        bundle.observations, coverage.opportunities
     )
     if lifecycle.functional_discovery in {"authorized", "incomplete"} and (
         context_incomplete or discovery_targets or observed_unregistered
