@@ -16,6 +16,7 @@ from bugatlas.retrieval import Retrieval
 from bugatlas.retrieval_index import IndexError as RetrievalIndexError
 from bugatlas.retrieval_index import fingerprint
 from bugatlas.sessions.analysis import (
+    _recommendation,
     budget_for,
     coverage_for,
     lifecycle_for,
@@ -509,6 +510,72 @@ def test_empty_authorized_scope_reports_authorization_block(
     assert checkpoint.recommendations[0].termination_reason == (
         "authorization_prevents_progress"
     )
+
+
+@pytest.mark.parametrize("target_count", (3, 4, 12))
+def test_discovery_recommendations_bound_reason_and_preserve_targets(
+    tmp_path: Path, clock: Clock, target_count: int
+) -> None:
+    targets = tuple(
+        Target(
+            id=f"target_{index:02d}",
+            label=("界é" * 50)
+            if index == 1
+            else f"Target {index} " + "x" * (100 - len(f"Target {index} ")),
+            components=("panel",),
+            operations=("read",),
+            discover_components=True,
+        )
+        for index in range(1, target_count + 1)
+    )
+    setup = CreateSession(
+        objective="Map authorized synthetic targets",
+        charter="Use only the listed fictional targets.",
+        scope=SessionScope(
+            environment="Synthetic fixture",
+            targets=targets,
+            narrative_resolution="represented_by_structured_scope",
+            seeds=(),
+        ),
+        context=SessionContext(
+            summary="The fixture is available.",
+            questions=("Which panel states exist?",),
+        ),
+    )
+    service = SessionService(
+        tmp_path / f"targets-{target_count}.sqlite3", DIGEST, clock=clock
+    )
+    created = active(service, setup)
+    before = service.snapshot(created.session_id)
+
+    recommendations = service.recommendations(created.session_id)
+    checkpoint = service.checkpoint(created.session_id)
+    report = service.report(created.session_id)
+    after = service.snapshot(created.session_id)
+
+    discovery = next(item for item in recommendations if item.kind == "discover")
+    checkpoint_discovery = next(
+        item for item in checkpoint.recommendations if item.kind == "discover"
+    )
+    report_discovery = next(
+        item for item in report.checkpoint.recommendations if item.kind == "discover"
+    )
+    assert len(discovery.reason) <= 500
+    assert discovery.discovery_targets == targets
+    assert checkpoint_discovery.discovery_targets == targets
+    assert report_discovery.discovery_targets == targets
+    assert "Which panel states exist?" in discovery.known_gaps
+    assert discovery.termination_reason == "further_authorized_discovery"
+    assert before.session.revision == after.session.revision == created.revision
+    assert before.session.status == after.session.status == "active"
+    assert before.session.scope == after.session.scope == setup.scope
+    assert before.session.authorization_manifest == after.session.authorization_manifest
+
+
+def test_recommendation_reason_accepts_text_boundary() -> None:
+    recommendation = _recommendation("discover", "r" * 500)
+
+    assert len(recommendation.reason) == 500
 
 
 def test_sufficient_context_reports_diminishing_returns_not_exhaustion(

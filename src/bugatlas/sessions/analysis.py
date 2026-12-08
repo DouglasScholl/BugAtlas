@@ -604,6 +604,7 @@ def _recommendation(
     termination_reason: str | None = None,
     uncertainty: tuple[str, ...] = (),
     known_gaps: tuple[str, ...] = (),
+    discovery_targets: tuple[Target, ...] = (),
     **links: object,
 ) -> Recommendation:
     points = {
@@ -628,6 +629,7 @@ def _recommendation(
             "termination_reason": termination_reason,
             "uncertainty": uncertainty,
             "known_gaps": known_gaps,
+            "discovery_targets": discovery_targets,
             **links,
         }
     )
@@ -911,18 +913,10 @@ def recommend(
     if lifecycle.functional_discovery in {"authorized", "incomplete"} and (
         context_incomplete or discovery_targets or observed_unregistered
     ):
-        labels = tuple(target.label for target in discovery_targets[:4])
-        scope_note = " Map observed components within the listed targets; record a new component only where discover_components is enabled, and do not execute a new operation or target."
         suggestions.append(
             _recommendation(
                 "discover",
-                "Observe and map the authorized application context before choosing or refreshing investigations."
-                + (
-                    " Targets needing context: " + ", ".join(labels) + "."
-                    if labels
-                    else ""
-                )
-                + scope_note,
+                "Observe and map authorized context before refreshing investigations. Record new components only where enabled; new operations or targets require explicit authorization.",
                 relevance=48,
                 contribution=16,
                 readiness=5,
@@ -930,6 +924,7 @@ def recommend(
                 termination_reason="further_authorized_discovery",
                 uncertainty=lifecycle.uncertainty,
                 known_gaps=lifecycle.known_gaps,
+                discovery_targets=discovery_targets,
             )
         )
     if not suggestions:

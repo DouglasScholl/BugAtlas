@@ -841,6 +841,10 @@ class Recommendation(Record):
         "hypothesis",
     ]
     reason: Text
+    discovery_targets: Annotated[tuple[Target, ...], Field(max_length=12)] = Field(
+        default=(),
+        description="Authorized targets needing context for a discovery recommendation. Target IDs link these records to the session scope.",
+    )
     opportunity_id: OpportunityID | None = None
     investigation_id: InvestigationID | None = None
     hypothesis_id: HypothesisID | None = None

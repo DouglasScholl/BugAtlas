@@ -58,7 +58,11 @@ and restart behavior remain enforced.
 
 ## Recommendations and completion
 
-Recommendations include `termination_reason`, `known_gaps` and `uncertainty`. Reasons
+Recommendations include `termination_reason`, `known_gaps` and `uncertainty`. Discovery
+recommendations also return the complete authorized `discovery_targets` records needing
+context, including stable IDs, labels, allowed components/operations and per-target
+component-discovery flags. This keeps `reason` within its 500-character limit without
+truncating identity or scope details. Reasons
 include `no_registered_actionable_opportunities`, `further_authorized_discovery`,
 `budget_exhausted`, `authorization_prevents_progress`, `investigation_blocked`,
 `diminishing_returns`, `agent_selected` and `session_cancelled`. `session_completed` is

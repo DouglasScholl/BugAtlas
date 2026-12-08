@@ -370,3 +370,117 @@ def test_pilot_session_lifecycle_survives_stdio_restart(tmp_path: Path) -> None:
             await close(transport, client)
 
     asyncio.run(exercise())
+
+
+def test_maximum_authorized_discovery_targets_over_official_stdio(
+    tmp_path: Path,
+) -> None:
+    store, index = tmp_path / "discovery-sessions.sqlite3", tmp_path / "index.sqlite3"
+
+    async def exercise() -> None:
+        transport, client = await connect(store, index)
+        try:
+            targets = [
+                {
+                    "id": f"target_{number:02d}",
+                    "label": ("界é" * 50)
+                    if number == 1
+                    else f"Target {number} " + "x" * (100 - len(f"Target {number} ")),
+                    "components": ["panel"],
+                    "operations": ["read"],
+                    "discover_components": True,
+                }
+                for number in range(1, 13)
+            ]
+            created = await call(
+                client,
+                "create_test_session",
+                {
+                    "request_id": "long-discovery-create",
+                    "session": {
+                        "objective": "Map authorized synthetic targets",
+                        "charter": "Use only the listed fictional targets.",
+                        "scope": {
+                            "environment": "Synthetic fixture",
+                            "narrative_resolution": "represented_by_structured_scope",
+                            "targets": targets,
+                            "seeds": [],
+                        },
+                        "context": {
+                            "summary": "The fixture is available.",
+                            "questions": ["Which panel states exist?"],
+                        },
+                    },
+                },
+            )
+            session_id = created["session_id"]
+            activated = await call(
+                client,
+                "manage_session_status",
+                {
+                    "session_id": session_id,
+                    "change": {
+                        "expected_revision": created["revision"],
+                        "request_id": "long-discovery-activate",
+                        "status": "active",
+                        "rationale": "Start the synthetic fixture session.",
+                    },
+                },
+            )
+            revision = activated["revision"]
+
+            checkpoint = await call(
+                client,
+                "get_session_checkpoint",
+                {"session_id": session_id},
+            )
+            report = await call(
+                client,
+                "generate_session_report",
+                {"session_id": session_id},
+            )
+            final_checkpoint = await call(
+                client,
+                "get_session_checkpoint",
+                {"session_id": session_id},
+            )
+
+            recommendation = next(
+                item
+                for item in checkpoint["recommendations"]
+                if item["kind"] == "discover"
+            )
+            assert len(recommendation["reason"]) <= 500
+            assert recommendation["known_gaps"]
+            assert [
+                (
+                    target["id"],
+                    target["label"],
+                    target["components"],
+                    target["operations"],
+                    target["discover_components"],
+                )
+                for target in recommendation["discovery_targets"]
+            ] == [
+                (
+                    target["id"],
+                    target["label"],
+                    target["components"],
+                    target["operations"],
+                    target["discover_components"],
+                )
+                for target in targets
+            ]
+            assert (
+                report["checkpoint"]["recommendations"] == checkpoint["recommendations"]
+            )
+            assert final_checkpoint["session"]["revision"] == revision
+            assert final_checkpoint["session"]["status"] == "active"
+            assert final_checkpoint["scope"] == checkpoint["scope"]
+            assert final_checkpoint["authorization_manifest"] == checkpoint[
+                "authorization_manifest"
+            ]
+        finally:
+            await close(transport, client)
+
+    asyncio.run(exercise())
