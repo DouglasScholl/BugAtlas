@@ -23,6 +23,29 @@ SECRET_SHAPE = re.compile(
     r"|\bbearer\s+[\w.\-]{12,}|-----BEGIN .*PRIVATE KEY-----",
     re.IGNORECASE,
 )
+_credential_terms = (
+    "authorization",
+    "cookie",
+    "set-cookie",
+    "password",
+    "secret",
+    "api[-_ ]?key",
+    "access[-_ ]?token",
+)
+
+
+def _case_pattern(value: str) -> str:
+    return "".join(
+        f"[{char.lower()}{char.upper()}]" if char.isalpha() else re.escape(char)
+        for char in value
+    )
+
+
+SAFE_TEXT_SCHEMA_PATTERN = (
+    r"://|\b(?:"
+    + "|".join(_case_pattern(item) for item in _credential_terms)
+    + r")\s*[:=]|\bbearer\s+[\w.\-]{12,}|-----BEGIN .*PRIVATE KEY-----|[\u0000-\u001f]"
+)
 
 
 def sanitized(value: str) -> str:
@@ -38,19 +61,47 @@ def sanitized(value: str) -> str:
     return value
 
 
+def canonical_evidence_handle(session_id: str, artifact_locator: str) -> str:
+    """Return a deterministic opaque handle without reading or retaining a locator."""
+    if not re.fullmatch(r"SES-[0-9a-f]{32}", session_id):
+        raise ValueError("A valid session ID is required to scope an evidence handle.")
+    if (
+        not artifact_locator
+        or len(artifact_locator) > 4096
+        or any(ord(char) < 32 for char in artifact_locator)
+    ):
+        raise ValueError(
+            "The artifact locator is empty or outside the accepted bounds."
+        )
+    digest = hashlib.sha256(f"{session_id}\0{artifact_locator}".encode()).hexdigest()
+    return f"playwright_{digest}"
+
+
 Text = Annotated[
     str,
     StringConstraints(strip_whitespace=True, min_length=1, max_length=500),
     AfterValidator(sanitized),
+    Field(
+        description="1–500 characters. Single-line sanitized text; URLs, credential-like values and control characters are rejected. Do not send secrets or raw private data.",
+        json_schema_extra={"not": {"pattern": SAFE_TEXT_SCHEMA_PATTERN}},
+    ),
 ]
 Label = Annotated[
     str,
     StringConstraints(strip_whitespace=True, min_length=1, max_length=100),
     AfterValidator(sanitized),
+    Field(
+        description="1–100 characters. Single-line sanitized label; URLs, credential-like values and control characters are rejected. Do not send secrets or raw private data.",
+        json_schema_extra={"not": {"pattern": SAFE_TEXT_SCHEMA_PATTERN}},
+    ),
 ]
 Key = Annotated[str, StringConstraints(pattern=r"^[a-z][a-z0-9_]{0,63}$")]
 EvidenceID = Annotated[
-    str, StringConstraints(pattern=r"^[A-Za-z0-9][A-Za-z0-9_-]{0,79}$")
+    str,
+    StringConstraints(pattern=r"^[A-Za-z0-9][A-Za-z0-9_-]{0,79}$"),
+    Field(
+        description="Opaque 1–80 character handle matching ^[A-Za-z0-9][A-Za-z0-9_-]{0,79}$. For Playwright artifacts, derive a session-scoped handle with canonical_evidence_handle; never use a filesystem path as the reference."
+    ),
 ]
 RequestID = Annotated[
     str, StringConstraints(pattern=r"^[A-Za-z0-9][A-Za-z0-9_-]{0,99}$")
@@ -230,7 +281,10 @@ class SessionContext(Record):
         description="Known context summary; unknown details may be omitted."
     )
     surfaces: Surfaces = ()
-    facts: dict[Fact, Origin] = Field(default_factory=dict)
+    facts: dict[Fact, Origin] = Field(
+        default_factory=dict,
+        description="Enumerated canonical taxonomy fact keys and origin values. Put descriptive notes in summary, questions, or observations; arbitrary keys are not accepted.",
+    )
     questions: Notes = ()
 
     @model_validator(mode="after")
@@ -251,7 +305,8 @@ class SessionContextPatch(Record):
         description="Add or update explicitly observed opportunity surfaces.",
     )
     facts: dict[Fact, Origin] | None = Field(
-        default=None, description="Merge supplied facts; use unknown for unknown facts."
+        default=None,
+        description="Merge enumerated canonical taxonomy facts; use unknown for unknown origins. Omit to preserve existing facts. Put prose in summary, questions, or observations.",
     )
     questions: Notes | None = Field(
         default=None, description="Replace the unresolved questions when supplied."

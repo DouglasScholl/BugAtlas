@@ -25,6 +25,9 @@ WORKFLOW_METRICS = {
     "request_bytes": 0,
     "response_bytes": 0,
     "rejected": 0,
+    "intentional_negative_tests": 0,
+    "unexpected_rejections": 0,
+    "recovery_attempts": 0,
     "latency_ms": 0.0,
 }
 
@@ -65,13 +68,19 @@ async def _close(transport, client) -> None:
     await transport.__aexit__(None, None, None)
 
 
-async def _call(client: ClientSession, name: str, arguments: dict) -> dict:
+async def _call(
+    client: ClientSession,
+    name: str,
+    arguments: dict,
+    *,
+    recovery: bool = False,
+) -> dict:
     tools = {tool.name: tool for tool in (await client.list_tools()).tools}
     Draft202012Validator(tools[name].inputSchema).validate(arguments)
     started = time.perf_counter()
     response = await client.call_tool(name, arguments)
     elapsed_ms = (time.perf_counter() - started) * 1000
-    _measure(arguments, response, elapsed_ms)
+    _measure(arguments, response, elapsed_ms, recovery=recovery)
     assert not response.isError, response.content
     assert response.structuredContent is not None
     assert tools[name].outputSchema is not None
@@ -79,26 +88,47 @@ async def _call(client: ClientSession, name: str, arguments: dict) -> dict:
     return response.structuredContent
 
 
-def _measure(arguments: dict, response, elapsed_ms: float = 0.0) -> None:
+def _measure(
+    arguments: dict,
+    response,
+    elapsed_ms: float = 0.0,
+    *,
+    intentional_negative: bool = False,
+    recovery: bool = False,
+) -> None:
     WORKFLOW_METRICS["calls"] += 1
     WORKFLOW_METRICS["request_bytes"] += len(
         json.dumps(arguments, ensure_ascii=False, separators=(",", ":")).encode()
     )
+    if response.isError:
+        WORKFLOW_METRICS["rejected"] += 1
+        WORKFLOW_METRICS[
+            "intentional_negative_tests"
+            if intentional_negative
+            else "unexpected_rejections"
+        ] += 1
     payload = response.structuredContent
     if payload is None:
         payload = [item.model_dump(mode="json") for item in response.content]
-        if response.isError:
-            WORKFLOW_METRICS["rejected"] += 1
     WORKFLOW_METRICS["response_bytes"] += len(
         json.dumps(payload, ensure_ascii=False, separators=(",", ":")).encode()
     )
     WORKFLOW_METRICS["latency_ms"] += elapsed_ms
+    if recovery:
+        WORKFLOW_METRICS["recovery_attempts"] += 1
 
 
 def test_complete_workflow_survives_restart_and_batch_retry(tmp_path: Path) -> None:
     async def exercise() -> None:
         WORKFLOW_METRICS.update(
-            calls=0, request_bytes=0, response_bytes=0, rejected=0, latency_ms=0.0
+            calls=0,
+            request_bytes=0,
+            response_bytes=0,
+            rejected=0,
+            intentional_negative_tests=0,
+            unexpected_rejections=0,
+            recovery_attempts=0,
+            latency_ms=0.0,
         )
         transport, client = await _connect(tmp_path)
         tools = {tool.name: tool for tool in (await client.list_tools()).tools}
@@ -190,6 +220,9 @@ def test_complete_workflow_survives_restart_and_batch_retry(tmp_path: Path) -> N
         assert ready, json.dumps(shortlist, indent=2)
         registered = [item for item in ready if item["investigation_id"]]
         assert registered
+        assert all(item["lifecycle"] == "registered_in_progress" for item in registered)
+        assert all(item["outcome_eligible"] is True for item in registered)
+        assert all(item["investigation_id"].startswith("INV-") for item in registered)
         candidate_id = ready[0]["id"]
 
         detail = await _call(
@@ -209,6 +242,9 @@ def test_complete_workflow_survives_restart_and_batch_retry(tmp_path: Path) -> N
         )
         assert detail_bytes < RESPONSE_LIMIT_BYTES
         assert detail["detail_investigation_id"] == ready[0]["investigation_id"]
+        assert detail["detail_oracle_source"] == next(
+            item["oracle_source"] for item in registered if item["id"] == candidate_id
+        )
         current_revision = detail["revision"]
         await _close(transport, client)
 
@@ -242,9 +278,15 @@ def test_complete_workflow_survives_restart_and_batch_retry(tmp_path: Path) -> N
                 }
             },
             bad_scope,
+            intentional_negative=True,
         )
         assert bad_scope.isError
-        unchanged = await _call(client, "get_test_session", {"session_id": session_id})
+        unchanged = await _call(
+            client,
+            "get_test_session",
+            {"session_id": session_id},
+            recovery=True,
+        )
         assert unchanged["revision"] == current_revision
 
         outcome = {
@@ -306,12 +348,15 @@ def test_complete_workflow_survives_restart_and_batch_retry(tmp_path: Path) -> N
         unregistered_response = await client.call_tool(
             "record_outcomes", {"request": unregistered}
         )
-        _measure({"request": unregistered}, unregistered_response)
+        _measure(
+            {"request": unregistered},
+            unregistered_response,
+            intentional_negative=True,
+        )
         assert unregistered_response.isError
 
-        # Dots, path separators and overlong values pass the advertised string
-        # schema but fail the runtime EvidenceID validator. The valid page_1
-        # reference in the corrected batch below remains accepted.
+        # Dots, path separators and overlong values are rejected by the public
+        # EvidenceID pattern/bounds and return field-specific diagnostics.
         for index, reference in enumerate(
             (".playwright-mcp/page-1", "/page-1", "e" * 81), start=1
         ):
@@ -333,15 +378,28 @@ def test_complete_workflow_survives_restart_and_batch_retry(tmp_path: Path) -> N
             malformed_response = await client.call_tool(
                 "record_outcomes", {"request": malformed}
             )
-            _measure({"request": malformed}, malformed_response)
+            _measure(
+                {"request": malformed},
+                malformed_response,
+                intentional_negative=True,
+            )
             assert malformed_response.isError
+            diagnostic = json.loads(malformed_response.content[0].text)
+            assert diagnostic["error"] == "invalid_arguments"
+            detail = diagnostic["details"][0]
+            assert detail["field"].endswith("reference")
+            assert (
+                "pattern" in detail["expected"]
+                or "maximum length" in detail["expected"]
+            )
+            assert reference not in json.dumps(diagnostic)
 
         unchanged = await _call(client, "get_test_session", {"session_id": session_id})
         assert unchanged["revision"] == current_revision
 
         stale = dict(outcome, expected_revision=current_revision - 1)
         stale_response = await client.call_tool("record_outcomes", {"request": stale})
-        _measure({"request": stale}, stale_response)
+        _measure({"request": stale}, stale_response, intentional_negative=True)
         assert stale_response.isError
         # The invalid second item proves that a batch rolls back its valid first item.
         rollback = dict(outcome)
@@ -356,12 +414,14 @@ def test_complete_workflow_survives_restart_and_batch_retry(tmp_path: Path) -> N
         rollback_response = await client.call_tool(
             "record_outcomes", {"request": rollback}
         )
-        _measure({"request": rollback}, rollback_response)
+        _measure({"request": rollback}, rollback_response, intentional_negative=True)
         assert rollback_response.isError
         unchanged = await _call(client, "get_test_session", {"session_id": session_id})
         assert unchanged["revision"] == current_revision
 
-        result = await _call(client, "record_outcomes", {"request": outcome})
+        result = await _call(
+            client, "record_outcomes", {"request": outcome}, recovery=True
+        )
         replay = await _call(client, "record_outcomes", {"request": outcome})
         assert result == replay and result["recorded"] == len(registered)
         adaptive = await _call(
@@ -514,7 +574,9 @@ def test_complete_workflow_survives_restart_and_batch_retry(tmp_path: Path) -> N
                 "acknowledge_unresolved": True,
             }
         }
-        acknowledged = await _call(client, "finish_exploration", completion_request)
+        acknowledged = await _call(
+            client, "finish_exploration", completion_request, recovery=True
+        )
         assert acknowledged["completed"]
         assert acknowledged["unresolved"] == finish["unresolved"]
         completion_replay = await _call(
@@ -523,6 +585,9 @@ def test_complete_workflow_survives_restart_and_batch_retry(tmp_path: Path) -> N
         assert completion_replay == acknowledged
         assert WORKFLOW_METRICS["calls"] == 24
         assert WORKFLOW_METRICS["rejected"] == 7
+        assert WORKFLOW_METRICS["intentional_negative_tests"] == 7
+        assert WORKFLOW_METRICS["unexpected_rejections"] == 0
+        assert WORKFLOW_METRICS["recovery_attempts"] == 3
         print(
             "SCRIPTED_MCP_METRICS "
             + json.dumps(
@@ -600,7 +665,14 @@ def test_eight_investigation_batch_uses_one_outcome_and_finish_call(
 ) -> None:
     async def exercise() -> None:
         WORKFLOW_METRICS.update(
-            calls=0, request_bytes=0, response_bytes=0, rejected=0, latency_ms=0.0
+            calls=0,
+            request_bytes=0,
+            response_bytes=0,
+            rejected=0,
+            intentional_negative_tests=0,
+            unexpected_rejections=0,
+            recovery_attempts=0,
+            latency_ms=0.0,
         )
         transport, client = await _connect(tmp_path)
         opportunities = [
@@ -749,7 +821,14 @@ def test_eight_investigation_batch_uses_one_outcome_and_finish_call(
 
         high_level_metrics = WORKFLOW_METRICS.copy()
         WORKFLOW_METRICS.update(
-            calls=0, request_bytes=0, response_bytes=0, rejected=0, latency_ms=0.0
+            calls=0,
+            request_bytes=0,
+            response_bytes=0,
+            rejected=0,
+            intentional_negative_tests=0,
+            unexpected_rejections=0,
+            recovery_attempts=0,
+            latency_ms=0.0,
         )
         low_scope = {
             "environment": "fictional disposable profile fixture",

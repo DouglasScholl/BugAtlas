@@ -11,25 +11,36 @@ For an ordinary multi-step exploration, use four high-level tools:
 | `record_outcomes` | `request` | Record multiple actual outcomes together, including exact executed variations, evidence handles, observations, and effort. |
 | `finish_exploration` | `request` | Validate the latest session state, checkpoint, findings, and unresolved work; resolve or acknowledge gaps intentionally. |
 
-Read the live tool schemas when needed; they define exact field names. Do not query the catalog or inspect every schema by default. Do not use low-level tools to recreate a normal high-level workflow.
+Read the live tool schemas when needed; they define exact field names, limits and enums. Do not query the catalog or inspect every schema by default. Do not use low-level tools to recreate a normal high-level workflow.
+
+Start needs an objective, explicit scope and request ID. Scope target `label` is human-readable; BugAtlas derives the internal target ID. Begin with incomplete product context and add observations progressively. Resume needs `mode="resume"` and the returned `resume_session_id`; it accepts only that reference and the optional saved authorization digest.
+
+```json
+{"request":{"mode":"start","objective":"Explore a fictional inventory panel","request_id":"inventory-start-1","scope":{"environment":"fictional inventory fixture","statement":"Read and update synthetic inventory rows.","targets":[{"label":"Inventory panel","components":["quantity editor"],"operations":["update"]}]}}}
+```
 
 ## Scope, budgets, and observations
 
 State the target, allowed operations, environment, synthetic data, exclusions, and budget explicitly. Track browser interactions separately from BugAtlas administrative calls and estimated effort units. The planner cannot observe Playwright calls. Leave room to reproduce suspicious behavior.
 
-Report observations as compact batches in familiar terms. Distinguish observed facts, sourced requirements, inferred relationships, hypotheses, unknowns, and exclusions. Provide confidence for inferred relationships. Do not invent evidence handles or fill unknown fields with assumptions. Context-analysis provides a compact example batch when that skill is needed.
+Report observations as compact batches in familiar terms. Distinguish descriptive observations, human-readable labels, canonical taxonomy, enumerated facts, hypotheses, unknowns, exclusions and persisted IDs. Provide confidence for inferred relationships. Taxonomy enums are visible in the schema; prose belongs in summary, questions or observations. Only deterministic, unambiguous aliases are normalized; unsupported fact keys are not silently coerced. Do not fill unknown fields with assumptions. Context-analysis provides a compact example batch when that skill is needed.
 
 ## Adaptation and output
 
 Evaluate recommendations for scope, grounding, impact, diversity, oracle, cross-feature relevance, unexplored conditions, and effort. Scores order candidates; they do not predict defect probability. If there are no ready candidates, use returned discovery suggestions or a grounded agent-defined investigation. Do not request hypotheses repeatedly with unchanged inputs.
 
-Passed outcomes cover executed conditions only. Suspicious outcomes call for focused reproduction. Blocked work needs a changed prerequisite. Use new observations and outcomes to select the next experiment. Batch outcomes and retain exact variation identities when available.
+Passed outcomes cover executed conditions only. Suspicious outcomes call for focused reproduction. Blocked work needs a changed prerequisite. Use new observations and outcomes to select the next experiment. Batch outcomes and retain exact variation identities when available. Candidate responses say whether an item is a suggestion, conditional, ready to register, registered, and `outcome_eligible`. Send outcomes only for candidates whose response says `outcome_eligible: true`; prefer the returned `investigation_id`. A ready but unregistered candidate needs observations grounded in one already authorized opportunity, then another `explore_next` call. Never invent a persisted investigation.
+
+For a confirmed finding, copy the exact saved `oracle_source` from the candidate response or `detail_oracle_source`; provenance comparison is literal. Do not paraphrase or infer a source.
+
+Playwright artifact paths can contain private filesystem details. Create an opaque, stable, session-scoped reference locally with `bugatlas.sessions.models.canonical_evidence_handle(session_id, artifact_path)`. It hashes the exact locator string without rewriting or opening it, returns `playwright_<full SHA-256 digest>`, and yields the same handle for the same session/locator while separating sessions. Distinct path strings remain distinct. Send only the handle and a safe description to BugAtlas. Keep any handle-to-path mapping in authorized local evidence storage; never put the path in the evidence reference or response.
 
 Use finish output and its pagination flags. Retrieve extra report pages or full details only when they affect the conclusion. Coverage dimensions have independent denominators and limits; registered opportunities do not equal all application coverage.
 
 ## Recovery
 
-- `invalid_arguments`: follow the structured field path and correction guidance; fix the stated issue and retry once. Validation rejection reports no state change.
+- `invalid_arguments`: follow the structured field path, accepted type/enum/pattern/length/collection limit and correction guidance; fix the stated issue and retry once. Only pre-execution validation says `state_changed: false`.
+- `invalid_exploration`: use the field paths and cross-field recovery guidance. Runtime validation omits `state_changed` unless the transaction establishes that guarantee.
 - Revision conflict: read the current checkpoint, reconcile intervening state, and use the latest revision with a new request ID.
 - Uncertain delivery: replay the exact same request with the original request ID.
 - Scope rejection: stop that action and record the block; a tool error does not expand permission.

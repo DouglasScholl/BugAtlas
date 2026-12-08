@@ -6,7 +6,7 @@ This is a reproducible **pre-correction characterization**, not a desired contra
 It carries forward the synthetic findings in [MCP_CONTRACT_AUDIT.md](MCP_CONTRACT_AUDIT.md).
 The first five sections pin the pre-correction control; its runtime revision, SDK,
 fictional request configuration, and pilot protocol remain unchanged for equivalent
-comparisons. The IMP-031 rows below record corrected behavior on this branch. No real
+comparisons. The IMP-031 rows below record Phase 09.4.8.2 corrected behavior. No real
 session database was read or changed.
 
 | Baseline item | Pinned value |
@@ -94,14 +94,38 @@ outcomes or payload size as autonomous agent performance, token savings, usabili
 discovery effectiveness. The separate cross-domain scripted fixture is likewise not an agent trial.
 The 12 investigation interactions are explicitly separate from the 0 browser calls and 24 MCP calls.
 
+### Phase 09.4.8.3 measurement update
+
+Reproduced the same official-SDK scripted journey after adding candidate lifecycle and
+oracle-source fields. This is an equivalent workload, not an agent trial:
+
+| Measurement | Phase 09.4.8.1 baseline | Phase 09.4.8.3 | Change |
+| --- | ---: | ---: | ---: |
+| BugAtlas MCP calls | 24 | 24 | 0 |
+| Total rejected calls | 7 | 7 | 0 |
+| Intentional negative tests | Not split out | 7 | Recorded separately |
+| Unexpected rejections | Not split out | 0 | Recorded separately |
+| Recovery attempts | 3 | 3 | 0 |
+| Serialized request argument bytes | 9,946 | 10,005 | +59 (+0.6%) |
+| Serialized response content bytes | 66,194 | 69,437 | +3,243 (+4.9%) |
+| Default shortlist response bytes | 5,657 | 6,063 | +406 (+7.2%) |
+| Candidate detail response bytes | 3,308 | 3,336 | +28 (+0.8%) |
+
+Updated command: `UV_CACHE_DIR=/tmp/bugatlas-uv-cache uv run --locked pytest -s -q tests/integration/test_exploration_workflow_stdio.py::test_complete_workflow_survives_restart_and_batch_retry`.
+The current instrumentation separately counts all tool calls, intentional negative tests,
+unexpected rejections, three defined recovery attempts (state refresh, corrected outcome,
+unresolved-work acknowledgment) and serialized payload bytes. Browser calls were 0/not
+run. These are fixture counters and payload measurements, not agent performance, UX proof,
+or token savings.
+
 ## Test-to-improvement map
 
 | Test / artifact | Characterizes |
 | --- | --- |
-| `test_contract_regression_baseline_stdio.py::test_schema_valid_start_rejection_has_no_persisted_session` | IMP-029 schema/runtime conditional start mismatch, no-state rejection and corrected human-label request |
+| `test_contract_regression_baseline_stdio.py::test_start_schema_documents_conditional_fields_and_minimal_resume` | IMP-029 schema-visible conditional start/resume, minimal initialization, valid resume and no-store invalid start |
 | `test_contract_regression_baseline_stdio.py::test_low_level_ids_are_canonical_while_workflow_uses_labels` | IMP-029 low-level `Key` versus high-level human label; invalid ID leaves the session store empty |
 | `test_contract_regression_baseline_stdio.py::test_explore_next_omitted_and_null_observations_are_accepted` | Unresolved omitted/null pilot finding over real STDIO |
-| `test_contract_regression_baseline_stdio.py::test_url_scope_statement_is_schema_valid_but_rejected_before_write` | IMP-030 sanitized URL despite advertised schema validity; no-state rejection followed by a corrected request |
+| `test_contract_regression_baseline_stdio.py::test_sanitized_scope_statement_constraints_are_public_and_rejected_prewrite` | IMP-030 sanitized URL is excluded by the advertised schema and rejected before writes; corrected safe request succeeds |
 | `test_contract_regression_baseline_stdio.py::test_authorization_conflicts_ambiguity_and_scoped_discovery` | IMP-031 conflicting/ambiguous authorization rejection, empty-store assertions, request-digest recovery, protected context updates, permitted scoped discovery, and rejected target/operation expansion |
 | `test_sessions.py::test_authorization_manifest_survives_export_and_rejects_altered_or_legacy_scope` | Manifest stability through context updates and checkpoint, export/import integrity, altered export rejection, and legacy activation blocking |
 | `test_sessions.py::test_scope_conflicts_reject_new_records_but_preserve_legacy_reads` | New writes and manifest imports reject conflicts; historical overlap loads/export and keeps denial precedence |
@@ -109,7 +133,7 @@ The 12 investigation interactions are explicitly separate from the 0 browser cal
 | `test_contract_regression_baseline_stdio.py::test_observation_keys_do_not_resolve_across_batches` | IMP-034 cross-batch keys are rejected and the session revision remains unchanged |
 | `test_contract_regression_baseline_stdio.py::test_checkpoint_stop_means_no_registered_opportunity_not_product_exhaustion` | IMP-032/034 checkpoint recommends `stop` with zero registered seeds despite a multi-component, multi-operation scope; this does not establish product exhaustion |
 | `test_contract_regression_baseline_stdio.py::test_confirmed_finding_requires_literal_recorded_oracle_source` | IMP-030 paraphrased `oracle_source` is rejected without a write; copying the persisted source succeeds |
-| `test_exploration_workflow_stdio.py::test_complete_workflow_survives_restart_and_batch_retry` | IMP-030 unregistered candidate and evidence dot/slash/length failures, corrected batch, state preservation and call/payload metrics |
+| `test_exploration_workflow_stdio.py::test_complete_workflow_survives_restart_and_batch_retry` | IMP-030 candidate lifecycle and eligibility, exact oracle-source retrieval, evidence path redaction, atomic batch/retry and call/payload metrics |
 | `test_exploration_workflow_stdio.py` | IMP-029 workflow labels/normalization, IMP-030 recovery and batch candidate lifecycle, IMP-032 unresolved finish, call and payload instrumentation |
 | `test_session_stdio_regression.py`, `test_session_mcp.py`, `test_sessions.py` | Low-level identifiers, structured scope enforcement, evidence/outcome/finding/session persistence and domain validation |
 | Existing service/integration tests and audit record | IMP-033 interactions are agent-reported rather than browser-call telemetry |
@@ -121,6 +145,24 @@ service-level oracle and termination findings remain mapped to existing integrat
 Authorization provenance across future recovery/handoff and explicit approval for expanded scope are
 future acceptance requirements, not current capabilities or passing tests. Future fixes must update
 these characterizations and add acceptance tests without weakening assertions.
+
+## Phase 09.4.8.3 before/after contract map
+
+| Finding | Verified before | Corrected contract | Regression evidence |
+| --- | --- | --- | --- |
+| IMP-029 start/resume | Schema allowed `{"request":{"mode":"start"}}`, then runtime rejected it. | Schema expresses conditional start requirements and resume-only fields and contains minimal examples. Incomplete initial product context is allowed. | `test_start_schema_documents_conditional_fields_and_minimal_resume`; official SDK over STDIO and temporary SQLite. |
+| IMP-029 target identity | Low-level `Target.id` accepted only canonical snake-case IDs; high-level workflow accepted labels. | Descriptions and Skills distinguish readable high-level labels from canonical low-level IDs. Callers need no internal ID at start. | `test_low_level_ids_are_canonical_while_workflow_uses_labels`; schema path/pattern/redaction assertions. |
+| IMP-030 constraints | Evidence regex, string lengths and sanitization were missing from useful diagnostics; cross-field failures were generic. | Descriptions expose sanitized text rules; schemas retain regex, enum, length and collection constraints. Diagnostics identify safe paths, expected constraints and known cross-field recovery. | Baseline STDIO rejections and `test_complete_workflow_survives_restart_and_batch_retry`; rejected values are not echoed. |
+| IMP-030 state/error categories | Generic errors obscured the recovery category; some paths claimed no state change without proof. | Only pre-execution schema failures report `state_changed: false`. Domain, authorization and revision codes remain distinct; runtime errors omit the flag unless no-write behavior is established. | STDIO validation, atomic outcome and revision-conflict regressions. |
+| IMP-030 evidence | Playwright paths did not fit `EvidenceID`; there was no deterministic mapping. | `canonical_evidence_handle(session_id, locator)` hashes the exact locator string with full SHA-256 scoped to the session. It does not rewrite or resolve files or persist paths. | `test_playwright_evidence_handles_are_deterministic_and_session_scoped`; malformed handle and redaction cases. |
+| IMP-030 candidate eligibility | A planner ID could be mistaken for a persisted investigation. | Candidate response marks lifecycle and `outcome_eligible`; eligible records include their persisted investigation ID. Registration/recovery steps are explicit. | `test_complete_workflow_survives_restart_and_batch_retry`, including unregistered and eligible candidates. |
+| IMP-030 oracle provenance | Confirmed finding required an exact source string that was difficult to recover from high-level outputs. | Candidate/detail outputs return the exact saved `oracle_source`; literal provenance binding remains unchanged. | `test_confirmed_finding_requires_literal_recorded_oracle_source` and high-level detail assertions. |
+| Context/taxonomy | Free-form fact keys were rejected without enough direction about where descriptive notes belong. | Schema descriptions distinguish prose from enumerated canonical fact keys/origins; aliases are deterministic where defined, arbitrary facts are not silently coerced. | `test_context_facts_reject_free_form_keys_without_revision_change` and schema-backed STDIO workflow tests. |
+
+The reported omitted/null `explore_next.observations` failure remains unresolved. Tests still
+assert both forms are accepted. No root cause is inferred. The high-level journey and scripted
+call/payload values remain fixture measurements, not autonomous-agent performance or token
+savings.
 
 ## Remaining uncertainties and exclusions
 

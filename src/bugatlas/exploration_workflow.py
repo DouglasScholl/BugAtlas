@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import hashlib
+import json
 import re
 import unicodedata
 from collections.abc import Callable, Iterator
@@ -14,6 +15,7 @@ from mcp.server.fastmcp import FastMCP
 from mcp.server.fastmcp.exceptions import ToolError
 from mcp.types import ToolAnnotations
 from pydantic import (
+    AfterValidator,
     BaseModel,
     ConfigDict,
     Field,
@@ -25,7 +27,7 @@ from pydantic import (
 from .adaptive_planning import adapt_plan, recover_registered_followup
 from .context import ALIASES, Application, Query, slug
 from .heuristic_engine import HeuristicEngine
-from .hypothesis_models import HypothesisQuery
+from .hypothesis_models import HypothesisID, HypothesisQuery
 from .hypothesis_planner import (
     HypothesisPlanner,
     InvestigationCandidate,
@@ -33,9 +35,11 @@ from .hypothesis_planner import (
 )
 from .sessions.analysis import budget_for, opportunity_id
 from .sessions.models import (
+    SAFE_TEXT_SCHEMA_PATTERN,
     Budget,
     CreateSession,
     HypothesisSource,
+    InvestigationID,
     InvestigationOutcome,
     InvestigationSpec,
     OutcomeReceipt,
@@ -52,6 +56,7 @@ from .sessions.models import (
     Surface,
     Target,
     Text,
+    sanitized,
 )
 from .sessions.observations import (
     InputDimension,
@@ -59,6 +64,7 @@ from .sessions.observations import (
     ObservationDraft,
     ObservationSnapshot,
     RelationshipDraft,
+    Scalar,
 )
 from .sessions.service import SessionService
 from .sessions.store import SessionError
@@ -70,7 +76,13 @@ WRITE = ToolAnnotations(
     readOnlyHint=False, destructiveHint=False, idempotentHint=True, openWorldHint=False
 )
 Term = Annotated[
-    str, StringConstraints(strip_whitespace=True, min_length=1, max_length=100)
+    str,
+    StringConstraints(strip_whitespace=True, min_length=1, max_length=100),
+    AfterValidator(sanitized),
+    Field(
+        description="1–100 characters; single-line sanitized text without URLs, credential-like values, or control characters.",
+        json_schema_extra={"not": {"pattern": SAFE_TEXT_SCHEMA_PATTERN}},
+    ),
 ]
 SmallLimit = Annotated[int, Field(strict=True, ge=1, le=20)]
 
@@ -80,7 +92,9 @@ class Contract(BaseModel):
 
 
 class ScopeTarget(Contract):
-    label: Term
+    label: Term = Field(
+        description="Human-readable target label; BugAtlas derives the low-level canonical target ID."
+    )
     components: Annotated[tuple[Term, ...], Field(min_length=1, max_length=16)]
     operations: Annotated[tuple[Term, ...], Field(min_length=1, max_length=16)]
     conditions: Annotated[tuple[Term, ...], Field(max_length=16)] = ()
@@ -139,7 +153,7 @@ class WorkflowObservation(Contract):
     attribute: Term | None = None
     operation: Term | None = None
     state: Term | None = None
-    value: str | int | float | bool | None = None
+    value: Scalar = None
     provenance: Literal[
         "observed",
         "stated_requirement",
@@ -161,11 +175,82 @@ class ObservationInput(Contract):
 
 
 class StartExploration(Contract):
-    mode: Literal["start", "resume"] = "start"
-    objective: Text | None = None
-    scope: AuthorizedScope | None = None
+    model_config = ConfigDict(
+        extra="forbid",
+        frozen=True,
+        hide_input_in_errors=True,
+        json_schema_extra={
+            "allOf": [
+                {
+                    "if": {
+                        "not": {
+                            "properties": {"mode": {"const": "resume"}},
+                            "required": ["mode"],
+                        }
+                    },
+                    "then": {
+                        "required": ["objective", "scope", "request_id"],
+                        "not": {"required": ["resume_session_id"]},
+                    },
+                },
+                {
+                    "if": {
+                        "properties": {"mode": {"const": "resume"}},
+                        "required": ["mode"],
+                    },
+                    "then": {
+                        "required": ["resume_session_id"],
+                        "not": {
+                            "anyOf": [
+                                {"required": ["objective"]},
+                                {"required": ["scope"]},
+                                {"required": ["budget"]},
+                                {"required": ["context_summary"]},
+                                {"required": ["initial_observations"]},
+                                {"required": ["request_id"]},
+                            ]
+                        },
+                    },
+                },
+            ],
+            "examples": [
+                {
+                    "mode": "start",
+                    "objective": "Explore a fictional inventory panel",
+                    "request_id": "inventory-start-1",
+                    "scope": {
+                        "environment": "fictional inventory fixture",
+                        "statement": "Read and update synthetic inventory rows.",
+                        "targets": [
+                            {
+                                "label": "Inventory panel",
+                                "components": ["quantity editor"],
+                                "operations": ["update"],
+                            }
+                        ],
+                    },
+                },
+                {"mode": "resume", "resume_session_id": "SES-" + "0" * 32},
+            ],
+        },
+    )
+    mode: Literal["start", "resume"] = Field(
+        default="start",
+        description="Use `start` with objective, explicit scope and request_id; use `resume` with only resume_session_id and optional expected_authorization_digest.",
+    )
+    objective: Text | None = Field(
+        default=None,
+        description="Required for start; omit on resume. 1–500 characters, no URLs, credentials, control characters or raw logs.",
+    )
+    scope: AuthorizedScope | None = Field(
+        default=None,
+        description="Required for start; omit on resume. Targets use human-readable labels, not low-level canonical IDs.",
+    )
     budget: Budget = Field(default_factory=Budget)
-    context_summary: Text | None = None
+    context_summary: Text | None = Field(
+        default=None,
+        description="Optional descriptive context for start; omit on resume. Put observations here, not free-form taxonomy facts.",
+    )
     initial_observations: ObservationInput | None = None
     request_id: (
         Annotated[str, StringConstraints(pattern=r"^[A-Za-z0-9][A-Za-z0-9_-]{0,79}$")]
@@ -236,10 +321,37 @@ class ExploreNext(Contract):
 
 
 class CandidateBrief(Contract):
-    id: str
+    id: HypothesisID
     strategy: str
-    investigation_id: str | None = None
+    investigation_id: InvestigationID | None = Field(
+        default=None,
+        description="Persisted same-session investigation ID; absent means no investigation is registered.",
+    )
     state: str
+    lifecycle: Literal[
+        "suggestion",
+        "conditionally_applicable",
+        "ready_to_register",
+        "registered_in_progress",
+        "registered_not_in_progress",
+    ] = Field(
+        default="suggestion",
+        description="Lifecycle stage: suggestions and conditional items are not persisted; ready items may need an authorized opportunity; registered_in_progress is ready for outcome recording.",
+    )
+    outcome_eligible: bool = Field(
+        default=False,
+        description="True only when this candidate is linked to a persisted investigation currently in progress. Use its investigation_id for record_outcomes.",
+    )
+    oracle_provenance: Literal[
+        "stated_requirement", "observed_relationship", "catalog_rule", "exploratory"
+    ] = Field(
+        default="exploratory",
+        description="Source category for the suggested oracle; this does not itself prove an oracle source was saved.",
+    )
+    oracle_source: str | None = Field(
+        default=None,
+        description="Exact saved provenance string for a registered investigation; copy literally into confirmed finding.oracle_source.",
+    )
     objective: str
     why: str
     prerequisites: tuple[str, ...]
@@ -260,7 +372,11 @@ class ExploreResponse(Contract):
     relationship_count: int
     candidates: tuple[CandidateBrief, ...]
     detail: InvestigationCandidate | None = None
-    detail_investigation_id: str | None = None
+    detail_investigation_id: InvestigationID | None = None
+    detail_oracle_source: str | None = Field(
+        default=None,
+        description="Exact saved oracle source for this registered investigation. Copy it literally for confirmed findings; do not paraphrase.",
+    )
     next_action: str
 
 
@@ -301,7 +417,7 @@ class FinishResponse(Contract):
 
 
 class UnresolvedInvestigation(Contract):
-    investigation_id: str
+    investigation_id: InvestigationID
     objective: str
     status: str
     progress: str | None
@@ -510,13 +626,38 @@ def _observations(value: ObservationInput, scope: SessionScope) -> ObservationBa
 
 
 def _brief(
-    candidate: InvestigationCandidate, investigation_id: str | None = None
+    candidate: InvestigationCandidate,
+    investigation_id: InvestigationID | None = None,
+    investigation_status: str | None = None,
+    oracle_source: str | None = None,
 ) -> CandidateBrief:
+    outcome_eligible = investigation_status == "in_progress"
+    lifecycle: Literal[
+        "suggestion",
+        "conditionally_applicable",
+        "ready_to_register",
+        "registered_in_progress",
+        "registered_not_in_progress",
+    ] = (
+        "registered_in_progress"
+        if outcome_eligible
+        else "registered_not_in_progress"
+        if investigation_id is not None
+        else "conditionally_applicable"
+        if candidate.state in {"conditional", "context_discovery"}
+        else "ready_to_register"
+        if candidate.state == "ready"
+        else "suggestion"
+    )
     return CandidateBrief(
         id=candidate.id,
         strategy=candidate.strategy,
         investigation_id=investigation_id,
         state=candidate.state,
+        lifecycle=lifecycle,
+        outcome_eligible=outcome_eligible,
+        oracle_provenance=candidate.oracle_provenance,
+        oracle_source=oracle_source,
         objective=candidate.objective,
         why=candidate.applicability_rationale,
         prerequisites=candidate.prerequisites,
@@ -585,20 +726,77 @@ def register_exploration_tools(
         try:
             yield service()
         except SessionError as error:
-            raise ToolError(f"{error.code}: {error}") from None
+            guidance = {
+                "authorization_ambiguous": "Resolve restriction-like narrative explicitly and represent each prohibition in structured exclusions before retrying.",
+                "authorization_conflict": "Review allowed and excluded scope entries; remove the conflict only after clarifying the authorized scope.",
+                "authorization_provenance_missing": "Recover the original authorization record and resolve its scope before resuming.",
+                "authorization_provenance_altered": "Recover the original authorization manifest and resolve the digest mismatch before resuming.",
+                "revision_conflict": "Read the current session revision and rebuild the request from current state.",
+                "investigation_not_found": "Use an investigation_id or candidate id returned by this session only when its response says outcome_eligible=true; register a ready candidate before recording an outcome.",
+                "invalid_transition": "Start the registered investigation before recording its outcome.",
+                "invalid_finding": "Record a valid result first, then use only evidence handles saved for that investigation and copy its oracle_source exactly.",
+                "out_of_scope": "Keep the observation within the saved authorized target, component and operation scope; new authorization requires an explicit scope update by the operator.",
+                "session_closed": "Resume is unavailable for a terminal session; start a new explicitly authorized session if appropriate.",
+                "session_inactive": "Check the session status and resume or activate it through the supported lifecycle before investigating.",
+            }.get(
+                error.code,
+                "Refresh the session state and correct the request using the published contract.",
+            )
+            raise ToolError(f"{error.code}: {guidance}") from None
         except ValidationError as error:
             issues = error.errors(include_input=False)
-            fields = ", ".join(
-                f"{'.'.join(str(part) for part in issue.get('loc', ())) or 'arguments'}:{issue.get('type', 'invalid')}"
-                for issue in issues[:6]
-            )
+            details = []
+            for issue in issues[:8]:
+                location = [
+                    str(part)
+                    if re.fullmatch(r"[A-Za-z0-9_-]{1,64}", str(part))
+                    else "<invalid-key>"
+                    for part in issue.get("loc", ())
+                ]
+                context = issue.get("ctx", {})
+                context = context if isinstance(context, dict) else {}
+                expected = []
+                for key, label in (
+                    ("pattern", "pattern"),
+                    ("min_length", "minimum length"),
+                    ("max_length", "maximum length"),
+                    ("min_length", "minimum items"),
+                    ("max_length", "maximum items"),
+                    ("ge", "minimum"),
+                    ("le", "maximum"),
+                ):
+                    if key in context:
+                        expected.append(f"{label} {context[key]}")
+                kind = str(issue.get("type", "invalid"))
+                reason = (
+                    "Required field is missing."
+                    if kind == "missing"
+                    else "Use an accepted value and preserve the documented constraints."
+                )
+                details.append(
+                    {
+                        "field": ".".join(location) or "arguments",
+                        "reason": reason,
+                        "expected": "; ".join(expected)
+                        or "the declared type and constraints",
+                        "suggestion": "Correct this field using the published schema; the rejected value is intentionally omitted.",
+                    }
+                )
             raise ToolError(
-                f"invalid_exploration: Correct the reported fields ({fields}); see the current session revision before retrying."
+                json.dumps(
+                    {
+                        "error": "invalid_exploration",
+                        "details": details,
+                        "details_truncated": len(issues) > len(details),
+                        "retryable": True,
+                    },
+                    separators=(",", ":"),
+                )
             ) from None
 
     @app.tool(annotations=WRITE)
     def start_exploration(request: StartExploration) -> StartResponse:
-        """Start with explicit authorized targets or explicitly resume a named session."""
+        """Start a minimal authorized session or resume by ID. For start provide objective, scope and request_id; resume accepts only its mode and session ID. Scope target values are human-readable labels; BugAtlas derives canonical IDs. See the published schema examples for both modes."""
         with configured() as sessions:
             if request.mode == "resume":
                 assert request.resume_session_id is not None
@@ -805,7 +1003,7 @@ def register_exploration_tools(
                     "revision_conflict",
                     f"The session changed from revision {planning_revision} to {owned_revision} while planning. Retry with a fresh shortlist.",
                 )
-            registered: dict[str, str] = {}
+            registered: dict[str, tuple[InvestigationID, str, str | None]] = {}
             registration_budget_available = all(
                 meter.remaining is None or meter.remaining > 0
                 for meter in (
@@ -915,8 +1113,17 @@ def register_exploration_tools(
                 elif existing is not None:
                     investigation_id = existing.id
                 if investigation_id is not None:
-                    registered[candidate.id] = investigation_id
                     latest = sessions.snapshot(request.session_id)
+                    registered_item = next(
+                        item
+                        for item in latest.investigations
+                        if item.id == investigation_id
+                    )
+                    registered[candidate.id] = (
+                        investigation_id,
+                        registered_item.status,
+                        registered_item.spec.oracle_source,
+                    )
             observation_summary = sessions.observation_summary(
                 request.session_id, limit=0
             )
@@ -936,8 +1143,14 @@ def register_exploration_tools(
                 detail_investigation_id = (
                     detail_investigation.id if detail_investigation else None
                 )
+                detail_oracle_source = (
+                    detail_investigation.spec.oracle_source
+                    if detail_investigation
+                    else None
+                )
             else:
                 detail_investigation_id = None
+                detail_oracle_source = None
             final_revision = sessions.show(request.session_id).revision
             if final_revision != owned_revision:
                 raise SessionError(
@@ -952,9 +1165,16 @@ def register_exploration_tools(
                 relationship_count=relationship_count,
                 candidates=()
                 if detail
-                else tuple(_brief(item, registered.get(item.id)) for item in selected),
+                else tuple(
+                    _brief(
+                        item,
+                        *registered.get(item.id, (None, None, None)),
+                    )
+                    for item in selected
+                ),
                 detail=detail,
                 detail_investigation_id=detail_investigation_id,
+                detail_oracle_source=detail_oracle_source,
                 next_action=(
                     "Inspect the requested candidate procedure, then record its outcome."
                     if detail
@@ -968,7 +1188,7 @@ def register_exploration_tools(
 
     @app.tool(annotations=WRITE)
     def record_outcomes(request: OutcomeBatchInput) -> OutcomeReceipt:
-        """Persist up to twenty outcomes, evidence, variations and effort in one revision."""
+        """Record an atomic batch for in-progress persisted investigations. Prefer each returned investigation_id; use a candidate_id only when that same-session candidate says outcome_eligible=true. Copy a saved oracle_source literally for confirmed findings."""
         with configured() as sessions:
             data = RecordOutcomes(
                 expected_revision=request.expected_revision,
