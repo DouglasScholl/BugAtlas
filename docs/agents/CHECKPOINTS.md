@@ -7,6 +7,7 @@
 - Work — official real-STDIO fixtures and report created; no production code/schema/Skill/catalog/pilot changes. The report marks current behavior, pending acceptance, security/compatibility effects and unresolved audit-only evidence.
 - Validation — full suite 371 passed in 280.15 s on Linux CPython 3.12.14 at 88% package coverage; 13 focused STDIO/workflow tests passed. Ruff check/format, strict Mypy (`src benchmark`), template, 637-path collision scan, six-Skill and catalog (102 patterns/26 heuristics) validators passed. Hosted checks and independent review remain pending.
 - Scripted journey metrics — 24 BugAtlas MCP calls, 7 rejected, 3 recovery calls, 9,946 request bytes, 66,194 response bytes, 5,657-byte shortlist, 3,308-byte detail, 3 candidates and 12 agent-reported investigation interactions. Browser calls were 0 because none were run; scripted metrics do not establish agent performance.
+- Recovery commit — `913158bac6632f168e5cfcadddb90f78ef4f5072` (`test(mcp): add contract regression baseline`).
 - Next — review and commit the diff, push and open the private PR. Do not proceed to Phase 09.4.8.2.
 
 ## TASK-024 — Benchmark integration and validation
