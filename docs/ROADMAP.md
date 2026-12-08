@@ -33,6 +33,7 @@ The GitHub repository must stay private until the project owner explicitly autho
 | 09.4.8.3 | MCP Contract Usability (IMP-029/030 / TASK-029) | Make initialization requirements, input constraints, diagnostics, candidate eligibility, oracle provenance and evidence handles usable through public contracts. Preserve IMP-031 guarantees, Skills Only compatibility and unresolved omitted/null observation behavior. Validate with official SDK STDIO and temporary SQLite; no browser or agent trials. |
 | 09.4.8.4 | Exploration Lifecycle (IMP-032/034 / TASK-030) | Separate session/investigation/opportunity completion, incomplete discovery, remaining effort and actual termination; integrate bounded deterministic discovery into the adaptive planner; expose cross-batch observation IDs; require explicit acknowledgment of known unresolved work while allowing justified early completion. Preserve IMP-031 and legacy contracts. |
 | 09.4.8.5 | Telemetry and Accounting (IMP-033 / TASK-032) | Record bounded server-observed MCP dispatch metadata separately from agent-reported interactions and explicit host/agent measurements. Preserve missing statuses, session/authorization guarantees and frozen benchmark records. No Inspector UI or browser integration. See [telemetry](TELEMETRY.md). |
+| 09.4.8.6 | Integrated Validation (TASK-033) | Validate post-pilot hardening using official MCP SDK STDIO, fictional domains and temporary SQLite; assess Skills, public contracts, telemetry, persistence and installation; record limitations and prepare a separate pilot runbook. Do not execute the pilot or benchmark. See [validation](POST_PILOT_VALIDATION.md). |
 ## Phase 09 work tracking
 
 Phase 09.2 is TASK-009 and Phase 09.3 is TASK-010 on
@@ -76,3 +77,10 @@ reports, agent-reported investigation interactions, outcomes and coverage remain
 Its local telemetry database is separate from revisioned sessions. It does not retroactively
 validate pilot counts, change benchmark protocols, observe browser tools or expose an
 Inspector UI.
+
+Phase 09.4.8.6 (TASK-033) validates the merged post-pilot hardening and records a
+separate pilot runbook. Local regression gates pass; pilot readiness remains NO-GO
+pending independent review, hosted/platform validation, live host schemas and approval
+of an isolated target. The third-pilot omitted/null observation report remains
+unresolved. The equivalent control and official benchmark remain separate. Do not
+start Phase 09.4.9.
