@@ -8,11 +8,12 @@ import logging
 import os
 import re
 import sys
-from collections.abc import Iterator, Sequence
+import time
+from collections.abc import Callable, Iterator, Sequence
 from contextlib import contextmanager
 from importlib.metadata import version
 from pathlib import Path
-from typing import Annotated, Literal
+from typing import Annotated, Any, Literal
 
 from mcp.server.fastmcp import FastMCP
 from mcp.server.fastmcp.exceptions import ToolError
@@ -35,7 +36,20 @@ from .retrieval import EntryNotFoundError, Match, Relation, Retrieval
 from .retrieval_index import IndexError, fingerprint
 from .session_mcp import register_session_tools
 from .sessions.service import SessionService
-from .sessions.store import default_store
+from .sessions.store import SessionError, default_store
+from .telemetry import (
+    TelemetryStore,
+    TelemetryUnavailable,
+    elapsed_ms,
+    safe_json_size,
+    session_id_from,
+)
+from .telemetry import (
+    error_category as telemetry_error_category,
+)
+from .telemetry import (
+    result_error_category as telemetry_result_error_category,
+)
 
 INSTRUCTIONS = (
     "For a persistent exploratory session use start_exploration, explore_next, "
@@ -66,6 +80,7 @@ class ServerConfig(BaseModel):
     root: Path = Field(default_factory=knowledge_dir)
     index: Path | None = None
     session_store: Path | None = None
+    telemetry_store: Path | None = None
     log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR"] = "WARNING"
     default_limit: Limit = 5
     max_limit: Limit = 20
@@ -155,6 +170,63 @@ def safe_call() -> Iterator[None]:
 class BugAtlasMCP(FastMCP):
     """Keep SDK validation messages from echoing arbitrary caller input."""
 
+    telemetry: TelemetryStore | None = None
+    session_resolver: Callable[[str], bool] | None = None
+
+    async def call_tool(
+        self, name: str, arguments: dict[str, Any]
+    ) -> Sequence[ContentBlock] | dict[str, Any]:
+        """Record metadata at the server dispatch boundary without retaining content."""
+        telemetry = self.telemetry
+        if telemetry is None:
+            return await self._call_tool_with_safe_errors(name, arguments)
+        started = time.perf_counter()
+        request_bytes = safe_json_size(arguments)
+        associated_session = self._known_session(session_id_from(arguments))
+        try:
+            result = await self._call_tool_with_safe_errors(name, arguments)
+        except Exception as error:
+            category = telemetry_error_category(error)
+            try:
+                telemetry.record_call(
+                    tool_name=name,
+                    duration_ms=elapsed_ms(started),
+                    result="rejected",
+                    error_category=category,
+                    session_id=associated_session,
+                    request_bytes=request_bytes,
+                    response_bytes=None,
+                )
+            except TelemetryUnavailable:
+                LOGGER.warning("Telemetry degraded while recording MCP rejection")
+            raise
+        associated_session = associated_session or self._known_session(
+            session_id_from(result)
+        )
+        error_category = telemetry_result_error_category(result)
+        try:
+            telemetry.record_call(
+                tool_name=name,
+                duration_ms=elapsed_ms(started),
+                result="rejected" if error_category else "accepted",
+                error_category=error_category,
+                session_id=associated_session,
+                request_bytes=request_bytes,
+                response_bytes=safe_json_size(result),
+            )
+        except TelemetryUnavailable:
+            LOGGER.warning("Telemetry degraded while recording MCP response")
+        return result
+
+    def _known_session(self, session_id: str | None) -> str | None:
+        if session_id is None or self.session_resolver is None:
+            return None
+        try:
+            return session_id if self.session_resolver(session_id) else None
+        except Exception:  # noqa: BLE001 -- attribution is optional telemetry
+            LOGGER.warning("Telemetry degraded while checking session association")
+            return None
+
     def _expected_input(self, name: str, location: list[str]) -> str:
         tool = self._tool_manager.get_tool(name)
         if tool is None:
@@ -206,7 +278,7 @@ class BugAtlasMCP(FastMCP):
         expected = " or ".join(type_names) if type_names else "the declared type"
         return "; ".join((expected, *constraints))
 
-    async def call_tool(
+    async def _call_tool_with_safe_errors(
         self, name: str, arguments: dict[str, object]
     ) -> Sequence[ContentBlock] | dict[str, object]:
         try:
@@ -344,11 +416,39 @@ def create_server(config: ServerConfig) -> FastMCP:
         else None
     )
     app = BugAtlasMCP("BugAtlas", instructions=INSTRUCTIONS, log_level=config.log_level)
+    telemetry_path = config.telemetry_store or session_path.with_name(
+        "telemetry.sqlite3"
+    )
+    if telemetry_path.resolve() in {session_path.resolve(), engine.index.resolve()}:
+        raise ValueError("Choose a separate telemetry database path.")
+    try:
+        app.telemetry = TelemetryStore(telemetry_path)
+    except TelemetryUnavailable:
+        # Telemetry is optional and must not prevent normal MCP service.
+        LOGGER.warning(
+            "Telemetry is unavailable; MCP dispatch will continue uninstrumented"
+        )
     release = version("bugatlas")
     catalog_fingerprint = fingerprint(engine.catalog)
     session_service = SessionService(
         session_path, catalog_fingerprint, retrieval=engine, planner=planner
     )
+
+    def session_exists(session_id: str) -> bool:
+        try:
+            with session_service.store.transaction() as db:
+                return (
+                    db.execute(
+                        "SELECT 1 FROM sessions WHERE id = ?", (session_id,)
+                    ).fetchone()
+                    is not None
+                )
+        except SessionError:
+            return False
+
+    app.session_resolver = session_exists
+    if app.telemetry is not None:
+        app.telemetry.session_resolver = session_exists
 
     def check(query: Query, limit: int | None) -> Query:
         effective = (
@@ -660,6 +760,7 @@ def create_server(config: ServerConfig) -> FastMCP:
     register_session_tools(
         app,
         lambda: session_service,
+        app.telemetry,
     )
     register_exploration_tools(app, lambda: session_service, planner)
     return app
@@ -675,6 +776,7 @@ def add_mcp_commands(
     serve.add_argument("--root", type=Path)
     serve.add_argument("--index", type=Path)
     serve.add_argument("--session-store", type=Path)
+    serve.add_argument("--telemetry-store", type=Path)
     serve.add_argument("--log-level", choices=("DEBUG", "INFO", "WARNING", "ERROR"))
     serve.add_argument("--freshness", choices=("rebuild", "require"))
     for field in ("default-limit", "max-limit", "max-context-bytes"):

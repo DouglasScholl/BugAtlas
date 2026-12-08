@@ -31,6 +31,12 @@ from .sessions.models import (
 )
 from .sessions.service import SessionService
 from .sessions.store import SessionError
+from .telemetry import (
+    TelemetryStore,
+    TelemetrySummary,
+    TelemetryUnavailable,
+    unavailable_summary,
+)
 
 READ = ToolAnnotations(
     readOnlyHint=True, destructiveHint=False, idempotentHint=True, openWorldHint=False
@@ -40,8 +46,20 @@ WRITE = ToolAnnotations(
 )
 
 
-def register_session_tools(app: FastMCP, factory: Callable[[], SessionService]) -> None:
+def register_session_tools(
+    app: FastMCP,
+    factory: Callable[[], SessionService],
+    telemetry: TelemetryStore | None = None,
+) -> None:
     service = cache(factory)
+
+    def telemetry_summary(session_id: str) -> TelemetrySummary:
+        if telemetry is None:
+            return unavailable_summary()
+        try:
+            return telemetry.summary(session_id)
+        except TelemetryUnavailable:
+            return unavailable_summary()
 
     @contextmanager
     def configured_session() -> Iterator[SessionService]:
@@ -129,7 +147,10 @@ def register_session_tools(app: FastMCP, factory: Callable[[], SessionService]) 
     ) -> Checkpoint:
         """Read current context, gaps, budget and recommendations in one call; identify changes since known_revision."""
         with configured_session() as service:
-            return service.checkpoint(session_id, known_revision)
+            checkpoint = service.checkpoint(session_id, known_revision)
+            return checkpoint.model_copy(
+                update={"telemetry": telemetry_summary(session_id)}
+            )
 
     @app.tool(annotations=READ)
     def generate_session_report(
@@ -140,4 +161,11 @@ def register_session_tools(app: FastMCP, factory: Callable[[], SessionService]) 
     ) -> SessionReport:
         """Return a structured compact, detailed, defect or handoff report."""
         with configured_session() as service:
-            return service.report(session_id, detail, limit=limit, offset=offset)
+            report = service.report(session_id, detail, limit=limit, offset=offset)
+            return report.model_copy(
+                update={
+                    "checkpoint": report.checkpoint.model_copy(
+                        update={"telemetry": telemetry_summary(session_id)}
+                    )
+                }
+            )

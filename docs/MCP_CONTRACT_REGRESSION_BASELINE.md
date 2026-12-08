@@ -52,7 +52,7 @@ not asserted as current behavior. Evidence of unchanged state is required for re
 | Authorization provenance, recovery and handoff — IMP-031 | Pre-correction headers had no authorization provenance field; checkpoints and exports carried scope but no integrity identifier. | Current session tests verify stable manifest digest through context mutation, checkpoint, export/import, and restart; altered exports and mismatched linked-resume digests are rejected. Legacy imports remain explicitly without a manifest. | New records carry versioned request-recorded manifests; linked resume can compare the expected digest; missing or altered manifests require recovery of the original record. | A digest identifies represented content and is not a signature or proof of human consent. Unlinked sessions cannot be compared to an unavailable original user message. |
 | Discovery inside approved scope — IMP-031 | Pre-correction discovery rejected every component not already listed. | Official-SDK STDIO records a newly observed component when target-specific component discovery is explicitly enabled, then rejects a new operation and target without changing revision. | Explicit discovery flag allows recording newly observed components only under an existing target and its authorized operations. | Recording an observation does not authorize executing an operation. Narrow scopes keep their prior meaning; no target or operation wildcard is introduced. |
 | Stop with no actionable registered surface — IMP-032/034 | **Historical pre-fix:** checkpoint could recommend `stop` when no actionable opportunity was registered, even if the product might have unknown functionality. | Synthetic audit had zero registered opportunities; the recommendation did not prove product exploration was complete. | **Corrected in Phase 09.4.8.4:** lifecycle reports session status, investigation resolution, registered-opportunity exhaustion, discovery state, remaining budget, uncertainty, known gaps, and explicit termination reason independently. Product exploration is never inferred complete. | Additive fields/text; existing status and denominator meanings remain readable. |
-| Interactions vs browser calls — IMP-033 | Investigation `interactions` are values reported by the agent. BugAtlas does not observe Playwright calls. Reported pilot totals (about 23 vs 47) cannot be reconciled. | No rejected write is implicated; these are distinct measurement sources. | Report Browser calls, BugAtlas MCP calls and per-investigation interactions separately, with source, period and missing/unknown status; do not infer external calls. | Preserve historical values as self-reported; missing telemetry is not zero. |
+| Interactions vs browser calls — IMP-033 | Investigation `interactions` are values reported by the agent. BugAtlas does not observe Playwright calls. Reported pilot totals (about 23 vs 47) cannot be reconciled. | Existing pilot values remain independently reported. New BugAtlas call events are server-observed; there is still no browser observation. | Report browser calls, BugAtlas MCP calls and per-investigation interactions separately, with provenance and measured/unavailable/not-applicable status. | Preserve historical values as agent-reported; missing telemetry is not zero. IMP-033 adds only local server dispatch telemetry and explicit external measurement reports. |
 | `explore_next` omitted or null observations — unresolved | Advertised schema accepts omission and `null`; current STDIO server accepts both. The pilot rejection remains unexplained. | New test confirms both calls leave revision unchanged; this is a successful no-op, not a rejected write. | Keep uncertainty until host/version/original payload evidence exists; do not invent a cause. | No behavior change is proposed from this evidence alone. |
 
 ### IMP-031 corrected acceptance checklist
@@ -138,7 +138,9 @@ or token savings.
 | `test_exploration_workflow_stdio.py` | IMP-029 workflow labels/normalization, IMP-030 recovery and batch candidate lifecycle, IMP-032 unresolved finish, call and payload instrumentation |
 | `test_session_stdio_regression.py`, `test_session_mcp.py`, `test_sessions.py` | Low-level identifiers, structured scope enforcement, evidence/outcome/finding/session persistence and domain validation |
 | Existing service/integration tests and audit record | IMP-033 interactions are agent-reported rather than browser-call telemetry |
-| Pending future acceptance | Independent review and required delivery checks remain pending under the temporary CI policy. IMP-031 provenance/approval limits remain documented; IMP-033 browser-call telemetry is separate and unimplemented. |
+| IMP-033 official-SDK STDIO regression — `tests/integration/test_telemetry_stdio.py` | Physical call rows include accepted, validation-rejected, domain-rejected and unattributed requests; successful session association survives process restart; nonexistent session IDs remain unattributed; raw fixture strings are absent from telemetry tables; checkpoint summary is compact and excludes its in-flight request. |
+| IMP-033 store regression — `tests/unit/test_telemetry.py` | Explicit host-reported zero differs from unavailable token values; invalid external measurement is rejected; event retention is bounded; safe metadata helpers and degraded initialization are covered. |
+| Pending future acceptance | Independent review and delivery checks remain pending under the temporary CI policy. IMP-031 provenance/approval limits remain documented. IMP-033 still cannot observe host failures before dispatch, browser tools, reasoning, or model-token meters. |
 
 The audit's one-off temporary repro scripts were not carried forward. The maintained SDK/STDIO suite
 now reproduces the principal input, state and recovery limitations with durable fictional cases;
@@ -178,3 +180,23 @@ savings. Phase 09.4.8.4 lifecycle recommendation and response-size measurements 
   ground truth was accessed; no official benchmark ran; no UI or runtime fix was made.
 - Hosted checks and independent review are pending for this branch until a PR is opened. Merge remains
   gated on required checks and independent review.
+
+## IMP-033 telemetry characterization
+
+Telemetry now measures physical calls that reach the BugAtlas MCP dispatch boundary, including rejected
+and failed calls, with tool, timestamp, duration, result/error category, nullable session attribution,
+request size and response-size availability. It does not observe host failures before dispatch. Event
+rows exclude arguments, bodies, error text, credentials and application content; storage is bounded and
+separate from session records. External measurements are accepted only as explicit host- or
+agent-reported values with status and provenance. Missing is not zero. Historical investigation
+interaction counts retain their prior semantics.
+
+Future acceptance tests should continue to exercise pre-session failures without fabricated sessions,
+multiple sessions and restart, physical retries and idempotent logical replay, revision conflict,
+bounded retention, unavailable response measurements, report provenance, exported-session
+compatibility, telemetry degradation and unchanged authorization/session revisions. Event insert
+failures must persist an incomplete-summary state through a later successful write and process
+restart; a rejected failure-marker write must remain visible in-process and be persisted after
+recovery. Tests must use official SDK STDIO and temporary SQLite stores. These counters do not
+retroactively verify pilot results, and telemetry remains independent from official benchmark
+measurements.

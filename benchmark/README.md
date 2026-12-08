@@ -44,6 +44,13 @@ Arm configurations may use v1.3 to record the agent client and version required 
 methodology. Earlier arm schemas remain available for historical records; the validator
 requires one consistent configuration revision within each matched block.
 
+The benchmark's `browser_calls`, `bugatlas_calls`, rejected-call and token measurements
+retain their existing measured/unavailable/not-applicable contract. IMP-033 server telemetry
+is one local source for BugAtlas dispatch events only. It cannot observe host failures before
+dispatch, browser/network/console calls, or model token use. Keep independent host/agent
+reports and their provenance separate; do not retrofit the telemetry into frozen pilot data
+or treat a missing source as zero. See [runtime telemetry definitions](../docs/TELEMETRY.md).
+
 ## Local collection workflow
 
 Use a copied fictional or separately authorized JSON bundle as the explicit import

@@ -133,6 +133,10 @@ including intermediate deltas for started investigations. Report only previously
 actions when completing a result. Exhausted time or interaction budgets stop starting
 work. Already collected results can still be recorded before the session closes.
 
+Those historical interaction counters remain agent-reported and are not Browser or BugAtlas
+MCP call totals. Server-observed MCP events and separately reported host/agent measurements
+are stored outside this revisioned session database. See [telemetry definitions](TELEMETRY.md).
+
 ## Recommendations and checkpoints
 
 Rank authorized gaps and existing investigations using bounded static retrieval and compatible
