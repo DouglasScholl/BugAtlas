@@ -149,9 +149,9 @@ do not connect to or control a browser.
 | Tool | Contract |
 | --- | --- |
 | `start_exploration` | Start requires objective, explicit `scope` (`environment`, authorization `statement`, and one or more targets with human-readable `label`, components and operations), and stable `request_id`; budget/context/initial observations are optional. Resume requires `mode="resume"` and `resume_session_id`, optionally `expected_authorization_digest`, and rejects start-only fields. Restriction-like narrative needs caller resolution; `discover_components` is a per-target opt-in. Returns a content digest, not proof of approval. |
-| `explore_next` | `request` with session ID, optional expected revision and request ID plus a batch of observations, optional focus and remaining candidate budget. Returns observation counts and up to three compact candidates by default. Supply `detail_candidate_id` to recover the complete candidate record. |
+| `explore_next` | `request` with session ID, optional expected revision and request ID plus a batch of observations, optional focus and remaining candidate budget. Returns observation counts, up to twelve compact stable observation references for later relationships, discovery guidance when the shortlist is absent/insufficient, and up to three compact candidates by default. Supply `detail_candidate_id` to recover the complete candidate record. |
 | `record_outcomes` | `request` with session ID, expected revision, request ID and 1–20 outcomes. Each item identifies one in-progress persisted investigation, by `investigation_id`, or a same-session `candidate_id` whose response has `outcome_eligible: true`. Items carry outcome, observations, evidence handles, executed variations, interactions, effort, and optional validated defect report. A batch commits in one revision or rolls back in full. |
-| `finish_exploration` | `request` with session ID, expected revision and request ID, with optional `complete`, pagination, and `acknowledge_unresolved`. Validates session consistency and returns a compact checkpoint/report, findings and a paged unresolved list. Unresolved work is never silently dropped. |
+| `finish_exploration` | `request` with session ID, expected revision and request ID, with optional `complete`, pagination, and `acknowledge_unresolved`. Validates session consistency and returns a compact checkpoint/report, findings and a paged unresolved list. Known unresolved work requires explicit acknowledgment for completion; unknown functionality alone does not prevent early completion. |
 
 Scope is always explicit. Human-readable target labels are distinct from low-level
 canonical target identifiers (`Target.id`, such as `local_app`, must match
@@ -247,11 +247,25 @@ supported investigation workflow.
 ```
 
 Call `explore_next` with the returned session ID and revision, inspect a candidate's
-procedure/oracle, and request full details only when needed. Record several results in
-one `record_outcomes` call. Call `finish_exploration` with the latest revision. A
-passed representative covers only the reported execution and variations; it does not
-mark unexecuted variations as passed. `blocked`, `inconclusive` and zero-defect sessions
-are valid outcomes.
+procedure/oracle, and request full details only when needed. Its recent observation IDs
+can be cited through `relationships[].observation_ids` in a later batch without
+resubmitting those observations; IDs remain session-owned and foreign/nonexistent IDs
+are rejected atomically. When candidates are absent or insufficient, use the returned
+discovery guidance to observe and map the existing authorized scope. Do not broaden target
+or operation authorization. Record several results in one `record_outcomes` call, then
+evaluate and discover again when useful new information remains. A passed representative
+covers only the reported execution and variations; it does not mark unexecuted variations
+as passed. `blocked`, `inconclusive` and zero-defect sessions are valid outcomes.
+
+Checkpoint lifecycle fields distinguish session completion, investigation resolution,
+registered-opportunity exhaustion, authorized discovery, remaining budget, and
+termination reason. Every response keeps product-wide exploration incomplete/unknown;
+an empty or completed registered-work set does not prove application exhaustion. Reasons
+include further authorized discovery, budget exhaustion, authorization block, blocked
+investigation, diminishing returns, no registered actionable opportunity, agent-selected
+completion, and session cancellation. `session_completed` is distinct from
+`session_terminated`. Unknown interaction limits remain unknown; BugAtlas does not
+observe external browser calls. See [exploration lifecycle semantics](EXPLORATION_LIFECYCLE.md).
 
 The four tools are additive. Existing retrieval, hypothesis, session and report tools
 remain available for specialized workflows and backward compatibility. See [Phase

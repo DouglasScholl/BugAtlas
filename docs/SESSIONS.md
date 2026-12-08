@@ -143,6 +143,35 @@ If the matching catalog is unavailable or the fingerprint changed, use the persi
 charter and history for planning. The local CLI can read retained records without a
 knowledge catalog. MCP starts with its normal knowledge server configuration.
 
+### Exploration lifecycle (IMP-032/034)
+
+Checkpoint `lifecycle` separates completed session status, resolved registered
+investigations, registered opportunity exhaustion, functional discovery authorization,
+budget state and termination reason. Product exploration is always `false` for a
+completion claim: an empty opportunity denominator or a finished investigation set says
+nothing about unobserved application functionality. `known_gaps` and `uncertainty`
+retain deferred/blocked work, open questions, observed functionality without a matching
+opportunity, and the limits of the recorded context.
+
+When authorized targets have insufficient observations, relationships or context, the
+existing planner can recommend an observe/map pass alongside its normal candidates.
+New components may be recorded only for a target with `discover_components`; new targets
+and operations remain authorization-gated. The pass does not invent features or expand
+scope. Unchanged inputs are not new evidence; adaptive outcome lineage suppresses
+repeated completed candidate work. If additional investigation has little expected
+value, the recommendation can identify diminishing returns while preserving uncertainty.
+
+`finish_exploration` may complete early. If registered investigations, coverage gaps,
+open questions or observed-but-unregistered functionality remain, the caller must set
+`acknowledge_unresolved`; the response lists acknowledged gaps. Unknown functionality by
+itself is not a blocker. Termination recommendations identify one of the explicit reason
+codes described in the [lifecycle contract](EXPLORATION_LIFECYCLE.md).
+
+High-level `explore_next` returns up to twelve recent stable observation references. A
+later relationship may cite an earlier reference in `observation_ids` without resending
+that observation. Batch-local keys remain local; IDs must belong to the same session and
+invalid/foreign references fail atomically without a revision change.
+
 Priority is the sum of 40% of the relevance score, coverage contribution up to 25,
 prerequisite readiness up to 10 and impact up to 12, plus an effort signal (low +2,
 medium 0, high −6, unknown −2), minus investigation cost. When the agent-reported budget

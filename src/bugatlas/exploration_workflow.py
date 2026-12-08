@@ -33,7 +33,7 @@ from .hypothesis_planner import (
     InvestigationCandidate,
     generate_session_hypotheses,
 )
-from .sessions.analysis import budget_for, opportunity_id
+from .sessions.analysis import budget_for, coverage_for, lifecycle_for, opportunity_id
 from .sessions.models import (
     SAFE_TEXT_SCHEMA_PATTERN,
     Budget,
@@ -364,6 +364,16 @@ class CandidateBrief(Contract):
     selection_reasons: tuple[str, ...] = ()
 
 
+class ObservationReference(Contract):
+    id: str = Field(
+        description="Stable session-owned observation ID for later relationships.observation_ids."
+    )
+    kind: str
+    subject: str
+    provenance: str
+    target: str | None = None
+
+
 class ExploreResponse(Contract):
     session_id: SessionID
     revision: int
@@ -376,6 +386,14 @@ class ExploreResponse(Contract):
     detail_oracle_source: str | None = Field(
         default=None,
         description="Exact saved oracle source for this registered investigation. Copy it literally for confirmed findings; do not paraphrase.",
+    )
+    observation_references: tuple[ObservationReference, ...] = Field(
+        default=(),
+        description="Bounded stable references to recent session observations. Use an existing ID in a later relationship without resubmitting the original observation.",
+    )
+    discovery_guidance: tuple[str, ...] = Field(
+        default=(),
+        description="Deterministic guidance to observe and map already authorized functionality when registered candidates are absent or insufficient.",
     )
     next_action: str
 
@@ -413,6 +431,8 @@ class FinishResponse(Contract):
     completed: bool
     unresolved: tuple[UnresolvedInvestigation, ...]
     unresolved_has_more: bool
+    unresolved_work_acknowledged: bool = False
+    acknowledged_gaps: tuple[str, ...] = ()
     report: SessionReport
 
 
@@ -1125,12 +1145,18 @@ def register_exploration_tools(
                         registered_item.spec.oracle_source,
                     )
             observation_summary = sessions.observation_summary(
-                request.session_id, limit=0
+                request.session_id, limit=12
             )
             observation_count = observation_summary["observation_count"]
             relationship_count = observation_summary["relationship_count"]
+            recent_observations = observation_summary["recent_observations"]
             assert isinstance(observation_count, int)
             assert isinstance(relationship_count, int)
+            assert isinstance(recent_observations, tuple)
+            references = tuple(
+                ObservationReference.model_validate(item)
+                for item in recent_observations
+            )
             if detail is not None:
                 detail_investigation = next(
                     (
@@ -1157,6 +1183,11 @@ def register_exploration_tools(
                     "revision_conflict",
                     "The session changed after planning. Refresh and request a new shortlist.",
                 )
+            current_lifecycle = lifecycle_for(
+                latest,
+                coverage_for(latest),
+                budget_for(latest, sessions.clock()),
+            )
             return ExploreResponse(
                 session_id=request.session_id,
                 revision=final_revision,
@@ -1175,6 +1206,18 @@ def register_exploration_tools(
                 detail=detail,
                 detail_investigation_id=detail_investigation_id,
                 detail_oracle_source=detail_oracle_source,
+                observation_references=references,
+                discovery_guidance=(
+                    (
+                        "Observe and map the existing authorized targets before requesting another shortlist. Record a newly observed component only when that target has discover_components=true; a new target or operation requires explicit authorization.",
+                    )
+                    if (
+                        not detail
+                        and len(actionable) < request.remaining_budget
+                        and current_lifecycle.functional_discovery == "incomplete"
+                    )
+                    else ()
+                ),
                 next_action=(
                     "Inspect the requested candidate procedure, then record its outcome."
                     if detail
@@ -1209,6 +1252,12 @@ def register_exploration_tools(
         with configured() as sessions:
             snapshot = sessions.validate(request.session_id)
             summary = sessions.show(request.session_id)
+            lifecycle = lifecycle_for(
+                snapshot,
+                coverage_for(snapshot),
+                budget_for(snapshot, sessions.clock()),
+            )
+            known_gaps = lifecycle.known_gaps
             replayed_completion = False
             if (
                 request.complete
@@ -1239,12 +1288,13 @@ def register_exploration_tools(
             unresolved_records = tuple(
                 item for item in snapshot.investigations if item.status != "finished"
             )
+            unresolved_work = bool(unresolved_records or known_gaps)
             completed = False
             if replayed_completion:
                 revision = summary.revision
                 completed = True
             elif request.complete and (
-                not unresolved_records or request.acknowledge_unresolved
+                not unresolved_work or request.acknowledge_unresolved
             ):
                 if summary.status != "completed":
                     receipt = sessions.change_status(
@@ -1299,5 +1349,11 @@ def register_exploration_tools(
                 unresolved=unresolved,
                 unresolved_has_more=len(unresolved_records)
                 > request.offset + request.limit,
+                unresolved_work_acknowledged=(
+                    bool(request.acknowledge_unresolved and unresolved_work)
+                ),
+                acknowledged_gaps=(
+                    known_gaps if request.acknowledge_unresolved else ()
+                ),
                 report=report,
             )

@@ -39,6 +39,7 @@ from bugatlas.sessions.models import (
     canonical_evidence_handle,
 )
 from bugatlas.sessions.models import TestResult as ResultWrite
+from bugatlas.sessions.observations import ObservationBatch, ObservationDraft
 from bugatlas.sessions.service import SessionService
 from bugatlas.sessions.store import SCHEMA_VERSION, SessionError, SessionStore
 
@@ -257,6 +258,13 @@ def test_all_session_lifecycle_edges(
         updated = status(service, record, new)
         assert service.show(record.session_id).status == new
         assert updated.revision == record.revision + 1
+        if new in {"completed", "cancelled"}:
+            lifecycle = service.checkpoint(record.session_id).lifecycle
+            assert lifecycle.session_terminated
+            assert lifecycle.session_completed is (new == "completed")
+            assert lifecycle.termination_reason == (
+                "agent_selected" if new == "completed" else "session_cancelled"
+            )
     else:
         code = (
             "session_closed"
@@ -385,7 +393,109 @@ def test_missing_denominator_and_dispositions(service: SessionService) -> None:
     assert coverage.counts == {"deferred": 1, "blocked": 1}
     assert coverage.applicable_opportunities.denominator == 2
     assert coverage.applicable_opportunities.ratio == 0
-    assert service.recommendations(first.session_id)[0].kind == "stop"
+    recommendations = service.recommendations(first.session_id)
+    assert recommendations[0].kind == "discover"
+    assert recommendations[0].termination_reason == "further_authorized_discovery"
+
+
+def test_completed_registered_work_keeps_authorized_discovery_open(
+    service: SessionService,
+) -> None:
+    setup = charter()
+    discovery_scope = setup.scope.model_copy(
+        update={
+            "targets": (
+                setup.scope.targets[0].model_copy(update={"discover_components": True}),
+            )
+        }
+    )
+    session = active(service, setup.model_copy(update={"scope": discovery_scope}))
+    registered = register(service, session)
+    in_progress = progress(service, registered)
+    finish(service, in_progress, "passed")
+
+    checkpoint = service.checkpoint(session.session_id)
+
+    assert checkpoint.lifecycle.registered_investigations == 1
+    assert checkpoint.lifecycle.resolved_investigations == 1
+    assert checkpoint.lifecycle.unresolved_investigations == 0
+    assert checkpoint.lifecycle.registered_opportunities_exhausted
+    assert checkpoint.lifecycle.functional_discovery == "incomplete"
+    assert not checkpoint.lifecycle.product_exploration_complete
+    assert any(item.kind == "discover" for item in checkpoint.recommendations)
+
+
+def test_exhausted_reported_interaction_budget_has_explicit_reason(
+    service: SessionService,
+) -> None:
+    session = active(service, charter(budget=Budget(interactions=1)))
+    registered = register(service, session)
+    in_progress = progress(service, registered)
+    finish(service, in_progress, "passed", interactions=1)
+
+    checkpoint = service.checkpoint(session.session_id)
+
+    assert checkpoint.session.status == "active"
+    assert checkpoint.lifecycle.termination_reason == "budget_exhausted"
+    assert checkpoint.recommendations[0].kind == "stop"
+    assert checkpoint.recommendations[0].termination_reason == "budget_exhausted"
+
+
+def test_empty_authorized_scope_reports_authorization_block(
+    service: SessionService,
+) -> None:
+    setup = charter(seeds=())
+    empty_scope = setup.scope.model_copy(update={"targets": (), "seeds": ()})
+    session = active(service, setup.model_copy(update={"scope": empty_scope}))
+
+    checkpoint = service.checkpoint(session.session_id)
+
+    assert checkpoint.lifecycle.functional_discovery == "blocked"
+    assert checkpoint.lifecycle.termination_reason == "authorization_prevents_progress"
+    assert checkpoint.recommendations[0].termination_reason == (
+        "authorization_prevents_progress"
+    )
+
+
+def test_sufficient_context_reports_diminishing_returns_not_exhaustion(
+    service: SessionService,
+) -> None:
+    not_applicable = Surface(
+        target="tickets",
+        component="form",
+        operation="read",
+        disposition="not_applicable",
+        rationale="This fixture has no readable result state.",
+    )
+    session = active(service, charter(seeds=(), observed=(not_applicable,)))
+    receipt = service.record_observations(
+        session.session_id,
+        ObservationBatch(
+            expected_revision=session.revision,
+            request_id="sufficient-context-observation",
+            observations=(
+                ObservationDraft(
+                    kind="component",
+                    subject="Ticket form",
+                    target="tickets",
+                    component="form",
+                    operation="read",
+                ),
+            ),
+        ),
+    )
+
+    checkpoint = service.checkpoint(session.session_id)
+
+    assert checkpoint.lifecycle.termination_reason == "diminishing_returns"
+    assert checkpoint.lifecycle.functional_discovery == "authorized"
+    assert checkpoint.recommendations[0].kind == "stop"
+    assert checkpoint.recommendations[0].termination_reason == "diminishing_returns"
+    assert any(
+        "application may contain functionality" in line
+        for line in checkpoint.recommendations[0].uncertainty
+    )
+    assert receipt.revision == session.revision + 1
 
 
 @pytest.mark.parametrize(

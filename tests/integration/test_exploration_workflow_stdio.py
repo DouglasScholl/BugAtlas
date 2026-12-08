@@ -805,6 +805,8 @@ def test_eight_investigation_batch_uses_one_outcome_and_finish_call(
                     "session_id": start["session_id"],
                     "expected_revision": outcome["revision"],
                     "request_id": "eight-finish",
+                    "acknowledge_unresolved": True,
+                    "rationale": "Finish after acknowledging the inconclusive result and remaining registered gaps.",
                 }
             },
         )

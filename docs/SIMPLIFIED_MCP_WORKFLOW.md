@@ -5,9 +5,9 @@ Phase 09.4.6.4 adds four additive MCP operations. See the [MCP contract](MCP.md#
 ## Contracts and recovery
 
 - `start_exploration` starts a session with explicit target authorization, objective, budget and optional initial observations, or explicitly resumes a session by ID. The public schema expresses conditional requirements and includes minimal start/resume examples. Start requires objective, scope and request ID. Resume accepts only its mode, session ID and optional expected authorization digest. High-level target values are human labels converted to stable internal target IDs; low-level `Target.id` remains a canonical identifier matching `^[a-z][a-z0-9_]{0,63}$`. Starting plus initial observations is persisted in one transaction; activation is a separate revision protected by a stable request ID.
-- `explore_next` optionally submits an observation batch with `expected_revision` and `request_id`, then plans against the persisted observation snapshot and returns at most the requested number of compact candidates (three by default). The response reports both the observation revision and planning revision. Each candidate identifies its lifecycle: suggestion, conditionally applicable, ready to register, registered in progress, or registered but not in progress. It also returns `outcome_eligible`; only a registered in-progress investigation is eligible. Generated ready candidates are registered and started only when cited observations map unambiguously to an already authorized opportunity. A ready but unregistered candidate remains a suggestion for outcome-recording purposes; add grounding observations and call `explore_next` again. Use `detail_candidate_id` for complete candidate details.
+- `explore_next` optionally submits an observation batch with `expected_revision` and `request_id`, then plans against the persisted observation snapshot and returns at most the requested number of compact candidates (three by default). The response reports both the observation revision and planning revision and up to twelve stable recent observation IDs. Use an earlier ID in a later relationship's `observation_ids`; do not resubmit that observation. Each candidate identifies its lifecycle: suggestion, conditionally applicable, ready to register, registered in progress, or registered but not in progress. It also returns `outcome_eligible`; only a registered in-progress investigation is eligible. Generated ready candidates are registered and started only when cited observations map unambiguously to an already authorized opportunity. A ready but unregistered candidate remains a suggestion for outcome-recording purposes; add grounding observations and call `explore_next` again. When the shortlist is absent or insufficient, the response can include bounded discovery guidance within existing authorization. Use `detail_candidate_id` for complete candidate details.
 - `record_outcomes` accepts one to twenty candidate or persisted investigation IDs and records the batch in one revision and transaction. Each item must reference an eligible in-progress investigation; prefer its returned `investigation_id`. Passed, suspected defect, confirmed defect, blocked and inconclusive outcomes retain agent observations, evidence handles, executed variations and effort. Confirmed defects require a validated finding report. A failure anywhere rolls back all items; an exact retry returns the original receipt.
-- `finish_exploration` validates the persisted session bundle, checks its revision, reports findings and a current checkpoint, and pages unresolved investigations. It completes only when no unresolved work remains or the caller sets `acknowledge_unresolved`; unresolved items remain in the response either way.
+- `finish_exploration` validates the persisted session bundle, checks its revision, reports findings and a current checkpoint, and pages unresolved investigations. It completes only when no known unresolved work remains or the caller sets `acknowledge_unresolved`; acknowledged gaps remain in the response/report. Undiscovered functionality alone does not prevent a deliberate early completion.
 
 Scope and authorization stay explicit. Missing scope never grants access. Unsupported but meaningful vocabulary is normalized and retained rather than rejected merely for lacking a catalog enum. Target, component, operation and condition checks still apply to observations and opportunity registration. State changes use session services and SQLite transactions. No browser connection or external model is introduced.
 
@@ -112,6 +112,23 @@ distinguish unknown target, unauthorized operation, prohibited operation, compon
 scope, ambiguity, conflicting permissions, and missing or altered provenance.
 
 The existing observation and outcome contracts accept concise technical observations and sanitized evidence handles, but define no typed network-event record. Agents can include the authorized action, sanitized route/status or failure category, relevant response summary, console note, relative sequence, visible result and genuine evidence handle in ordinary observation/evidence text. Do not persist raw headers, cookies, tokens, personal information or full bodies. Unavailable capabilities remain unknown; there is no new session schema or MCP operation.
+
+## IMP-032/034 exploration lifecycle
+
+Session completion, investigation resolution, registered opportunity exhaustion,
+incomplete functional discovery, remaining budget and actual termination are represented
+separately in checkpoint lifecycle fields. An empty seed list or all-finished registered
+investigations never means that application exploration is complete. Explicit termination
+reasons identify authorized discovery, no registered actionable work, budget exhaustion,
+authorization blocks, blocked investigations, diminishing returns, agent-selected
+completion, or session cancellation. Session completion and session termination are
+separate flags. Unknown browser telemetry remains unknown.
+
+Discovery guidance is part of the existing adaptive workflow. It considers unobserved
+authorized targets, incomplete relationships/questions, unregistered observed
+functionality, deferred work and budget status. It proposes observation and mapping within
+the recorded authorization; it cannot invent product behavior or authorize a new target
+or operation. See the [lifecycle contract and validation](EXPLORATION_LIFECYCLE.md).
 
 ## Compact output and detail
 

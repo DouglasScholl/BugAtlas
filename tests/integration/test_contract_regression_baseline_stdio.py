@@ -697,7 +697,9 @@ def test_context_facts_reject_free_form_keys_without_revision_change(
     asyncio.run(exercise())
 
 
-def test_observation_keys_do_not_resolve_across_batches(tmp_path: Path) -> None:
+def test_cross_batch_observation_ids_are_discoverable_and_session_bound(
+    tmp_path: Path,
+) -> None:
     async def exercise() -> None:
         transport, client = await _connect(tmp_path)
         try:
@@ -746,6 +748,17 @@ def test_observation_keys_do_not_resolve_across_batches(tmp_path: Path) -> None:
                     }
                 },
             )
+            first_revision = first["revision"]
+            await _close(transport, client)
+            transport, client = await _connect(tmp_path)
+            recovered = await _call(
+                client,
+                "explore_next",
+                {"request": {"session_id": started["session_id"]}},
+            )
+            assert recovered["revision"] == first_revision
+            assert len(recovered["observation_references"]) <= 12
+            first = recovered
             later = {
                 "key": "afternoon-reading",
                 "kind": "attribute",
@@ -755,6 +768,12 @@ def test_observation_keys_do_not_resolve_across_batches(tmp_path: Path) -> None:
                 "operation": "read",
                 "evidence": ["afternoon-reading-fixture"],
             }
+            earlier = next(
+                item
+                for item in first["observation_references"]
+                if item["subject"] == "The sensor shows the morning reading."
+            )
+            assert earlier["id"].startswith("OBS-")
             rejected = await _rejected(
                 client,
                 "explore_next",
@@ -787,13 +806,75 @@ def test_observation_keys_do_not_resolve_across_batches(tmp_path: Path) -> None:
                 {"session_id": started["session_id"]},
             )
             assert unchanged["revision"] == first["revision"]
+            linked = await _call(
+                client,
+                "explore_next",
+                {
+                    "request": {
+                        "session_id": started["session_id"],
+                        "expected_revision": first["revision"],
+                        "request_id": "relationship-cross-batch-id",
+                        "observations": {
+                            "observations": [later],
+                            "relationships": [
+                                {
+                                    "kind": "operation_sequence",
+                                    "observation_ids": [earlier["id"]],
+                                    "observation_keys": ["afternoon-reading"],
+                                    "description": "Compare the two fixture readings.",
+                                    "provenance": "observed",
+                                }
+                            ],
+                        },
+                    }
+                },
+            )
+            assert linked["revision"] > first["revision"]
+            assert linked["relationship_count"] >= 1
+            foreign = await _rejected(
+                client,
+                "explore_next",
+                {
+                    "request": {
+                        "session_id": started["session_id"],
+                        "expected_revision": linked["revision"],
+                        "request_id": "relationship-foreign-id",
+                        "observations": {
+                            "observations": [
+                                {
+                                    **later,
+                                    "key": "third-reading",
+                                    "subject": "The sensor shows the evening reading.",
+                                    "evidence": ["evening-reading-fixture"],
+                                }
+                            ],
+                            "relationships": [
+                                {
+                                    "kind": "operation_sequence",
+                                    "observation_ids": ["OBS-" + "f" * 24],
+                                    "observation_keys": ["third-reading"],
+                                    "description": "Compare an invalid reference.",
+                                    "provenance": "observed",
+                                }
+                            ],
+                        },
+                    }
+                },
+            )
+            assert "message" in foreign or foreign["error"] == "invalid_relationship"
+            unchanged = await _call(
+                client,
+                "get_test_session",
+                {"session_id": started["session_id"]},
+            )
+            assert unchanged["revision"] == linked["revision"]
         finally:
             await _close(transport, client)
 
     asyncio.run(exercise())
 
 
-def test_checkpoint_stop_means_no_registered_opportunity_not_product_exhaustion(
+def test_checkpoint_recommends_discovery_when_registered_opportunities_are_empty(
     tmp_path: Path,
 ) -> None:
     async def exercise() -> None:
@@ -803,6 +884,7 @@ def test_checkpoint_stop_means_no_registered_opportunity_not_product_exhaustion(
             setup["objective"] = "Explore a fictional greenhouse operations panel."
             setup["charter"] = "Explore only the synthetic greenhouse fixture."
             setup["scope"]["environment"] = "fictional greenhouse fixture"
+            setup["budget"]["interactions"] = None
             target = setup["scope"]["targets"][0]
             target["id"] = "greenhouse_panel"
             target["components"] = ["sensor_display", "ventilation_state"]
@@ -813,7 +895,7 @@ def test_checkpoint_stop_means_no_registered_opportunity_not_product_exhaustion(
                 "create_test_session",
                 {"request_id": "stop-empty-seeds-create", "session": setup},
             )
-            await _call(
+            activated = await _call(
                 client,
                 "manage_session_status",
                 {
@@ -831,14 +913,150 @@ def test_checkpoint_stop_means_no_registered_opportunity_not_product_exhaustion(
                 "get_session_checkpoint",
                 {"session_id": created["session_id"]},
             )
-            stop = [
-                item for item in checkpoint["recommendations"] if item["kind"] == "stop"
+            discovery = [
+                item
+                for item in checkpoint["recommendations"]
+                if item["kind"] == "discover"
             ]
-            assert stop
-            assert "No actionable in-scope opportunities remain" in stop[0]["reason"]
+            assert discovery
+            assert discovery[0]["termination_reason"] == "further_authorized_discovery"
+            assert checkpoint["lifecycle"]["registered_opportunities_exhausted"]
+            assert checkpoint["lifecycle"]["product_exploration_complete"] is False
+            assert checkpoint["lifecycle"]["functional_discovery"] == "incomplete"
+            assert checkpoint["budget"]["interactions"]["remaining"] is None
+            assert any(
+                "external browser calls are not observed" in uncertainty
+                for uncertainty in checkpoint["lifecycle"]["uncertainty"]
+            )
             assert len(checkpoint["scope"]["targets"][0]["components"]) == 2
             assert len(checkpoint["scope"]["targets"][0]["operations"]) == 2
             assert checkpoint["gaps"] == []
+            early = await _call(
+                client,
+                "finish_exploration",
+                {
+                    "request": {
+                        "session_id": created["session_id"],
+                        "expected_revision": checkpoint["session"]["revision"],
+                        "request_id": "empty-seeds-finish-unacknowledged",
+                        "complete": True,
+                    }
+                },
+            )
+            assert not early["completed"]
+            assert not early["unresolved_work_acknowledged"]
+            finished = await _call(
+                client,
+                "finish_exploration",
+                {
+                    "request": {
+                        "session_id": created["session_id"],
+                        "expected_revision": early["revision"],
+                        "request_id": "empty-seeds-finish-acknowledged",
+                        "complete": True,
+                        "acknowledge_unresolved": True,
+                        "rationale": "Stop after reviewing the empty registered scope and remaining discovery uncertainty.",
+                    }
+                },
+            )
+            assert finished["completed"]
+            assert finished["unresolved_work_acknowledged"]
+            assert finished["acknowledged_gaps"]
+            checkpoint_recommendations = checkpoint["recommendations"]
+            recommendation_keys = [
+                (
+                    item["kind"],
+                    item.get("opportunity_id"),
+                    item.get("investigation_id"),
+                    item.get("hypothesis_id"),
+                )
+                for item in checkpoint_recommendations
+            ]
+            print(
+                "SCRIPTED_LIFECYCLE_METRICS "
+                + json.dumps(
+                    {
+                        "scenario": "zero registered opportunities, authorized targets, unknown interaction limit",
+                        "mcp_calls": 5,
+                        "checkpoint_response_bytes": len(
+                            json.dumps(checkpoint, sort_keys=True).encode()
+                        ),
+                        "workflow_response_bytes": sum(
+                            len(json.dumps(item, sort_keys=True).encode())
+                            for item in (
+                                created,
+                                activated,
+                                checkpoint,
+                                early,
+                                finished,
+                            )
+                        ),
+                        "recommendation_kinds": sorted(
+                            {item["kind"] for item in checkpoint_recommendations}
+                        ),
+                        "recommendation_diversity": len(
+                            {item["kind"] for item in checkpoint_recommendations}
+                        ),
+                        "repeated_recommendations": len(recommendation_keys)
+                        - len(set(recommendation_keys)),
+                        "known_gaps_preserved": len(
+                            checkpoint["lifecycle"]["known_gaps"]
+                        ),
+                        "acknowledged_gaps": len(finished["acknowledged_gaps"]),
+                    },
+                    sort_keys=True,
+                )
+            )
+        finally:
+            await _close(transport, client)
+
+    asyncio.run(exercise())
+
+
+def test_explore_next_offers_discovery_for_incomplete_application_context(
+    tmp_path: Path,
+) -> None:
+    async def exercise() -> None:
+        transport, client = await _connect(tmp_path)
+        try:
+            started = await _call(
+                client,
+                "start_exploration",
+                {
+                    "request": {
+                        "objective": "Map a fictional greenhouse control panel.",
+                        "request_id": "incomplete-context-start",
+                        "scope": {
+                            "environment": "fictional greenhouse fixture",
+                            "statement": "Observe the authorized synthetic control panel.",
+                            "targets": [
+                                {
+                                    "label": "Control panel",
+                                    "components": ["status display", "refresh action"],
+                                    "operations": ["read", "refresh"],
+                                    "discover_components": True,
+                                }
+                            ],
+                        },
+                    }
+                },
+            )
+            response = await _call(
+                client,
+                "explore_next",
+                {
+                    "request": {
+                        "session_id": started["session_id"],
+                        "remaining_budget": 3,
+                    }
+                },
+            )
+            assert response["discovery_guidance"]
+            assert (
+                "new target or operation requires explicit authorization"
+                in (response["discovery_guidance"][0])
+            )
+            assert response["observation_references"] == []
         finally:
             await _close(transport, client)
 
