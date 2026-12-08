@@ -15,7 +15,13 @@ from bugatlas.heuristic_engine import HeuristicEngine
 from bugatlas.retrieval import Retrieval
 from bugatlas.retrieval_index import IndexError as RetrievalIndexError
 from bugatlas.retrieval_index import fingerprint
-from bugatlas.sessions.analysis import opportunity_id
+from bugatlas.sessions.analysis import (
+    budget_for,
+    coverage_for,
+    lifecycle_for,
+    opportunity_id,
+    recommend,
+)
 from bugatlas.sessions.models import (
     Budget,
     ContextChange,
@@ -423,6 +429,50 @@ def test_completed_registered_work_keeps_authorized_discovery_open(
     assert checkpoint.lifecycle.functional_discovery == "incomplete"
     assert not checkpoint.lifecycle.product_exploration_complete
     assert any(item.kind == "discover" for item in checkpoint.recommendations)
+
+
+def test_empty_component_allowlist_can_discover_within_allowed_operation(
+    service: SessionService,
+) -> None:
+    setup = charter(seeds=())
+    discoverable_target = Target(
+        id="tickets",
+        label="Dedicated tickets",
+        components=(),
+        operations=("read",),
+        discover_components=True,
+    )
+    scope = setup.scope.model_copy(update={"targets": (discoverable_target,)})
+    session = active(service, setup.model_copy(update={"scope": scope}))
+
+    checkpoint = service.checkpoint(session.session_id)
+
+    assert checkpoint.lifecycle.functional_discovery == "incomplete"
+    assert checkpoint.lifecycle.termination_reason == "further_authorized_discovery"
+    assert any(item.kind == "discover" for item in checkpoint.recommendations)
+
+
+def test_legacy_exclusions_block_discovery_recommendations(
+    service: SessionService,
+) -> None:
+    session = active(service, charter(seeds=()))
+    bundle = service.snapshot(session.session_id)
+    restricted = bundle.session.scope.model_copy(
+        update={
+            "excluded_targets": ("tickets",),
+            "excluded_operations": ("read", "update"),
+        }
+    )
+    header = bundle.session.model_copy(update={"scope": restricted})
+    bundle = bundle.model_copy(update={"session": header})
+    coverage = coverage_for(bundle)
+    budget = budget_for(bundle, service.clock())
+    lifecycle = lifecycle_for(bundle, coverage, budget)
+    recommendations = recommend(bundle, coverage, budget, None, None, 5)
+
+    assert lifecycle.functional_discovery == "blocked"
+    assert lifecycle.termination_reason == "authorization_prevents_progress"
+    assert not any(item.kind == "discover" for item in recommendations)
 
 
 def test_exhausted_reported_interaction_budget_has_explicit_reason(

@@ -37,6 +37,7 @@ from .sessions.analysis import budget_for, coverage_for, lifecycle_for, opportun
 from .sessions.models import (
     SAFE_TEXT_SCHEMA_PATTERN,
     Budget,
+    BudgetStatus,
     CreateSession,
     HypothesisSource,
     InvestigationID,
@@ -85,6 +86,11 @@ Term = Annotated[
     ),
 ]
 SmallLimit = Annotated[int, Field(strict=True, ge=1, le=20)]
+
+
+def _has_remaining_execution_budget(budget: BudgetStatus) -> bool:
+    """Discovery advice must stop when a configured hard execution meter is exhausted."""
+    return not {"active_seconds", "interactions"}.intersection(budget.exhausted)
 
 
 class Contract(BaseModel):
@@ -1183,10 +1189,9 @@ def register_exploration_tools(
                     "revision_conflict",
                     "The session changed after planning. Refresh and request a new shortlist.",
                 )
+            current_budget = budget_for(latest, sessions.clock())
             current_lifecycle = lifecycle_for(
-                latest,
-                coverage_for(latest),
-                budget_for(latest, sessions.clock()),
+                latest, coverage_for(latest), current_budget
             )
             return ExploreResponse(
                 session_id=request.session_id,
@@ -1215,6 +1220,7 @@ def register_exploration_tools(
                         not detail
                         and len(actionable) < request.remaining_budget
                         and current_lifecycle.functional_discovery == "incomplete"
+                        and _has_remaining_execution_budget(current_budget)
                     )
                     else ()
                 ),

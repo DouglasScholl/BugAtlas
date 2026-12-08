@@ -28,9 +28,26 @@ from .models import (
     SessionExport,
     SessionScope,
     Surface,
+    Target,
     VariationCoverage,
     surface_key,
 )
+
+
+def _effective_discovery_targets(bundle: SessionExport) -> tuple[Target, ...]:
+    """Return targets with at least one operation permitted after explicit exclusions."""
+    effective: list[Target] = []
+    for target in bundle.session.scope.targets:
+        component = target.components[0] if target.components else "discovery_probe"
+        if any(
+            bundle.session.scope.permits(
+                Surface(target=target.id, component=component, operation=operation)
+            )
+            for operation in target.operations
+        ):
+            effective.append(target)
+    return tuple(effective)
+
 
 TERMINAL = {"completed", "cancelled"}
 COVERAGE_EXCLUSIONS = {"out_of_scope", "not_applicable"}
@@ -629,11 +646,9 @@ def lifecycle_for(
             )
     if not coverage.opportunities:
         known_gaps.append("No functional opportunities are registered.")
-    targets = bundle.session.scope.targets
+    targets = _effective_discovery_targets(bundle)
     functional_discovery: Literal["incomplete", "authorized", "blocked", "unknown"] = (
-        "authorized"
-        if any(target.components and target.operations for target in targets)
-        else "blocked"
+        "authorized" if targets else "blocked"
     )
     uncertainty = [
         "The application may contain functionality that has not been observed or registered.",
@@ -869,7 +884,7 @@ def recommend(
             observed_targets.add(raw.get("target"))
     discovery_targets = tuple(
         target
-        for target in bundle.session.scope.targets
+        for target in _effective_discovery_targets(bundle)
         if target.id not in observed_targets
     )
     context_incomplete = (
