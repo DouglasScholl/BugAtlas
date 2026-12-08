@@ -331,3 +331,16 @@ Use the [handoff template](../../templates/HANDOFF.md) to record a transfer. Kee
 - Main artifact — [MCP contract audit](../MCP_CONTRACT_AUDIT.md), including verified causes, advertised/enforced discrepancies, synthetic valid/invalid cases, authorization limits, test gaps and proposed IMP-029–034 with priorities and regression criteria.
 - Delivery — commit `368b0e9c40120816a43e4a8f45afea7312d9736d` is on private [PR #29](https://github.com/DouglasScholl/BugAtlas/pull/29). Hosted checks pass; no independent review is recorded. Keep the PR unmerged until an authorized independent review permits.
 - Next action — obtain independent review of PR #29. Corrective implementations are a future separately scoped phase.
+
+## TASK-027 — MCP contract regression baseline
+
+- Task — [TASK-027](TASKS.md#task-027--mcp-contract-regression-baseline), Phase 09.4.8.1.
+- Base and revisions — verified `origin/main` `658cb20f2dc91f558ab9585a2320aa9335f23722` (PR #29); audited runtime `55663980ef73ed18c4138770c354536d9747b00d`; Skills `059c021` (combined PR head `2ad7276`); catalog taxonomy/content `1.0.0`, additions RECOV-009/010 and HEUR-026 at `1.0.0`.
+- Scope — preserve current runtime, public contracts, Skills, knowledge, pilot configuration and repository privacy. Temporary fixture SQLite only; no user DB, browser, agent trial, Almost Works material or official benchmark.
+- Artifacts — [baseline report](../MCP_CONTRACT_REGRESSION_BASELINE.md); official-client/real-STDIO tests cover schema-valid incomplete start rejection with empty-store assertion, omitted/null observations, and schema-valid URL rejection followed by a corrected request. Existing scripted workflow test records calls and serialized payloads; its numbers are not agent performance.
+- Validation — full suite 371 passed in 280.15 s on Linux CPython 3.12.14 at 88% package coverage; 13 focused baseline/workflow STDIO tests passed. Ruff check/format, strict Mypy (`src benchmark`), template, 637-path collision, six-Skill and catalog validators (102 patterns, 26 heuristics) passed. Focused pytest-cov warns that child-process server imports are outside its measured process; the full suite coverage report is valid.
+- Measurement — scripted complete workflow: 24 BugAtlas MCP calls, 7 rejected, 3 recovery calls, 9,946 request bytes, 66,194 response bytes, shortlist 5,657 bytes, detail 3,308 bytes, 3 candidates and 12 agent-reported investigation interactions. Browser calls: 0/not run. Measurements do not claim agent performance.
+- Recovery commit — `913158bac6632f168e5cfcadddb90f78ef4f5072` (`test(mcp): add contract regression baseline`).
+- Delivery — commits `913158b`, `b2ebfbc` and `ff15fa8` are pushed to private [PR #30](https://github.com/DouglasScholl/BugAtlas/pull/30). All eight hosted checks passed on head `ff15fa86db131fa3ab08eba08360aecff28b99ee`: Python 3.12/3.13/3.14, Linux/macOS/Windows package installs, and both template/evidence checks. No review request or independent approval is recorded. Keep the PR open and unmerged pending independent review.
+- Pending — hosted checks and independent review. Authorization provenance through future recovery/handoff and new-scope approval remain acceptance criteria, not implemented behavior.
+- Next action — monitor hosted checks and review findings. Do not proceed to Phase 09.4.8.2.

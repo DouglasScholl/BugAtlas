@@ -27,6 +27,8 @@ The GitHub repository must stay private until the project owner explicitly autho
 | 09.4.6.6 | Agent Skills Refactoring | Align all six skills with observation-driven, invariant-based and adaptive exploration through the four high-level MCP tools; improve observation quality, budgets, evidence discipline, coverage interpretation, behavioral scenarios and packaged resources. No new tools or browser integration. |
 | 09.4.6.7 | Integration and Validation | Verify the complete adaptive workflow through official MCP STDIO, persistent stores, source and package installs, cross-domain fictional sessions, skill contracts and release gates. Prepare the third pilot without running it. See [validation report](INTEGRATION_VALIDATION.md). |
 | 09.4.6.8 | Runtime Observability (IMP-028) | Add domain-independent guidance to correlate visible behavior, supported browser network/response summaries and console signals after meaningful operations; preserve functional oracles, privacy, capability limits, browser-call budgets and equal availability across experimental arms. Add no browser integration, public MCP tools, or benchmark evaluator redesign. |
+| 09.4.7.2 | MCP Contract Audit (TASK-026) | Verify reported MCP contract findings using synthetic cases, official SDK STDIO and isolated SQLite; document uncertainties and corrective backlog IMP-029–034. PR #29 merged at `658cb20`. |
+| 09.4.8.1 | Contract Regression Baseline (TASK-027) | Preserve the audited runtime and skill/catalog revisions, turn findings into passing baseline characterizations, document future acceptance criteria and agent-facing scripted payload/call measures. No corrective behavior changes. |
 ## Phase 09 work tracking
 
 Phase 09.2 is TASK-009 and Phase 09.3 is TASK-010 on
@@ -53,3 +55,8 @@ integrity, pins randomized scheduling and adds batch evaluation through existing
 services. It produces the operator runbook and a no-go readiness record. IMP-028 remains
 next; freeze the final Agent Skills revision only after that work and readiness
 validation.
+
+Phase 09.4.8.1 (TASK-027) records the pre-correction MCP contract baseline, including
+official-SDK STDIO characterizations, pinned runtime/Skill/catalog revisions, recovery
+criteria, authorization requirements and scripted call/payload measurements. The
+reported `explore_next` rejection remains unresolved; no Phase 09.4.8.2 work is included.

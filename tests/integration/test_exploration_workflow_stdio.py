@@ -287,6 +287,57 @@ def test_complete_workflow_survives_restart_and_batch_retry(tmp_path: Path) -> N
                 for index, item in enumerate(registered, start=1)
             ],
         }
+        # Audit regression: planner-shaped IDs alone are insufficient unless the
+        # corresponding investigation was persisted in this session.
+        unregistered = dict(
+            outcome,
+            request_id="workflow-unregistered-candidate",
+            outcomes=[
+                {
+                    "candidate_id": "HYP-" + "0" * 24,
+                    "outcome": "passed",
+                    "observations": [
+                        "Synthetic candidate without a stored investigation."
+                    ],
+                }
+            ],
+        )
+        unregistered_response = await client.call_tool(
+            "record_outcomes", {"request": unregistered}
+        )
+        _measure({"request": unregistered}, unregistered_response)
+        assert unregistered_response.isError
+
+        # Dots, path separators and overlong values pass the advertised string
+        # schema but fail the runtime EvidenceID validator. The valid page_1
+        # reference in the corrected batch below remains accepted.
+        for index, reference in enumerate(
+            (".playwright-mcp/page-1", "/page-1", "e" * 81), start=1
+        ):
+            malformed = dict(
+                outcome,
+                request_id=f"workflow-bad-evidence-{index}",
+                outcomes=[
+                    dict(
+                        outcome["outcomes"][0],
+                        evidence=[
+                            {
+                                "reference": reference,
+                                "observation": "Synthetic fixture evidence.",
+                            }
+                        ],
+                    )
+                ],
+            )
+            malformed_response = await client.call_tool(
+                "record_outcomes", {"request": malformed}
+            )
+            _measure({"request": malformed}, malformed_response)
+            assert malformed_response.isError
+
+        unchanged = await _call(client, "get_test_session", {"session_id": session_id})
+        assert unchanged["revision"] == current_revision
+
         stale = dict(outcome, expected_revision=current_revision - 1)
         stale_response = await client.call_tool("record_outcomes", {"request": stale})
         _measure({"request": stale}, stale_response)
@@ -469,8 +520,8 @@ def test_complete_workflow_survives_restart_and_batch_retry(tmp_path: Path) -> N
             client, "finish_exploration", completion_request
         )
         assert completion_replay == acknowledged
-        assert WORKFLOW_METRICS["calls"] == 19
-        assert WORKFLOW_METRICS["rejected"] == 3
+        assert WORKFLOW_METRICS["calls"] == 24
+        assert WORKFLOW_METRICS["rejected"] == 7
         print(
             "SCRIPTED_MCP_METRICS "
             + json.dumps(
