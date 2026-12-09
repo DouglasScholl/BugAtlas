@@ -1,8 +1,4 @@
-"""Passing characterizations of audited MCP contract behavior.
-
-These tests lock the verified pre-fix baseline. Future acceptance criteria live in
-``docs/MCP_CONTRACT_REGRESSION_BASELINE.md`` and are intentionally not asserted here.
-"""
+"""MCP contract characterizations and IMP-035 client-usability regressions."""
 
 import asyncio
 import json
@@ -80,20 +76,57 @@ async def _rejected(client: ClientSession, name: str, arguments: dict) -> dict:
     return diagnostic
 
 
-def test_start_schema_documents_conditional_fields_and_minimal_resume(
+def test_start_schema_is_flat_and_runtime_preserves_start_resume_rules(
     tmp_path: Path,
 ) -> None:
     async def exercise() -> None:
         transport, client = await _connect(tmp_path)
         try:
             tools = await _tool_map(client)
-            # Start requirements are now visible in the advertised schema and rejected pre-call.
+            baseline_path = (
+                ROOT / "evaluation/mcp-contract-schemas/phase-09-4-10-2-before.json"
+            )
+            baseline = json.loads(baseline_path.read_text(encoding="utf-8"))
+            for name in (
+                "start_exploration",
+                "explore_next",
+                "record_outcomes",
+                "finish_exploration",
+            ):
+                schema = tools[name].inputSchema
+                Draft202012Validator.check_schema(schema)
+                size = len(
+                    json.dumps(
+                        schema, ensure_ascii=False, separators=(",", ":")
+                    ).encode("utf-8")
+                )
+                previous_size = baseline["high_level_tool_metrics"][name][
+                    "serialized_schema_utf8_bytes"
+                ]
+                if name == "finish_exploration":
+                    assert size <= previous_size + 32
+                else:
+                    assert size < previous_size
+            # The compact schema gives mode guidance; the server remains authoritative
+            # for the cross-field rules that differ between start and resume.
             arguments = {"request": {"mode": "start"}}
             schema = tools["start_exploration"].inputSchema
-            assert not Draft202012Validator(schema).is_valid(arguments)
+            Draft202012Validator.check_schema(schema)
+            assert Draft202012Validator(schema).is_valid(arguments)
+            pending = [schema]
+            while pending:
+                node = pending.pop()
+                if isinstance(node, dict):
+                    assert not {"allOf", "if", "then"}.intersection(node)
+                    pending.extend(node.values())
+                elif isinstance(node, list):
+                    pending.extend(node)
             assert any(
-                definition.get("examples")
-                for definition in schema.get("$defs", {}).values()
+                definition.get("examples") for definition in schema["$defs"].values()
+            )
+            assert (
+                "enforces the mode-specific fields"
+                in tools["start_exploration"].description
             )
             missing = await client.call_tool("start_exploration", arguments)
             assert missing.isError
@@ -110,7 +143,6 @@ def test_start_schema_documents_conditional_fields_and_minimal_resume(
                 "start_exploration",
                 {
                     "request": {
-                        "mode": "start",
                         "objective": "Explore a fictional greenhouse inventory panel.",
                         "request_id": "greenhouse-start",
                         "scope": {
@@ -141,15 +173,22 @@ def test_start_schema_documents_conditional_fields_and_minimal_resume(
             )
             assert resumed["resumed"] is True
             assert resumed["authorization_digest"] == started["authorization_digest"]
-            assert not Draft202012Validator(schema).is_valid(
-                {
-                    "request": {
-                        "mode": "resume",
-                        "resume_session_id": started["session_id"],
-                        "objective": "extra",
-                    }
+            invalid_resume = {
+                "request": {
+                    "mode": "resume",
+                    "resume_session_id": started["session_id"],
+                    "objective": "extra",
                 }
+            }
+            assert Draft202012Validator(schema).is_valid(invalid_resume)
+            rejected_resume = await client.call_tool(
+                "start_exploration", invalid_resume
             )
+            assert rejected_resume.isError
+            diagnostic = json.loads(rejected_resume.content[0].text)
+            assert diagnostic["error"] == "invalid_arguments"
+            assert diagnostic["state_changed"] is False
+            assert "Resume accepts only" in diagnostic["details"][0]["reason"]
         finally:
             await _close(transport, client)
 

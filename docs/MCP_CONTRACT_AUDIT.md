@@ -266,3 +266,19 @@ Referências: [workflow STDIO](../tests/integration/test_exploration_workflow_st
 - [MCP tool guide](MCP.md#compact-exploration-workflow) · [workflow contract](SIMPLIFIED_MCP_WORKFLOW.md) · [session store](SESSIONS.md) · [pilot protocol](THIRD_PILOT.md)
 - [Pydantic workflow models](../src/bugatlas/exploration_workflow.py) · [session contracts](../src/bugatlas/sessions/models.py) · [MCP error adapter](../src/bugatlas/mcp_server.py) · [session service](../src/bugatlas/sessions/service.py) · [coverage/recommendations](../src/bugatlas/sessions/analysis.py)
 - [official SDK tests](../tests/integration/test_exploration_workflow_stdio.py) · [session MCP tests](../tests/integration/test_session_mcp.py) · [session service tests](../tests/integration/test_sessions.py)
+
+## Follow-up — Phase 09.4.10.2 / IMP-035
+
+O contrato de inicialização foi simplificado após a auditoria. O schema publicado agora
+mantém um único objeto tipado e exemplos por modo, sem `allOf`/`if`/`then` para start e
+resume. As validações de modo permanecem no servidor: start exige objetivo, scope
+autorizado e `request_id`; resume exige o ID de sessão e opcionalmente o digest. Campos
+desconhecidos, combinações contraditórias e violações de autorização seguem rejeitados.
+Definições `Text`, `Label` e `Term` compartilham as regras sanitizadas por referências
+JSON Schema.
+
+Os schemas oficiais medidos por SDK diminuíram 52,7% no conjunto dos quatro tools de
+alto nível. A representação exibida pelo Codex e os argumentos históricos do piloto
+continuam indisponíveis; portanto, a hipótese de incompatibilidade do cliente não foi
+confirmada, e a confiabilidade autônoma permanece sem demonstração. Evidência,
+comparação e limitações estão no [baseline IMP-035](MCP_CONTRACT_REGRESSION_BASELINE.md#imp-035--mcp-client-compatible-initialization-contract).

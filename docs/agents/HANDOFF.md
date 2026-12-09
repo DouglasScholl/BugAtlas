@@ -29,6 +29,7 @@ Use the [handoff template](../../templates/HANDOFF.md) to record a transfer. Kee
 | TASK-026 | [MCP contract audit](#task-026--mcp-contract-audit) | `docs/mcp-contract-audit` | 2026-12-08 |
 | TASK-032 | [Telemetry and accounting](#task-032--telemetry-and-accounting) | `feat/exploration-telemetry` | 2026-12-08 |
 | TASK-033 | [Post-pilot integrated validation](#task-033--post-pilot-integrated-validation) | `test/post-pilot-integration-validation` | 2026-12-08 |
+| TASK-035 | [MCP client-compatible contracts](#task-035--mcp-client-compatible-contracts) | `feat/imp-035-mcp-client-contracts` | 2026-12-09 |
 
 ## TASK-001 — Repository bootstrap
 
@@ -428,3 +429,15 @@ Use the [handoff template](../../templates/HANDOFF.md) to record a transfer. Kee
 - Changes — Brazilian Portuguese audit, IMP-035–042 proposals, Phase 09.4.10.2–.9 roadmap, task/checkpoint/handoff and project state. No runtime, dependency, test, original database or frozen pilot-file changes.
 - Validation — three existing synthetic regressions passed on Windows CPython 3.12.16 using official MCP SDK and isolated temporary SQLite (`test_explore_next_omitted_and_null_observations_are_accepted`, `test_relationship_requires_valid_evidence_or_explicit_inference`, `test_complete_workflow_survives_restart_and_batch_retry`). `git diff --check` passed. `py -I scripts/validate-template.py` was attempted but reports CRLF/LF final-newline errors across the repository's existing checkout files; the new retrospective's trailing whitespace was removed. Hosted CI and independent review were not run.
 - Delivery — documentation-only draft PR against `main`; keep unmerged pending the existing review policy. Concrete next action: inspect the created PR diff and review its independent links/findings.
+
+## TASK-035 — MCP client-compatible contracts
+
+- Objective — implement Phase 09.4.10.2 / IMP-035 only. Preserve typed input, authorization, sanitization and runtime start/resume rules while reducing published schema duplication. The Pilot 04 client cause is unconfirmed; do not claim actual Codex compatibility without observing its tool representation.
+- Base/branch — fetched `origin/main` `84b4c6b51ed89fa0271d1dbed414ef53f1821878`; `feat/imp-035-mcp-client-contracts`.
+- Decision — retain one `{request: ...}` typed request, remove mode-specific JSON Schema `allOf`/`if`/`then` and enforce required field combinations at runtime; make `Text`, `Label`, `Term` reusable `$ref` definitions. The server still forbids unknown fields, ambiguous/contradictory authorization, unsafe sanitized text, missing start/resume semantics, altered authorization digests and incorrect idempotent request replays.
+- Baseline/evidence — before and after SDK `tools/list` captures plus schema metrics at [baseline](../MCP_CONTRACT_REGRESSION_BASELINE.md#imp-035--mcp-client-compatible-initialization-contract). Four-tool schemas 65,536 → 30,976 bytes (−52.7%); start 29,845 → 14,116; explore-next 18,501 → 9,900; outcomes 15,555 → 5,314; finish 1,635 → 1,646. Sanitizer pattern duplication 35 → 7 in start. Snapshots use equal compact JSON serialization.
+- Files — runtime models and STDIO test; schema capture script and synthetic snapshots; MCP/workflow/audit/improvement/roadmap/Skill docs and task/checkpoint updates. Pilot and target application data remain untouched.
+- Validation — Linux CPython 3.12.14 full suite: 401 passed in 276.30 s at 87% coverage. Focused MCP/auth/session/Skill tests: 109 passed; two final schema/example checks passed after PEP 695 aliases. Ruff lint and 261-file formatting, strict Mypy (41 source files), six Skills/51 fixtures, 102 patterns/26 heuristics, 32 rules, resource sync, release metadata, template links, 651-path collision scan and hypothesis smoke passed. Wheel/sdist (399,738 / 253,675 bytes), distribution validation, outside-checkout install, MCP/doctor, `uv tool install`, `uvx` and `git diff --check` passed.
+- Client status — Cloud desktop inventory showed no Codex client application. Actual tool representation and real-client smoke remain pending; SDK success is not proof of Codex compatibility. No target application was accessed and no Playwright was launched.
+- Delivery — implementation commit `428b72c6df5ecf58663976e8f5bd59b49df1ef08` is pushed to private draft [PR #38](https://github.com/DouglasScholl/BugAtlas/pull/38), based on `84b4c6b51ed89fa0271d1dbed414ef53f1821878`. No hosted checks or independent review are recorded; keep unmerged.
+- Next action — obtain independent review and address findings. Real Codex tool representation and client smoke remain pending because no Codex app was available in the Cloud desktop. Hosted Actions is owner-disabled.

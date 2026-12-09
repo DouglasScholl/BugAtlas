@@ -40,7 +40,7 @@ not asserted as current behavior. Evidence of unchanged state is required for re
 | Case and improvement | Current server behavior and advertised contract | Rejection state evidence | Future acceptance criteria | Security / compatibility implications |
 | --- | --- | --- | --- | --- |
 | High-level label vs low-level target ID — IMP-029 | `start_exploration` accepts human `label` and canonicalizes an internal ID. Low-level `Target.id` requires `^[a-z][a-z0-9_]{0,63}$`; labels, hyphenated values, UUIDs and URLs are not equivalent IDs. | Existing low-level validation and workflow tests; rejected writes validate before creation. | Descriptions distinguish labels from internal IDs; high and low level variants have examples and clear errors. | Additive description/schema guidance; never reinterpret persisted IDs. |
-| Conditional start/resume fields — IMP-029 | MCP JSON Schema marks fields optional; runtime requires objective, explicit scope and request ID for start, and only mode + session ID for resume. | New characterization asserts schema-valid `{mode: start}` is rejected and temporary session table remains empty before a corrected request succeeds. | Advertised input represents conditional requirements; valid start and resume succeed, invalid combinations clearly identify required fields. | Preserve request envelope and make schema evolution additive. |
+| Conditional start/resume fields — IMP-029 / IMP-035 | Runtime requires objective, explicit scope and request ID for start, and only mode + session ID for resume. The IMP-035 schema is a flat typed request with field descriptions and examples; it intentionally leaves cross-field mode validation to the server. | The current STDIO characterization asserts schema-valid incomplete start and contradictory resume requests are rejected before state changes; it also checks the legacy omitted-mode start. | Keep examples explicit, runtime diagnostics actionable, authorization fail-closed and unknown fields rejected. | Preserve `{request: ...}` and all previously valid start/resume payloads; do not weaken authoritative runtime checks. |
 | Sanitized URL/text — IMP-030 | Schema permits ordinary bounded strings, but `Text`/`Label` runtime validators reject URLs (`://`), credentials, controls and line breaks. | Audit synthetic rejected writes occur before persistence; no raw sensitive input should appear in diagnostics. | Public constraints or safe descriptions explain rejected text; diagnostics identify field/rule without echoing secrets. | Keep sanitization; do not weaken input security to match an incomplete schema. |
 | Evidence handles with dots, slashes, length — IMP-030 | `Evidence.reference` is 1–80 chars matching `^[A-Za-z0-9][A-Za-z0-9_-]*$`; schema/diagnostic currently gives a generic string expectation. | Audit observed session revision unchanged at 4 after `.playwright-mcp/page-1`; `page_1` then succeeded. | Advertise regex and bounds; actionable path and a safe handle example; rejected outcome has no receipt/state change. | Retain opaque sanitized handles; additive diagnostics only. |
 | Candidate without persisted investigation — IMP-030 | Syntactically valid candidate ID can be rejected as `investigation_not_found` unless linked investigation is persisted in this session. | Audit observed revision 4 and no receipt after rejection. | Candidate readiness and registration prerequisites are explicit; usable candidate can be registered or recovery steps identify the right persisted investigation. | Do not treat planner visibility as durable authorization or investigation. |
@@ -54,6 +54,92 @@ not asserted as current behavior. Evidence of unchanged state is required for re
 | Stop with no actionable registered surface — IMP-032/034 | **Historical pre-fix:** checkpoint could recommend `stop` when no actionable opportunity was registered, even if the product might have unknown functionality. | Synthetic audit had zero registered opportunities; the recommendation did not prove product exploration was complete. | **Corrected in Phase 09.4.8.4:** lifecycle reports session status, investigation resolution, registered-opportunity exhaustion, discovery state, remaining budget, uncertainty, known gaps, and explicit termination reason independently. Product exploration is never inferred complete. | Additive fields/text; existing status and denominator meanings remain readable. |
 | Interactions vs browser calls — IMP-033 | Investigation `interactions` are values reported by the agent. BugAtlas does not observe Playwright calls. Reported pilot totals (about 23 vs 47) cannot be reconciled. | Existing pilot values remain independently reported. New BugAtlas call events are server-observed; there is still no browser observation. | Report browser calls, BugAtlas MCP calls and per-investigation interactions separately, with provenance and measured/unavailable/not-applicable status. | Preserve historical values as agent-reported; missing telemetry is not zero. IMP-033 adds only local server dispatch telemetry and explicit external measurement reports. |
 | `explore_next` omitted or null observations — unresolved | Advertised schema accepts omission and `null`; current STDIO server accepts both. The pilot rejection remains unexplained. | New test confirms both calls leave revision unchanged; this is a successful no-op, not a rejected write. | Keep uncertainty until host/version/original payload evidence exists; do not invent a cause. | No behavior change is proposed from this evidence alone. |
+
+## IMP-035 — MCP client-compatible initialization contract
+
+The pre-change server state is pinned at `origin/main` `84b4c6b`; the reproducible
+synthetic capture is
+[`phase-09-4-10-2-before.json`](../evaluation/mcp-contract-schemas/phase-09-4-10-2-before.json).
+The capture script records the SDK-published four high-level tool records and metrics
+for the full tool inventory. Both captures use locked official Python SDK `mcp==1.30.0`
+on Linux CPython 3.12.14 through `ClientSession.list_tools`. Capture another revision
+to a separate path with:
+
+```sh
+UV_CACHE_DIR=/tmp/bugatlas-uv-cache uv run --locked python scripts/capture-mcp-contract-schema.py --output /tmp/mcp-contract-current.json
+```
+
+The script serializes each input schema as UTF-8 compact JSON with
+`ensure_ascii=false` and separators `(',', ':')`. It records the full SDK-published
+tools list plus serialized sizes, nested `$defs`, reference depth, conditional
+constructs, required/optional fields, and duplicate descriptions/patterns. All SQLite
+files are created in a temporary directory and removed. No pilot database is opened.
+
+At the pre-change revision, the high-level schemas measured 29,845 bytes for
+`start_exploration` (11 definitions, reference depth 5, with `allOf=1`, `if=2`,
+`then=2`, `not=38` and `anyOf=33`); `explore_next` 18,501 bytes; `record_outcomes`
+15,555 bytes; and `finish_exploration` 1,635 bytes. The start schema repeated the
+sanitization pattern 35 times and several field descriptions up to 20 times. The
+authoritative Pydantic validators already required distinct fields for start and
+resume, so publication and runtime did not disagree on accepted requests; the
+conditional schema was verbose, but the specific Codex representation cause remains
+unconfirmed.
+
+Alternatives considered:
+
+1. Keep `allOf` with `if`/`then`/`not`: preserves machine-visible cross-field rules,
+   but retains the large conditional schema implicated as a usability hypothesis.
+2. Use a discriminated union of separate start/resume models: makes each mode's
+   required fields explicit, but adds a union/discriminator schema shape and risks
+   changing the previously valid omitted-`mode` start representation.
+3. Add separate start and resume public tools: creates a simpler contract per tool,
+   but adds public MCP methods and duplicates workflow discoverability without
+   evidence that one compact typed request cannot work.
+4. Keep one typed request object and make the flat schema descriptive, with
+   authoritative mode-specific checks at runtime: selected. This preserves the
+   envelope, mode default, typed fields, extra-field rejection, and all runtime
+   authorization checks while removing conditional composition from initialization.
+
+The flat input schema is intentionally permissive about cross-field combinations: a
+JSON Schema validator alone will accept an incomplete start or start-only fields on a
+resume. Field descriptions, tool guidance and examples show the mode contract; the
+server rejects missing start fields, start fields on resume, unknown fields, ambiguous
+or conflicting authorization, and unsafe text before persistence. Hosts must still
+call the server and handle its safe validation diagnostics. This is an explicit
+schema/runtime distinction, not a runtime validation change.
+
+The identical SDK capture and UTF-8 compact JSON serialization measured these results:
+
+| High-level tool | Before | After | Change | Required / optional field counts before → after | `$defs` before → after | Reference depth before → after |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| `start_exploration` | 29,845 B | 14,116 B | −52.7% | 17 / 51 → 15 / 51 | 11 → 14 | 5 → 6 |
+| `explore_next` | 18,501 B | 9,900 B | −46.5% | 8 / 36 → 8 / 36 | 7 → 10 | 5 → 6 |
+| `record_outcomes` | 15,555 B | 5,314 B | −65.8% | 14 / 23 → 14 / 23 | 4 → 5 | 4 → 5 |
+| `finish_exploration` | 1,635 B | 1,646 B | +11 B | 4 / 5 → 4 / 5 | 1 → 2 | 1 → 2 |
+| **Total** | **65,536 B** | **30,976 B** | **−52.7%** | — | — | — |
+
+Required/optional counts sum direct field membership across object properties and
+definitions. Mode-dependent requirements are reported separately because they are
+cross-field runtime rules.
+
+On `start_exploration`, the mode-specific JSON Schema constructs changed from
+`allOf=1`, `if=2`, `then=2` to zero; nested `anyOf` changed 33 → 32. The sanitization
+`not` pattern is still present, but is now referenced through typed reusable
+`Text`, `Label` and `Term` definitions: its repeated placements fell 35 → 7, and
+the most repeated description count fell 20 → 4. Definitions and reference depth
+increased by one to share those rules. `finish_exploration` has one text field and
+therefore gains 11 bytes from the added reference; the other three payloads shrink
+substantially. Both full SDK snapshots preserve each tool's published schema and are
+stored beside this report.
+
+The complete initialization matrix, sanitizer, authorization and idempotency
+regressions run over real MCP STDIO with temporary stores. The original Codex tool
+representation and historical initialization arguments remain unavailable; these
+measurements do not confirm that Codex caused the pilot failures or establish
+autonomous initialization reliability. See
+`test_start_schema_is_flat_and_runtime_preserves_start_resume_rules` and the
+[MCP examples](MCP.md#initialization-examples). The decision is recorded in
+[ADR 0026](decisions/0026-compact-mcp-initialization-schemas.md).
 
 ### IMP-031 corrected acceptance checklist
 

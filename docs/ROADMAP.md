@@ -35,7 +35,7 @@ The GitHub repository must stay private until the project owner explicitly autho
 | 09.4.8.5 | Telemetry and Accounting (IMP-033 / TASK-032) | Record bounded server-observed MCP dispatch metadata separately from agent-reported interactions and explicit host/agent measurements. Preserve missing statuses, session/authorization guarantees and frozen benchmark records. No Inspector UI or browser integration. See [telemetry](TELEMETRY.md). |
 | 09.4.8.6 | Integrated Validation (TASK-033) | Validate post-pilot hardening using official MCP SDK STDIO, fictional domains and temporary SQLite; assess Skills, public contracts, telemetry, persistence and installation; record limitations and prepare a separate pilot runbook. Do not execute the pilot or benchmark. See [validation](POST_PILOT_VALIDATION.md). |
 | 09.4.10.1 | Pilot 04 Technical Retrospective (TASK-034) | Read-only, evidence-driven review of initialization, explicit authorization, discovery lifecycle, `explore_next`, telemetry and payload efficiency. Deliver findings and an ordered implementation roadmap; no runtime changes. See [retrospective](PILOT_04_RETROSPECTIVE.md) and [new IMP proposals](IMPROVEMENTS.md#phase-094101--pilot-04-retrospective). |
-| 09.4.10.2 | Client-Compatible Schemas (IMP-035) | Validate high-level initialization schemas and payload shape with version-pinned supported MCP clients; keep server authorization authoritative. |
+| 09.4.10.2 | Client-Compatible Schemas (IMP-035) | Simplify high-level initialization schemas, share typed sanitization definitions and preserve authoritative server validation. Validate with official SDK STDIO; actual Codex representation and autonomous reliability remain pending. |
 | 09.4.10.3 | Explicit Condition Authorization (IMP-036) | Clarify condition allowlists and explicit scope updates; never treat empty conditions as unrestricted discovery. |
 | 09.4.10.4 | Spontaneous Investigation Registration (IMP-037) | Provide a provenance- and evidence-backed route from discovery to validated, explicitly authorized investigation and outcome. |
 | 09.4.10.5 | `explore_next` Contract Reliability (IMP-038) | Specify and regress empty relationship references, candidate detail, omitted/null observations, and revision/request ID combinations. |
@@ -96,5 +96,6 @@ start Phase 09.4.9.
 
 Phase 09.4.10.1 (TASK-034) audits Pilot 04 records read-only and creates proposals IMP-035–042.
 The technical retrospective distinguishes confirmed causes from client/host hypotheses and
-unresolved historical requests. The ordered follow-up work is planned in Phases 09.4.10.2–.9;
-none is implemented by the audit.
+unresolved historical requests. Phase 09.4.10.2 (TASK-035) implements the contract
+simplification and local SDK/STDIO validation; it does not establish real Codex compatibility.
+Phases 09.4.10.3–.9 remain planned follow-up work.
