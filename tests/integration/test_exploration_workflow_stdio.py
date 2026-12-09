@@ -22,6 +22,7 @@ from bugatlas.exploration_workflow import (
     ToolError,
     _candidate_surface,
     _has_remaining_execution_budget,
+    _related_spontaneous_investigation,
     register_exploration_tools,
 )
 from bugatlas.sessions.analysis import opportunity_id, surfaces
@@ -41,6 +42,7 @@ from bugatlas.sessions.observations import (
     ObservationSnapshot,
 )
 from bugatlas.sessions.service import SessionService
+from bugatlas.sessions.store import SessionError
 
 ROOT = Path(__file__).resolve().parents[2]
 WORKFLOW_TOOLS = {
@@ -144,6 +146,60 @@ def test_allowlisted_observation_surface_matches_registration_eligibility() -> N
     assert registered_surface is not None
     assert registered_surface.model_dump(include=set(expected)) == expected
     assert enumerated_surfaces[opportunity_id(registered_surface)] == registered_surface
+
+
+def test_planner_reuses_only_an_exact_related_spontaneous_investigation() -> None:
+    surface = Target.model_validate(
+        {
+            "id": "parcel_panel",
+            "label": "Parcel panel",
+            "components": ["status_badge"],
+            "operations": ["read"],
+        }
+    )
+    functional_surface = surfaces(
+        SessionScope(
+            environment="fictional parcel fixture",
+            targets=(surface,),
+            seeds=(
+                {
+                    "target": "parcel_panel",
+                    "component": "status_badge",
+                    "operation": "read",
+                },
+            ),
+        ),
+        SessionContext(summary="Synthetic parcel badge"),
+    )
+    opportunity = next(iter(functional_surface.values()))
+    spontaneous = SimpleNamespace(
+        surface=opportunity,
+        spec=SimpleNamespace(
+            spontaneous_discovery=SimpleNamespace(observation_ids=("OBS-1",)),
+            hypothesis="Delivered parcels remain pending.",
+            oracle="Delivered parcels show delivered.",
+        ),
+    )
+    candidate = SimpleNamespace(
+        observation_ids=("OBS-1",),
+        objective="Delivered parcels remain pending.",
+        oracle="Delivered parcels show delivered.",
+    )
+
+    assert (
+        _related_spontaneous_investigation(candidate, opportunity, (spontaneous,))
+        is spontaneous
+    )
+    distinct = SimpleNamespace(
+        **{
+            **candidate.__dict__,
+            "objective": "Parcel tracking reference disappears.",
+        }
+    )
+    assert (
+        _related_spontaneous_investigation(distinct, opportunity, (spontaneous,))
+        is None
+    )
 
 
 def test_authorized_condition_discovery_over_real_stdio(tmp_path: Path) -> None:
@@ -391,6 +447,21 @@ async def _call(
     assert tools[name].outputSchema is not None
     Draft202012Validator(tools[name].outputSchema).validate(response.structuredContent)
     return response.structuredContent
+
+
+async def _rejected(client: ClientSession, name: str, arguments: dict) -> str:
+    tools = {tool.name: tool for tool in (await client.list_tools()).tools}
+    Draft202012Validator(tools[name].inputSchema).validate(arguments)
+    started = time.perf_counter()
+    response = await client.call_tool(name, arguments)
+    _measure(
+        arguments,
+        response,
+        (time.perf_counter() - started) * 1000,
+        intentional_negative=True,
+    )
+    assert response.isError
+    return response.content[0].text
 
 
 def _measure(
@@ -1762,6 +1833,413 @@ def test_explore_next_recommend_detail_register_journey_over_stdio(
             await _close(transport, client)
 
     asyncio.run(exercise())
+
+
+def test_spontaneous_discovery_registers_and_validates_without_planner_candidate(
+    tmp_path: Path,
+) -> None:
+    """A cited discovery enters the ordinary authorized outcome lifecycle."""
+
+    async def exercise() -> None:
+        WORKFLOW_METRICS.update(
+            calls=0,
+            request_bytes=0,
+            response_bytes=0,
+            rejected=0,
+            intentional_negative_tests=0,
+            unexpected_rejections=0,
+            recovery_attempts=0,
+            latency_ms=0.0,
+        )
+        transport, client = await _connect(tmp_path)
+        try:
+            start = await _call(
+                client,
+                "start_exploration",
+                {
+                    "request": {
+                        "objective": "Inspect a fictional parcel status panel.",
+                        "request_id": "spontaneous-start",
+                        "scope": {
+                            "environment": "fictional parcel fixture",
+                            "statement": "Read the synthetic parcel status panel.",
+                            "excluded_conditions": ["cancelled"],
+                            "targets": [
+                                {
+                                    "label": "Parcel panel",
+                                    "components": ["status badge"],
+                                    "operations": ["read"],
+                                    "discover_conditions": True,
+                                    "opportunities": [
+                                        {
+                                            "component": "status badge",
+                                            "operation": "read",
+                                        }
+                                    ],
+                                }
+                            ],
+                        },
+                        "initial_observations": {
+                            "observations": [
+                                {
+                                    "subject": "The delivered parcel badge shows pending.",
+                                    "target": "Parcel panel",
+                                    "component": "status badge",
+                                    "operation": "read",
+                                    "condition": "delivered",
+                                    "evidence": ["fixture-parcel-status"],
+                                }
+                            ]
+                        },
+                    }
+                },
+            )
+            session_id = start["session_id"]
+            shortlist = await _call(
+                client,
+                "explore_next",
+                {
+                    "request": {
+                        "session_id": session_id,
+                        "register_candidates": False,
+                    }
+                },
+            )
+            observation_id = shortlist["observation_references"][0]["id"]
+            discovery_request = {
+                "request": {
+                    "session_id": session_id,
+                    "expected_revision": start["revision"],
+                    "request_id": "parcel-spontaneous-001",
+                    "register_candidates": False,
+                    "discovery": {
+                        "target": "Parcel panel",
+                        "component": "status badge",
+                        "operation": "read",
+                        "condition": "delivered",
+                        "observation_ids": [observation_id],
+                        "observed_inconsistency": "Delivered parcels remain labeled pending.",
+                        "expected_behavior": "A delivered parcel shows delivered.",
+                        "expected_source": "fixture requirement: delivered state label",
+                        "actual_behavior": "The displayed badge remains pending after delivery.",
+                        "evidence": ["fixture-parcel-status"],
+                        "confidence": "medium",
+                        "uncertainty": "The status may update after a delayed refresh.",
+                        "reproduction": "Open the synthetic parcel panel after marking a parcel delivered and refresh once.",
+                    },
+                }
+            }
+            missing_evidence = json.loads(json.dumps(discovery_request))
+            missing_evidence["request"]["request_id"] = "parcel-missing-evidence"
+            missing_evidence["request"]["discovery"]["evidence"] = [
+                "unlinked-fixture-artifact"
+            ]
+            assert "evidence handles already attached" in await _rejected(
+                client, "explore_next", missing_evidence
+            )
+            for suffix, field, value, diagnostic in (
+                (
+                    "target",
+                    "target",
+                    "Other panel",
+                    "authorization_target_not_authorized",
+                ),
+                (
+                    "component",
+                    "component",
+                    "private notes",
+                    "authorization_component_not_authorized",
+                ),
+                (
+                    "operation",
+                    "operation",
+                    "delete",
+                    "authorization_operation_not_authorized",
+                ),
+                (
+                    "condition",
+                    "condition",
+                    "cancelled",
+                    "authorization_explicit_exclusion",
+                ),
+            ):
+                unauthorized = json.loads(json.dumps(discovery_request))
+                unauthorized["request"]["request_id"] = f"parcel-unauthorized-{suffix}"
+                unauthorized["request"]["discovery"][field] = value
+                assert diagnostic in await _rejected(
+                    client, "explore_next", unauthorized
+                )
+            conflict = json.loads(json.dumps(discovery_request))
+            conflict["request"]["request_id"] = "parcel-revision-conflict"
+            conflict["request"]["expected_revision"] += 1
+            assert "revision_conflict" in await _rejected(
+                client, "explore_next", conflict
+            )
+            registered = await _call(client, "explore_next", discovery_request)
+            investigation_id = registered["discovery_investigation_id"]
+            assert investigation_id
+            assert registered["revision"] == start["revision"] + 2
+
+            # Lost response recovery must return the same stable persisted ID.
+            await _close(transport, client)
+            transport, client = await _connect(tmp_path)
+            replay = await _call(
+                client, "explore_next", discovery_request, recovery=True
+            )
+            assert replay["discovery_investigation_id"] == investigation_id
+            assert replay["revision"] == registered["revision"]
+
+            # A second defect on the same component and operation keeps its identity.
+            second_discovery = json.loads(json.dumps(discovery_request))
+            second_discovery["request"]["expected_revision"] = registered["revision"]
+            second_discovery["request"]["request_id"] = "parcel-spontaneous-002"
+            second_discovery["request"]["discovery"].update(
+                {
+                    "observed_inconsistency": "Delivered parcels lose their tracking reference after refresh.",
+                    "expected_source": "inferred: same parcel reference remains linked before and after refresh",
+                    "actual_behavior": "The tracking reference disappears after refresh.",
+                    "uncertainty": "The reference may be hidden by a collapsed panel.",
+                    "reproduction": "Open the parcel details, note the reference, refresh, and inspect the same panel.",
+                }
+            )
+            second_registered = await _call(client, "explore_next", second_discovery)
+            second_investigation_id = second_registered["discovery_investigation_id"]
+            assert second_investigation_id != investigation_id
+            with sqlite3.connect(tmp_path / "sessions.sqlite3") as db:
+                discovery_doc = json.loads(
+                    db.execute(
+                        "SELECT document FROM investigations WHERE id = ?",
+                        (second_investigation_id,),
+                    ).fetchone()[0]
+                )
+                findings_before_outcome = db.execute(
+                    "SELECT count(*) FROM findings WHERE session_id = ?",
+                    (session_id,),
+                ).fetchone()[0]
+            assert discovery_doc["spec"]["source"]["kind"] == "manual"
+            assert discovery_doc["spec"]["spontaneous_discovery"][
+                "expected_source"
+            ].startswith("inferred:")
+            assert discovery_doc["status"] == "in_progress"
+            assert discovery_doc["outcome"] == "not_evaluated"
+            assert findings_before_outcome == 0
+
+            # Agent assertion alone did not create a finding.
+            assert replay["discovery_investigation_id"] is not None
+            findings = await _call(
+                client,
+                "record_outcomes",
+                {
+                    "request": {
+                        "session_id": session_id,
+                        "expected_revision": second_registered["revision"],
+                        "request_id": "parcel-spontaneous-outcome",
+                        "outcomes": [
+                            {
+                                "investigation_id": investigation_id,
+                                "outcome": "confirmed_defect",
+                                "observations": [
+                                    "Reproduction after refresh still showed pending for a delivered parcel."
+                                ],
+                                "evidence": [
+                                    {
+                                        "reference": "fixture-parcel-status",
+                                        "observation": "Captured synthetic status badge after refresh.",
+                                    }
+                                ],
+                                "confidence": "high",
+                                "finding": {
+                                    "title": "Delivered parcel shows pending status",
+                                    "classification": "confirmed_defect",
+                                    "expected_behavior": "A delivered parcel shows delivered.",
+                                    "oracle_source": "fixture requirement: delivered state label",
+                                    "actual_behavior": "The displayed badge remains pending after delivery.",
+                                    "evidence": [
+                                        {
+                                            "reference": "fixture-parcel-status",
+                                            "observation": "Captured synthetic status badge after refresh.",
+                                        }
+                                    ],
+                                    "reproducibility": "Reproduced after one refresh.",
+                                    "steps": [
+                                        "Mark parcel delivered",
+                                        "Refresh the panel",
+                                    ],
+                                    "confidence": "high",
+                                    "confidence_rationale": "The same mismatch persisted after a second observation.",
+                                },
+                            },
+                            {
+                                "investigation_id": second_investigation_id,
+                                "outcome": "inconclusive",
+                                "observations": [
+                                    "The reference disappeared once after refresh, but the panel state was not fully inspected."
+                                ],
+                                "evidence": [
+                                    {
+                                        "reference": "fixture-parcel-status",
+                                        "observation": "Synthetic parcel detail captured after refresh.",
+                                    }
+                                ],
+                                "confidence": "low",
+                            },
+                        ],
+                    }
+                },
+            )
+            assert len(findings["finding_ids"]) == 1
+            finished = await _call(
+                client,
+                "finish_exploration",
+                {
+                    "request": {
+                        "session_id": session_id,
+                        "expected_revision": findings["revision"],
+                        "request_id": "parcel-spontaneous-finish",
+                        "complete": True,
+                    }
+                },
+            )
+            assert finished["report"]["checkpoint"]["findings"]
+            assert (
+                finished["report"]["checkpoint"]["findings"][0]["id"]
+                == findings["finding_ids"][0]
+            )
+            schemas = {tool.name: tool for tool in (await client.list_tools()).tools}
+            workflow_schema_bytes = sum(
+                len(
+                    json.dumps(
+                        schemas[name].inputSchema,
+                        ensure_ascii=False,
+                        separators=(",", ":"),
+                    ).encode("utf-8")
+                )
+                for name in (
+                    "start_exploration",
+                    "explore_next",
+                    "record_outcomes",
+                    "finish_exploration",
+                )
+            )
+            print(
+                "IMP-037 synthetic journey metrics:",
+                json.dumps(
+                    {
+                        **WORKFLOW_METRICS,
+                        "accepted_requests": WORKFLOW_METRICS["calls"]
+                        - WORKFLOW_METRICS["rejected"],
+                        "low_level_fallback_calls": 0,
+                        "explore_next_schema_bytes": len(
+                            json.dumps(
+                                schemas["explore_next"].inputSchema,
+                                ensure_ascii=False,
+                                separators=(",", ":"),
+                            ).encode("utf-8")
+                        ),
+                        "four_tool_schema_bytes": workflow_schema_bytes,
+                    },
+                    sort_keys=True,
+                ),
+            )
+        finally:
+            await _close(transport, client)
+
+    asyncio.run(exercise())
+
+
+def test_partial_spontaneous_registration_reports_committed_state_and_recovers(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    class ToolRegistry:
+        def __init__(self) -> None:
+            self.tools = {}
+
+        def tool(self, **_kwargs):
+            def register(function):
+                self.tools[function.__name__] = function
+                return function
+
+            return register
+
+    service = SessionService(tmp_path / "partial-discovery.sqlite3", "0" * 64)
+    app = ToolRegistry()
+    register_exploration_tools(app, lambda: service, None)
+    started = app.tools["start_exploration"](
+        StartExploration.model_validate(
+            {
+                "objective": "Inspect a fictional greenhouse sensor.",
+                "request_id": "partial-discovery-start",
+                "scope": {
+                    "environment": "fictional greenhouse fixture",
+                    "statement": "Read the synthetic moisture sensor.",
+                    "targets": [
+                        {
+                            "label": "Moisture panel",
+                            "components": ["sensor display"],
+                            "operations": ["read"],
+                        }
+                    ],
+                },
+                "initial_observations": {
+                    "observations": [
+                        {
+                            "subject": "The synthetic sensor reads 63 percent.",
+                            "target": "Moisture panel",
+                            "component": "sensor display",
+                            "operation": "read",
+                            "evidence": ["fixture-moisture"],
+                        }
+                    ]
+                },
+            }
+        )
+    )
+    observation_id = service.observation_snapshot(started.session_id).observations[0].id
+    request = ExploreNext.model_validate(
+        {
+            "session_id": started.session_id,
+            "expected_revision": started.revision,
+            "request_id": "partial-discovery-request",
+            "register_candidates": False,
+            "discovery": {
+                "target": "Moisture panel",
+                "component": "sensor display",
+                "operation": "read",
+                "observation_ids": [observation_id],
+                "observed_inconsistency": "A saved 63 percent reading is below the panel's low-moisture warning.",
+                "expected_behavior": "The low-moisture warning appears below 70 percent.",
+                "expected_source": "fictional fixture requirement: warning threshold",
+                "actual_behavior": "No low-moisture warning appeared at 63 percent.",
+                "evidence": ["fixture-moisture"],
+                "confidence": "medium",
+                "uncertainty": "The warning may appear after a later refresh.",
+                "reproduction": "Read the sensor at 63 percent, then refresh the panel once.",
+            },
+        }
+    )
+    original_manage = service.manage_investigation
+
+    def fail_start(session_id, change):
+        if getattr(change, "action", None) == "progress":
+            raise SessionError("budget_exhausted", "injected start failure")
+        return original_manage(session_id, change)
+
+    monkeypatch.setattr(service, "manage_investigation", fail_start)
+    with pytest.raises(ToolError, match="partial_discovery") as caught:
+        app.tools["explore_next"](request)
+    assert "is committed with status planned" in str(caught.value)
+    saved = service.snapshot(started.session_id)
+    assert len(saved.investigations) == 1
+    assert saved.investigations[0].status == "planned"
+    registration_revision = saved.session.revision
+
+    monkeypatch.setattr(service, "manage_investigation", original_manage)
+    recovered = app.tools["explore_next"](request)
+    assert recovered.discovery_investigation_id == saved.investigations[0].id
+    resumed = service.snapshot(started.session_id)
+    assert len(resumed.investigations) == 1
+    assert resumed.investigations[0].status == "in_progress"
+    assert resumed.session.revision == registration_revision + 1
 
 
 def test_explore_next_partial_commit_reports_revision_and_recovers_without_duplicate(

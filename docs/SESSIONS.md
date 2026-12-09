@@ -119,6 +119,16 @@ behavior, reproduction steps and previously recorded evidence references. Struct
 objects match the [reporting skill schema](../skills/bug-reporting/assets/bug-report.schema.json).
 Apply the actual product oracle and evidence threshold before making a confirmation.
 
+The high-level `explore_next` workflow can register an optional spontaneous discovery
+without a planner-generated hypothesis. It requires stable IDs for existing observations
+on the exact current surface and evidence handles attached to those records. The saved
+authorization manifest and structured exclusions still decide eligibility. The resulting
+manual-source investigation stores spontaneous provenance, the reported inconsistency,
+expected behavior and source, actual behavior, confidence, uncertainty, and reproduction
+procedure. It begins in progress for validation but does not receive an outcome or create
+a finding. Outcome and finding checks above remain unchanged; explicit repeat and
+same-surface distinctions continue to use investigation identity and request replay.
+
 ## Coverage and budgets
 
 Provide an explicit list of authorized seed opportunities and add discovered surfaces in

@@ -106,3 +106,31 @@ These fields and guidance are additive. Existing session statuses, recommendatio
 coverage denominators, authorization manifests and MCP request envelopes remain
 compatible. This phase adds no browser-call accounting, browser integration, external
 LLM, knowledge catalog content, or autonomous-agent evaluation.
+# Spontaneous discovery registration (IMP-037)
+
+`explore_next` accepts an optional `discovery` object for a functional
+inconsistency that has no planner-generated candidate. First save an observation
+with `explore_next` and retain its stable observation ID. Then submit the
+discovery with that ID, the authorized target/component/operation/condition,
+expected behavior and its source, actual behavior, evidence handles already
+attached to the cited observation, confidence, uncertainty, and a reproduction
+procedure. Set `expected_revision` and a stable `request_id`; set
+`register_candidates: false` if the call should handle only this discovery.
+
+The server checks the persisted authorization manifest, current opportunity,
+structured exclusions and exact observation surface. The observation's evidence
+handles must contain every cited handle. A registration is stored as a manual
+source investigation with spontaneous-discovery provenance and starts in
+progress. It does not record an outcome or create a finding. Reproduce the issue
+against the saved oracle, then use `record_outcomes`; only the existing outcome,
+evidence, oracle and finding checks can produce a finding.
+
+Retry the exact request after a lost response. The stable request digest returns
+the same investigation ID, including after a session restart. New request IDs
+for the same inconsistency are rejected as duplicates. Different reported
+inconsistencies on one functional surface retain distinct identities. Existing
+planner candidates and requests without `discovery` keep their prior behavior.
+If a later planner pass matches the same normalized inconsistency, oracle, opportunity
+and at least one cited observation, it reuses that investigation; a shared surface alone
+does not cause a merge. If registration commits but starting it fails, the diagnostic
+reports its persisted status and latest revision, and the original request ID recovers it.

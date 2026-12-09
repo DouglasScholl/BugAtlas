@@ -26,7 +26,7 @@ from pydantic import (
 )
 
 from .adaptive_planning import adapt_plan, recover_registered_followup
-from .context import ALIASES, Application, Query, slug
+from .context import ALIASES, Application, Query, clean, slug
 from .heuristic_engine import HeuristicEngine
 from .hypothesis_models import HypothesisID, HypothesisQuery
 from .hypothesis_planner import (
@@ -34,13 +34,22 @@ from .hypothesis_planner import (
     InvestigationCandidate,
     generate_session_hypotheses,
 )
-from .sessions.analysis import budget_for, coverage_for, lifecycle_for, opportunity_id
+from .sessions.analysis import (
+    budget_for,
+    coverage_for,
+    lifecycle_for,
+    opportunity_id,
+    surfaces,
+)
 from .sessions.models import (
     SAFE_TEXT_SCHEMA_PATTERN,
+    AssociateCandidate,
     Budget,
     BudgetStatus,
     CreateSession,
+    EvidenceID,
     HypothesisSource,
+    Investigation,
     InvestigationID,
     InvestigationOutcome,
     InvestigationSpec,
@@ -54,10 +63,12 @@ from .sessions.models import (
     SessionReport,
     SessionScope,
     SessionStatus,
+    SpontaneousDiscovery,
     StatusChange,
     Surface,
     Target,
     Text,
+    authorization_diagnostic,
     sanitized,
 )
 from .sessions.observations import (
@@ -180,6 +191,22 @@ class ObservationInput(Contract):
         tuple[WorkflowObservation, ...], Field(min_length=1, max_length=30)
     ]
     relationships: Annotated[tuple[RelationshipDraft, ...], Field(max_length=50)] = ()
+
+
+class SpontaneousDiscoveryInput(Contract):
+    target: Term
+    component: Term
+    operation: Term
+    condition: Term | None = None
+    observation_ids: Annotated[tuple[str, ...], Field(min_length=1, max_length=12)]
+    observed_inconsistency: Text
+    expected_behavior: Text
+    expected_source: Text
+    actual_behavior: Text
+    evidence: Annotated[tuple[EvidenceID, ...], Field(min_length=1, max_length=8)]
+    confidence: Literal["low", "medium", "high"]
+    uncertainty: Text
+    reproduction: Text
 
 
 class StartExploration(Contract):
@@ -328,6 +355,10 @@ class ExploreNext(Contract):
         default=None,
         description="Retrieve details for a current-session shortlist ID; do not combine with observations or remaining_budget.",
     )
+    discovery: SpontaneousDiscoveryInput | None = Field(
+        default=None,
+        description="Register one spontaneous discovery grounded in existing saved observations. Requires expected_revision and request_id; no planner hypothesis is needed.",
+    )
 
     @model_validator(mode="after")
     def write_revision(self) -> ExploreNext:
@@ -337,8 +368,22 @@ class ExploreNext(Contract):
             raise ValueError(
                 "Observation writes require expected_revision and request_id; retry with the same request_id."
             )
-        if self.observations is None and self.request_id is not None:
+        if (
+            self.observations is None
+            and self.discovery is None
+            and self.request_id is not None
+        ):
             raise ValueError("Omit request_id when no observation batch is supplied.")
+        if self.discovery is not None and (
+            self.expected_revision is None or self.request_id is None
+        ):
+            raise ValueError(
+                "Spontaneous discovery registration requires expected_revision and request_id."
+            )
+        if self.discovery is not None and self.detail_candidate_id is not None:
+            raise ValueError(
+                "Do not combine spontaneous discovery registration with detail_candidate_id."
+            )
         if self.observations is not None and self.detail_candidate_id is not None:
             raise ValueError(
                 "Do not combine observations with detail_candidate_id. Record the batch first, then request details using a candidate ID returned at the committed revision."
@@ -420,6 +465,7 @@ class ExploreResponse(Contract):
         default=None,
         description="Exact saved oracle source for this registered investigation. Copy it literally for confirmed findings; do not paraphrase.",
     )
+    discovery_investigation_id: InvestigationID | None = None
     observation_references: tuple[ObservationReference, ...] = Field(
         default=(),
         description="Bounded stable references to recent session observations. Use an existing ID in a later relationship without resubmitting the original observation.",
@@ -816,6 +862,28 @@ def _candidate_surface(
     return discovered
 
 
+def _related_spontaneous_investigation(
+    candidate: InvestigationCandidate,
+    surface: Surface,
+    investigations: tuple[Investigation, ...],
+) -> Investigation | None:
+    """Reuse only the same claim, oracle, surface and cited observation."""
+    candidate_observations = set(candidate.observation_ids)
+    for item in investigations:
+        discovery = item.spec.spontaneous_discovery
+        if (
+            discovery is not None
+            and opportunity_id(item.surface) == opportunity_id(surface)
+            and clean(item.spec.hypothesis).casefold()
+            == clean(candidate.objective).casefold()
+            and item.spec.oracle is not None
+            and clean(item.spec.oracle).casefold() == clean(candidate.oracle).casefold()
+            and candidate_observations.intersection(discovery.observation_ids)
+        ):
+            return item
+    return None
+
+
 def register_exploration_tools(
     app: FastMCP,
     factory: Callable[[], SessionService],
@@ -826,11 +894,19 @@ def register_exploration_tools(
     committed_observation_revision: ContextVar[tuple[str, int] | None] = ContextVar(
         "explore_next_committed_observation_revision", default=None
     )
+    committed_discovery: ContextVar[tuple[str, str] | None] = ContextVar(
+        "explore_next_committed_discovery", default=None
+    )
+    committed_candidate_alias: ContextVar[tuple[str, str, str, int] | None] = (
+        ContextVar("explore_next_committed_candidate_alias", default=None)
+    )
 
     @contextmanager
     def configured() -> Iterator[SessionService]:
         sessions = service()
         token = committed_observation_revision.set(None)
+        discovery_token = committed_discovery.set(None)
+        alias_token = committed_candidate_alias.set(None)
 
         def partial_failure(committed: tuple[str, int], reason: str) -> ToolError:
             session_id, observation_revision = committed
@@ -857,9 +933,69 @@ def register_exploration_tools(
                 f"{reason}. Do not resubmit the batch. {recovery}"
             )
 
+        def partial_discovery_failure(
+            committed: tuple[str, str], reason: str
+        ) -> ToolError:
+            session_id, investigation_id = committed
+            status: str
+            revision: int | None
+            try:
+                bundle = sessions.snapshot(session_id)
+                item = next(
+                    record
+                    for record in bundle.investigations
+                    if record.id == investigation_id
+                )
+                status = item.status
+                revision = bundle.session.revision
+            except (SessionError, StopIteration):
+                status = "state_unavailable"
+                revision = None
+            revision_text = (
+                f"session revision {revision}"
+                if revision is not None
+                else "unknown revision"
+            )
+            return ToolError(
+                f"partial_discovery: investigation {investigation_id} is committed "
+                f"with status {status} at {revision_text}; {reason}. Replay the exact "
+                "explore_next request with its original request_id to recover the same "
+                "investigation and continue its lifecycle."
+            )
+
+        def partial_candidate_alias_failure(
+            committed: tuple[str, str, str, int], reason: str
+        ) -> ToolError:
+            session_id, investigation_id, candidate_id, alias_revision = committed
+            try:
+                current_revision = sessions.show(session_id).revision
+            except SessionError:
+                current_revision = None
+            revision_text = (
+                f"The current session revision is {current_revision}."
+                if current_revision is not None
+                else "The current session revision could not be read."
+            )
+            return ToolError(
+                f"partial_planning: planner candidate {candidate_id} is associated "
+                f"with investigation {investigation_id}, committed at revision "
+                f"{alias_revision}; {revision_text} {reason}. Refresh the session and "
+                "request a new shortlist at its current revision; do not register a duplicate."
+            )
+
         try:
             yield sessions
         except SessionError as error:
+            alias = committed_candidate_alias.get()
+            if alias is not None:
+                raise partial_candidate_alias_failure(
+                    alias, f"a later planning step failed ({error.code})"
+                ) from None
+            discovery = committed_discovery.get()
+            if discovery is not None:
+                raise partial_discovery_failure(
+                    discovery, f"a later step failed ({error.code})"
+                ) from None
             committed = committed_observation_revision.get()
             if committed is not None:
                 raise partial_failure(
@@ -872,6 +1008,16 @@ def register_exploration_tools(
                 "authorization_provenance_altered": "Recover the original authorization manifest and resolve the digest mismatch before resuming.",
                 "revision_conflict": "Read the current session revision and rebuild the request from current state.",
                 "investigation_not_found": "Use an investigation_id or candidate id returned by this session only when its response says outcome_eligible=true; register a ready candidate before recording an outcome.",
+                "invalid_discovery_evidence": "Use existing session observation IDs for the exact authorized surface and evidence handles already attached to those observations.",
+                "observation_not_found": "Use stable observation IDs returned by this session; recover the latest checkpoint after a restart.",
+                "opportunity_not_found": "Record an in-scope observation that establishes the current opportunity before registering the discovery.",
+                "authorization_explicit_exclusion": "An explicit target, operation, or condition exclusion blocks this discovery. Exclusions take precedence over discovery policies.",
+                "authorization_target_not_authorized": "Use a target in the persisted authorization manifest; observations cannot add targets.",
+                "authorization_operation_not_authorized": "Use an operation explicitly authorized for this target; observations cannot add operations.",
+                "authorization_component_not_authorized": "Use an authorized component or a component discovery policy enabled for this target.",
+                "authorization_condition_not_authorized": "Use an allowlisted condition or an explicitly enabled condition discovery policy.",
+                "authorization_discovery_policy_disabled": "The condition is not allowlisted and condition discovery is disabled for this target.",
+                "authorization_ambiguous_authorization": "Resolve ambiguous restriction language in the saved authorization before registering a discovery.",
                 "candidate_unknown": "Use a candidate ID returned by this session's current explore_next response.",
                 "candidate_obsolete": "Request a fresh shortlist at the current revision; this earlier candidate's full detail cannot be recovered.",
                 "candidate_unavailable": "Refresh the shortlist and use a candidate in an actionable state.",
@@ -892,6 +1038,16 @@ def register_exploration_tools(
             )
             raise ToolError(f"{error.code}: {guidance}") from None
         except ValidationError as error:
+            alias = committed_candidate_alias.get()
+            if alias is not None:
+                raise partial_candidate_alias_failure(
+                    alias, "later response construction failed"
+                ) from None
+            discovery = committed_discovery.get()
+            if discovery is not None:
+                raise partial_discovery_failure(
+                    discovery, "later response construction failed"
+                ) from None
             committed = committed_observation_revision.get()
             if committed is not None:
                 raise partial_failure(
@@ -958,6 +1114,16 @@ def register_exploration_tools(
                 )
             ) from None
         except Exception as error:
+            alias = committed_candidate_alias.get()
+            if alias is not None:
+                raise partial_candidate_alias_failure(
+                    alias, f"a later planning step failed ({type(error).__name__})"
+                ) from None
+            discovery = committed_discovery.get()
+            if discovery is not None:
+                raise partial_discovery_failure(
+                    discovery, f"a later step failed ({type(error).__name__})"
+                ) from None
             committed = committed_observation_revision.get()
             if committed is not None:
                 raise partial_failure(
@@ -965,6 +1131,8 @@ def register_exploration_tools(
                 ) from None
             raise
         finally:
+            committed_candidate_alias.reset(alias_token)
+            committed_discovery.reset(discovery_token)
             committed_observation_revision.reset(token)
 
     @app.tool(annotations=WRITE)
@@ -1093,6 +1261,7 @@ def register_exploration_tools(
             initial_revision = sessions.show(request.session_id).revision
             if (
                 request.observations is None
+                and request.discovery is None
                 and request.expected_revision is not None
                 and request.expected_revision != initial_revision
             ):
@@ -1101,6 +1270,11 @@ def register_exploration_tools(
                     f"Expected revision {request.expected_revision}, but the current revision is {initial_revision}; refresh and rebuild the request.",
                 )
             if request.observations is not None:
+                if request.discovery is not None:
+                    raise SessionError(
+                        "invalid_discovery",
+                        "Save observations first, then register the discovery using their returned stable IDs.",
+                    )
                 header = sessions.snapshot(request.session_id).session
                 payload = _observations(request.observations, header.scope)
                 known_observation_ids = {
@@ -1151,6 +1325,164 @@ def register_exploration_tools(
                 committed_observation_revision.set((str(request.session_id), revision))
             else:
                 revision = sessions.show(request.session_id).revision
+            discovery_investigation_id = None
+            if request.discovery is not None:
+                discovery_bundle = sessions.snapshot(request.session_id)
+                discovery = request.discovery
+                if discovery_bundle.session.authorization_manifest is None:
+                    raise SessionError(
+                        "authorization_provenance_missing",
+                        "Spontaneous registration needs a persisted authorization manifest. Recover the original scope or create a new explicitly authorized session.",
+                    )
+                target_id = _target_id(discovery.target)
+                surface = Surface(
+                    target=target_id,
+                    component=_canonical(discovery.component, "components"),
+                    operation=_canonical(discovery.operation, "operations"),
+                    condition=_canonical(discovery.condition, "conditions")
+                    if discovery.condition
+                    else None,
+                )
+                if not discovery_bundle.session.scope.permits(surface):
+                    reason = authorization_diagnostic(
+                        discovery_bundle.session.scope, surface
+                    )
+                    raise SessionError(
+                        f"authorization_{reason or 'blocked'}",
+                        f"Discovery registration is blocked by the persisted authorization policy ({reason or 'surface_not_permitted'}). Adjust scope only through explicit authorization; observations cannot grant access.",
+                    )
+                stored = {
+                    item.id: item
+                    for item in sessions.observation_snapshot(
+                        request.session_id
+                    ).observations
+                }
+                refs = [stored.get(key) for key in discovery.observation_ids]
+                if any(item is None for item in refs):
+                    raise SessionError(
+                        "observation_not_found",
+                        "Use stable observation IDs saved in this session; refresh the checkpoint after a restart.",
+                    )
+                for item in refs:
+                    assert item is not None
+                    observed = item.observation
+                    if (
+                        observed.provenance not in {"observed", "stated_requirement"}
+                        or observed.target != target_id
+                        or _canonical(observed.component or "", "components")
+                        != surface.component
+                        or _canonical(observed.operation or "", "operations")
+                        != surface.operation
+                        or (
+                            _canonical(observed.condition, "conditions")
+                            if observed.condition
+                            else None
+                        )
+                        != surface.condition
+                    ):
+                        raise SessionError(
+                            "invalid_discovery_evidence",
+                            "Cited observations must be saved, observed or stated requirements on the exact target, component, operation, and condition.",
+                        )
+                available_evidence = {
+                    handle
+                    for item in refs
+                    if item is not None
+                    for handle in item.observation.evidence
+                }
+                if not set(discovery.evidence) <= available_evidence:
+                    raise SessionError(
+                        "invalid_discovery_evidence",
+                        "Evidence handles must already be attached to the cited saved observations.",
+                    )
+                known_surfaces = surfaces(
+                    discovery_bundle.session.scope,
+                    discovery_bundle.contexts[-1].context,
+                    discovery_bundle.observations,
+                )
+                current_surface = known_surfaces.get(opportunity_id(surface))
+                if current_surface is None:
+                    raise SessionError(
+                        "opportunity_not_found",
+                        "The authorized surface is not represented by a current opportunity. Record an in-scope observation before registration.",
+                    )
+                discovery_record = SpontaneousDiscovery(
+                    observation_ids=discovery.observation_ids,
+                    observed_inconsistency=discovery.observed_inconsistency,
+                    expected_behavior=discovery.expected_behavior,
+                    expected_source=discovery.expected_source,
+                    actual_behavior=discovery.actual_behavior,
+                    evidence=discovery.evidence,
+                    confidence=discovery.confidence,
+                    uncertainty=discovery.uncertainty,
+                    reproduction=discovery.reproduction,
+                )
+                assert request.request_id is not None
+                token = hashlib.sha256(request.request_id.encode()).hexdigest()[:32]
+                registration = RegisterInvestigation(
+                    expected_revision=request.expected_revision or initial_revision,
+                    request_id=f"workflow-discovery-{token}",
+                    action="register",
+                    investigation=InvestigationSpec(
+                        opportunity_id=opportunity_id(current_surface),
+                        hypothesis=discovery.observed_inconsistency,
+                        oracle=discovery.expected_behavior,
+                        oracle_source=discovery.expected_source,
+                        spontaneous_discovery=discovery_record,
+                    ),
+                )
+                receipt = sessions.manage_investigation(
+                    request.session_id, registration
+                )
+                owned_revision = receipt.revision
+                discovery_investigation_id = receipt.entity_id
+                assert discovery_investigation_id is not None
+                committed_discovery.set(
+                    (str(request.session_id), discovery_investigation_id)
+                )
+                current = next(
+                    item
+                    for item in sessions.snapshot(request.session_id).investigations
+                    if item.id == discovery_investigation_id
+                )
+                if current.status == "planned":
+                    start_revision = sessions.show(request.session_id).revision
+                    sessions.manage_investigation(
+                        request.session_id,
+                        ProgressInvestigation(
+                            expected_revision=start_revision,
+                            request_id=f"workflow-discovery-start-{token}",
+                            action="progress",
+                            investigation_id=current.id,
+                            status="in_progress",
+                            rationale="Start validation of an authorized spontaneous discovery.",
+                        ),
+                    )
+                    owned_revision = sessions.show(request.session_id).revision
+                revision = owned_revision
+                summary = sessions.observation_summary(request.session_id, limit=12)
+                observation_count = summary["observation_count"]
+                relationship_count = summary["relationship_count"]
+                recent_observations = summary["recent_observations"]
+                assert isinstance(observation_count, int)
+                assert isinstance(relationship_count, int)
+                assert isinstance(recent_observations, tuple)
+                return ExploreResponse(
+                    session_id=request.session_id,
+                    revision=sessions.show(request.session_id).revision,
+                    planning_revision=sessions.show(request.session_id).revision,
+                    observation_count=observation_count,
+                    relationship_count=relationship_count,
+                    candidates=(),
+                    discovery_investigation_id=discovery_investigation_id,
+                    observation_references=tuple(
+                        ObservationReference.model_validate(item)
+                        for item in recent_observations
+                    ),
+                    next_action=(
+                        "Reproduce the recorded inconsistency against its saved oracle, then submit the actual result through record_outcomes. Registration is not a confirmed finding."
+                    ),
+                )
             snapshot = sessions.observation_snapshot(request.session_id)
             objective = request.focus or snapshot.charter
             query = HypothesisQuery(
@@ -1231,7 +1563,7 @@ def register_exploration_tools(
                         code = "candidate_unavailable"
                         message = "The candidate is known to this plan but is not currently available for detail. Refresh the shortlist and use an actionable candidate ID."
                     elif any(
-                        item.spec.source.hypothesis_id == request.detail_candidate_id
+                        request.detail_candidate_id in item.candidate_ids
                         for item in planning_bundle.investigations
                     ):
                         code = "candidate_obsolete"
@@ -1271,23 +1603,56 @@ def register_exploration_tools(
                         "revision_conflict",
                         "The session changed while candidates were being registered. Refresh before retrying.",
                     )
-                surface = _candidate_surface(
+                candidate_surface = _candidate_surface(
                     candidate,
                     snapshot,
                     latest.session.scope,
                     latest.contexts[-1].context.surfaces,
                 )
-                if surface is None:
+                if candidate_surface is None:
                     continue
                 existing = next(
                     (
                         item
                         for item in latest.investigations
-                        if item.spec.source.hypothesis_id == candidate.id
+                        if candidate.id in item.candidate_ids
+                        or _related_spontaneous_investigation(
+                            candidate, candidate_surface, (item,)
+                        )
+                        is not None
                     ),
                     None,
                 )
                 investigation_id = existing.id if existing is not None else None
+                if (
+                    existing is not None
+                    and existing.spec.spontaneous_discovery is not None
+                    and candidate.id not in existing.candidate_ids
+                ):
+                    alias_receipt = sessions.associate_candidate(
+                        request.session_id,
+                        AssociateCandidate(
+                            expected_revision=owned_revision,
+                            request_id=f"workflow-alias-{candidate.id[4:]}",
+                            investigation_id=existing.id,
+                            candidate_id=candidate.id,
+                        ),
+                    )
+                    owned_revision = alias_receipt.revision
+                    committed_candidate_alias.set(
+                        (
+                            request.session_id,
+                            existing.id,
+                            candidate.id,
+                            alias_receipt.revision,
+                        )
+                    )
+                    latest = sessions.snapshot(request.session_id)
+                    existing = next(
+                        item
+                        for item in latest.investigations
+                        if item.id == investigation_id
+                    )
                 if existing is None:
                     source_ids = candidate.observation_ids
                     source_ref = (
@@ -1300,7 +1665,7 @@ def register_exploration_tools(
                         request_id=f"workflow-register-{candidate.id[4:]}",
                         action="register",
                         investigation=InvestigationSpec(
-                            opportunity_id=opportunity_id(surface),
+                            opportunity_id=opportunity_id(candidate_surface),
                             hypothesis=candidate.objective,
                             source=HypothesisSource(
                                 kind="generated",
@@ -1390,7 +1755,7 @@ def register_exploration_tools(
                     (
                         item
                         for item in sessions.snapshot(request.session_id).investigations
-                        if item.spec.source.hypothesis_id == detail.id
+                        if detail.id in item.candidate_ids
                     ),
                     None,
                 )
@@ -1433,6 +1798,7 @@ def register_exploration_tools(
                 detail=detail,
                 detail_investigation_id=detail_investigation_id,
                 detail_oracle_source=detail_oracle_source,
+                discovery_investigation_id=discovery_investigation_id,
                 observation_references=references,
                 discovery_guidance=(
                     (

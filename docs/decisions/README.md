@@ -39,3 +39,4 @@ Keep historical ADRs. Link old and new records when replacing a decision and upd
 - [ADR 0026 — Compact typed MCP initialization schemas](0026-compact-mcp-initialization-schemas.md)
 - [ADR 0027 — Explicit scoped functional condition discovery](0027-authorized-condition-discovery.md)
 - [ADR 0028 — `explore_next` invocation and recovery contract](0028-explore-next-invocation-and-recovery.md)
+- [ADR 0029 — Spontaneous investigation registration](0029-spontaneous-investigation-registration.md)
