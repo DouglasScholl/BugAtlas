@@ -458,3 +458,45 @@ events before its own in-flight call; a later snapshot sees seven and final pers
 shows eight session-attributed events. No write failures or unexpected mutations were
 observed. This is measurement validation, not an exploratory benchmark. Full synthetic
 measurements and limitations are in [TELEMETRY.md](TELEMETRY.md#imp-040-synthetic-reconciliation).
+
+### Phase 09.4.10.8 — IMP-041 response efficiency and progressive disclosure
+
+The pre-change capture at
+[`phase-09-4-10-8-before.json`](../evaluation/response-efficiency/phase-09-4-10-8-before.json)
+uses the official Python SDK over STDIO, fictional fixtures and temporary SQLite.
+The baseline response-path audit classifies candidate procedure/variation examples
+and ranking narratives as **D** (useful, recoverable by stable candidate ID); candidate
+identity, origin, lifecycle/outcome eligibility, exact oracle provenance, decision
+rationale and prerequisites as **A/C**; persisted authorization scope, digest,
+exclusions and discovery policy as **B**; current revision, partial-write diagnostics,
+observation/evidence references and telemetry availability as **B/C**. Repeated
+procedure detail in shortlist and later detail paths is **E** when it is not selected.
+Final checkpoint scope, lifecycle, gaps, findings, telemetry, continuation and stop
+conditions remain **A/B/C**. Their repetition across finish and later reads is not
+removed because no safe projection has demonstrated complete-journey savings.
+
+The selected design is an additive `explore_next.request.response_profile` with
+`standard` as the default and `compact` as an explicit shortlist projection. Compact
+results retain the existing result envelope and IDs; the response explicitly reports
+omitted sections, complete current authorization scope/digest, exclusions, lifecycle,
+budget, discovery eligibility, exact oracle and outcome eligibility. Existing
+`detail_candidate_id` retrieves full procedure and variations. No new public tool or
+session mutation was added. Session authorization remains server-enforced with the
+existing exclusion precedence.
+
+The four input schemas grow 33,649 → 33,944 B (+295; +0.88%). On the equivalent
+24-call recovery/outcome/completion journey, physical calls remain 24 (17 accepted,
+7 rejected), retries 3, detail calls 1 and fallbacks 0. Requests are 10,005 → 10,063 B;
+successful structured results 78,280 → 77,768 B; combined measured bytes 88,285 →
+87,831 B (−454; −0.51%). The shortlist is 6,427 → 5,910 B (−517; −8.04%); selected
+full detail is 3,726 → 3,720 B with all candidate fields still present. A five-call
+recommend/detail/register journey saves 58 combined bytes with the same physical
+calls/detail count. The spontaneous fixture
+continues to register and validate findings without a planner candidate. Paired
+numbers, unavailable-size accounting, persisted-state checks and scope limits are in
+the [after capture](../evaluation/response-efficiency/phase-09-4-10-8-after.json).
+
+These synthetic scripts do not establish autonomous-agent effectiveness. Byte counts
+are not tokens, provider cost or actual model context. `finish_exploration` remains
+standard and complete; its potential payload trimming was rejected for this phase
+because it risks authorization, evidence, lifecycle, telemetry and recovery context.

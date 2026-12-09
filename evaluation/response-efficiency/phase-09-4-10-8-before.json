@@ -1,0 +1,73 @@
+{
+  "phase": "09.4.10.8",
+  "objective": "IMP-041 paired synthetic response efficiency evaluation",
+  "capture_revision": "9e9cc70ea81dd648133343611bacf2bfafb24841",
+  "captured_before_implementation": true,
+  "captured_date": "2026-12-09",
+  "method": {
+    "client": "official Python MCP SDK over child-process STDIO",
+    "storage": "temporary SQLite databases",
+    "fixtures": "fictional product/helpdesk workflows in tests/integration/test_exploration_workflow_stdio.py",
+    "json": "compact UTF-8 JSON, ensure_ascii=false, separators=(',', ':')",
+    "response_boundary": "structuredContent for successful result-size comparisons; SDK error envelope sizes unavailable",
+    "independent_call_counter": "test harness counts each client.call_tool invocation",
+    "schema_method": "ClientSession.list_tools inputSchema compact JSON serializer from IMP-035"
+  },
+  "schema_bytes": {
+    "start_exploration": 14203,
+    "explore_next": 12486,
+    "record_outcomes": 5314,
+    "finish_exploration": 1646,
+    "total": 33649
+  },
+  "representative_responses": {
+    "candidate_shortlist": 6427,
+    "candidate_detail": 3726
+  },
+  "journeys": {
+    "planner_recovery_and_batch_retry": {
+      "physical_calls": 24,
+      "accepted": 17,
+      "rejected": 7,
+      "recovery_attempts": 3,
+      "low_level_fallback_calls": 0,
+      "request_bytes_all_calls": 10005,
+      "structured_result_bytes_successful_calls": 78280,
+      "SDK_error_result_sizes_unavailable": 7,
+      "response_content_bytes_including_diagnostic_fallback_for_legacy_comparison_only": 83431,
+      "operation_totals": {
+        "start_exploration": {"calls": 1, "request_bytes": 1249, "structured_result_bytes": 548},
+        "explore_next": {"calls": 7, "request_bytes": 901, "structured_result_bytes": 35423},
+        "record_outcomes": {"calls": 2, "request_bytes": 2442, "structured_result_bytes": 194},
+        "finish_exploration": {"calls": 3, "request_bytes": 425, "structured_result_bytes": 38302},
+        "get_exploration_coverage": {"calls": 1, "request_bytes": 53, "structured_result_bytes": 3186},
+        "get_test_session": {"calls": 3, "request_bytes": 159, "structured_result_bytes": 627}
+      },
+      "fixture_notes": "Three candidates were registered. Seven negative/recovery calls were rejected intentionally; rejected structured result sizes were unavailable at the SDK boundary."
+    },
+    "spontaneous_registration_and_outcome": {
+      "physical_calls": 13,
+      "accepted": 7,
+      "rejected": 6,
+      "recovery_attempts": 1,
+      "low_level_fallback_calls": 0,
+      "request_bytes_all_calls": 9528,
+      "structured_result_bytes_successful_calls": 11690,
+      "SDK_error_result_sizes_unavailable": 6,
+      "four_tool_schema_bytes": 33649,
+      "operation_totals": {
+        "start_exploration": {"calls": 1, "request_bytes": 653, "structured_result_bytes": 548},
+        "explore_next": {"calls": 10, "request_bytes": 7340, "successful_calls": 4, "structured_result_bytes": 2661, "unavailable_result_sizes": 6},
+        "record_outcomes": {"calls": 1, "request_bytes": 1391, "structured_result_bytes": 134},
+        "finish_exploration": {"calls": 1, "request_bytes": 144, "structured_result_bytes": 8347}
+      },
+      "fixture_notes": "Includes spontaneous registration, evidence-backed outcome and finding consistency at finalization. Six deliberate negative cases; one recovery retry."
+    }
+  },
+  "limitations": [
+    "These are scripted fixture measurements, not autonomous-agent effectiveness.",
+    "Byte counts are not tokens, provider cost or actual model context consumption.",
+    "The baseline fixture suite captures core start, observation, shortlist, detail, registration, outcomes, recovery, finish and spontaneous registration paths. Resume and larger multi-record fixture sizes require dedicated aggregation in the post-change replay.",
+    "The response_content_bytes legacy metric includes SDK diagnostic text when structuredContent is unavailable; it is not included in structured result-byte totals."
+  ]
+}

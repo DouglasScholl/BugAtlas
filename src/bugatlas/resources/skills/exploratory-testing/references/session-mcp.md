@@ -23,6 +23,16 @@ original request ID and payload. `focus` affects planning, and
 `remaining_budget` defaults to three shortlisted candidates; omit it for
 `detail_candidate_id`.
 
+Use `response_profile: "compact"` for shortlist calls in the normal agent workflow.
+The compact result keeps current session revision, lifecycle, the saved authorization
+digest and exact scope (including exclusions), condition-discovery eligibility,
+candidate IDs/origin/state, registration and outcome eligibility, exact oracle
+provenance, decision rationale, prerequisites, uncertainty, observation references,
+and next action. It explicitly lists omitted sections. Use the stable current candidate
+ID to request full procedure and variations only when those details affect the next
+safe action. A detail request returns the full candidate even if the compact profile
+is supplied. Omit the profile to retain the standard result for existing clients.
+
 For a spontaneous inconsistency with no planner candidate, first save the observation
 and retain its stable ID. Submit `explore_next.discovery` in a later call with that ID,
 the exact authorized target/component/operation/condition, expected behavior and source,
@@ -33,7 +43,7 @@ investigation with spontaneous provenance and starts it for validation. A retry 
 same request returns the same investigation ID. Registration alone is not an outcome or
 finding; reproduce against the saved oracle, then use `record_outcomes`.
 
-First request a shortlist, then retrieve detail with one of its current-session IDs in a
+First request a compact shortlist, then retrieve detail with one of its current-session IDs in a
 separate call. Do not combine detail and observations. Only a persisted in-progress
 investigation has `outcome_eligible: true`. Relationship keys refer to observations in
 the same batch; use returned same-session observation IDs for earlier batches.
