@@ -900,6 +900,9 @@ def register_exploration_tools(
     committed_candidate_alias: ContextVar[tuple[str, str, str, int] | None] = (
         ContextVar("explore_next_committed_candidate_alias", default=None)
     )
+    committed_candidate_registration: ContextVar[tuple[str, str, str, int] | None] = (
+        ContextVar("explore_next_committed_candidate_registration", default=None)
+    )
     committed_finish_revision: ContextVar[tuple[str, int] | None] = ContextVar(
         "finish_exploration_committed_revision", default=None
     )
@@ -913,6 +916,7 @@ def register_exploration_tools(
         token = committed_observation_revision.set(None)
         discovery_token = committed_discovery.set(None)
         alias_token = committed_candidate_alias.set(None)
+        registration_token = committed_candidate_registration.set(None)
         finish_token = committed_finish_revision.set(None)
         direct_token = committed_direct_revision.set(None)
 
@@ -991,6 +995,48 @@ def register_exploration_tools(
                 "request a new shortlist at its current revision; do not register a duplicate."
             )
 
+        def partial_candidate_registration_failure(
+            committed: tuple[str, str, str, int], reason: str
+        ) -> ToolError:
+            session_id, investigation_id, candidate_id, committed_revision = committed
+            status: str
+            try:
+                snapshot = sessions.snapshot(session_id)
+                current_revision = snapshot.session.revision
+                investigation = next(
+                    item
+                    for item in snapshot.investigations
+                    if item.id == investigation_id
+                )
+                status = investigation.status
+            except (SessionError, StopIteration):
+                current_revision = None
+                status = "unavailable"
+            diagnostic: dict[str, Any] = {
+                "error": "invalid_exploration",
+                "code": "partial_planning",
+                "tool": tool,
+                "details": [
+                    {
+                        "code": "partial_planning",
+                        "field": "request.register_candidates",
+                        "reason": "Candidate registration committed before a later lifecycle or response step failed.",
+                        "expected": "the saved candidate and its current lifecycle status",
+                        "suggestion": "Refresh the session checkpoint. This candidate is already registered; do not register it again or resubmit observations. If the session history limit blocks further changes, create a follow-up session for additional work.",
+                    }
+                ],
+                "retryable": False,
+                "state_changed": True,
+                "committed_revision": committed_revision,
+                "candidate_id": candidate_id,
+                "investigation_id": investigation_id,
+                "lifecycle": status,
+                "message": f"partial_planning: candidate registration committed at revision {committed_revision}; {reason}.",
+            }
+            if current_revision is not None:
+                diagnostic["current_revision"] = current_revision
+            return ToolError(tool_error_message(diagnostic))
+
         def partial_finish_failure(
             committed: tuple[str, int], reason: str
         ) -> ToolError:
@@ -1064,6 +1110,11 @@ def register_exploration_tools(
             direct = committed_direct_revision.get()
             if direct is not None:
                 raise partial_response_failure(direct) from None
+            registration = committed_candidate_registration.get()
+            if registration is not None:
+                raise partial_candidate_registration_failure(
+                    registration, f"a later session step failed ({error.code})"
+                ) from None
             alias = committed_candidate_alias.get()
             if alias is not None:
                 raise partial_candidate_alias_failure(
@@ -1126,6 +1177,11 @@ def register_exploration_tools(
             direct = committed_direct_revision.get()
             if direct is not None:
                 raise partial_response_failure(direct) from None
+            registration = committed_candidate_registration.get()
+            if registration is not None:
+                raise partial_candidate_registration_failure(
+                    registration, "later response construction failed"
+                ) from None
             alias = committed_candidate_alias.get()
             if alias is not None:
                 raise partial_candidate_alias_failure(
@@ -1154,6 +1210,12 @@ def register_exploration_tools(
             direct = committed_direct_revision.get()
             if direct is not None:
                 raise partial_response_failure(direct) from None
+            registration = committed_candidate_registration.get()
+            if registration is not None:
+                raise partial_candidate_registration_failure(
+                    registration,
+                    f"a later session step failed ({type(error).__name__})",
+                ) from None
             alias = committed_candidate_alias.get()
             if alias is not None:
                 raise partial_candidate_alias_failure(
@@ -1172,6 +1234,7 @@ def register_exploration_tools(
             raise
         finally:
             committed_candidate_alias.reset(alias_token)
+            committed_candidate_registration.reset(registration_token)
             committed_discovery.reset(discovery_token)
             committed_finish_revision.reset(finish_token)
             committed_direct_revision.reset(direct_token)
@@ -1742,6 +1805,15 @@ def register_exploration_tools(
                     )
                     owned_revision = receipt.revision
                     investigation_id = receipt.entity_id
+                    assert investigation_id is not None
+                    committed_candidate_registration.set(
+                        (
+                            request.session_id,
+                            investigation_id,
+                            candidate.id,
+                            receipt.revision,
+                        )
+                    )
                     latest = sessions.snapshot(request.session_id)
                     existing = next(
                         (
@@ -1757,7 +1829,7 @@ def register_exploration_tools(
                             "revision_conflict",
                             "The session changed before a candidate could be started. Refresh before retrying.",
                         )
-                    sessions.manage_investigation(
+                    progress_receipt = sessions.manage_investigation(
                         request.session_id,
                         ProgressInvestigation(
                             expected_revision=owned_revision,
@@ -1768,7 +1840,15 @@ def register_exploration_tools(
                             rationale="Start the ready candidate within its recorded authorized opportunity.",
                         ),
                     )
-                    owned_revision = sessions.show(request.session_id).revision
+                    owned_revision = progress_receipt.revision
+                    committed_candidate_registration.set(
+                        (
+                            request.session_id,
+                            existing.id,
+                            candidate.id,
+                            progress_receipt.revision,
+                        )
+                    )
                     investigation_id = existing.id
                 elif existing is not None:
                     investigation_id = existing.id

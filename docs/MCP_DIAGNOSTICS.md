@@ -69,6 +69,15 @@ construction fails, `partial_response` reports the committed/current revision an
 exact-replay rule. Existing observation/discovery partial-commit diagnostics remain
 unchanged.
 
+Automatic planner registration is tracked too. If a candidate registration commits but
+starting that investigation or building the response then fails, `partial_planning`
+reports `state_changed: true`, the committed/current revision, candidate and investigation
+IDs, and the saved lifecycle status. Callers should refresh the checkpoint and continue
+from that candidate instead of attempting to register it again. A synthetic in-process
+boundary regression covers registration at revision 498 followed by the service's
+expected `session_limit` rejection at revision 499; it does not simulate an autonomous
+caller.
+
 ## Redaction and state guarantees
 
 Messages and suggestions are selected from fixed safe mappings. Pydantic errors are read
