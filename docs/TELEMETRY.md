@@ -1,22 +1,24 @@
 # Telemetry and accounting
 
-Phase 09.4.8.5 (IMP-033) adds a local, bounded record of BugAtlas MCP requests
-observed at the FastMCP dispatch boundary. It keeps server observations separate
-from host and agent reports and from the existing investigation interaction
-counters. Telemetry is descriptive metadata; it is not an authorization input,
-an exploration result, or an independent benchmark measurement.
+Phase 09.4.8.5 (IMP-033) records bounded BugAtlas tool dispatch metadata. Phase
+09.4.10.7 (IMP-040) makes the dispatch boundary, byte definitions, summary
+snapshot and unavailable measurements explicit, and shares summary enrichment
+across checkpoint, report and finish paths. Telemetry remains separate from
+host and agent reports and investigation interaction counters. It is descriptive
+metadata, not an authorization input, an exploration result or an official
+benchmark measurement.
 
 ## Metric definitions
 
 | Measurement | Meaning | Provenance and availability |
 | --- | --- | --- |
-| BugAtlas MCP tool calls | Physical `tools/call` requests that reach BugAtlas dispatch, including rejected calls and retries. Tool discovery and transport handshakes are not tool calls. | `server_observed`; a host-side failure before dispatch is invisible and must be `unavailable`, never inferred as zero. |
-| Accepted/rejected calls | A request is accepted when the BugAtlas tool handler returns normally. It is rejected when tool dispatch/validation raises a tool error. Every physical retry/replay is another request. | `server_observed`. The log does not deduplicate logical operations. |
-| Validation errors | Rejections identified as input/schema or Pydantic validation failures. | `server_observed`; safe category only. |
-| Domain errors | Rejections identified by known session/domain codes such as revision conflict, out-of-scope, missing session, or invalid finding. | `server_observed`; safe category only. Unclassified tool failures remain `tool_error`. |
-| Processing duration | Wall-clock milliseconds from entry to the BugAtlas `call_tool` method until its tool dispatch succeeds or raises. | `server_observed`; does not include host scheduling, MCP transport framing, or time before dispatch. |
-| Request/response bytes | UTF-8 compact JSON byte length of parsed dispatch arguments and converted MCP result content, respectively. | `server_observed` where serializable. Error response size is unavailable when the SDK builds the error envelope outside this boundary. These are payload estimates, not total wire bytes or tokens. |
-| Session association | A syntactically valid ID is included only if that session already exists at dispatch, or the successful result identifies a newly created session. | `server_observed`; calls before session creation and failed start calls are unattributed. Invalid/nonexistent caller IDs do not create telemetry sessions. |
+| BugAtlas MCP tool calls | One `BugAtlasMCP.call_tool` dispatch invocation per `tools/call` request that reaches the method. Discovery, handshakes, malformed JSON-RPC rejected before dispatch, and host failures before dispatch are outside the count. | `server_observed`; this is the supported server boundary, not a host transport counter. No request reaching the boundary is intentionally deduplicated. |
+| Accepted/rejected calls | Accepted means the tool handler returned. Rejected means dispatch raised or returned an error result. Rejections include input/schema validation, known domain failures, unknown tool names and other tool errors. | `server_observed`; safe categories only. Each physical retry and idempotent replay is another call event. |
+| Validation, domain and unexpected errors | Validation covers SDK/Pydantic argument validation; domain covers known session and authorization codes; `unknown_tool` identifies an unregistered name; unexpected tool failures use `tool_error`. | `server_observed`; the SDK's sanitized error message and safe code are inspected, never stored. |
+| Processing duration | Wall-clock milliseconds from entry to BugAtlas `call_tool` through handler completion or error. It includes argument-size calculation and session lookup, but ends before the telemetry insert. | `server_observed`; excludes host scheduling, transport framing, and time before/after dispatch. |
+| Request bytes | UTF-8 byte length of compact JSON (`ensure_ascii=false`) for the parsed MCP arguments mapping at dispatch. | `server_observed` when JSON serialization succeeds. This is not the original JSON-RPC request or transport bytes. MCP arguments are JSON values; a serialization failure is unavailable. |
+| Response bytes | UTF-8 byte length of compact JSON for the SDK-converted result object returned by `FastMCP.call_tool`. The object is measured transiently and its body is not stored. | Measured for serializable returned results. When a handler raises, the SDK builds the error envelope outside this boundary; the event stores null with `sdk_error_envelope_outside_dispatch_boundary`. No diagnostic-size estimate is presented as a response or wire size. |
+| Session association | Include an ID only when it matches the safe session format and the session already exists at dispatch, or a successful result identifies a newly persisted session. | `server_observed`; failed starts, unknown tools and pre-session calls without a known session remain unattributed. Invalid/nonexistent IDs do not create telemetry sessions. |
 | Recovery attempts | Explicitly reported retry/recovery counts only. | Agent- or host-reported. BugAtlas does not infer that a rejected request was recovered or that a replay represents a new logical operation. |
 | Investigation interactions | The historical `interactions` totals stored on investigation outcomes. They retain their prior meaning as values reported by the agent. | `agent_reported`; these are not BugAtlas calls or browser calls. Existing records and session revisions are unchanged. |
 | External browser calls | Calls made through a separate browser tool, including accepted/rejected counts when the host exposes them. | `host_reported`; unavailable unless the host reports a measurement. BugAtlas does not observe Playwright. |
@@ -25,21 +27,28 @@ an exploration result, or an independent benchmark measurement.
 | Coverage dimensions | Registered opportunity dimensions and their explicit coverage denominators/statuses. | Derived by existing session coverage contracts. It does not measure the full application or unknown functionality. |
 | Model token usage/cost | Token and monetary usage only when a host reliably supplies the value. Cost reports use integer micro-units and require a three-letter ISO currency code. | Normally unavailable to BugAtlas. No tokenizer, price model, or LLM dependency is added. |
 
-Measurements use the benchmark-compatible statuses `measured`, `unavailable`,
-and `not_applicable`. A measured numeric zero is distinct from a missing value.
-Unavailable and not-applicable records have a null value and a bounded reason code.
-No missing value becomes zero. The names `host_reported`, `agent_reported`, and
-`server_observed` identify who supplied or observed a measurement; they do not
-prove that source's accuracy.
+External measurements use the benchmark-compatible statuses `measured`,
+`unavailable`, and `not_applicable`; missing values remain null with a bounded
+reason. Server summaries use `measured` only when the session has persisted
+events and the retained event history is complete. No events yields
+`unavailable/no_session_events`, not measured zero; storage loss and retention
+also yield unavailable. Within a measured summary, measured and unavailable
+request/response sizes have separate call counts and response-unavailability
+reason counts. A measured numeric zero remains distinct from unavailable.
+`host_reported`, `agent_reported` and `server_observed` identify source, not
+accuracy.
 
 ## Architecture and accounting
 
-`BugAtlasMCP.call_tool` wraps the existing input-diagnostic dispatch path. Each
-physical request is recorded after the handler returns or raises, with a UTC
-timestamp, tool name, elapsed time, result, safe error category, optional known
-session ID and available byte counts. Validation errors retain the existing safe
-diagnostics. Session IDs are checked against the session database without
-changing it. A failed or invalid request cannot create a session association.
+`BugAtlasMCP.call_tool` wraps the existing input-diagnostic dispatch path. It
+records exactly one event after a dispatch returns or raises. Tool handlers,
+session services, telemetry summary lookups and other internal helpers do not
+create additional call events. A single event contains a UTC timestamp, tool
+name, elapsed time, accepted/rejected result, safe error category, optional
+known session ID, request/response byte values and a bounded response-size
+reason when unavailable. Session-ID checks read the session database and do not
+change it. Failed or invalid starts cannot be assigned a session that was not
+persisted.
 
 Telemetry uses a separate SQLite file beside the configured session database,
 or `--telemetry-store` / `BUGATLAS_TELEMETRY_STORE` when explicitly configured.
@@ -51,28 +60,36 @@ measurements enter through `TelemetryStore.report(ReportedMeasurement)`. The
 service returns only whitelisted metric names, provenance, status, integer value,
 safe reason code and optional session ID; it never accepts a raw evidence body.
 
-Event rows represent physical calls. A retry with the same request ID, an
-idempotent replay, and a revision-conflict retry each add observed call events.
-The session service continues to deduplicate logical writes and preserve the
-original outcome interaction counters. These two accounting systems are not
-summed. A rejected call on an existing session is associated with it; a
-nonexistent session ID is not. Session creation is associated after its write
-succeeds. Calls without a session remain in aggregate event storage but are not
-assigned a synthetic session. Process restarts append to the same database.
+Event rows represent physical dispatch calls. A retry with the same request ID,
+an idempotent replay and a revision-conflict retry each add a separate event,
+even when session storage deduplicates the logical write. Request IDs are not
+stored, so telemetry does not group physical events into logical operations.
+Recovery attempts are counted only when separately supplied by a host or agent;
+the server does not infer recovery from retries. These physical calls are not
+added to agent-reported investigation interactions. Calls without a reliable
+session association remain in aggregate event storage and are not assigned a
+synthetic session. Process restarts append to the same database.
 
-The `get_session_checkpoint` and `generate_session_report` contracts include an
-optional compact `telemetry` summary for their session. The checkpoint snapshot
-is taken before its own tool call finishes, so that response omits the current
-checkpoint/report call; the completed event appears in subsequent summaries.
-Other default agent responses do not include detailed events. Session exports,
-imports, authorization manifests and revisions do not contain telemetry.
-The additive checkpoint field is nullable for compatibility.
+The `get_session_checkpoint`, `generate_session_report` and
+`finish_exploration` report checkpoint use one shared summary builder and the
+same summary fields. Each response snapshot includes only events persisted when
+the summary is constructed. It reports `snapshot_semantics="persisted_before_current_call"`
+and `current_invocation="in_flight_not_included"`; therefore a finalization
+response does not claim its own event is already stored. The finalization event
+is available to the next checkpoint/report read, and the bounded Python
+`TelemetryStore.summary(session_id)` / `events(...)` interface can reconcile
+persisted events after response processing. Those follow-up MCP reads also
+exclude their own in-flight event. Session identity and persisted revision are
+unchanged. Session exports/imports, authorization manifests and revisions do
+not contain telemetry. The additive checkpoint field remains nullable for
+compatibility.
 
 ## Storage, retention, and privacy
 
 The telemetry database stores only tool names, UTC timestamps, duration,
 accepted/rejected outcome, a fixed safe error category, optional validated
-session ID, byte counts, and explicit measurement metadata. It does not store
+session ID, byte counts, bounded unavailability reasons, and explicit
+measurement metadata. It does not store
 arguments, request IDs, response bodies, credentials, application text, browser
 content, screenshots, reasoning, or raw failure strings. Input and response
 objects are serialized transiently only to calculate byte lengths.
@@ -114,6 +131,58 @@ byte counts are dispatch-level local measurements and do not represent total
 workflow latency, wire bytes, model tokens, or agent performance. No browser or
 autonomous-agent trial was used to validate this implementation.
 
+BugAtlas does not observe Playwright browser calls, other MCP servers, model
+input/output tokens, provider costs, host execution duration or agent reasoning
+time. JSON bytes do not imply token use. Internal session operations may affect
+dispatch duration but are not separate physical calls. A failed request can be
+measured as a rejected dispatch without a response-size value.
+
+The JSON in the sanitized diagnostic message is not separately measured as a
+response. It is not the SDK's complete serialized error result or a transport
+message. Measuring that diagnostic alone would produce an estimate with a
+different boundary, so rejected response bytes stay unavailable.
+
+## IMP-040 synthetic reconciliation
+
+The regression `test_imp040_synthetic_journey_reconciles_inflight_and_final_events`
+uses the official SDK STDIO transport, temporary SQLite stores, fictional parcel
+data and a client-owned invocation counter. It starts with a rejected incomplete
+session request, corrects it, records an authorized observation, rejects a
+discovery with an unlinked evidence handle, corrects and registers the discovery,
+replays its idempotent request, records an outcome, finalizes, and reads a final
+checkpoint. The test opens the SQLite files independently after the client exits.
+
+| Measurement | Observed synthetic result |
+| --- | ---: |
+| Client-counted physical tool invocations / persisted event rows | 10 / 10 |
+| Accepted / rejected calls | 7 / 3 |
+| Session-attributed / unattributed calls | 8 / 2 |
+| Measured request sizes / serialized argument bytes | 10 / 3,709 B |
+| Measured response sizes / serialized result bytes | 7 / 38,558 B |
+| Unavailable response sizes | 3; all `sdk_error_envelope_outside_dispatch_boundary` |
+| Session events in `finish_exploration` summary | 6 |
+| Session events in the following checkpoint summary | 7 |
+| Final persisted events for the session after the checkpoint response | 8 |
+| External recovery-attempt counter | 1 idempotent replay |
+| Unexpected session mutations / telemetry persistence failures | 0 / 0 |
+| Representative serialized telemetry summary size | 589 B finish; 591 B checkpoint |
+
+The two unattributed rejections are the incomplete start (SDK/Pydantic
+validation) and an unknown tool name; neither can be assigned a session from its
+arguments. The session-attributed rejection is the invalid discovery. The test
+also checks that one observation, one investigation and one passed outcome were
+persisted, no finding was created, the rejected request did not advance the
+session revision, and the exact replay did not advance it again. The replay is a
+separate physical event. Counts match the independent client counter and the
+persisted rows. The finish snapshot excludes its own in-flight call; the next
+checkpoint includes the finish event but excludes itself; after that response,
+the final session total includes both finish and checkpoint.
+
+These are synthetic contract and measurement checks, not an exploratory
+benchmark, real-client integration, browser test or defect-discovery result.
+The representative summary size depends on the fixture and timing values; it is
+not a response budget or token estimate.
+
 ## Efficiency measurements
 
 These are local measurements from equivalent fictional MCP SDK/STDIO workloads,
@@ -145,6 +214,27 @@ processing duration ends before the telemetry row write; client elapsed time
 includes the row write and transport. Error response sizes are null when the SDK
 creates the error envelope outside BugAtlas dispatch. No token or agent
 performance inference is made.
+
+The IMP-040 schema capture uses the same official-SDK `ClientSession.list_tools`
+method and compact UTF-8 input-schema serializer defined for IMP-035. The four
+high-level input schemas total 33,649 bytes: start 14,203 B, explore 12,486 B,
+outcomes 5,314 B and finish 1,646 B. The capture is saved as
+[`phase-09-4-10-7-after.json`](../evaluation/mcp-contract-schemas/phase-09-4-10-7-after.json).
+The added fields are in the output summary; request schemas and the four-tool
+inventory did not change.
+
+`scripts/measure-telemetry-overhead.py --repetitions 5 --calls 20` compares the
+same `get_catalog_info` operation through the official Python SDK in-memory
+client/server with telemetry enabled and disabled, using fresh temporary stores
+and alternating run order. Each repetition now contributes its own
+enabled-minus-disabled difference before the median is calculated. On Linux /
+CPython 3.12.14 / `mcp==1.30.0`, the five-run medians were 12.7126 ms disabled and
+14.8364 ms enabled. The median of the five paired differences was 2.0965 ms per
+call; the median of the five paired relative differences was 16.46%. Sample
+ranges were 12.0924–12.7400 ms disabled and 14.1386–15.0501 ms enabled. This small
+synthetic sample does not establish causal overhead and does not model STDIO, host
+scheduling or production load. The serialized structured result was 697 bytes
+in both modes. Do not treat the observed difference as a performance claim.
 
 ## Future Inspector integration
 

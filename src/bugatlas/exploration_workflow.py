@@ -81,6 +81,7 @@ from .sessions.observations import (
 )
 from .sessions.service import SessionService
 from .sessions.store import SessionError
+from .telemetry import TelemetryStore, enrich_session_report
 
 READ = ToolAnnotations(
     readOnlyHint=True, destructiveHint=False, idempotentHint=True, openWorldHint=False
@@ -888,6 +889,7 @@ def register_exploration_tools(
     app: FastMCP,
     factory: Callable[[], SessionService],
     engine: HeuristicEngine | None,
+    telemetry: TelemetryStore | None = None,
 ) -> None:
     service = cache(factory)
     hypothesis_planner = HypothesisPlanner(engine)
@@ -2095,5 +2097,5 @@ def register_exploration_tools(
                 acknowledged_gaps=(
                     known_gaps if request.acknowledge_unresolved else ()
                 ),
-                report=report,
+                report=enrich_session_report(report, telemetry),
             )

@@ -41,7 +41,11 @@ locations and migration contract in the [installation guide](INSTALLATION.md).
 The telemetry database is separate from the revisioned session database and can be
 overridden independently. BugAtlas call counts reflect requests that reach server
 dispatch; external browser/network/console activity remains host-reported or unavailable.
-See [metric definitions, privacy and retention](TELEMETRY.md).
+Checkpoint, report and `finish_exploration` report summaries share the same provenance and
+availability fields. Their snapshot excludes the current in-flight invocation; read a
+subsequent checkpoint/report to include the preceding call. Rejected response bytes are
+unavailable when FastMCP creates the error envelope after dispatch. See
+[metric definitions, snapshot semantics and limitations](TELEMETRY.md).
 
 The dependency is the official Python SDK's bundled FastMCP. The lockfile resolves
 `mcp==1.30.0`. The separate FastMCP distribution has its own release line.
@@ -161,7 +165,7 @@ do not connect to or control a browser.
 | `start_exploration` | Start requires objective, explicit `scope` (`environment`, authorization `statement`, and one or more targets with human-readable `label`, components and operations), and stable `request_id`; budget/context/initial observations are optional. `mode` defaults to `start`. Resume requires `mode="resume"` and `resume_session_id`, optionally `expected_authorization_digest`, and rejects start-only fields. The flat schema describes both modes; runtime validation enforces their different field sets. Restriction-like narrative needs caller resolution; `discover_components` and `discover_conditions` are independent per-target opt-ins. Returns a content digest, not proof of approval. |
 | `explore_next` | `request` with session ID, optional observation batch, revision, planning focus and shortlist budget. Omission/null skips observation persistence. An optional `discovery` registers an evidence-backed spontaneous inconsistency against saved same-surface observations and a current authorized opportunity; see the [lifecycle contract](EXPLORATION_LIFECYCLE.md#spontaneous-discovery-registration-imp-037). By default it may register and start ready candidates linked to authorized opportunities; set `register_candidates: false` for suggestions/details without candidate registration. |
 | `record_outcomes` | `request` with session ID, expected revision, request ID and 1–20 outcomes. Each item identifies one in-progress persisted investigation, by `investigation_id`, or a same-session `candidate_id` whose response has `outcome_eligible: true`. Items carry outcome, observations, evidence handles, executed variations, interactions, effort, and optional validated defect report. A batch commits in one revision or rolls back in full. |
-| `finish_exploration` | `request` with session ID, expected revision and request ID, with optional `complete`, pagination, and `acknowledge_unresolved`. Validates session consistency and returns a compact checkpoint/report, findings and a paged unresolved list. Known unresolved work requires explicit acknowledgment for completion; unknown functionality alone does not prevent early completion. |
+| `finish_exploration` | `request` with session ID, expected revision and request ID, with optional `complete`, pagination, and `acknowledge_unresolved`. Validates session consistency and returns a compact checkpoint/report, findings and a paged unresolved list. Its report checkpoint contains the shared server-observed telemetry summary as persisted before the current finish call; a following checkpoint/report read includes the persisted finish event. Known unresolved work requires explicit acknowledgment for completion; unknown functionality alone does not prevent early completion. |
 
 Scope is always explicit. Human-readable target labels are distinct from low-level
 canonical target identifiers (`Target.id`, such as `local_app`, must match

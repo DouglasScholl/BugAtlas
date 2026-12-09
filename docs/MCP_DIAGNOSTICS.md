@@ -140,5 +140,7 @@ No historical pilot database or application was inspected for IMP-039.
 | Historical Pilot 04 events | Eleven rejected calls have no stored arguments or response bodies, so their individual causes are unknown. | None are attributed to a particular synthetic test. |
 | New synthetic contract cases | Incorrect type/value, prohibited text, unknown/missing field, invalid request combination, authorization, identifiers, evidence limits, revision/idempotency, relationships and pagination. | Temporary SQLite plus the official MCP SDK's real STDIO transport. |
 
-This phase does not measure rejected-response telemetry or optimize successful payloads;
-those remain IMP-040 and IMP-041.
+IMP-040 now measures rejected responses only when the SDK dispatch boundary exposes a
+serialized tool result. SDK validation envelopes produced outside that boundary remain
+unavailable with an explicit reason. See [telemetry semantics](TELEMETRY.md). IMP-041
+continues to track broad successful-response optimization.

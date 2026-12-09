@@ -57,16 +57,26 @@ class TelemetrySummary(BaseModel):
 
     status: Literal["measured", "unavailable"]
     source: Literal["server_observed"] = "server_observed"
+    snapshot_semantics: Literal[
+        "persisted_at_read", "persisted_before_current_call"
+    ] = "persisted_at_read"
+    current_invocation: Literal["not_applicable", "in_flight_not_included"] = (
+        "not_applicable"
+    )
     observed_calls: int | None = Field(default=None, ge=0)
     accepted_calls: int | None = Field(default=None, ge=0)
     rejected_calls: int | None = Field(default=None, ge=0)
     validation_errors: int | None = Field(default=None, ge=0)
     domain_errors: int | None = Field(default=None, ge=0)
+    unexpected_errors: int | None = Field(default=None, ge=0)
     processing_duration_ms: float | None = Field(default=None, ge=0)
     request_bytes: int | None = Field(default=None, ge=0)
     response_bytes: int | None = Field(default=None, ge=0)
     request_size_measured_calls: int | None = Field(default=None, ge=0)
+    request_size_unavailable_calls: int | None = Field(default=None, ge=0)
     response_size_measured_calls: int | None = Field(default=None, ge=0)
+    response_size_unavailable_calls: int | None = Field(default=None, ge=0)
+    response_size_unavailable_reasons: dict[str, int] | None = None
     unavailable_reason: str | None = None
 
 
@@ -116,7 +126,8 @@ class TelemetryStore:
                         error_category TEXT,
                         session_id TEXT,
                         request_bytes INTEGER,
-                        response_bytes INTEGER
+                        response_bytes INTEGER,
+                        response_bytes_reason TEXT
                     );
                     CREATE INDEX IF NOT EXISTS events_session ON events(session_id, id);
                     CREATE TABLE IF NOT EXISTS reports (
@@ -145,6 +156,16 @@ class TelemetryStore:
                 }
                 if "currency" not in report_columns:
                     db.execute("ALTER TABLE reports ADD COLUMN currency TEXT")
+                event_columns = {
+                    row[1] for row in db.execute("PRAGMA table_info(events)")
+                }
+                if "response_bytes_reason" not in event_columns:
+                    db.execute(
+                        "ALTER TABLE events ADD COLUMN response_bytes_reason TEXT"
+                    )
+                    db.execute(
+                        "UPDATE events SET response_bytes_reason='legacy_unavailable_reason' WHERE response_bytes IS NULL"
+                    )
                 state_columns = {
                     row[1] for row in db.execute("PRAGMA table_info(store_state)")
                 }
@@ -167,6 +188,7 @@ class TelemetryStore:
         session_id: str | None,
         request_bytes: int | None,
         response_bytes: int | None,
+        response_bytes_reason: str | None = None,
     ) -> None:
         if not re.fullmatch(r"[A-Za-z0-9_.-]{1,100}", tool_name):
             tool_name = "unknown"
@@ -184,7 +206,7 @@ class TelemetryStore:
                             "Telemetry state row is unavailable."
                         )
                 db.execute(
-                    "INSERT INTO events(timestamp,tool_name,duration_ms,result,error_category,session_id,request_bytes,response_bytes) VALUES(?,?,?,?,?,?,?,?)",
+                    "INSERT INTO events(timestamp,tool_name,duration_ms,result,error_category,session_id,request_bytes,response_bytes,response_bytes_reason) VALUES(?,?,?,?,?,?,?,?,?)",
                     (
                         datetime.now(UTC).isoformat(),
                         tool_name,
@@ -194,6 +216,7 @@ class TelemetryStore:
                         session_id,
                         request_bytes,
                         response_bytes,
+                        response_bytes_reason,
                     ),
                 )
                 db.commit()
@@ -246,9 +269,13 @@ class TelemetryStore:
         try:
             with sqlite3.connect(self.path, timeout=2) as db:
                 row = db.execute(
-                    "SELECT COUNT(*), SUM(result='accepted'), SUM(result='rejected'), SUM(error_category='validation_error'), SUM(error_category='domain_error'), SUM(duration_ms), SUM(request_bytes), SUM(response_bytes), SUM(request_bytes IS NOT NULL), SUM(response_bytes IS NOT NULL) FROM events WHERE session_id=?",
+                    "SELECT COUNT(*), SUM(result='accepted'), SUM(result='rejected'), SUM(error_category='validation_error'), SUM(error_category='domain_error'), SUM(error_category IN ('tool_error','unknown_tool')), SUM(duration_ms), SUM(request_bytes), SUM(response_bytes), SUM(request_bytes IS NOT NULL), SUM(request_bytes IS NULL), SUM(response_bytes IS NOT NULL), SUM(response_bytes IS NULL) FROM events WHERE session_id=?",
                     (session_id,),
                 ).fetchone()
+                unavailable_reasons = db.execute(
+                    "SELECT COALESCE(response_bytes_reason,'reason_unrecorded') AS reason,COUNT(*) FROM events WHERE session_id=? AND response_bytes IS NULL GROUP BY reason ORDER BY reason",
+                    (session_id,),
+                ).fetchall()
                 state = db.execute(
                     "SELECT events_truncated,event_recording_failures FROM store_state WHERE id=1"
                 ).fetchone()
@@ -261,6 +288,8 @@ class TelemetryStore:
         if self._pending_event_recording_failures or state[1]:
             return unavailable_summary("event_recording_incomplete")
         assert row is not None
+        if row[0] == 0:
+            return unavailable_summary("no_session_events")
         return TelemetrySummary(
             status="measured",
             observed_calls=row[0],
@@ -268,11 +297,15 @@ class TelemetryStore:
             rejected_calls=row[2] or 0,
             validation_errors=row[3] or 0,
             domain_errors=row[4] or 0,
-            processing_duration_ms=round(row[5] or 0.0, 3),
-            request_bytes=row[6],
-            response_bytes=row[7],
-            request_size_measured_calls=row[8],
-            response_size_measured_calls=row[9],
+            unexpected_errors=row[5] or 0,
+            processing_duration_ms=round(row[6] or 0.0, 3),
+            request_bytes=row[7],
+            response_bytes=row[8],
+            request_size_measured_calls=row[9] or 0,
+            request_size_unavailable_calls=row[10] or 0,
+            response_size_measured_calls=row[11] or 0,
+            response_size_unavailable_calls=row[12] or 0,
+            response_size_unavailable_reasons=dict(unavailable_reasons),
         )
 
     def events(
@@ -281,7 +314,7 @@ class TelemetryStore:
         """Read-only Inspector interface. Returns metadata only, never payloads."""
         if not 1 <= limit <= 500:
             raise ValueError("Limit must be from 1 to 500.")
-        sql = "SELECT id,timestamp,tool_name,duration_ms,result,error_category,session_id,request_bytes,response_bytes FROM events"
+        sql = "SELECT id,timestamp,tool_name,duration_ms,result,error_category,session_id,request_bytes,response_bytes,response_bytes_reason FROM events"
         args: tuple[object, ...] = ()
         if session_id is not None:
             if not SESSION_ID_PATTERN.fullmatch(session_id):
@@ -461,6 +494,44 @@ def unavailable_summary(
     )
 
 
+def telemetry_summary_for_call(
+    telemetry: TelemetryStore | None, session_id: str
+) -> TelemetrySummary:
+    """Build a safe pre-persistence snapshot for a tool response."""
+    if telemetry is None:
+        summary = unavailable_summary("telemetry_storage_unavailable")
+    else:
+        try:
+            summary = telemetry.summary(session_id)
+        except TelemetryUnavailable:
+            summary = unavailable_summary("telemetry_storage_unavailable")
+        except Exception:  # noqa: BLE001 -- optional telemetry cannot change workflow result
+            summary = unavailable_summary("summary_construction_failed")
+    return summary.model_copy(
+        update={
+            "snapshot_semantics": "persisted_before_current_call",
+            "current_invocation": "in_flight_not_included",
+        }
+    )
+
+
+def enrich_session_report[ReportT: BaseModel](
+    report: ReportT, telemetry: TelemetryStore | None
+) -> ReportT:
+    """Attach the common call snapshot to a report's checkpoint, if available."""
+    checkpoint = getattr(report, "checkpoint", None)
+    if not isinstance(checkpoint, BaseModel):
+        return report
+    session = getattr(checkpoint, "session", None)
+    session_id = getattr(session, "id", None)
+    if not isinstance(session_id, str):
+        return report
+    enriched_checkpoint = checkpoint.model_copy(
+        update={"telemetry": telemetry_summary_for_call(telemetry, session_id)}
+    )
+    return report.model_copy(update={"checkpoint": enriched_checkpoint})
+
+
 def error_category(error: BaseException) -> str:
     message = str(error)
     if "invalid_arguments" in message or "validation" in type(error).__name__.lower():
@@ -472,12 +543,21 @@ def error_category(error: BaseException) -> str:
             "out_of_scope",
             "revision_conflict",
             "invalid_finding",
+            "invalid_discovery_evidence",
+            "observation_not_found",
+            "candidate_unknown",
+            "candidate_not_eligible",
             "investigation_not_found",
+            "unknown_identifier",
+            "invalid_context",
+            "invalid_exploration",
             "authorization_conflict",
             "stale_revision",
             "future_revision",
         )
     ):
+        return "domain_error"
+    if "authorization_" in message:
         return "domain_error"
     if "Unknown tool" in message:
         return "unknown_tool"

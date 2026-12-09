@@ -438,3 +438,23 @@ registering, retrieves one candidate's detail, then registers authorized ready w
 verifies persisted outcome eligibility. It uses no low-level MCP fallback. The stale
 retry rejection and final state consistency are verified using the disposable SQLite
 test store. No model-token estimate is made.
+
+### Phase 09.4.10.7 — IMP-040 telemetry consistency
+
+IMP-040 defines physical-call measurement at the MCP tool-dispatch boundary, one event
+per invocation, including rejected calls. SDK validation envelopes created before
+dispatch have request byte counts but no observable serialized result size; their
+response measurement stays unavailable as `sdk_error_envelope_outside_dispatch_boundary`.
+Successful result sizes count compact JSON of the structured tool result, not MCP
+protocol or transport bytes. See [telemetry definitions](TELEMETRY.md) and
+[ADR 0031](decisions/0031-telemetry-measurement-boundaries.md).
+
+The synthetic official-SDK STDIO journey uses temporary SQLite and an external test
+counter. Ten physical invocations reconcile to ten persisted events: seven accepted,
+three rejected, eight attributed to the session, and two unattributed. Request bytes
+were measured for all ten; structured result bytes for seven, with three unavailable
+for the SDK-side rejection boundary. The finish response summarizes six persisted
+events before its own in-flight call; a later snapshot sees seven and final persistence
+shows eight session-attributed events. No write failures or unexpected mutations were
+observed. This is measurement validation, not an exploratory benchmark. Full synthetic
+measurements and limitations are in [TELEMETRY.md](TELEMETRY.md#imp-040-synthetic-reconciliation).
