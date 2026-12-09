@@ -100,8 +100,19 @@ SCHEMA_VERSION = len(MIGRATIONS)
 class SessionError(ValueError):
     """A safe domain error suitable for a CLI or MCP client."""
 
-    def __init__(self, code: str, message: str) -> None:
+    def __init__(
+        self,
+        code: str,
+        message: str,
+        *,
+        expected_revision: int | None = None,
+        current_revision: int | None = None,
+        state_changed: bool | None = None,
+    ) -> None:
         self.code = code
+        self.expected_revision = expected_revision
+        self.current_revision = current_revision
+        self.state_changed = state_changed
         super().__init__(message)
 
 

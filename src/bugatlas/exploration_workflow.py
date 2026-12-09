@@ -3,14 +3,13 @@
 from __future__ import annotations
 
 import hashlib
-import json
 import re
 import unicodedata
 from collections.abc import Callable, Iterator
 from contextlib import contextmanager
 from contextvars import ContextVar
 from functools import cache
-from typing import Annotated, Literal
+from typing import Annotated, Any, Literal
 
 from mcp.server.fastmcp import FastMCP
 from mcp.server.fastmcp.exceptions import ToolError
@@ -27,6 +26,7 @@ from pydantic import (
 
 from .adaptive_planning import adapt_plan, recover_registered_followup
 from .context import ALIASES, Application, Query, clean, slug
+from .diagnostics import domain_diagnostic, tool_error_message, validation_diagnostic
 from .heuristic_engine import HeuristicEngine
 from .hypothesis_models import HypothesisID, HypothesisQuery
 from .hypothesis_planner import (
@@ -900,13 +900,21 @@ def register_exploration_tools(
     committed_candidate_alias: ContextVar[tuple[str, str, str, int] | None] = (
         ContextVar("explore_next_committed_candidate_alias", default=None)
     )
+    committed_finish_revision: ContextVar[tuple[str, int] | None] = ContextVar(
+        "finish_exploration_committed_revision", default=None
+    )
+    committed_direct_revision: ContextVar[tuple[str, int] | None] = ContextVar(
+        "exploration_direct_commit_revision", default=None
+    )
 
     @contextmanager
-    def configured() -> Iterator[SessionService]:
+    def configured(tool: str) -> Iterator[SessionService]:
         sessions = service()
         token = committed_observation_revision.set(None)
         discovery_token = committed_discovery.set(None)
         alias_token = committed_candidate_alias.set(None)
+        finish_token = committed_finish_revision.set(None)
+        direct_token = committed_direct_revision.set(None)
 
         def partial_failure(committed: tuple[str, int], reason: str) -> ToolError:
             session_id, observation_revision = committed
@@ -983,9 +991,79 @@ def register_exploration_tools(
                 "request a new shortlist at its current revision; do not register a duplicate."
             )
 
+        def partial_finish_failure(
+            committed: tuple[str, int], reason: str
+        ) -> ToolError:
+            session_id, committed_revision = committed
+            try:
+                current_revision = sessions.show(session_id).revision
+            except SessionError:
+                current_revision = None
+            diagnostic: dict[str, Any] = {
+                "error": "invalid_exploration",
+                "code": "partial_finish",
+                "tool": tool,
+                "details": [
+                    {
+                        "code": "partial_finish",
+                        "field": "request.complete",
+                        "reason": "Session completion was committed before a later response step failed.",
+                        "expected": "the committed completion and its current checkpoint",
+                        "suggestion": "Read the current checkpoint. If retrying, replay only this exact finish request with its original request_id; do not resubmit observations or outcomes.",
+                    }
+                ],
+                "retryable": True,
+                "state_changed": True,
+                "committed_revision": committed_revision,
+                "message": f"partial_finish: completion committed at revision {committed_revision}; {reason}.",
+            }
+            if current_revision is not None:
+                diagnostic["current_revision"] = current_revision
+            return ToolError(tool_error_message(diagnostic))
+
+        def partial_response_failure(
+            committed: tuple[str, int],
+        ) -> ToolError:
+            session_id, committed_revision = committed
+            try:
+                current_revision = sessions.show(session_id).revision
+            except SessionError:
+                current_revision = None
+            diagnostic: dict[str, Any] = {
+                "error": "invalid_exploration",
+                "code": "partial_response",
+                "tool": tool,
+                "details": [
+                    {
+                        "code": "partial_response",
+                        "field": "request",
+                        "reason": "The request committed before its response could be constructed.",
+                        "expected": "the committed session revision and the saved idempotency receipt",
+                        "suggestion": "Read the current checkpoint. If recovering the same write, replay the exact original request with its original request_id; do not create a replacement write.",
+                    }
+                ],
+                "retryable": True,
+                "state_changed": True,
+                "committed_revision": committed_revision,
+            }
+            if current_revision is not None:
+                diagnostic["current_revision"] = current_revision
+            diagnostic["message"] = (
+                f"partial_response: the request committed at revision {committed_revision}."
+            )
+            return ToolError(tool_error_message(diagnostic))
+
         try:
             yield sessions
         except SessionError as error:
+            finish = committed_finish_revision.get()
+            if finish is not None:
+                raise partial_finish_failure(
+                    finish, f"a later step failed ({error.code})"
+                ) from None
+            direct = committed_direct_revision.get()
+            if direct is not None:
+                raise partial_response_failure(direct) from None
             alias = committed_candidate_alias.get()
             if alias is not None:
                 raise partial_candidate_alias_failure(
@@ -1003,7 +1081,7 @@ def register_exploration_tools(
                 ) from None
             guidance = {
                 "authorization_ambiguous": "Resolve restriction-like narrative explicitly and represent each prohibition in structured exclusions before retrying.",
-                "authorization_conflict": "Review allowed and excluded scope entries; remove the conflict only after clarifying the authorized scope.",
+                "authorization_conflict": "Preserve all exclusions and resolve the allowed/denied conflict with the authorizing person before retrying.",
                 "authorization_provenance_missing": "Recover the original authorization record and resolve its scope before resuming.",
                 "authorization_provenance_altered": "Recover the original authorization manifest and resolve the digest mismatch before resuming.",
                 "revision_conflict": "Read the current session revision and rebuild the request from current state.",
@@ -1036,8 +1114,18 @@ def register_exploration_tools(
                 error.code,
                 "Refresh the session state and correct the request using the published contract.",
             )
-            raise ToolError(f"{error.code}: {guidance}") from None
+            diagnostic = domain_diagnostic(error, tool=tool)
+            diagnostic["details"][0]["suggestion"] = guidance
+            raise ToolError(tool_error_message(diagnostic)) from None
         except ValidationError as error:
+            finish = committed_finish_revision.get()
+            if finish is not None:
+                raise partial_finish_failure(
+                    finish, "a later response validation step failed"
+                ) from None
+            direct = committed_direct_revision.get()
+            if direct is not None:
+                raise partial_response_failure(direct) from None
             alias = committed_candidate_alias.get()
             if alias is not None:
                 raise partial_candidate_alias_failure(
@@ -1053,67 +1141,19 @@ def register_exploration_tools(
                 raise partial_failure(
                     committed, "later response construction failed"
                 ) from None
-            issues = error.errors(include_input=False)
-            details = []
-            for issue in issues[:8]:
-                location = [
-                    str(part)
-                    if re.fullmatch(r"[A-Za-z0-9_-]{1,64}", str(part))
-                    else "<invalid-key>"
-                    for part in issue.get("loc", ())
-                ]
-                context = issue.get("ctx", {})
-                context = context if isinstance(context, dict) else {}
-                expected = []
-                for key, label in (
-                    ("pattern", "pattern"),
-                    ("min_length", "minimum length"),
-                    ("max_length", "maximum length"),
-                    ("min_length", "minimum items"),
-                    ("max_length", "maximum items"),
-                    ("ge", "minimum"),
-                    ("le", "maximum"),
-                ):
-                    if key in context:
-                        expected.append(f"{label} {context[key]}")
-                kind = str(issue.get("type", "invalid"))
-                validation_context = issue.get("ctx", {})
-                validation_context = (
-                    validation_context if isinstance(validation_context, dict) else {}
-                )
-                validation_error = validation_context.get("error")
-                specific_reason = (
-                    str(validation_error)
-                    if isinstance(validation_error, ValueError)
-                    else None
-                )
-                reason = (
-                    "Required field is missing."
-                    if kind == "missing"
-                    else specific_reason
-                    or "Use an accepted value and preserve the documented constraints."
-                )
-                details.append(
-                    {
-                        "field": ".".join(location) or "arguments",
-                        "reason": reason,
-                        "expected": "; ".join(expected)
-                        or "the declared type and constraints",
-                        "suggestion": "Correct this field using the published schema; the rejected value is intentionally omitted.",
-                    }
-                )
-            raise ToolError(
-                json.dumps(
-                    {
-                        "error": "invalid_exploration",
-                        "details": details,
-                        "details_truncated": len(issues) > len(details),
-                        "retryable": True,
-                    },
-                    separators=(",", ":"),
-                )
-            ) from None
+            diagnostic = validation_diagnostic(
+                error, tool=tool, envelope="invalid_exploration", max_details=8
+            )
+            raise ToolError(tool_error_message(diagnostic)) from None
         except Exception as error:
+            finish = committed_finish_revision.get()
+            if finish is not None:
+                raise partial_finish_failure(
+                    finish, f"a later step failed ({type(error).__name__})"
+                ) from None
+            direct = committed_direct_revision.get()
+            if direct is not None:
+                raise partial_response_failure(direct) from None
             alias = committed_candidate_alias.get()
             if alias is not None:
                 raise partial_candidate_alias_failure(
@@ -1133,6 +1173,8 @@ def register_exploration_tools(
         finally:
             committed_candidate_alias.reset(alias_token)
             committed_discovery.reset(discovery_token)
+            committed_finish_revision.reset(finish_token)
+            committed_direct_revision.reset(direct_token)
             committed_observation_revision.reset(token)
 
     @app.tool(annotations=WRITE)
@@ -1145,7 +1187,7 @@ def register_exploration_tools(
         Target labels are human-readable; BugAtlas derives canonical IDs. See
         schema examples for both modes.
         """
-        with configured() as sessions:
+        with configured("start_exploration") as sessions:
             if request.mode == "resume":
                 assert request.resume_session_id is not None
                 bundle = sessions.snapshot(request.resume_session_id)
@@ -1224,6 +1266,7 @@ def register_exploration_tools(
                     }
                 )
             receipt = sessions.create(session, request.request_id, initial)
+            committed_direct_revision.set((receipt.session_id, receipt.revision))
             activation = StatusChange(
                 expected_revision=receipt.revision,
                 request_id=f"{request.request_id[:88]}-activate",
@@ -1231,6 +1274,7 @@ def register_exploration_tools(
                 rationale="Begin the explicitly authorized exploration.",
             )
             receipt = sessions.change_status(receipt.session_id, activation)
+            committed_direct_revision.set((receipt.session_id, receipt.revision))
             summary = sessions.show(receipt.session_id)
             manifest = sessions.snapshot(
                 receipt.session_id
@@ -1257,7 +1301,7 @@ def register_exploration_tools(
         workflow. Set it false when the call should recommend only. Observation writes
         always require the current expected revision and a stable request ID.
         """
-        with configured() as sessions:
+        with configured("explore_next") as sessions:
             initial_revision = sessions.show(request.session_id).revision
             if (
                 request.observations is None
@@ -1268,6 +1312,9 @@ def register_exploration_tools(
                 raise SessionError(
                     "revision_conflict",
                     f"Expected revision {request.expected_revision}, but the current revision is {initial_revision}; refresh and rebuild the request.",
+                    expected_revision=request.expected_revision,
+                    current_revision=initial_revision,
+                    state_changed=False,
                 )
             if request.observations is not None:
                 if request.discovery is not None:
@@ -1835,13 +1882,14 @@ def register_exploration_tools(
     @app.tool(annotations=WRITE)
     def record_outcomes(request: OutcomeBatchInput) -> OutcomeReceipt:
         """Record an atomic batch for in-progress persisted investigations. Prefer each returned investigation_id; use a candidate_id only when that same-session candidate says outcome_eligible=true. Copy a saved oracle_source literally for confirmed findings."""
-        with configured() as sessions:
+        with configured("record_outcomes") as sessions:
             data = RecordOutcomes(
                 expected_revision=request.expected_revision,
                 request_id=request.request_id,
                 outcomes=request.outcomes,
             )
             receipt = sessions.record_outcomes(request.session_id, data)
+            committed_direct_revision.set((receipt.session_id, receipt.revision))
             return OutcomeReceipt(
                 session_id=receipt.session_id,
                 revision=receipt.revision,
@@ -1852,7 +1900,7 @@ def register_exploration_tools(
     @app.tool(annotations=WRITE)
     def finish_exploration(request: FinishExploration) -> FinishResponse:
         """Validate and checkpoint a session, returning paged unresolved work and findings."""
-        with configured() as sessions:
+        with configured("finish_exploration") as sessions:
             snapshot = sessions.validate(request.session_id)
             summary = sessions.show(request.session_id)
             lifecycle = lifecycle_for(
@@ -1887,6 +1935,9 @@ def register_exploration_tools(
                 raise SessionError(
                     "revision_conflict",
                     f"Current session revision is {summary.revision}; refresh and retry intentionally.",
+                    expected_revision=request.expected_revision,
+                    current_revision=summary.revision,
+                    state_changed=False,
                 )
             unresolved_records = tuple(
                 item for item in snapshot.investigations if item.status != "finished"
@@ -1909,6 +1960,9 @@ def register_exploration_tools(
                             rationale=request.rationale,
                         ),
                     )
+                    committed_finish_revision.set(
+                        (request.session_id, receipt.revision)
+                    )
                     summary = sessions.show(request.session_id)
                     revision = receipt.revision
                 else:
@@ -1919,6 +1973,9 @@ def register_exploration_tools(
                     raise SessionError(
                         "revision_conflict",
                         f"Current session revision is {summary.revision}; refresh and retry.",
+                        expected_revision=request.expected_revision,
+                        current_revision=summary.revision,
+                        state_changed=False,
                     )
                 revision = summary.revision
             report = sessions.report(

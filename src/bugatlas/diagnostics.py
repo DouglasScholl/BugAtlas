@@ -1,0 +1,717 @@
+"""Compact, redacted diagnostics shared by MCP tool adapters."""
+
+from __future__ import annotations
+
+import json
+import re
+from collections.abc import Callable, Mapping
+from typing import Any
+
+from pydantic import ValidationError
+
+from .sessions.models import SanitizedTextError
+from .sessions.store import SessionError
+
+_SAFE_PATH_PART = re.compile(r"[A-Za-z0-9_-]{1,64}")
+
+_VALIDATION_GUIDANCE: dict[str, tuple[str, str, bool]] = {
+    "missing": ("Required field is missing.", "Supply this required field.", True),
+    "extra_forbidden": (
+        "The field name is not part of this tool's request contract.",
+        "Correct the field name or remove the unsupported field.",
+        True,
+    ),
+    "string_type": (
+        "The value has the wrong data type.",
+        "Supply a string value.",
+        True,
+    ),
+    "int_type": (
+        "The value has the wrong data type.",
+        "Supply an integer value.",
+        True,
+    ),
+    "float_type": ("The value has the wrong data type.", "Supply a number.", True),
+    "bool_type": ("The value has the wrong data type.", "Supply true or false.", True),
+    "list_type": (
+        "The value has the wrong data type.",
+        "Supply a list of values.",
+        True,
+    ),
+    "tuple_type": (
+        "The value has the wrong data type.",
+        "Supply a list of values.",
+        True,
+    ),
+    "string_pattern_mismatch": (
+        "The value does not match the accepted format.",
+        "Use a value matching the stated format.",
+        True,
+    ),
+    "string_too_short": (
+        "The value is shorter than the accepted minimum.",
+        "Add enough content to meet the minimum length.",
+        True,
+    ),
+    "string_too_long": (
+        "The value exceeds the accepted maximum length.",
+        "Shorten the value to the maximum length.",
+        True,
+    ),
+    "too_short": (
+        "The collection has fewer items than allowed.",
+        "Add items to meet the minimum count.",
+        True,
+    ),
+    "too_long": (
+        "The collection exceeds its item limit.",
+        "Reduce the collection to its maximum count.",
+        True,
+    ),
+    "greater_than_equal": (
+        "The number is below the accepted minimum.",
+        "Increase it to the minimum bound.",
+        True,
+    ),
+    "less_than_equal": (
+        "The number exceeds the accepted maximum.",
+        "Reduce it to the maximum bound.",
+        True,
+    ),
+    "literal_error": (
+        "The value is not an accepted literal.",
+        "Use one of the documented literal values.",
+        True,
+    ),
+    "enum": (
+        "The value is not an accepted choice.",
+        "Use one of the documented choices.",
+        True,
+    ),
+}
+
+_SANITIZED_DIAGNOSTICS: dict[str, tuple[str, str, str]] = {
+    "url": (
+        "prohibited_url",
+        "URL content is not allowed in this sanitized text field.",
+        "Replace the URL with a short, non-sensitive environment label or note.",
+    ),
+    "credential": (
+        "prohibited_credential_like_content",
+        "Credential-like content is not allowed in this sanitized text field.",
+        "Remove credentials and describe the issue without secret values.",
+    ),
+    "control": (
+        "prohibited_control_character",
+        "Control characters are not allowed in this sanitized text field.",
+        "Remove control characters and submit plain text.",
+    ),
+    "multiline": (
+        "prohibited_multiline_content",
+        "This field accepts single-line text only.",
+        "Replace line breaks with a concise single-line note.",
+    ),
+}
+
+_DOMAIN_GUIDANCE: dict[str, tuple[str, str, bool | None, bool]] = {
+    "authorization_ambiguous": (
+        "Restriction meaning is unresolved, so the request was not authorized for execution.",
+        "Preserve every restriction and ask the authorizing person to resolve it explicitly in structured scope fields.",
+        False,
+        True,
+    ),
+    "authorization_conflict": (
+        "The structured scope both permits and excludes the same item.",
+        "Resolve the conflict with the authorizing person; do not remove an exclusion to bypass it.",
+        False,
+        True,
+    ),
+    "authorization_provenance_missing": (
+        "The session has no verifiable saved authorization manifest.",
+        "Recover the original authorization details and resolve them explicitly before resuming.",
+        False,
+        True,
+    ),
+    "authorization_provenance_altered": (
+        "The supplied authorization reference does not match the saved manifest.",
+        "Recover the original authorization manifest and resolve the mismatch before resuming.",
+        False,
+        True,
+    ),
+    "authorization_unknown_target": (
+        "The target is outside the session's authorized scope.",
+        "Use a target from the saved scope or obtain explicit authorization before changing scope.",
+        False,
+        True,
+    ),
+    "authorization_prohibited": (
+        "The requested operation is explicitly excluded by the session scope.",
+        "Keep the exclusion in place and request explicit authorization resolution.",
+        False,
+        True,
+    ),
+    "authorization_operation": (
+        "The operation is not authorized for this target.",
+        "Use an operation from the saved target scope or obtain explicit authorization.",
+        False,
+        True,
+    ),
+    "out_of_scope": (
+        "The referenced work is outside the saved authorized scope.",
+        "Use an in-scope reference or request explicit authorization before expanding scope.",
+        False,
+        True,
+    ),
+    "revision_conflict": (
+        "The session revision changed since the request was prepared.",
+        "Read the current checkpoint, reconcile already committed work, then submit a new intentional request with the current revision and a new request_id.",
+        False,
+        False,
+    ),
+    "request_conflict": (
+        "This request_id was already used for a different request.",
+        "Do not replay changed content with this ID; inspect the current checkpoint and use a new request_id for a new intentional write.",
+        False,
+        False,
+    ),
+    "investigation_not_found": (
+        "The investigation reference is not registered in this session.",
+        "Use the current response's persisted investigation_id, or a candidate marked outcome_eligible=true.",
+        False,
+        False,
+    ),
+    "invalid_finding": (
+        "The finding does not match the saved outcome, evidence, or oracle provenance.",
+        "Read the current investigation details, use saved evidence handles, and copy oracle_source exactly.",
+        False,
+        False,
+    ),
+    "invalid_result": (
+        "The result conflicts with the saved investigation evidence or outcome constraints.",
+        "Use distinct evidence handles already saved for the investigation, keep at most eight total, and stay within the cumulative effort limit.",
+        False,
+        False,
+    ),
+    "invalid_scope": (
+        "The structured scope contains an invalid or conflicting relationship.",
+        "Correct the named scope relationship while preserving all authorization restrictions.",
+        False,
+        True,
+    ),
+    "invalid_relationship": (
+        "A relationship refers to observations that are not valid for this session request.",
+        "Set observation_keys to keys from this submitted batch, or use saved observation_ids from this session.",
+        False,
+        False,
+    ),
+    "invalid_relationship_reference": (
+        "A relationship refers to observations that are not valid for this session request.",
+        "Set observation_keys to keys from this submitted batch, or use saved observation_ids from this session.",
+        False,
+        False,
+    ),
+    "session_closed": (
+        "The session is terminal and cannot be resumed for new work.",
+        "Read the final report; begin a new explicitly authorized session only if further work is approved.",
+        False,
+        True,
+    ),
+    "session_inactive": (
+        "The session lifecycle does not currently allow this operation.",
+        "Read the current status and use a supported lifecycle transition before continuing.",
+        False,
+        False,
+    ),
+    "invalid_transition": (
+        "The requested lifecycle transition is not valid from the current state.",
+        "Read the current checkpoint and choose a transition allowed from that status.",
+        False,
+        False,
+    ),
+    "future_revision": (
+        "The requested revision is newer than the current session state.",
+        "Read the current checkpoint and use its current revision.",
+        False,
+        False,
+    ),
+    "observation_not_found": (
+        "One or more observation references are not saved in this session.",
+        "Use stable observation IDs returned by this session and refresh the checkpoint after restart.",
+        False,
+        False,
+    ),
+    "opportunity_not_found": (
+        "The requested opportunity is not registered in the current session.",
+        "Record an in-scope observation that establishes the opportunity, then read a current checkpoint.",
+        False,
+        False,
+    ),
+    "invalid_discovery_evidence": (
+        "The cited observations do not establish the exact proposed discovery.",
+        "Use saved observed evidence for the same authorized target, component, operation, and condition.",
+        False,
+        False,
+    ),
+    "candidate_unknown": (
+        "The candidate is not in the current session's shortlist.",
+        "Retrieve a current shortlist and use one of its candidate IDs.",
+        False,
+        False,
+    ),
+    "candidate_obsolete": (
+        "The candidate belongs to an earlier session revision and is no longer available for detail recovery.",
+        "Read the current checkpoint and request a fresh shortlist; do not register a duplicate.",
+        False,
+        False,
+    ),
+    "candidate_unavailable": (
+        "The candidate is not currently eligible for the requested action.",
+        "Refresh the shortlist and use a candidate whose lifecycle permits this action.",
+        False,
+        False,
+    ),
+    "relationship_evidence_required": (
+        "The relationship needs references unless its provenance is explicitly inferred.",
+        "Use observation_keys from this batch or same-session observation_ids; inferred relationships need confidence.",
+        False,
+        False,
+    ),
+    "relationship_confidence_required": (
+        "An inferred relationship needs an explicit confidence value.",
+        "Set confidence to low, medium, or high and keep inferred provenance explicit.",
+        False,
+        False,
+    ),
+    "invalid_discovery": (
+        "The discovery request conflicts with its evidence or request fields.",
+        "Use one supported discovery request with saved evidence and the current revision and request_id.",
+        False,
+        False,
+    ),
+    "session_limit": (
+        "The session has reached its revision or history limit.",
+        "Read the latest report and start a follow-up session only with explicit authorization.",
+        False,
+        False,
+    ),
+    "budget_exhausted": (
+        "The declared session budget is exhausted.",
+        "Review completed work and request explicit authorization before starting additional work.",
+        False,
+        True,
+    ),
+}
+
+
+def _path(location: object) -> str:
+    parts = location if isinstance(location, (tuple, list)) else ()
+    safe = [
+        str(part) if _SAFE_PATH_PART.fullmatch(str(part)) else "<invalid-key>"
+        for part in parts
+    ]
+    return ".".join(safe) or "arguments"
+
+
+def _expected(
+    schema_lookup: Callable[[list[str]], str] | None, location: list[str]
+) -> str:
+    if schema_lookup is None:
+        return "the declared type and constraints"
+    try:
+        return schema_lookup(location)[:240]
+    except (KeyError, TypeError, AttributeError, IndexError, ValueError):
+        return "the declared type and constraints"
+
+
+def _observed_constraint(issue: Mapping[str, Any], kind: str) -> str | None:
+    """Render only numeric bounds or trusted pattern metadata from validation."""
+    context = issue.get("ctx")
+    if not isinstance(context, dict):
+        return None
+    key, label = {
+        "string_too_short": ("min_length", "minimum length"),
+        "string_too_long": ("max_length", "maximum length"),
+        "too_short": ("min_length", "minimum items"),
+        "too_long": ("max_length", "maximum items"),
+        "greater_than_equal": ("ge", "minimum"),
+        "less_than_equal": ("le", "maximum"),
+        "string_pattern_mismatch": ("pattern", "pattern"),
+    }.get(kind, ("", ""))
+    value = context.get(key)
+    if key == "pattern" and isinstance(value, str) and len(value) <= 160:
+        return f"{label} `{value}`"
+    if isinstance(value, int) and not isinstance(value, bool) and 0 <= value <= 100_000:
+        return f"{label} {value}"
+    return None
+
+
+def _cross_field(issue: Mapping[str, Any], tool: str) -> tuple[str, str, str] | None:
+    context = issue.get("ctx")
+    error = context.get("error") if isinstance(context, dict) else None
+    # Only map known validator classes/messages; never return arbitrary exception text.
+    message = str(error) if isinstance(error, (ValueError, TypeError)) else ""
+    known: tuple[tuple[str, str, str, str], ...] = (
+        (
+            "Starting requires objective",
+            "missing_required_fields",
+            "A start request is missing one or more required fields.",
+            "For mode='start', supply request.objective, request.scope and request.request_id; omit resume_session_id.",
+        ),
+        (
+            "Resuming requires only",
+            "invalid_combination",
+            "Resume accepts only its session reference and optional authorization digest.",
+            "Remove start-only fields and use the saved session ID.",
+        ),
+        (
+            "Observation writes require expected_revision and request_id",
+            "missing_write_guards",
+            "Observation writes require both a current revision and an idempotency key.",
+            "Read the current session revision and use a stable request_id for this intended write.",
+        ),
+        (
+            "Spontaneous discovery registration requires expected_revision and request_id",
+            "missing_write_guards",
+            "Spontaneous discovery writes require a current revision and idempotency key.",
+            "Read the current checkpoint and supply its revision plus a stable request_id.",
+        ),
+        (
+            "Supply exactly one investigation_id or candidate_id",
+            "invalid_combination",
+            "Choose exactly one persisted investigation reference.",
+            "Use a returned investigation_id, or a candidate_id marked outcome_eligible=true.",
+        ),
+        (
+            "Blocked outcomes require blocked_reason",
+            "invalid_combination",
+            "Blocked outcome fields must agree.",
+            "Include blocked_reason only when outcome is blocked.",
+        ),
+        (
+            "Confirmed defect outcomes require a validated finding report",
+            "missing_required_fields",
+            "A confirmed defect outcome requires a complete finding report.",
+            "Use the registered investigation and include its saved oracle, reproduction steps, and evidence handles.",
+        ),
+        (
+            "Seed opportunities must be within scope",
+            "invalid_relationship",
+            "A seed opportunity refers outside the declared target scope.",
+            "Choose a seed whose target, component, operation, and condition are all explicitly authorized.",
+        ),
+        (
+            "Target identifiers must be distinct",
+            "duplicate_identifier",
+            "Target identifiers must be unique after normalization.",
+            "Use distinct target labels.",
+        ),
+        (
+            "Surface dimensions must be distinct",
+            "duplicate_identifier",
+            "Opportunity dimensions must be unique.",
+            "Remove or adjust the duplicate opportunity.",
+        ),
+        (
+            "Context opportunity dimensions must be distinct",
+            "duplicate_identifier",
+            "Opportunity dimensions must be unique.",
+            "Remove or adjust the duplicate opportunity.",
+        ),
+        (
+            "A non-default disposition requires a rationale",
+            "missing_required_fields",
+            "A changed disposition requires a rationale.",
+            "Provide a concise rationale for the selected disposition.",
+        ),
+        (
+            "Supply the matching source ID",
+            "invalid_combination",
+            "The source kind and source identifier must agree.",
+            "Supply the identifier that matches the selected source kind.",
+        ),
+        (
+            "Catalog-backed hypotheses require the source fingerprint",
+            "missing_required_fields",
+            "Catalog-backed hypotheses require their source fingerprint.",
+            "Supply the fingerprint returned with the source catalog.",
+        ),
+        (
+            "A replacement context must include its summary",
+            "missing_required_fields",
+            "Replacing context requires a summary.",
+            "Include context.summary when replace_context is true.",
+        ),
+        (
+            "Supply at least one context field to update",
+            "missing_required_fields",
+            "A context patch must change at least one field.",
+            "Supply one or more context fields to update.",
+        ),
+        (
+            "Omit context fields that are unknown",
+            "invalid_combination",
+            "Unknown context fields must be omitted rather than set to null.",
+            "Omit fields that are unknown; supply concrete values for fields being updated.",
+        ),
+        (
+            "A relationship must cite observations",
+            "invalid_relationship_reference",
+            "This relationship requires observation references.",
+            "Use observation_keys from this batch or saved observation_ids from this session.",
+        ),
+        (
+            "Inferred relationships require a confidence level",
+            "missing_required_fields",
+            "An inferred relationship needs an explicit confidence value.",
+            "Set confidence to low, medium, or high while preserving inferred provenance.",
+        ),
+        (
+            "Inferred observations require a confidence level",
+            "missing_required_fields",
+            "An inferred observation needs an explicit confidence value.",
+            "Set confidence to low, medium, or high while preserving inferred provenance.",
+        ),
+        (
+            "Do not combine observations with detail_candidate_id",
+            "invalid_combination",
+            "Observation writes and candidate detail use separate calls.",
+            "Record observations first, then request candidate detail in a separate call.",
+        ),
+        (
+            "Omit request_id when no observation batch is supplied",
+            "invalid_combination",
+            "request_id applies only to an observation write.",
+            "Remove request_id or supply a non-empty observation batch with expected_revision.",
+        ),
+        (
+            "remaining_budget controls shortlist size",
+            "invalid_combination",
+            "remaining_budget does not apply to a single-candidate detail request.",
+            "Remove remaining_budget for a detail request, or remove detail_candidate_id for a shortlist.",
+        ),
+    )
+    for marker, code, reason, suggestion in known:
+        if marker in message:
+            return code, reason, suggestion
+    if tool == "start_exploration":
+        return (
+            "invalid_combination",
+            "Start and resume requests have different required fields.",
+            "Use the mode-specific required fields shown in this tool's schema.",
+        )
+    return None
+
+
+def validation_diagnostic(
+    error: ValidationError,
+    *,
+    tool: str,
+    envelope: str = "invalid_arguments",
+    schema_lookup: Callable[[list[str]], str] | None = None,
+    max_details: int = 12,
+) -> dict[str, Any]:
+    issues = error.errors(include_input=False)
+    # A model-level error can be a side effect of an invalid or missing child value.
+    # Prefer the direct child diagnostic and omit that duplicate root-level message.
+    if any(len(issue.get("loc", ())) > 1 for issue in issues):
+        issues = [issue for issue in issues if len(issue.get("loc", ())) > 1]
+    details: list[dict[str, str]] = []
+    for issue in issues[:max_details]:
+        location = [str(part) for part in issue.get("loc", ())]
+        field = _path(location)
+        kind = str(issue.get("type", "invalid"))
+        cross = _cross_field(issue, tool) if kind == "value_error" else None
+        sanitized_error = (
+            issue.get("ctx", {}).get("error")
+            if isinstance(issue.get("ctx"), dict)
+            else None
+        )
+        if isinstance(sanitized_error, SanitizedTextError):
+            code, reason, suggestion = _SANITIZED_DIAGNOSTICS[sanitized_error.category]
+            expected = (
+                "single-line text without URLs, credentials, or control characters"
+            )
+        elif cross is not None:
+            code, reason, suggestion = cross
+            expected = {
+                "missing_write_guards": "request.expected_revision and request.request_id when observations are supplied",
+                "missing_required_fields": "all required fields for the selected request variant",
+                "invalid_relationship_reference": "same-batch observation_keys or saved same-session observation_ids",
+            }.get(code, _expected(schema_lookup, location))
+            if code == "missing_required_fields" and tool == "start_exploration":
+                expected = "mode='start': request.objective, request.scope and request.request_id"
+            if code == "invalid_combination":
+                if tool == "start_exploration":
+                    expected = "start: request.objective, request.scope and request.request_id; resume: request.mode='resume' and request.resume_session_id only"
+                elif "remaining_budget" in reason:
+                    expected = "omit request.remaining_budget when request.detail_candidate_id is supplied"
+                elif "observation" in reason:
+                    expected = (
+                        "request.observations without request.detail_candidate_id"
+                    )
+                elif "investigation reference" in reason:
+                    expected = "exactly one of request.investigation_id or request.candidate_id"
+                elif "Blocked outcome" in reason:
+                    expected = "blocked_reason only when outcome is blocked"
+        else:
+            reason, suggestion, _ = _VALIDATION_GUIDANCE.get(
+                kind,
+                (
+                    "The value does not satisfy the request contract.",
+                    "Correct this field using the published constraints.",
+                    True,
+                ),
+            )
+            code = {
+                "missing": "missing_field",
+                "extra_forbidden": "unknown_field",
+                "string_type": "invalid_type",
+                "int_type": "invalid_type",
+                "float_type": "invalid_type",
+                "bool_type": "invalid_type",
+                "string_pattern_mismatch": "invalid_format",
+                "string_too_short": "below_minimum_length",
+                "string_too_long": "maximum_length_exceeded",
+                "too_short": "below_minimum_count",
+                "too_long": "maximum_count_exceeded",
+                "greater_than_equal": "below_minimum",
+                "less_than_equal": "above_maximum",
+                "enum": "invalid_choice",
+                "literal_error": "invalid_choice",
+            }.get(kind, "invalid_value")
+            expected = _expected(schema_lookup, location)
+            constraint = _observed_constraint(issue, kind)
+            if constraint and constraint not in expected:
+                expected = f"{expected}; {constraint}"
+            if kind == "string_pattern_mismatch" and any(
+                x in ".".join(location)
+                for x in (
+                    "candidate_id",
+                    "investigation_id",
+                    "session_id",
+                    "reference",
+                    "request_id",
+                )
+            ):
+                code = "malformed_identifier"
+                reason = "The identifier does not match the required format."
+                suggestion = "Retrieve a current identifier from this session's response and use it unchanged."
+        details.append(
+            {
+                "code": code,
+                "field": field,
+                "reason": reason,
+                "expected": expected,
+                "suggestion": suggestion,
+            }
+        )
+    return {
+        "error": envelope,
+        "tool": tool,
+        "details": details,
+        "details_truncated": len(issues) > len(details),
+        "retryable": True,
+        "state_changed": False,
+    }
+
+
+def domain_diagnostic(error: SessionError, *, tool: str) -> dict[str, Any]:
+    reason, suggestion, retryable, operator = _DOMAIN_GUIDANCE.get(
+        error.code,
+        (
+            "The request conflicts with current session state or eligibility.",
+            "Read the current checkpoint and correct the request using the returned state.",
+            False,
+            False,
+        ),
+    )
+    detail: dict[str, Any] = {
+        "code": error.code,
+        "field": (
+            "expected_revision"
+            if error.code == "revision_conflict"
+            else "request_id"
+            if error.code == "request_conflict"
+            else "request.resume_session_id"
+            if error.code.startswith("authorization_provenance_")
+            else "request.scope"
+            if error.code
+            in {"authorization_ambiguous", "authorization_conflict", "invalid_scope"}
+            else "request.observations.target"
+            if error.code == "authorization_unknown_target"
+            else "request.observations.operation"
+            if error.code in {"authorization_prohibited", "authorization_operation"}
+            else "request.discovery"
+            if error.code.startswith("authorization_")
+            else "request.observation_ids"
+            if error.code in {"observation_not_found", "invalid_discovery_evidence"}
+            else "request.observations.relationships"
+            if error.code in {"invalid_relationship", "invalid_relationship_reference"}
+            else "request.outcomes.investigation_id"
+            if error.code == "investigation_not_found"
+            else "result.evidence"
+            if error.code == "invalid_result" and tool == "record_test_result"
+            else "request.outcomes.evidence"
+            if error.code == "invalid_result"
+            else "request.discovery"
+            if error.code.startswith("candidate_")
+            else "request.observations"
+            if error.code == "out_of_scope"
+            else "request"
+        ),
+        "reason": reason,
+        "expected": (
+            f"expected_revision {error.expected_revision} equal to current_revision {error.current_revision}"
+            if error.code == "revision_conflict"
+            and error.expected_revision is not None
+            and error.current_revision is not None
+            else "the same request_id may replay only the exact same request"
+            if error.code == "request_conflict"
+            else "observation_keys from this batch or observation_ids saved in this session"
+            if error.code in {"invalid_relationship", "invalid_relationship_reference"}
+            else "up to eight distinct evidence handles per investigation and the cumulative effort limit"
+            if error.code == "invalid_result"
+            else "a persisted in-progress investigation from this session"
+            if error.code == "investigation_not_found"
+            else "a current candidate in a state eligible for the requested action"
+            if error.code.startswith("candidate_")
+            else "a request valid for the current session state and saved authorization"
+        ),
+        "suggestion": suggestion,
+    }
+    result: dict[str, Any] = {
+        "error": (
+            "invalid_exploration"
+            if tool
+            in {
+                "start_exploration",
+                "explore_next",
+                "record_outcomes",
+                "finish_exploration",
+            }
+            else error.code
+        ),
+        "code": error.code,
+        "tool": tool,
+        "details": [detail],
+        "retryable": retryable,
+        # SessionError is raised before an atomic transaction commits. The high-level
+        # adapter intercepts tracked IMP-037/038 partial commits before this translator.
+        "state_changed": error.state_changed
+        if error.state_changed is not None
+        else False,
+    }
+    # `message` keeps plain-text error consumers usable while details carry the
+    # structured recovery contract. It is a compact code and reason, not a request echo.
+    result["message"] = f"{error.code}: {reason}"
+    if error.expected_revision is not None:
+        result["expected_revision"] = error.expected_revision
+    if error.current_revision is not None:
+        result["current_revision"] = error.current_revision
+    if operator or error.code.startswith("authorization_"):
+        result["requires_operator"] = True
+    return result
+
+
+def tool_error_message(diagnostic: Mapping[str, Any]) -> str:
+    return json.dumps(diagnostic, separators=(",", ":"), ensure_ascii=True)
