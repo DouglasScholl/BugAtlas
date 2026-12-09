@@ -60,28 +60,39 @@ async def measure(enabled: bool, calls: int) -> tuple[float, int]:
 
 async def run(repetitions: int, calls: int) -> dict[str, Any]:
     samples: dict[str, list[float]] = {"disabled": [], "enabled": []}
+    paired_differences: list[float] = []
+    paired_percentages: list[float] = []
     sizes: set[int] = set()
     for index in range(repetitions):
         order = (False, True) if index % 2 == 0 else (True, False)
+        repetition: dict[str, float] = {}
         for enabled in order:
             latency, size = await measure(enabled, calls)
-            samples["enabled" if enabled else "disabled"].append(latency)
+            mode = "enabled" if enabled else "disabled"
+            samples[mode].append(latency)
+            repetition[mode] = latency
             sizes.add(size)
+        difference = repetition["enabled"] - repetition["disabled"]
+        paired_differences.append(difference)
+        if repetition["disabled"]:
+            paired_percentages.append(difference / repetition["disabled"] * 100)
     if len(sizes) != 1:
         raise RuntimeError("Telemetry changed the returned synthetic payload.")
     disabled = statistics.median(samples["disabled"])
-    enabled = statistics.median(samples["enabled"])
+    enabled_median = statistics.median(samples["enabled"])
     return {
         "method": "official Python MCP SDK in-memory client/server; get_catalog_info",
         "calls_per_fresh_store": calls,
         "paired_repetitions": repetitions,
         "telemetry_disabled_median_ms_per_call": round(disabled, 4),
-        "telemetry_enabled_median_ms_per_call": round(enabled, 4),
-        "paired_median_difference_ms_per_call": round(enabled - disabled, 4),
+        "telemetry_enabled_median_ms_per_call": round(enabled_median, 4),
+        "paired_median_difference_ms_per_call": round(
+            statistics.median(paired_differences), 4
+        ),
         "paired_median_difference_percent": round(
-            (enabled - disabled) / disabled * 100, 2
+            statistics.median(paired_percentages), 2
         )
-        if disabled
+        if paired_percentages
         else None,
         "disabled_sample_range_ms_per_call": [
             round(min(samples["disabled"]), 4),

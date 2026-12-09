@@ -226,11 +226,13 @@ inventory did not change.
 `scripts/measure-telemetry-overhead.py --repetitions 5 --calls 20` compares the
 same `get_catalog_info` operation through the official Python SDK in-memory
 client/server with telemetry enabled and disabled, using fresh temporary stores
-and alternating run order. On Linux / CPython 3.12.14 / `mcp==1.30.0`, median
-client-call latency was 14.2948 ms disabled and 21.1394 ms enabled, a paired
-median difference of 6.8446 ms per call (+47.88%). The five-sample ranges were
-12.0001–20.3399 ms and 14.5456–23.2786 ms; they overlap. This small synthetic
-sample does not isolate causal overhead and does not model STDIO, host
+and alternating run order. Each repetition now contributes its own
+enabled-minus-disabled difference before the median is calculated. On Linux /
+CPython 3.12.14 / `mcp==1.30.0`, the five-run medians were 12.7126 ms disabled and
+14.8364 ms enabled. The median of the five paired differences was 2.0965 ms per
+call; the median of the five paired relative differences was 16.46%. Sample
+ranges were 12.0924–12.7400 ms disabled and 14.1386–15.0501 ms enabled. This small
+synthetic sample does not establish causal overhead and does not model STDIO, host
 scheduling or production load. The serialized structured result was 697 bytes
 in both modes. Do not treat the observed difference as a performance claim.
 
