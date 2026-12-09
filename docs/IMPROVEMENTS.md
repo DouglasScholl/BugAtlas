@@ -102,3 +102,25 @@ explicit acknowledgment of known unresolved work. See [lifecycle semantics](EXPL
 
 Priority, modules, compatibility, acceptance criteria and regression requirements are
 specified in the [MCP contract audit](MCP_CONTRACT_AUDIT.md#ações-corretivas-propostas-backlog-não-implementação).
+
+## Phase 09.4.10.1 — Pilot 04 retrospective
+
+The read-only audit of Pilot 04 is recorded in the [technical retrospective](PILOT_04_RETROSPECTIVE.md).
+It confirms a condition-allowlist mismatch and a missing high-level telemetry summary,
+while leaving client schema incompatibility and individual historical `explore_next`
+rejections unresolved because their request arguments were not retained. The following
+items are new proposals; they do not replace or reopen IMP-029–034.
+
+| ID | Finding | Proposed direction | Priority / dependency |
+| --- | --- | --- | --- |
+| **IMP-035** | Complex conditional initialization schema may not be represented correctly by the pilot client; four rejected starts have no retained arguments. | Validate exact schemas and requests against fixed supported clients; preserve server-side start/resume and authorization rules. | High, first; requires an approved client/version trace to confirm compatibility. |
+| **IMP-036** | Empty authorized `conditions` allows only unconditional surfaces, while the recorded condition was outside the list. | Make condition allowlisting and explicit operator scope updates clear; never infer unrestricted condition discovery. | High, second; coordinate with IMP-035/038. |
+| **IMP-037** | Observations can record spontaneous behavior without producing an eligible investigation/outcome path. | Add a provenance/evidence-backed route that remains a proposal until the relevant surface is explicitly authorized and then supports validation and outcome registration. | High; depends on IMP-036/038. |
+| **IMP-038** | Relationship-reference rules, candidate detail, null/omitted observations and revision/request-ID combinations are easy to misuse; historical arguments are unavailable. | Make cross-field rules explicit and test accepted/rejected synthetic cases over STDIO without weakening revision or provenance checks. | High; parallel to IMP-035. |
+| **IMP-039** | Sanitized URL input in `scope.environment` produces a generic validation diagnostic. | Return safe rule-category and correction guidance without echoing rejected content. | Medium; after schema/contract work (IMP-035/038). |
+| **IMP-040** | Finish report omits server telemetry despite persisted events; rejected response byte sizes are unavailable at the dispatch boundary. | Share telemetry summaries across checkpoint/report/finish and preserve explicit measurement missingness. | High; parallel to IMP-037. |
+| **IMP-041** | Successful responses total 174,708 serialized bytes; candidate, checkpoint and completion payloads merit targeted measurement. | Reduce repeat detail through compact summaries and recoverable detail/pagination while retaining authorization, eligibility, evidence and recovery context. | Medium; after IMP-037/038/040. |
+| **IMP-042** | Client compatibility and integrated behavior remain unverified on the real host. | Run a version-pinned integrated client workflow on an explicitly authorized disposable environment after the preceding work. | High, last; depends on IMP-035–041 and target approval. |
+
+Acceptance criteria, regression cases and risks for each proposal are specified in the
+retrospective roadmap. None authorizes implicit scope expansion or access to ground truth.
