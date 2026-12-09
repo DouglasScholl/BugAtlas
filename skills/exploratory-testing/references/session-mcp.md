@@ -11,6 +11,25 @@ For an ordinary multi-step exploration, use four high-level tools:
 | `record_outcomes` | `request` | Record multiple actual outcomes together, including exact executed variations, evidence handles, observations, and effort. |
 | `finish_exploration` | `request` | Validate the latest session state, checkpoint, findings, and unresolved work; resolve or acknowledge gaps intentionally. |
 
+`explore_next` is write-capable: by default, ready candidates grounded in an authorized
+opportunity may be registered and started even when `observations` is omitted or null.
+Set `register_candidates: false` to request suggestions or details without registration.
+Omitted and null observations both skip the observation write; an empty batch is invalid.
+A non-null batch needs 1–30 observations, `expected_revision`, and `request_id`. The ID
+is only for observation writes and must be omitted when there is no batch. An optional
+revision without a batch is checked before planning. `focus` affects planning, and
+`remaining_budget` defaults to three shortlisted candidates; omit it for
+`detail_candidate_id`.
+
+First request a shortlist, then retrieve detail with one of its current-session IDs in a
+separate call. Do not combine detail and observations. Only a persisted in-progress
+investigation has `outcome_eligible: true`. Relationship keys refer to observations in
+the same batch; use returned same-session observation IDs for earlier batches.
+Evidence-backed relationship provenance requires references. An uncited inferred
+relationship needs explicit confidence and remains an inference. If a batch commits but
+planning or registration then fails, use the reported committed revision and retry
+without resubmitting observations.
+
 Read the live tool schemas when needed; they define exact field names, limits and enums. Do not query the catalog or inspect every schema by default. Do not use low-level tools to recreate a normal high-level workflow.
 
 The published `start_exploration` schema keeps one typed request object and describes

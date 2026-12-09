@@ -178,3 +178,38 @@ browser connection, filesystem access or persisted path mapping is added.
 `explore_next` now applies the adaptive ranking described in [the planner contract](HYPOTHESIS_PLANNER.md#adaptive-planning-and-recorded-variation-outcomes-phase-09465), using persisted outcomes and variation lineage without adding a public tool. Default shortlist size remains three; explicit larger limits are honored up to 20. Selection reasons are included per candidate. Coverage remains available from the existing coverage tool with additive independent dimensions and explicit unknown areas.
 
 The workflow does not execute browser steps or claim direct visibility into Playwright interactions. Runtime observations are agent reported and count against the same browser-call budget as other inspection calls. Generated investigations retain bounded variation IDs and relationship links in their existing persisted records. Outcome writes continue to be transactional and idempotent. The fictional development and held-out comparisons are documented in [evaluation notes](../evaluation/adaptive/README.md); they do not show real-world defect discovery improvement.
+
+## `explore_next` invocation semantics (IMP-038)
+
+The tool remains annotated as write-capable. Its compatible default,
+`register_candidates: true`, may register and start ready candidates tied to already
+authorized opportunities even when `observations` is omitted or null. Set it to `false`
+for recommendations or candidate detail without investigation registration. A detail
+request never registers candidates.
+
+Omitted observations and explicit `null` both skip observation persistence. An empty
+batch is invalid. A non-null batch must contain 1–30 observations and requires both
+`expected_revision` and `request_id`; the ID is reserved for observation-write replay and
+is rejected when no non-null batch is supplied. If present without a batch,
+`expected_revision` is checked before planning. Omitting it keeps existing automatic
+registration calls valid. `focus` changes planning; `remaining_budget` defaults to three
+and applies to a shortlist, not a single detail request.
+
+Use a candidate ID returned by the current session. Request details in a later call and
+omit `remaining_budget`; do not combine detail with an observation batch. This avoids
+committing observations and then failing because a requested detail is no longer
+available. Diagnostics distinguish malformed, unknown, obsolete and currently
+unavailable candidates when that distinction is supported by session state. An
+investigation ID appears only for a persisted investigation, and outcome eligibility is
+true only while that investigation is in progress.
+
+Observed, stated-requirement, hypothesis and unknown relationships require observation
+references. Keys refer only to the submitted batch; use stable same-session IDs for
+earlier observations. An uncited inferred relationship requires explicit confidence and
+remains an inference. Invalid references are checked before writing where possible and
+are revalidated inside the session transaction.
+
+Observation storage and planning/registration are separate operations. If a later step
+fails after the batch committed, the diagnostic states the committed revision and says to
+retry planning without resubmitting observations. Exact batch retries keep the same
+request ID and use the existing receipt ledger; stale revisions fail before planning.

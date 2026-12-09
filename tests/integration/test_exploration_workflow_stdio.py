@@ -1554,3 +1554,204 @@ def test_fictional_cross_domain_lifecycles_persist_zero_defect_results(
         )
 
     asyncio.run(exercise())
+
+
+def test_explore_next_recommend_detail_register_journey_over_stdio(
+    tmp_path: Path,
+) -> None:
+    """An agent can inspect a suggestion before opting into persisted work."""
+
+    async def exercise() -> None:
+        WORKFLOW_METRICS.update(
+            calls=0,
+            request_bytes=0,
+            response_bytes=0,
+            rejected=0,
+            intentional_negative_tests=0,
+            unexpected_rejections=0,
+            recovery_attempts=0,
+            latency_ms=0.0,
+        )
+        transport, client = await _connect(tmp_path)
+        try:
+            started = await _call(
+                client,
+                "start_exploration",
+                {
+                    "request": {
+                        "objective": "Explore a fictional ticket title editor.",
+                        "request_id": "imp038-journey-start",
+                        "scope": {
+                            "environment": "fictional helpdesk fixture",
+                            "statement": "Read and edit synthetic ticket titles.",
+                            "targets": [
+                                {
+                                    "label": "Ticket editor",
+                                    "components": ["title field"],
+                                    "operations": ["edit"],
+                                    "opportunities": [
+                                        {
+                                            "component": "title field",
+                                            "operation": "edit",
+                                        }
+                                    ],
+                                }
+                            ],
+                        },
+                        "initial_observations": {
+                            "observations": [
+                                {
+                                    "key": "title",
+                                    "kind": "attribute",
+                                    "subject": "The title field shows a draft title.",
+                                    "target": "Ticket editor",
+                                    "component": "title field",
+                                    "operation": "edit",
+                                    "entity_id": "synthetic-ticket-038",
+                                    "attribute": "title",
+                                    "value": "Draft",
+                                    "evidence": ["fixture-title-before"],
+                                    "dimensions": [
+                                        {
+                                            "name": "title",
+                                            "supported_values": ["Draft", "Final"],
+                                        }
+                                    ],
+                                },
+                                {
+                                    "key": "save",
+                                    "kind": "operation",
+                                    "subject": "Save the synthetic title.",
+                                    "target": "Ticket editor",
+                                    "component": "title field",
+                                    "operation": "edit",
+                                    "entity_id": "synthetic-ticket-038",
+                                    "evidence": ["fixture-save"],
+                                },
+                            ],
+                            "relationships": [
+                                {
+                                    "kind": "operation_sequence",
+                                    "observation_keys": ["title", "save"],
+                                    "description": "Saving should retain the reported title.",
+                                    "provenance": "observed",
+                                }
+                            ],
+                        },
+                    }
+                },
+            )
+            session_id = started["session_id"]
+            recommendation = await _call(
+                client,
+                "explore_next",
+                {
+                    "request": {
+                        "session_id": session_id,
+                        "expected_revision": started["revision"],
+                        "register_candidates": False,
+                    }
+                },
+            )
+            ready = [
+                item
+                for item in recommendation["candidates"]
+                if item["state"] == "ready"
+            ]
+            assert ready, recommendation
+            assert all(item["investigation_id"] is None for item in ready)
+            assert all(item["outcome_eligible"] is False for item in ready)
+            assert recommendation["revision"] == started["revision"]
+            with sqlite3.connect(tmp_path / "sessions.sqlite3") as db:
+                assert (
+                    db.execute(
+                        "SELECT count(*) FROM investigations WHERE session_id = ?",
+                        (session_id,),
+                    ).fetchone()[0]
+                    == 0
+                )
+
+            candidate_id = ready[0]["id"]
+            detail = await _call(
+                client,
+                "explore_next",
+                {
+                    "request": {
+                        "session_id": session_id,
+                        "detail_candidate_id": candidate_id,
+                        "register_candidates": False,
+                    }
+                },
+            )
+            assert detail["detail"]["id"] == candidate_id
+            assert detail["detail"]["procedure"]
+            assert detail["detail_investigation_id"] is None
+
+            registered = await _call(
+                client,
+                "explore_next",
+                {
+                    "request": {
+                        "session_id": session_id,
+                        "expected_revision": detail["revision"],
+                        "register_candidates": True,
+                    }
+                },
+            )
+            eligible = [
+                item for item in registered["candidates"] if item["outcome_eligible"]
+            ]
+            assert eligible, registered
+            assert all(item["investigation_id"].startswith("INV-") for item in eligible)
+            assert all(
+                item["lifecycle"] == "registered_in_progress" for item in eligible
+            )
+            revision_after_registration = registered["revision"]
+
+            retry_arguments = {
+                "request": {
+                    "session_id": session_id,
+                    "expected_revision": detail["revision"],
+                    "register_candidates": True,
+                }
+            }
+            retry_started = time.perf_counter()
+            retry = await client.call_tool("explore_next", retry_arguments)
+            _measure(
+                retry_arguments,
+                retry,
+                (time.perf_counter() - retry_started) * 1000,
+                intentional_negative=True,
+            )
+            assert retry.isError
+            assert "revision_conflict" in str(retry.content)
+            with sqlite3.connect(tmp_path / "sessions.sqlite3") as db:
+                current_revision = db.execute(
+                    "SELECT revision FROM sessions WHERE id = ?", (session_id,)
+                ).fetchone()[0]
+                registered_count = db.execute(
+                    "SELECT count(*) FROM investigations WHERE session_id = ?",
+                    (session_id,),
+                ).fetchone()[0]
+            assert current_revision == revision_after_registration
+            assert registered_count == len(eligible)
+            assert WORKFLOW_METRICS["calls"] == 5
+            assert WORKFLOW_METRICS["rejected"] == 1
+            assert WORKFLOW_METRICS["unexpected_rejections"] == 0
+            assert WORKFLOW_METRICS["recovery_attempts"] == 0
+            print(
+                "IMP038_MCP_METRICS "
+                + json.dumps(
+                    {**WORKFLOW_METRICS, "low_level_fallback_calls": 0},
+                    sort_keys=True,
+                )
+            )
+            with sqlite3.connect(tmp_path / "sessions.sqlite3") as db:
+                assert db.execute(
+                    "SELECT count(*) FROM investigations WHERE session_id = ?",
+                    (session_id,),
+                ).fetchone()[0] == len(eligible)
+        finally:
+            await _close(transport, client)
+
+    asyncio.run(exercise())

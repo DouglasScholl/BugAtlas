@@ -27,6 +27,11 @@ The [runtime observability reference](../skills/context-analysis/references/runt
 
 The recommended persistent-session sequence is `start_exploration` → observe through authorized host tools → `explore_next` → focused experiments → batched `record_outcomes` → `finish_exploration`. Observe first, submit meaningful batches, and request only the candidate detail or report pages needed for a decision. Use low-level MCP tools for a specific need the high-level workflow does not cover. No agent needs every skill or every available tool.
 
+`explore_next` can register and start eligible investigations even when no observation
+batch is supplied. Keep its compatible default when that transition is intended; set
+`register_candidates: false` for recommendation/detail calls without investigation
+registration. Omitted and null observations both skip only observation persistence.
+
 Establish authorized target, operations, data, exclusions and stop conditions. Separate browser-interaction budget, BugAtlas administrative calls and estimated effort units. Normal synthetic create/edit/form submission/simulated workflow transitions are permitted in a disposable test environment when explicitly authorized; this does not authorize deletion, real external effects or controlled interruption.
 
 Keep observations, stated requirements, inferences, hypotheses, unknowns and exclusions distinct. Test business invariants only when their rules are observed or stated. A successful basic operation supplies context, not closure. Passing one value covers only that executed condition. Adapt after results, preserve suspicious reproduction capacity, and report independent coverage dimensions with their limits. Zero confirmed defects is valid.

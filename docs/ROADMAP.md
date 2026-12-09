@@ -37,8 +37,8 @@ The GitHub repository must stay private until the project owner explicitly autho
 | 09.4.10.1 | Pilot 04 Technical Retrospective (TASK-034) | Read-only, evidence-driven review of initialization, explicit authorization, discovery lifecycle, `explore_next`, telemetry and payload efficiency. Deliver findings and an ordered implementation roadmap; no runtime changes. See [retrospective](PILOT_04_RETROSPECTIVE.md) and [new IMP proposals](IMPROVEMENTS.md#phase-094101--pilot-04-retrospective). |
 | 09.4.10.2 | Client-Compatible Schemas (IMP-035) | Simplify high-level initialization schemas, share typed sanitization definitions and preserve authoritative server validation. Validate with official SDK STDIO; actual Codex representation and autonomous reliability remain pending. |
 | 09.4.10.3 | Authorized Condition Discovery (IMP-036) | Add explicit default-off per-target functional condition discovery, bounded by existing targets/components/operations and structured exclusions; preserve manifests, digests, old sessions and compact MCP schemas. See [ADR 0027](decisions/0027-authorized-condition-discovery.md). |
-| 09.4.10.4 | Spontaneous Investigation Registration (IMP-037) | Provide a provenance- and evidence-backed route from discovery to validated, explicitly authorized investigation and outcome. |
-| 09.4.10.5 | `explore_next` Contract Reliability (IMP-038) | Specify and regress empty relationship references, candidate detail, omitted/null observations, and revision/request ID combinations. |
+| 09.4.10.4 | `explore_next` Contract Reliability (IMP-038) | Clarify recommendation, observation-write, detail and registration semantics; validate relationship references; preserve revisions, idempotency, authorization and recovery. |
+| 09.4.10.5 | Spontaneous Investigation Registration (IMP-037) | Provide a provenance- and evidence-backed route from discovery to validated, explicitly authorized investigation and outcome. Planned; not implemented in Phase 09.4.10.4. |
 | 09.4.10.6 | Actionable Sanitization Diagnostics (IMP-039) | Explain safe validation categories and corrections without returning rejected content. |
 | 09.4.10.7 | Telemetry Consistency (IMP-040) | Align summaries across high-level finish and session reports, and preserve unavailable response-size measurements. |
 | 09.4.10.8 | Response Efficiency (IMP-041) | Measure and reduce repeated candidate/checkpoint detail while retaining authorization, lifecycle, evidence and recovery context. |
@@ -98,5 +98,6 @@ Phase 09.4.10.1 (TASK-034) audits Pilot 04 records read-only and creates proposa
 The technical retrospective distinguishes confirmed causes from client/host hypotheses and
 unresolved historical requests. Phase 09.4.10.2 (TASK-035) implements the contract
 simplification and local SDK/STDIO validation; it does not establish real Codex compatibility.
-Phase 09.4.10.3 implements explicit condition discovery and scoped diagnostics; later
-09.4.10 phases remain planned follow-up work.
+Phase 09.4.10.3 implements explicit condition discovery and scoped diagnostics. Phase
+09.4.10.4 implements IMP-038 contract reliability. IMP-037 spontaneous investigation
+registration and the remaining 09.4.10 phases remain planned follow-up work.

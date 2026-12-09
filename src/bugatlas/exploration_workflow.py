@@ -8,6 +8,7 @@ import re
 import unicodedata
 from collections.abc import Callable, Iterator
 from contextlib import contextmanager
+from contextvars import ContextVar
 from functools import cache
 from typing import Annotated, Literal
 
@@ -289,18 +290,44 @@ class StartResponse(Contract):
 
 
 class ExploreNext(Contract):
+    """Plan from the saved session and optionally write observations/register work."""
+
     session_id: SessionID
-    expected_revision: int | None = Field(default=None, ge=1, le=501)
+    expected_revision: int | None = Field(
+        default=None,
+        ge=1,
+        le=501,
+        description="Required with observation writes; otherwise, when supplied, it must match the current revision.",
+    )
     request_id: (
         Annotated[str, StringConstraints(pattern=r"^[A-Za-z0-9][A-Za-z0-9_-]{0,99}$")]
         | None
-    ) = None
-    observations: ObservationInput | None = None
-    focus: Text | None = None
-    remaining_budget: SmallLimit = 3
+    ) = Field(
+        default=None,
+        description="Required for a non-null observation batch; omit when observations are omitted or null.",
+    )
+    observations: ObservationInput | None = Field(
+        default=None,
+        description="Omitted or null means no write. A batch needs 1–30 observations, expected_revision, and request_id.",
+    )
+    focus: Text | None = Field(
+        default=None,
+        description="Planning focus; affects recommendations and detail lookup, not authorization.",
+    )
+    remaining_budget: SmallLimit = Field(
+        default=3,
+        description="Shortlist size and registration cap (1–20); omit for detail requests.",
+    )
+    register_candidates: bool = Field(
+        default=True,
+        description="Default true preserves automatic registration of ready candidates on authorized opportunities. False returns suggestions without registering investigations.",
+    )
     detail_candidate_id: (
         Annotated[str, StringConstraints(pattern=r"^HYP-[0-9a-f]{24}$")] | None
-    ) = None
+    ) = Field(
+        default=None,
+        description="Retrieve details for a current-session shortlist ID; do not combine with observations or remaining_budget.",
+    )
 
     @model_validator(mode="after")
     def write_revision(self) -> ExploreNext:
@@ -312,6 +339,17 @@ class ExploreNext(Contract):
             )
         if self.observations is None and self.request_id is not None:
             raise ValueError("Omit request_id when no observation batch is supplied.")
+        if self.observations is not None and self.detail_candidate_id is not None:
+            raise ValueError(
+                "Do not combine observations with detail_candidate_id. Record the batch first, then request details using a candidate ID returned at the committed revision."
+            )
+        if (
+            self.detail_candidate_id is not None
+            and "remaining_budget" in self.model_fields_set
+        ):
+            raise ValueError(
+                "remaining_budget controls shortlist size and does not apply to detail_candidate_id requests; omit it when retrieving one candidate."
+            )
         return self
 
 
@@ -785,12 +823,24 @@ def register_exploration_tools(
 ) -> None:
     service = cache(factory)
     hypothesis_planner = HypothesisPlanner(engine)
+    committed_observation_revision: ContextVar[int | None] = ContextVar(
+        "explore_next_committed_observation_revision", default=None
+    )
 
     @contextmanager
     def configured() -> Iterator[SessionService]:
+        token = committed_observation_revision.set(None)
         try:
             yield service()
         except SessionError as error:
+            committed = committed_observation_revision.get()
+            if committed is not None:
+                raise ToolError(
+                    "partial_exploration: the observation batch is committed at "
+                    f"revision {committed}, but planning or registration failed "
+                    f"({error.code}). Do not resubmit the batch; call explore_next "
+                    "without observations at the committed revision to recover."
+                ) from None
             guidance = {
                 "authorization_ambiguous": "Resolve restriction-like narrative explicitly and represent each prohibition in structured exclusions before retrying.",
                 "authorization_conflict": "Review allowed and excluded scope entries; remove the conflict only after clarifying the authorized scope.",
@@ -798,6 +848,12 @@ def register_exploration_tools(
                 "authorization_provenance_altered": "Recover the original authorization manifest and resolve the digest mismatch before resuming.",
                 "revision_conflict": "Read the current session revision and rebuild the request from current state.",
                 "investigation_not_found": "Use an investigation_id or candidate id returned by this session only when its response says outcome_eligible=true; register a ready candidate before recording an outcome.",
+                "candidate_unknown": "Use a candidate ID returned by this session's current explore_next response.",
+                "candidate_obsolete": "Request a fresh shortlist at the current revision; this earlier candidate's full detail cannot be recovered.",
+                "candidate_unavailable": "Refresh the shortlist and use a candidate in an actionable state.",
+                "relationship_evidence_required": "Cite same-batch observation_keys or saved same-session observation_ids; an uncited relationship must be explicitly inferred with confidence.",
+                "relationship_confidence_required": "Set confidence to low, medium, or high for inferred relationships.",
+                "invalid_relationship_reference": "Use keys from this batch or stable observation IDs returned for this same session.",
                 "invalid_transition": "Start the registered investigation before recording its outcome.",
                 "invalid_finding": "Record a valid result first, then use only evidence handles saved for that investigation and copy its oracle_source exactly.",
                 "out_of_scope": "Keep the observation within the saved authorized target, component and operation scope; new authorization requires an explicit scope update by the operator.",
@@ -812,6 +868,14 @@ def register_exploration_tools(
             )
             raise ToolError(f"{error.code}: {guidance}") from None
         except ValidationError as error:
+            committed = committed_observation_revision.get()
+            if committed is not None:
+                raise ToolError(
+                    "partial_exploration: the observation batch is committed at "
+                    f"revision {committed}, but later response construction failed. "
+                    "Do not resubmit the batch; call explore_next without "
+                    "observations at the committed revision to recover."
+                ) from None
             issues = error.errors(include_input=False)
             details = []
             for issue in issues[:8]:
@@ -836,10 +900,21 @@ def register_exploration_tools(
                     if key in context:
                         expected.append(f"{label} {context[key]}")
                 kind = str(issue.get("type", "invalid"))
+                validation_context = issue.get("ctx", {})
+                validation_context = (
+                    validation_context if isinstance(validation_context, dict) else {}
+                )
+                validation_error = validation_context.get("error")
+                specific_reason = (
+                    str(validation_error)
+                    if isinstance(validation_error, ValueError)
+                    else None
+                )
                 reason = (
                     "Required field is missing."
                     if kind == "missing"
-                    else "Use an accepted value and preserve the documented constraints."
+                    else specific_reason
+                    or "Use an accepted value and preserve the documented constraints."
                 )
                 details.append(
                     {
@@ -861,6 +936,18 @@ def register_exploration_tools(
                     separators=(",", ":"),
                 )
             ) from None
+        except Exception as error:
+            committed = committed_observation_revision.get()
+            if committed is not None:
+                raise ToolError(
+                    "partial_exploration: the observation batch is committed at "
+                    f"revision {committed}, but a later step failed "
+                    f"({type(error).__name__}). Do not resubmit the batch; call "
+                    "explore_next without observations at the committed revision."
+                ) from None
+            raise
+        finally:
+            committed_observation_revision.reset(token)
 
     @app.tool(annotations=WRITE)
     def start_exploration(request: StartExploration) -> StartResponse:
@@ -978,11 +1065,62 @@ def register_exploration_tools(
 
     @app.tool(annotations=WRITE)
     def explore_next(request: ExploreNext) -> ExploreResponse:
-        """Record an optional observation batch and return up to three grounded candidates."""
+        """Record observations, request recommendations/details, and optionally register ready work.
+
+        ``register_candidates`` defaults to true for compatibility with the earlier
+        workflow. Set it false when the call should recommend only. Observation writes
+        always require the current expected revision and a stable request ID.
+        """
         with configured() as sessions:
+            initial_revision = sessions.show(request.session_id).revision
+            if (
+                request.expected_revision is not None
+                and request.expected_revision != initial_revision
+            ):
+                raise SessionError(
+                    "revision_conflict",
+                    f"Expected revision {request.expected_revision}, but the current revision is {initial_revision}; refresh and rebuild the request.",
+                )
             if request.observations is not None:
                 header = sessions.snapshot(request.session_id).session
                 payload = _observations(request.observations, header.scope)
+                known_observation_ids = {
+                    item.id
+                    for item in sessions.observation_snapshot(
+                        request.session_id
+                    ).observations
+                }
+                batch_keys = {
+                    item.key for item in payload.observations if item.key is not None
+                }
+                for relationship in payload.relationships:
+                    if (
+                        not relationship.observation_keys
+                        and not relationship.observation_ids
+                        and relationship.provenance != "inferred"
+                    ):
+                        raise SessionError(
+                            "relationship_evidence_required",
+                            "This relationship provenance requires evidence references. Cite observation_keys from this batch or observation_ids from this session; use inferred provenance with confidence only for an inference.",
+                        )
+                    if (
+                        relationship.provenance == "inferred"
+                        and relationship.confidence is None
+                    ):
+                        raise SessionError(
+                            "relationship_confidence_required",
+                            "Inferred relationships require an explicit low, medium, or high confidence value.",
+                        )
+                    if not set(relationship.observation_keys) <= batch_keys:
+                        raise SessionError(
+                            "invalid_relationship_reference",
+                            "Relationship observation_keys must name observations in this batch. Use observation_ids for saved observations.",
+                        )
+                    if not set(relationship.observation_ids) <= known_observation_ids:
+                        raise SessionError(
+                            "invalid_relationship_reference",
+                            "Relationship observation_ids must belong to this session. Retrieve recent observation_references and use one of those IDs.",
+                        )
                 payload = payload.model_copy(
                     update={
                         "expected_revision": request.expected_revision,
@@ -991,6 +1129,7 @@ def register_exploration_tools(
                 )
                 receipt = sessions.record_observations(request.session_id, payload)
                 revision = receipt.revision
+                committed_observation_revision.set(revision)
             else:
                 revision = sessions.show(request.session_id).revision
             snapshot = sessions.observation_snapshot(request.session_id)
@@ -1066,9 +1205,24 @@ def register_exploration_tools(
                     None,
                 )
                 if detail is None:
+                    if any(
+                        item.id == request.detail_candidate_id
+                        for item in plan.candidates
+                    ):
+                        code = "candidate_unavailable"
+                        message = "The candidate is known to this plan but is not currently available for detail. Refresh the shortlist and use an actionable candidate ID."
+                    elif any(
+                        item.spec.source.hypothesis_id == request.detail_candidate_id
+                        for item in planning_bundle.investigations
+                    ):
+                        code = "candidate_obsolete"
+                        message = "This candidate belongs to an earlier planning context and its full detail is no longer recoverable. Request a fresh shortlist at the current revision."
+                    else:
+                        code = "candidate_unknown"
+                        message = "No candidate with this ID is known in the current session. Copy a candidate ID returned by this session's current explore_next response."
                     raise SessionError(
-                        "candidate_not_found",
-                        "That candidate is no longer available at the current observation revision; request a fresh shortlist.",
+                        code,
+                        message,
                     )
             selected = () if detail else actionable[: request.remaining_budget]
             latest = sessions.snapshot(request.session_id)
@@ -1088,7 +1242,7 @@ def register_exploration_tools(
                     execution_budget.interactions,
                 )
             )
-            for candidate in selected:
+            for candidate in selected if request.register_candidates else ():
                 if not registration_budget_available:
                     break
                 if candidate.state != "ready":
@@ -1283,6 +1437,8 @@ def register_exploration_tools(
                     if latest.session.status in {"created", "paused"}
                     else "Inspect the requested candidate procedure, then record its outcome."
                     if detail
+                    else "Review the suggestions; no investigation was registered. Set register_candidates=true on an authorized workflow call if registration is intended."
+                    if not request.register_candidates
                     else (
                         "The declared investigation budget is reached; review these suggestions and authorize more work only if appropriate."
                         if not registration_budget_available

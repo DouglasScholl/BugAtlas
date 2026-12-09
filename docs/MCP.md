@@ -155,7 +155,7 @@ do not connect to or control a browser.
 | Tool | Contract |
 | --- | --- |
 | `start_exploration` | Start requires objective, explicit `scope` (`environment`, authorization `statement`, and one or more targets with human-readable `label`, components and operations), and stable `request_id`; budget/context/initial observations are optional. `mode` defaults to `start`. Resume requires `mode="resume"` and `resume_session_id`, optionally `expected_authorization_digest`, and rejects start-only fields. The flat schema describes both modes; runtime validation enforces their different field sets. Restriction-like narrative needs caller resolution; `discover_components` and `discover_conditions` are independent per-target opt-ins. Returns a content digest, not proof of approval. |
-| `explore_next` | `request` with session ID, optional expected revision and request ID plus a batch of observations, optional focus and remaining candidate budget. Returns observation counts, up to twelve compact stable observation references for later relationships, discovery guidance when the shortlist is absent/insufficient, and up to three compact candidates by default. Supply `detail_candidate_id` to recover the complete candidate record. |
+| `explore_next` | `request` with session ID, optional observation batch, revision, planning focus and shortlist budget. Omission/null skips observation persistence. By default it may register and start ready candidates linked to authorized opportunities; set `register_candidates: false` for suggestions/details without investigation registration. |
 | `record_outcomes` | `request` with session ID, expected revision, request ID and 1–20 outcomes. Each item identifies one in-progress persisted investigation, by `investigation_id`, or a same-session `candidate_id` whose response has `outcome_eligible: true`. Items carry outcome, observations, evidence handles, executed variations, interactions, effort, and optional validated defect report. A batch commits in one revision or rolls back in full. |
 | `finish_exploration` | `request` with session ID, expected revision and request ID, with optional `complete`, pagination, and `acknowledge_unresolved`. Validates session consistency and returns a compact checkpoint/report, findings and a paged unresolved list. Known unresolved work requires explicit acknowledgment for completion; unknown functionality alone does not prevent early completion. |
 
@@ -185,6 +185,41 @@ appropriate oracle.
 Every write uses expected revisions and request IDs. For an exact retry, resend the
 identical request with the same ID. After a revision conflict, read the current
 checkpoint, reconcile the work, then submit a new intentional request ID. Tool errors
+name safe field paths and the reason; correct the request before retrying. Candidate
+`explore_next` is annotated as a write because its compatible default may register
+investigations even when no observation batch is present. `register_candidates: false`
+suppresses that side effect. Omitted and explicit `null` observations both mean no
+observation write; they do not by themselves make the whole call read-only. A non-null
+batch must contain 1–30 observations and requires both `expected_revision` and
+`request_id`. The request ID belongs to that observation write and must be omitted when
+observations are omitted or null. If supplied without a batch, `expected_revision` is
+checked before planning. A detail request uses a `HYP-` ID returned by the current
+session; do not combine it with observations or an explicit `remaining_budget`. Record
+observations first, then retrieve detail in a separate call at the committed revision.
+`focus` changes the planning query; `remaining_budget` (1–20, default 3) caps the
+shortlist and automatic registrations.
+
+Relationship references preserve provenance: `observed`, `stated_requirement`,
+`hypothesis`, and `unknown` require same-batch `observation_keys` and/or saved,
+same-session `observation_ids`. Batch keys cannot point to earlier batches; use a stable
+ID returned in `observation_references` for that. `inferred` relationships can have no
+references only when an explicit confidence is supplied; this records an inference and
+does not create an observation. Empty or foreign references are rejected before writing
+when their invalidity is knowable from the current snapshot; the service checks them
+again inside its transaction.
+
+If observation persistence succeeds but later planning or registration fails, the error
+identifies the committed revision. Do not resubmit the batch: call `explore_next`
+without observations at that revision. Revision conflicts reject stale requests before
+planning. Exact observation retries use the same request ID and batch and replay the
+saved receipt without duplicating observations. Candidate details distinguish malformed
+IDs, IDs unknown to the session, stale candidates from an earlier context, and candidates
+known but currently unavailable where that distinction can be established. Only a
+persisted in-progress investigation is outcome-eligible.
+
+Observation writes require an expected revision and request ID. For an exact retry,
+resend the identical batch with the same ID. After a revision conflict, read the
+current checkpoint, reconcile the work, then submit a new intentional request ID. Tool errors
 name safe field paths and the reason; correct the request before retrying. Candidate
 detail is recovered by stable ID, and report/unresolved pagination uses explicit
 `offset`, `limit` and `*_has_more` fields. Structured output schemas are discoverable

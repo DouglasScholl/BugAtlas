@@ -453,3 +453,12 @@ Use the [handoff template](../../templates/HANDOFF.md) to record a transfer. Kee
 - Delivery — implementation commit `d1aea61ea75172f03a756acdb7ebf8a2af7d19ea` and review-fix commit `3968caa42da89a66d8bafab3731c06f14dceafe5` are pushed to [PR #39](https://github.com/DouglasScholl/BugAtlas/pull/39). Both review threads are resolved.
 - Pending — independent review and any follow-up fixes. Do not merge. GitHub Actions is owner-disabled; no hosted status or independent review is claimed. Actual Codex client representation was not verified.
 - Next — review PR diff, address automated or human review findings, and keep bounded policy/digest/backward compatibility checks intact.
+
+## TASK-037 — `explore_next` contract reliability
+
+- Objective — deliver Phase 09.4.10.4 / IMP-038 only. Improve predictable invocation, relationship validation, candidate retrieval, mutation recovery and response/request efficiency while preserving bounded authorization, provenance and idempotency.
+- Base/branch — latest fetched `origin/main` at PR #39 merge `bc8e622`; `feat/imp-038-explore-next`.
+- Decision — retain the existing typed four-tool contract and add default-on `register_candidates` for backward compatibility. Set it false to return a recommendation without creating investigations. Keep observation writes requiring revision plus request ID; enforce supplied revision on no-write requests. Reject detail requests combined with fields that can mutate or alter shortlist planning. Validate relationship references before writing.
+- Evidence limits — Pilot 04 rejection arguments are unavailable. Reproduced validation failures use generic fictional fixtures and temporary SQLite; they are not attributed to historical calls. No historical DB or Almost Works data was inspected.
+- Validation — full suite 411 passed; Ruff, Mypy, template, Skills, knowledge/rules, hypothesis smoke, wheel/sdist and isolated distribution smoke passed. Schema grew 990 bytes (+3.2%); full byte/call measures are in [baseline](../MCP_CONTRACT_REGRESSION_BASELINE.md#phase-094104--imp-038-explore_next-contract-reliability) and [checkpoint](CHECKPOINTS.md).
+- Next — run `git diff --check`, inspect staged changes, make a conventional commit without AI co-authorship, push and open a private PR for independent review. Keep PR unmerged. Hosted CI is owner-disabled and actual Codex-client compatibility remains unverified. IMP-037 stays planned and out of scope.
