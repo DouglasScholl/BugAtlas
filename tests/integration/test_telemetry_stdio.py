@@ -290,6 +290,7 @@ def test_imp040_synthetic_journey_reconciles_inflight_and_final_events(
                         "expected_revision": started.structuredContent["revision"],
                         "request_id": "imp040-observation",
                         "register_candidates": False,
+                        "response_profile": "compact",
                         "observations": {
                             "observations": [
                                 {
@@ -306,6 +307,8 @@ def test_imp040_synthetic_journey_reconciles_inflight_and_final_events(
                 },
             )
             assert not observed.isError, observed.content
+            assert observed.structuredContent["response_profile"] == "compact"
+            assert observed.structuredContent["authorization_digest"]
             observation_id = observed.structuredContent["observation_references"][0][
                 "id"
             ]
@@ -442,6 +445,16 @@ def test_imp040_synthetic_journey_reconciles_inflight_and_final_events(
     assert sum(row[0] == "accepted" for row in rows) == 7
     assert sum(row[0] == "rejected" for row in rows) == 3
     assert all(row[3] is not None for row in rows)
+    compact_call_index = next(
+        index
+        for index, (name, arguments, _response) in enumerate(physical_calls)
+        if name == "explore_next"
+        and arguments["request"].get("response_profile") == "compact"
+    )
+    # Persisted telemetry measures FastMCP's dispatch object; the SDK result below
+    # is a different boundary and its bytes are measured independently by workflow tests.
+    assert rows[compact_call_index][4] is not None
+    assert rows[compact_call_index][5] is None
     assert sum(row[4] is not None for row in rows) == 7
     assert rows[0][1] == "validation_error"
     assert rows[0][2] is None

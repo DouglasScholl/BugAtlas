@@ -9,7 +9,7 @@ from collections.abc import Callable, Iterator
 from contextlib import contextmanager
 from contextvars import ContextVar
 from functools import cache
-from typing import Annotated, Any, Literal
+from typing import Annotated, Any, Literal, cast
 
 from mcp.server.fastmcp import FastMCP
 from mcp.server.fastmcp.exceptions import ToolError
@@ -21,6 +21,7 @@ from pydantic import (
     Field,
     StringConstraints,
     ValidationError,
+    model_serializer,
     model_validator,
 )
 
@@ -48,6 +49,7 @@ from .sessions.models import (
     BudgetStatus,
     CreateSession,
     EvidenceID,
+    ExplorationLifecycle,
     HypothesisSource,
     Investigation,
     InvestigationID,
@@ -321,6 +323,10 @@ class ExploreNext(Contract):
     """Plan from the saved session and optionally write observations/register work."""
 
     session_id: SessionID
+    response_profile: Literal["standard", "compact"] = Field(
+        default="standard",
+        description="standard preserves the complete legacy result; compact returns a typed brief and declares omitted sections. Retrieve a selected candidate with detail_candidate_id.",
+    )
     expected_revision: int | None = Field(
         default=None,
         ge=1,
@@ -401,6 +407,10 @@ class ExploreNext(Contract):
 
 class CandidateBrief(Contract):
     id: HypothesisID
+    origin: str | None = Field(
+        default=None,
+        description="Candidate source category; present in the compact profile.",
+    )
     strategy: str
     investigation_id: InvestigationID | None = Field(
         default=None,
@@ -441,6 +451,10 @@ class CandidateBrief(Contract):
     uncertainty: str
     effort: str
     selection_reasons: tuple[str, ...] = ()
+    variation_count: int | None = Field(
+        default=None,
+        description="Number of planned variation examples omitted from a compact brief.",
+    )
 
 
 class ObservationReference(Contract):
@@ -454,9 +468,16 @@ class ObservationReference(Contract):
 
 
 class ExploreResponse(Contract):
+    response_profile: Literal["standard", "compact"] = "standard"
     session_id: SessionID
     revision: int
     planning_revision: int
+    lifecycle_state: SessionStatus | None = None
+    authorization_digest: str | None = None
+    authorization_scope: SessionScope | None = None
+    condition_discovery_authorized: bool = False
+    lifecycle: ExplorationLifecycle | None = None
+    budget: BudgetStatus | None = None
     observation_count: int
     relationship_count: int
     candidates: tuple[CandidateBrief, ...]
@@ -476,6 +497,30 @@ class ExploreResponse(Contract):
         description="Deterministic guidance to observe and map already authorized functionality when registered candidates are absent or insufficient.",
     )
     next_action: str
+    omitted_sections: tuple[str, ...] = Field(
+        default=(),
+        description="Sections intentionally omitted from a compact shortlist; empty in the standard profile.",
+    )
+
+    @model_serializer(mode="wrap")
+    def response_profile_fields(self, handler: Callable[[Any], Any]) -> dict[str, Any]:
+        result = cast(dict[str, Any], handler(self))
+        if self.response_profile == "standard":
+            for key in (
+                "response_profile",
+                "lifecycle_state",
+                "authorization_digest",
+                "authorization_scope",
+                "condition_discovery_authorized",
+                "lifecycle",
+                "budget",
+                "omitted_sections",
+            ):
+                result.pop(key, None)
+            for candidate in result.get("candidates", []):
+                candidate.pop("origin", None)
+                candidate.pop("variation_count", None)
+        return result
 
 
 class OutcomeBatchInput(Contract):
@@ -756,6 +801,7 @@ def _brief(
     )
     return CandidateBrief(
         id=candidate.id,
+        origin=candidate.source,
         strategy=candidate.strategy,
         investigation_id=investigation_id,
         state=candidate.state,
@@ -775,6 +821,75 @@ def _brief(
         uncertainty=candidate.oracle_uncertainty,
         effort=candidate.effort,
         selection_reasons=candidate.ranking_signals[-4:],
+        variation_count=len(candidate.variations.cases),
+    )
+
+
+def _compact_explore_response(
+    response: ExploreResponse,
+    request: ExploreNext,
+    sessions: SessionService,
+) -> ExploreResponse:
+    if (
+        request.detail_candidate_id is not None
+        or response.discovery_investigation_id is not None
+    ):
+        return response
+    snapshot = sessions.snapshot(response.session_id)
+    manifest = snapshot.session.authorization_manifest
+    if manifest is None:
+        raise SessionError(
+            "authorization_provenance_missing",
+            "Compact responses require the persisted authorization manifest. Recover the original scope before continuing.",
+        )
+    budget = budget_for(snapshot, sessions.clock())
+    lifecycle = lifecycle_for(snapshot, coverage_for(snapshot), budget)
+    compact_candidates = tuple(
+        item.model_copy(
+            update={
+                "procedure": (),
+                "variations": (),
+                "expected_relationship": "",
+                "effort": "",
+                "selection_reasons": (),
+            }
+        )
+        for item in response.candidates
+    )
+    return response.model_copy(
+        update={
+            "response_profile": "compact",
+            "authorization_digest": manifest.digest,
+            "authorization_scope": snapshot.session.scope,
+            "condition_discovery_authorized": any(
+                snapshot.session.scope.permits(
+                    Surface(
+                        target=target.id,
+                        component=target.components[0]
+                        if target.components
+                        else "imp041_discovered_component",
+                        operation=operation,
+                        condition="imp041_discovered_condition",
+                    )
+                )
+                for target in snapshot.session.scope.targets
+                if target.discover_conditions
+                and (target.components or target.discover_components)
+                for operation in target.operations
+                if "imp041_discovered_condition"
+                not in snapshot.session.scope.excluded_conditions
+            ),
+            "lifecycle": lifecycle,
+            "budget": budget,
+            "candidates": compact_candidates,
+            "omitted_sections": (
+                "candidate.procedure; retrieve selected candidate detail by its current id",
+                "candidate.variations; retrieve selected candidate detail by its current id; variation_count is retained",
+                "candidate.expected_relationship; retrieve selected candidate detail by its current id",
+                "candidate.effort and selection_reasons; retrieve selected candidate detail by its current id",
+                "full observation text; use existing observation and report retrieval",
+            ),
+        }
     )
 
 
@@ -1364,7 +1479,9 @@ def register_exploration_tools(
 
         ``register_candidates`` defaults to true for compatibility with the earlier
         workflow. Set it false when the call should recommend only. Observation writes
-        always require the current expected revision and a stable request ID.
+        always require the current expected revision and a stable request ID. Set
+        ``response_profile`` to ``compact`` for a bounded shortlist; selected detail
+        and spontaneous-registration responses remain complete.
         """
         with configured("explore_next") as sessions:
             initial_revision = sessions.show(request.session_id).revision
@@ -1579,10 +1696,11 @@ def register_exploration_tools(
                 assert isinstance(observation_count, int)
                 assert isinstance(relationship_count, int)
                 assert isinstance(recent_observations, tuple)
-                return ExploreResponse(
+                response = ExploreResponse(
                     session_id=request.session_id,
                     revision=sessions.show(request.session_id).revision,
                     planning_revision=sessions.show(request.session_id).revision,
+                    lifecycle_state=sessions.show(request.session_id).status,
                     observation_count=observation_count,
                     relationship_count=relationship_count,
                     candidates=(),
@@ -1594,6 +1712,11 @@ def register_exploration_tools(
                     next_action=(
                         "Reproduce the recorded inconsistency against its saved oracle, then submit the actual result through record_outcomes. Registration is not a confirmed finding."
                     ),
+                )
+                return (
+                    _compact_explore_response(response, request, sessions)
+                    if request.response_profile == "compact"
+                    else response
                 )
             snapshot = sessions.observation_snapshot(request.session_id)
             objective = request.focus or snapshot.charter
@@ -1909,10 +2032,11 @@ def register_exploration_tools(
             current_lifecycle = lifecycle_for(
                 latest, coverage_for(latest), current_budget
             )
-            return ExploreResponse(
+            response = ExploreResponse(
                 session_id=request.session_id,
                 revision=final_revision,
                 planning_revision=planning_revision,
+                lifecycle_state=latest.session.status,
                 observation_count=observation_count,
                 relationship_count=relationship_count,
                 candidates=()
@@ -1959,6 +2083,11 @@ def register_exploration_tools(
                         else "Investigate a shortlist item within the charter; report new observations or outcomes next."
                     )
                 ),
+            )
+            return (
+                _compact_explore_response(response, request, sessions)
+                if request.response_profile == "compact"
+                else response
             )
 
     @app.tool(annotations=WRITE)
@@ -2083,7 +2212,7 @@ def register_exploration_tools(
                     request.offset : request.offset + request.limit
                 ]
             )
-            return FinishResponse(
+            response = FinishResponse(
                 session_id=request.session_id,
                 revision=revision,
                 status=summary.status,
@@ -2099,3 +2228,4 @@ def register_exploration_tools(
                 ),
                 report=enrich_session_report(report, telemetry),
             )
+            return response

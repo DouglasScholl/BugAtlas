@@ -211,8 +211,20 @@ def test_imp037_publishes_compact_spontaneous_registration_contract(
                     ROOT / "evaluation/mcp-contract-schemas/phase-09-4-10-4-after.json"
                 ).read_text(encoding="utf-8")
             )
-            published = {item["name"]: item for item in capture["high_level_tools"]}
+            current_capture = json.loads(
+                (
+                    ROOT
+                    / "evaluation/response-efficiency/phase-09-4-10-8-after-schemas.json"
+                ).read_text(encoding="utf-8")
+            )
+            historical_published = {
+                item["name"]: item for item in capture["high_level_tools"]
+            }
+            current_published = {
+                item["name"]: item for item in current_capture["high_level_tools"]
+            }
             current_total = 0
+            historical_total = 0
             previous_total = 0
             for name in (
                 "start_exploration",
@@ -227,32 +239,46 @@ def test_imp037_publishes_compact_spontaneous_registration_contract(
                         schema, ensure_ascii=False, separators=(",", ":")
                     ).encode("utf-8")
                 )
-                captured_size = capture["high_level_tool_metrics"][name][
+                captured_size = current_capture["high_level_tool_metrics"][name][
                     "serialized_schema_utf8_bytes"
                 ]
                 assert current_size == captured_size
                 current_total += current_size
+                historical_total += capture["high_level_tool_metrics"][name][
+                    "serialized_schema_utf8_bytes"
+                ]
+                assert capture["high_level_tool_metrics"][name][
+                    "serialized_schema_utf8_bytes"
+                ] == len(
+                    json.dumps(
+                        historical_published[name]["inputSchema"],
+                        ensure_ascii=False,
+                        separators=(",", ":"),
+                    ).encode("utf-8")
+                )
                 previous_total += previous["high_level_tool_metrics"][name][
                     "serialized_schema_utf8_bytes"
                 ]
                 assert current_size == len(
                     json.dumps(
-                        published[name]["inputSchema"],
+                        current_published[name]["inputSchema"],
                         ensure_ascii=False,
                         separators=(",", ":"),
                     ).encode("utf-8")
                 )
                 for construct in ("allOf", "if", "then", "else"):
                     assert (
-                        capture["high_level_tool_metrics"][name][
+                        current_capture["high_level_tool_metrics"][name][
                             "conditional_construct_counts"
                         ][construct]
                         == previous["high_level_tool_metrics"][name][
                             "conditional_construct_counts"
                         ][construct]
                     )
-            assert current_total == 33_649
-            assert current_total - previous_total == 1_596
+            assert historical_total == 33_649
+            assert historical_total - previous_total == 1_596
+            assert current_total == 33_944
+            assert current_total - historical_total == 295
             assert current_total < 34_000
 
             start_schema = tools["start_exploration"].inputSchema
@@ -261,7 +287,7 @@ def test_imp037_publishes_compact_spontaneous_registration_contract(
             explore_schema = tools["explore_next"].inputSchema
             assert "register_candidates" in json.dumps(explore_schema)
             assert "discovery" in json.dumps(explore_schema)
-            assert published["explore_next"]["inputSchema"] == explore_schema
+            assert current_published["explore_next"]["inputSchema"] == explore_schema
             coverage_schema = tools["get_exploration_coverage"].outputSchema
             assert coverage_schema is not None
             assert "authorization_diagnostic" in json.dumps(coverage_schema)
