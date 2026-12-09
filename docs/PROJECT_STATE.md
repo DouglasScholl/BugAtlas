@@ -4,7 +4,7 @@
 | --- | --- |
 | Current phase | TASK-037 — Phase 09.4.10.4 `explore_next` Contract Reliability (IMP-038) on `feat/imp-038-explore-next`, based on latest fetched `origin/main` at IMP-036 PR #39 merge `bc8e622` |
 | Updated | 2026-12-09 |
-| Latest task status | IMP-035 and IMP-036 are integrated on `main` by PR #38 and PR #39; the latest base is `bc8e622`. IMP-038 commit `cbf421f` is pushed on TASK-037 and private PR #40 is open for independent review. Pilot 04 `explore_next` rejection arguments remain unavailable. |
+| Latest task status | IMP-035 and IMP-036 are integrated on `main` by PR #38 and PR #39; the latest base is `bc8e622`. IMP-038 implementation, failure-recovery regression, and docs are pushed on TASK-037; private PR #40 is open for independent review. Pilot 04 `explore_next` rejection arguments remain unavailable. |
 | IMP-028 local verification | Linux CPython 3.12.14: 362 tests passed at 88% package coverage. Ruff, format, strict Mypy, 102-pattern/26-heuristic catalog, 32 rules, six Skills, 51 evaluation fixtures, template/resource/case-collision checks, five offline evaluations, wheel/sdist validation and outside-checkout smoke passed. Hosted CI and independent review are pending. No agent behavior was evaluated. |
 | Current distribution | Phase 09.3 packages the catalog and six Agent Skills in wheel and sdist artifacts. The source-checkout guidance and wheel limitation below describe the earlier Phase 09.1 state. See [TASK-010](agents/TASKS.md#task-010--packaging-and-installation-experience). |
 | Integrated in Phase 02 | YAML taxonomy, 100 defect patterns across 12 categories, 25 heuristics, typed catalog loading, validation and statistics CLI, and a catalog validation step in the Python CI matrix. |

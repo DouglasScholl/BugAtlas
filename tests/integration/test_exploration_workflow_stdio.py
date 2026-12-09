@@ -9,14 +9,20 @@ from datetime import timedelta
 from pathlib import Path
 from types import SimpleNamespace
 
+import pytest
 from jsonschema import Draft202012Validator
 from mcp import ClientSession, StdioServerParameters
 from mcp.client.stdio import stdio_client
 
+from bugatlas import exploration_workflow
 from bugatlas.context import slug
 from bugatlas.exploration_workflow import (
+    ExploreNext,
+    StartExploration,
+    ToolError,
     _candidate_surface,
     _has_remaining_execution_budget,
+    register_exploration_tools,
 )
 from bugatlas.sessions.analysis import opportunity_id, surfaces
 from bugatlas.sessions.models import (
@@ -34,6 +40,7 @@ from bugatlas.sessions.observations import (
     ObservationDraft,
     ObservationSnapshot,
 )
+from bugatlas.sessions.service import SessionService
 
 ROOT = Path(__file__).resolve().parents[2]
 WORKFLOW_TOOLS = {
@@ -1755,3 +1762,95 @@ def test_explore_next_recommend_detail_register_journey_over_stdio(
             await _close(transport, client)
 
     asyncio.run(exercise())
+
+
+def test_explore_next_partial_commit_reports_revision_and_recovers_without_duplicate(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    class ToolRegistry:
+        def __init__(self) -> None:
+            self.tools = {}
+
+        def tool(self, **_kwargs):
+            def register(function):
+                self.tools[function.__name__] = function
+                return function
+
+            return register
+
+    service = SessionService(tmp_path / "partial-recovery.sqlite3", "0" * 64)
+    app = ToolRegistry()
+    register_exploration_tools(app, lambda: service, None)
+    started = app.tools["start_exploration"](
+        StartExploration.model_validate(
+            {
+                "objective": "Observe a fictional greenhouse panel.",
+                "request_id": "partial-recovery-start",
+                "scope": {
+                    "environment": "fictional greenhouse fixture",
+                    "statement": "Read the synthetic moisture sensor.",
+                    "targets": [
+                        {
+                            "label": "Moisture panel",
+                            "components": ["sensor display"],
+                            "operations": ["read"],
+                        }
+                    ],
+                },
+            }
+        )
+    )
+    request = ExploreNext.model_validate(
+        {
+            "session_id": started.session_id,
+            "expected_revision": started.revision,
+            "request_id": "partial-recovery-observation",
+            "register_candidates": False,
+            "observations": {
+                "observations": [
+                    {
+                        "key": "sensor",
+                        "kind": "attribute",
+                        "subject": "The synthetic sensor displays a moisture value.",
+                        "target": "Moisture panel",
+                        "component": "sensor display",
+                        "operation": "read",
+                        "evidence": ["fixture-sensor"],
+                    }
+                ]
+            },
+        }
+    )
+    generate = exploration_workflow.generate_session_hypotheses
+
+    def fail_after_commit(*_args, **_kwargs):
+        raise RuntimeError("injected planning failure")
+
+    monkeypatch.setattr(
+        exploration_workflow, "generate_session_hypotheses", fail_after_commit
+    )
+    with pytest.raises(ToolError, match="partial_exploration") as caught:
+        app.tools["explore_next"](request)
+
+    committed_revision = started.revision + 1
+    assert f"revision {committed_revision}" in str(caught.value)
+    assert "Do not resubmit the batch" in str(caught.value)
+    assert service.show(started.session_id).revision == committed_revision
+    assert len(service.observation_snapshot(started.session_id).observations) == 1
+
+    monkeypatch.setattr(
+        exploration_workflow,
+        "generate_session_hypotheses",
+        generate,
+    )
+    recovered = app.tools["explore_next"](
+        ExploreNext.model_validate(
+            {
+                "session_id": started.session_id,
+                "expected_revision": committed_revision,
+                "register_candidates": False,
+            }
+        )
+    )
+    assert recovered.revision == committed_revision
+    assert len(service.observation_snapshot(started.session_id).observations) == 1
