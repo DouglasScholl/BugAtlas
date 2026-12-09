@@ -79,7 +79,7 @@ def test_documented_mcp_inventory_examples_and_resources(tmp_path: Path) -> None
                 for token in markdown.parse(initialization_section)
                 if token.type == "fence" and token.info == "json"
             ]
-            assert len(initialization_examples) == 5
+            assert len(initialization_examples) == 6
             for example in initialization_examples:
                 Draft202012Validator(tools["start_exploration"].inputSchema).validate(
                     example

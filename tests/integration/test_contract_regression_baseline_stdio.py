@@ -195,6 +195,60 @@ def test_start_schema_is_flat_and_runtime_preserves_start_resume_rules(
     asyncio.run(exercise())
 
 
+def test_imp036_preserves_compact_mcp_contract_and_publishes_policy(
+    tmp_path: Path,
+) -> None:
+    async def exercise() -> None:
+        transport, client = await _connect(tmp_path)
+        try:
+            tools = await _tool_map(client)
+            capture_path = (
+                ROOT / "evaluation/mcp-contract-schemas/phase-09-4-10-3-after.json"
+            )
+            capture = json.loads(capture_path.read_text(encoding="utf-8"))
+            published = {item["name"]: item for item in capture["high_level_tools"]}
+            current_total = 0
+            base_total = 0
+            for name in (
+                "start_exploration",
+                "explore_next",
+                "record_outcomes",
+                "finish_exploration",
+            ):
+                schema = tools[name].inputSchema
+                Draft202012Validator.check_schema(schema)
+                current_size = len(
+                    json.dumps(
+                        schema, ensure_ascii=False, separators=(",", ":")
+                    ).encode("utf-8")
+                )
+                captured_size = capture["high_level_tool_metrics"][name][
+                    "serialized_schema_utf8_bytes"
+                ]
+                assert current_size == captured_size
+                before = published[name]["inputSchema"]
+                before_size = len(
+                    json.dumps(
+                        before, ensure_ascii=False, separators=(",", ":")
+                    ).encode("utf-8")
+                )
+                current_total += current_size
+                base_total += before_size
+            assert current_total == base_total
+            assert current_total - 30_976 <= 100
+
+            start_schema = tools["start_exploration"].inputSchema
+            serialized = json.dumps(start_schema)
+            assert "discover_conditions" in serialized
+            coverage_schema = tools["get_exploration_coverage"].outputSchema
+            assert coverage_schema is not None
+            assert "authorization_diagnostic" in json.dumps(coverage_schema)
+        finally:
+            await _close(transport, client)
+
+    asyncio.run(exercise())
+
+
 def test_low_level_ids_are_canonical_while_workflow_uses_labels(
     tmp_path: Path,
 ) -> None:

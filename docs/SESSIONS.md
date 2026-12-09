@@ -77,11 +77,27 @@ is preserved but is not parsed into executable policy; the caller must resolve a
 wording and express enforceable prohibitions in structured exclusions. The recorded
 resolution and manifest digest do not prove that a human approved the request.
 
-Targets can opt into `discover_components` when application-wide functional discovery
-within that already authorized target is intended. This permits observations of new
-components only; target, operation and condition boundaries remain in force, and recording
-a feature never authorizes executing an operation. The default is false and existing
-narrow scopes retain their meaning.
+Targets can opt into `discover_components` and `discover_conditions` independently. Both
+default to false. An empty `conditions` list therefore keeps its legacy meaning: no
+condition-bearing surface is permitted. `discover_conditions=true` permits recording and
+planning a newly observed functional condition only on that existing target, within its
+listed components (or newly observed components when `discover_components=true`) and
+listed operations. Explicit target, operation and condition exclusions take precedence.
+It cannot create a target, operation, privilege, environment, or permission to execute an
+operation. Observations are evidence, not grants; a discovered surface is eligible only
+because the saved policy permits it and the other planning requirements pass.
+
+Keep these concepts separate: `scope.environment` names the authorized test environment;
+typed targets, operations, discovery flags and exclusions are authorization boundaries;
+`Surface.condition` is a functional test condition; `Surface.state` is an observed
+application state; candidate preconditions describe prerequisites; planned variations
+describe controlled cases. None of the latter three rewrites authorization. Human-readable
+labels are normalized for identity and exclusions, but arbitrary natural-language labels
+cannot reliably reveal whether a condition represents an ordinary value, a privilege, or
+an environmental restriction. The flag is an explicit operator policy within structural
+boundaries, not a semantic security classifier. If a variation needs another privilege,
+operation, target, or environment, obtain separate explicit authorization and represent
+known prohibitions as structured exclusions before proceeding.
 
 For linked recovery, compare the saved manifest digest with the digest returned in the
 checkpoint or start response. A missing or changed manifest requires recovery of an intact

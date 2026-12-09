@@ -35,8 +35,23 @@ reproduction candidates and effort together. Outcome lineage suppresses complete
 unchanged candidate follow-ups; a new observation or changed prerequisite can make a
 follow-up useful again. Discovery guidance is bounded to the existing authorized scope.
 `discover_components` permits recording a newly seen component only on that target;
-operations still require authorization, and new targets or operations require explicit
-scope authorization. Authorization manifests and legacy compatibility are unchanged.
+`discover_conditions` permits a newly observed functional condition only when explicitly
+enabled for that target. Conditions remain bounded to its listed operations and components,
+except that component discovery can be enabled independently. Explicit exclusions always
+win. Empty condition allowlists remain non-wildcard for existing sessions. New targets,
+operations, privileges, and environments are not authorized by either discovery flag.
+Authorization manifests include enabled condition discovery; disabled is the unchanged
+legacy default. Context updates, observations, checkpoints, resume, handoff, and imports
+preserve the fixed policy.
+
+When an opportunity is out of scope, its structured `authorization_diagnostic` identifies
+the first applicable boundary (target, component, operation, condition, explicit exclusion,
+disabled discovery, or ambiguous authorization). It contains a reason code only and does
+not echo the rejected input. An observation can make a condition actionable only under
+the saved discovery policy; the observation itself never grants permission. Natural-language
+condition labels are not a reliable semantic security boundary. Operators must authorize
+the policy with the possible limits of labels in mind and obtain explicit added scope for
+another target, operation, privilege, or environment.
 
 Repeated calls with unchanged inputs are not new evidence. Agents should add meaningful
 observations/outcomes before requesting a fresh shortlist. If enough context exists and

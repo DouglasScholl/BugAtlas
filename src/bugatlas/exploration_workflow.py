@@ -106,6 +106,7 @@ class ScopeTarget(Contract):
     conditions: Annotated[tuple[Term, ...], Field(max_length=16)] = ()
     opportunities: Annotated[tuple[OpportunityInput, ...], Field(max_length=30)] = ()
     discover_components: bool = False
+    discover_conditions: bool = False
 
 
 class OpportunityInput(Contract):
@@ -497,6 +498,7 @@ def _scope(value: AuthorizedScope) -> SessionScope:
                 )
             ),
             discover_components=item.discover_components,
+            discover_conditions=item.discover_conditions,
         )
         for item in value.targets
     )
@@ -529,10 +531,14 @@ def _scope(value: AuthorizedScope) -> SessionScope:
                     "invalid_scope",
                     "Each opportunity must use a component and operation explicitly listed for that target.",
                 )
-            if condition is not None and condition not in target.conditions:
+            if (
+                condition is not None
+                and condition not in target.conditions
+                and not target.discover_conditions
+            ):
                 raise SessionError(
                     "invalid_scope",
-                    "Each opportunity condition must be explicitly listed for that target.",
+                    "Each opportunity condition must be listed or covered by explicit condition discovery for that target.",
                 )
             seeds.append(
                 Surface(
@@ -698,9 +704,15 @@ def _candidate_surface(
     triples = {
         (
             record.observation.target,
-            record.observation.component,
-            record.observation.operation,
-            record.observation.condition,
+            slug(record.observation.component)
+            if record.observation.component
+            else None,
+            slug(record.observation.operation)
+            if record.observation.operation
+            else None,
+            slug(record.observation.condition)
+            if record.observation.condition
+            else None,
         )
         for record in records
         if record.id in observation_ids
@@ -711,12 +723,14 @@ def _candidate_surface(
     if len(triples) != 1:
         return None
     target, component, operation, condition = next(iter(triples))
+    if not component or not operation:
+        return None
     allowed = {
         item
         for item in (*session_scope.seeds, *context_surfaces)
         if session_scope.permits(item)
     }
-    return next(
+    registered = next(
         (
             surface
             for surface in allowed
@@ -725,6 +739,43 @@ def _candidate_surface(
         ),
         None,
     )
+    if registered is not None:
+        return registered
+    # An observed condition can become an actionable planning surface only when
+    # its target explicitly opted into condition discovery and all existing
+    # target/component/operation/exclusion checks still pass.
+    if condition is None:
+        return None
+    source_records = [
+        record
+        for record in records
+        if record.id in observation_ids
+        and record.observation.provenance in {"observed", "stated_requirement"}
+        and (
+            record.observation.target,
+            slug(record.observation.component)
+            if record.observation.component
+            else None,
+            slug(record.observation.operation)
+            if record.observation.operation
+            else None,
+            slug(record.observation.condition)
+            if record.observation.condition
+            else None,
+        )
+        == (target, component, operation, condition)
+    ]
+    if not source_records:
+        return None
+    discovered = Surface(
+        target=target,
+        component=component,
+        operation=operation,
+        condition=condition,
+    )
+    if not session_scope.permits(discovered):
+        return None
+    return discovered
 
 
 def register_exploration_tools(
@@ -750,6 +801,9 @@ def register_exploration_tools(
                 "invalid_transition": "Start the registered investigation before recording its outcome.",
                 "invalid_finding": "Record a valid result first, then use only evidence handles saved for that investigation and copy its oracle_source exactly.",
                 "out_of_scope": "Keep the observation within the saved authorized target, component and operation scope; new authorization requires an explicit scope update by the operator.",
+                "authorization_condition_discovery_disabled": "This condition was not in the target allowlist and condition discovery is disabled. Continue only after explicit scope authorization or an authorized discovery policy.",
+                "authorization_condition": "This condition is not authorized by the saved target scope or discovery policy. Review the structured scope and exclusions.",
+                "authorization_prohibited": "An explicit exclusion blocks this opportunity; discovery settings cannot override it.",
                 "session_closed": "Resume is unavailable for a terminal session; start a new explicitly authorized session if appropriate.",
                 "session_inactive": "Check the session status and resume or activate it through the supported lifecycle before investigating.",
             }.get(

@@ -38,6 +38,20 @@ Authorized component discovery remains within the named target and operations:
 {"request":{"mode":"start","objective":"Map a fictional helpdesk workflow","request_id":"helpdesk-start-1","scope":{"environment":"fictional helpdesk fixture","statement":"Inspect authorized helpdesk workflows and their components.","targets":[{"label":"Helpdesk","components":["ticket list"],"operations":["read"],"discover_components":true}]}}}
 ```
 
+Functional condition discovery is a separate, default-off target policy. Empty
+`conditions: []` remains non-wildcard. An explicitly enabled target can discover a
+condition within its listed components and operations; component discovery is independent
+and exclusions always prevail:
+
+```json
+{"request":{"mode":"start","objective":"Explore a fictional shipment queue","request_id":"shipment-start-1","scope":{"environment":"fictional shipment fixture","statement":"Read the synthetic shipment queue and discover functional states for listed operations.","targets":[{"label":"Shipment queue","components":["shipment list"],"operations":["read"],"discover_conditions":true}],"excluded_conditions":["archived shipment"]}}}
+```
+
+The policy supports observation and planning. It does not authorize a new target, operation,
+privilege, environment, or external action. Condition labels are open vocabulary and cannot
+reliably classify their meaning; ask for explicit scope authorization when a variation
+requires another privilege or environment. Observations alone never grant permission.
+
 Resolve restriction-like wording and preserve the denial in structured scope:
 
 ```json
@@ -78,6 +92,7 @@ Use finish output and its pagination flags. Retrieve extra report pages or full 
 - Preserve the original structured allowlists, denials and narrative restrictions in every retry, checkpoint and handoff. Do not remove or soften a prohibition to get past an error.
 - For linked resume, compare the checkpoint authorization digest with the saved value when available. A digest identifies stored content; it does not prove who approved it. If a manifest is missing or differs, stop and recover the original record or ask the authorizing person to resolve it. Legacy sessions without provenance are not verified.
 - Record newly observed components without individual approval only when component discovery is explicitly enabled for that already authorized target and the operation remains allowed. Observation does not authorize executing that operation. A new target or operation needs explicit scope authorization before use.
+- Record newly observed functional conditions without individual approval only when `discover_conditions` is explicitly enabled for the target, all existing target/component/operation boundaries pass, and no exclusion matches. The condition policy is separate from component discovery. Never interpret labels as proof that a privilege or environment change is safe.
 - If restriction wording is ambiguous, preserve it and request clarification. Do not treat narrative text as executable policy, infer a broader permission, or claim BugAtlas verified human consent.
 
 ## Low-level tools

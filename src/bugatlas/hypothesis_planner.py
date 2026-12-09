@@ -835,9 +835,12 @@ def generate_session_hypotheses(
         ):
             continue
         component = item.observation.component
-        if component and component.casefold().strip() not in {
-            value.casefold().strip() for value in target.components
-        }:
+        if (
+            component
+            and component.casefold().strip()
+            not in {value.casefold().strip() for value in target.components}
+            and not target.discover_components
+        ):
             continue
         condition = item.observation.condition
         if condition and condition.casefold().strip() in excluded_conditions:
@@ -861,6 +864,11 @@ def generate_session_hypotheses(
         *(f"Excluded operation: {item}" for item in snapshot.scope.excluded_operations),
         *(f"Excluded condition: {item}" for item in snapshot.scope.excluded_conditions),
         *(f"Excluded: {item}" for item in snapshot.scope.exclusions),
+        *(
+            f"Condition discovery enabled for target: {item.id}"
+            for item in snapshot.scope.targets
+            if item.discover_conditions
+        ),
         "The fixed session charter and exclusions govern every action; this plan cannot expand them.",
     )
     return planner.generate(

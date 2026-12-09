@@ -2,11 +2,12 @@
 
 import hashlib
 import json
+import re
 from collections import Counter, defaultdict
 from datetime import datetime
 from typing import Literal
 
-from ..context import Query
+from ..context import Query, slug
 from ..heuristic_engine import HeuristicEngine
 from ..hypothesis_models import HypothesisQuery
 from ..knowledge.models import Cost, RiskLevel
@@ -27,9 +28,11 @@ from .models import (
     SessionContext,
     SessionExport,
     SessionScope,
+    StoredObservation,
     Surface,
     Target,
     VariationCoverage,
+    authorization_diagnostic,
     surface_key,
 )
 
@@ -102,11 +105,65 @@ def opportunity_id(surface: Surface) -> str:
     return "OPP-" + hashlib.sha256(payload).hexdigest()[:20]
 
 
-def surfaces(scope: SessionScope, context: SessionContext) -> dict[str, Surface]:
-    return {
+def surfaces(
+    scope: SessionScope,
+    context: SessionContext,
+    observations: tuple[StoredObservation, ...] = (),
+) -> dict[str, Surface]:
+    """Return explicit opportunities plus newly observed, policy-authorized surfaces."""
+    result = {
         opportunity_id(surface): surface
         for surface in (*scope.seeds, *context.surfaces)
     }
+    for record in observations:
+        document = record.document.get("observation", {})
+        if not isinstance(document, dict) or document.get("provenance") not in {
+            "observed",
+            "stated_requirement",
+        }:
+            continue
+        target_id = document.get("target")
+        raw_component = document.get("component")
+        raw_operation = document.get("operation")
+        raw_condition = document.get("condition")
+        if (
+            not isinstance(target_id, str)
+            or not isinstance(raw_component, str)
+            or not isinstance(raw_operation, str)
+        ):
+            continue
+        component = slug(raw_component)
+        operation = slug(raw_operation)
+        condition = slug(raw_condition) if isinstance(raw_condition, str) else None
+        if not component or not operation:
+            continue
+        target = next((item for item in scope.targets if item.id == target_id), None)
+        if target is None:
+            continue
+        newly_discovered_component = (
+            component not in target.components and target.discover_components
+        )
+        condition_is_authorized = condition is not None and (
+            condition in target.conditions or target.discover_conditions
+        )
+        # Include both explicitly allowlisted conditions and variations covered
+        # by condition discovery. Preserve the existing component-discovery path
+        # for observations without a condition. `permits` applies the same
+        # target, component, operation and exclusion checks used by registration.
+        if not (
+            condition_is_authorized
+            or (condition is None and newly_discovered_component)
+        ):
+            continue
+        surface = Surface(
+            target=target_id,
+            component=component,
+            operation=operation,
+            condition=condition if isinstance(condition, str) else None,
+        )
+        if scope.permits(surface):
+            result.setdefault(opportunity_id(surface), surface)
+    return result
 
 
 def _opportunity_state(
@@ -134,6 +191,20 @@ def _opportunity_state(
     return "unexplored", None
 
 
+def _ambiguous_authorization(bundle: SessionExport) -> bool:
+    if bundle.session.scope.narrative_resolution is not None:
+        return False
+    narrative = " ".join((bundle.session.charter, *bundle.session.scope.exclusions))
+    return (
+        re.search(
+            r"\b(?:do\s+not|don't|must\s+not|never|only|except|exclud(?:e|es|ed|ing)|without|outside|restricted\s+to|prohibit(?:ed)?|forbid(?:den)?)\b",
+            narrative,
+            re.IGNORECASE,
+        )
+        is not None
+    )
+
+
 def metric(numerator: int, denominator: int) -> Metric:
     return Metric(
         numerator=numerator,
@@ -152,7 +223,9 @@ def evidence_complete(item: Investigation) -> bool:
 
 
 def coverage_for(bundle: SessionExport) -> Coverage:
-    current = surfaces(bundle.session.scope, bundle.contexts[-1].context)
+    current = surfaces(
+        bundle.session.scope, bundle.contexts[-1].context, bundle.observations
+    )
     linked: dict[str, list[Investigation]] = defaultdict(list)
     for item in bundle.investigations:
         linked[item.spec.opportunity_id].append(item)
@@ -168,6 +241,15 @@ def coverage_for(bundle: SessionExport) -> Coverage:
                 surface=surface,
                 status=status,
                 evaluated_context_revision=revision,
+                authorization_diagnostic=(
+                    authorization_diagnostic(
+                        bundle.session.scope,
+                        surface,
+                        ambiguous=_ambiguous_authorization(bundle),
+                    )
+                    if status == "out_of_scope"
+                    else None
+                ),
             )
         )
         for dimension in (
