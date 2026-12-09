@@ -1,8 +1,10 @@
+import asyncio
 import sqlite3
 
 import pytest
 
 import bugatlas.telemetry as telemetry_module
+from bugatlas.mcp_server import BugAtlasMCP
 from bugatlas.telemetry import (
     ReportedMeasurement,
     TelemetryStore,
@@ -33,6 +35,7 @@ def test_telemetry_store_tracks_calls_and_bounds_retention(tmp_path) -> None:
         session_id=session_id,
         request_bytes=6,
         response_bytes=None,
+        response_bytes_reason="sdk_error_envelope_outside_dispatch_boundary",
     )
 
     summary = store.summary(session_id)
@@ -43,6 +46,11 @@ def test_telemetry_store_tracks_calls_and_bounds_retention(tmp_path) -> None:
     assert summary.domain_errors == 1
     assert summary.request_bytes == 10
     assert summary.response_bytes == 8
+    assert summary.response_size_unavailable_calls == 1
+    assert summary.response_size_unavailable_reasons == {
+        "sdk_error_envelope_outside_dispatch_boundary": 1
+    }
+    assert summary.unexpected_errors == 0
     assert [event["tool_name"] for event in store.events(session_id=session_id)] == [
         "record_test_result",
         "search_bug_patterns",
@@ -137,6 +145,8 @@ def test_existing_store_state_is_migrated_for_event_failures(tmp_path) -> None:
                 reports_truncated INTEGER NOT NULL DEFAULT 0
             );
             INSERT INTO store_state(id) VALUES(1);
+            INSERT INTO events(timestamp,tool_name,duration_ms,result,error_category,session_id,request_bytes,response_bytes)
+            VALUES('now','old',0,'rejected','domain_error','SES-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa',1,NULL);
             """
         )
 
@@ -145,6 +155,10 @@ def test_existing_store_state_is_migrated_for_event_failures(tmp_path) -> None:
     assert status["events_truncated"] is False
     assert status["events_recording_failed"] is False
     assert status["event_recording_failures"] == 0
+    assert (
+        store.events(session_id="SES-" + "a" * 32)[0]["response_bytes_reason"]
+        == "legacy_unavailable_reason"
+    )
 
 
 def test_external_measurements_keep_provenance_and_missing_distinct(tmp_path) -> None:
@@ -264,6 +278,113 @@ def test_telemetry_helpers_only_return_safe_metadata() -> None:
         result_error_category({"isError": True, "content": ["sensitive"]})
         == "tool_error"
     )
+
+
+def test_call_summary_marks_snapshot_and_keeps_zero_measured_distinct(tmp_path) -> None:
+    from bugatlas.telemetry import telemetry_summary_for_call
+
+    session_id = "SES-" + "c" * 32
+    store = TelemetryStore(tmp_path / "telemetry.sqlite3")
+    store.record_call(
+        tool_name="zero_payload",
+        duration_ms=0,
+        result="accepted",
+        error_category=None,
+        session_id=session_id,
+        request_bytes=0,
+        response_bytes=0,
+    )
+    snapshot = telemetry_summary_for_call(store, session_id)
+    assert snapshot.status == "measured"
+    assert snapshot.snapshot_semantics == "persisted_before_current_call"
+    assert snapshot.current_invocation == "in_flight_not_included"
+    assert snapshot.request_bytes == 0
+    assert snapshot.response_bytes == 0
+    assert snapshot.response_size_measured_calls == 1
+    persisted = store.summary(session_id)
+    assert persisted.snapshot_semantics == "persisted_at_read"
+    assert persisted.current_invocation == "not_applicable"
+
+    no_events = TelemetryStore(tmp_path / "empty-telemetry.sqlite3").summary(session_id)
+    assert no_events.status == "unavailable"
+    assert no_events.observed_calls is None
+    assert no_events.unavailable_reason == "no_session_events"
+
+
+def test_summary_enrichment_failure_is_explicit_and_bounded(
+    tmp_path, monkeypatch
+) -> None:
+    from bugatlas.telemetry import telemetry_summary_for_call
+
+    store = TelemetryStore(tmp_path / "telemetry.sqlite3")
+
+    def fail_summary(session_id: str):
+        raise TelemetryUnavailable("synthetic detail must not escape")
+
+    monkeypatch.setattr(store, "summary", fail_summary)
+    snapshot = telemetry_summary_for_call(store, "SES-" + "c" * 32)
+    assert snapshot.status == "unavailable"
+    assert snapshot.observed_calls is None
+    assert snapshot.unavailable_reason == "telemetry_storage_unavailable"
+    assert snapshot.snapshot_semantics == "persisted_before_current_call"
+    assert snapshot.current_invocation == "in_flight_not_included"
+
+
+def test_unexpected_tool_exception_is_recorded_once_without_exception_text(
+    tmp_path,
+) -> None:
+    from mcp.server.fastmcp.exceptions import ToolError
+
+    store = TelemetryStore(tmp_path / "telemetry.sqlite3")
+    app = BugAtlasMCP("synthetic telemetry test")
+    app.telemetry = store
+
+    @app.tool()
+    def synthetic_failure() -> str:
+        raise RuntimeError("FICTIONAL_SECRET=never-store-this")
+
+    async def call() -> None:
+        with pytest.raises(ToolError):
+            await app.call_tool("synthetic_failure", {})
+
+    asyncio.run(call())
+    events = store.events()
+    assert len(events) == 1
+    assert events[0]["result"] == "rejected"
+    assert events[0]["error_category"] == "tool_error"
+    assert events[0]["response_bytes"] is None
+    assert (
+        events[0]["response_bytes_reason"]
+        == "sdk_error_envelope_outside_dispatch_boundary"
+    )
+    assert "FICTIONAL_SECRET" not in str(events)
+
+
+def test_telemetry_write_failure_preserves_successful_tool_outcome(
+    tmp_path, monkeypatch
+) -> None:
+    store = TelemetryStore(tmp_path / "telemetry.sqlite3")
+    app = BugAtlasMCP("synthetic telemetry failure test")
+    app.telemetry = store
+    committed = {"value": False}
+
+    def fail_recording(**kwargs) -> None:
+        raise TelemetryUnavailable("synthetic telemetry write failure")
+
+    monkeypatch.setattr(store, "record_call", fail_recording)
+
+    @app.tool()
+    def commit_operation() -> dict[str, str]:
+        committed["value"] = True
+        return {"status": "committed"}
+
+    async def call() -> None:
+        result = await app.call_tool("commit_operation", {})
+        assert isinstance(result, tuple)
+        assert result[1] == {"status": "committed"}
+
+    asyncio.run(call())
+    assert committed["value"] is True
 
 
 def test_telemetry_failure_is_a_safe_degraded_state(tmp_path) -> None:

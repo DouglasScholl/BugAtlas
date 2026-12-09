@@ -958,7 +958,12 @@ def test_complete_workflow_survives_restart_and_batch_retry(tmp_path: Path) -> N
         completion_replay = await _call(
             client, "finish_exploration", completion_request
         )
+        replay_telemetry = completion_replay["report"]["checkpoint"].pop("telemetry")
+        acknowledged_telemetry = acknowledged["report"]["checkpoint"].pop("telemetry")
         assert completion_replay == acknowledged
+        assert replay_telemetry["observed_calls"] == (
+            acknowledged_telemetry["observed_calls"] + 1
+        )
         assert WORKFLOW_METRICS["calls"] == 24
         assert WORKFLOW_METRICS["rejected"] == 7
         assert WORKFLOW_METRICS["intentional_negative_tests"] == 7

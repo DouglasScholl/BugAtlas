@@ -186,7 +186,11 @@ class BugAtlasMCP(FastMCP):
         try:
             result = await self._call_tool_with_safe_errors(name, arguments)
         except Exception as error:
-            category = telemetry_error_category(error)
+            category = (
+                "unknown_tool"
+                if self._tool_manager.get_tool(name) is None
+                else telemetry_error_category(error)
+            )
             try:
                 telemetry.record_call(
                     tool_name=name,
@@ -196,6 +200,7 @@ class BugAtlasMCP(FastMCP):
                     session_id=associated_session,
                     request_bytes=request_bytes,
                     response_bytes=None,
+                    response_bytes_reason="sdk_error_envelope_outside_dispatch_boundary",
                 )
             except TelemetryUnavailable:
                 LOGGER.warning("Telemetry degraded while recording MCP rejection")
@@ -204,6 +209,7 @@ class BugAtlasMCP(FastMCP):
             session_id_from(result)
         )
         error_category = telemetry_result_error_category(result)
+        response_bytes = safe_json_size(result)
         try:
             telemetry.record_call(
                 tool_name=name,
@@ -212,7 +218,10 @@ class BugAtlasMCP(FastMCP):
                 error_category=error_category,
                 session_id=associated_session,
                 request_bytes=request_bytes,
-                response_bytes=safe_json_size(result),
+                response_bytes=response_bytes,
+                response_bytes_reason=(
+                    "serialization_failed" if response_bytes is None else None
+                ),
             )
         except TelemetryUnavailable:
             LOGGER.warning("Telemetry degraded while recording MCP response")
@@ -664,7 +673,7 @@ def create_server(config: ServerConfig) -> FastMCP:
         lambda: session_service,
         app.telemetry,
     )
-    register_exploration_tools(app, lambda: session_service, planner)
+    register_exploration_tools(app, lambda: session_service, planner, app.telemetry)
     return app
 
 

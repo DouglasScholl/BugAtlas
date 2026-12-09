@@ -34,9 +34,8 @@ from .sessions.service import SessionService
 from .sessions.store import SessionError
 from .telemetry import (
     TelemetryStore,
-    TelemetrySummary,
-    TelemetryUnavailable,
-    unavailable_summary,
+    enrich_session_report,
+    telemetry_summary_for_call,
 )
 
 READ = ToolAnnotations(
@@ -53,14 +52,6 @@ def register_session_tools(
     telemetry: TelemetryStore | None = None,
 ) -> None:
     service = cache(factory)
-
-    def telemetry_summary(session_id: str) -> TelemetrySummary:
-        if telemetry is None:
-            return unavailable_summary()
-        try:
-            return telemetry.summary(session_id)
-        except TelemetryUnavailable:
-            return unavailable_summary()
 
     @contextmanager
     def configured_session(tool: str) -> Iterator[SessionService]:
@@ -152,7 +143,7 @@ def register_session_tools(
         with configured_session("get_session_checkpoint") as service:
             checkpoint = service.checkpoint(session_id, known_revision)
             return checkpoint.model_copy(
-                update={"telemetry": telemetry_summary(session_id)}
+                update={"telemetry": telemetry_summary_for_call(telemetry, session_id)}
             )
 
     @app.tool(annotations=READ)
@@ -165,10 +156,4 @@ def register_session_tools(
         """Return a structured compact, detailed, defect or handoff report."""
         with configured_session("generate_session_report") as service:
             report = service.report(session_id, detail, limit=limit, offset=offset)
-            return report.model_copy(
-                update={
-                    "checkpoint": report.checkpoint.model_copy(
-                        update={"telemetry": telemetry_summary(session_id)}
-                    )
-                }
-            )
+            return enrich_session_report(report, telemetry)
