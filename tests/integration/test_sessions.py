@@ -972,6 +972,23 @@ def test_authorization_manifest_survives_export_and_rejects_altered_or_legacy_sc
         service.snapshot(created.session_id).session.authorization_manifest == manifest
     )
 
+    historical_payload = json.loads(service.export(created.session_id))
+    for target in historical_payload["session"]["scope"]["targets"]:
+        target.pop("discover_conditions", None)
+    historical = SessionService(
+        tmp_path / "historical-condition-schema.db", DIGEST, clock=clock
+    )
+    historical.import_bundle(json.dumps(historical_payload).encode())
+    restored_manifest = historical.snapshot(
+        created.session_id
+    ).session.authorization_manifest
+    assert restored_manifest == manifest
+    assert (
+        not historical.snapshot(created.session_id)
+        .session.scope.targets[0]
+        .discover_conditions
+    )
+
     payload = json.loads(service.export(created.session_id))
     payload["session"]["charter"] += " Altered in transit."
     tampered = SessionService(tmp_path / "tampered.db", DIGEST, clock=clock)
@@ -1073,6 +1090,210 @@ def test_component_discovery_is_target_and_operation_bounded() -> None:
     assert not narrow.permits(
         Surface(target="catalog", component="recommendations", operation="read")
     )
+
+
+def test_condition_discovery_is_opt_in_and_keeps_all_other_boundaries() -> None:
+    broad = SessionScope(
+        environment="fictional catalog fixture",
+        targets=(
+            Target(
+                id="catalog",
+                label="Catalog panel",
+                components=("product_list",),
+                operations=("read",),
+                conditions=(),
+                discover_conditions=True,
+            ),
+        ),
+        excluded_conditions=("retired_records",),
+        excluded_operations=("delete",),
+    )
+    assert broad.permits(
+        Surface(
+            target="catalog",
+            component="product_list",
+            operation="read",
+            condition="empty_stock",
+        )
+    )
+    assert not broad.permits(
+        Surface(
+            target="catalog",
+            component="product_list",
+            operation="read",
+            condition="retired_records",
+        )
+    )
+    assert not broad.permits(
+        Surface(
+            target="catalog",
+            component="product_list",
+            operation="delete",
+            condition="empty_stock",
+        )
+    )
+    assert not broad.permits(
+        Surface(
+            target="other",
+            component="product_list",
+            operation="read",
+            condition="empty_stock",
+        )
+    )
+    legacy = broad.model_copy(
+        update={
+            "targets": (
+                broad.targets[0].model_copy(update={"discover_conditions": False}),
+            ),
+            "excluded_conditions": (),
+        }
+    )
+    assert legacy.permits(
+        Surface(target="catalog", component="product_list", operation="read")
+    )
+    assert not legacy.permits(
+        Surface(
+            target="catalog",
+            component="product_list",
+            operation="read",
+            condition="empty_stock",
+        )
+    )
+    combined = broad.model_copy(
+        update={
+            "targets": (
+                broad.targets[0].model_copy(
+                    update={"components": (), "discover_components": True}
+                ),
+            )
+        }
+    )
+    assert combined.permits(
+        Surface(
+            target="catalog",
+            component="new_panel",
+            operation="read",
+            condition="empty_stock",
+        )
+    )
+    assert not combined.permits(
+        Surface(
+            target="catalog",
+            component="new_panel",
+            operation="export",
+            condition="empty_stock",
+        )
+    )
+
+
+def test_authorization_digest_includes_enabled_condition_policy_but_keeps_legacy() -> (
+    None
+):
+    legacy_scope = charter().scope
+    legacy = authorization_digest("fixture charter", legacy_scope)
+    legacy_shape = legacy_scope.model_dump(mode="json")
+    for target in legacy_shape["targets"]:
+        target.pop("discover_conditions", None)
+    import hashlib
+
+    old_digest = hashlib.sha256(
+        json.dumps(
+            {"charter": "fixture charter", "scope": legacy_shape},
+            ensure_ascii=False,
+            sort_keys=True,
+            separators=(",", ":"),
+        ).encode("utf-8")
+    ).hexdigest()
+    assert legacy == old_digest
+    enabled = legacy_scope.model_copy(
+        update={
+            "targets": (
+                legacy_scope.targets[0].model_copy(
+                    update={"discover_conditions": True}
+                ),
+            )
+        }
+    )
+    assert authorization_digest("fixture charter", enabled) != legacy
+
+
+def test_discovered_condition_survives_sqlite_and_export_import(
+    service: SessionService, tmp_path: Path
+) -> None:
+    setup = charter(seeds=())
+    scope = setup.scope.model_copy(
+        update={
+            "targets": (
+                setup.scope.targets[0].model_copy(update={"discover_conditions": True}),
+            )
+        }
+    )
+    created = active(service, setup.model_copy(update={"scope": scope}))
+    manifest = service.snapshot(created.session_id).session.authorization_manifest
+    receipt = service.record_observations(
+        created.session_id,
+        ObservationBatch(
+            expected_revision=created.revision,
+            request_id="discover-empty-queue-condition",
+            observations=(
+                ObservationDraft(
+                    subject="The synthetic queue is empty",
+                    target="tickets",
+                    component="form",
+                    operation="read",
+                    condition="empty_queue",
+                    provenance="observed",
+                ),
+            ),
+        ),
+    )
+    current = service.snapshot(created.session_id)
+    assert current.session.revision == receipt.revision
+    assert current.session.authorization_manifest == manifest
+    opportunity = next(
+        item
+        for item in service.coverage(created.session_id).opportunities
+        if item.surface.condition == "empty_queue"
+    )
+    assert opportunity.status == "unexplored"
+    assert opportunity.authorization_diagnostic is None
+
+    restored = SessionService(tmp_path / "condition-import.sqlite3", DIGEST)
+    restored.import_bundle(service.export(created.session_id))
+    imported = restored.snapshot(created.session_id)
+    assert imported.session.authorization_manifest == manifest
+    assert imported.session.scope.targets[0].discover_conditions
+    imported_opportunity = next(
+        item
+        for item in restored.coverage(created.session_id).opportunities
+        if item.surface.condition == "empty_queue"
+    )
+    assert imported_opportunity == opportunity
+
+
+def test_coverage_explains_condition_rejection_without_echoing_input(
+    service: SessionService,
+) -> None:
+    unauthorized = Surface(
+        target="tickets",
+        component="form",
+        operation="read",
+        condition="new_availability_state",
+    )
+    excluded = Surface(
+        target="tickets",
+        component="form",
+        operation="read",
+        condition="excluded_archive_state",
+    )
+    setup = charter(seeds=(), observed=(unauthorized, excluded))
+    scope = setup.scope.model_copy(
+        update={"excluded_conditions": ("excluded_archive_state",)}
+    )
+    session = active(service, setup.model_copy(update={"scope": scope}))
+    result = service.coverage(session.session_id)
+    diagnostics = {item.authorization_diagnostic for item in result.opportunities}
+    assert diagnostics == {"discovery_policy_disabled", "explicit_exclusion"}
 
 
 def test_append_only_history_and_explicit_deletion(service: SessionService) -> None:

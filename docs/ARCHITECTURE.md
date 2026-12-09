@@ -36,10 +36,13 @@ evidence-linked outcomes in a dedicated SQLite store. It derives coverage and re
 from recorded scope and opportunities and uses the retrieval and heuristic engines when available.
 IMP-031 adds an optional v1.0 request-recorded authorization manifest to new session headers.
 Its digest identifies charter and structured scope content; it does not attest to human consent.
-Legacy records without the field remain unverified. Per-target component discovery is separate
-from allowed operations, and observation recording never authorizes execution. See [session
+Legacy records without the field remain unverified. Per-target component and condition
+discovery are independent, default-off policies bounded by each target's existing operations;
+structured exclusions take precedence. Recording an observation never adds authorization
+or permits execution. See [session
 authorization and compatibility](SESSIONS.md#lifecycle-and-investigation-records) and
-[ADR 0023](decisions/0023-authorization-manifest-and-scoped-discovery.md).
+[ADR 0023](decisions/0023-authorization-manifest-and-scoped-discovery.md) and
+[ADR 0027](decisions/0027-authorized-condition-discovery.md).
 
 The standalone [benchmark evaluator](../benchmark/README.md) imports versioned run and
 review records, prepares opaque reviewer bundles, validates human adjudications and

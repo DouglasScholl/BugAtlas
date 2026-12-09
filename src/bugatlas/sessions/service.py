@@ -63,6 +63,7 @@ from .models import (
     Surface,
     TestResult,
     Write,
+    authorization_diagnostic,
     authorization_digest,
     scope_authorization_conflicts,
     surface_key,
@@ -209,13 +210,25 @@ def _observation_in_scope(scope: SessionScope, draft: ObservationDraft) -> bool:
                 or target.discover_components
             )
             and (operation is None or operation in target.operations)
-            and (condition is None or condition in target.conditions)
+            and (
+                condition is None
+                or condition in target.conditions
+                or target.discover_conditions
+            )
         )
         if draft.target
         else any(
-            (component is None or component in candidate.components)
+            (
+                component is None
+                or component in candidate.components
+                or candidate.discover_components
+            )
             and (operation is None or operation in candidate.operations)
-            and (condition is None or condition in candidate.conditions)
+            and (
+                condition is None
+                or condition in candidate.conditions
+                or candidate.discover_conditions
+            )
             for candidate in scope.targets
         )
     )
@@ -640,28 +653,42 @@ class SessionService:
                     )
                 seen_keys.add(draft.key)
             if not _observation_in_scope(bundle.session.scope, draft):
-                code = "authorization_component_outside_scope"
-                target = next(
-                    (
-                        item
-                        for item in bundle.session.scope.targets
-                        if item.id == draft.target
-                    ),
-                    None,
+                diagnostic = (
+                    authorization_diagnostic(
+                        bundle.session.scope,
+                        Surface(
+                            target=draft.target or "unknown",
+                            component=slug(draft.component)
+                            if draft.component
+                            else "unknown",
+                            operation=slug(draft.operation)
+                            if draft.operation
+                            else "unknown",
+                            condition=slug(draft.condition)
+                            if draft.condition
+                            else None,
+                        ),
+                    )
+                    if draft.target and draft.component and draft.operation
+                    else None
                 )
-                if (
-                    draft.target in bundle.session.scope.excluded_targets
-                    or draft.operation in bundle.session.scope.excluded_operations
-                    or draft.condition in bundle.session.scope.excluded_conditions
-                ):
+                if diagnostic == "explicit_exclusion":
                     code = "authorization_prohibited"
-                elif target is None:
+                elif diagnostic == "target_not_authorized":
                     code = "authorization_unknown_target"
-                elif draft.operation and draft.operation not in target.operations:
+                elif diagnostic == "operation_not_authorized":
                     code = "authorization_operation"
+                elif diagnostic == "discovery_policy_disabled":
+                    code = "authorization_condition_discovery_disabled"
+                elif diagnostic == "condition_not_authorized":
+                    code = "authorization_condition"
+                elif diagnostic == "component_not_authorized":
+                    code = "authorization_component_outside_scope"
+                else:
+                    code = "authorization_component_outside_scope"
                 raise SessionError(
                     code,
-                    "The observation is outside the recorded authorization. Check the checkpoint scope; use explicit target/operation authorization for expansion, or record a newly observed component only when component discovery is enabled for this target.",
+                    "The observation is outside the recorded authorization. Check its structured diagnostic and saved scope; exclusions prevail, and discovery cannot add targets or operations.",
                 )
             fingerprint = observation_fingerprint(draft)
             observation_id = stable_id("OBS", (bundle.session.id, fingerprint))
@@ -1072,7 +1099,9 @@ class SessionService:
             if data.status == "in_progress":
                 _active(bundle, now)
                 current = surfaces(
-                    bundle.session.scope, bundle.contexts[-1].context
+                    bundle.session.scope,
+                    bundle.contexts[-1].context,
+                    bundle.observations,
                 ).get(item.spec.opportunity_id)
                 if (
                     current is None
@@ -1131,7 +1160,9 @@ class SessionService:
             _active(bundle, now)
             header = bundle.session
             spec = data.investigation
-            current = surfaces(header.scope, bundle.contexts[-1].context)
+            current = surfaces(
+                header.scope, bundle.contexts[-1].context, bundle.observations
+            )
             surface = current.get(spec.opportunity_id)
             if (
                 surface is None
@@ -1841,7 +1872,7 @@ def _validate_bundle(bundle: SessionExport) -> None:
                 item.status == "finished"
                 and result_outcomes.get(item.id) != item.outcome
             )
-            or surfaces(header.scope, context_version.context).get(
+            or surfaces(header.scope, context_version.context, bundle.observations).get(
                 item.spec.opportunity_id
             )
             != item.surface

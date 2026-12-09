@@ -36,7 +36,7 @@ The GitHub repository must stay private until the project owner explicitly autho
 | 09.4.8.6 | Integrated Validation (TASK-033) | Validate post-pilot hardening using official MCP SDK STDIO, fictional domains and temporary SQLite; assess Skills, public contracts, telemetry, persistence and installation; record limitations and prepare a separate pilot runbook. Do not execute the pilot or benchmark. See [validation](POST_PILOT_VALIDATION.md). |
 | 09.4.10.1 | Pilot 04 Technical Retrospective (TASK-034) | Read-only, evidence-driven review of initialization, explicit authorization, discovery lifecycle, `explore_next`, telemetry and payload efficiency. Deliver findings and an ordered implementation roadmap; no runtime changes. See [retrospective](PILOT_04_RETROSPECTIVE.md) and [new IMP proposals](IMPROVEMENTS.md#phase-094101--pilot-04-retrospective). |
 | 09.4.10.2 | Client-Compatible Schemas (IMP-035) | Simplify high-level initialization schemas, share typed sanitization definitions and preserve authoritative server validation. Validate with official SDK STDIO; actual Codex representation and autonomous reliability remain pending. |
-| 09.4.10.3 | Explicit Condition Authorization (IMP-036) | Clarify condition allowlists and explicit scope updates; never treat empty conditions as unrestricted discovery. |
+| 09.4.10.3 | Authorized Condition Discovery (IMP-036) | Add explicit default-off per-target functional condition discovery, bounded by existing targets/components/operations and structured exclusions; preserve manifests, digests, old sessions and compact MCP schemas. See [ADR 0027](decisions/0027-authorized-condition-discovery.md). |
 | 09.4.10.4 | Spontaneous Investigation Registration (IMP-037) | Provide a provenance- and evidence-backed route from discovery to validated, explicitly authorized investigation and outcome. |
 | 09.4.10.5 | `explore_next` Contract Reliability (IMP-038) | Specify and regress empty relationship references, candidate detail, omitted/null observations, and revision/request ID combinations. |
 | 09.4.10.6 | Actionable Sanitization Diagnostics (IMP-039) | Explain safe validation categories and corrections without returning rejected content. |
@@ -98,4 +98,5 @@ Phase 09.4.10.1 (TASK-034) audits Pilot 04 records read-only and creates proposa
 The technical retrospective distinguishes confirmed causes from client/host hypotheses and
 unresolved historical requests. Phase 09.4.10.2 (TASK-035) implements the contract
 simplification and local SDK/STDIO validation; it does not establish real Codex compatibility.
-Phases 09.4.10.3–.9 remain planned follow-up work.
+Phase 09.4.10.3 implements explicit condition discovery and scoped diagnostics; later
+09.4.10 phases remain planned follow-up work.

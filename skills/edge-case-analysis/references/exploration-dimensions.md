@@ -12,3 +12,9 @@
 | Supported configuration | Does the same contract apply across supported locale, time zone, role or display settings? |
 
 Pick a small controlled comparison that isolates a meaningful condition. Add an interaction only when both factors could change the result and the oracle accounts for both.
+
+For session-backed exploration, a new functional condition can be recorded and planned only
+when `discover_conditions` is explicitly enabled for its target. That policy does not add
+operations or authorize a new privilege or environment. Role, identity, and environment
+variations need explicit scope authorization; arbitrary condition labels are not a semantic
+security boundary. Structured exclusions always take precedence.

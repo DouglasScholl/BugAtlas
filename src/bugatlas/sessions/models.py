@@ -175,6 +175,13 @@ class Target(Record):
         default=False,
         description="Allow recording newly observed components on this target; this does not authorize their operations.",
     )
+    discover_conditions: bool = Field(
+        default=False,
+        description=(
+            "Allow planning newly observed functional conditions for this target, "
+            "within its authorized components and operations. Explicit exclusions prevail."
+        ),
+    )
 
 
 class Surface(Record):
@@ -243,7 +250,11 @@ class SessionScope(Record):
             target.id == surface.target
             and (surface.component in target.components or target.discover_components)
             and surface.operation in target.operations
-            and (surface.condition is None or surface.condition in target.conditions)
+            and (
+                surface.condition is None
+                or surface.condition in target.conditions
+                or target.discover_conditions
+            )
             for target in self.targets
         )
 
@@ -450,8 +461,15 @@ class Header(Record):
 
 def authorization_digest(charter: str, scope: SessionScope) -> str:
     """Identify represented scope content, without asserting who approved it."""
+    scope_document = scope.model_dump(mode="json")
+    # `discover_conditions=false` is the legacy behavior. Omitting its no-op value
+    # keeps historical v1.0 authorization digests stable; an enabled policy is
+    # included and therefore changes the digest.
+    for target in scope_document["targets"]:
+        if not target.get("discover_conditions", False):
+            target.pop("discover_conditions", None)
     canonical = json.dumps(
-        {"charter": charter, "scope": scope.model_dump(mode="json")},
+        {"charter": charter, "scope": scope_document},
         ensure_ascii=False,
         sort_keys=True,
         separators=(",", ":"),
@@ -782,6 +800,63 @@ class Opportunity(Record):
     surface: Surface
     status: OpportunityStatus
     evaluated_context_revision: Revision | None = None
+    authorization_diagnostic: (
+        Literal[
+            "target_not_authorized",
+            "component_not_authorized",
+            "operation_not_authorized",
+            "condition_not_authorized",
+            "explicit_exclusion",
+            "discovery_policy_disabled",
+            "ambiguous_authorization",
+        ]
+        | None
+    ) = Field(
+        default=None,
+        description="Safe structured reason when this opportunity is out of scope.",
+    )
+
+
+def authorization_diagnostic(
+    scope: SessionScope, surface: Surface, *, ambiguous: bool = False
+) -> (
+    Literal[
+        "target_not_authorized",
+        "component_not_authorized",
+        "operation_not_authorized",
+        "condition_not_authorized",
+        "explicit_exclusion",
+        "discovery_policy_disabled",
+        "ambiguous_authorization",
+    ]
+    | None
+):
+    """Explain the first authorization boundary that rejects a surface."""
+    if (
+        surface.target in scope.excluded_targets
+        or surface.operation in scope.excluded_operations
+        or (
+            surface.condition is not None
+            and surface.condition in scope.excluded_conditions
+        )
+    ):
+        return "explicit_exclusion"
+    target = next((item for item in scope.targets if item.id == surface.target), None)
+    if target is None:
+        return "target_not_authorized"
+    if ambiguous:
+        return "ambiguous_authorization"
+    if surface.operation not in target.operations:
+        return "operation_not_authorized"
+    if surface.component not in target.components and not target.discover_components:
+        return "component_not_authorized"
+    if surface.condition is not None and surface.condition not in target.conditions:
+        return (
+            "discovery_policy_disabled"
+            if not target.discover_conditions
+            else "condition_not_authorized"
+        )
+    return None
 
 
 class Metric(Record):

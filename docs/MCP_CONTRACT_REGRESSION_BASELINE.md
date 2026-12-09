@@ -141,6 +141,32 @@ autonomous initialization reliability. See
 [MCP examples](MCP.md#initialization-examples). The decision is recorded in
 [ADR 0026](decisions/0026-compact-mcp-initialization-schemas.md).
 
+## IMP-036 — Authorized condition discovery schema measurement
+
+The capture method and serializer above were reused without modification on Linux,
+CPython 3.12.14, and official Python MCP SDK `mcp==1.30.0`, through
+`ClientSession.list_tools`. Temporary index, session, and telemetry SQLite files were
+created and removed by the capture script. The complete capture is
+[`phase-09-4-10-3-after.json`](../evaluation/mcp-contract-schemas/phase-09-4-10-3-after.json).
+
+| High-level input schema | IMP-035 after | IMP-036 after | Change |
+| --- | ---: | ---: | ---: |
+| `start_exploration` | 14,116 B | 14,203 B | +87 B |
+| `explore_next` | 9,900 B | 9,900 B | 0 B |
+| `record_outcomes` | 5,314 B | 5,314 B | 0 B |
+| `finish_exploration` | 1,646 B | 1,646 B | 0 B |
+| **Total** | **30,976 B** | **31,063 B** | **+87 B (+0.28%)** |
+
+Against the pre-IMP-035 total of 65,536 bytes, the new total remains 52.6% smaller.
+The 87-byte increase is the optional per-target policy and its concise description; no
+workflow tool was added. The complete SDK capture also records the additive structured
+`authorization_diagnostic` output shape. These are serialized JSON bytes, not tokens or
+wire size.
+
+The policy and opportunity diagnostics are covered by real-STDIO schema validation and
+fictional temporary-SQLite regressions. This does not verify the actual Codex client's
+representation.
+
 ### IMP-031 corrected acceptance checklist
 
 - Explicit canonical allow/deny conflicts fail closed before persistence.

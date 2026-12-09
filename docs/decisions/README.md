@@ -37,3 +37,4 @@ Keep historical ADRs. Link old and new records when replacing a decision and upd
 - [ADR 0024 — Exploration lifecycle and discovery guidance](0024-exploration-lifecycle-and-discovery.md)
 - [ADR 0025 — Local provenance-aware telemetry](0025-local-provenance-aware-telemetry.md)
 - [ADR 0026 — Compact typed MCP initialization schemas](0026-compact-mcp-initialization-schemas.md)
+- [ADR 0027 — Explicit scoped functional condition discovery](0027-authorized-condition-discovery.md)

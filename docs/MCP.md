@@ -154,7 +154,7 @@ do not connect to or control a browser.
 
 | Tool | Contract |
 | --- | --- |
-| `start_exploration` | Start requires objective, explicit `scope` (`environment`, authorization `statement`, and one or more targets with human-readable `label`, components and operations), and stable `request_id`; budget/context/initial observations are optional. `mode` defaults to `start`. Resume requires `mode="resume"` and `resume_session_id`, optionally `expected_authorization_digest`, and rejects start-only fields. The flat schema describes both modes; runtime validation enforces their different field sets. Restriction-like narrative needs caller resolution; `discover_components` is a per-target opt-in. Returns a content digest, not proof of approval. |
+| `start_exploration` | Start requires objective, explicit `scope` (`environment`, authorization `statement`, and one or more targets with human-readable `label`, components and operations), and stable `request_id`; budget/context/initial observations are optional. `mode` defaults to `start`. Resume requires `mode="resume"` and `resume_session_id`, optionally `expected_authorization_digest`, and rejects start-only fields. The flat schema describes both modes; runtime validation enforces their different field sets. Restriction-like narrative needs caller resolution; `discover_components` and `discover_conditions` are independent per-target opt-ins. Returns a content digest, not proof of approval. |
 | `explore_next` | `request` with session ID, optional expected revision and request ID plus a batch of observations, optional focus and remaining candidate budget. Returns observation counts, up to twelve compact stable observation references for later relationships, discovery guidance when the shortlist is absent/insufficient, and up to three compact candidates by default. Supply `detail_candidate_id` to recover the complete candidate record. |
 | `record_outcomes` | `request` with session ID, expected revision, request ID and 1–20 outcomes. Each item identifies one in-progress persisted investigation, by `investigation_id`, or a same-session `candidate_id` whose response has `outcome_eligible: true`. Items carry outcome, observations, evidence handles, executed variations, interactions, effort, and optional validated defect report. A batch commits in one revision or rolls back in full. |
 | `finish_exploration` | `request` with session ID, expected revision and request ID, with optional `complete`, pagination, and `acknowledge_unresolved`. Validates session consistency and returns a compact checkpoint/report, findings and a paged unresolved list. Known unresolved work requires explicit acknowledgment for completion; unknown functionality alone does not prevent early completion. |
@@ -166,7 +166,13 @@ canonical target identifiers (`Target.id`, such as `local_app`, must match
 low-level ID fields or present internal IDs as an initialization requirement.
 Human-readable component, operation and condition terms use deterministic aliases where
 defined; open vocabulary is retained. An unambiguous single component/operation pair can
-be used as a seed automatically. Missing authorization never expands access. Candidate
+be used as a seed automatically. `conditions: []` permits only surfaces without a
+condition. Each target can explicitly set `discover_conditions: true` to permit newly
+observed functional conditions within its authorized components and operations; it is off
+by default. `discover_components` is independent, and explicit exclusions take precedence
+over both. Discovery can make a grounded surface eligible for planning, but does not add a
+target, operation, privilege, environment, or permission to execute. Observations never
+grant permission by themselves. Candidate
 responses distinguish `suggestion`, `conditionally_applicable`, `ready_to_register`,
 `registered_in_progress`, and `registered_not_in_progress`. Only `outcome_eligible: true`
 candidates can be sent to `record_outcomes`; use their returned investigation ID or
@@ -212,6 +218,18 @@ Start with authorized component discovery inside a named target:
 {"request":{"mode":"start","objective":"Map a fictional helpdesk workflow","request_id":"helpdesk-start-1","scope":{"environment":"fictional helpdesk fixture","statement":"Inspect authorized helpdesk workflows and their components.","targets":[{"label":"Helpdesk","components":["ticket list"],"operations":["read"],"discover_components":true}]}}}
 ```
 
+Start with authorized functional condition discovery on the same target and operation:
+
+```json
+{"request":{"mode":"start","objective":"Explore a fictional shipment queue","request_id":"shipment-start-1","scope":{"environment":"fictional shipment fixture","statement":"Read the synthetic shipment queue and discover functional states for listed operations.","targets":[{"label":"Shipment queue","components":["shipment list"],"operations":["read"],"discover_conditions":true}],"excluded_conditions":["archived shipment"]}}}
+```
+
+The opt-in leaves `conditions: []` as the default non-wildcard behavior. It permits an
+otherwise grounded newly observed condition to enter ordinary planning; it does not
+authorize a new operation or override an exclusion. Condition labels are not a reliable
+semantic security boundary, so a condition involving another privilege or environment
+requires separate explicit scope authorization.
+
 Resolve restriction-like narrative and encode its prohibition structurally:
 
 ```json
@@ -226,8 +244,11 @@ Minimal linked resume with authorization digest verification (use values returne
 
 Initial scope needs only readable target labels and known operations; do not require a
 complete product map or low-level identifier for initial exploration. Exclusions and
-`discover_components` never authorize additional targets, operations, or conditions.
-Narrative restrictions need explicit resolution and matching structured exclusions.
+discovery flags never authorize additional targets or operations. Natural-language
+condition labels cannot reliably distinguish ordinary functional variation from a
+privilege or environment change. Obtain explicit scope authorization for a variation that
+needs another privilege, operation, target, or environment. Narrative restrictions need
+explicit resolution and matching structured exclusions.
 
 Validation diagnostics identify safe field paths and report accepted types, enumeration
 values, patterns, string lengths, collection limits, numeric bounds and known cross-field

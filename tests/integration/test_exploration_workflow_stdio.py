@@ -56,6 +56,197 @@ def test_discovery_execution_budget_gate_preserves_unknown_budget() -> None:
     assert not _has_remaining_execution_budget(exhausted)
 
 
+def test_authorized_condition_discovery_over_real_stdio(tmp_path: Path) -> None:
+    async def exercise() -> None:
+        transport, client = await _connect(tmp_path)
+        try:
+            start = await _call(
+                client,
+                "start_exploration",
+                {
+                    "request": {
+                        "objective": "Explore a fictional shipment queue",
+                        "request_id": "condition-discovery-start",
+                        "scope": {
+                            "environment": "fictional shipment fixture",
+                            "statement": "Read the synthetic shipment list and discover its functional states.",
+                            "targets": [
+                                {
+                                    "label": "Shipment queue",
+                                    "components": ["shipment list"],
+                                    "operations": ["read"],
+                                    "discover_conditions": True,
+                                }
+                            ],
+                            "excluded_conditions": ["archived shipment"],
+                        },
+                    }
+                },
+            )
+            session_id = start["session_id"]
+            checkpoint = await _call(
+                client,
+                "finish_exploration",
+                {
+                    "request": {
+                        "session_id": session_id,
+                        "expected_revision": start["revision"],
+                        "request_id": "condition-discovery-checkpoint",
+                        "complete": False,
+                    }
+                },
+            )
+            assert (
+                checkpoint["report"]["checkpoint"]["authorization_manifest"]["digest"]
+                == start["authorization_digest"]
+            )
+
+            unauthorized = await client.call_tool(
+                "explore_next",
+                {
+                    "request": {
+                        "session_id": session_id,
+                        "expected_revision": checkpoint["revision"],
+                        "request_id": "condition-discovery-operation-negative",
+                        "observations": {
+                            "observations": [
+                                {
+                                    "subject": "An export action is visible",
+                                    "target": "Shipment queue",
+                                    "component": "shipment list",
+                                    "operation": "export",
+                                    "condition": "delayed shipment",
+                                }
+                            ]
+                        },
+                    }
+                },
+            )
+            assert unauthorized.isError
+            assert "authorization_operation" in unauthorized.content[0].text
+            assert "delayed shipment" not in unauthorized.content[0].text
+
+            discovered = await _call(
+                client,
+                "explore_next",
+                {
+                    "request": {
+                        "session_id": session_id,
+                        "expected_revision": checkpoint["revision"],
+                        "request_id": "condition-discovery-observation",
+                        "observations": {
+                            "observations": [
+                                {
+                                    "key": "delayed-row",
+                                    "kind": "state",
+                                    "subject": "A delayed shipment appears in the synthetic queue",
+                                    "target": "Shipment queue",
+                                    "component": "shipment list",
+                                    "operation": "read",
+                                    "condition": "delayed shipment",
+                                    "evidence": ["shipment-fixture-row"],
+                                },
+                                {
+                                    "key": "queue-count",
+                                    "kind": "value",
+                                    "subject": "The displayed queue count includes the delayed shipment",
+                                    "target": "Shipment queue",
+                                    "component": "shipment list",
+                                    "operation": "read",
+                                    "condition": "delayed shipment",
+                                    "value": 1,
+                                    "evidence": ["shipment-fixture-count"],
+                                },
+                            ],
+                            "relationships": [
+                                {
+                                    "kind": "shared_data",
+                                    "observation_keys": ["delayed-row", "queue-count"],
+                                    "description": "The queue count reflects rows shown under the same functional state.",
+                                    "provenance": "observed",
+                                }
+                            ],
+                        },
+                    }
+                },
+            )
+            assert discovered["observation_count"] == 2
+            eligible = [
+                item for item in discovered["candidates"] if item["outcome_eligible"]
+            ]
+            assert eligible, json.dumps(discovered, indent=2)
+            coverage = await _call(
+                client, "get_exploration_coverage", {"session_id": session_id}
+            )
+            discovered_opportunity = next(
+                item
+                for item in coverage["opportunities"]
+                if item["surface"]["condition"] == "delayed_shipment"
+            )
+            assert discovered_opportunity["status"] == "in_progress"
+            assert discovered_opportunity["authorization_diagnostic"] is None
+            await _close(transport, client)
+            transport, client = await _connect(tmp_path)
+            resumed = await _call(
+                client,
+                "start_exploration",
+                {
+                    "request": {
+                        "mode": "resume",
+                        "resume_session_id": session_id,
+                        "expected_authorization_digest": start["authorization_digest"],
+                    }
+                },
+            )
+            assert resumed["resumed"] is True
+            assert resumed["authorization_digest"] == start["authorization_digest"]
+            recovered = await _call(
+                client,
+                "finish_exploration",
+                {
+                    "request": {
+                        "session_id": session_id,
+                        "expected_revision": discovered["revision"],
+                        "request_id": "condition-discovery-final-checkpoint",
+                        "complete": False,
+                    }
+                },
+            )
+            assert (
+                recovered["report"]["checkpoint"]["authorization_manifest"]["digest"]
+                == start["authorization_digest"]
+            )
+
+            excluded = await client.call_tool(
+                "explore_next",
+                {
+                    "request": {
+                        "session_id": session_id,
+                        "expected_revision": recovered["revision"],
+                        "request_id": "condition-discovery-exclusion-negative",
+                        "observations": {
+                            "observations": [
+                                {
+                                    "subject": "An archived shipment is hidden",
+                                    "target": "Shipment queue",
+                                    "component": "shipment list",
+                                    "operation": "read",
+                                    "condition": "archived shipment",
+                                }
+                            ]
+                        },
+                    }
+                },
+            )
+            assert excluded.isError
+            assert "authorization_prohibited" in excluded.content[0].text
+            assert "archived shipment" not in excluded.content[0].text
+        finally:
+            await _close(transport, client)
+
+    asyncio.run(exercise())
+
+
 def _parameters(directory: Path) -> StdioServerParameters:
     executable = Path(sys.executable).parent / (
         "bugatlas.exe" if sys.platform == "win32" else "bugatlas"
