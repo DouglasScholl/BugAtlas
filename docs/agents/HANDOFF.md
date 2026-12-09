@@ -31,6 +31,7 @@ Use the [handoff template](../../templates/HANDOFF.md) to record a transfer. Kee
 | TASK-038 | [Spontaneous investigation registration](#task-038--spontaneous-investigation-registration) | `feat/imp-037-spontaneous-registration` | 2026-12-09 |
 | TASK-033 | [Post-pilot integrated validation](#task-033--post-pilot-integrated-validation) | `test/post-pilot-integration-validation` | 2026-12-08 |
 | TASK-035 | [MCP client-compatible contracts](#task-035--mcp-client-compatible-contracts) | `feat/imp-035-mcp-client-contracts` | 2026-12-09 |
+| TASK-039 | [Actionable and safe MCP diagnostics](#task-039--actionable-and-safe-mcp-diagnostics) | `feat/imp-039-actionable-diagnostics` | 2026-12-09 |
 
 ## TASK-001 — Repository bootstrap
 
@@ -474,3 +475,11 @@ Use the [handoff template](../../templates/HANDOFF.md) to record a transfer. Kee
 - Review fixes — the eight-handle evidence ceiling is checked before persistence in both outcome paths; candidate IDs associated with spontaneous investigations now persist separately from source provenance and resolve through outcomes/details/planner history; recovery validation permits the precise spontaneous evidence saved before outcomes.
 - Validation — Linux CPython 3.12.14: 419 tests passed in 288.65 s at 88% coverage; Ruff lint/format, Mypy (35 files), Skills (6/52 scenarios), knowledge/rules, hypothesis smoke, template/resource/case-collision checks and MCP contract regressions passed. `git diff --check` passed. The latest wheel/sdist built and isolated distribution smoke passed. Hosted Actions remains owner-disabled; independent review has not happened.
 - Delivery — implementation commit `cbc1515` and review-fix commit `9bdd9ab` are pushed to open [PR #41](https://github.com/DouglasScholl/BugAtlas/pull/41); both inline review threads are answered and resolved. Keep it unmerged pending independent review. Actual Codex-client compatibility is not verified.
+
+## TASK-039 — Actionable and safe MCP diagnostics
+
+- Task — [TASK-039](TASKS.md#task-039--actionable-and-safe-mcp-diagnostics), Phase 09.4.10.6 / IMP-039.
+- Base — confirmed PR #41 merge `ae78438cfe7226f6ee228bd9e22410664ee53c95`.
+- Status — implementation and local validation are complete on `feat/imp-039-actionable-diagnostics`; final suite and package results are in the [checkpoint](CHECKPOINTS.md#task-039--actionable-and-safe-mcp-diagnostics-checkpoint). The exact historical rejected arguments are unavailable; no historical database was accessed. See [diagnostic contract](../MCP_DIAGNOSTICS.md) and [ADR 0030](../decisions/0030-actionable-safe-mcp-diagnostics.md).
+- Delivery — implementation `7ec566d391332b19704a60e65782977f0c015574` and documentation `2a5e23062296d47810faa568e94275425b1f9d5e` are on open private [PR #42](https://github.com/DouglasScholl/BugAtlas/pull/42). It was opened at the documentation commit; GitHub reported a clean PR with no review decision or checks.
+- Next — obtain independent review and address findings. Keep it unmerged. Hosted Actions remains owner-disabled; do not claim CI or actual Codex compatibility.

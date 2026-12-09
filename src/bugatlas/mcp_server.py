@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import argparse
-import json
 import logging
 import os
 import re
@@ -21,6 +20,7 @@ from mcp.types import ContentBlock, ToolAnnotations
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 from .context import ALIASES, Query, SearchInputError, normalize
+from .diagnostics import tool_error_message, validation_diagnostic
 from .exploration_workflow import register_exploration_tools
 from .heuristic_engine import HeuristicEngine
 from .hypothesis_models import (
@@ -286,153 +286,12 @@ class BugAtlasMCP(FastMCP):
         except ToolError as error:
             cause = error.__cause__
             if isinstance(cause, ValidationError):
-                details = []
-                issues = cause.errors(include_input=False)
-                for issue in issues:
-                    location = [str(part) for part in issue.get("loc", ())]
-                    safe_location = [
-                        part
-                        if re.fullmatch(r"[A-Za-z0-9_-]{1,64}", part)
-                        else "<invalid-key>"
-                        for part in location
-                    ]
-                    field = ".".join(safe_location) or "arguments"
-                    issue_type = str(issue.get("type", ""))
-                    context = issue.get("ctx", {})
-                    context = context if isinstance(context, dict) else {}
-                    internal_message = str(context.get("error", ""))
-                    if (
-                        name == "start_exploration"
-                        and "Starting requires objective" in internal_message
-                    ):
-                        reason = "Start and resume have different required fields."
-                        expected = "start: request.objective, request.scope and request.request_id; resume: request.mode='resume' and request.resume_session_id"
-                        suggestion = "For first exploration provide a concise objective, explicit authorized target scope and request_id. For recovery provide only mode='resume' and resume_session_id, plus an optional expected_authorization_digest."
-                    elif (
-                        name == "start_exploration"
-                        and "Resuming requires only" in internal_message
-                    ):
-                        reason = "Resume accepts only its session reference and optional authorization digest."
-                        expected = "request.mode='resume', request.resume_session_id, and optionally request.expected_authorization_digest"
-                        suggestion = (
-                            "Remove start-only fields and provide the saved session ID."
-                        )
-                    elif (
-                        "Observation writes require expected_revision and request_id"
-                        in internal_message
-                    ):
-                        reason = "Observation writes require both optimistic concurrency and an idempotency key."
-                        expected = "request.expected_revision and request.request_id when observations are supplied"
-                        suggestion = "Read the latest session revision, then retry once with a stable request_id."
-                    elif (
-                        name == "explore_next" and "Omit request_id" in internal_message
-                    ):
-                        reason = (
-                            "request_id applies only to a non-null observation batch."
-                        )
-                        expected = (
-                            "omit request_id when observations are omitted or null"
-                        )
-                        suggestion = "Remove request_id, or supply a non-empty observations batch with expected_revision."
-                    elif (
-                        name == "explore_next"
-                        and "Do not combine observations with detail_candidate_id"
-                        in internal_message
-                    ):
-                        reason = "Observation writes and candidate detail use separate calls."
-                        expected = "observations without detail_candidate_id, then a separate detail request"
-                        suggestion = "Record the batch first; use a candidate ID from the resulting shortlist in a later call."
-                    elif (
-                        name == "explore_next"
-                        and "remaining_budget controls shortlist size"
-                        in internal_message
-                    ):
-                        reason = "remaining_budget does not apply to a single-candidate detail request."
-                        expected = (
-                            "omit remaining_budget when detail_candidate_id is supplied"
-                        )
-                        suggestion = "Remove remaining_budget, or omit detail_candidate_id to request a shortlist."
-                    elif (
-                        name == "explore_next"
-                        and "A relationship must cite observations" in internal_message
-                    ):
-                        reason = "This relationship provenance requires observation references."
-                        expected = "same-batch observation_keys or same-session observation_ids"
-                        suggestion = "Use a stable observation reference; only an inference may omit references, and it needs confidence."
-                    elif (
-                        name == "explore_next"
-                        and "Inferred relationships require a confidence level"
-                        in internal_message
-                    ):
-                        reason = "An inferred relationship needs an explicit confidence value."
-                        expected = "confidence: low, medium, or high"
-                        suggestion = "Add confidence while keeping inferred provenance distinct from observed evidence."
-                    elif (
-                        "Supply exactly one investigation_id or candidate_id"
-                        in internal_message
-                    ):
-                        reason = "Choose exactly one persisted investigation reference."
-                        expected = "one of investigation_id or candidate_id"
-                        suggestion = "Use a returned investigation_id, or a returned candidate_id only when outcome_eligible=true."
-                    elif "Blocked outcomes require blocked_reason" in internal_message:
-                        reason = "Blocked outcome fields must agree."
-                        expected = "blocked_reason for blocked outcomes; omit it for other outcomes"
-                        suggestion = (
-                            "Match blocked_reason presence to the selected outcome."
-                        )
-                    elif (
-                        "Confirmed defect outcomes require a validated finding report"
-                        in internal_message
-                    ):
-                        reason = "A confirmed defect must include its complete finding report."
-                        expected = "finding with oracle, reproduction steps and saved evidence references"
-                        suggestion = "Use a registered investigation and include every required finding field; copy oracle_source literally."
-                    else:
-                        reason = (
-                            "Required field is missing."
-                            if issue_type == "missing"
-                            else {
-                                "string_pattern_mismatch": "Use a value matching the accepted pattern.",
-                                "string_too_short": "The value is shorter than the accepted minimum.",
-                                "string_too_long": "The value exceeds the accepted maximum length.",
-                                "too_short": "The collection has fewer items than allowed.",
-                                "too_long": "The collection exceeds its item limit.",
-                                "greater_than_equal": "The number is below the accepted minimum.",
-                                "less_than_equal": "The number exceeds the accepted maximum.",
-                                "literal_error": "Use one of the documented literal values.",
-                                "enum": "Use one of the documented enumeration values.",
-                                "extra_forbidden": "Remove this field; it is not part of the contract.",
-                            }.get(
-                                issue_type,
-                                "Value does not match the declared input contract.",
-                            )
-                        )
-                        allowed = context.get("expected")
-                        expected = (
-                            str(allowed)[:160]
-                            if allowed is not None
-                            else self._expected_input(name, location)
-                        )
-                        suggestion = (
-                            f"Supply or correct this field; expected {expected}."
-                        )
-                    details.append(
-                        {
-                            "field": field,
-                            "reason": reason,
-                            "expected": expected,
-                            "suggestion": suggestion,
-                        }
-                    )
-                diagnostic = {
-                    "error": "invalid_arguments",
-                    "tool": name,
-                    "details": details[:12],
-                    "details_truncated": len(details) > 12,
-                    "retryable": True,
-                    "state_changed": False,
-                }
-                raise ToolError(json.dumps(diagnostic, separators=(",", ":"))) from None
+                diagnostic = validation_diagnostic(
+                    cause,
+                    tool=name,
+                    schema_lookup=lambda location: self._expected_input(name, location),
+                )
+                raise ToolError(tool_error_message(diagnostic)) from None
             if isinstance(cause, ToolError):
                 raise cause from None
             raise ToolError(

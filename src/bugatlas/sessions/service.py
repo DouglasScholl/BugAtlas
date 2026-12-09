@@ -260,6 +260,9 @@ def _check_revision(header: Header, expected: int) -> None:
         raise SessionError(
             "revision_conflict",
             f"Current session revision is {header.revision}. Reload and retry intentionally.",
+            expected_revision=expected,
+            current_revision=header.revision,
+            state_changed=False,
         )
 
 
@@ -556,7 +559,10 @@ class SessionService:
             )
             if cursor.rowcount != 1:
                 raise SessionError(
-                    "revision_conflict", "Reload the current session before retrying."
+                    "revision_conflict",
+                    "Reload the current session before retrying.",
+                    expected_revision=data.expected_revision,
+                    state_changed=False,
                 )
             insert_activity(
                 db,
@@ -656,6 +662,9 @@ class SessionService:
             raise SessionError(
                 "revision_conflict",
                 "Reload the current session before recording observations.",
+                expected_revision=data.expected_revision,
+                current_revision=bundle.session.revision,
+                state_changed=False,
             )
         keys: dict[str, str] = {}
         seen_keys: set[str] = set()
@@ -1487,7 +1496,10 @@ class SessionService:
             )
             if cursor.rowcount != 1:
                 raise SessionError(
-                    "revision_conflict", "Reload the current session before retrying."
+                    "revision_conflict",
+                    "Reload the current session before retrying.",
+                    expected_revision=data.expected_revision,
+                    state_changed=False,
                 )
             insert_activity(
                 db,

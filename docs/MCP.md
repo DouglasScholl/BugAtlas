@@ -144,6 +144,10 @@ only when rejected before tool execution. Domain, authorization and revision err
 distinct codes; runtime failures omit `state_changed` unless no-write behavior is proven.
 Correct the named field and retry once; do not loop. File transfer and deletion use the
 local CLI.
+[Validation and recovery diagnostics](MCP_DIAGNOSTICS.md) documents the stable categories,
+safe correction guidance, revision/idempotency behavior, redaction limits and synthetic
+STDIO measurements. Sanitized URL, credential-like, control-character and multiline
+rejections identify the content restriction without returning the rejected value.
 [Tool names and arguments](../skills/exploratory-testing/references/session-mcp.md) · [Storage and contracts](SESSIONS.md)
 
 ### Compact exploration workflow

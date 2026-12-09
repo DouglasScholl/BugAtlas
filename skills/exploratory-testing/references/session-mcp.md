@@ -55,6 +55,19 @@ the internal target ID. Begin with incomplete product context and add observatio
 progressively. Resume needs `mode="resume"` and the returned `resume_session_id`; only
 that reference and the optional saved authorization digest are accepted.
 
+When a call is rejected, read the structured diagnostic's `code`, `field`, `reason`,
+`expected`, and `suggestion`. Correct the named field or combination, then retry only
+when `retryable` is true and the state/revision allows it. Sanitization errors identify
+prohibited URL, credential-like, control-character or multiline content without echoing
+the rejected text. Unknown-field errors identify the unsupported path; missing-field
+diagnostics list the required fields for the selected start/resume mode. Never paste
+credentials back into the request, remove an exclusion, or infer authorization from an
+error. For revision conflicts, refresh the checkpoint and reconcile persisted work. For
+an uncertain idempotent write, replay only the exact original payload with its original
+request ID. If a `partial_*` diagnostic reports committed observations, do not submit them
+again; continue from the reported latest revision. Authorization ambiguity or exclusions
+need explicit operator resolution.
+
 ```json
 {"request":{"mode":"start","objective":"Explore a fictional inventory panel","request_id":"inventory-start-1","scope":{"environment":"fictional inventory fixture","statement":"Read and update synthetic inventory rows.","targets":[{"label":"Inventory panel","components":["quantity editor"],"operations":["update"]}]}}}
 ```

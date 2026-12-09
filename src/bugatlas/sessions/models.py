@@ -49,16 +49,23 @@ SAFE_TEXT_SCHEMA_PATTERN = (
 )
 
 
+class SanitizedTextError(ValueError):
+    """A known, safe category for a rejected sanitized text value."""
+
+    def __init__(self, category: str) -> None:
+        self.category = category
+        super().__init__("Sanitized text violates a content restriction.")
+
+
 def sanitized(value: str) -> str:
-    if (
-        "\n" in value
-        or "\r" in value
-        or any(ord(char) < 32 for char in value)
-        or SECRET_SHAPE.search(value)
-    ):
-        raise ValueError(
-            "Use a single sanitized note without URLs, credentials or raw logs."
-        )
+    if "\n" in value or "\r" in value:
+        raise SanitizedTextError("multiline")
+    if any(ord(char) < 32 for char in value):
+        raise SanitizedTextError("control")
+    if "://" in value:
+        raise SanitizedTextError("url")
+    if SECRET_SHAPE.search(value):
+        raise SanitizedTextError("credential")
     return value
 
 

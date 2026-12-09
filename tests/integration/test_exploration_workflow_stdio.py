@@ -2333,3 +2333,147 @@ def test_explore_next_partial_commit_reports_revision_and_recovers_without_dupli
     )
     assert recovered.revision == committed_revision
     assert len(service.observation_snapshot(started.session_id).observations) == 1
+
+
+def test_candidate_registration_limit_failure_reports_committed_candidate(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from bugatlas.hypothesis_planner import HypothesisPlan, InvestigationCandidate
+    from bugatlas.input_variation import VariationPlan
+
+    class ToolRegistry:
+        def __init__(self) -> None:
+            self.tools = {}
+
+        def tool(self, **_kwargs):
+            def register(function):
+                self.tools[function.__name__] = function
+                return function
+
+            return register
+
+    database = tmp_path / "partial-candidate-registration.sqlite3"
+    service = SessionService(database, "0" * 64)
+    app = ToolRegistry()
+    register_exploration_tools(app, lambda: service, None)
+    started = app.tools["start_exploration"](
+        StartExploration.model_validate(
+            {
+                "objective": "Inspect a fictional greenhouse sensor.",
+                "request_id": "partial-candidate-start",
+                "scope": {
+                    "environment": "fictional greenhouse fixture",
+                    "statement": "Read the synthetic moisture sensor.",
+                    "targets": [
+                        {
+                            "label": "Moisture panel",
+                            "components": ["sensor display"],
+                            "operations": ["read"],
+                            "opportunities": [
+                                {"component": "sensor display", "operation": "read"}
+                            ],
+                        }
+                    ],
+                },
+                "initial_observations": {
+                    "observations": [
+                        {
+                            "subject": "The synthetic sensor displays a moisture value.",
+                            "target": "Moisture panel",
+                            "component": "sensor display",
+                            "operation": "read",
+                            "evidence": ["fixture-sensor"],
+                        }
+                    ]
+                },
+            }
+        )
+    )
+
+    # Synthetic boundary fixture: registration at revision 498 commits as 499,
+    # where SessionService correctly rejects the follow-up progress mutation.
+    with sqlite3.connect(database) as db:
+        row = db.execute(
+            "SELECT document FROM sessions WHERE id = ?", (started.session_id,)
+        ).fetchone()
+        assert row is not None
+        document = json.loads(row[0])
+        document["revision"] = 498
+        db.execute(
+            "UPDATE sessions SET revision = 498, document = ? WHERE id = ?",
+            (json.dumps(document), started.session_id),
+        )
+
+    observation_id = service.observation_snapshot(started.session_id).observations[0].id
+    candidate_id = "HYP-" + "a" * 24
+    candidate = InvestigationCandidate(
+        id=candidate_id,
+        source="relationship",
+        state="ready",
+        objective="Read the saved synthetic moisture value.",
+        observation_ids=(observation_id,),
+        failure_mechanism="A saved reading may differ from the displayed reading.",
+        applicability_rationale="The current authorized opportunity has supporting evidence.",
+        procedure=("Read the synthetic moisture value.",),
+        variations=VariationPlan(
+            cases=(), omitted=(), assumptions=(), pairwise_bounded=True
+        ),
+        expected_relationship="The displayed value matches the saved reading.",
+        oracle="The saved synthetic reading is displayed.",
+        oracle_provenance="exploratory",
+        oracle_uncertainty="The fixture reading may change.",
+        effort="low",
+        expected_evidence=("fixture-sensor",),
+        authorization_constraints=("Use only the authorized moisture panel.",),
+        score=90,
+        ranking_signals=("Grounded in a saved observation.",),
+    )
+
+    def synthetic_plan(*_args, **_kwargs):
+        return HypothesisPlan(
+            candidates=(candidate,),
+            session_revision=498,
+            ready=(candidate_id,),
+            conditional=(),
+            context_discovery=(),
+            inapplicable=(),
+            omitted=(),
+            context_suggestions=(),
+            catalog_result=None,
+            invariant_count=0,
+            relationship_count=0,
+            duplicate_count=0,
+            truncated=False,
+        )
+
+    monkeypatch.setattr(
+        exploration_workflow, "generate_session_hypotheses", synthetic_plan
+    )
+    monkeypatch.setattr(
+        exploration_workflow, "adapt_plan", lambda plan, *_a, **_k: plan
+    )
+
+    with pytest.raises(ToolError, match="partial_planning") as caught:
+        app.tools["explore_next"](
+            ExploreNext.model_validate(
+                {
+                    "session_id": started.session_id,
+                    "expected_revision": 498,
+                    "register_candidates": True,
+                }
+            )
+        )
+
+    diagnostic = json.loads(str(caught.value))
+    assert diagnostic["code"] == "partial_planning"
+    assert diagnostic["state_changed"] is True
+    assert diagnostic["retryable"] is False
+    assert diagnostic["committed_revision"] == 499
+    assert diagnostic["current_revision"] == 499
+    assert diagnostic["candidate_id"] == candidate_id
+    assert diagnostic["lifecycle"] == "planned"
+    assert "do not register it again" in diagnostic["details"][0]["suggestion"]
+    saved = service.snapshot(started.session_id)
+    assert saved.session.revision == 499
+    assert len(saved.investigations) == 1
+    assert saved.investigations[0].status == "planned"
