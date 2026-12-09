@@ -365,6 +365,38 @@ The added 990 bytes publish the optional registration intent and exact field sem
 The total remains about 51.1% below the pre-IMP-035 65,536-byte four-tool baseline.
 JSON byte changes are not model-token savings.
 
+## Phase 09.4.10.5 — IMP-037 spontaneous registration
+
+The IMP-035 capture script and serialization settings above were reused on the current
+branch with `mcp==1.30.0`, the official SDK `ClientSession.list_tools`, and temporary
+SQLite. The captured artifact is
+[`phase-09-4-10-5-after.json`](../evaluation/mcp-contract-schemas/phase-09-4-10-5-after.json).
+
+| High-level input schema | IMP-038 after | IMP-037 after | Change |
+| --- | ---: | ---: | ---: |
+| `start_exploration` | 14,203 B | 14,203 B | 0 B |
+| `explore_next` | 10,890 B | 12,486 B | +1,596 B |
+| `record_outcomes` | 5,314 B | 5,314 B | 0 B |
+| `finish_exploration` | 1,646 B | 1,646 B | 0 B |
+| **Total** | **32,053 B** | **33,649 B** | **+1,596 B (+5.0%)** |
+
+The optional typed discovery object adds no new MCP tool and no conditional `allOf`,
+`if`, `then`, or `else` constructs. `explore_next` has 11 definitions and reference
+depth 6; its schema size is 12,486 bytes. These are published schema bytes only, not
+model-token savings.
+
+The official-STDIO synthetic parcel journey is characterized in
+`test_spontaneous_discovery_registers_and_validates_without_planner_candidate`. It uses
+fictional data and a disposable session database. Its 13 tool calls include 7 accepted
+requests, 6 intentional rejections (missing evidence, unauthorized target, component,
+operation and excluded condition, plus a revision conflict), and one
+exact retry after a separate client/server restart. It recorded 9,499 request bytes and
+12,245 structured response bytes using the test helper's compact UTF-8 JSON serializer.
+No low-level fallback was used. The journey registers two distinct inconsistencies on
+one authorized functional surface, records one confirmed result and one inconclusive
+result, then checks the finding in the final checkpoint. The numbers describe this
+scripted contract trace only; they do not describe agent performance or token use.
+
 ### Scripted journey comparison
 
 `tests/integration/test_exploration_workflow_stdio.py::test_complete_workflow_survives_restart_and_batch_retry`

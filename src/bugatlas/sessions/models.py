@@ -492,6 +492,28 @@ class Evidence(Record):
 EvidenceNotes = Annotated[tuple[Evidence, ...], Field(max_length=8)]
 
 
+class SpontaneousDiscovery(Record):
+    """Agent-reported discovery preserved as provenance, never as a result."""
+
+    observation_ids: Annotated[tuple[Text, ...], Field(min_length=1, max_length=12)]
+    observed_inconsistency: Text
+    expected_behavior: Text
+    expected_source: Text
+    actual_behavior: Text
+    evidence: Annotated[tuple[EvidenceID, ...], Field(min_length=1, max_length=8)]
+    confidence: Literal["low", "medium", "high"]
+    uncertainty: Text
+    reproduction: Text
+
+    @model_validator(mode="after")
+    def unique_references(self) -> Self:
+        if len(set(self.observation_ids)) != len(self.observation_ids):
+            raise ValueError("Spontaneous discovery observation IDs must be distinct.")
+        if len(set(self.evidence)) != len(self.evidence):
+            raise ValueError("Spontaneous discovery evidence handles must be distinct.")
+        return self
+
+
 class HypothesisSource(Record):
     kind: Literal["manual", "pattern", "generated"] = "manual"
     hypothesis_id: HypothesisID | None = None
@@ -539,6 +561,7 @@ class InvestigationSpec(Record):
         Annotated[str, StringConstraints(pattern=r"^HYP-[0-9a-f]{24}$")] | None
     ) = None
     planned_relationship_ids: Annotated[tuple[str, ...], Field(max_length=12)] = ()
+    spontaneous_discovery: SpontaneousDiscovery | None = None
 
 
 class RegisterInvestigation(Write):

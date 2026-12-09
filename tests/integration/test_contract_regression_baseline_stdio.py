@@ -195,7 +195,7 @@ def test_start_schema_is_flat_and_runtime_preserves_start_resume_rules(
     asyncio.run(exercise())
 
 
-def test_imp038_preserves_compact_contract_and_publishes_invocation_intent(
+def test_imp037_publishes_compact_spontaneous_registration_contract(
     tmp_path: Path,
 ) -> None:
     async def exercise() -> None:
@@ -203,12 +203,12 @@ def test_imp038_preserves_compact_contract_and_publishes_invocation_intent(
         try:
             tools = await _tool_map(client)
             capture_path = (
-                ROOT / "evaluation/mcp-contract-schemas/phase-09-4-10-4-after.json"
+                ROOT / "evaluation/mcp-contract-schemas/phase-09-4-10-5-after.json"
             )
             capture = json.loads(capture_path.read_text(encoding="utf-8"))
             previous = json.loads(
                 (
-                    ROOT / "evaluation/mcp-contract-schemas/phase-09-4-10-3-after.json"
+                    ROOT / "evaluation/mcp-contract-schemas/phase-09-4-10-4-after.json"
                 ).read_text(encoding="utf-8")
             )
             published = {item["name"]: item for item in capture["high_level_tools"]}
@@ -242,23 +242,25 @@ def test_imp038_preserves_compact_contract_and_publishes_invocation_intent(
                         separators=(",", ":"),
                     ).encode("utf-8")
                 )
-                assert (
-                    capture["high_level_tool_metrics"][name][
-                        "conditional_construct_counts"
-                    ]
-                    == previous["high_level_tool_metrics"][name][
-                        "conditional_construct_counts"
-                    ]
-                )
-            assert current_total == 32_053
-            assert current_total - previous_total == 990
-            assert current_total < 33_000
+                for construct in ("allOf", "if", "then", "else"):
+                    assert (
+                        capture["high_level_tool_metrics"][name][
+                            "conditional_construct_counts"
+                        ][construct]
+                        == previous["high_level_tool_metrics"][name][
+                            "conditional_construct_counts"
+                        ][construct]
+                    )
+            assert current_total == 33_649
+            assert current_total - previous_total == 1_596
+            assert current_total < 34_000
 
             start_schema = tools["start_exploration"].inputSchema
             serialized = json.dumps(start_schema)
             assert "discover_conditions" in serialized
             explore_schema = tools["explore_next"].inputSchema
             assert "register_candidates" in json.dumps(explore_schema)
+            assert "discovery" in json.dumps(explore_schema)
             assert published["explore_next"]["inputSchema"] == explore_schema
             coverage_schema = tools["get_exploration_coverage"].outputSchema
             assert coverage_schema is not None

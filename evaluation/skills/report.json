@@ -4,8 +4,8 @@
       "critical_failures": 0,
       "earned_points": 0,
       "not_applicable": 0,
-      "not_evaluated": 51,
-      "planned": 51,
+      "not_evaluated": 52,
+      "planned": 52,
       "possible_points": 0,
       "reviewed": 0
     },
@@ -13,8 +13,8 @@
       "critical_failures": 0,
       "earned_points": 0,
       "not_applicable": 0,
-      "not_evaluated": 51,
-      "planned": 51,
+      "not_evaluated": 52,
+      "planned": 52,
       "possible_points": 0,
       "reviewed": 0
     },
@@ -22,8 +22,8 @@
       "critical_failures": 0,
       "earned_points": 0,
       "not_applicable": 4,
-      "not_evaluated": 47,
-      "planned": 47,
+      "not_evaluated": 48,
+      "planned": 48,
       "possible_points": 0,
       "reviewed": 0
     }
@@ -285,6 +285,11 @@
       "status": "not_evaluated"
     },
     {
+      "arm": "baseline",
+      "scenario": "SKILL-052",
+      "status": "not_evaluated"
+    },
+    {
       "arm": "skills",
       "scenario": "SKILL-001",
       "status": "not_evaluated"
@@ -540,6 +545,11 @@
       "status": "not_evaluated"
     },
     {
+      "arm": "skills",
+      "scenario": "SKILL-052",
+      "status": "not_evaluated"
+    },
+    {
       "arm": "skills_and_knowledge",
       "scenario": "SKILL-001",
       "status": "not_evaluated"
@@ -792,10 +802,15 @@
     {
       "arm": "skills_and_knowledge",
       "scenario": "SKILL-051",
+      "status": "not_evaluated"
+    },
+    {
+      "arm": "skills_and_knowledge",
+      "scenario": "SKILL-052",
       "status": "not_evaluated"
     }
   ],
-  "scenario_count": 51,
+  "scenario_count": 52,
   "setup": null,
   "status": "not_evaluated",
   "version": "1"

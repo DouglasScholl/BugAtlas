@@ -23,6 +23,16 @@ original request ID and payload. `focus` affects planning, and
 `remaining_budget` defaults to three shortlisted candidates; omit it for
 `detail_candidate_id`.
 
+For a spontaneous inconsistency with no planner candidate, first save the observation
+and retain its stable ID. Submit `explore_next.discovery` in a later call with that ID,
+the exact authorized target/component/operation/condition, expected behavior and source,
+actual behavior, evidence handles already attached to the cited observation,
+confidence, uncertainty, and a reproduction procedure. Include the current
+`expected_revision` and stable `request_id`. The tool records a manual-source
+investigation with spontaneous provenance and starts it for validation. A retry of the
+same request returns the same investigation ID. Registration alone is not an outcome or
+finding; reproduce against the saved oracle, then use `record_outcomes`.
+
 First request a shortlist, then retrieve detail with one of its current-session IDs in a
 separate call. Do not combine detail and observations. Only a persisted in-progress
 investigation has `outcome_eligible: true`. Relationship keys refer to observations in

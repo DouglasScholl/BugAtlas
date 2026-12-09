@@ -36,6 +36,7 @@ from .models import (
     CreateSession,
     Detail,
     EventKind,
+    Evidence,
     Finding,
     FindingReport,
     FindingSummary,
@@ -1174,7 +1175,8 @@ class SessionService:
                     "Select a current authorized opportunity without a blocking disposition.",
                 )
             if (
-                surface.hypothesis_id is not None
+                spec.source.kind == "generated"
+                and surface.hypothesis_id is not None
                 and surface.hypothesis_id != spec.source.hypothesis_id
             ):
                 raise SessionError(
@@ -1224,6 +1226,17 @@ class SessionService:
                 spec=spec,
                 surface=surface,
                 identity=identity,
+                evidence=(
+                    tuple(
+                        Evidence(
+                            reference=handle,
+                            observation=spec.spontaneous_discovery.actual_behavior,
+                        )
+                        for handle in spec.spontaneous_discovery.evidence
+                    )
+                    if spec.spontaneous_discovery is not None
+                    else ()
+                ),
                 created_at=now,
                 updated_at=now,
             )
@@ -1252,7 +1265,12 @@ class SessionService:
                     "status": "finished",
                     "outcome": data.outcome,
                     "observations": data.observations,
-                    "evidence": data.evidence,
+                    "evidence": tuple(
+                        {
+                            note.reference: note
+                            for note in (*item.evidence, *data.evidence)
+                        }.values()
+                    ),
                     "confidence": data.confidence,
                     "interactions": item.interactions + data.interactions,
                     "executed_variations": data.executed_variations,
@@ -1355,7 +1373,12 @@ class SessionService:
                             "outcome_revision": bundle.session.revision + 1,
                             "outcome": report.outcome,
                             "observations": report.observations,
-                            "evidence": report.evidence,
+                            "evidence": tuple(
+                                {
+                                    note.reference: note
+                                    for note in (*item.evidence, *report.evidence)
+                                }.values()
+                            ),
                             "confidence": report.confidence,
                             "executed_variations": report.executed_variations,
                             "interactions": item.interactions + report.interactions,

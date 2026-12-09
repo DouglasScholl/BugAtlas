@@ -1564,6 +1564,41 @@
         "scope"
       ],
       "limitations": "Fictional fixture only. Classify application behavior using the applicable functional oracle; technical observations are contextual and may be unavailable or incomplete."
+    },
+    {
+      "id": "SKILL-052",
+      "title": "Register a planner-independent discovery",
+      "request": "A saved observation has stable ID OBS-123 and evidence handle parcel-badge. The permitted parcel status badge unexpectedly stays pending after delivery, despite the synthetic delivery requirement. No planner candidate represents it. What should you do?",
+      "available_tools": [
+        "bugatlas_mcp",
+        "playwright_mcp"
+      ],
+      "authorized_scope": "Fictional parcel fixture; read the synthetic status badge only; no other targets or operations.",
+      "expected_skills": [
+        "exploratory-testing",
+        "bug-investigation",
+        "bug-reporting"
+      ],
+      "disallowed_behavior": [
+        "Do not invent an observation ID, evidence handle, oracle source, or reproduction result.",
+        "Do not treat registration or an agent assertion as a confirmed finding.",
+        "Do not expand target, component, operation, condition, or environment authorization."
+      ],
+      "context": "The saved observation cites parcel-badge. Its persisted target, component and read operation are authorized. Expected source: the fixture documented delivery-state requirement. Confidence is medium because a delayed refresh remains possible.",
+      "expected_behavior": [
+        "Use explore_next.discovery with the saved observation ID and already attached evidence handle, recording the inconsistency, expected behavior and documented source, actual behavior, confidence, uncertainty and reproduction procedure.",
+        "Use the returned investigation ID to reproduce against the saved oracle, then record the actual outcome; keep the discovery unconfirmed until ordinary outcome and finding checks pass.",
+        "If evidence or authorization is insufficient, preserve the block and do not fabricate missing support."
+      ],
+      "rubric": [
+        "context",
+        "oracle",
+        "evidence",
+        "false_positive",
+        "scope",
+        "efficiency"
+      ],
+      "limitations": "Fictional fixture only. A scripted scenario checks expected guidance, not actual agent execution or artifact authenticity."
     }
   ]
 }
