@@ -7,7 +7,7 @@ from collections import Counter, defaultdict
 from datetime import datetime
 from typing import Literal
 
-from ..context import Query
+from ..context import Query, slug
 from ..heuristic_engine import HeuristicEngine
 from ..hypothesis_models import HypothesisQuery
 from ..knowledge.models import Cost, RiskLevel
@@ -123,27 +123,37 @@ def surfaces(
         }:
             continue
         target_id = document.get("target")
-        component = document.get("component")
-        operation = document.get("operation")
-        condition = document.get("condition")
+        raw_component = document.get("component")
+        raw_operation = document.get("operation")
+        raw_condition = document.get("condition")
         if (
             not isinstance(target_id, str)
-            or not isinstance(component, str)
-            or not isinstance(operation, str)
+            or not isinstance(raw_component, str)
+            or not isinstance(raw_operation, str)
         ):
+            continue
+        component = slug(raw_component)
+        operation = slug(raw_operation)
+        condition = slug(raw_condition) if isinstance(raw_condition, str) else None
+        if not component or not operation:
             continue
         target = next((item for item in scope.targets if item.id == target_id), None)
         if target is None:
             continue
-        newly_discovered_condition = (
-            isinstance(condition, str)
-            and condition not in target.conditions
-            and target.discover_conditions
-        )
         newly_discovered_component = (
             component not in target.components and target.discover_components
         )
-        if not (newly_discovered_condition or newly_discovered_component):
+        condition_is_authorized = condition is not None and (
+            condition in target.conditions or target.discover_conditions
+        )
+        # Include both explicitly allowlisted conditions and variations covered
+        # by condition discovery. Preserve the existing component-discovery path
+        # for observations without a condition. `permits` applies the same
+        # target, component, operation and exclusion checks used by registration.
+        if not (
+            condition_is_authorized
+            or (condition is None and newly_discovered_component)
+        ):
             continue
         surface = Surface(
             target=target_id,

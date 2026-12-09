@@ -7,13 +7,33 @@ import sys
 import time
 from datetime import timedelta
 from pathlib import Path
+from types import SimpleNamespace
 
 from jsonschema import Draft202012Validator
 from mcp import ClientSession, StdioServerParameters
 from mcp.client.stdio import stdio_client
 
-from bugatlas.exploration_workflow import _has_remaining_execution_budget
-from bugatlas.sessions.models import BudgetMeter, BudgetStatus
+from bugatlas.context import slug
+from bugatlas.exploration_workflow import (
+    _candidate_surface,
+    _has_remaining_execution_budget,
+)
+from bugatlas.sessions.analysis import opportunity_id, surfaces
+from bugatlas.sessions.models import (
+    BudgetMeter,
+    BudgetStatus,
+    SessionContext,
+    SessionScope,
+    StoredObservation,
+    Target,
+)
+from bugatlas.sessions.observations import (
+    Observation as StoredObservationRecord,
+)
+from bugatlas.sessions.observations import (
+    ObservationDraft,
+    ObservationSnapshot,
+)
 
 ROOT = Path(__file__).resolve().parents[2]
 WORKFLOW_TOOLS = {
@@ -54,6 +74,69 @@ def test_discovery_execution_budget_gate_preserves_unknown_budget() -> None:
 
     assert _has_remaining_execution_budget(unknown)
     assert not _has_remaining_execution_budget(exhausted)
+
+
+def test_allowlisted_observation_surface_matches_registration_eligibility() -> None:
+    scope = SessionScope(
+        environment="fictional shipment fixture",
+        targets=(
+            Target(
+                id="shipment_queue",
+                label="Shipment queue",
+                components=("shipment_list",),
+                operations=("read",),
+                conditions=("standard_state",),
+            ),
+        ),
+    )
+    draft = ObservationDraft(
+        subject="A standard shipment row is visible",
+        target="shipment_queue",
+        component="Shipment List",
+        operation="READ",
+        condition="Standard State",
+        provenance="observed",
+    )
+    observation = StoredObservationRecord(
+        id="OBS-" + "1" * 24,
+        session_revision=1,
+        created_revision=1,
+        updated_revision=1,
+        observation=draft,
+        fingerprint="a" * 64,
+    )
+    snapshot = ObservationSnapshot(
+        session_revision=1,
+        charter="Explore the fictional shipment queue.",
+        scope=scope,
+        observations=(observation,),
+        relationships=(),
+    )
+    candidate = SimpleNamespace(observation_ids=(observation.id,))
+
+    registered_surface = _candidate_surface(candidate, snapshot, scope, ())
+    stored = StoredObservation(
+        id=observation.id,
+        fingerprint=observation.fingerprint,
+        created_revision=1,
+        updated_revision=1,
+        document={"observation": draft.model_dump(mode="json")},
+    )
+    enumerated_surfaces = surfaces(
+        scope,
+        SessionContext(summary="A standard shipment row was observed."),
+        (stored,),
+    )
+
+    expected = {
+        "target": "shipment_queue",
+        "component": slug("Shipment List"),
+        "operation": slug("READ"),
+        "condition": slug("Standard State"),
+    }
+    assert registered_surface is not None
+    assert registered_surface.model_dump(include=set(expected)) == expected
+    assert enumerated_surfaces[opportunity_id(registered_surface)] == registered_surface
 
 
 def test_authorized_condition_discovery_over_real_stdio(tmp_path: Path) -> None:

@@ -1239,9 +1239,9 @@ def test_discovered_condition_survives_sqlite_and_export_import(
                 ObservationDraft(
                     subject="The synthetic queue is empty",
                     target="tickets",
-                    component="form",
-                    operation="read",
-                    condition="empty_queue",
+                    component="Form",
+                    operation="READ",
+                    condition="Empty queue",
                     provenance="observed",
                 ),
             ),
@@ -1255,6 +1255,8 @@ def test_discovered_condition_survives_sqlite_and_export_import(
         for item in service.coverage(created.session_id).opportunities
         if item.surface.condition == "empty_queue"
     )
+    assert opportunity.surface.component == "form"
+    assert opportunity.surface.operation == "read"
     assert opportunity.status == "unexplored"
     assert opportunity.authorization_diagnostic is None
 

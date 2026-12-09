@@ -704,9 +704,15 @@ def _candidate_surface(
     triples = {
         (
             record.observation.target,
-            record.observation.component,
-            record.observation.operation,
-            record.observation.condition,
+            slug(record.observation.component)
+            if record.observation.component
+            else None,
+            slug(record.observation.operation)
+            if record.observation.operation
+            else None,
+            slug(record.observation.condition)
+            if record.observation.condition
+            else None,
         )
         for record in records
         if record.id in observation_ids
@@ -717,6 +723,8 @@ def _candidate_surface(
     if len(triples) != 1:
         return None
     target, component, operation, condition = next(iter(triples))
+    if not component or not operation:
+        return None
     allowed = {
         item
         for item in (*session_scope.seeds, *context_surfaces)
@@ -745,9 +753,15 @@ def _candidate_surface(
         and record.observation.provenance in {"observed", "stated_requirement"}
         and (
             record.observation.target,
-            record.observation.component,
-            record.observation.operation,
-            record.observation.condition,
+            slug(record.observation.component)
+            if record.observation.component
+            else None,
+            slug(record.observation.operation)
+            if record.observation.operation
+            else None,
+            slug(record.observation.condition)
+            if record.observation.condition
+            else None,
         )
         == (target, component, operation, condition)
     ]
@@ -759,14 +773,7 @@ def _candidate_surface(
         operation=operation,
         condition=condition,
     )
-    target_policy = next(
-        (item for item in session_scope.targets if item.id == target), None
-    )
-    if (
-        target_policy is None
-        or not target_policy.discover_conditions
-        or not session_scope.permits(discovered)
-    ):
+    if not session_scope.permits(discovered):
         return None
     return discovered
 
