@@ -499,6 +499,71 @@ def test_explore_next_optional_fields_and_invalid_combinations_are_explicit(
     asyncio.run(exercise())
 
 
+def test_explore_next_exact_observation_retry_replays_before_revision_check(
+    tmp_path: Path,
+) -> None:
+    async def exercise() -> None:
+        transport, client = await _connect(tmp_path)
+        try:
+            started = await _call(
+                client,
+                "start_exploration",
+                {
+                    "request": {
+                        "objective": "Observe a fictional greenhouse sensor.",
+                        "request_id": "imp038-replay-start",
+                        "scope": {
+                            "environment": "fictional greenhouse fixture",
+                            "statement": "Read the synthetic humidity sensor.",
+                            "targets": [
+                                {
+                                    "label": "Sensor panel",
+                                    "components": ["sensor display"],
+                                    "operations": ["read"],
+                                }
+                            ],
+                        },
+                    }
+                },
+            )
+            arguments = {
+                "request": {
+                    "session_id": started["session_id"],
+                    "expected_revision": started["revision"],
+                    "request_id": "imp038-replay-batch",
+                    "register_candidates": False,
+                    "observations": {
+                        "observations": [
+                            {
+                                "key": "humidity",
+                                "kind": "attribute",
+                                "subject": "The synthetic sensor displays humidity.",
+                                "target": "Sensor panel",
+                                "component": "sensor display",
+                                "operation": "read",
+                                "evidence": ["fixture-humidity"],
+                            }
+                        ]
+                    },
+                }
+            }
+            first = await _call(client, "explore_next", arguments)
+            replay = await _call(client, "explore_next", arguments)
+            assert first["revision"] == started["revision"] + 1
+            assert replay["revision"] == first["revision"]
+            assert replay["observation_count"] == first["observation_count"] == 1
+            with sqlite3.connect(tmp_path / "sessions.sqlite3") as db:
+                count = db.execute(
+                    "SELECT count(*) FROM observations WHERE session_id = ?",
+                    (started["session_id"],),
+                ).fetchone()[0]
+            assert count == 1
+        finally:
+            await _close(transport, client)
+
+    asyncio.run(exercise())
+
+
 def test_relationship_provenance_requires_valid_references_or_inference_confidence(
     tmp_path: Path,
 ) -> None:

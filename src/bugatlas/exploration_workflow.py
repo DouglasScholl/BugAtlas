@@ -823,23 +823,47 @@ def register_exploration_tools(
 ) -> None:
     service = cache(factory)
     hypothesis_planner = HypothesisPlanner(engine)
-    committed_observation_revision: ContextVar[int | None] = ContextVar(
+    committed_observation_revision: ContextVar[tuple[str, int] | None] = ContextVar(
         "explore_next_committed_observation_revision", default=None
     )
 
     @contextmanager
     def configured() -> Iterator[SessionService]:
+        sessions = service()
         token = committed_observation_revision.set(None)
+
+        def partial_failure(committed: tuple[str, int], reason: str) -> ToolError:
+            session_id, observation_revision = committed
+            try:
+                current_revision = sessions.show(session_id).revision
+            except SessionError:
+                current_revision = None
+            if current_revision is None:
+                recovery = (
+                    "Refresh the session to read its current revision, then call "
+                    "explore_next without observations using that revision."
+                )
+                revision_state = "the current revision could not be read"
+            else:
+                recovery = (
+                    "Call explore_next without observations using "
+                    f"expected_revision={current_revision}; if it conflicts, "
+                    "refresh the session revision and retry."
+                )
+                revision_state = f"the current session revision is {current_revision}"
+            return ToolError(
+                "partial_exploration: the observation batch is committed at "
+                f"revision {observation_revision}, but {revision_state}; "
+                f"{reason}. Do not resubmit the batch. {recovery}"
+            )
+
         try:
-            yield service()
+            yield sessions
         except SessionError as error:
             committed = committed_observation_revision.get()
             if committed is not None:
-                raise ToolError(
-                    "partial_exploration: the observation batch is committed at "
-                    f"revision {committed}, but planning or registration failed "
-                    f"({error.code}). Do not resubmit the batch; call explore_next "
-                    "without observations at the committed revision to recover."
+                raise partial_failure(
+                    committed, f"planning or registration failed ({error.code})"
                 ) from None
             guidance = {
                 "authorization_ambiguous": "Resolve restriction-like narrative explicitly and represent each prohibition in structured exclusions before retrying.",
@@ -870,11 +894,8 @@ def register_exploration_tools(
         except ValidationError as error:
             committed = committed_observation_revision.get()
             if committed is not None:
-                raise ToolError(
-                    "partial_exploration: the observation batch is committed at "
-                    f"revision {committed}, but later response construction failed. "
-                    "Do not resubmit the batch; call explore_next without "
-                    "observations at the committed revision to recover."
+                raise partial_failure(
+                    committed, "later response construction failed"
                 ) from None
             issues = error.errors(include_input=False)
             details = []
@@ -939,11 +960,8 @@ def register_exploration_tools(
         except Exception as error:
             committed = committed_observation_revision.get()
             if committed is not None:
-                raise ToolError(
-                    "partial_exploration: the observation batch is committed at "
-                    f"revision {committed}, but a later step failed "
-                    f"({type(error).__name__}). Do not resubmit the batch; call "
-                    "explore_next without observations at the committed revision."
+                raise partial_failure(
+                    committed, f"a later step failed ({type(error).__name__})"
                 ) from None
             raise
         finally:
@@ -1074,7 +1092,8 @@ def register_exploration_tools(
         with configured() as sessions:
             initial_revision = sessions.show(request.session_id).revision
             if (
-                request.expected_revision is not None
+                request.observations is None
+                and request.expected_revision is not None
                 and request.expected_revision != initial_revision
             ):
                 raise SessionError(
@@ -1129,7 +1148,7 @@ def register_exploration_tools(
                 )
                 receipt = sessions.record_observations(request.session_id, payload)
                 revision = receipt.revision
-                committed_observation_revision.set(revision)
+                committed_observation_revision.set((str(request.session_id), revision))
             else:
                 revision = sessions.show(request.session_id).revision
             snapshot = sessions.observation_snapshot(request.session_id)

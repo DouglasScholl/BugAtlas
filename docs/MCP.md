@@ -193,7 +193,10 @@ observation write; they do not by themselves make the whole call read-only. A no
 batch must contain 1–30 observations and requires both `expected_revision` and
 `request_id`. The request ID belongs to that observation write and must be omitted when
 observations are omitted or null. If supplied without a batch, `expected_revision` is
-checked before planning. A detail request uses a `HYP-` ID returned by the current
+checked before planning. For observation writes, the service checks the idempotency
+ledger before revision validity: replay the identical batch with its original request ID
+after uncertain delivery, even though its expected revision is now old. New requests
+with stale revisions are rejected. A detail request uses a `HYP-` ID returned by the current
 session; do not combine it with observations or an explicit `remaining_budget`. Record
 observations first, then retrieve detail in a separate call at the committed revision.
 `focus` changes the planning query; `remaining_budget` (1–20, default 3) caps the
@@ -209,10 +212,12 @@ when their invalidity is knowable from the current snapshot; the service checks 
 again inside its transaction.
 
 If observation persistence succeeds but later planning or registration fails, the error
-identifies the committed revision. Do not resubmit the batch: call `explore_next`
-without observations at that revision. Revision conflicts reject stale requests before
-planning. Exact observation retries use the same request ID and batch and replay the
-saved receipt without duplicating observations. Candidate details distinguish malformed
+identifies both the observation commit revision and the latest session revision available
+to the error handler. Do not resubmit the batch: continue without observations using the
+latest revision in `expected_revision`. If the session advances again and the request
+conflicts, refresh the latest revision and retry. Exact observation retries use the same
+request ID and batch and replay the saved receipt before checking revision, without
+duplicating observations. Candidate details distinguish malformed
 IDs, IDs unknown to the session, stale candidates from an earlier context, and candidates
 known but currently unavailable where that distinction can be established. Only a
 persisted in-progress investigation is outcome-eligible.

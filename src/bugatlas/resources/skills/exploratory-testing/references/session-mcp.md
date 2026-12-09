@@ -17,7 +17,9 @@ Set `register_candidates: false` to request suggestions or details without regis
 Omitted and null observations both skip the observation write; an empty batch is invalid.
 A non-null batch needs 1–30 observations, `expected_revision`, and `request_id`. The ID
 is only for observation writes and must be omitted when there is no batch. An optional
-revision without a batch is checked before planning. `focus` affects planning, and
+revision without a batch is checked before planning. For batch writes, the idempotency
+ledger is checked before revision validity, so retry an uncertain write exactly with its
+original request ID and payload. `focus` affects planning, and
 `remaining_budget` defaults to three shortlisted candidates; omit it for
 `detail_candidate_id`.
 
@@ -27,8 +29,10 @@ investigation has `outcome_eligible: true`. Relationship keys refer to observati
 the same batch; use returned same-session observation IDs for earlier batches.
 Evidence-backed relationship provenance requires references. An uncited inferred
 relationship needs explicit confidence and remains an inference. If a batch commits but
-planning or registration then fails, use the reported committed revision and retry
-without resubmitting observations.
+planning or registration then fails, the diagnostic gives the observation commit revision
+and latest session revision available. Do not resubmit observations; continue with a
+no-observation request using that latest revision. If it has advanced again, refresh and
+retry with the current revision.
 
 Read the live tool schemas when needed; they define exact field names, limits and enums. Do not query the catalog or inspect every schema by default. Do not use low-level tools to recreate a normal high-level workflow.
 

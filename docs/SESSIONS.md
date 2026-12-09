@@ -198,9 +198,10 @@ still register and start ready candidates on authorized opportunities. Set it fa
 for planning/detail without registration. Observation batches require both a current
 `expected_revision` and a `request_id`; IDs without a non-null batch are rejected. A
 revision supplied for planning without a batch is also checked. If a batch commits and
-later planning or registration fails, the error reports the committed revision and
-requires a retry without the batch. Exact batch replays continue to use the SQLite
-request receipt ledger.
+later planning or registration fails, the error reports the observation commit revision
+and latest session revision available; recovery uses the latest revision without repeating
+the batch. Exact batch replays consult the SQLite idempotency ledger before revision
+validity and do not duplicate observations, even when the original revision is now stale.
 
 Evidence-backed relationships cite same-batch keys or existing same-session observation
 IDs. An uncited relationship is accepted only as an explicitly inferred relationship

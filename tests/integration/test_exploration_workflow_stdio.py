@@ -1834,6 +1834,7 @@ def test_explore_next_partial_commit_reports_revision_and_recovers_without_dupli
 
     committed_revision = started.revision + 1
     assert f"revision {committed_revision}" in str(caught.value)
+    assert f"expected_revision={committed_revision}" in str(caught.value)
     assert "Do not resubmit the batch" in str(caught.value)
     assert service.show(started.session_id).revision == committed_revision
     assert len(service.observation_snapshot(started.session_id).observations) == 1

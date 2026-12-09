@@ -336,7 +336,7 @@ Synthetic STDIO cases confirmed these current-contract behaviors before the chan
 | Evidence-backed relationship with empty references | Runtime model rejected non-inferred provenance; generic wrapper text hid the exact rule | Actionable diagnostic requires same-batch keys or same-session IDs. References are checked before mutation where possible and checked again transactionally. |
 | Uncited inferred relationship | Accepted only with confidence | Same; it remains explicitly inferred and no observation reference is fabricated. |
 | Candidate detail ID | Regex validation plus current-plan/registered-follow-up lookup | Malformed, unknown, obsolete and unavailable diagnostics are separated where persisted state supports it. No ID or eligibility is fabricated. |
-| Observation write followed by planning/registration error | Operations were separate, so a later failure could follow a committed observation revision | Error reports the committed revision and says to continue without resubmitting the batch. |
+| Observation write followed by planning/registration error | Operations were separate, so a later failure could follow a committed observation revision | Error reports the observation commit revision and latest session revision available; continue without resubmitting at the latest revision. |
 
 No historical database was opened. The current server, published schemas and regression
 fixtures were tested using fictional data, official `mcp==1.30.0` STDIO clients and

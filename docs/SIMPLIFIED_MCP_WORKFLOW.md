@@ -210,6 +210,8 @@ remains an inference. Invalid references are checked before writing where possib
 are revalidated inside the session transaction.
 
 Observation storage and planning/registration are separate operations. If a later step
-fails after the batch committed, the diagnostic states the committed revision and says to
-retry planning without resubmitting observations. Exact batch retries keep the same
-request ID and use the existing receipt ledger; stale revisions fail before planning.
+fails after the batch committed, the diagnostic states the observation commit revision
+and latest session revision available. Continue without observations at that latest
+revision; if it has advanced again, refresh and retry with the current revision. Exact
+batch retries keep the same request ID and consult the receipt ledger before revision
+validity, so an uncertain write cannot be duplicated.
