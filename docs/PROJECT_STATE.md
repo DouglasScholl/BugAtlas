@@ -2,9 +2,9 @@
 
 | Field | Status |
 | --- | --- |
-| Current phase | TASK-038 — Phase 09.4.10.5 Spontaneous Investigation Registration (IMP-037) on `feat/imp-037-spontaneous-registration`, based on latest fetched `origin/main` at IMP-038 PR #40 merge `f5aea4b` |
+| Current phase | TASK-039 — Phase 09.4.10.6 Actionable and Safe MCP Diagnostics (IMP-039) on `feat/imp-039-actionable-diagnostics`, based on confirmed PR #41 merge `ae78438cfe7226f6ee228bd9e22410664ee53c95` |
 | Updated | 2026-12-09 |
-| Latest task status | IMP-035, IMP-036 and IMP-038, including the PR #39/#40 review fixes, are integrated on `main` at `f5aea4b`. IMP-037 and fixes for both PR #41 review comments are pushed on TASK-038; local validation passed (419 tests, 88% coverage), package checks passed, and both review threads are resolved. PR #41 is open for independent review. GitHub Actions remains owner-disabled; actual Codex-client compatibility is unverified. |
+| Latest task status | IMP-035, IMP-036, IMP-038 and IMP-037, including fixes from PRs #39, #40 and #41, are integrated on `main` at `ae78438cfe7226f6ee228bd9e22410664ee53c95`. IMP-039 is implemented and locally validated on `feat/imp-039-actionable-diagnostics` (424 tests; package and quality checks passed); PR handoff and independent review are pending. GitHub Actions remains owner-disabled; actual Codex-client compatibility is unverified. |
 | IMP-028 local verification | Linux CPython 3.12.14: 362 tests passed at 88% package coverage. Ruff, format, strict Mypy, 102-pattern/26-heuristic catalog, 32 rules, six Skills, 51 evaluation fixtures, template/resource/case-collision checks, five offline evaluations, wheel/sdist validation and outside-checkout smoke passed. Hosted CI and independent review are pending. No agent behavior was evaluated. |
 | Current distribution | Phase 09.3 packages the catalog and six Agent Skills in wheel and sdist artifacts. The source-checkout guidance and wheel limitation below describe the earlier Phase 09.1 state. See [TASK-010](agents/TASKS.md#task-010--packaging-and-installation-experience). |
 | Integrated in Phase 02 | YAML taxonomy, 100 defect patterns across 12 categories, 25 heuristics, typed catalog loading, validation and statistics CLI, and a catalog validation step in the Python CI matrix. |
