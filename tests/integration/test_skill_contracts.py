@@ -70,6 +70,20 @@ def test_documented_mcp_inventory_examples_and_resources(tmp_path: Path) -> None
         )
         async with create_connected_server_and_client_session(server) as session:
             tools = {tool.name: tool for tool in (await session.list_tools()).tools}
+            initialization_text = (REPO / "docs/MCP.md").read_text(encoding="utf-8")
+            initialization_section = initialization_text.split(
+                "#### Initialization examples\n", 1
+            )[1].split("\n### Evidence reference mapping", 1)[0]
+            initialization_examples = [
+                json.loads(token.content)
+                for token in markdown.parse(initialization_section)
+                if token.type == "fence" and token.info == "json"
+            ]
+            assert len(initialization_examples) == 5
+            for example in initialization_examples:
+                Draft202012Validator(tools["start_exploration"].inputSchema).validate(
+                    example
+                )
             assert documented == {
                 name: set(tool.inputSchema.get("properties", {}))
                 for name, tool in tools.items()

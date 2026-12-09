@@ -13,10 +13,41 @@ For an ordinary multi-step exploration, use four high-level tools:
 
 Read the live tool schemas when needed; they define exact field names, limits and enums. Do not query the catalog or inspect every schema by default. Do not use low-level tools to recreate a normal high-level workflow.
 
-Start needs an objective, explicit scope and request ID. Scope target `label` is human-readable; BugAtlas derives the internal target ID. Begin with incomplete product context and add observations progressively. Resume needs `mode="resume"` and the returned `resume_session_id`; it accepts only that reference and the optional saved authorization digest.
+The published `start_exploration` schema keeps one typed request object and describes
+mode guidance in fields and examples. The SDK schema does not encode the cross-field
+start/resume rules; BugAtlas enforces them at runtime and rejects unknown fields. For a
+new session, provide objective, explicit scope and request ID. `mode` may be omitted
+because it defaults to `start`. Scope target `label` is human-readable; BugAtlas derives
+the internal target ID. Begin with incomplete product context and add observations
+progressively. Resume needs `mode="resume"` and the returned `resume_session_id`; only
+that reference and the optional saved authorization digest are accepted.
 
 ```json
 {"request":{"mode":"start","objective":"Explore a fictional inventory panel","request_id":"inventory-start-1","scope":{"environment":"fictional inventory fixture","statement":"Read and update synthetic inventory rows.","targets":[{"label":"Inventory panel","components":["quantity editor"],"operations":["update"]}]}}}
+```
+
+Explicit exclusions:
+
+```json
+{"request":{"mode":"start","objective":"Review a fictional profile form","request_id":"profile-start-1","scope":{"environment":"fictional profile fixture","statement":"Inspect and update the synthetic profile; do not delete records.","restriction_resolution":"represented_by_structured_scope","targets":[{"label":"Profile form","components":["profile fields"],"operations":["read","update"]}],"excluded_operations":["delete"]}}}
+```
+
+Authorized component discovery remains within the named target and operations:
+
+```json
+{"request":{"mode":"start","objective":"Map a fictional helpdesk workflow","request_id":"helpdesk-start-1","scope":{"environment":"fictional helpdesk fixture","statement":"Inspect authorized helpdesk workflows and their components.","targets":[{"label":"Helpdesk","components":["ticket list"],"operations":["read"],"discover_components":true}]}}}
+```
+
+Resolve restriction-like wording and preserve the denial in structured scope:
+
+```json
+{"request":{"mode":"start","objective":"Inspect a fictional account panel","request_id":"account-start-1","scope":{"environment":"fictional account fixture","statement":"Inspect the account panel; do not change credentials.","restriction_resolution":"represented_by_structured_scope","targets":[{"label":"Account panel","components":["account summary"],"operations":["read"]}],"excluded_operations":["update"]}}}
+```
+
+Resume and compare the saved authorization digest returned by start:
+
+```json
+{"request":{"mode":"resume","resume_session_id":"SES-00000000000000000000000000000000","expected_authorization_digest":"0000000000000000000000000000000000000000000000000000000000000000"}}
 ```
 
 ## Scope, budgets, and observations

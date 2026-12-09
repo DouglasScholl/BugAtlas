@@ -154,7 +154,7 @@ do not connect to or control a browser.
 
 | Tool | Contract |
 | --- | --- |
-| `start_exploration` | Start requires objective, explicit `scope` (`environment`, authorization `statement`, and one or more targets with human-readable `label`, components and operations), and stable `request_id`; budget/context/initial observations are optional. Resume requires `mode="resume"` and `resume_session_id`, optionally `expected_authorization_digest`, and rejects start-only fields. Restriction-like narrative needs caller resolution; `discover_components` is a per-target opt-in. Returns a content digest, not proof of approval. |
+| `start_exploration` | Start requires objective, explicit `scope` (`environment`, authorization `statement`, and one or more targets with human-readable `label`, components and operations), and stable `request_id`; budget/context/initial observations are optional. `mode` defaults to `start`. Resume requires `mode="resume"` and `resume_session_id`, optionally `expected_authorization_digest`, and rejects start-only fields. The flat schema describes both modes; runtime validation enforces their different field sets. Restriction-like narrative needs caller resolution; `discover_components` is a per-target opt-in. Returns a content digest, not proof of approval. |
 | `explore_next` | `request` with session ID, optional expected revision and request ID plus a batch of observations, optional focus and remaining candidate budget. Returns observation counts, up to twelve compact stable observation references for later relationships, discovery guidance when the shortlist is absent/insufficient, and up to three compact candidates by default. Supply `detail_candidate_id` to recover the complete candidate record. |
 | `record_outcomes` | `request` with session ID, expected revision, request ID and 1–20 outcomes. Each item identifies one in-progress persisted investigation, by `investigation_id`, or a same-session `candidate_id` whose response has `outcome_eligible: true`. Items carry outcome, observations, evidence handles, executed variations, interactions, effort, and optional validated defect report. A batch commits in one revision or rolls back in full. |
 | `finish_exploration` | `request` with session ID, expected revision and request ID, with optional `complete`, pagination, and `acknowledge_unresolved`. Validates session consistency and returns a compact checkpoint/report, findings and a paged unresolved list. Known unresolved work requires explicit acknowledgment for completion; unknown functionality alone does not prevent early completion. |
@@ -184,19 +184,50 @@ detail is recovered by stable ID, and report/unresolved pagination uses explicit
 `offset`, `limit` and `*_has_more` fields. Structured output schemas are discoverable
 from MCP; inspect them before use.
 
+The published `start_exploration` schema keeps one typed `request` object and
+describes the two modes in its field descriptions and examples. The MCP SDK's input
+schema does not encode cross-field start/resume rules; BugAtlas validates them at
+runtime. For `start`, provide `objective`, explicit `scope`, and `request_id` (the
+default `mode` is `start`). For `resume`, provide `mode="resume"` and
+`resume_session_id`, with optional `expected_authorization_digest`; omit start-only
+fields. Invalid combinations and unknown fields remain rejected by the server.
+
+#### Initialization examples
+
+Minimal explicitly authorized start:
+
 ```json
 {"request":{"mode":"start","objective":"Explore a fictional inventory panel","request_id":"inventory-start-1","scope":{"environment":"fictional inventory fixture","statement":"Read and update synthetic inventory rows.","targets":[{"label":"Inventory panel","components":["quantity editor"],"operations":["update"]}]}}}
 ```
 
-Minimal linked resume (replace the example with the ID returned by start):
+Start with explicit exclusions:
 
 ```json
-{"request":{"mode":"resume","resume_session_id":"SES-00000000000000000000000000000000"}}
+{"request":{"mode":"start","objective":"Review a fictional profile form","request_id":"profile-start-1","scope":{"environment":"fictional profile fixture","statement":"Inspect and update the synthetic profile; do not delete records.","restriction_resolution":"represented_by_structured_scope","targets":[{"label":"Profile form","components":["profile fields"],"operations":["read","update"]}],"excluded_operations":["delete"]}}}
 ```
 
-The start schema advertises the conditional required fields and includes these examples.
+Start with authorized component discovery inside a named target:
+
+```json
+{"request":{"mode":"start","objective":"Map a fictional helpdesk workflow","request_id":"helpdesk-start-1","scope":{"environment":"fictional helpdesk fixture","statement":"Inspect authorized helpdesk workflows and their components.","targets":[{"label":"Helpdesk","components":["ticket list"],"operations":["read"],"discover_components":true}]}}}
+```
+
+Resolve restriction-like narrative and encode its prohibition structurally:
+
+```json
+{"request":{"mode":"start","objective":"Inspect a fictional account panel","request_id":"account-start-1","scope":{"environment":"fictional account fixture","statement":"Inspect the account panel; do not change credentials.","restriction_resolution":"represented_by_structured_scope","targets":[{"label":"Account panel","components":["account summary"],"operations":["read"]}],"excluded_operations":["update"]}}}
+```
+
+Minimal linked resume with authorization digest verification (use values returned by start):
+
+```json
+{"request":{"mode":"resume","resume_session_id":"SES-00000000000000000000000000000000","expected_authorization_digest":"0000000000000000000000000000000000000000000000000000000000000000"}}
+```
+
 Initial scope needs only readable target labels and known operations; do not require a
-complete product map or low-level identifier for initial exploration.
+complete product map or low-level identifier for initial exploration. Exclusions and
+`discover_components` never authorize additional targets, operations, or conditions.
+Narrative restrictions need explicit resolution and matching structured exclusions.
 
 Validation diagnostics identify safe field paths and report accepted types, enumeration
 values, patterns, string lengths, collection limits, numeric bounds and known cross-field

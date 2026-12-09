@@ -76,7 +76,7 @@ READ = ToolAnnotations(
 WRITE = ToolAnnotations(
     readOnlyHint=False, destructiveHint=False, idempotentHint=True, openWorldHint=False
 )
-Term = Annotated[
+type Term = Annotated[
     str,
     StringConstraints(strip_whitespace=True, min_length=1, max_length=100),
     AfterValidator(sanitized),
@@ -181,44 +181,23 @@ class ObservationInput(Contract):
 
 
 class StartExploration(Contract):
+    """Start an authorized exploration or resume one existing session.
+
+    The server validates different fields for each mode. Start requires an
+    objective, explicit authorized scope, and request ID. Resume accepts only
+    the mode, session ID, and optional expected authorization digest.
+    """
+
     model_config = ConfigDict(
         extra="forbid",
         frozen=True,
         hide_input_in_errors=True,
         json_schema_extra={
-            "allOf": [
-                {
-                    "if": {
-                        "not": {
-                            "properties": {"mode": {"const": "resume"}},
-                            "required": ["mode"],
-                        }
-                    },
-                    "then": {
-                        "required": ["objective", "scope", "request_id"],
-                        "not": {"required": ["resume_session_id"]},
-                    },
-                },
-                {
-                    "if": {
-                        "properties": {"mode": {"const": "resume"}},
-                        "required": ["mode"],
-                    },
-                    "then": {
-                        "required": ["resume_session_id"],
-                        "not": {
-                            "anyOf": [
-                                {"required": ["objective"]},
-                                {"required": ["scope"]},
-                                {"required": ["budget"]},
-                                {"required": ["context_summary"]},
-                                {"required": ["initial_observations"]},
-                                {"required": ["request_id"]},
-                            ]
-                        },
-                    },
-                },
-            ],
+            "description": (
+                "Start needs objective, scope, and request_id. Resume accepts "
+                "resume_session_id and an optional digest. Runtime rejects "
+                "fields from the other mode."
+            ),
             "examples": [
                 {
                     "mode": "start",
@@ -242,7 +221,7 @@ class StartExploration(Contract):
     )
     mode: Literal["start", "resume"] = Field(
         default="start",
-        description="Use `start` with objective, explicit scope and request_id; use `resume` with only resume_session_id and optional expected_authorization_digest.",
+        description="Use `start` for a new authorized session or `resume` for one existing session. If omitted, mode defaults to start.",
     )
     objective: Text | None = Field(
         default=None,
@@ -261,11 +240,20 @@ class StartExploration(Contract):
     request_id: (
         Annotated[str, StringConstraints(pattern=r"^[A-Za-z0-9][A-Za-z0-9_-]{0,79}$")]
         | None
-    ) = None
-    resume_session_id: SessionID | None = None
+    ) = Field(
+        default=None,
+        description="Required for start; stable idempotency key. Omit on resume.",
+    )
+    resume_session_id: SessionID | None = Field(
+        default=None,
+        description="Required for resume; omit on start.",
+    )
     expected_authorization_digest: (
         Annotated[str, StringConstraints(pattern=r"^[0-9a-f]{64}$")] | None
-    ) = None
+    ) = Field(
+        default=None,
+        description="Optional on resume; verifies the saved authorization digest.",
+    )
 
     @model_validator(mode="after")
     def mode_fields(self) -> StartExploration:
@@ -822,7 +810,14 @@ def register_exploration_tools(
 
     @app.tool(annotations=WRITE)
     def start_exploration(request: StartExploration) -> StartResponse:
-        """Start a minimal authorized session or resume by ID. For start provide objective, scope and request_id; resume accepts only its mode and session ID. Scope target values are human-readable labels; BugAtlas derives canonical IDs. See the published schema examples for both modes."""
+        """Start an explicitly authorized session or resume one by its saved ID.
+
+        For mode=start, supply objective, scope and request_id. For mode=resume,
+        supply resume_session_id and optionally expected_authorization_digest.
+        BugAtlas enforces the mode-specific fields and rejects unknown fields.
+        Target labels are human-readable; BugAtlas derives canonical IDs. See
+        schema examples for both modes.
+        """
         with configured() as sessions:
             if request.mode == "resume":
                 assert request.resume_session_id is not None

@@ -78,7 +78,7 @@ def canonical_evidence_handle(session_id: str, artifact_locator: str) -> str:
     return f"playwright_{digest}"
 
 
-Text = Annotated[
+type Text = Annotated[
     str,
     StringConstraints(strip_whitespace=True, min_length=1, max_length=500),
     AfterValidator(sanitized),
@@ -87,7 +87,7 @@ Text = Annotated[
         json_schema_extra={"not": {"pattern": SAFE_TEXT_SCHEMA_PATTERN}},
     ),
 ]
-Label = Annotated[
+type Label = Annotated[
     str,
     StringConstraints(strip_whitespace=True, min_length=1, max_length=100),
     AfterValidator(sanitized),
