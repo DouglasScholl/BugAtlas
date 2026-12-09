@@ -32,6 +32,7 @@ Use the [handoff template](../../templates/HANDOFF.md) to record a transfer. Kee
 | TASK-033 | [Post-pilot integrated validation](#task-033--post-pilot-integrated-validation) | `test/post-pilot-integration-validation` | 2026-12-08 |
 | TASK-035 | [MCP client-compatible contracts](#task-035--mcp-client-compatible-contracts) | `feat/imp-035-mcp-client-contracts` | 2026-12-09 |
 | TASK-039 | [Actionable and safe MCP diagnostics](#task-039--actionable-and-safe-mcp-diagnostics) | `feat/imp-039-actionable-diagnostics` | 2026-12-09 |
+| TASK-040 | [Telemetry consistency and measurement integrity](#task-040--telemetry-consistency-and-measurement-integrity) | `feat/imp-040-telemetry-consistency` | 2026-12-09 |
 
 ## TASK-001 — Repository bootstrap
 
@@ -483,3 +484,12 @@ Use the [handoff template](../../templates/HANDOFF.md) to record a transfer. Kee
 - Status — implementation and local validation are complete on `feat/imp-039-actionable-diagnostics`; final suite and package results are in the [checkpoint](CHECKPOINTS.md#task-039--actionable-and-safe-mcp-diagnostics-checkpoint). The exact historical rejected arguments are unavailable; no historical database was accessed. See [diagnostic contract](../MCP_DIAGNOSTICS.md) and [ADR 0030](../decisions/0030-actionable-safe-mcp-diagnostics.md).
 - Delivery — implementation `7ec566d391332b19704a60e65782977f0c015574` and documentation `2a5e23062296d47810faa568e94275425b1f9d5e` are on open private [PR #42](https://github.com/DouglasScholl/BugAtlas/pull/42). It was opened at the documentation commit; GitHub reported a clean PR with no review decision or checks.
 - Next — obtain independent review and address findings. Keep it unmerged. Hosted Actions remains owner-disabled; do not claim CI or actual Codex compatibility.
+
+## TASK-040 — Telemetry consistency and measurement integrity
+
+- Task — [TASK-040](TASKS.md#task-040--telemetry-consistency-and-measurement-integrity), Phase 09.4.10.7 / IMP-040.
+- Base — confirmed PR #42 merge `bae0b7499c0171896a87ae2537a554273a4ac906`.
+- Work — shared report/checkpoint/finish telemetry enrichment; explicit persisted snapshot semantics; additive response-size reasons and legacy unavailable migration; one physical event per dispatch, with unassociated pre-session failures unattributed. See [ADR 0031](../decisions/0031-telemetry-measurement-boundaries.md), [telemetry report](../TELEMETRY.md), and [synthetic baseline](../MCP_CONTRACT_REGRESSION_BASELINE.md#phase-094107--imp-040-telemetry-consistency).
+- Validation — final full suite, local quality gates, schema sizes, microtest and distribution smoke are recorded in the [TASK-040 checkpoint](CHECKPOINTS.md#task-040--telemetry-consistency-and-measurement-integrity-checkpoint). Results are synthetic and local; no agent exploratory benchmark or actual Codex compatibility claim.
+- Delivery — commits and private PR details to be added after final validation.
+- Next — obtain independent review and address findings. Keep unmerged; hosted Actions remains owner-disabled.

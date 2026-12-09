@@ -10,6 +10,15 @@ Phase 09.4.6.4 adds four additive MCP operations. See the [MCP contract](MCP.md#
 - `record_outcomes` accepts one to twenty candidate or persisted investigation IDs and records the batch in one revision and transaction. Each item must reference an eligible in-progress investigation; prefer its returned `investigation_id`. Passed, suspected defect, confirmed defect, blocked and inconclusive outcomes retain agent observations, evidence handles, executed variations and effort. Confirmed defects require a validated finding report. A failure anywhere rolls back all items; an exact retry returns the original receipt.
 - `finish_exploration` validates the persisted session bundle, checks its revision, reports findings and a current checkpoint, and pages unresolved investigations. It completes only when no known unresolved work remains or the caller sets `acknowledge_unresolved`; acknowledged gaps remain in the response/report. Undiscovered functionality alone does not prevent a deliberate early completion.
 
+The checkpoint, session report and high-level finish report use the same telemetry summary
+builder and nullable fields. The summary is an explicit persisted snapshot taken before the
+current physical call is recorded; it identifies the in-flight invocation as excluded.
+Thus the finish response does not claim its own event is persisted. A subsequent checkpoint
+or report read can include that finish event. These summaries count only BugAtlas dispatch
+events, not internal service operations, and rejected response bytes remain unavailable
+when the SDK constructs the error envelope beyond the dispatch boundary. See the
+[telemetry definitions and synthetic reconciliation](TELEMETRY.md).
+
 Scope and authorization stay explicit. Missing scope never grants access. Unsupported but meaningful vocabulary is normalized and retained rather than rejected merely for lacking a catalog enum. Target, component, operation and condition checks still apply to observations and opportunity registration. State changes use session services and SQLite transactions. No browser connection or external model is introduced.
 
 ### Diagnostic recovery and provenance

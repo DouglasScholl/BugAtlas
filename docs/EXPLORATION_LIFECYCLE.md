@@ -106,6 +106,17 @@ These fields and guidance are additive. Existing session statuses, recommendatio
 coverage denominators, authorization manifests and MCP request envelopes remain
 compatible. This phase adds no browser-call accounting, browser integration, external
 LLM, knowledge catalog content, or autonomous-agent evaluation.
+
+## Telemetry snapshots
+
+`finish_exploration`, `get_session_checkpoint` and `generate_session_report` attach the
+same bounded server-observed summary when they return a checkpoint. The summary reports
+the persisted session revision unchanged and identifies that it was built before the
+current call's telemetry event is persisted. The in-flight invocation is excluded; a
+later checkpoint/report read can include it. Rejected response bytes remain unavailable
+with an explicit SDK-boundary reason. The event counts physical BugAtlas dispatch calls,
+including idempotent replay, and does not count the internal session operations used to
+build the report. See the [telemetry contract](TELEMETRY.md).
 # Spontaneous discovery registration (IMP-037)
 
 `explore_next` accepts an optional `discovery` object for a functional

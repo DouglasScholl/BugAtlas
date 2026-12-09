@@ -40,7 +40,7 @@ The GitHub repository must stay private until the project owner explicitly autho
 | 09.4.10.4 | `explore_next` Contract Reliability (IMP-038) | Clarify recommendation, observation-write, detail and registration semantics; validate relationship references; preserve revisions, idempotency, authorization and recovery. |
 | 09.4.10.5 | Spontaneous Investigation Registration (IMP-037) | Extend `explore_next` with an optional evidence-backed spontaneous discovery that registers a persisted manual investigation only on an authorized current opportunity, then uses the existing outcome and finding validation. |
 | 09.4.10.6 | Actionable Sanitization Diagnostics (IMP-039) | Explain safe validation categories and corrections without returning rejected content. Implemented locally; see [diagnostic contract and measurements](MCP_DIAGNOSTICS.md). |
-| 09.4.10.7 | Telemetry Consistency (IMP-040) | Align summaries across high-level finish and session reports, and preserve unavailable response-size measurements. |
+| 09.4.10.7 | Telemetry Consistency (IMP-040) | Implemented locally: align checkpoint/report/finish summaries, expose pre-current-call snapshot semantics, and preserve explicit response-size unavailability. See [telemetry and synthetic reconciliation](TELEMETRY.md). |
 | 09.4.10.8 | Response Efficiency (IMP-041) | Measure and reduce repeated candidate/checkpoint detail while retaining authorization, lifecycle, evidence and recovery context. |
 | 09.4.10.9 | Integrated Client Validation (IMP-042) | Validate the end-to-end workflow using the pinned client and an explicitly authorized disposable environment after preceding changes. |
 ## Phase 09 work tracking
@@ -99,5 +99,7 @@ The technical retrospective distinguishes confirmed causes from client/host hypo
 unresolved historical requests. Phase 09.4.10.2 (TASK-035) implements the contract
 simplification and local SDK/STDIO validation; it does not establish real Codex compatibility.
 Phase 09.4.10.3 implements explicit condition discovery and scoped diagnostics. Phase
-09.4.10.4 implements IMP-038 contract reliability. IMP-037 spontaneous investigation
-registration and the remaining 09.4.10 phases remain planned follow-up work.
+09.4.10.4 implements IMP-038 contract reliability. Phase 09.4.10.5 implements IMP-037
+spontaneous investigation registration. Phase 09.4.10.7 implements IMP-040 telemetry
+summary consistency and measurement boundaries. IMP-041 response optimization and
+IMP-042 real-client validation remain separate follow-up phases.
