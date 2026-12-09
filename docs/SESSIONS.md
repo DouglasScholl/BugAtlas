@@ -192,6 +192,21 @@ later relationship may cite an earlier reference in `observation_ids` without re
 that observation. Batch-local keys remain local; IDs must belong to the same session and
 invalid/foreign references fail atomically without a revision change.
 
+`explore_next` is a write-capable workflow operation. Omitted or null observations skip
+observation persistence, but the compatible default `register_candidates: true` can
+still register and start ready candidates on authorized opportunities. Set it false
+for planning/detail without registration. Observation batches require both a current
+`expected_revision` and a `request_id`; IDs without a non-null batch are rejected. A
+revision supplied for planning without a batch is also checked. If a batch commits and
+later planning or registration fails, the error reports the observation commit revision
+and latest session revision available; recovery uses the latest revision without repeating
+the batch. Exact batch replays consult the SQLite idempotency ledger before revision
+validity and do not duplicate observations, even when the original revision is now stale.
+
+Evidence-backed relationships cite same-batch keys or existing same-session observation
+IDs. An uncited relationship is accepted only as an explicitly inferred relationship
+with confidence; it remains an inference and does not create an observation record.
+
 Priority is the sum of 40% of the relevance score, coverage contribution up to 25,
 prerequisite readiness up to 10 and impact up to 12, plus an effort signal (low +2,
 medium 0, high −6, unknown −2), minus investigation cost. When the agent-reported budget

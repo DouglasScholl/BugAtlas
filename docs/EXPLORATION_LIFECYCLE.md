@@ -66,6 +66,15 @@ include that ID in `relationships[].observation_ids` alongside IDs or keys for n
 observations. The earlier observation itself does not need to be resubmitted. Batch-local
 `observation_keys` remain batch-local.
 
+Omitted or null `observations` means that no observation batch is written, but it does
+not make the call read-only: the compatible default `register_candidates: true` can
+persist and start ready candidates. Set that field to false for recommendations or
+detail without registration. Detail uses a current-session shortlist ID in a separate
+call and cannot be combined with an observation batch or explicit `remaining_budget`.
+Observed, stated-requirement, hypothesis and unknown relationships need valid
+observation references. An uncited relationship must be explicitly inferred with
+confidence; it remains distinct from an observation.
+
 The session service validates every ID against the current session inside the existing
 transaction. Foreign or nonexistent IDs fail without revision changes. Stable identity,
 session ownership, optimistic revision checks, request idempotency, atomic persistence

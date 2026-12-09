@@ -195,7 +195,7 @@ def test_start_schema_is_flat_and_runtime_preserves_start_resume_rules(
     asyncio.run(exercise())
 
 
-def test_imp036_preserves_compact_mcp_contract_and_publishes_policy(
+def test_imp038_preserves_compact_contract_and_publishes_invocation_intent(
     tmp_path: Path,
 ) -> None:
     async def exercise() -> None:
@@ -203,12 +203,17 @@ def test_imp036_preserves_compact_mcp_contract_and_publishes_policy(
         try:
             tools = await _tool_map(client)
             capture_path = (
-                ROOT / "evaluation/mcp-contract-schemas/phase-09-4-10-3-after.json"
+                ROOT / "evaluation/mcp-contract-schemas/phase-09-4-10-4-after.json"
             )
             capture = json.loads(capture_path.read_text(encoding="utf-8"))
+            previous = json.loads(
+                (
+                    ROOT / "evaluation/mcp-contract-schemas/phase-09-4-10-3-after.json"
+                ).read_text(encoding="utf-8")
+            )
             published = {item["name"]: item for item in capture["high_level_tools"]}
             current_total = 0
-            base_total = 0
+            previous_total = 0
             for name in (
                 "start_exploration",
                 "explore_next",
@@ -226,20 +231,35 @@ def test_imp036_preserves_compact_mcp_contract_and_publishes_policy(
                     "serialized_schema_utf8_bytes"
                 ]
                 assert current_size == captured_size
-                before = published[name]["inputSchema"]
-                before_size = len(
+                current_total += current_size
+                previous_total += previous["high_level_tool_metrics"][name][
+                    "serialized_schema_utf8_bytes"
+                ]
+                assert current_size == len(
                     json.dumps(
-                        before, ensure_ascii=False, separators=(",", ":")
+                        published[name]["inputSchema"],
+                        ensure_ascii=False,
+                        separators=(",", ":"),
                     ).encode("utf-8")
                 )
-                current_total += current_size
-                base_total += before_size
-            assert current_total == base_total
-            assert current_total - 30_976 <= 100
+                assert (
+                    capture["high_level_tool_metrics"][name][
+                        "conditional_construct_counts"
+                    ]
+                    == previous["high_level_tool_metrics"][name][
+                        "conditional_construct_counts"
+                    ]
+                )
+            assert current_total == 32_053
+            assert current_total - previous_total == 990
+            assert current_total < 33_000
 
             start_schema = tools["start_exploration"].inputSchema
             serialized = json.dumps(start_schema)
             assert "discover_conditions" in serialized
+            explore_schema = tools["explore_next"].inputSchema
+            assert "register_candidates" in json.dumps(explore_schema)
+            assert published["explore_next"]["inputSchema"] == explore_schema
             coverage_schema = tools["get_exploration_coverage"].outputSchema
             assert coverage_schema is not None
             assert "authorization_diagnostic" in json.dumps(coverage_schema)
@@ -316,7 +336,13 @@ def test_explore_next_omitted_and_null_observations_are_accepted(
             missing = await _call(
                 client,
                 "explore_next",
-                {"request": {"session_id": started["session_id"]}},
+                {
+                    "request": {
+                        "session_id": started["session_id"],
+                        "expected_revision": started["revision"],
+                        "register_candidates": False,
+                    }
+                },
             )
             null = await _call(
                 client,
@@ -324,12 +350,326 @@ def test_explore_next_omitted_and_null_observations_are_accepted(
                 {
                     "request": {
                         "session_id": started["session_id"],
+                        "expected_revision": started["revision"],
+                        "register_candidates": False,
                         "observations": None,
                     }
                 },
             )
             assert missing["revision"] == started["revision"]
             assert null["revision"] == started["revision"]
+        finally:
+            await _close(transport, client)
+
+    asyncio.run(exercise())
+
+
+def test_explore_next_optional_fields_and_invalid_combinations_are_explicit(
+    tmp_path: Path,
+) -> None:
+    async def exercise() -> None:
+        transport, client = await _connect(tmp_path)
+        try:
+            started = await _call(
+                client,
+                "start_exploration",
+                {
+                    "request": {
+                        "objective": "Explore a fictional greenhouse panel.",
+                        "request_id": "imp038-optional-start",
+                        "scope": {
+                            "environment": "fictional greenhouse fixture",
+                            "statement": "Read the synthetic greenhouse sensor display.",
+                            "targets": [
+                                {
+                                    "label": "Sensor panel",
+                                    "components": ["sensor display"],
+                                    "operations": ["read"],
+                                }
+                            ],
+                        },
+                    }
+                },
+            )
+            request = {
+                "session_id": started["session_id"],
+                "register_candidates": False,
+            }
+            omitted = await _call(client, "explore_next", {"request": request})
+            null = await _call(
+                client,
+                "explore_next",
+                {"request": {**request, "observations": None}},
+            )
+            assert omitted["revision"] == started["revision"]
+            assert null["revision"] == started["revision"]
+
+            stale = await _rejected(
+                client,
+                "explore_next",
+                {
+                    "request": {
+                        **request,
+                        "expected_revision": started["revision"] - 1,
+                    }
+                },
+            )
+            assert "revision_conflict" in stale["message"]
+
+            invalid_combinations = (
+                {"request_id": "orphan-request-id"},
+                {"detail_candidate_id": "HYP-" + "a" * 24, "remaining_budget": 2},
+                {
+                    "detail_candidate_id": "HYP-" + "a" * 24,
+                    "observations": {"observations": [{"subject": "New fact"}]},
+                    "expected_revision": started["revision"],
+                    "request_id": "detail-and-write",
+                },
+            )
+            expected_diagnostics = (
+                "request_id applies only",
+                "remaining_budget does not apply",
+                "use separate calls",
+            )
+            for extra, expected_diagnostic in zip(
+                invalid_combinations, expected_diagnostics, strict=True
+            ):
+                invalid = await client.call_tool(
+                    "explore_next", {"request": {**request, **extra}}
+                )
+                assert invalid.isError
+                diagnostic = json.loads(invalid.content[0].text)
+                assert diagnostic["error"] == "invalid_arguments"
+                assert diagnostic["state_changed"] is False
+                assert expected_diagnostic in str(diagnostic)
+
+            empty = await client.call_tool(
+                "explore_next",
+                {
+                    "request": {
+                        **request,
+                        "expected_revision": started["revision"],
+                        "request_id": "empty-batch",
+                        "observations": {"observations": []},
+                    }
+                },
+            )
+            assert empty.isError
+            assert json.loads(empty.content[0].text)["state_changed"] is False
+            current = await _call(
+                client,
+                "get_test_session",
+                {"session_id": started["session_id"]},
+            )
+            assert current["revision"] == started["revision"]
+
+            unknown = await client.call_tool(
+                "explore_next",
+                {
+                    "request": {
+                        **request,
+                        "detail_candidate_id": "HYP-" + "f" * 24,
+                    }
+                },
+            )
+            assert unknown.isError
+            assert "candidate_unknown" in str(unknown.content)
+            malformed = await client.call_tool(
+                "explore_next",
+                {
+                    "request": {
+                        **request,
+                        "detail_candidate_id": "not-a-candidate",
+                    }
+                },
+            )
+            assert malformed.isError
+            malformed_diagnostic = json.loads(malformed.content[0].text)
+            assert malformed_diagnostic["error"] == "invalid_arguments"
+            assert "pattern" in json.dumps(malformed_diagnostic["details"])
+            unchanged = await _call(
+                client,
+                "get_test_session",
+                {"session_id": started["session_id"]},
+            )
+            assert unchanged["revision"] == started["revision"]
+        finally:
+            await _close(transport, client)
+
+    asyncio.run(exercise())
+
+
+def test_explore_next_exact_observation_retry_replays_before_revision_check(
+    tmp_path: Path,
+) -> None:
+    async def exercise() -> None:
+        transport, client = await _connect(tmp_path)
+        try:
+            started = await _call(
+                client,
+                "start_exploration",
+                {
+                    "request": {
+                        "objective": "Observe a fictional greenhouse sensor.",
+                        "request_id": "imp038-replay-start",
+                        "scope": {
+                            "environment": "fictional greenhouse fixture",
+                            "statement": "Read the synthetic humidity sensor.",
+                            "targets": [
+                                {
+                                    "label": "Sensor panel",
+                                    "components": ["sensor display"],
+                                    "operations": ["read"],
+                                }
+                            ],
+                        },
+                    }
+                },
+            )
+            arguments = {
+                "request": {
+                    "session_id": started["session_id"],
+                    "expected_revision": started["revision"],
+                    "request_id": "imp038-replay-batch",
+                    "register_candidates": False,
+                    "observations": {
+                        "observations": [
+                            {
+                                "key": "humidity",
+                                "kind": "attribute",
+                                "subject": "The synthetic sensor displays humidity.",
+                                "target": "Sensor panel",
+                                "component": "sensor display",
+                                "operation": "read",
+                                "evidence": ["fixture-humidity"],
+                            }
+                        ]
+                    },
+                }
+            }
+            first = await _call(client, "explore_next", arguments)
+            replay = await _call(client, "explore_next", arguments)
+            assert first["revision"] == started["revision"] + 1
+            assert replay["revision"] == first["revision"]
+            assert replay["observation_count"] == first["observation_count"] == 1
+            with sqlite3.connect(tmp_path / "sessions.sqlite3") as db:
+                count = db.execute(
+                    "SELECT count(*) FROM observations WHERE session_id = ?",
+                    (started["session_id"],),
+                ).fetchone()[0]
+            assert count == 1
+        finally:
+            await _close(transport, client)
+
+    asyncio.run(exercise())
+
+
+def test_relationship_provenance_requires_valid_references_or_inference_confidence(
+    tmp_path: Path,
+) -> None:
+    async def exercise() -> None:
+        transport, client = await _connect(tmp_path)
+        try:
+            started = await _call(
+                client,
+                "start_exploration",
+                {
+                    "request": {
+                        "objective": "Map a fictional greenhouse sensor.",
+                        "request_id": "imp038-provenance-start",
+                        "scope": {
+                            "environment": "fictional greenhouse fixture",
+                            "statement": "Read the synthetic moisture sensor.",
+                            "targets": [
+                                {
+                                    "label": "Moisture panel",
+                                    "components": ["sensor display"],
+                                    "operations": ["read"],
+                                }
+                            ],
+                        },
+                    }
+                },
+            )
+            obs = {
+                "key": "sensor",
+                "kind": "attribute",
+                "subject": "The synthetic sensor displays a moisture value.",
+                "target": "Moisture panel",
+                "component": "sensor display",
+                "operation": "read",
+                "evidence": ["fixture-sensor"],
+            }
+            invalid_relationships = (
+                {
+                    "kind": "state_dependent_operation",
+                    "provenance": "observed",
+                    "observation_keys": [],
+                    "observation_ids": [],
+                },
+                {
+                    "kind": "state_dependent_operation",
+                    "provenance": "inferred",
+                    "observation_keys": [],
+                    "observation_ids": [],
+                },
+            )
+            for index, relationship in enumerate(invalid_relationships):
+                rejected = await client.call_tool(
+                    "explore_next",
+                    {
+                        "request": {
+                            "session_id": started["session_id"],
+                            "expected_revision": started["revision"],
+                            "request_id": f"invalid-relationship-{index}",
+                            "observations": {
+                                "observations": [obs],
+                                "relationships": [relationship],
+                            },
+                        }
+                    },
+                )
+                assert rejected.isError
+                diagnostic = json.loads(rejected.content[0].text)
+                assert diagnostic["state_changed"] is False
+                if index == 0:
+                    assert "requires observation references" in str(diagnostic)
+                else:
+                    assert "needs an explicit confidence" in str(diagnostic)
+
+            valid = await _call(
+                client,
+                "explore_next",
+                {
+                    "request": {
+                        "session_id": started["session_id"],
+                        "expected_revision": started["revision"],
+                        "request_id": "valid-unreferenced-inference",
+                        "observations": {
+                            "observations": [obs],
+                            "relationships": [
+                                {
+                                    "kind": "state_dependent_operation",
+                                    "provenance": "inferred",
+                                    "confidence": "low",
+                                    "observation_keys": [],
+                                    "observation_ids": [],
+                                }
+                            ],
+                        },
+                    }
+                },
+            )
+            assert valid["revision"] == started["revision"] + 1
+            with sqlite3.connect(tmp_path / "sessions.sqlite3") as db:
+                saved = db.execute(
+                    "SELECT document FROM relationships WHERE session_id = ?",
+                    (started["session_id"],),
+                ).fetchone()[0]
+            record = json.loads(saved)
+            assert record["provenance"] == "inferred"
+            assert record["confidence"] == "low"
+            assert record["observation_ids"] == []
         finally:
             await _close(transport, client)
 

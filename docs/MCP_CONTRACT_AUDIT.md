@@ -282,3 +282,26 @@ alto nível. A representação exibida pelo Codex e os argumentos históricos do
 continuam indisponíveis; portanto, a hipótese de incompatibilidade do cliente não foi
 confirmada, e a confiabilidade autônoma permanece sem demonstração. Evidência,
 comparação e limitações estão no [baseline IMP-035](MCP_CONTRACT_REGRESSION_BASELINE.md#imp-035--mcp-client-compatible-initialization-contract).
+
+## Follow-up — Phase 09.4.10.4 / IMP-038
+
+Esta caracterização usa somente fixtures fictícias via MCP STDIO e SQLite temporário,
+na `main` posterior ao merge do PR #39. Ela não reinterpreta as cinco rejeições
+históricas de `explore_next`: os argumentos continuam indisponíveis. O servidor segue
+aceitando observações omitidas ou nulas quando não há `request_id`.
+
+Os testes confirmaram sinteticamente que `request_id` sem lote não-nulo é rejeitado e
+que `expected_revision` sem lote era aceito mas ignorado. Também confirmaram uma
+ambiguidade de efeito: sem observações, o padrão ainda pode registrar e iniciar
+investigações prontas vinculadas a oportunidades autorizadas. Portanto, esse pedido não
+é somente de leitura. Outro limite confirmado pelo caminho de execução é que a escrita
+do lote e o planejamento/registro são operações separadas; uma falha posterior pode
+ocorrer após a revisão avançar. O fluxo agora identifica a revisão commitada e instrui a
+retomada sem reenviar o lote.
+
+Relacionamentos sem referências foram exercitados por proveniência: proveniência
+observada/declarada exige referências; uma inferência sem referências exige confiança e
+continua sendo inferência. A recuperação de detalhes distingue formato inválido,
+candidato desconhecido, obsoleto ou indisponível quando o estado salvo permite; IDs de
+investigação e elegibilidade nunca são fabricados. Esses achados sintéticos não provam a
+causa de nenhuma rejeição do Pilot 04. Veja o [baseline e medidas IMP-038](MCP_CONTRACT_REGRESSION_BASELINE.md#phase-094104--imp-038-explore_next-contract-reliability).

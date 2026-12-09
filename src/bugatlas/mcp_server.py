@@ -325,6 +325,49 @@ class BugAtlasMCP(FastMCP):
                         expected = "request.expected_revision and request.request_id when observations are supplied"
                         suggestion = "Read the latest session revision, then retry once with a stable request_id."
                     elif (
+                        name == "explore_next" and "Omit request_id" in internal_message
+                    ):
+                        reason = (
+                            "request_id applies only to a non-null observation batch."
+                        )
+                        expected = (
+                            "omit request_id when observations are omitted or null"
+                        )
+                        suggestion = "Remove request_id, or supply a non-empty observations batch with expected_revision."
+                    elif (
+                        name == "explore_next"
+                        and "Do not combine observations with detail_candidate_id"
+                        in internal_message
+                    ):
+                        reason = "Observation writes and candidate detail use separate calls."
+                        expected = "observations without detail_candidate_id, then a separate detail request"
+                        suggestion = "Record the batch first; use a candidate ID from the resulting shortlist in a later call."
+                    elif (
+                        name == "explore_next"
+                        and "remaining_budget controls shortlist size"
+                        in internal_message
+                    ):
+                        reason = "remaining_budget does not apply to a single-candidate detail request."
+                        expected = (
+                            "omit remaining_budget when detail_candidate_id is supplied"
+                        )
+                        suggestion = "Remove remaining_budget, or omit detail_candidate_id to request a shortlist."
+                    elif (
+                        name == "explore_next"
+                        and "A relationship must cite observations" in internal_message
+                    ):
+                        reason = "This relationship provenance requires observation references."
+                        expected = "same-batch observation_keys or same-session observation_ids"
+                        suggestion = "Use a stable observation reference; only an inference may omit references, and it needs confidence."
+                    elif (
+                        name == "explore_next"
+                        and "Inferred relationships require a confidence level"
+                        in internal_message
+                    ):
+                        reason = "An inferred relationship needs an explicit confidence value."
+                        expected = "confidence: low, medium, or high"
+                        suggestion = "Add confidence while keeping inferred provenance distinct from observed evidence."
+                    elif (
                         "Supply exactly one investigation_id or candidate_id"
                         in internal_message
                     ):

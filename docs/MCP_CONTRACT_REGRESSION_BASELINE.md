@@ -53,7 +53,7 @@ not asserted as current behavior. Evidence of unchanged state is required for re
 | Discovery inside approved scope — IMP-031 | Pre-correction discovery rejected every component not already listed. | Official-SDK STDIO records a newly observed component when target-specific component discovery is explicitly enabled, then rejects a new operation and target without changing revision. | Explicit discovery flag allows recording newly observed components only under an existing target and its authorized operations. | Recording an observation does not authorize executing an operation. Narrow scopes keep their prior meaning; no target or operation wildcard is introduced. |
 | Stop with no actionable registered surface — IMP-032/034 | **Historical pre-fix:** checkpoint could recommend `stop` when no actionable opportunity was registered, even if the product might have unknown functionality. | Synthetic audit had zero registered opportunities; the recommendation did not prove product exploration was complete. | **Corrected in Phase 09.4.8.4:** lifecycle reports session status, investigation resolution, registered-opportunity exhaustion, discovery state, remaining budget, uncertainty, known gaps, and explicit termination reason independently. Product exploration is never inferred complete. | Additive fields/text; existing status and denominator meanings remain readable. |
 | Interactions vs browser calls — IMP-033 | Investigation `interactions` are values reported by the agent. BugAtlas does not observe Playwright calls. Reported pilot totals (about 23 vs 47) cannot be reconciled. | Existing pilot values remain independently reported. New BugAtlas call events are server-observed; there is still no browser observation. | Report browser calls, BugAtlas MCP calls and per-investigation interactions separately, with provenance and measured/unavailable/not-applicable status. | Preserve historical values as agent-reported; missing telemetry is not zero. IMP-033 adds only local server dispatch telemetry and explicit external measurement reports. |
-| `explore_next` omitted or null observations — unresolved | Advertised schema accepts omission and `null`; current STDIO server accepts both. The pilot rejection remains unexplained. | New test confirms both calls leave revision unchanged; this is a successful no-op, not a rejected write. | Keep uncertainty until host/version/original payload evidence exists; do not invent a cause. | No behavior change is proposed from this evidence alone. |
+| `explore_next` omitted or null observations — unresolved | On the IMP-034 baseline revision, the schema accepted omission and `null`; the pilot rejection remained unexplained. | The original baseline test made both calls with `register_candidates: false` and confirmed no observation write or revision change. | Preserve the omission/null behavior; document that the legacy registration default can still mutate investigations. Keep the historical pilot uncertainty. | No historical cause is inferred; see the IMP-038 follow-up below. |
 
 ## IMP-035 — MCP client-compatible initialization contract
 
@@ -312,3 +312,97 @@ restart; a rejected failure-marker write must remain visible in-process and be p
 recovery. Tests must use official SDK STDIO and temporary SQLite stores. These counters do not
 retroactively verify pilot results, and telemetry remains independent from official benchmark
 measurements.
+
+## Phase 09.4.10.4 — IMP-038 `explore_next` contract reliability
+
+### Evidence and limitations
+
+The original Pilot 04 arguments remain unavailable. None of the synthetic cases below is
+presented as a replay or confirmed cause of a historical rejection. On the IMP-036 main
+revision, omission and explicit `null` for `observations` were accepted over official MCP
+SDK STDIO when `request_id` was absent. The rejection counter therefore remains
+unexplained.
+
+Synthetic STDIO cases confirmed these current-contract behaviors before the change:
+
+| Case | Synthetic reproduction | Selected behavior after IMP-038 |
+| --- | --- | --- |
+| Omitted or null observations | Accepted; no observation write | Same; automatic candidate registration remains enabled by default for compatibility. Set `register_candidates=false` to request suggestions without registration. |
+| Empty observation batch | Pydantic collection bound rejected it before write | Still rejected before state change; a batch needs 1–30 observations. |
+| `request_id` without observations | Runtime cross-field validator rejected it | Still rejected; request IDs identify observation writes only. |
+| `expected_revision` without observations | Accepted but ignored | Checked against the current session revision before planning. |
+| Detail plus observation write | Could commit observations before later detail lookup failed | Rejected as an incompatible field combination before mutation; write the batch first, then request detail. |
+| Detail plus explicit `remaining_budget` | The budget was unused in detail mode | Rejected with correction guidance; it applies to a shortlist. |
+| Evidence-backed relationship with empty references | Runtime model rejected non-inferred provenance; generic wrapper text hid the exact rule | Actionable diagnostic requires same-batch keys or same-session IDs. References are checked before mutation where possible and checked again transactionally. |
+| Uncited inferred relationship | Accepted only with confidence | Same; it remains explicitly inferred and no observation reference is fabricated. |
+| Candidate detail ID | Regex validation plus current-plan/registered-follow-up lookup | Malformed, unknown, obsolete and unavailable diagnostics are separated where persisted state supports it. No ID or eligibility is fabricated. |
+| Observation write followed by planning/registration error | Operations were separate, so a later failure could follow a committed observation revision | Error reports the observation commit revision and latest session revision available; continue without resubmitting at the latest revision. |
+
+No historical database was opened. The current server, published schemas and regression
+fixtures were tested using fictional data, official `mcp==1.30.0` STDIO clients and
+temporary SQLite databases only. Authorization boundaries, relationship provenance,
+revision checks and the observation request-replay ledger remain authoritative.
+
+### Schema capture
+
+The existing IMP-035 `scripts/capture-mcp-contract-schema.py` method and serializer were
+reused without modification: official SDK `ClientSession.list_tools`, compact UTF-8 JSON,
+temporary SQLite stores. The complete capture is
+[`phase-09-4-10-4-after.json`](../evaluation/mcp-contract-schemas/phase-09-4-10-4-after.json).
+
+| High-level input schema | IMP-036 after | IMP-038 after | Change |
+| --- | ---: | ---: | ---: |
+| `start_exploration` | 14,203 B | 14,203 B | 0 B |
+| `explore_next` | 9,900 B | 10,890 B | +990 B |
+| `record_outcomes` | 5,314 B | 5,314 B | 0 B |
+| `finish_exploration` | 1,646 B | 1,646 B | 0 B |
+| **Total** | **31,063 B** | **32,053 B** | **+990 B (+3.2%)** |
+
+The capture uses UTF-8 compact JSON and includes tool schemas, not wire framing. No
+conditional JSON Schema constructs were added; `explore_next` retains its existing
+`anyOf=24`, seven sanitization `not` references, 10 definitions and reference depth 6.
+The added 990 bytes publish the optional registration intent and exact field semantics.
+The total remains about 51.1% below the pre-IMP-035 65,536-byte four-tool baseline.
+JSON byte changes are not model-token savings.
+
+### Scripted journey comparison
+
+`tests/integration/test_exploration_workflow_stdio.py::test_complete_workflow_survives_restart_and_batch_retry`
+uses the same fictional helpdesk scenario, official SDK STDIO, temporary SQLite, and
+metric serializer before and after. The before figures are from the baseline run on
+IMP-036; after figures are recorded in the TASK-037 checkpoint. These are contract
+fixtures, not autonomous-agent performance.
+
+| Measurement | IMP-036 baseline | IMP-038 result |
+| --- | ---: | ---: |
+| Physical MCP calls | 24 | 24 |
+| Accepted / rejected | 17 / 7 (all seven intentional negatives) | 17 / 7 (all seven intentional negatives) |
+| Unexpected rejections | 0 | 0 |
+| Recovery attempts | 3 | 3 |
+| Low-level fallback calls | 4 | 4 |
+| Request bytes | 10,005 | 10,005 |
+| Response bytes | 79,370 | 79,303 |
+| Default shortlist / detail response bytes | 6,393 / 3,692 | 6,393 / 3,686 |
+
+The dedicated invocation-intent journey records its own measures:
+
+| Measurement | Result |
+| --- | ---: |
+| Physical MCP calls | 5 |
+| Accepted / rejected | 4 / 1 (the stale retry) |
+| Unexpected rejections | 0 |
+| Recovery attempts | 0 |
+| Low-level fallback calls | 0 |
+| Request / response bytes | 1,595 / 15,952 |
+
+Both payload measurements serialize SDK arguments and structured response content with
+the test's compact UTF-8 JSON method. Byte differences are not token savings. These are
+deterministic fictional contracts, not autonomous agent trials or evidence of better
+exploration outcomes.
+
+The IMP-038 recommendation/detail/registration journey is also covered separately: it
+starts a fictional authorized session with observations, obtains candidates without
+registering, retrieves one candidate's detail, then registers authorized ready work and
+verifies persisted outcome eligibility. It uses no low-level MCP fallback. The stale
+retry rejection and final state consistency are verified using the disposable SQLite
+test store. No model-token estimate is made.
