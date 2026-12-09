@@ -576,6 +576,13 @@ class ProgressInvestigation(Write):
     rationale: Text
 
 
+class AssociateCandidate(Write):
+    """Persist a planner candidate that reuses an existing investigation."""
+
+    investigation_id: InvestigationID
+    candidate_id: HypothesisID
+
+
 class ReportInteractions(Write):
     action: Literal["account_interactions"]
     investigation_id: InvestigationID
@@ -603,6 +610,7 @@ class Investigation(Record):
     id: InvestigationID
     context_revision: Revision
     spec: InvestigationSpec
+    candidate_aliases: Annotated[tuple[HypothesisID, ...], Field(max_length=16)] = ()
     surface: Surface
     identity: Annotated[str, StringConstraints(pattern=r"^[0-9a-f]{64}$")]
     status: InvestigationStatus = "planned"
@@ -620,6 +628,20 @@ class Investigation(Record):
     progress_rationale: Text | None = None
     created_at: AwareDatetime
     updated_at: AwareDatetime
+
+    @model_validator(mode="after")
+    def distinct_candidate_aliases(self) -> Self:
+        if len(set(self.candidate_aliases)) != len(self.candidate_aliases):
+            raise ValueError("Investigation candidate aliases must be distinct.")
+        if self.spec.source.hypothesis_id in self.candidate_aliases:
+            raise ValueError("The primary source candidate is not an alias.")
+        return self
+
+    @property
+    def candidate_ids(self) -> tuple[HypothesisID, ...]:
+        """All planner IDs that resolve to this persisted investigation."""
+        primary = self.spec.source.hypothesis_id
+        return ((primary,) if primary is not None else ()) + self.candidate_aliases
 
 
 class FindingReport(Record):
@@ -751,6 +773,7 @@ EventKind = Literal[
     "status_changed",
     "investigation_registered",
     "investigation_progressed",
+    "candidate_associated",
     "interactions_reported",
     "result_recorded",
     "finding_recorded",

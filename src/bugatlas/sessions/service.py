@@ -27,6 +27,7 @@ from .analysis import (
 from .models import (
     Activity,
     ActivityOutcome,
+    AssociateCandidate,
     AuthorizationManifest,
     BudgetStatus,
     Checkpoint,
@@ -190,6 +191,19 @@ def _find_investigation(bundle: SessionExport, investigation_id: str) -> Investi
     raise SessionError(
         "investigation_not_found", "Use an investigation from this session."
     )
+
+
+def _merge_evidence(
+    existing: tuple[Evidence, ...], incoming: tuple[Evidence, ...]
+) -> tuple[Evidence, ...]:
+    """Merge by opaque handle without exceeding the persisted evidence contract."""
+    merged = tuple({note.reference: note for note in (*existing, *incoming)}.values())
+    if len(merged) > 8:
+        raise SessionError(
+            "invalid_result",
+            "Investigation evidence is limited to eight distinct handles; keep the most relevant references.",
+        )
+    return merged
 
 
 def _observation_in_scope(scope: SessionScope, draft: ObservationDraft) -> bool:
@@ -1128,6 +1142,46 @@ class SessionService:
 
         return self._mutate(session_id, data, "investigation_progressed", change)
 
+    def associate_candidate(self, session_id: str, data: AssociateCandidate) -> Receipt:
+        """Persist a planner ID that was matched to an existing manual investigation."""
+
+        def change(
+            db: sqlite3.Connection, bundle: SessionExport, now: datetime
+        ) -> tuple[dict[str, object], str | None, str | None]:
+            item = _find_investigation(bundle, data.investigation_id)
+            if data.candidate_id in item.candidate_ids:
+                raise SessionError(
+                    "duplicate_candidate_association",
+                    "This planner candidate is already associated with the investigation.",
+                )
+            if any(
+                data.candidate_id in other.candidate_ids
+                for other in bundle.investigations
+                if other.id != item.id
+            ):
+                raise SessionError(
+                    "candidate_associated_elsewhere",
+                    "This planner candidate is already associated with another investigation.",
+                )
+            if len(item.candidate_aliases) >= 16:
+                raise SessionError(
+                    "candidate_alias_limit",
+                    "The investigation already has the maximum number of planner aliases.",
+                )
+            updated = item.model_copy(
+                update={
+                    "candidate_aliases": (*item.candidate_aliases, data.candidate_id),
+                    "updated_at": now,
+                }
+            )
+            db.execute(
+                "UPDATE investigations SET document=? WHERE session_id=? AND id=?",
+                (updated.model_dump_json(), session_id, item.id),
+            )
+            return {}, item.id, data.candidate_id
+
+        return self._mutate(session_id, data, "candidate_associated", change)
+
     def _record_interactions(
         self, session_id: str, data: ReportInteractions
     ) -> Receipt:
@@ -1265,12 +1319,7 @@ class SessionService:
                     "status": "finished",
                     "outcome": data.outcome,
                     "observations": data.observations,
-                    "evidence": tuple(
-                        {
-                            note.reference: note
-                            for note in (*item.evidence, *data.evidence)
-                        }.values()
-                    ),
+                    "evidence": _merge_evidence(item.evidence, data.evidence),
                     "confidence": data.confidence,
                     "interactions": item.interactions + data.interactions,
                     "executed_variations": data.executed_variations,
@@ -1322,8 +1371,7 @@ class SessionService:
                         (
                             candidate
                             for candidate in bundle.investigations
-                            if candidate.spec.source.hypothesis_id
-                            == report.candidate_id
+                            if report.candidate_id in candidate.candidate_ids
                         ),
                         None,
                     )
@@ -1373,12 +1421,7 @@ class SessionService:
                             "outcome_revision": bundle.session.revision + 1,
                             "outcome": report.outcome,
                             "observations": report.observations,
-                            "evidence": tuple(
-                                {
-                                    note.reference: note
-                                    for note in (*item.evidence, *report.evidence)
-                                }.values()
-                            ),
+                            "evidence": _merge_evidence(item.evidence, report.evidence),
                             "confidence": report.confidence,
                             "executed_variations": report.executed_variations,
                             "interactions": item.interactions + report.interactions,
@@ -1886,6 +1929,17 @@ def _validate_bundle(bundle: SessionExport) -> None:
     known_identities = set()
     for item in bundle.investigations:
         context_version = contexts.get(item.context_revision)
+        pre_result_evidence = (
+            tuple(
+                Evidence(
+                    reference=handle,
+                    observation=item.spec.spontaneous_discovery.actual_behavior,
+                )
+                for handle in item.spec.spontaneous_discovery.evidence
+            )
+            if item.spec.spontaneous_discovery is not None
+            else ()
+        )
         if (
             context_version is None
             or item.status != progress[item.id]
@@ -1907,7 +1961,7 @@ def _validate_bundle(bundle: SessionExport) -> None:
                 item.status != "finished"
                 and (
                     item.outcome != "not_evaluated"
-                    or item.evidence
+                    or item.evidence != pre_result_evidence
                     or item.observations
                 )
             )

@@ -531,9 +531,9 @@ def budget_for(bundle: SessionExport, now: datetime) -> BudgetStatus:
         "investigations": len(bundle.investigations),
         "hypotheses": len(
             {
-                item.spec.source.hypothesis_id
+                candidate_id
                 for item in bundle.investigations
-                if item.spec.source.hypothesis_id
+                for candidate_id in item.candidate_ids
             }
         ),
         "active_seconds": int(elapsed(bundle.session, now)),
@@ -569,9 +569,9 @@ def _catalog_signals(
         grouped[opportunity.surface.target].append(opportunity)
     known = tuple(
         dict.fromkeys(
-            item.spec.source.hypothesis_id
+            candidate_id
             for item in bundle.investigations
-            if item.spec.source.hypothesis_id
+            for candidate_id in item.candidate_ids
         )
     )
     pattern_signals: dict[str, tuple[float, str]] = {}

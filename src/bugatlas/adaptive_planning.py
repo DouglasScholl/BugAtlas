@@ -21,7 +21,7 @@ def _history(
     return tuple(
         item
         for item in investigations
-        if item.spec.source.hypothesis_id == candidate.id
+        if candidate.id in item.candidate_ids
         or item.spec.parent_candidate_id == candidate.id
     )
 
@@ -169,11 +169,7 @@ def recover_registered_followup(
     for original in plan.candidates:
         history = _history(original, session.investigations)
         registered = next(
-            (
-                item
-                for item in history
-                if item.spec.source.hypothesis_id == candidate_id
-            ),
+            (item for item in history if candidate_id in item.candidate_ids),
             None,
         )
         if registered is None:

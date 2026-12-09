@@ -43,6 +43,7 @@ from .sessions.analysis import (
 )
 from .sessions.models import (
     SAFE_TEXT_SCHEMA_PATTERN,
+    AssociateCandidate,
     Budget,
     BudgetStatus,
     CreateSession,
@@ -896,12 +897,16 @@ def register_exploration_tools(
     committed_discovery: ContextVar[tuple[str, str] | None] = ContextVar(
         "explore_next_committed_discovery", default=None
     )
+    committed_candidate_alias: ContextVar[tuple[str, str, str, int] | None] = (
+        ContextVar("explore_next_committed_candidate_alias", default=None)
+    )
 
     @contextmanager
     def configured() -> Iterator[SessionService]:
         sessions = service()
         token = committed_observation_revision.set(None)
         discovery_token = committed_discovery.set(None)
+        alias_token = committed_candidate_alias.set(None)
 
         def partial_failure(committed: tuple[str, int], reason: str) -> ToolError:
             session_id, observation_revision = committed
@@ -958,9 +963,34 @@ def register_exploration_tools(
                 "investigation and continue its lifecycle."
             )
 
+        def partial_candidate_alias_failure(
+            committed: tuple[str, str, str, int], reason: str
+        ) -> ToolError:
+            session_id, investigation_id, candidate_id, alias_revision = committed
+            try:
+                current_revision = sessions.show(session_id).revision
+            except SessionError:
+                current_revision = None
+            revision_text = (
+                f"The current session revision is {current_revision}."
+                if current_revision is not None
+                else "The current session revision could not be read."
+            )
+            return ToolError(
+                f"partial_planning: planner candidate {candidate_id} is associated "
+                f"with investigation {investigation_id}, committed at revision "
+                f"{alias_revision}; {revision_text} {reason}. Refresh the session and "
+                "request a new shortlist at its current revision; do not register a duplicate."
+            )
+
         try:
             yield sessions
         except SessionError as error:
+            alias = committed_candidate_alias.get()
+            if alias is not None:
+                raise partial_candidate_alias_failure(
+                    alias, f"a later planning step failed ({error.code})"
+                ) from None
             discovery = committed_discovery.get()
             if discovery is not None:
                 raise partial_discovery_failure(
@@ -1008,6 +1038,11 @@ def register_exploration_tools(
             )
             raise ToolError(f"{error.code}: {guidance}") from None
         except ValidationError as error:
+            alias = committed_candidate_alias.get()
+            if alias is not None:
+                raise partial_candidate_alias_failure(
+                    alias, "later response construction failed"
+                ) from None
             discovery = committed_discovery.get()
             if discovery is not None:
                 raise partial_discovery_failure(
@@ -1079,6 +1114,11 @@ def register_exploration_tools(
                 )
             ) from None
         except Exception as error:
+            alias = committed_candidate_alias.get()
+            if alias is not None:
+                raise partial_candidate_alias_failure(
+                    alias, f"a later planning step failed ({type(error).__name__})"
+                ) from None
             discovery = committed_discovery.get()
             if discovery is not None:
                 raise partial_discovery_failure(
@@ -1091,6 +1131,7 @@ def register_exploration_tools(
                 ) from None
             raise
         finally:
+            committed_candidate_alias.reset(alias_token)
             committed_discovery.reset(discovery_token)
             committed_observation_revision.reset(token)
 
@@ -1522,7 +1563,7 @@ def register_exploration_tools(
                         code = "candidate_unavailable"
                         message = "The candidate is known to this plan but is not currently available for detail. Refresh the shortlist and use an actionable candidate ID."
                     elif any(
-                        item.spec.source.hypothesis_id == request.detail_candidate_id
+                        request.detail_candidate_id in item.candidate_ids
                         for item in planning_bundle.investigations
                     ):
                         code = "candidate_obsolete"
@@ -1574,7 +1615,7 @@ def register_exploration_tools(
                     (
                         item
                         for item in latest.investigations
-                        if item.spec.source.hypothesis_id == candidate.id
+                        if candidate.id in item.candidate_ids
                         or _related_spontaneous_investigation(
                             candidate, candidate_surface, (item,)
                         )
@@ -1583,6 +1624,35 @@ def register_exploration_tools(
                     None,
                 )
                 investigation_id = existing.id if existing is not None else None
+                if (
+                    existing is not None
+                    and existing.spec.spontaneous_discovery is not None
+                    and candidate.id not in existing.candidate_ids
+                ):
+                    alias_receipt = sessions.associate_candidate(
+                        request.session_id,
+                        AssociateCandidate(
+                            expected_revision=owned_revision,
+                            request_id=f"workflow-alias-{candidate.id[4:]}",
+                            investigation_id=existing.id,
+                            candidate_id=candidate.id,
+                        ),
+                    )
+                    owned_revision = alias_receipt.revision
+                    committed_candidate_alias.set(
+                        (
+                            request.session_id,
+                            existing.id,
+                            candidate.id,
+                            alias_receipt.revision,
+                        )
+                    )
+                    latest = sessions.snapshot(request.session_id)
+                    existing = next(
+                        item
+                        for item in latest.investigations
+                        if item.id == investigation_id
+                    )
                 if existing is None:
                     source_ids = candidate.observation_ids
                     source_ref = (
@@ -1685,7 +1755,7 @@ def register_exploration_tools(
                     (
                         item
                         for item in sessions.snapshot(request.session_id).investigations
-                        if item.spec.source.hypothesis_id == detail.id
+                        if detail.id in item.candidate_ids
                     ),
                     None,
                 )

@@ -24,6 +24,7 @@ from bugatlas.sessions.analysis import (
     recommend,
 )
 from bugatlas.sessions.models import (
+    AssociateCandidate,
     Budget,
     ContextChange,
     CreateSession,
@@ -39,6 +40,7 @@ from bugatlas.sessions.models import (
     ReportInteractions,
     SessionContext,
     SessionScope,
+    SpontaneousDiscovery,
     StatusChange,
     Surface,
     Target,
@@ -722,6 +724,122 @@ def test_outcome_batch_rejects_aliases_for_same_investigation(
 
     assert service.show(started.session_id).revision == started.revision
     service.validate(started.session_id)
+
+
+@pytest.mark.parametrize("write_kind", ("result", "outcomes"))
+def test_merged_spontaneous_evidence_limit_rejects_without_corrupting_session(
+    service: SessionService, write_kind: str
+) -> None:
+    running = active(service)
+    evidence_ids = tuple(f"fixture-evidence-{index}" for index in range(8))
+    registered = service.manage_investigation(
+        running.session_id,
+        RegisterInvestigation(
+            action="register",
+            expected_revision=running.revision,
+            request_id=f"spontaneous-eight-evidence-{write_kind}",
+            investigation=InvestigationSpec(
+                opportunity_id=opportunity_id(EDIT),
+                hypothesis="The synthetic editor loses the saved title.",
+                oracle="The title remains after reopening.",
+                oracle_source="Fictional helpdesk contract",
+                spontaneous_discovery=SpontaneousDiscovery(
+                    observation_ids=("OBS-fixture-evidence",),
+                    observed_inconsistency="The reopened title differs.",
+                    expected_behavior="The saved title remains.",
+                    expected_source="Fictional helpdesk contract",
+                    actual_behavior="The reopened title is blank.",
+                    evidence=evidence_ids,
+                    confidence="medium",
+                    uncertainty="A delayed refresh could affect the display.",
+                    reproduction="Save a title and reopen the synthetic ticket.",
+                ),
+            ),
+        ),
+    )
+    started = progress(service, registered)
+    extra = {
+        "reference": "fixture-evidence-8",
+        "observation": "An additional reproduction capture.",
+    }
+
+    with error_code("invalid_result"):
+        if write_kind == "result":
+            service.record_result(
+                running.session_id,
+                ResultWrite(
+                    expected_revision=started.revision,
+                    request_id="spontaneous-evidence-overflow-result",
+                    investigation_id=registered.entity_id,
+                    outcome="passed",
+                    observations=("The reproduction was completed.",),
+                    evidence=(extra,),
+                ),
+            )
+        else:
+            service.record_outcomes(
+                running.session_id,
+                RecordOutcomes(
+                    expected_revision=started.revision,
+                    request_id="spontaneous-evidence-overflow-outcomes",
+                    outcomes=(
+                        InvestigationOutcome(
+                            investigation_id=registered.entity_id,
+                            outcome="passed",
+                            observations=("The reproduction was completed.",),
+                            evidence=(extra,),
+                        ),
+                    ),
+                ),
+            )
+
+    recovered = service.validate(running.session_id)
+    item = next(
+        investigation
+        for investigation in recovered.investigations
+        if investigation.id == registered.entity_id
+    )
+    assert recovered.session.revision == started.revision
+    assert item.status == "in_progress"
+    assert len(item.evidence) == 8
+
+
+def test_spontaneous_investigation_candidate_alias_resolves_outcome_and_replays(
+    service: SessionService,
+) -> None:
+    candidate_id = "HYP-" + "b" * 24
+    running = active(service)
+    registered = register(service, running)
+    started = progress(service, registered)
+    association = AssociateCandidate(
+        expected_revision=started.revision,
+        request_id="associate-planner-candidate",
+        investigation_id=registered.entity_id,
+        candidate_id=candidate_id,
+    )
+
+    linked = service.associate_candidate(running.session_id, association)
+    assert service.associate_candidate(running.session_id, association) == linked
+    item = service.snapshot(running.session_id).investigations[0]
+    assert item.candidate_ids == (candidate_id,)
+    assert item.spec.source.kind == "manual"
+
+    outcome = service.record_outcomes(
+        running.session_id,
+        RecordOutcomes(
+            expected_revision=linked.revision,
+            request_id="outcome-through-candidate-alias",
+            outcomes=(
+                InvestigationOutcome(
+                    candidate_id=candidate_id,
+                    outcome="passed",
+                    observations=("The title persisted after reopening.",),
+                ),
+            ),
+        ),
+    )
+    assert outcome.recorded == 1
+    assert service.snapshot(running.session_id).investigations[0].outcome == "passed"
 
 
 def test_progress_reset_and_context_prevents_stale_start(
