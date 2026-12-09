@@ -34,6 +34,15 @@ The GitHub repository must stay private until the project owner explicitly autho
 | 09.4.8.4 | Exploration Lifecycle (IMP-032/034 / TASK-030) | Separate session/investigation/opportunity completion, incomplete discovery, remaining effort and actual termination; integrate bounded deterministic discovery into the adaptive planner; expose cross-batch observation IDs; require explicit acknowledgment of known unresolved work while allowing justified early completion. Preserve IMP-031 and legacy contracts. |
 | 09.4.8.5 | Telemetry and Accounting (IMP-033 / TASK-032) | Record bounded server-observed MCP dispatch metadata separately from agent-reported interactions and explicit host/agent measurements. Preserve missing statuses, session/authorization guarantees and frozen benchmark records. No Inspector UI or browser integration. See [telemetry](TELEMETRY.md). |
 | 09.4.8.6 | Integrated Validation (TASK-033) | Validate post-pilot hardening using official MCP SDK STDIO, fictional domains and temporary SQLite; assess Skills, public contracts, telemetry, persistence and installation; record limitations and prepare a separate pilot runbook. Do not execute the pilot or benchmark. See [validation](POST_PILOT_VALIDATION.md). |
+| 09.4.10.1 | Pilot 04 Technical Retrospective (TASK-034) | Read-only, evidence-driven review of initialization, explicit authorization, discovery lifecycle, `explore_next`, telemetry and payload efficiency. Deliver findings and an ordered implementation roadmap; no runtime changes. See [retrospective](PILOT_04_RETROSPECTIVE.md) and [new IMP proposals](IMPROVEMENTS.md#phase-094101--pilot-04-retrospective). |
+| 09.4.10.2 | Client-Compatible Schemas (IMP-035) | Validate high-level initialization schemas and payload shape with version-pinned supported MCP clients; keep server authorization authoritative. |
+| 09.4.10.3 | Explicit Condition Authorization (IMP-036) | Clarify condition allowlists and explicit scope updates; never treat empty conditions as unrestricted discovery. |
+| 09.4.10.4 | Spontaneous Investigation Registration (IMP-037) | Provide a provenance- and evidence-backed route from discovery to validated, explicitly authorized investigation and outcome. |
+| 09.4.10.5 | `explore_next` Contract Reliability (IMP-038) | Specify and regress empty relationship references, candidate detail, omitted/null observations, and revision/request ID combinations. |
+| 09.4.10.6 | Actionable Sanitization Diagnostics (IMP-039) | Explain safe validation categories and corrections without returning rejected content. |
+| 09.4.10.7 | Telemetry Consistency (IMP-040) | Align summaries across high-level finish and session reports, and preserve unavailable response-size measurements. |
+| 09.4.10.8 | Response Efficiency (IMP-041) | Measure and reduce repeated candidate/checkpoint detail while retaining authorization, lifecycle, evidence and recovery context. |
+| 09.4.10.9 | Integrated Client Validation (IMP-042) | Validate the end-to-end workflow using the pinned client and an explicitly authorized disposable environment after preceding changes. |
 ## Phase 09 work tracking
 
 Phase 09.2 is TASK-009 and Phase 09.3 is TASK-010 on
@@ -84,3 +93,8 @@ pending independent review, hosted/platform validation, live host schemas and ap
 of an isolated target. The third-pilot omitted/null observation report remains
 unresolved. The equivalent control and official benchmark remain separate. Do not
 start Phase 09.4.9.
+
+Phase 09.4.10.1 (TASK-034) audits Pilot 04 records read-only and creates proposals IMP-035–042.
+The technical retrospective distinguishes confirmed causes from client/host hypotheses and
+unresolved historical requests. The ordered follow-up work is planned in Phases 09.4.10.2–.9;
+none is implemented by the audit.
