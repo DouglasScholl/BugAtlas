@@ -36,6 +36,10 @@ def run_doctor(output_format: str = "text") -> int:
     build_resource = files("bugatlas").joinpath("_build.json")
     try:
         build = json.loads(build_resource.read_text(encoding="utf-8"))
+        if not isinstance(build, dict) or not isinstance(
+            build.get("source_commit"), str
+        ):
+            raise TypeError("Invalid source metadata")
         record(
             "source_revision",
             "ok" if build.get("version") == installed_version else "error",

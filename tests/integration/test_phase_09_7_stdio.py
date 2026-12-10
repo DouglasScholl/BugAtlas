@@ -175,6 +175,16 @@ async def exercise(root, data, *, baseline=False, comparison=False):
             metrics["exact_duplicate_ids"] += len(candidates) - len(
                 {item["id"] for item in candidates}
             )
+            if case.get("relationship"):
+                relationship_sources = [
+                    item
+                    for item in candidates
+                    if item.get("origin") in {"relationship", "invariant"}
+                ]
+                metrics["overlapping_parent_child_suggestions"] += max(
+                    0, len(relationship_sources) - 1
+                )
+            metrics["incompatible_shortlists"] += bool(case.get("empty") and candidates)
             if baseline:
                 continue
             assert set(case["expected"]) <= sources, (label, answer)
@@ -410,4 +420,11 @@ if __name__ == "__main__":
             ),
             "corrected": asyncio.run(exercise(ROOT, Path(new), comparison=True)),
         }
-        result_path.write_text(json.dumps(results, indent=2) + "\n", encoding="utf-8")
+        for result in results.values():
+            for item in result["trace"]:
+                if item["result"].get("structuredContent") is not None:
+                    item["result"].pop("content", None)
+        result_path.write_text(
+            json.dumps(results, ensure_ascii=False, separators=(",", ":")) + "\n",
+            encoding="utf-8",
+        )

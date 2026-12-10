@@ -463,7 +463,11 @@ class CandidateBrief(Contract):
         description="True only when this candidate is linked to a persisted investigation currently in progress. Use its investigation_id for record_outcomes.",
     )
     oracle_provenance: Literal[
-        "stated_requirement", "observed_relationship", "catalog_rule", "exploratory"
+        "stated_requirement",
+        "observed_relationship",
+        "catalog_rule",
+        "catalog_pattern",
+        "exploratory",
     ] = Field(
         default="exploratory",
         description="Source category for the suggested oracle; this does not itself prove an oracle source was saved.",
@@ -2117,11 +2121,6 @@ def register_exploration_tools(
                 observation_references=references,
                 discovery_guidance=(
                     *(
-                        _PLAN_GUIDANCE[code]
-                        for code in _PLAN_GUIDANCE
-                        if code in diagnostics
-                    ),
-                    *(
                         (
                             "Observe and map the existing authorized targets before requesting another shortlist. Record a newly observed component only when that target has discover_components=true; a new target or operation requires explicit authorization.",
                         )
@@ -2133,6 +2132,11 @@ def register_exploration_tools(
                             and _has_remaining_execution_budget(current_budget)
                         )
                         else ()
+                    ),
+                    *(
+                        _PLAN_GUIDANCE[code]
+                        for code in _PLAN_GUIDANCE
+                        if code in diagnostics
                     ),
                 )[:3],
                 next_action=(

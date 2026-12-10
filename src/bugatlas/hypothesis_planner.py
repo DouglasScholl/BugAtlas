@@ -73,6 +73,7 @@ class InvestigationCandidate(BaseModel):
     rule_id: str | None = None
     heuristic_guidance: dict[str, str] = Field(default_factory=dict)
     required_capabilities: tuple[str, ...] = ()
+    capability_evidence: tuple[CapabilityEvidence, ...] = ()
     operation_scope: tuple[str, ...] = ()
     primary_component: str | None = None
     invariant_family: str | None = None
@@ -85,7 +86,11 @@ class InvestigationCandidate(BaseModel):
     expected_relationship: str
     oracle: str
     oracle_provenance: Literal[
-        "stated_requirement", "observed_relationship", "catalog_rule", "exploratory"
+        "stated_requirement",
+        "observed_relationship",
+        "catalog_rule",
+        "catalog_pattern",
+        "exploratory",
     ]
     oracle_uncertainty: str
     effort: Literal["low", "medium", "high"]
@@ -497,6 +502,10 @@ def _catalog_direct_candidates(
         prerequisites = (
             *app.applies_when,
             *(
+                f"Stop if this exception applies: {item}"
+                for item in app.does_not_apply_when
+            ),
+            *(
                 f"Verify that {term} is available on this target."
                 for term in missing_operations
             ),
@@ -535,6 +544,12 @@ def _catalog_direct_candidates(
                 pattern_ids=(pattern.id,),
                 heuristic_guidance=heuristic_guidance,
                 required_capabilities=requirements,
+                capability_evidence=tuple(
+                    item
+                    for item in query.context.capability_evidence
+                    if item.target == query.target_id
+                    and item.capability in requirements
+                )[:12],
                 operation_scope=tuple(recipe.operations),
                 primary_component=recipe.component,
                 deduplication_context=recipe.component,
@@ -548,7 +563,7 @@ def _catalog_direct_candidates(
                 variations=plan_variations((), budget=1),
                 expected_relationship=pattern.expected_behavior,
                 oracle=oracle.check,
-                oracle_provenance="catalog_rule",
+                oracle_provenance="catalog_pattern",
                 oracle_uncertainty=oracle.uncertainty,
                 effort=recipe.effort,
                 expected_evidence=tuple(pattern.evidence),
@@ -611,41 +626,53 @@ class HypothesisPlanner:
                 for item in observations
                 if item.id in candidate.observation_ids
             )
-            capability_anchors = {
-                slug(value)
-                for item in cited
-                for value in (
-                    item.component,
-                    item.operation,
-                    item.subject if item.kind == "feature" else None,
-                )
-                if value
-            }
-            if any(
-                item.kind == "parent_child" and item.id in candidate.relationship_ids
-                for item in considered_relationships
-            ):
-                capability_anchors.add("hierarchical_relationships")
-            requirements = tuple(
-                sorted(
-                    capability_anchors.intersection(
-                        item.capability for item in query.context.capability_evidence
+            anchor_targets = {item.target or query.target_id for item in cited}
+            failures: list[str] = []
+            uncertainty: list[str] = []
+            for target_id in anchor_targets:
+                capability_anchors = {
+                    slug(value)
+                    for item in cited
+                    if (item.target or query.target_id) == target_id
+                    for value in (
+                        item.component,
+                        item.operation,
+                        item.subject if item.kind == "feature" else None,
+                    )
+                    if value
+                }
+                if any(
+                    item.kind == "parent_child"
+                    and item.id in candidate.relationship_ids
+                    for item in considered_relationships
+                ):
+                    capability_anchors.add("hierarchical_relationships")
+                requirements = tuple(
+                    sorted(
+                        capability_anchors.intersection(
+                            item.capability
+                            for item in query.context.capability_evidence
+                            if item.target == target_id
+                        )
                     )
                 )
-            )
-            gate, gate_reasons, _ = assess_capabilities(
-                requirements,
-                query.context.capability_evidence,
-                candidate.target_id or query.target_id,
-            )
-            if gate in {"incompatible", "out_of_scope"}:
-                scope_omitted.append((candidate.id, gate_reasons[0]))
+                gate, gate_reasons, _ = assess_capabilities(
+                    requirements, query.context.capability_evidence, target_id
+                )
+                if gate in {"incompatible", "out_of_scope"}:
+                    failures.extend(gate_reasons)
+                elif gate == "conditional":
+                    uncertainty.extend(gate_reasons)
+            if failures:
+                scope_omitted.append((candidate.id, failures[0]))
                 continue
-            if gate == "conditional":
+            if uncertainty:
                 candidate = candidate.model_copy(
                     update={
                         "state": "conditional",
-                        "prerequisites": (*candidate.prerequisites, *gate_reasons),
+                        "prerequisites": tuple(
+                            dict.fromkeys((*candidate.prerequisites, *uncertainty))
+                        ),
                     }
                 )
             if reason:
@@ -662,9 +689,9 @@ class HypothesisPlanner:
                 aliases = ALIASES.get(dimension, {})
                 accepted = getattr(taxonomy, dimension)
                 return tuple(
-                    value
+                    canonical
                     for value in values
-                    if aliases.get(slug(value), slug(value)) in accepted
+                    if (canonical := aliases.get(slug(value), slug(value))) in accepted
                 )
 
             catalog_context = query.context.model_copy(
@@ -1171,6 +1198,7 @@ def generate_session_hypotheses(
         "excluded": "out_of_scope",
     }
     plans: list[HypothesisPlan] = []
+    evidence_by_target: list[CapabilityEvidence] = []
     for target in permitted_targets:
         target_observations = tuple(
             item for item in scoped_observations if item.observation.target == target.id
@@ -1192,7 +1220,9 @@ def generate_session_hypotheses(
             if observation.kind != "feature":
                 continue
             capability = slug(observation.subject)
-            if not re.fullmatch(r"[a-z][a-z0-9]*(?:_[a-z0-9]+)*", capability):
+            if len(capability) > 100 or not re.fullmatch(
+                r"[a-z][a-z0-9]*(?:_[a-z0-9]+)*", capability
+            ):
                 continue
             status = observation.capability_status or provenance_status.get(
                 observation.provenance
@@ -1236,6 +1266,18 @@ def generate_session_hypotheses(
                 if item.condition or item.kind == "condition"
             )
         )[:30]
+        unique_evidence = {(item.capability, item.status): item for item in evidence}
+        bounded_evidence = tuple(
+            sorted(
+                unique_evidence.values(),
+                key=lambda item: (
+                    item.status not in {"absent", "out_of_scope"},
+                    item.capability,
+                    item.status,
+                ),
+            )
+        )[:80]
+        evidence_by_target.extend(bounded_evidence)
         scoped_target_query = scoped_query.model_copy(
             update={
                 "target_id": target.id,
@@ -1307,7 +1349,7 @@ def generate_session_hypotheses(
                                 )
                             )
                         )[-30:],
-                        "capability_evidence": tuple(evidence[-80:]),
+                        "capability_evidence": bounded_evidence,
                         "target": target.id,
                     }
                 ),
@@ -1344,7 +1386,13 @@ def generate_session_hypotheses(
         50,
     )
     relationship_plan = HypothesisPlanner().generate(
-        scoped_query,
+        scoped_query.model_copy(
+            update={
+                "context": scoped_query.context.model_copy(
+                    update={"capability_evidence": tuple(evidence_by_target)}
+                )
+            }
+        ),
         observations=tuple(scoped_observations),
         relationships=tuple(
             item

@@ -21,19 +21,31 @@ from typing import Any
 BEGIN = "# BEGIN BugAtlas installer\n"
 END = "# END BugAtlas installer\n"
 PROBE = """
-import asyncio, sys
+import asyncio, os, sys
+from pathlib import Path
 from mcp import ClientSession, StdioServerParameters
 from mcp.client.stdio import stdio_client
 
 async def probe():
-    params = StdioServerParameters(command=sys.argv[1], args=["mcp", "serve"])
+    args = ["mcp", "serve"]
+    env = {key: value for key, value in os.environ.items()
+           if key.startswith(("BUGATLAS_", "XDG_"))}
+    if len(sys.argv) == 3:
+        root = Path(sys.argv[2])
+        args += ["--index", str(root / "knowledge.sqlite3"),
+                 "--session-store", str(root / "sessions.sqlite3"),
+                 "--telemetry-store", str(root / "telemetry.sqlite3")]
+    params = StdioServerParameters(command=sys.argv[1], args=args, env=env)
     async with stdio_client(params) as (reader, writer):
         async with ClientSession(reader, writer) as session:
             await session.initialize()
             names = {item.name for item in (await session.list_tools()).tools}
             assert {"start_exploration", "explore_next", "record_outcomes", "finish_exploration"} <= names
 
-asyncio.run(probe())
+try:
+    asyncio.run(probe())
+except Exception:
+    sys.exit("BugAtlas MCP STDIO handshake failed. Check server startup messages and paths above.")
 """
 
 
@@ -146,9 +158,14 @@ def block(executable: Path) -> str:
 
 
 def run(*arguments: str | Path, timeout: int = 240) -> None:
-    subprocess.run(
-        [str(argument) for argument in arguments], check=True, timeout=timeout
-    )
+    try:
+        subprocess.run(
+            [str(argument) for argument in arguments], check=True, timeout=timeout
+        )
+    except subprocess.CalledProcessError as error:
+        raise RuntimeError(
+            f"{Path(arguments[0]).name} returned exit status {error.returncode}."
+        ) from None
 
 
 def skills(executable: Path, action: str, destination: Path, *flags: str) -> None:
@@ -350,7 +367,10 @@ def execute(args: argparse.Namespace) -> int:
                     pip += ["--no-index", "--find-links", args.wheelhouse.resolve()]
                 run(*pip, staged)
             run(python, "-m", "pip", "check")
-            run(python, "-c", PROBE, executable, timeout=30)
+            with tempfile.TemporaryDirectory(
+                prefix="bugatlas-probe-", dir=root
+            ) as probe:
+                run(python, "-c", PROBE, executable, probe, timeout=30)
             skills(executable, "install", destination, "--dry-run")
             if configure:
                 new_config = config_change(

@@ -261,6 +261,30 @@ def adapt_plan(
             )
         )
 
+    parent_child_invariants = {
+        (
+            item.target_id,
+            frozenset(item.relationship_ids),
+            frozenset(item.observation_ids),
+        )
+        for item in candidates
+        if item.invariant_family == "parent_child" and item.state == "ready"
+    }
+    candidates = [
+        item
+        for item in candidates
+        if not (
+            item.source == "relationship"
+            and item.deduplication_context == "parent_child"
+            and (
+                item.target_id,
+                frozenset(item.relationship_ids),
+                frozenset(item.observation_ids),
+            )
+            in parent_child_invariants
+        )
+    ]
+
     # Greedy source/relationship diversification prevents a cheap single family
     # from taking every slot when several useful areas have comparable value.
     selected: list[InvestigationCandidate] = []
