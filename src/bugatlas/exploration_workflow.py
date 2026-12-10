@@ -61,6 +61,7 @@ from .sessions.models import (
     RecordOutcomes,
     RegisterInvestigation,
     SessionContext,
+    SessionExport,
     SessionID,
     SessionReport,
     SessionScope,
@@ -829,13 +830,18 @@ def _compact_explore_response(
     response: ExploreResponse,
     request: ExploreNext,
     sessions: SessionService,
+    snapshot: SessionExport,
 ) -> ExploreResponse:
     if (
         request.detail_candidate_id is not None
         or response.discovery_investigation_id is not None
     ):
         return response
-    snapshot = sessions.snapshot(response.session_id)
+    if snapshot.session.revision != response.revision:
+        raise SessionError(
+            "revision_conflict",
+            "The session changed before the compact response was built. Refresh and request a new shortlist.",
+        )
     manifest = snapshot.session.authorization_manifest
     if manifest is None:
         raise SessionError(
@@ -1714,7 +1720,9 @@ def register_exploration_tools(
                     ),
                 )
                 return (
-                    _compact_explore_response(response, request, sessions)
+                    _compact_explore_response(
+                        response, request, sessions, discovery_bundle
+                    )
                     if request.response_profile == "compact"
                     else response
                 )
@@ -2085,7 +2093,7 @@ def register_exploration_tools(
                 ),
             )
             return (
-                _compact_explore_response(response, request, sessions)
+                _compact_explore_response(response, request, sessions, latest)
                 if request.response_profile == "compact"
                 else response
             )

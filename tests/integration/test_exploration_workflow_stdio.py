@@ -18,9 +18,11 @@ from bugatlas import exploration_workflow
 from bugatlas.context import slug
 from bugatlas.exploration_workflow import (
     ExploreNext,
+    ExploreResponse,
     StartExploration,
     ToolError,
     _candidate_surface,
+    _compact_explore_response,
     _has_remaining_execution_budget,
     _related_spontaneous_investigation,
     register_exploration_tools,
@@ -84,6 +86,31 @@ def test_discovery_execution_budget_gate_preserves_unknown_budget() -> None:
 
     assert _has_remaining_execution_budget(unknown)
     assert not _has_remaining_execution_budget(exhausted)
+
+
+def test_compact_projection_rejects_snapshot_from_another_revision(
+    tmp_path: Path,
+) -> None:
+    response = ExploreResponse(
+        session_id="SES-" + "a" * 32,
+        revision=2,
+        planning_revision=2,
+        lifecycle_state="active",
+        observation_count=0,
+        relationship_count=0,
+        candidates=(),
+        next_action="Refresh the shortlist.",
+    )
+    request = ExploreNext.model_validate(
+        {"session_id": response.session_id, "response_profile": "compact"}
+    )
+    stale_snapshot = SimpleNamespace(
+        session=SimpleNamespace(revision=1, authorization_manifest=None)
+    )
+    service = SessionService(tmp_path / "stale-compact-projection.sqlite3", "0" * 64)
+
+    with pytest.raises(SessionError, match="changed before the compact response"):
+        _compact_explore_response(response, request, service, stale_snapshot)
 
 
 def test_allowlisted_observation_surface_matches_registration_eligibility() -> None:

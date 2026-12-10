@@ -47,6 +47,10 @@ not justify compacting them safely.
 
 Existing exclusion precedence, registration, outcome, oracle, revision, idempotency
 and lifecycle checks remain in the existing services and are not profile-dependent.
+Compact metadata is projected from the same persisted session snapshot whose revision
+was checked while composing the workflow response. The projection rejects a snapshot
+whose revision does not match the response, so lifecycle and budget cannot be mixed
+across concurrent session revisions.
 
 ## Alternatives considered
 
