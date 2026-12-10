@@ -213,7 +213,7 @@ para marketplace.
 Use Python 3.12 ou superior. Obtenha o script `install-bugatlas.py`, o wheel
 privado e o hash SHA-256 pelo canal autorizado. Os mantenedores geram artefatos
 com a revisão exata usando `python scripts/build-private-distribution.py
---revision HEAD --output private-dist` em um checkout com Git e uv.
+--revision HEAD --output dist` em um checkout com Git e uv.
 
 ```sh
 python install-bugatlas.py install --wheel CAMINHO_DO_WHEEL --sha256 HASH_APROVADO --configure-codex

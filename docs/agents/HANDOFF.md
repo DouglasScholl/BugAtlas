@@ -36,7 +36,7 @@ Use the [handoff template](../../templates/HANDOFF.md) to record a transfer. Kee
 | TASK-035 | [MCP client-compatible contracts](#task-035--mcp-client-compatible-contracts) | `feat/imp-035-mcp-client-contracts` | 2026-12-09 |
 | TASK-039 | [Actionable and safe MCP diagnostics](#task-039--actionable-and-safe-mcp-diagnostics) | `feat/imp-039-actionable-diagnostics` | 2026-12-09 |
 | TASK-040 | [Telemetry consistency and measurement integrity](#task-040--telemetry-consistency-and-measurement-integrity) | `feat/imp-040-telemetry-consistency` | 2026-12-09 |
-| TASK-047 | [Effectiveness and usability recovery](#task-047--effectiveness-and-usability-recovery) | `feat/phase-09-7-effectiveness` | 2026-12-10 |
+| TASK-047 | [Effectiveness and usability recovery](#task-047--effectiveness-and-usability-recovery) | `feat/phase-09-7-effectiveness` ([PR #50](https://github.com/DouglasScholl/BugAtlas/pull/50)) | 2026-12-10 |
 
 ## TASK-001 — Repository bootstrap
 

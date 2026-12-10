@@ -2,7 +2,7 @@
 
 Base verificada em `main`: `a404bcdb13cb3b28bd5866abf5a4981e7c596757`.
 Avaliação feita com contextos fictícios próprios, sem acesso a sistemas
-corporativos ou a gabaritos ocultos.
+corporativos ou a gabaritos ocultos. A entrega está no [PR privado #50](https://github.com/DouglasScholl/BugAtlas/pull/50).
 
 ## Causas confirmadas
 
@@ -56,7 +56,9 @@ Restrições narrativas mais complexas ainda exigem resolução. Os diagnóstico
 identificam campos e índices de observações e resultados sem repetir o
 conteúdo rejeitado. Uma descoberta independente executada pode ser registrada
 com seu resultado no mesmo lote e revisão, com evidência previamente
-persistida. Os lotes mantêm idempotência e reversão completa em falhas.
+persistida. Os lotes mantêm idempotência e reversão completa em falhas. O resultado de
+uma investigação já executada pode ser salvo após esgotar o tempo ou as
+interações. O orçamento continua bloqueando novas investigações.
 Um resultado inconclusivo pode registrar evidência e incerteza sem criar
 um defeito. A cobertura distingue inventário conhecido, interação observada,
 investigação concluída, variação executada e resultado.
@@ -114,7 +116,8 @@ preserva argumentos, respostas estruturadas, erros e tempos. As métricas de
 bytes são calculadas antes de retirar do arquivo a cópia textual redundante do
 SDK. Os tempos são de ida e volta, incluindo transporte, e a medição de
 planejamento inclui a persistência das observações. São uma amostra local,
-sujeita à carga e ao cache. O fluxo equivalente de resultado começa em
+sujeita à carga e ao cache. A captura atual usa o runtime `b3a827e` e o
+mesmo conjunto de pedidos de detalhe nos dois braços. O fluxo equivalente de resultado começa em
 `start_exploration` e termina na retomada após reiniciar o processo.
 
 | Medida | Base | Corrigido |
@@ -131,10 +134,10 @@ sujeita à carga e ao cache. O fluxo equivalente de resultado começa em
 | Chamadas do fluxo equivalente com retomada | 6 | 5 |
 | Bytes de argumentos no fluxo equivalente | 2.029 | 1.795 |
 | Bytes do resultado SDK no fluxo equivalente | 33.109 | 34.632 |
-| Bytes de argumentos em todas as chamadas medidas | 14.216 | 14.100 |
-| Bytes de resultado SDK em todas as chamadas medidas | 225.017 | 257.899 |
-| Mediana da recuperação pelo SDK, ms | 63,2 | 65,1 |
-| Mediana da observação e do planejamento pelo SDK, ms | 171,7 | 266,7 |
+| Bytes de argumentos em todas as chamadas medidas | 14.216 | 13.982 |
+| Bytes de resultado SDK em todas as chamadas medidas | 225.017 | 250.350 |
+| Mediana da recuperação pelo SDK, ms | 68,7 | 72,6 |
+| Mediana da observação e do planejamento pelo SDK, ms | 200,1 | 253,1 |
 
 O teste de aceitação também percorre registro gerado, lote misto, falha
 e reversão de lote, repetição idempotente, resultado inconclusivo,
@@ -158,7 +161,29 @@ as variáveis de armazenamento. A etapa agora usa diretórios descartáveis
 durante a instalação e propaga a configuração relevante durante o diagnóstico.
 O ciclo foi repetido com sucesso. A distribuição padrão foi instalada
 fora do checkout a partir de wheel e sdist, incluindo `uv tool install`
-e `uvx`.
+e `uvx`. Passaram também os sete testes do SDK contra o wheel instalado e
+52 testes focados de planejamento, autorização, contratos e sessão. Em um
+teste de diagnóstico separado, a CLI recebeu um caminho de dados inválido e
+reportou erro de diretório e banco. Um processo MCP com caminhos próprios
+persistiu e retomou a sessão pelo SDK.
+
+## Regressão e revisão
+
+A suíte integral Linux iniciou no commit `854fb05` e passou com 454 testes e
+87% de cobertura. A rodada focada após a otimização do snapshot passou com
+52 testes. A rodada de sessões e MCP após a correção da revisão passou com
+97 testes, incluindo o novo teste de gravação após o prazo. Passaram Ruff,
+formatação, Mypy estrito, catálogo, regras, Skills e fixtures, recursos
+empacotados, índice, recuperação, hipóteses, demos SDK e validações de
+contratos fictícios. A validação de distribuição incluiu wheel, sdist,
+instalação fora do checkout e os sete testes SDK contra o wheel instalado.
+
+O [comentário automatizado no PR](https://github.com/DouglasScholl/BugAtlas/pull/50#discussion_r4877668499)
+identificou que `completed_discovery` aplicava o orçamento de execução a
+um resultado já executado. O teste reproduziu a rejeição e confirmou a
+correção no commit `b3a827e`. O mesmo teste confirma que um lote misto é
+gravado e que o orçamento ainda bloqueia novas investigações. O GitHub
+ainda não apresentou checks hospedados nem aprovação independente.
 
 Consulte o [roteiro local](PHASE_09_7_LOCAL_ACCEPTANCE.md) para Windows, Codex
 Desktop e os pares Luna/Sol. O diagnóstico local deve medir utilização real,

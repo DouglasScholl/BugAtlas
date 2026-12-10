@@ -8,7 +8,11 @@ SHA-256 e revisão de origem. Use uma pasta de validação isolada e mantenha um
 servidor TOML e uma Skill fictícia de terceiros como controles.
 
 ```powershell
-$base = Join-Path $env:TEMP "bugatlas-097-acceptance"
+$base = Join-Path $env:TEMP ("bugatlas-097-" + [guid]::NewGuid())
+New-Item -ItemType Directory -Path "$base\skills\fixture" -Force | Out-Null
+[IO.File]::WriteAllText("$base\config.toml", "[mcp_servers.fixture]`ncommand = 'fictional-control'`n")
+[IO.File]::WriteAllText("$base\skills\fixture\SKILL.md", "Unrelated fixture skill`n")
+$originalConfig = (Get-FileHash "$base\config.toml").Hash
 $common = @("--root", "$base\install", "--skills", "$base\skills", "--codex-config", "$base\config.toml", "--configure-codex")
 py -3.12 install-bugatlas.py install @common --wheel $wheelA --sha256 $shaA --dry-run
 py -3.12 install-bugatlas.py install @common --wheel $wheelA --sha256 $shaA
@@ -17,6 +21,8 @@ py -3.12 install-bugatlas.py update @common --wheel $wheelB --sha256 $shaB
 py -3.12 install-bugatlas.py repair @common --wheel $wheelB --sha256 $shaB
 py -3.12 install-bugatlas.py diagnose @common
 py -3.12 install-bugatlas.py uninstall @common
+if ((Get-FileHash "$base\config.toml").Hash -ne $originalConfig) { throw "Config mudou" }
+if (-not (Test-Path "$base\skills\fixture\SKILL.md")) { throw "Skill de controle ausente" }
 ```
 
 Use valores locais para `$wheelA`, `$wheelB`, `$shaA` e `$shaB`. Confirme a

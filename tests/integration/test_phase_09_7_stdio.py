@@ -196,7 +196,7 @@ async def exercise(root, data, *, baseline=False, comparison=False):
                     item["origin"] in {"relationship", "invariant"}
                     for item in candidates
                 )
-            if case.get("second_target"):
+            if case.get("second_target") and not comparison:
                 detail = await calls.call(
                     "explore_next",
                     {

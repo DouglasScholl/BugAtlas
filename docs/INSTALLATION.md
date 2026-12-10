@@ -350,7 +350,7 @@ through your approved private distribution channel. Contributors can produce the
 exact source-linked wheel and sdist with:
 
 ```sh
-python scripts/build-private-distribution.py --revision HEAD --output private-dist
+python scripts/build-private-distribution.py --revision HEAD --output dist
 ```
 
 Run from a checkout with Git and uv. The builder archives the selected commit
