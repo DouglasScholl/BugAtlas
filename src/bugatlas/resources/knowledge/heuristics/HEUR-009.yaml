@@ -1,7 +1,7 @@
 id: HEUR-009
 name: Compare representations
 schema_version: '1.0'
-knowledge_version: 1.0.0
+knowledge_version: 1.1.0
 status: active
 review_status: needs_human_review
 description: Identify which properties should survive conversion between views, units or formats.
@@ -26,8 +26,12 @@ operations:
 - synchronize
 examples:
 - Compare a test timestamp by instant before and after a locale change.
+- Compare one synthetic instant or quantity across supported locales, units, and list/detail views, applying
+  only contract-defined conversions.
 limitations:
 - Information can be intentionally reduced in summaries and display formats.
+- Different local clock labels can represent the same instant; summary views may intentionally omit detail
+  fields.
 references:
 - metamorphic
 - oracles

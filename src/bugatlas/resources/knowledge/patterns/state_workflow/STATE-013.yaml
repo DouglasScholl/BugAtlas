@@ -1,0 +1,75 @@
+id: STATE-013
+name: Recurring Work Completes Without a Next Occurrence
+schema_version: '1.0'
+knowledge_version: 1.0.0
+status: active
+review_status: needs_human_review
+category: state_workflow
+secondary_categories:
+- resilience
+description: A scheduled operation completes one occurrence but no next occurrence is prepared or visible
+  even though the active schedule promises recurrence.
+failure_mechanism: The transition from a completed occurrence to the next scheduled occurrence may not
+  be persisted or exposed.
+impact: Recurring work can stop silently after an apparently successful run.
+risk:
+  default: medium
+  rationale: Missed future work can accumulate or go unnoticed; assess the importance and recovery path
+    for the schedule.
+applicability:
+  applies_when:
+  - A documented active schedule promises another occurrence after the current run completes.
+  does_not_apply_when:
+  - The schedule is paused, exhausted, cancelled, or has a documented end condition.
+  - The next occurrence is created within a documented asynchronous scheduling interval.
+  components:
+  - background_job
+  - notification
+  operations:
+  - submit
+  - read
+  conditions:
+  - partial_completion
+  - slow_response
+  domains:
+  - generic_web
+signals:
+- The current occurrence reaches its documented terminal success state, but the expected next occurrence
+  is absent after the scheduling interval.
+- The schedule appears active while its next due time or run is missing.
+hypotheses:
+- The recurrence state may not advance after a completed occurrence.
+exploration:
+- Use a safe synthetic job with a short documented recurrence and a deterministic completion signal.
+- Observe the current run and the next-occurrence record after the documented scheduling interval.
+- Compare the schedule state and due time with an independently calculated recurrence expectation.
+- Use a bounded fixture and avoid triggering external side effects.
+oracles:
+- basis: documented_contract
+  check: Compare the active recurrence, terminal result, and next due occurrence with the documented schedule
+    rule and completion point.
+  uncertainty: Account for paused schedules, maximum run counts, end dates, retry windows, and delayed
+    scheduler publication.
+expected_behavior: An active recurring schedule exposes or creates its next due occurrence after the current
+  run reaches the documented completion point.
+evidence:
+- Use a fictional job alias, recurrence rule, terminal status, expected next due time, observed schedule
+  state, and observation time.
+- Do not retain source mappings, credentials, or external delivery content.
+false_positives:
+- The schedule may have reached its end condition or maximum occurrence count.
+- A retry or asynchronous scheduling interval may still be active.
+- The schedule may have been paused or cancelled by an authorized rule.
+safety:
+- Use a synthetic job with no external side effects and a bounded recurrence.
+- Do not repeatedly trigger production jobs or create unbounded schedules.
+related_patterns:
+- RECOV-010
+related_heuristics:
+- HEUR-019
+tags:
+- recurrence_transition
+- scheduled_work
+references:
+- oracles
+- sbtm

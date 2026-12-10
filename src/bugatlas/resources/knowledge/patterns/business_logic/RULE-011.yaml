@@ -1,0 +1,85 @@
+id: RULE-011
+name: Operation Effects Escape Declared Scope
+schema_version: '1.0'
+knowledge_version: 1.0.0
+status: active
+review_status: needs_human_review
+category: business_logic
+secondary_categories:
+- data_integrity
+description: A mutation intended for a defined target set may affect excluded targets or remove data that
+  the documented selection or retention rule says to preserve.
+failure_mechanism: The operation may ignore or misapply the target-selection or retention predicate when
+  determining which state changes to perform.
+impact: Unrelated targets can be changed or retained data can be lost, making the operation broader than
+  the user authorized.
+risk:
+  default: high
+  rationale: A scope error can affect unrelated users or systems; assess severity against the breadth
+    and consequences of the setting.
+applicability:
+  applies_when:
+  - The contract defines a selected target set or retention scope for a mutation and identifies what must
+    remain unaffected.
+  does_not_apply_when:
+  - The operation is explicitly global or the affected targets inherit the setting by design.
+  - The affected data is outside the documented retention window or is excluded by the explicit operation
+    scope.
+  - The observed change is read-only result membership, which belongs to search or export scope behavior.
+  components:
+  - settings_page
+  - data_table
+  - workflow
+  operations:
+  - update
+  - delete
+  - submit
+  - read
+  conditions:
+  - configuration_change
+  - partial_completion
+  - dependent_values
+  domains:
+  - generic_web
+signals:
+- A target outside the declared selection changes after the documented completion point.
+- A record that should be preserved by the selection or retention rule is changed or removed.
+- Some selected targets remain unchanged while excluded targets are affected.
+hypotheses:
+- The mutation may not apply its declared scope predicate to the full set of affected state.
+exploration:
+- Create a small synthetic set containing selected and excluded targets; record each target through an
+  ordinary permitted read.
+- Apply one bounded mutation to a documented subset or retention window.
+- After the completion point, compare every synthetic target with the declared effect set and preservation
+  rules.
+- Repeat only with a different subset after the first operation and cleanup are understood.
+oracles:
+- basis: documented_contract
+  check: Compare the observed state of every synthetic target with the operation scope, retention rule,
+    and explicitly preserved set.
+  uncertainty: Check global defaults, inheritance, retention boundaries, and asynchronous completion before
+    classifying an out-of-scope effect.
+expected_behavior: A mutation affects only the targets permitted by its documented selection and preserves
+  all explicitly excluded or retained targets.
+evidence:
+- Use fictional target aliases, the selected set, the exclusion or retention rule, a sanitized before/after
+  state, and the documented completion point.
+- Do not retain source mappings, raw configuration, or unrelated records.
+false_positives:
+- A global or inherited setting can intentionally affect additional targets.
+- Retention rules may define a different cutoff or exception than the displayed filter.
+- A documented asynchronous propagation interval may not have elapsed.
+safety:
+- Use isolated synthetic targets and an authorized test environment.
+- Avoid applying network, security, or access-control changes to production or unrelated targets.
+related_patterns: []
+related_heuristics:
+- HEUR-019
+tags:
+- mutation_scope
+- unintended_target_effect
+- retention_boundary
+references:
+- oracles
+- sbtm

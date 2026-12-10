@@ -1,7 +1,7 @@
 id: HEUR-011
 name: Challenge ordering assumptions
 schema_version: '1.0'
-knowledge_version: 1.0.0
+knowledge_version: 1.1.0
 status: active
 review_status: needs_human_review
 description: Use distinguishable items to observe the tie-breaking and sequence the contract requires.
@@ -24,8 +24,12 @@ operations:
 - synchronize
 examples:
 - Page through fixture rows with duplicate sort keys and compare coverage by row ID.
+- For a documented comparator, include distinguishable values such as 2, 10, and 100 and compare settled
+  order by stable item identity.
 limitations:
 - Arbitrary order is valid where stable order is outside the contract.
+- When a sort action fails, first establish its terminal outcome; test order only after a successful settled
+  result.
 references:
 - oracles
 - sfdpot

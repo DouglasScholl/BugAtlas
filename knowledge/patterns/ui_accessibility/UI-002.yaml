@@ -1,7 +1,7 @@
 id: UI-002
 name: Keyboard Focus Enters Inactive Background
 schema_version: '1.0'
-knowledge_version: 1.0.0
+knowledge_version: 1.1.0
 status: active
 review_status: needs_human_review
 category: ui_accessibility
@@ -36,6 +36,8 @@ hypotheses:
 exploration:
 - Open a modal in an authorized fixture using keyboard controls.
 - Traverse a bounded sequence and record any focus outside the active interaction.
+- Open a supported popup from within a modal and check keyboard focus and available choices at a viewport
+  edge; judge operability, not DOM placement alone.
 oracles:
 - basis: accessibility_standard
   check: Compare focus order and operability with the intended modal scope and applicable WCAG criteria.
@@ -47,6 +49,8 @@ evidence:
 - Visible focus and interaction context
 false_positives:
 - A floating nonmodal panel need not restrict focus to its own controls.
+- A popup rendered outside the modal subtree is not a defect if it remains visible and operable in the
+  active interaction context.
 safety:
 - Use only authorized test environments and synthetic records. Retain sanitized evidence.
 related_patterns:

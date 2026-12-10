@@ -1,15 +1,18 @@
 id: HEUR-026
 name: Correlate operation signals
 schema_version: '1.0'
-knowledge_version: 1.0.0
+knowledge_version: 1.1.0
 status: active
 review_status: needs_human_review
-description: Compare visible results with relevant request and console signals after a meaningful functional operation when the host supports those observations.
-reasoning_principle: Correlated evidence at the documented completion point can distinguish a functional failure from historical noise, expected cancellation, and an incomplete observation.
+description: Compare visible results with relevant request and console signals after a meaningful functional
+  operation when the host supports those observations.
+reasoning_principle: Correlated evidence at the documented completion point can distinguish a functional
+  failure from historical noise, expected cancellation, and an incomplete observation.
 applicability:
 - A relevant authorized operation has an observable result or meaningful completion condition.
 exploration_questions:
-- Does the action, visible result and any available runtime signal align at the documented completion point?
+- Does the action, visible result and any available runtime signal align at the documented completion
+  point?
 - Is the signal new, associated with this action, and relevant to its functional oracle?
 compatible_categories:
 - resilience
@@ -27,10 +30,15 @@ operations:
 - submit
 - refresh
 examples:
-- After one synthetic form submission, compare its visible completion, associated request summary and authorized read-back; inspect only newly relevant console messages.
+- After one synthetic form submission, compare its visible completion, associated request summary and
+  authorized read-back; inspect only newly relevant console messages.
+- Correlate the documented terminal result with an ordinary readback when a supported dependency is inactive
+  or a request ends ambiguously.
 limitations:
-- Tool output may omit failed, cancelled or incomplete requests, and a missing entry does not prove no request was sent.
+- Tool output may omit failed, cancelled or incomplete requests, and a missing entry does not prove no
+  request was sent.
 - Technical status or console text does not establish a defect, its cause, or an application requirement.
+- Do not infer cause from timing or correlation alone; use the contract and an independent state observation.
 references:
 - oracles
 - exploratory

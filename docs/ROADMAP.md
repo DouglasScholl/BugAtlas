@@ -104,3 +104,17 @@ Phase 09.4.10.3 implements explicit condition discovery and scoped diagnostics. 
 spontaneous investigation registration. Phase 09.4.10.7 implements IMP-040 telemetry
 summary consistency and measurement boundaries. IMP-041 response optimization and
 IMP-042 real-client validation remain separate follow-up phases.
+
+## Phase 09.6 — Knowledge Mining and Catalog Expansion
+
+| Stage | Milestone | Status and evidence |
+| --- | --- | --- |
+| 09.6.1 | Knowledge Mining Pilot | **Complete.** The progress record reports a 30-title pilot; cross-run uniqueness was not established. |
+| 09.6.2 | Automated Curation | **Complete at the mining stage.** Candidate consistency, taxonomy and automated semantic distinctness reviews were recorded. No independent human QA review was performed. |
+| 09.6.3 | Knowledge Mining and Persistence | **Complete.** A 200-title run was persisted before the following run; its summaries used generic content only. |
+| 09.6.4 | Incremental Knowledge Mining | **Complete.** Twenty batches processed 1,000 titles and persisted candidates incrementally. The total across runs is 1,230; unique titles across runs remain unknown. See the approved `progress.json` and the integration report. |
+| 09.6.5 | Catalog Integration and Validation | **Local implementation complete; review pending.** Twelve new patterns and 15 enrichments across 13 entries were integrated; no heuristics or taxonomy terms were added. Validation evidence and limitations are in [TASK-044](agents/TASKS.md#task-044--phase-0965-catalog-integration-and-validation) and the [report](KNOWLEDGE_CATALOG_EXPANSION.md). |
+| 09.6.6 | Contextual Applicability Gate | **Not started.** Prepare a gate that distinguishes observed, documented, absent and unknown application capabilities; verifies pattern prerequisites before actionable investigation selection; reuses observations, relationships, invariants and planner structures; suppresses hypotheses for confirmed incompatible functionality; performs bounded context discovery for unknown functionality; and reconsiders applicability when new application context arrives. Evaluate cross-domain relevance, catalogs at multiple sizes, unnecessary recommendations and contextual response overhead. Preserve spontaneous discovery, exploratory creativity and explicit authorization boundaries. Do not implement this in Phase 09.6.5. |
+| 09.6.7 | Integrated Validation and Release Readiness | **Not started.** Follow 09.6.6 with integrated regression, distribution and release-readiness validation. Pilot 05 and formal benchmark gates remain outstanding and are not part of this catalog integration. |
+
+Candidate counts are hypotheses and not quotas. The approved files report 12 proposed patterns, zero proposed heuristics, 15 enrichment hypotheses for 13 entries and four already-covered hypotheses. Mining processed 1,230 titles across multiple runs without establishing cross-run uniqueness. The catalog changes do not demonstrate improved real-world defect discovery. Do not start Pilot 05 or the formal comparative benchmark under this phase.

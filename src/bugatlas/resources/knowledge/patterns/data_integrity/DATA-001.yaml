@@ -1,7 +1,7 @@
 id: DATA-001
 name: Silent Partial Persistence
 schema_version: '1.0'
-knowledge_version: 1.1.0
+knowledge_version: 1.2.0
 status: active
 review_status: needs_human_review
 category: data_integrity
@@ -38,6 +38,8 @@ exploration:
 - Save two related fixture values with distinct markers.
 - Record the contract's final completion signal and any documented read lag.
 - After that point, compare both submitted values against an authoritative fresh read.
+- For a bounded synthetic batch, first establish whether the contract is atomic or per-item, then read
+  back each item before any retry.
 oracles:
 - basis: documented_contract
   check: Every field covered by the successful operation is present after reopening.
@@ -51,6 +53,8 @@ evidence:
 false_positives:
 - A read before the final completion signal or within documented read lag can show stale values.
 - Computed values, normalization and intentionally excluded draft fields can legitimately differ.
+- A reported batch failure can still include documented per-item successes; compare each outcome with
+  the operation contract.
 safety:
 - Use only authorized test environments and synthetic records. Retain sanitized evidence.
 related_patterns:

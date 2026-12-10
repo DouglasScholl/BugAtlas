@@ -1,0 +1,80 @@
+id: DATA-015
+name: Same-Named Dependents Collide Across Owners
+schema_version: '1.0'
+knowledge_version: 1.0.0
+status: active
+review_status: needs_human_review
+category: data_integrity
+secondary_categories:
+- business_logic
+description: Two resources with the same local name under different owners or parents may be merged, overwritten,
+  or lost as if they were one resource.
+failure_mechanism: Identity resolution or lookup may omit the owner or parent context that distinguishes
+  otherwise identical local names.
+impact: One owner can see another owner’s changes, or a valid resource can become unavailable or corrupted.
+risk:
+  default: high
+  rationale: Cross-owner data confusion can affect privacy and durable records; assess the sensitivity
+    and reach of the affected resources.
+applicability:
+  applies_when:
+  - The contract permits the same local name under separate owners or parents and treats the resources
+    as distinct.
+  does_not_apply_when:
+  - The name is intentionally global or uniqueness is enforced across all owners.
+  - Both references intentionally point to the same shared resource.
+  components:
+  - form
+  - data_table
+  operations:
+  - create
+  - read
+  - update
+  - delete
+  conditions:
+  - identity_change
+  - dependent_values
+  - multiple_sessions
+  domains:
+  - saas
+signals:
+- Creating or changing one same-named resource changes or removes the other owner’s distinct resource.
+- A read under one owner returns a resource belonging to another owner or parent.
+hypotheses:
+- A lookup or update may identify the resource by local name without including its owner or parent context.
+exploration:
+- Create two synthetic owners or parents and a distinct dependent under each using the same permitted
+  local name.
+- Read each dependent through its owner context and record a distinguishable marker.
+- Update or remove one dependent through its ordinary supported workflow, then read both owners again.
+- Compare identity and state against the documented uniqueness and sharing rules.
+oracles:
+- basis: state_invariant
+  check: Each dependent remains associated with the owner or parent identity defined by the contract;
+    actions on one do not change a distinct same-named dependent.
+  uncertainty: Verify whether names are globally unique, intentionally shared, or scoped to a parent before
+    interpreting collision.
+expected_behavior: Distinct resources remain isolated by their documented owner or parent identity even
+  when their local names match.
+evidence:
+- Use fictional owner and dependent aliases, unique markers, the documented name scope, and sanitized
+  before/after relationships.
+- Do not retain source mappings, customer names, or raw records.
+false_positives:
+- The system may enforce a global uniqueness rule.
+- The resources may intentionally be shared or linked.
+- The display label may be equal while stable identities remain distinct.
+safety:
+- Use isolated synthetic owners and reversible test fixtures.
+- Do not read or modify another real user’s data to test isolation.
+related_patterns:
+- DATA-003
+- DATA-008
+related_heuristics:
+- HEUR-019
+tags:
+- owner_scoped_identity
+- same_name_collision
+references:
+- oracles
+- sbtm
