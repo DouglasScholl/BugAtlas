@@ -488,6 +488,7 @@ def _catalog_direct_candidates(
             item
             for item in observations
             if item.observation.provenance in {"observed", "stated_requirement"}
+            and item.observation.target == query.target_id
             and item.observation.component == recipe.component
             and item.observation.operation in recipe.operations
         )
