@@ -935,14 +935,22 @@ def generate_session_hypotheses(
                 "allowed_components": tuple(
                     sorted(
                         set(target.components)
-                        & set(query.allowed_components or target.components)
+                        & set(
+                            target.components
+                            if query.allowed_components is None
+                            else query.allowed_components
+                        )
                     )
                 ),
                 "allowed_operations": tuple(
                     sorted(
                         (
                             set(target.operations)
-                            & set(query.allowed_operations or target.operations)
+                            & set(
+                                target.operations
+                                if query.allowed_operations is None
+                                else query.allowed_operations
+                            )
                         )
                         - excluded_operations
                     )
@@ -979,7 +987,12 @@ def generate_session_hypotheses(
     if len(plans) == 1:
         return plans[0]
 
-    cap = min(max(budget if budget is not None else query.limit, 1), query.limit)
+    cap = min(
+        max(budget if budget is not None else query.limit, 1),
+        query.limit,
+        query.max_generated,
+        50,
+    )
     relationship_plan = planner.generate(
         scoped_query,
         observations=tuple(scoped_observations),
@@ -993,16 +1006,48 @@ def generate_session_hypotheses(
     for candidate in relationship_plan.candidates:
         if candidate.source != "catalog":
             by_id.setdefault(candidate.id, candidate)
-    candidates = tuple(
-        sorted(
-            by_id.values(),
-            key=lambda item: (
-                -item.score,
-                item.source,
-                item.failure_mechanism.casefold(),
-                item.id,
-            ),
-        )[:cap]
+    ranked = sorted(
+        by_id.values(),
+        key=lambda item: (
+            -item.score,
+            item.source,
+            item.failure_mechanism.casefold(),
+            item.id,
+        ),
+    )
+    selected: list[InvestigationCandidate] = []
+    merge_omitted: list[tuple[str, str]] = []
+    remaining_bytes = MAX_PLAN_BYTES
+    for index, candidate in enumerate(ranked):
+        if len(selected) >= cap:
+            merge_omitted.extend(
+                (
+                    item.id,
+                    "omitted by the merged max_generated/limit/budget bound",
+                )
+                for item in ranked[index:]
+            )
+            break
+        candidate_size = len(candidate.model_dump_json().encode())
+        if candidate_size > remaining_bytes:
+            merge_omitted.extend(
+                (
+                    item.id,
+                    "omitted because merged candidates reached the 192 KiB payload bound",
+                )
+                for item in ranked[index:]
+            )
+            break
+        selected.append(candidate)
+        remaining_bytes -= candidate_size
+    candidates = tuple(selected)
+    merged_omitted = tuple(
+        dict.fromkeys(
+            (
+                *(item for plan in plans for item in plan.omitted),
+                *merge_omitted,
+            )
+        )
     )
     return HypothesisPlan(
         candidates=candidates,
@@ -1019,9 +1064,7 @@ def generate_session_hypotheses(
             for item in candidates
             if item.state == "inapplicable"
         ),
-        omitted=tuple(
-            dict.fromkeys(reason for plan in plans for reason in plan.omitted)
-        ),
+        omitted=merged_omitted,
         context_suggestions=tuple(
             dict.fromkeys(
                 suggestion for plan in plans for suggestion in plan.context_suggestions
@@ -1036,5 +1079,5 @@ def generate_session_hypotheses(
             plan.duplicate_count for plan in (*plans, relationship_plan)
         ),
         truncated=any(plan.truncated for plan in (*plans, relationship_plan))
-        or len(by_id) > len(candidates),
+        or bool(merge_omitted),
     )

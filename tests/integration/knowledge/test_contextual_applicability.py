@@ -8,7 +8,11 @@ from pydantic import ValidationError
 from bugatlas.context import CapabilityEvidence, Query
 from bugatlas.heuristic_engine import HeuristicEngine
 from bugatlas.hypothesis_models import HypothesisQuery
-from bugatlas.hypothesis_planner import HypothesisPlanner, generate_session_hypotheses
+from bugatlas.hypothesis_planner import (
+    MAX_PLAN_BYTES,
+    HypothesisPlanner,
+    generate_session_hypotheses,
+)
 from bugatlas.retrieval import Retrieval
 from bugatlas.sessions.models import SessionScope, Target
 from bugatlas.sessions.observations import (
@@ -303,3 +307,61 @@ def test_session_replanning_keeps_capabilities_target_scoped(
         item.state == "context_discovery" and item.source == "catalog"
         for item in target_b
     )
+
+    bounded_plan = generate_session_hypotheses(
+        planner,
+        SnapshotReader(),
+        "synthetic-session",
+        session_query.model_copy(update={"max_generated": 1}),
+    )
+    assert len(bounded_plan.candidates) == 1
+    assert bounded_plan.truncated
+    assert any("max_generated" in reason for _, reason in bounded_plan.omitted)
+
+    class QueryRecorder:
+        def __init__(self) -> None:
+            self.target_queries: list[HypothesisQuery] = []
+
+        def generate(self, query: HypothesisQuery, **kwargs: object):
+            if query.target_id:
+                self.target_queries.append(query)
+            return planner.generate(query, **kwargs)  # type: ignore[arg-type]
+
+    recorder = QueryRecorder()
+    generate_session_hypotheses(
+        recorder,  # type: ignore[arg-type]
+        SnapshotReader(),
+        "synthetic-session",
+        session_query.model_copy(
+            update={"allowed_components": (), "allowed_operations": ()}
+        ),
+    )
+    assert len(recorder.target_queries) == 2
+    assert all(query.allowed_components == () for query in recorder.target_queries)
+    assert all(query.allowed_operations == () for query in recorder.target_queries)
+
+    class OversizedPlanner:
+        def generate(self, query: HypothesisQuery, **kwargs: object):
+            plan = planner.generate(query, **kwargs)  # type: ignore[arg-type]
+            if query.target_id:
+                return plan.model_copy(
+                    update={
+                        "candidates": tuple(
+                            candidate.model_copy(
+                                update={"objective": "x" * (MAX_PLAN_BYTES + 1)}
+                            )
+                            for candidate in plan.candidates
+                        )
+                    }
+                )
+            return plan
+
+    oversized_plan = generate_session_hypotheses(
+        OversizedPlanner(),  # type: ignore[arg-type]
+        SnapshotReader(),
+        "synthetic-session",
+        session_query,
+    )
+    assert not oversized_plan.candidates
+    assert oversized_plan.truncated
+    assert any("192 KiB" in reason for _, reason in oversized_plan.omitted)
