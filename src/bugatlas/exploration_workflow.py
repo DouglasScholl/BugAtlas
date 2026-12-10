@@ -1779,7 +1779,7 @@ def register_exploration_tools(
             snapshot = sessions.observation_snapshot(request.session_id)
             objective = request.focus or snapshot.charter
             query = HypothesisQuery(
-                objective=objective,
+                objective=objective[:400],
                 context=Query(
                     application=Application(description=snapshot.context_summary or ""),
                     text=request.focus or "",
@@ -1795,6 +1795,7 @@ def register_exploration_tools(
                 sessions,
                 request.session_id,
                 query,
+                snapshot=snapshot,
                 budget=50,
                 exclude_candidate_ids=frozenset(request.known_candidate_ids)
                 - {request.detail_candidate_id},

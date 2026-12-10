@@ -1066,8 +1066,16 @@ class SessionService:
     def observation_snapshot(self, session_id: str) -> ObservationSnapshot:
         """Read observation records, revision and fixed authorization in one transaction."""
         with self.store.transaction() as db:
-            bundle = load_session(db, session_id)
-            header = bundle.session
+            header = get_header(db, session_id)
+            row = db.execute(
+                "SELECT document FROM contexts WHERE session_id = ? AND revision = ?",
+                (session_id, header.context_revision),
+            ).fetchone()
+            context_summary = (
+                ContextVersion.model_validate_json(row[0]).context.summary
+                if row is not None
+                else None
+            )
             observations = tuple(
                 Observation.model_validate_json(row[0])
                 for row in db.execute(
@@ -1085,7 +1093,7 @@ class SessionService:
         return ObservationSnapshot(
             session_revision=header.revision,
             charter=header.charter,
-            context_summary=bundle.contexts[-1].context.summary,
+            context_summary=context_summary,
             scope=header.scope,
             observations=observations,
             relationships=relationships,

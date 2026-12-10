@@ -1052,11 +1052,13 @@ def generate_session_hypotheses(
     session_id: str,
     query: HypothesisQuery,
     *,
+    snapshot: ObservationSnapshot | None = None,
     budget: int | None = None,
     exclude_candidate_ids: frozenset[str] = frozenset(),
 ) -> HypothesisPlan:
     """Convenience integration point that consumes one session's stored records."""
-    snapshot = session_service.observation_snapshot(session_id)
+    if snapshot is None:
+        snapshot = session_service.observation_snapshot(session_id)
     permitted_targets = tuple(
         target
         for target in snapshot.scope.targets
