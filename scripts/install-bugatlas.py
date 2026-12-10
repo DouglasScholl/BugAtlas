@@ -336,6 +336,7 @@ def execute(args: argparse.Namespace) -> int:
         ) from error
     slot: Path | None = None
     config_applied = False
+    skills_applied = False
     new_config = original_config
     try:
         if (
@@ -387,9 +388,11 @@ def execute(args: argparse.Namespace) -> int:
         if args.action == "uninstall":
             assert old_executable is not None
             skills(old_executable, "uninstall", destination)
+            skills_applied = True
             (root / "installation.json").unlink()
         else:
             skills(executable, "install", destination)
+            skills_applied = True
             state = {
                 **metadata,
                 "sha256": args.sha256.lower(),
@@ -404,6 +407,20 @@ def execute(args: argparse.Namespace) -> int:
             )
     except Exception:
         safe_to_remove = not config_applied
+        if skills_applied:
+            try:
+                if args.action == "uninstall" or old_executable is not None:
+                    assert old_executable is not None
+                    skills(old_executable, "install", destination)
+                else:
+                    assert slot is not None
+                    skills(executable, "uninstall", destination)
+            except (OSError, RuntimeError, ValueError, subprocess.SubprocessError):
+                safe_to_remove = False
+                print(
+                    "Could not restore managed Skills automatically; preserve the package environment and inspect the managed Skill directories.",
+                    file=sys.stderr,
+                )
         if config_applied:
             try:
                 if config.read_bytes() == new_config:
