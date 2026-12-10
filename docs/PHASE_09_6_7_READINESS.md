@@ -1,55 +1,31 @@
-# Phase 09.6.7 practical readiness report
+# Relatório de prontidão prática — Fase 09.6.7
 
-## Decision
+## Decisão
 
-The merged implementation at `8ef76060431eca7e05400f187f1a466b3a8eb3f1` is ready
-for an operator-led setup check. It is **not** evidence of Codex Desktop compatibility
-or improved real-world defect discovery. Do not start Pilot 05 or the formal benchmark
-from this report.
+A implementação integrada no merge `8ef76060431eca7e05400f187f1a466b3a8eb3f` está pronta para uma verificação de configuração conduzida pelo operador. Isso **não** comprova compatibilidade com o Codex Desktop nem melhora real na descoberta de defeitos. Este relatório não autoriza iniciar o Pilot 05 ou o benchmark formal.
 
-## Verified technical readiness
+## Prontidão técnica verificada
 
-The Linux checkout was synchronized from `origin/main` at the exact merge commit above.
-On CPython 3.12.14, the complete suite passed **453 tests in 333.13 seconds at 89%
-coverage**. Catalog validation reported 114 patterns and 26 heuristics; 32 rules, six
-Skills, 52 Skill scenarios across 11 dimensions, package-resource synchronization, and
-the hypothesis smoke passed. Ruff, formatting (296 files), strict Mypy (47 files),
-template validation, and the 722-path case-collision scan passed. The official MCP
-SDK 1.30.0 STDIO smoke passed.
+O checkout Linux foi sincronizado com `origin/main` no SHA exato do merge acima. Com CPython 3.12.14, a suíte completa passou: **453 testes em 333,13 segundos, com 89% de cobertura**. Passaram também: validação do catálogo (114 padrões, 26 heurísticas), 32 regras, seis Skills, 52 cenários de Skill em 11 dimensões, sincronização dos recursos do pacote e smoke de hipóteses; Ruff, formatação (296 arquivos), Mypy estrito (47 arquivos), validação do template e varredura de colisões de maiúsculas/minúsculas em 722 caminhos. O smoke STDIO com o SDK MCP oficial 1.30.0 passou.
 
-The existing package scripts built and validated a 445,856-byte wheel and a 290,362-byte
-source archive. The isolated outside-checkout smoke passed for both, including doctor,
-index, session, Skills, MCP/SDK, `uv tool install`, and `uvx`. A separate isolated Linux
-tool install/reinstall passed; `doctor` passed with writable temporary storage paths;
-the six Skills dry-run, install, and repeat-install/update passed in a temporary
-destination. The exact commands are recorded in
-[TASK-046](agents/TASKS.md#task-046--integrated-validation-and-practical-readiness).
-SDK checks establish server protocol behavior only; the operator must verify client
-behavior in the actual Codex Desktop installation.
+Os scripts existentes construíram e validaram uma wheel de 445.856 bytes e um arquivo fonte de 290.362 bytes. O smoke isolado fora do checkout passou para ambos, incluindo doctor, índice, sessões, Skills, MCP/SDK, `uv tool install` e `uvx`. A instalação e reinstalação isoladas via uv passaram no Linux; o `doctor` passou com caminhos temporários graváveis; a simulação, instalação e reinstalação das seis Skills passaram em destino temporário. Os comandos exatos constam em [TASK-046](agents/TASKS.md#task-046--integrated-validation-and-practical-readiness).
 
-The supported installation route is the private wheel produced by the validated
-revision's distribution workflow, or a private source checkout for development. The
-existing [English installation guide](INSTALLATION.md) and
-[Brazilian Portuguese guide](INSTALACAO.md) describe both Windows PowerShell and Linux
-commands. The Cloud task exercised Linux only. Windows execution, Codex Desktop loading,
-and host-side Playwright wiring require an operator machine.
+Esses testes comprovam o protocolo do servidor, não o comportamento do cliente. A configuração MCP ainda precisa ser verificada em uma instalação real do Codex Desktop.
 
-## Operator setup checklist
+O caminho suportado é a wheel privada da revisão validada ou um checkout privado para desenvolvimento. Os guias existentes em [inglês](INSTALLATION.md) e [português](INSTALACAO.md) documentam Linux e Windows PowerShell. Esta tarefa executou apenas Linux. Windows, carregamento pelo Codex Desktop e conexão Playwright MCP no host dependem do ambiente do operador.
 
-1. On Linux or Windows, use Python 3.12+, Git access to the private repository, and
-   uv 0.13.9+. Use the wheel from a successful distribution artifact for the validated
-   commit when one exists. This task observed no hosted runs/artifacts for the merge SHA;
-   if none is available, check out that exact private revision and build with
-   `uv sync --locked` then `uv build --clear --out-dir dist`.
+## Checklist do operador
 
-   Linux update from a downloaded wheel:
+1. No Linux ou Windows, use Python 3.12+, acesso Git ao repositório privado e uv 0.13.9+. Use a wheel de um artefato de distribuição bem-sucedido da revisão validada, se disponível. Nesta tarefa não havia execução/artefato hospedado para o SHA do merge; se não houver artefato, faça checkout desse SHA privado e construa com `uv sync --locked` e `uv build --clear --out-dir dist`.
+
+   Atualização no Linux com wheel baixada:
 
    ```sh
    uv tool install --reinstall --from "$HOME/Downloads/bugatlas-0.1.0.dev0-py3-none-any.whl" bugatlas
    bugatlas doctor
    ```
 
-   Windows PowerShell update from a downloaded wheel:
+   Atualização no Windows PowerShell com wheel baixada:
 
    ```powershell
    $wheel = "$HOME\Downloads\bugatlas-0.1.0.dev0-py3-none-any.whl"
@@ -57,15 +33,10 @@ and host-side Playwright wiring require an operator machine.
    bugatlas doctor
    ```
 
-   For a developer checkout, use `uv sync --locked` and
-   `uv run --locked bugatlas doctor`.
-2. Install/update all six skills with `bugatlas skills list`, then
-   `bugatlas skills install --client codex --dry-run` and repeat without
-   `--dry-run`. Review the printed destination and changes before applying. Repeat the
-   install after each BugAtlas update; the managed installer updates owned files and
-   preserves local edits.
-3. Add this server to the existing Codex Desktop MCP configuration, preserving other
-   entries, then restart Codex Desktop:
+   Para um checkout de desenvolvimento, use `uv sync --locked` e `uv run --locked bugatlas doctor`.
+
+2. Para instalar ou atualizar as seis Skills, execute `bugatlas skills list`, depois `bugatlas skills install --client codex --dry-run` e repita sem `--dry-run`. Confira o destino e as alterações mostradas. Repita a instalação após atualizar o BugAtlas; o instalador gerencia arquivos próprios e preserva edições locais.
+3. Preserve as demais entradas da configuração MCP do Codex Desktop, adicione o servidor abaixo e reinicie o Codex:
 
    ```toml
    [mcp_servers.bugatlas]
@@ -73,64 +44,29 @@ and host-side Playwright wiring require an operator machine.
    args = ["mcp", "serve"]
    ```
 
-   Use the client's current configuration location (see [Codex setup](agents/codex.md)).
-   On Windows, prefer the `bugatlas` command on `PATH`; if needed, use the absolute
-   executable path with forward slashes in TOML.
-4. Ask Codex to list available MCP tools and confirm BugAtlas tools are visible. In a
-   terminal, `bugatlas doctor --format json` checks the local install and data stores,
-   while `bugatlas mcp serve` starts the STDIO server. Only an actual Codex Desktop
-   session verifies client connectivity; neither command proves that alone.
-5. Follow [Getting Started](getting-started.md) to authorize a dedicated fictional or
-   disposable target, fixed scope, exclusions, test account, stop condition, and browser
-   interaction budget. Start one session, explore only visible behavior, record
-   sanitized evidence and outcomes, then generate and review the session report.
-6. Collect the generated report and session ID/revision. Collect BugAtlas's local
-   server-observed MCP telemetry separately from host-reported browser counts and any
-   agent-reported measures; preserve unavailable values as unavailable. See
-   [Telemetry](TELEMETRY.md) and the [browser accounting guide](../benchmark/browser_accounting/README.md).
-   Keep raw reports and browser accounting logs in the operator's approved local
-   storage boundary, outside the evaluated agent's readable workspace.
+   Consulte o [guia Codex](agents/codex.md) para a localização da configuração. No Windows, prefira o executável `bugatlas` no `PATH`; se precisar de caminho absoluto no TOML, use barras `/`.
+4. Peça ao Codex para listar as ferramentas MCP e confirmar que BugAtlas aparece. No terminal, `bugatlas doctor --format json` verifica a instalação e os dados locais; `bugatlas mcp serve` inicia o servidor STDIO. Só uma sessão real do Codex Desktop comprova a conectividade do cliente.
+5. Siga o [guia de início](getting-started.md) para autorizar um alvo fictício ou descartável, definir escopo e exclusões, conta de teste, condição de parada e orçamento de interações com o browser. Inicie uma sessão, explore apenas comportamento visível, registre evidências e resultados sanitizados, gere e revise o relatório.
+6. Recolha o relatório e o ID/revisão da sessão. Mantenha a telemetria local de chamadas MCP observadas pelo servidor separada das contagens de browser informadas pelo host e das medidas informadas pelo agente; registre métricas ausentes como indisponíveis. Consulte [Telemetria](TELEMETRY.md) e o [guia de contabilização do browser](../benchmark/browser_accounting/README.md). Guarde relatórios brutos e logs de contabilização em armazenamento aprovado pelo operador, fora do espaço legível pelo agente avaliado.
 
-## Practical diagnostic comparison
+## Comparação diagnóstica prática
 
-The minimal, future-only four-run comparison is specified separately in
-[`benchmark/PRACTICAL_DIAGNOSTIC.md`](../benchmark/PRACTICAL_DIAGNOSTIC.md). It uses the
-fictional Almost Works app in Blind Mode, never reveals challenge materials, and keeps
-all app, task, account, model, browser and budget conditions matched. No agent trial was
-run in this Cloud task. This diagnostic remains separate from the frozen formal
-benchmark and does not change its protocol, truth, thresholds, or readiness criteria.
+O protocolo futuro de quatro execuções está em [`benchmark/PRACTICAL_DIAGNOSTIC.md`](../benchmark/PRACTICAL_DIAGNOSTIC.md). Ele usa o app fictício Almost Works em Blind Mode, sem revelar materiais do desafio, e mantém equivalentes revisão do app, estado inicial, objetivo, conta, modelo, browser e orçamento. Nenhum ensaio de agente foi executado nesta tarefa Cloud. O diagnóstico permanece separado do benchmark formal congelado e não altera protocolo, ground truth, limites ou critérios de prontidão.
 
-## Blocking defects, limitations and readiness gates
+## Defeitos bloqueadores, limitações e gates
 
-**Blocking technical defects:** none found by the completed Linux regression, protocol,
-catalog, Skill, package and distribution checks. **Operator gates:** Windows installation
-and update, Codex Desktop MCP loading, and actual Playwright MCP proxy compatibility
-remain unverified locally and block Pilot 05 start until the operator records evidence.
+**Defeitos técnicos bloqueadores:** nenhum encontrado nos testes Linux concluídos de regressão, protocolo, catálogo, Skills, pacote e distribuição. **Gates do operador:** instalação/atualização Windows, carregamento MCP no Codex Desktop e compatibilidade real do proxy com Playwright MCP ainda não foram verificados localmente; devem ser concluídos antes de iniciar o Pilot 05.
 
-The known non-blocking implementation/evaluation limits are:
+Limitações conhecidas que não bloqueiam os checks técnicos:
 
-- Contextual applicability metadata currently covers the 12 recently added patterns;
-  the other catalog records do not yet carry that metadata.
-- Measured fictional scenarios showed serialized response-size increases of
-  31.5–44.3%. These are byte counts, not tokenizer measurements or actual token usage.
-- Independent human semantic review of catalog guidance is pending.
-- Synthetic evaluations do not establish real-world defect-discovery improvements.
-- Windows local execution and actual Codex Desktop / Playwright MCP compatibility still
-  require operator verification.
+- Os metadados de aplicabilidade contextual cobrem atualmente os 12 padrões adicionados recentemente; os demais registros ainda não possuem esses metadados.
+- Cenários fictícios mediram aumentos de 31,5–44,3% no tamanho serializado das respostas. São contagens de bytes, não medições de tokenizer nem uso real de tokens.
+- A revisão semântica humana independente do catálogo ainda está pendente.
+- Avaliações sintéticas não demonstram melhoria na descoberta de defeitos no mundo real.
+- Execução local no Windows e compatibilidade do Codex Desktop/Playwright MCP ainda exigem verificação do operador.
 
-The initial environment-default cache and data paths were read-only; installation and
-doctor checks passed after pointing caches and data to writable workspace/temporary
-paths. This is an execution-environment constraint, not evidence of a product installation
-defect. No Windows host commands ran in this Cloud task. Pilot 05 remains
-**PENDING** until the operator completes the real-client and independent browser-counter
-gates in [its readiness checklist](PILOT_05_READINESS.md). The formal benchmark remains
-**NO-GO** under its existing safeguards, including external frozen ground truth,
-independent adjudication, controls, and independent review.
+Os caminhos padrão de cache e dados deste ambiente eram somente leitura. A instalação e o `doctor` passaram após configurar caminhos graváveis no workspace e em diretórios temporários. Isso é uma limitação do ambiente de execução, não evidência de defeito de instalação do produto. Nenhum comando Windows foi executado nesta tarefa Cloud. O Pilot 05 continua **PENDENTE** até o operador concluir as verificações do cliente real e do contador independente descritas no [gate de prontidão](PILOT_05_READINESS.md). O benchmark formal continua **NO-GO** sob as salvaguardas existentes, incluindo ground truth externo congelado, adjudicação independente, controles e revisão independente.
 
-## Development freeze
+## Congelamento de desenvolvimento
 
-After this phase, prioritize practical testing and correct only failures or measured
-inefficiencies observed there. Defer Inspector, graphical UI, Knowledge Packs,
-multi-agent orchestration, continuous monitoring, and speculative architecture changes.
-Do not add catalog entries, MCP tools, Skills, planners, or runtime dependencies without
-evidence from practical use.
+Após esta fase, priorize testes práticos e corrija apenas falhas ou ineficiências medidas durante o uso. Adie Inspector, interface gráfica, Knowledge Packs, orquestração multiagente, monitoramento contínuo e extensões arquiteturais especulativas. Não adicione padrões ao catálogo, ferramentas MCP, Skills, planners ou dependências de runtime sem evidência prática.
