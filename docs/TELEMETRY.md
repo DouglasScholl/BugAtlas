@@ -215,6 +215,12 @@ includes the row write and transport. Error response sizes are null when the SDK
 creates the error envelope outside BugAtlas dispatch. No token or agent
 performance inference is made.
 
+BugAtlas telemetry remains limited to BugAtlas MCP dispatches and separately sourced
+external reports. It does not observe browser MCP invocations. Phase 09.4.10.9B adds a
+separate benchmark-only STDIO proxy and JSONL reconciliation at the host-to-Playwright
+boundary; do not merge its counts into BugAtlas telemetry or treat agent-reported counts
+as equivalent. Its fixture calibration is not real-browser validation. See [ADR 0033](decisions/0033-independent-browser-mcp-accounting.md) and the [operator guide](../benchmark/browser_accounting/README.md).
+
 The IMP-040 schema capture uses the same official-SDK `ClientSession.list_tools`
 method and compact UTF-8 input-schema serializer defined for IMP-035. The four
 high-level input schemas total 33,649 bytes: start 14,203 B, explore 12,486 B,

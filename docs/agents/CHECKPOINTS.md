@@ -55,6 +55,7 @@ Use the [checkpoint template](../../templates/CHECKPOINT.md) after planning, fun
 | TASK-035 | [MCP client-compatible contracts](#task-035--mcp-client-compatible-contracts-checkpoint) | `feat/imp-035-mcp-client-contracts` | 2026-12-09 |
 | TASK-039 | [Actionable and safe MCP diagnostics](#task-039--actionable-and-safe-mcp-diagnostics-checkpoint) | `feat/imp-039-actionable-diagnostics` | 2026-12-09 |
 | TASK-040 | [Telemetry consistency and measurement integrity](#task-040--telemetry-consistency-and-measurement-integrity-checkpoint) | `feat/imp-040-telemetry-consistency` | 2026-12-09 |
+| TASK-043 | [Independent browser call accounting](#task-043--independent-browser-call-accounting-checkpoint) | `feat/phase-09-4-10-9b-browser-accounting` | 2026-12-10 |
 
 Record the full SHA and branch availability. Describe staged and unstaged changes and worktree access. Publish the checkpoint on the authorized branch or in the official tracker. If a session stops unexpectedly, recover the most recent accessible checkpoint using the [protocol](PROTOCOL.md).
 
@@ -572,3 +573,15 @@ Record the full SHA and branch availability. Describe staged and unstaged change
 - Gate — exploratory Pilot 05 PENDING; formal comparative benchmark FAIL/NO-GO. No threshold or adjudication change.
 - Git delivery — local `.git/index.lock` creation failed with read-only filesystem. The files were committed through the GitHub API to remote branch `feat/imp-042-integrated-validation` (initial commit `18bb12b`, followed by full-content and documentation sync commits); [PR #45](https://github.com/DouglasScholl/BugAtlas/pull/45) is open and ready for independent review. The PR tree was rebuilt from the confirmed base and local blob hashes. Local checkout synchronization remains pending. Hosted CI and independent review are not claimed; do not start Pilot 05.
 - PR review correction — the initial remote upload truncated long test files, which triggered an automated P1 finding. The complete three integration modules were restored from the local tree and blob hashes were verified; the full 431-test suite and all seven installed-wheel selectors passed. The finding is outdated and its review thread is resolved. A subsequent automated review reported no findings; independent human review remains pending.
+
+## TASK-043 — Independent browser call accounting checkpoint
+
+- Date/base — 2026-12-10; fetched `origin/main` verified at confirmed merge `24df8dd52e86e741c0887e58d303510f3d04176b`; branch `feat/phase-09-4-10-9b-browser-accounting`.
+- Scope — independent benchmark-only STDIO proxy; no Pilot 05, real browser target, Codex Desktop session, BugAtlas runtime behavior/dependency, global config or benchmark threshold change.
+- Architecture — [ADR 0033](../decisions/0033-independent-browser-mcp-accounting.md): standalone proxy between MCP host and Playwright server; JSONL accounting artifact outside runtime distribution; host-specific telemetry/in-BugAtlas instrumentation rejected as the primary cross-arm counter.
+- Work — proxy/reconciler modules, SDK fixture, regression tests, paired synthetic calibration, Windows operator procedure, runbook/readiness/project-state updates. Event records do not include raw IDs, request/response bodies, tool arguments, stderr or browser data.
+- Evidence — four independent fixture requests reconcile to exactly four physical invocations (2 success, 1 tool error, 1 configured timeout); 10 paired control/proxy runs preserve schemas/results and each independently reconcile 4 calls. Observed paired median latency delta +128.627 ms; mean +123.489 ms; per-run artifact 2,496 bytes; all 10 paired deltas were positive. These timings include process startup and synthetic local STDIO and are not actual browser performance. Report: [JSON evidence](../evidence/browser-accounting-synthetic-calibration.json).
+- Validation — CPython 3.12.14 full suite 445 passed in 497.41s at 89% package coverage; proxy subset 14 passed. Ruff, formatting, strict Mypy (47 files), six Skills/52 scenarios, knowledge/rules/hypothesis, template, 682 tracked-path collision scan, release/package-resource checks, wheel/sdist and installed-wheel SDK smoke passed. Distribution archives exclude benchmark accounting tooling.
+- Open — actual Playwright server compatibility, Windows operator workflow, evaluator-log access boundary and Codex Desktop project config loading are pending. Pilot 05 remains PENDING and formal benchmark NO-GO.
+- Delivery — implementation/evidence commit `1c649c4` is created. Documentation commit, push and PR creation follow. No hosted CI or independent review is claimed yet.
+- Next — push the branch and open a PR against `main`; then record the returned PR URL and observed CI/review state.

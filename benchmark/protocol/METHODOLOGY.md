@@ -19,6 +19,15 @@ as a browser tool call under the existing 120-call ceiling, including rejected, 
 timed-out calls. Only the declared BugAtlas MCP and Agent Skills availability differs between
 arms.
 
+Route the pinned Playwright MCP STDIO endpoint in every arm through the independent
+[browser accounting proxy](../browser_accounting/README.md). Reconcile each append-only
+artifact before using its physical invocation total; an incomplete or invalid artifact
+cannot supply a denominator. The proxy counts only `tools/call` requests that reach its
+boundary, once each. Host-side rejections before that boundary are outside observation;
+do not claim they were measured. Keep host counter totals distinct from BugAtlas MCP
+telemetry and agent reports. The proxy does not enforce the 120-call ceiling or change
+the protocol's thresholds, invalidation rules or adjudication requirements.
+
 Arm B must launch and complete its session without a BugAtlas MCP connection. Do not
 edit the skills to hide or replace missing services. Record unavailable functions in
 the run record and agent report when material: catalog retrieval and domain knowledge;

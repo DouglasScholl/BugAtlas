@@ -63,6 +63,26 @@ Discover network request and console tools from the live Playwright MCP schemas.
 supported, provide the same capabilities in every arm, record unavailable capabilities,
 and count technical inspections in the browser-call ceiling just like other browser tools.
 
+### Independent browser invocation counter
+
+Before any Pilot 05 or formal browser execution, complete the
+[standalone STDIO proxy calibration and Windows setup](browser_accounting/README.md).
+Place the proxy between the host and the same pinned Playwright MCP server in every arm.
+Keep its accounting JSONL outside the evaluated agent workspace, under the operator's
+existing isolation boundary. Verify that the evaluated agent cannot read the log; if
+the current project isolation does not provide that boundary, do not begin browser
+execution and record the blocker. Do not modify global Codex configuration or require
+permission/security-policy changes.
+
+Reconcile every run's independent log and attach only the sanitized reconciliation
+summary to the operator record. The denominator is usable only when reconciliation is
+`valid` and complete. Keep BugAtlas MCP counts separate. Count every `tools/call` request
+observed at the proxy once, including rejected, failed, retried and timed-out requests.
+Tool discovery, initialization, internal browser operations, and host-side rejections
+before the proxy are outside that count. Preserve the existing 120-call ceiling and all
+protocol thresholds and adjudication rules. Do not enable a proxy-enforced budget; stop
+using the existing matched operator procedure.
+
 ## Produce and freeze the run order
 
 Use unique block IDs and a recorded seed before viewing outcomes. The schedule uses
@@ -100,6 +120,13 @@ the same disposable application snapshot before each session. Do not reveal othe
 runs' reports, findings, ground truth, adjudications or reviewer notes. Stop at 120
 browser calls, counting rejected, failed, retried and timed-out calls. Keep BugAtlas
 MCP calls separate. Do not target external or irreversible actions.
+
+At the end of each arm run, stop the browser session, retain the append-only accounting
+artifact under operator access, and run
+`python -m benchmark.browser_accounting.reconcile <accounting-log>`. Any malformed,
+duplicate, unresolved, or persistence-failed event makes the count incomplete/invalid;
+retain it and follow the protocol's invalid-run adjudication requirements rather than
+replacing or correcting it silently.
 
 Preserve original reports and sanitized traces as received. Record timestamps with
 UTC offsets, all required revisions, actual tool-call telemetry, failed or incomplete

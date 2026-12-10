@@ -184,16 +184,29 @@ unavailable. Do not estimate tokens, cost or browser calls from JSON byte size.
 
 ## Browser accounting
 
-The current phase has no independently validated browser counter. Before any browser
-pilot action, route Playwright MCP STDIO through a local accounting proxy and capture
-one append-only, privacy-minimized event for every physical `tools/call` request before
-forwarding it. Count the tool name, request ID, timestamp, completion/timeout/rejection
-status and retry relationship; do not persist arguments, page contents, screenshots,
-credentials or response bodies. Test the proxy with one successful call, one safe
-invalid call, one retry and one controlled timeout. Verify the counter records exactly
-four physical invocations, including the rejected call and retry. If the browser host
-cannot be routed through that proxy or any case is missed/double-counted, leave browser
-accounting PENDING and do not claim an independently measured browser-call denominator.
+The benchmark-only proxy and its exact Windows configuration are documented in the
+[independent browser accounting guide](../benchmark/browser_accounting/README.md).
+Before Pilot 05 browser use, run its SDK calibration, then verify the real Playwright
+MCP route directly on the operator's Windows machine. Apply the same proxy route and
+Playwright version in all three arms. Keep accounting logs outside the evaluated agent
+workspace and verify the existing isolation prevents agent access; stop if it does not.
+Do not change global Codex configuration.
+
+The proxy observes one physical call for each `tools/call` request it receives, before
+forwarding. Initialization and `tools/list` are not counted. Its proxy-generated event
+ID distinguishes repeated physical calls. Retry intent is unknown unless the controlled
+harness independently identifies it. No automatic retry or request timeout is added.
+Only explicit timeout evidence is classified as a timeout; client cancellation,
+disconnection, downstream termination, transport failure and unresolved completion stay
+distinct. Internal browser-server operations and calls rejected by the host before the
+proxy are outside the measured count.
+
+Use the documented reconciliation command at the end of every arm run. Do not use its
+total as a denominator unless `measurement_status` is `valid` and
+`measurement_complete` is true. Preserve incomplete/corrupt logs as invalid evidence and
+do not silently discard calls. Keep the protocol's 120 physical browser-call ceiling,
+arms, thresholds and adjudication rules unchanged. The synthetic calibration does not
+authorize Pilot 05 or satisfy actual Codex Desktop validation.
 
 BugAtlas telemetry cannot supply this counter. The server observes only BugAtlas MCP
 dispatches, not browser-tool calls. A Codex self-report, browser history, page requests,
