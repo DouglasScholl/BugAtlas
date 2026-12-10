@@ -284,6 +284,34 @@ async def outcome_workflow(calls, *, baseline, comparison):
         },
     )
     session_id = start["session_id"]
+    if not comparison:
+        inventory = await calls.call(
+            "get_exploration_coverage", {"session_id": session_id}, envelope=False
+        )
+        assert inventory["dimensions"]["identified_feature"]["numerator"] == 1
+        assert inventory["dimensions"]["observed_feature"]["numerator"] == 0
+        bad_observation = await calls.call(
+            "explore_next",
+            {
+                "session_id": session_id,
+                "expected_revision": start["revision"],
+                "request_id": "bad-observation-field",
+                "observations": {
+                    "observations": [
+                        {
+                            "subject": "Fictional capability",
+                            "kind": "feature",
+                            "capability_status": ["observed"],
+                        }
+                    ]
+                },
+            },
+            error=True,
+        )
+        assert any(
+            item["field"] == "request.observations.observations.0.capability_status"
+            for item in bad_observation["details"]
+        )
     plan = await calls.call(
         "explore_next",
         {
@@ -371,6 +399,11 @@ async def outcome_workflow(calls, *, baseline, comparison):
             error=True,
         )
         assert bad["details"][0]["field"] == "request.outcomes.1.investigation_id"
+        coverage = await calls.call(
+            "get_exploration_coverage", {"session_id": session_id}, envelope=False
+        )
+        assert revision == coverage["session_revision"]
+        assert coverage["dimensions"]["observed_feature"]["numerator"] == 1
         for item in plan["candidates"]:
             if item["outcome_eligible"]:
                 request["outcomes"] = [
