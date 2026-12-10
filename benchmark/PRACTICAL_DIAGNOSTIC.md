@@ -42,6 +42,37 @@ within each pair is whether BugAtlas is available. If Luna and Sol use different
 model versions, record identity/version as a comparison block and do not pool their
 results as a single controlled pair.
 
+## Isolate each run and preflight visibility
+
+Do not install the six Skills in a shared user directory before running the controls.
+Create a separate OS user or disposable host profile for each of the four runs, with its
+own home directory, Codex configuration, skill roots, workspace, and fresh agent
+session. A Codex configuration profile by itself is insufficient if the user-level
+`~/.agents/skills` directory is shared. Keep the four profiles cloned from the same
+clean baseline; add BugAtlas MCP and install the six pinned Skills only in the two
+Playwright+BugAtlas profiles. The Playwright-only profiles must have no BugAtlas MCP
+entry and no BugAtlas Skills in any host-discovered user or project skill directory.
+
+Before each run, use a separate preflight session in that same isolated profile to
+record the Skills and MCP tools actually visible to the client. Inspect all configured
+filesystem skill roots and ask Codex to enumerate its discovered Skills and MCP tools.
+Record the client's observed inventory, not just the directories or TOML entries.
+If the client cannot confirm the visible inventory, do not start that run. Expected
+inventory:
+
+- Luna/Sol Playwright-only: no BugAtlas Skills, no BugAtlas MCP tools, and the same
+  Playwright tools available to the matched BugAtlas run.
+- Luna/Sol Playwright+BugAtlas: the six pinned BugAtlas Skills, BugAtlas MCP tools, and
+  the same Playwright tools as the matched control. The expected Skills are
+  `bug-discovery`, `bug-investigation`, `bug-reporting`, `context-analysis`,
+  `edge-case-analysis`, and `exploratory-testing`.
+
+If any inventory differs from its expected set, fix the isolated profile and repeat
+preflight. End the preflight session and start a fresh session for the task so the
+inventory check does not prime the evaluated exploration. Save the observed inventory
+and profile identifier with the run record; never assume that removing one MCP entry
+also removes Skills or other host-discovered tools.
+
 | Run | Agent | Capabilities |
 | --- | --- | --- |
 | 1 | Luna | Playwright MCP only |
