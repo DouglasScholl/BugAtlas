@@ -49,6 +49,7 @@ Allocate sequential IDs such as `TASK-001` in coordination with task owners. Use
 | [TASK-044](#task-044--phase-0965-catalog-integration-and-validation) | Catalog integration and validation (Phase 09.6.5) | High | `DONE` (merged; semantic review pending) | Current session | `feat/phase-09-6-5-catalog-expansion` | 2026-12-10 |
 | [TASK-045](#task-045--contextual-applicability-gate) | Contextual applicability gate (Phase 09.6.6) | High | `REVIEW` | Current session | `feat/TASK-045-contextual-applicability` (PR #48 open) | 2026-12-10 |
 | [TASK-046](#task-046--integrated-validation-and-practical-readiness) | Integrated validation and practical readiness (Phase 09.6.7) | High | `REVIEW` | Current session | `docs/TASK-046-phase-09-6-7` (PR #49 open) | 2026-12-10 |
+| [TASK-047](#task-047--effectiveness-and-usability-recovery) | Phase 09.7 effectiveness and usability recovery | High | `REVIEW` | Current session | `feat/phase-09-7-effectiveness` | 2026-12-10 |
 
 ## TASK-001 — Repository bootstrap
 
@@ -621,3 +622,9 @@ Markdown lacks atomic claiming. Coordinate claims through the Orchestrator. For 
 - Delivery report — [Phase 09.6.7 practical readiness](../PHASE_09_6_7_READINESS.md). Keep Windows and Codex Desktop tasks pending operator evidence; task completion still awaits PR integration under repository procedure.
 - Delivery — Conventional Commits are pushed on `docs/TASK-046-phase-09-6-7`; [PR #49](https://github.com/DouglasScholl/BugAtlas/pull/49) targets `main` and is open. At the latest check its merge state was `UNKNOWN`, with no status checks or review decision. The base merge SHA is unchanged at `8ef76060431eca7e05400f187f1a466b3a8eb3f`.
 - Next — await PR review/integration and operator evidence for Windows, Codex Desktop and Playwright MCP. Stop after Phase 09.6.7; do not begin Pilot 05 or formal trials from this task.
+
+## TASK-047 — Effectiveness and usability recovery
+
+- Scope — catalog contribution, session and MCP usability, guided setup, cooperation and practical validation. Preserve existing gates for Pilot 05 and the formal benchmark.
+- Evidence — [Phase 09.7 validation](../PHASE_09_7_RECOVERY.md), [decision](../decisions/0035-direct-catalog-and-completed-discoveries.md) and [operator checklist](../PHASE_09_7_LOCAL_ACCEPTANCE.md).
+- Integration — review and hosted checks pending. Windows installer and live Codex Desktop remain operator checks. Matched agents are a separate local acceptance activity.

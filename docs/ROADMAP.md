@@ -141,3 +141,18 @@ IMP-042 real-client validation remain separate follow-up phases.
 | 09.6.7 | Integrated Validation and Release Readiness | **Not started.** Follow 09.6.6 with integrated regression, distribution and release-readiness validation. Pilot 05 and formal benchmark gates remain outstanding and are not part of this catalog integration. |
 
 Candidate counts are hypotheses and not quotas. The approved files report 12 proposed patterns, zero proposed heuristics, 15 enrichment hypotheses for 13 entries and four already-covered hypotheses. Mining processed 1,230 titles across multiple runs without establishing cross-run uniqueness. The catalog changes do not demonstrate improved real-world defect discovery. Do not start Pilot 05 or the formal comparative benchmark under this phase.
+
+## Phase 09.7 — Effectiveness and Usability Recovery
+
+| Stage | Milestone | Scope |
+| --- | --- | --- |
+| 09.7.1 | Catalog Intelligence and Retrieval | Ground direct pattern guidance in target observations and combine it with rules, relationships and invariants. Account for applicability, prior work and empty shortlists. |
+| 09.7.2 | Session and MCP Usability | Simplify restricted initialization, diagnose exact failing fields, register completed independent work atomically, and distinguish inventory, interaction and investigation coverage. |
+| 09.7.3 | Installation and Setup Experience | Provide a private, guided Linux and Windows installer with revision-linked artifacts, existing Skill ownership checks and optional Codex configuration. |
+| 09.7.4 | MCP Cooperation and Efficiency | Clarify the roles of application MCP servers, BugAtlas and the agent. Use compact shortlists and batch context and outcomes at meaningful decision points. |
+| 09.7.5 | Integrated Practical Validation | Compare fictional SDK workflows against the original revision, validate the installed distribution and prepare independent local agent and operator checks. |
+
+The catalog stays at 114 patterns, 26 heuristics and 32 combination rules. Keep the
+graphical UI, Inspector, Knowledge Packs, multi-agent orchestration and continuous
+monitoring deferred. Existing Pilot 05 and formal benchmark gates still apply.
+See [Phase 09.7 evidence](PHASE_09_7_RECOVERY.md).

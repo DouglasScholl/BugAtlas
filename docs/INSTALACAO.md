@@ -207,3 +207,27 @@ para marketplace.
 
 [Guia em inglês](INSTALLATION.md) · [Configuração MCP](MCP.md) ·
 [Armazenamento de sessões](SESSIONS.md)
+
+## Instalação guiada privada no Linux e Windows
+
+Use Python 3.12 ou superior. Obtenha o script `install-bugatlas.py`, o wheel
+privado e o hash SHA-256 pelo canal autorizado. Os mantenedores geram artefatos
+com a revisão exata usando `python scripts/build-private-distribution.py
+--revision HEAD --output private-dist` em um checkout com Git e uv.
+
+```sh
+python install-bugatlas.py install --wheel CAMINHO_DO_WHEEL --sha256 HASH_APROVADO --configure-codex
+python install-bugatlas.py diagnose
+```
+
+No PowerShell, use `py -3.12` se necessário. Revise e confirme a prévia.
+`--dry-run` mostra o plano sem gravar. `--wheelhouse` usa uma pasta aprovada de
+dependências, sem consultar o índice. `update` aceita outro artefato. `repair`
+reinstala a cópia aprovada já em uso. `uninstall` remove a instalação e as
+entradas gerenciadas e preserva sessões e backups.
+
+O diagnóstico da CLI verifica o ambiente do processo que o executou. A
+sondagem STDIO verifica uma conexão independente. Abra o Codex após
+reiniciar, confira as ferramentas e inicie e retome uma sessão fictícia para
+verificar o processo conectado. Veja os detalhes no
+[guia de instalação](INSTALLATION.md#guided-private-installation-for-linux-and-windows).

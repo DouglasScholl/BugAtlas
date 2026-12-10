@@ -1,5 +1,12 @@
 # Checkpoints
 
+## TASK-047 — Effectiveness and usability recovery
+
+- Base — verified current `origin/main` at `a404bcdb13cb3b28bd5866abf5a4981e7c596757`.
+- Implementation — `30f44e1` contextual planning and outcomes, `19412df` guided setup and versioned private artifacts. Follow-up changes and evidence are on `feat/phase-09-7-effectiveness`.
+- Recovery — use the [report](../PHASE_09_7_RECOVERY.md), the published schema fingerprints and the [local test instructions](../PHASE_09_7_LOCAL_ACCEPTANCE.md).
+
+
 ## TASK-027 — MCP contract regression baseline
 
 - Base — `origin/main` `658cb20f2dc91f558ab9585a2320aa9335f23722`, including PR #29; audited runtime `55663980ef73ed18c4138770c354536d9747b00d`.
