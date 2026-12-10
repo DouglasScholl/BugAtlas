@@ -29,6 +29,19 @@ applicability:
   - empty_data
   domains:
   - generic_web
+  direct:
+    component: data_table
+    operations:
+    - refresh
+    effort: low
+    procedure:
+    - For a view already reported unavailable, record its visible status and compare it with the
+      documented empty and unavailable states.
+    - If ordinary refresh is authorized, retry once and record the resulting status. Use pre-existing
+      evidence of known rows if available.
+  required_capabilities:
+  - unavailable_list_view
+
 signals:
 - The table says no records during a simulated failure and remains empty after recovery.
 hypotheses:

@@ -18,3 +18,5 @@ Treat patterns as hypotheses, not facts about the application. Check required fu
 Load [candidate selection](references/candidate-selection.md) for ranking, fallback, and concise examples. Recommendations are leads; only an applicable oracle and observed evidence support a defect finding.
 
 Newly observed network or console errors can focus the next authorized investigation, but do not establish a defect or root cause alone. Check whether the signal is new, action-related and relevant to a functional oracle before selecting a reproduction.
+
+Use the unified BugAtlas shortlist once meaningful application context is available. Check the diagnostic codes when it is empty. Report current candidate IDs already planned or performed via known_candidate_ids to avoid repeated work. Use pattern IDs to explain which knowledge informed the investigation.

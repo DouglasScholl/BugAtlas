@@ -21,6 +21,7 @@ from .analysis import (
     coverage_for,
     elapsed,
     lifecycle_for,
+    opportunity_id,
     recommend,
     surfaces,
 )
@@ -61,6 +62,7 @@ from .models import (
     SessionScope,
     SessionStatus,
     SessionSummary,
+    SpontaneousDiscovery,
     StatusChange,
     Surface,
     TestResult,
@@ -382,13 +384,30 @@ class SessionService:
                 f"The structured {categories} scope is both allowed and explicitly prohibited. Correct the scope before creating the session; prohibitions remain controlling.",
             )
         narrative = " ".join((data.charter, *data.scope.exclusions))
+        read_only_statement = re.fullmatch(
+            r"read[ -]only(?: functional)?(?: (?:testing|exploration))?\.?",
+            narrative.strip(),
+            flags=re.IGNORECASE,
+        )
+        if read_only_statement and any(
+            set(target.operations)
+            - {"read", "search", "filter", "sort", "navigate", "refresh"}
+            for target in data.scope.targets
+        ):
+            raise SessionError(
+                "authorization_conflict",
+                "The read-only statement requires read, search, filter, sort, navigate or refresh operations.",
+                field="request.scope.targets",
+            )
         if (
-            _has_restriction_language(narrative)
+            not read_only_statement
+            and _has_restriction_language(narrative)
             and data.scope.narrative_resolution is None
         ):
             raise SessionError(
                 "authorization_ambiguous",
                 "Restriction-like narrative must be resolved and represented in structured exclusions before session creation.",
+                field="request.scope.statement",
             )
         if _has_direct_prohibition(narrative) and (
             data.scope.narrative_resolution == "context_only"
@@ -668,12 +687,14 @@ class SessionService:
             )
         keys: dict[str, str] = {}
         seen_keys: set[str] = set()
-        for draft in data.observations:
+        for index, draft in enumerate(data.observations):
+            prefix = f"request.observations.observations.{index}"
             if draft.key is not None:
                 if draft.key in seen_keys:
                     raise SessionError(
                         "invalid_observation",
                         "Batch-local observation keys must be unique.",
+                        field=f"{prefix}.key",
                     )
                 seen_keys.add(draft.key)
             if not _observation_in_scope(bundle.session.scope, draft):
@@ -713,6 +734,13 @@ class SessionService:
                 raise SessionError(
                     code,
                     "The observation is outside the recorded authorization. Check its structured diagnostic and saved scope; exclusions prevail, and discovery cannot add targets or operations.",
+                    field=f"{prefix}."
+                    + {
+                        "target_not_authorized": "target",
+                        "operation_not_authorized": "operation",
+                        "condition_not_authorized": "condition",
+                        "discovery_policy_disabled": "condition",
+                    }.get(diagnostic or "", "component"),
                 )
             fingerprint = observation_fingerprint(draft)
             observation_id = stable_id("OBS", (bundle.session.id, fingerprint))
@@ -1038,7 +1066,8 @@ class SessionService:
     def observation_snapshot(self, session_id: str) -> ObservationSnapshot:
         """Read observation records, revision and fixed authorization in one transaction."""
         with self.store.transaction() as db:
-            header = get_header(db, session_id)
+            bundle = load_session(db, session_id)
+            header = bundle.session
             observations = tuple(
                 Observation.model_validate_json(row[0])
                 for row in db.execute(
@@ -1056,6 +1085,7 @@ class SessionService:
         return ObservationSnapshot(
             session_revision=header.revision,
             charter=header.charter,
+            context_summary=bundle.contexts[-1].context.summary,
             scope=header.scope,
             observations=observations,
             relationships=relationships,
@@ -1221,92 +1251,171 @@ class SessionService:
         def change(
             db: sqlite3.Connection, bundle: SessionExport, now: datetime
         ) -> tuple[dict[str, object], str | None, str | None]:
-            _active(bundle, now)
-            header = bundle.session
-            spec = data.investigation
-            current = surfaces(
-                header.scope, bundle.contexts[-1].context, bundle.observations
+            item = self._register_in_transaction(
+                db, session_id, bundle, now, data.investigation
             )
-            surface = current.get(spec.opportunity_id)
-            if (
-                surface is None
-                or not header.scope.permits(surface)
-                or surface.disposition != "unexplored"
-            ):
-                raise SessionError(
-                    "out_of_scope",
-                    "Select a current authorized opportunity without a blocking disposition.",
-                )
-            if (
-                spec.source.kind == "generated"
-                and surface.hypothesis_id is not None
-                and surface.hypothesis_id != spec.source.hypothesis_id
-            ):
-                raise SessionError(
-                    "invalid_source",
-                    "Use the generated hypothesis linked to the opportunity.",
-                )
-            if (
-                spec.source.catalog_fingerprint is not None
-                and spec.source.catalog_fingerprint != header.catalog_fingerprint
-            ):
-                raise SessionError(
-                    "catalog_mismatch",
-                    "Use the catalog fingerprint recorded in the session.",
-                )
-            identity = investigation_identity(spec, surface, header.context_revision)
-            if (
-                any(item.identity == identity for item in bundle.investigations)
-                and not spec.repeat_rationale
-            ):
-                raise SessionError(
-                    "duplicate_investigation",
-                    "Supply a rationale for a deliberate reproduction or regression investigation.",
-                )
-            budget = budget_for(bundle, now)
-            if (
-                len(bundle.investigations) >= 100
-                or "investigations" in budget.exhausted
-            ):
-                raise SessionError(
-                    "budget_exhausted", "The investigation limit is exhausted."
-                )
-            if (
-                spec.source.hypothesis_id
-                and "hypotheses" in budget.exhausted
-                and not any(
-                    item.spec.source.hypothesis_id == spec.source.hypothesis_id
-                    for item in bundle.investigations
-                )
-            ):
-                raise SessionError(
-                    "budget_exhausted",
-                    "The distinct generated-hypothesis budget is exhausted.",
-                )
-            item = Investigation(
-                id=_id("INV"),
-                context_revision=header.context_revision,
-                spec=spec,
-                surface=surface,
-                identity=identity,
-                evidence=(
-                    tuple(
-                        Evidence(
-                            reference=handle,
-                            observation=spec.spontaneous_discovery.actual_behavior,
-                        )
-                        for handle in spec.spontaneous_discovery.evidence
-                    )
-                    if spec.spontaneous_discovery is not None
-                    else ()
-                ),
-                created_at=now,
-                updated_at=now,
-            )
-            insert_investigation(db, session_id, item)
-            return {}, item.id, spec.repeat_rationale
+            return {}, item.id, data.investigation.repeat_rationale
 
         return self._mutate(session_id, data, "investigation_registered", change)
+
+    def _register_in_transaction(
+        self,
+        db: sqlite3.Connection,
+        session_id: str,
+        bundle: SessionExport,
+        now: datetime,
+        spec: InvestigationSpec,
+    ) -> Investigation:
+        _active(bundle, now)
+        header = bundle.session
+        current = surfaces(
+            header.scope, bundle.contexts[-1].context, bundle.observations
+        )
+        surface = current.get(spec.opportunity_id)
+        if (
+            surface is None
+            or not header.scope.permits(surface)
+            or surface.disposition != "unexplored"
+        ):
+            raise SessionError(
+                "out_of_scope",
+                "Select a current authorized opportunity without a blocking disposition.",
+            )
+        if (
+            spec.source.kind == "generated"
+            and surface.hypothesis_id is not None
+            and surface.hypothesis_id != spec.source.hypothesis_id
+        ):
+            raise SessionError(
+                "invalid_source",
+                "Use the generated hypothesis linked to the opportunity.",
+            )
+        if (
+            spec.source.catalog_fingerprint is not None
+            and spec.source.catalog_fingerprint != header.catalog_fingerprint
+        ):
+            raise SessionError(
+                "catalog_mismatch",
+                "Use the catalog fingerprint recorded in the session.",
+            )
+        identity = investigation_identity(spec, surface, header.context_revision)
+        if (
+            any(item.identity == identity for item in bundle.investigations)
+            and not spec.repeat_rationale
+        ):
+            raise SessionError(
+                "duplicate_investigation",
+                "Supply a rationale for a deliberate reproduction or regression investigation.",
+            )
+        budget = budget_for(bundle, now)
+        if len(bundle.investigations) >= 100 or "investigations" in budget.exhausted:
+            raise SessionError(
+                "budget_exhausted", "The investigation limit is exhausted."
+            )
+        if (
+            spec.source.hypothesis_id
+            and "hypotheses" in budget.exhausted
+            and not any(
+                item.spec.source.hypothesis_id == spec.source.hypothesis_id
+                for item in bundle.investigations
+            )
+        ):
+            raise SessionError(
+                "budget_exhausted",
+                "The distinct generated-hypothesis budget is exhausted.",
+            )
+        item = Investigation(
+            id=_id("INV"),
+            context_revision=header.context_revision,
+            spec=spec,
+            surface=surface,
+            identity=identity,
+            evidence=(
+                tuple(
+                    Evidence(
+                        reference=handle,
+                        observation=spec.spontaneous_discovery.actual_behavior,
+                    )
+                    for handle in spec.spontaneous_discovery.evidence
+                )
+                if spec.spontaneous_discovery is not None
+                else ()
+            ),
+            created_at=now,
+            updated_at=now,
+        )
+        insert_investigation(db, session_id, item)
+        return item
+
+    def _completed_discovery_spec(
+        self, bundle: SessionExport, discovery: SpontaneousDiscovery, field: str
+    ) -> InvestigationSpec:
+        by_id = {record.id: record for record in bundle.observations}
+        observations = []
+        for observation_id in discovery.observation_ids:
+            record = by_id.get(observation_id)
+            if record is None:
+                raise SessionError(
+                    "observation_not_found",
+                    "Use saved observation IDs from this session.",
+                    field=f"{field}.observation_ids",
+                )
+            observations.append(Observation.model_validate(record.document).observation)
+        anchor = observations[0]
+        coordinates = (
+            anchor.target,
+            anchor.component,
+            anchor.operation,
+            anchor.condition,
+        )
+        if (
+            not anchor.target
+            or not anchor.component
+            or not anchor.operation
+            or not any(
+                item.provenance == "observed"
+                and item.capability_status in {None, "observed"}
+                for item in observations
+            )
+            or any(
+                item.provenance not in {"observed", "stated_requirement"}
+                or item.capability_status not in {None, "observed", "documented"}
+                or (item.target, item.component, item.operation, item.condition)
+                != coordinates
+                for item in observations
+            )
+        ):
+            raise SessionError(
+                "invalid_discovery_evidence",
+                "Cite at least one observation from an executed interaction, all on the same authorized surface.",
+                field=f"{field}.observation_ids",
+            )
+        evidence = {
+            handle
+            for item in observations
+            if item.provenance == "observed"
+            and item.capability_status in {None, "observed"}
+            for handle in item.evidence
+        }
+        if set(discovery.evidence) - evidence:
+            raise SessionError(
+                "invalid_discovery_evidence",
+                "Use evidence attached to a cited actual interaction.",
+                field=f"{field}.evidence",
+            )
+        surface = Surface(
+            target=anchor.target,
+            component=anchor.component,
+            operation=anchor.operation,
+            condition=anchor.condition,
+        )
+        return InvestigationSpec(
+            opportunity_id=opportunity_id(surface),
+            hypothesis=discovery.observed_inconsistency,
+            oracle=discovery.expected_behavior,
+            oracle_source=discovery.expected_source,
+            spontaneous_discovery=discovery,
+        )
 
     def record_result(self, session_id: str, data: TestResult) -> Receipt:
         def change(
@@ -1348,9 +1457,11 @@ class SessionService:
 
     def record_outcomes(self, session_id: str, data: RecordOutcomes) -> Receipt:
         """Apply a bounded outcome batch in one revision and one SQLite transaction."""
-        digest = _digest(
-            ("outcomes_recorded", session_id, data.model_dump(mode="json"))
-        )
+        payload = data.model_dump(mode="json")
+        for entry in payload["outcomes"]:
+            if entry["completed_discovery"] is None:
+                del entry["completed_discovery"]
+        digest = _digest(("outcomes_recorded", session_id, payload))
         with self.store.transaction(write=True) as db:
             previous = _replay(db, data.request_id, digest)
             if previous:
@@ -1372,7 +1483,8 @@ class SessionService:
             activity_outcomes: list[ActivityOutcome] = []
             finding_ids: list[str] = []
             resolved_investigation_ids: set[str] = set()
-            for report in data.outcomes:
+            for index, report in enumerate(data.outcomes):
+                field = f"request.outcomes.{index}"
                 item = (
                     investigations.get(report.investigation_id)
                     if report.investigation_id is not None
@@ -1385,10 +1497,35 @@ class SessionService:
                         None,
                     )
                 )
+                registered_in_batch = report.completed_discovery is not None
+                if report.completed_discovery is not None:
+                    spec = self._completed_discovery_spec(
+                        bundle,
+                        report.completed_discovery,
+                        f"{field}.completed_discovery",
+                    )
+                    try:
+                        item = self._register_in_transaction(
+                            db,
+                            session_id,
+                            bundle.model_copy(
+                                update={
+                                    "investigations": tuple(investigations.values())
+                                }
+                            ),
+                            now,
+                            spec,
+                        )
+                    except SessionError as error:
+                        error.field = f"{field}.completed_discovery"
+                        raise
+                    investigations[item.id] = item
+                    item = item.model_copy(update={"status": "in_progress"})
                 if item is None:
                     raise SessionError(
                         "investigation_not_found",
                         "Use an investigation from this session.",
+                        field=f"{field}.{'investigation_id' if report.investigation_id else 'candidate_id'}",
                     )
                 if item.id in resolved_investigation_ids:
                     raise SessionError(
@@ -1400,6 +1537,7 @@ class SessionService:
                     raise SessionError(
                         "invalid_transition",
                         "Start each investigation before recording its outcome.",
+                        field=f"{field}.{'investigation_id' if report.investigation_id else 'candidate_id'}",
                     )
                 if item.agent_effort_seconds + report.agent_effort_seconds > 100_000:
                     raise SessionError(
@@ -1447,7 +1585,11 @@ class SessionService:
                     (updated.model_dump_json(), session_id, item.id),
                 )
                 if report.finding is not None:
-                    _checked_finding(updated, report.finding)
+                    try:
+                        _checked_finding(updated, report.finding)
+                    except SessionError as error:
+                        error.field = f"{field}.finding"
+                        raise
                     if len(bundle.findings) + len(finding_ids) >= 100:
                         raise SessionError(
                             "session_limit", "The finding limit was reached."
@@ -1475,6 +1617,7 @@ class SessionService:
                     ActivityOutcome(
                         investigation_id=item.id,
                         status=activity_status,
+                        registered_in_batch=registered_in_batch,
                         outcome=activity_outcome,
                         interaction_delta=report.interactions,
                         effort_seconds=report.agent_effort_seconds,
@@ -1518,6 +1661,9 @@ class SessionService:
                 revision=revision,
                 recorded=len(activity_outcomes),
                 finding_ids=tuple(finding_ids),
+                investigation_ids=tuple(
+                    item.investigation_id for item in activity_outcomes
+                ),
             )
             _store_request(db, data.request_id, digest, receipt)
             return receipt
@@ -1837,6 +1983,13 @@ def _validate_bundle(bundle: SessionExport) -> None:
         for event in bundle.activities
         if event.kind == "investigation_registered"
     }
+    founding.update(
+        outcome.investigation_id
+        for event in bundle.activities
+        if event.kind == "outcomes_recorded"
+        for outcome in event.outcomes
+        if outcome.registered_in_batch
+    )
     findings = {
         event.entity_id
         for event in bundle.activities
@@ -1889,6 +2042,24 @@ def _validate_bundle(bundle: SessionExport) -> None:
             for outcome in event.outcomes:
                 target = outcome.investigation_id
                 prior_status = progress.get(target)
+                if outcome.registered_in_batch:
+                    item = investigations.get(target)
+                    if (
+                        prior_status is not None
+                        or item is None
+                        or item.created_at != event.timestamp
+                        or item.spec.spontaneous_discovery is None
+                        or outcome.status != "finished"
+                        or not item.executed_variations
+                        or session_states[event.revision] != "active"
+                    ):
+                        raise SessionError(
+                            "invalid_import",
+                            "Invalid discovery registration in outcome history.",
+                        )
+                    prior_status = "in_progress"
+                    interactions[target] = 0
+                    effort_seconds[target] = 0
                 if (
                     prior_status is None
                     or prior_status != "in_progress"

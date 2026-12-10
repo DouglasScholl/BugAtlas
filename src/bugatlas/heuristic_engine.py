@@ -43,7 +43,7 @@ from .knowledge.rules import (
     RULE_DIMENSIONS,
     validate_combination_rules,
 )
-from .retrieval import EntryNotFoundError, Retrieval
+from .retrieval import EntryNotFoundError, Results, Retrieval
 
 STATUS_POINTS: dict[Applicability, int] = {
     "compatible": 20,
@@ -52,7 +52,6 @@ STATUS_POINTS: dict[Applicability, int] = {
 }
 COST_DISTANCE = {"low": 0, "medium": 1, "high": 2}
 REJECTION_LIMIT = 12
-RETRIEVAL_LIMIT = 20
 MAX_RESULT_BYTES = 192 * 1024
 UNIVERSAL_DOMAINS = {"generic_web"}
 
@@ -71,13 +70,27 @@ def _capability_gate(
     hypothesis: Hypothesis, query: HypothesisQuery, retrieval: Retrieval
 ) -> Hypothesis:
     """Apply structured pattern prerequisites after relevance ranking."""
+    target = query.target_id or query.entity
+    explicit_coordinates = {
+        *hypothesis.dimensions.components,
+        *hypothesis.dimensions.operations,
+    }.intersection(
+        item.capability
+        for item in query.context.capability_evidence
+        if item.target == target
+    )
     requirements = tuple(
         dict.fromkeys(
-            capability
-            for pattern_id in hypothesis.sources.patterns
-            for capability in retrieval.get_pattern(
-                pattern_id
-            ).applicability.required_capabilities
+            (
+                *(
+                    capability
+                    for pattern_id in hypothesis.sources.patterns
+                    for capability in retrieval.get_pattern(
+                        pattern_id
+                    ).applicability.required_capabilities
+                ),
+                *sorted(explicit_coordinates),
+            )
         )
     )
     if not requirements:
@@ -569,41 +582,54 @@ class HeuristicEngine:
             and (category is None or rule.category == category)
         )
 
-    def _retrieval_scores(
-        self, context: RuleContext
-    ) -> tuple[dict[str, float], dict[str, float]]:
-        request = context.request
-        lexical = " ".join(
-            sorted(set(tokens(request.objective)) | set(tokens(request.context.text)))
-        )
-        query = request.context.model_copy(
+    def retrieve_context(self, query: HypothesisQuery) -> tuple[Results, Results]:
+        """Use the same target context for direct recommendations and rule scoring."""
+        retrieval_query = query.context.model_copy(
             update={
-                "text": lexical[:1000],
-                "application": type(request.context.application)(),
-                "observations": (),
-                "constraints": (),
-                "workflow": (),
-                "state": "",
-                "limit": RETRIEVAL_LIMIT,
+                "text": " ".join(filter(None, (query.context.text, query.objective)))[
+                    :1000
+                ],
+                "limit": 50,
                 "detail": "compact",
                 "diversify": False,
             }
         )
         return (
-            {
-                item.id: item.score
-                for item in self.retrieval.search_patterns(query).results
-            },
-            {
-                item.id: item.score
-                for item in self.retrieval.search_heuristics(query).results
-            },
+            self.retrieval.search_patterns(retrieval_query),
+            self.retrieval.search_heuristics(retrieval_query),
         )
 
+    def _rule_matches(self, query: HypothesisQuery) -> tuple[Results, Results]:
+        # The stateless composition API keeps free-form notes out of its rule ranking.
+        context = query.context.model_copy(
+            update={
+                "text": " ".join(
+                    sorted(
+                        set(tokens(query.objective)) | set(tokens(query.context.text))
+                    )
+                )[:1000],
+                "application": type(query.context.application)(),
+                "observations": (),
+                "constraints": (),
+                "workflow": (),
+                "state": "",
+                "limit": 20,
+                "detail": "compact",
+                "diversify": False,
+            }
+        )
+        return self.retrieval.search_patterns(
+            context
+        ), self.retrieval.search_heuristics(context)
+
     def generate_hypotheses(
-        self, query: HypothesisQuery, *, timing: GenerationTiming | None = None
+        self,
+        query: HypothesisQuery,
+        *,
+        timing: GenerationTiming | None = None,
+        matches: tuple[Results, Results] | None = None,
     ) -> HypothesisResult:
-        return self._generate(query, timing=timing)
+        return self._generate(query, timing=timing, matches=matches)
 
     def explain_hypothesis(
         self, hypothesis_id: str, query: HypothesisQuery
@@ -623,6 +649,7 @@ class HeuristicEngine:
         *,
         timing: GenerationTiming | None = None,
         explain_id: str | None = None,
+        matches: tuple[Results, Results] | None = None,
     ) -> HypothesisResult:
         context = normalize_rule_context(query, self.retrieval.catalog.taxonomy)
         active = self.list_combination_rules()
@@ -681,7 +708,12 @@ class HeuristicEngine:
                     )
 
         patterns, heuristics = (
-            self._retrieval_scores(context) if compatible else ({}, {})
+            tuple(
+                {item.id: item.score for item in result.results}
+                for result in (matches or self._rule_matches(query))
+            )
+            if compatible
+            else ({}, {})
         )
         start = perf_counter()
         ranked = []

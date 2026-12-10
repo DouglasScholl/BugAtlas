@@ -29,6 +29,17 @@ applicability:
   - reordered_events
   domains:
   - generic_web
+  direct:
+    component: pagination
+    operations:
+    - sort
+    - navigate
+    effort: medium
+    procedure:
+    - Use existing fixture rows with tied sort values across a page boundary.
+    - Walk neighboring pages twice in the same direction. Compare stable row IDs for omissions
+      or repeats within an unchanged result set.
+
 signals:
 - One ID is repeated at adjacent page boundaries and another disappears.
 hypotheses:

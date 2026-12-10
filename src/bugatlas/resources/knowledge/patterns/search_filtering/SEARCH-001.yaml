@@ -29,6 +29,16 @@ applicability:
   - unexpected_navigation
   domains:
   - generic_web
+  direct:
+    component: data_table
+    operations:
+    - filter
+    effort: low
+    procedure:
+    - Using existing authorized rows, apply a filter with identifiable matches and nonmatches.
+    - Compare the active criterion with returned rows, then clear it and verify the baseline returns
+      after settling.
+
 signals:
 - Rows fail a predicate shown as active after navigation.
 hypotheses:

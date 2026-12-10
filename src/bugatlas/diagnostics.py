@@ -180,6 +180,18 @@ _DOMAIN_GUIDANCE: dict[str, tuple[str, str, bool | None, bool]] = {
         False,
         False,
     ),
+    "invalid_capability": (
+        "Capability status belongs to a feature observation.",
+        "Set kind to feature, or omit capability_status if recording an interaction.",
+        True,
+        False,
+    ),
+    "observation_confidence_required": (
+        "Inferred observations and capabilities require confidence.",
+        "Supply low, medium, or high confidence without changing the evidence provenance.",
+        True,
+        False,
+    ),
     "invalid_finding": (
         "The finding does not match the saved outcome, evidence, or oracle provenance.",
         "Read the current investigation details, use saved evidence handles, and copy oracle_source exactly.",
@@ -490,6 +502,32 @@ def _cross_field(issue: Mapping[str, Any], tool: str) -> tuple[str, str, str] | 
             "Remove remaining_budget for a detail request, or remove detail_candidate_id for a shortlist.",
         ),
     )
+    known += (
+        (
+            "Supply exactly one investigation_id, candidate_id or completed_discovery",
+            "invalid_combination",
+            "Choose one investigation reference or an already executed discovery.",
+            "Supply one of investigation_id, candidate_id or completed_discovery.",
+        ),
+        (
+            "Completed discovery requires executed_variations",
+            "invalid_combination",
+            "Completed discovery requires an executed variation and non-blocked outcome.",
+            "Use completed_discovery only after executing work and report what was executed.",
+        ),
+        (
+            "A finding requires a suspected or confirmed defect outcome",
+            "invalid_combination",
+            "The finding field is valid only for suspected_defect or confirmed_defect.",
+            "For inconclusive, passed or blocked outcomes, omit finding and summarize uncertainty in observations.",
+        ),
+        (
+            "Finding classification must match the recorded defect outcome",
+            "invalid_combination",
+            "The finding classification must match outcome.",
+            "Use the corresponding suspected_defect or confirmed_defect classification.",
+        ),
+    )
     for marker, code, reason, suggestion in known:
         if marker in message:
             return code, reason, suggestion
@@ -533,6 +571,10 @@ def validation_diagnostic(
             )
         elif cross is not None:
             code, reason, suggestion = cross
+            if tool == "record_outcomes" and "finding" in reason.casefold():
+                field += ".finding"
+            elif tool == "record_outcomes" and "Completed discovery" in reason:
+                field += ".completed_discovery"
             expected = {
                 "missing_write_guards": "request.expected_revision and request.request_id when observations are supplied",
                 "missing_required_fields": "all required fields for the selected request variant",
@@ -579,6 +621,8 @@ def validation_diagnostic(
                 "enum": "invalid_choice",
                 "literal_error": "invalid_choice",
             }.get(kind, "invalid_value")
+            if kind == "extra_forbidden" and location[-2:] == ["scope", "exclusions"]:
+                suggestion = "Use scope.excluded_targets, scope.excluded_operations or scope.excluded_conditions. Preserve residual restrictions for operator clarification."
             expected = _expected(schema_lookup, location)
             constraint = _observed_constraint(issue, kind)
             if constraint and constraint not in expected:
@@ -627,7 +671,8 @@ def domain_diagnostic(error: SessionError, *, tool: str) -> dict[str, Any]:
     )
     detail: dict[str, Any] = {
         "code": error.code,
-        "field": (
+        "field": error.field
+        or (
             "expected_revision"
             if error.code == "revision_conflict"
             else "request_id"

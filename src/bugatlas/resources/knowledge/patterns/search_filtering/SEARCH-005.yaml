@@ -28,6 +28,17 @@ applicability:
   - reordered_events
   domains:
   - generic_web
+  direct:
+    component: data_table
+    operations:
+    - sort
+    effort: low
+    procedure:
+    - Use existing fixture rows containing missing, zero and nonzero values, and verify the documented
+      placement policy.
+    - Sort in both directions and compare null placement and visible row identities with that
+      policy.
+
 signals:
 - Unknown rows lead descending results despite an explicit unknowns-last rule.
 hypotheses:

@@ -9,7 +9,14 @@ from typing import Literal, Protocol
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from .context import ALIASES, CapabilityEvidence, CapabilityStatus, slug
+from .context import (
+    ALIASES,
+    CapabilityEvidence,
+    CapabilityStatus,
+    assess_capabilities,
+    normalize,
+    slug,
+)
 from .heuristic_engine import HeuristicEngine
 from .hypothesis_models import (
     Applicability,
@@ -18,6 +25,7 @@ from .hypothesis_models import (
 )
 from .input_variation import VariationPlan, plan_variations
 from .invariants import InvariantCandidate, evaluate_invariants
+from .retrieval import Results
 from .sessions.observations import Observation, ObservationSnapshot, Relationship
 
 CandidateSource = Literal["catalog", "relationship", "invariant"]
@@ -61,6 +69,12 @@ class InvestigationCandidate(BaseModel):
     observation_ids: tuple[str, ...] = ()
     relationship_ids: tuple[str, ...] = ()
     catalog_hypothesis_id: str | None = None
+    pattern_ids: tuple[str, ...] = ()
+    rule_id: str | None = None
+    heuristic_guidance: dict[str, str] = Field(default_factory=dict)
+    required_capabilities: tuple[str, ...] = ()
+    operation_scope: tuple[str, ...] = ()
+    primary_component: str | None = None
     invariant_family: str | None = None
     deduplication_context: str = ""
     failure_mechanism: str
@@ -97,6 +111,7 @@ class HypothesisPlan(BaseModel):
     relationship_count: int
     duplicate_count: int
     truncated: bool
+    diagnostics: tuple[str, ...] = ()
 
 
 def _identifier(
@@ -171,8 +186,11 @@ def _candidate_scope_violation(
     for label, allowed, observed in allowed_dimensions:
         if allowed is None:
             continue
-        allowed_values = {item.casefold().strip() for item in allowed}
-        if not observed:
+        dimension = label + "s"
+        aliases = ALIASES.get(dimension, {})
+        allowed_values = {aliases.get(slug(item), slug(item)) for item in allowed}
+        observed = {aliases.get(slug(item), slug(item)) for item in observed}
+        if not observed and label != "condition":
             return f"omitted: request restricts {label}s but cited observations do not identify one"
         outside = sorted(observed - allowed_values)
         if outside:
@@ -395,6 +413,161 @@ def _invariant_candidate(
     )
 
 
+def _catalog_direct_candidates(
+    engine: HeuristicEngine,
+    query: HypothesisQuery,
+    matches: tuple[Results, Results],
+    observations: tuple[Observation, ...],
+) -> tuple[list[InvestigationCandidate], set[str]]:
+    """Ground reviewed pattern procedures in the same target and authorized operations."""
+    if query.allowed_operations is None or query.allowed_components is None:
+        return [], set()
+    taxonomy = engine.retrieval.catalog.taxonomy
+    facets, excluded, _ = normalize(query.context, taxonomy)
+    components = set(facets.get("components", ()))
+    operations = set(facets.get("operations", ()))
+    pattern_scores = {match.id: match.score for match in matches[0].results}
+    heuristic_scores = {match.id: match.score for match in matches[1].results}
+    candidates: list[InvestigationCandidate] = []
+    diagnostics: set[str] = set()
+    if not components or not operations:
+        return candidates, {"missing_application_context"}
+
+    for pattern in engine.retrieval.catalog.patterns:
+        app = pattern.applicability
+        recipe = app.direct
+        if (
+            pattern.status != "active"
+            or recipe is None
+            or recipe.component not in components
+            or not (operations & set(recipe.operations))
+        ):
+            continue
+        if (
+            recipe.component not in query.allowed_components
+            or not set(recipe.operations).issubset(query.allowed_operations)
+            or set(recipe.operations).intersection(excluded.get("operations", ()))
+            or set(app.conditions).intersection(query.excluded_conditions)
+        ):
+            diagnostics.add("authorization_exclusions")
+            continue
+        if set(facets.get("domains", ())) and not (
+            set(app.domains).intersection(facets.get("domains", ()))
+            or not app.domains
+            or "generic_web" in app.domains
+        ):
+            diagnostics.add("incompatible_capabilities")
+            continue
+        explicit_coordinates = {recipe.component, *recipe.operations}.intersection(
+            item.capability
+            for item in query.context.capability_evidence
+            if item.target == query.target_id
+        )
+        requirements = tuple(
+            dict.fromkeys((*app.required_capabilities, *sorted(explicit_coordinates)))
+        )
+        gate, _, missing = assess_capabilities(
+            requirements, query.context.capability_evidence, query.target_id
+        )
+        if gate == "out_of_scope":
+            diagnostics.add("authorization_exclusions")
+            continue
+        if gate == "incompatible":
+            diagnostics.add("incompatible_capabilities")
+            continue
+        if missing:
+            diagnostics.add("missing_application_context")
+            continue
+
+        referenced = tuple(
+            item
+            for item in observations
+            if item.observation.provenance in {"observed", "stated_requirement"}
+            and item.observation.component == recipe.component
+            and item.observation.operation in recipe.operations
+        )
+        has_observed_path = (
+            any(item.observation.provenance == "observed" for item in referenced)
+            or query.context.origins.get("operations") == "observed"
+        )
+        missing_operations = tuple(sorted(set(recipe.operations) - operations))
+        state: CandidateState = (
+            "ready" if has_observed_path and not missing_operations else "conditional"
+        )
+        prerequisites = (
+            *app.applies_when,
+            *(
+                f"Verify that {term} is available on this target."
+                for term in missing_operations
+            ),
+            *(
+                ("Verify the documented interaction in the application first.",)
+                if not has_observed_path
+                else ()
+            ),
+        )
+        heuristic_guidance = {}
+        for heuristic_id in sorted(
+            pattern.related_heuristics,
+            key=lambda item: (-heuristic_scores.get(item, 0.0), item),
+        ):
+            heuristic = engine.retrieval.get_heuristic(heuristic_id)
+            if (
+                heuristic.status == "active"
+                and pattern.category in heuristic.compatible_categories
+                and (
+                    recipe.component in heuristic.components
+                    or operations.intersection(heuristic.operations)
+                )
+            ):
+                heuristic_guidance[heuristic.id] = heuristic.reasoning_principle
+                break
+        oracle = pattern.oracles[0]
+        relevance = pattern_scores.get(pattern.id, 0.0)
+        candidates.append(
+            InvestigationCandidate(
+                id=_identifier("pattern", pattern.id, (), (query.target_id,)),
+                source="catalog",
+                target_id=query.target_id or None,
+                state=state,
+                objective=f"Check whether {pattern.name.rstrip('.').lower()}.",
+                observation_ids=tuple(item.id for item in referenced[-8:]),
+                pattern_ids=(pattern.id,),
+                heuristic_guidance=heuristic_guidance,
+                required_capabilities=requirements,
+                operation_scope=tuple(recipe.operations),
+                primary_component=recipe.component,
+                deduplication_context=recipe.component,
+                failure_mechanism=pattern.failure_mechanism,
+                applicability_rationale=(
+                    f"{pattern.id} matches {recipe.component} and "
+                    f"{', '.join(sorted(set(recipe.operations) & operations))} on this target."
+                ),
+                prerequisites=prerequisites,
+                procedure=tuple(recipe.procedure),
+                variations=plan_variations((), budget=1),
+                expected_relationship=pattern.expected_behavior,
+                oracle=oracle.check,
+                oracle_provenance="catalog_rule",
+                oracle_uncertainty=oracle.uncertainty,
+                effort=recipe.effort,
+                expected_evidence=tuple(pattern.evidence),
+                authorization_constraints=(
+                    *pattern.safety,
+                    "Use the recorded target and operations; stop if the fixture needs extra permissions or setup.",
+                ),
+                score=min(92.0, (62 if state == "ready" else 42) + relevance * 0.26),
+                ranking_signals=(
+                    "direct catalog pattern matched structured target context",
+                    f"retrieval relevance={relevance:.1f}",
+                ),
+            )
+        )
+    if not candidates and not diagnostics:
+        diagnostics.add("no_relevant_knowledge")
+    return candidates, diagnostics
+
+
 class HypothesisPlanner:
     """Reusable service over the existing catalog engine and session observation records."""
 
@@ -433,12 +606,55 @@ class HypothesisPlanner:
         observation_candidates = []
         for candidate in candidates:
             reason = _candidate_scope_violation(candidate, observations, query)
+            cited = tuple(
+                item.observation
+                for item in observations
+                if item.id in candidate.observation_ids
+            )
+            capability_anchors = {
+                slug(value)
+                for item in cited
+                for value in (
+                    item.component,
+                    item.operation,
+                    item.subject if item.kind == "feature" else None,
+                )
+                if value
+            }
+            if any(
+                item.kind == "parent_child" and item.id in candidate.relationship_ids
+                for item in considered_relationships
+            ):
+                capability_anchors.add("hierarchical_relationships")
+            requirements = tuple(
+                sorted(
+                    capability_anchors.intersection(
+                        item.capability for item in query.context.capability_evidence
+                    )
+                )
+            )
+            gate, gate_reasons, _ = assess_capabilities(
+                requirements,
+                query.context.capability_evidence,
+                candidate.target_id or query.target_id,
+            )
+            if gate in {"incompatible", "out_of_scope"}:
+                scope_omitted.append((candidate.id, gate_reasons[0]))
+                continue
+            if gate == "conditional":
+                candidate = candidate.model_copy(
+                    update={
+                        "state": "conditional",
+                        "prerequisites": (*candidate.prerequisites, *gate_reasons),
+                    }
+                )
             if reason:
                 scope_omitted.append((candidate.id, reason))
             else:
                 observation_candidates.append(candidate)
         candidates = observation_candidates
         catalog_result = None
+        diagnostics = {"authorization_exclusions"} if scope_omitted else set()
         if self.catalog:
             taxonomy = self.catalog.retrieval.catalog.taxonomy
 
@@ -483,9 +699,38 @@ class HypothesisPlanner:
                     "detail": "detailed",
                 }
             )
-            catalog_result = self.catalog.generate_hypotheses(catalog_query)
-        if catalog_result:
+            if catalog_query.context.components and catalog_query.context.operations:
+                matches = self.catalog.retrieve_context(catalog_query)
+                direct, direct_diagnostics = _catalog_direct_candidates(
+                    self.catalog, catalog_query, matches, observations
+                )
+                candidates.extend(direct)
+                diagnostics.update(direct_diagnostics)
+            else:
+                matches = None
+                diagnostics.add("missing_application_context")
+            catalog_result = self.catalog.generate_hypotheses(
+                catalog_query, matches=matches
+            )
+            if not catalog_result.metadata.accepted:
+                diagnostics.add("no_eligible_combination_rules")
+            if catalog_result.diagnostics:
+                diagnostics.add("taxonomy_normalization")
+            if any(item.status == "out_of_scope" for item in catalog_result.rejections):
+                diagnostics.add("authorization_exclusions")
+            if any(item.status == "incompatible" for item in catalog_result.rejections):
+                diagnostics.add("incompatible_capabilities")
+        if catalog_result and self.catalog:
             for hypothesis in catalog_result.results:
+                if hypothesis.applicability in {"out_of_scope", "incompatible"}:
+                    diagnostics.add(
+                        "authorization_exclusions"
+                        if hypothesis.applicability == "out_of_scope"
+                        else "incompatible_capabilities"
+                    )
+                if hypothesis.applicability == "insufficient_context" and observations:
+                    diagnostics.add("missing_application_context")
+                    continue
                 detail = hypothesis.details
                 mechanism = detail.failure_mechanism if detail else hypothesis.statement
                 candidate_id = _identifier("catalog", mechanism, (), (hypothesis.id,))
@@ -497,6 +742,18 @@ class HypothesisPlanner:
                         state=_catalog_state(hypothesis.applicability),
                         objective=hypothesis.statement,
                         catalog_hypothesis_id=hypothesis.id,
+                        pattern_ids=hypothesis.sources.patterns,
+                        rule_id=hypothesis.sources.rule_id,
+                        required_capabilities=tuple(
+                            dict.fromkeys(
+                                capability
+                                for pattern_id in hypothesis.sources.patterns
+                                for capability in self.catalog.retrieval.get_pattern(
+                                    pattern_id
+                                ).applicability.required_capabilities
+                            )
+                        ),
+                        operation_scope=hypothesis.dimensions.operations,
                         deduplication_context="|".join(
                             (
                                 hypothesis.dimensions.condition,
@@ -557,7 +814,8 @@ class HypothesisPlanner:
                     else catalog_result.results
                 }
             )
-        if exclude_candidate_ids:
+        if any(item.id in exclude_candidate_ids for item in candidates):
+            diagnostics.add("previously_investigated")
             candidates = [
                 item for item in candidates if item.id not in exclude_candidate_ids
             ]
@@ -577,13 +835,29 @@ class HypothesisPlanner:
             else item
             for item in candidates
         ]
-        # A shared envelope makes the established catalog representation available intact.
+        # Prefer the grounded direct procedure over an equivalent authored composition.
+        direct_mechanisms = {
+            (item.target_id, item.failure_mechanism.casefold())
+            for item in candidates
+            if item.pattern_ids and item.rule_id is None
+        }
+        candidates = [
+            item
+            for item in candidates
+            if not (
+                item.rule_id
+                and (item.target_id, item.failure_mechanism.casefold())
+                in direct_mechanisms
+            )
+        ]
         unique: dict[
-            tuple[str, str, tuple[str, ...], tuple[str, ...]], InvestigationCandidate
+            tuple[str | None, str, str, tuple[str, ...], tuple[str, ...]],
+            InvestigationCandidate,
         ] = {}
         duplicates = 0
         for candidate in candidates:
             key = (
+                candidate.target_id,
                 re.sub(r"\W+", " ", candidate.failure_mechanism.casefold()).strip(),
                 candidate.deduplication_context,
                 candidate.observation_ids,
@@ -711,6 +985,7 @@ class HypothesisPlanner:
                 "Record one concrete feature, operation, observed state or value, or stated requirement with its evidence handle to enable meaningful investigation."
             )
         return HypothesisPlan(
+            diagnostics=tuple(sorted(diagnostics)),
             candidates=selected,
             session_revision=session_revision,
             ready=tuple(item.id for item in selected if item.state == "ready"),
@@ -856,7 +1131,10 @@ def generate_session_hypotheses(
         ):
             continue
         condition = item.observation.condition
-        if condition and condition.casefold().strip() in excluded_conditions:
+        if condition and (
+            condition.casefold().strip() in excluded_conditions
+            or (condition not in target.conditions and not target.discover_conditions)
+        ):
             continue
         scoped_observations.append(item)
     scoped_observation_ids = {item.id for item in scoped_observations}
@@ -904,9 +1182,10 @@ def generate_session_hypotheses(
             if set(relationship.observation_ids).issubset(target_observation_ids)
         )
         evidence = [
-            item
+            item.model_copy(update={"target": target.id})
             for item in query.context.capability_evidence
-            if item.target in {"", target.id}
+            if item.target == target.id
+            or (len(permitted_targets) == 1 and not item.target)
         ]
         for item in target_observations:
             observation = item.observation
@@ -929,35 +1208,106 @@ def generate_session_hypotheses(
                     provenance=observation.provenance,
                 )
             )
+        grounded = tuple(
+            item.observation
+            for item in target_observations
+            if item.observation.provenance in {"observed", "stated_requirement"}
+            and item.observation.capability_status
+            not in {"absent", "out_of_scope", "unknown", "inferred"}
+        )
+        observed_components = tuple(
+            dict.fromkeys(
+                item.component or item.subject
+                for item in grounded
+                if item.component or item.kind == "component"
+            )
+        )[:30]
+        observed_operations = tuple(
+            dict.fromkeys(
+                item.operation or item.subject
+                for item in grounded
+                if item.operation or item.kind == "operation"
+            )
+        )[:30]
+        observed_conditions = tuple(
+            dict.fromkeys(
+                item.condition or item.subject
+                for item in grounded
+                if item.condition or item.kind == "condition"
+            )
+        )[:30]
         scoped_target_query = scoped_query.model_copy(
             update={
                 "target_id": target.id,
                 "allowed_components": tuple(
                     sorted(
-                        set(target.components)
-                        & set(
-                            target.components
-                            if query.allowed_components is None
-                            else query.allowed_components
+                        (
+                            set(target.components)
+                            | (
+                                set(observed_components)
+                                if target.discover_components
+                                else set()
+                            )
+                        )
+                        & (
+                            set(query.allowed_components)
+                            if query.allowed_components is not None
+                            else set(target.components) | set(observed_components)
                         )
                     )
                 ),
                 "allowed_operations": tuple(
                     sorted(
-                        (
-                            set(target.operations)
-                            & set(
-                                target.operations
-                                if query.allowed_operations is None
-                                else query.allowed_operations
-                            )
+                        set(target.operations).intersection(
+                            target.operations
+                            if query.allowed_operations is None
+                            else query.allowed_operations
                         )
                         - excluded_operations
                     )
                 ),
+                "allowed_conditions": (
+                    query.allowed_conditions
+                    if target.discover_conditions
+                    else tuple(
+                        sorted(
+                            set(target.conditions).intersection(
+                                target.conditions
+                                if query.allowed_conditions is None
+                                else query.allowed_conditions
+                            )
+                        )
+                    )
+                ),
                 "context": scoped_query.context.model_copy(
                     update={
-                        "capability_evidence": tuple(evidence),
+                        "components": tuple(
+                            dict.fromkeys(
+                                (*query.context.components, *observed_components)
+                            )
+                        )[:40],
+                        "operations": tuple(
+                            dict.fromkeys(
+                                (*query.context.operations, *observed_operations)
+                            )
+                        )[:40],
+                        "conditions": tuple(
+                            dict.fromkeys(
+                                (*query.context.conditions, *observed_conditions)
+                            )
+                        )[:40],
+                        "observations": tuple(
+                            dict.fromkeys(
+                                (
+                                    *query.context.observations,
+                                    *(
+                                        item.detail or item.subject
+                                        for item in grounded[-24:]
+                                    ),
+                                )
+                            )
+                        )[-30:],
+                        "capability_evidence": tuple(evidence[-80:]),
                         "target": target.id,
                     }
                 ),
@@ -993,10 +1343,21 @@ def generate_session_hypotheses(
         query.max_generated,
         50,
     )
-    relationship_plan = planner.generate(
+    relationship_plan = HypothesisPlanner().generate(
         scoped_query,
         observations=tuple(scoped_observations),
-        relationships=scoped_relationships,
+        relationships=tuple(
+            item
+            for item in scoped_relationships
+            if len(
+                {
+                    record.observation.target
+                    for record in scoped_observations
+                    if record.id in item.observation_ids
+                }
+            )
+            > 1
+        ),
         authorization=authorization,
         session_revision=snapshot.session_revision,
         budget=budget,
@@ -1004,7 +1365,7 @@ def generate_session_hypotheses(
     )
     by_id = {item.id: item for plan in plans for item in plan.candidates}
     for candidate in relationship_plan.candidates:
-        if candidate.source != "catalog":
+        if candidate.target_id is None and candidate.relationship_ids:
             by_id.setdefault(candidate.id, candidate)
     ranked = sorted(
         by_id.values(),
@@ -1050,6 +1411,9 @@ def generate_session_hypotheses(
         )
     )
     return HypothesisPlan(
+        diagnostics=tuple(
+            sorted({code for plan in plans for code in plan.diagnostics})
+        ),
         candidates=candidates,
         session_revision=snapshot.session_revision,
         ready=tuple(item.id for item in candidates if item.state == "ready"),

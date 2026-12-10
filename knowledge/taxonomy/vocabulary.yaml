@@ -79,6 +79,8 @@ operations:
   delete: Delete
   submit: Submit
   cancel: Cancel
+  edit_draft: Edit non-persistent UI draft
+  discard_draft: Discard non-persistent UI draft
   approve: Approve
   reject: Reject
   search: Search

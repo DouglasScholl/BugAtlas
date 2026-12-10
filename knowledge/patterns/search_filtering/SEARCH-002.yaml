@@ -29,6 +29,16 @@ applicability:
   - dependent_values
   domains:
   - generic_web
+  direct:
+    component: pagination
+    operations:
+    - navigate
+    - filter
+    effort: medium
+    procedure:
+    - Use an existing later page and an authorized filter that returns fewer than one page.
+    - Compare the resulting page position and row IDs with a fresh query using the same filter.
+
 signals:
 - Page two is empty although the narrowed view has known matches.
 hypotheses:
