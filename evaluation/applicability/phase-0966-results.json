@@ -1,0 +1,143 @@
+{
+  "catalog": {
+    "build_ms": 34.936,
+    "cases": {
+      "incomplete_history": {
+        "expected_rank": 1,
+        "incompatible_retrieval_matches_after": 0,
+        "new_pattern_matches_before": [
+          "DATA-013",
+          "RECOV-012",
+          "DATA-014",
+          "DATA-016",
+          "RULE-011"
+        ],
+        "planning_median_ms": 0.109,
+        "prerequisites_after": {
+          "DATA-013": "conditional",
+          "DATA-014": "conditional",
+          "DATA-016": "conditional",
+          "RECOV-012": "conditional",
+          "RULE-011": "conditional"
+        },
+        "response_bytes_after": 6506,
+        "response_bytes_ungated_current_schema": 6506,
+        "unresolved_prerequisite_matches_after": 5,
+        "warm_search_median_ms": 66.838
+      },
+      "negative_no_protected_settings": {
+        "expected_rank": null,
+        "incompatible_retrieval_matches_after": 1,
+        "new_pattern_matches_before": [
+          "ROLE-008"
+        ],
+        "planning_median_ms": 13.731,
+        "prerequisites_after": {
+          "ROLE-008": "incompatible"
+        },
+        "response_bytes_after": 6267,
+        "response_bytes_ungated_current_schema": 6143,
+        "unresolved_prerequisite_matches_after": 0,
+        "warm_search_median_ms": 35.065
+      },
+      "negative_no_scheduler": {
+        "expected_rank": null,
+        "incompatible_retrieval_matches_after": 2,
+        "new_pattern_matches_before": [
+          "ROLE-008",
+          "RULE-012"
+        ],
+        "planning_median_ms": 13.572,
+        "prerequisites_after": {
+          "ROLE-008": "incompatible",
+          "RULE-012": "incompatible"
+        },
+        "response_bytes_after": 6666,
+        "response_bytes_ungated_current_schema": 6422,
+        "unresolved_prerequisite_matches_after": 0,
+        "warm_search_median_ms": 42.31
+      },
+      "positive_audit": {
+        "expected_rank": 2,
+        "incompatible_retrieval_matches_after": 0,
+        "new_pattern_matches_before": [
+          "DATA-013",
+          "DATA-016",
+          "DATA-014",
+          "RULE-011",
+          "ROLE-008"
+        ],
+        "planning_median_ms": 14.545,
+        "prerequisites_after": {
+          "DATA-013": "satisfied",
+          "DATA-014": "satisfied",
+          "DATA-016": "conditional",
+          "ROLE-008": "satisfied",
+          "RULE-011": "satisfied"
+        },
+        "response_bytes_after": 6743,
+        "response_bytes_ungated_current_schema": 6612,
+        "unresolved_prerequisite_matches_after": 1,
+        "warm_search_median_ms": 64.188
+      },
+      "positive_protected": {
+        "expected_rank": 1,
+        "incompatible_retrieval_matches_after": 0,
+        "new_pattern_matches_before": [
+          "ROLE-007",
+          "RECOV-012",
+          "DATA-016",
+          "RULE-011",
+          "DATA-015"
+        ],
+        "planning_median_ms": 14.586,
+        "prerequisites_after": {
+          "DATA-015": "conditional",
+          "DATA-016": "satisfied",
+          "RECOV-012": "conditional",
+          "ROLE-007": "satisfied",
+          "RULE-011": "satisfied"
+        },
+        "response_bytes_after": 6631,
+        "response_bytes_ungated_current_schema": 6549,
+        "unresolved_prerequisite_matches_after": 2,
+        "warm_search_median_ms": 63.077
+      },
+      "positive_recurrence": {
+        "expected_rank": 1,
+        "incompatible_retrieval_matches_after": 0,
+        "new_pattern_matches_before": [
+          "STATE-013",
+          "RECOV-011"
+        ],
+        "planning_median_ms": 13.583,
+        "prerequisites_after": {
+          "RECOV-011": "satisfied",
+          "STATE-013": "satisfied"
+        },
+        "response_bytes_after": 6063,
+        "response_bytes_ungated_current_schema": 6002,
+        "unresolved_prerequisite_matches_after": 0,
+        "warm_search_median_ms": 63.567
+      }
+    },
+    "heuristics": 26,
+    "index_bytes": 446464,
+    "patterns": 114
+  },
+  "measurement_note": "Fictional synthetic cases. Ungated response bytes are measured with the current response schema and are not the historical pre-gate response size. Serialized byte counts are not token counts or savings.",
+  "synthetic_scale": {
+    "1000": {
+      "build_ms": 165.507,
+      "index_bytes": 2641920,
+      "patterns": 1000,
+      "warm_search_median_ms": 474.549
+    },
+    "500": {
+      "build_ms": 95.698,
+      "index_bytes": 1404928,
+      "patterns": 500,
+      "warm_search_median_ms": 221.532
+    }
+  }
+}

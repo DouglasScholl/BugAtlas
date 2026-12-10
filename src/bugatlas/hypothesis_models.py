@@ -4,7 +4,7 @@ from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 
-from .context import Detail, Query
+from .context import CapabilityEvidence, Detail, Query
 from .knowledge.models import Cost, Fact, Oracle, Risk, RuleID
 
 Origin = Literal[
@@ -34,6 +34,9 @@ class HypothesisQuery(BaseModel):
     entity: Annotated[str, StringConstraints(strip_whitespace=True, max_length=150)] = (
         ""
     )
+    target_id: Annotated[
+        str, StringConstraints(strip_whitespace=True, max_length=150)
+    ] = ""
     allowed_components: BoundedTerms | None = None
     allowed_operations: BoundedTerms | None = None
     allowed_conditions: BoundedTerms | None = None
@@ -58,6 +61,7 @@ class Compatibility(BaseModel):
     reasons: tuple[str, ...] = ()
     missing: tuple[str, ...] = ()
     signals: tuple[Signal, ...] = ()
+    capability_evidence: tuple[CapabilityEvidence, ...] = ()
 
 
 class Dimensions(BaseModel):

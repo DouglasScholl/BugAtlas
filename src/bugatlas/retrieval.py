@@ -9,10 +9,13 @@ from pydantic import BaseModel, Field
 
 from .context import (
     DIMENSIONS,
+    CapabilityEvidence,
+    CapabilityGateStatus,
     Facets,
     Kind,
     Query,
     SearchInputError,
+    assess_capabilities,
     normalize,
     tokens,
     unrecognized_terms,
@@ -55,6 +58,9 @@ class Match(BaseModel):
     description: str
     score: float
     applicability: Applicability
+    prerequisite_status: CapabilityGateStatus = "not_defined"
+    missing_capabilities: tuple[str, ...] = ()
+    capability_evidence: tuple[CapabilityEvidence, ...] = ()
     rationale: str
     matched: Facets | None = None
     lexical_signals: tuple[str, ...] | None = None
@@ -306,6 +312,24 @@ class Retrieval:
                 if isinstance(entry, DefectPattern)
                 else ", ".join(entry.compatible_categories)
             )
+            prerequisite_status: CapabilityGateStatus = "not_defined"
+            prerequisite_reasons: tuple[str, ...] = ()
+            missing_capabilities: tuple[str, ...] = ()
+            if isinstance(entry, DefectPattern):
+                prerequisite_status, prerequisite_reasons, missing_capabilities = (
+                    assess_capabilities(
+                        tuple(entry.applicability.required_capabilities),
+                        query.capability_evidence,
+                        query.target,
+                    )
+                )
+            capability_evidence = tuple(
+                item
+                for item in query.capability_evidence
+                if isinstance(entry, DefectPattern)
+                and item.capability in entry.applicability.required_capabilities
+                and item.target == query.target
+            )
             matches.append(
                 Match(
                     id=key,
@@ -316,6 +340,9 @@ class Retrieval:
                     else _compact(entry.description),
                     score=round(sum(contributions.values()), 4),
                     applicability=status,
+                    prerequisite_status=prerequisite_status,
+                    missing_capabilities=missing_capabilities,
+                    capability_evidence=capability_evidence,
                     rationale=(
                         "Strongest signals: "
                         + (
@@ -323,7 +350,12 @@ class Retrieval:
                             if signals
                             else "no direct contextual match"
                         )
-                        + f"; applicability is {status}."
+                        + f"; retrieval applicability is {status}; prerequisites are {prerequisite_status}."
+                        + (
+                            " " + " ".join(prerequisite_reasons)
+                            if prerequisite_reasons
+                            else ""
+                        )
                     ),
                     matched=matched if detailed else None,
                     lexical_signals=tuple(

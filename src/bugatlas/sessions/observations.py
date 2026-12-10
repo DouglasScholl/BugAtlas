@@ -91,6 +91,15 @@ class ObservationDraft(Record):
         "condition",
         "note",
     ] = "note"
+    capability_status: (
+        Literal[
+            "observed", "documented", "inferred", "absent", "unknown", "out_of_scope"
+        ]
+        | None
+    ) = Field(
+        default=None,
+        description="Optional applicability evidence for a feature observation; this does not grant execution authorization.",
+    )
     subject: Label
     detail: Text | None = None
     target: Label | None = None
@@ -111,6 +120,10 @@ class ObservationDraft(Record):
     def inferred_confidence(self) -> ObservationDraft:
         if self.provenance == "inferred" and self.confidence is None:
             raise ValueError("Inferred observations require a confidence level.")
+        if self.capability_status is not None and self.kind != "feature":
+            raise ValueError("Capability status is only valid on feature observations.")
+        if self.capability_status == "inferred" and self.confidence is None:
+            raise ValueError("Inferred capability status requires a confidence level.")
         return self
 
 

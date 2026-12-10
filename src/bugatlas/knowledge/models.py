@@ -60,6 +60,7 @@ class Applicability(KnowledgeModel):
     operations: Terms
     conditions: Terms
     domains: list[Slug] = Field(default_factory=list, max_length=12)
+    required_capabilities: list[Slug] = Field(default_factory=list, max_length=12)
 
 
 class Oracle(KnowledgeModel):

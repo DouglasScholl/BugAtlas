@@ -39,6 +39,9 @@ applicability:
   - invalid_transition
   domains:
   - generic_web
+  required_capabilities:
+  - parent_lifecycle_operation
+
 signals:
 - A dependent relationship or reservation remains active after its parent was removed, merged, or cancelled
   contrary to contract.

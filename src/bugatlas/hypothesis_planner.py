@@ -9,7 +9,7 @@ from typing import Literal, Protocol
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from .context import ALIASES, slug
+from .context import ALIASES, CapabilityEvidence, CapabilityStatus, slug
 from .heuristic_engine import HeuristicEngine
 from .hypothesis_models import (
     Applicability,
@@ -54,6 +54,7 @@ class InvestigationCandidate(BaseModel):
     id: str
     strategy: InvestigationStrategy = "explore_functionality"
     parent_candidate_id: str | None = None
+    target_id: str | None = None
     source: CandidateSource
     state: CandidateState
     objective: str
@@ -253,6 +254,11 @@ def _relationship_candidates(
             InvestigationCandidate(
                 id=_identifier("relationship", relationship.kind, ids, rel_ids),
                 source="relationship",
+                target_id=(
+                    next(iter({item.observation.target for item in cited}))
+                    if len({item.observation.target for item in cited}) == 1
+                    else None
+                ),
                 state=state,
                 objective=f"Explore whether the observed {relationship.kind.replace('_', ' ')} relationship remains consistent.",
                 observation_ids=ids,
@@ -308,6 +314,11 @@ def _invariant_candidate(
     relationships: tuple[Relationship, ...],
 ) -> InvestigationCandidate:
     state: CandidateState = item.applicability
+    target_ids = {
+        observation.observation.target
+        for observation in observations
+        if observation.id in item.observation_ids and observation.observation.target
+    }
     variation_dimensions = tuple(
         dimension
         for observation in observations
@@ -349,6 +360,7 @@ def _invariant_candidate(
             item.relationship_ids,
         ),
         source="invariant",
+        target_id=next(iter(target_ids)) if len(target_ids) == 1 else None,
         state=state,
         objective=item.objective,
         observation_ids=item.observation_ids,
@@ -481,6 +493,7 @@ class HypothesisPlanner:
                     InvestigationCandidate(
                         id=candidate_id,
                         source="catalog",
+                        target_id=query.target_id or None,
                         state=_catalog_state(hypothesis.applicability),
                         objective=hypothesis.statement,
                         catalog_hypothesis_id=hypothesis.id,
@@ -871,7 +884,116 @@ def generate_session_hypotheses(
         ),
         "The fixed session charter and exclusions govern every action; this plan cannot expand them.",
     )
-    return planner.generate(
+    provenance_status: dict[str, CapabilityStatus] = {
+        "observed": "observed",
+        "stated_requirement": "documented",
+        "inferred": "inferred",
+        "hypothesis": "unknown",
+        "unknown": "unknown",
+        "excluded": "out_of_scope",
+    }
+    plans: list[HypothesisPlan] = []
+    for target in permitted_targets:
+        target_observations = tuple(
+            item for item in scoped_observations if item.observation.target == target.id
+        )
+        target_observation_ids = {item.id for item in target_observations}
+        target_relationships = tuple(
+            relationship
+            for relationship in scoped_relationships
+            if set(relationship.observation_ids).issubset(target_observation_ids)
+        )
+        evidence = [
+            item
+            for item in query.context.capability_evidence
+            if item.target in {"", target.id}
+        ]
+        for item in target_observations:
+            observation = item.observation
+            if observation.kind != "feature":
+                continue
+            capability = slug(observation.subject)
+            if not re.fullmatch(r"[a-z][a-z0-9]*(?:_[a-z0-9]+)*", capability):
+                continue
+            status = observation.capability_status or provenance_status.get(
+                observation.provenance
+            )
+            if status is None:
+                continue
+            evidence.append(
+                CapabilityEvidence(
+                    capability=capability,
+                    status=status,
+                    target=target.id,
+                    confidence=observation.confidence,
+                    provenance=observation.provenance,
+                )
+            )
+        scoped_target_query = scoped_query.model_copy(
+            update={
+                "target_id": target.id,
+                "allowed_components": tuple(
+                    sorted(
+                        set(target.components)
+                        & set(
+                            target.components
+                            if query.allowed_components is None
+                            else query.allowed_components
+                        )
+                    )
+                ),
+                "allowed_operations": tuple(
+                    sorted(
+                        (
+                            set(target.operations)
+                            & set(
+                                target.operations
+                                if query.allowed_operations is None
+                                else query.allowed_operations
+                            )
+                        )
+                        - excluded_operations
+                    )
+                ),
+                "context": scoped_query.context.model_copy(
+                    update={
+                        "capability_evidence": tuple(evidence),
+                        "target": target.id,
+                    }
+                ),
+            }
+        )
+        plans.append(
+            planner.generate(
+                scoped_target_query,
+                observations=target_observations,
+                relationships=target_relationships,
+                authorization=authorization,
+                session_revision=snapshot.session_revision,
+                budget=budget,
+                exclude_candidate_ids=exclude_candidate_ids,
+            )
+        )
+    if not plans:
+        return planner.generate(
+            scoped_query,
+            observations=tuple(scoped_observations),
+            relationships=scoped_relationships,
+            authorization=authorization,
+            session_revision=snapshot.session_revision,
+            budget=budget,
+            exclude_candidate_ids=exclude_candidate_ids,
+        )
+    if len(plans) == 1:
+        return plans[0]
+
+    cap = min(
+        max(budget if budget is not None else query.limit, 1),
+        query.limit,
+        query.max_generated,
+        50,
+    )
+    relationship_plan = planner.generate(
         scoped_query,
         observations=tuple(scoped_observations),
         relationships=scoped_relationships,
@@ -879,4 +1001,83 @@ def generate_session_hypotheses(
         session_revision=snapshot.session_revision,
         budget=budget,
         exclude_candidate_ids=exclude_candidate_ids,
+    )
+    by_id = {item.id: item for plan in plans for item in plan.candidates}
+    for candidate in relationship_plan.candidates:
+        if candidate.source != "catalog":
+            by_id.setdefault(candidate.id, candidate)
+    ranked = sorted(
+        by_id.values(),
+        key=lambda item: (
+            -item.score,
+            item.source,
+            item.failure_mechanism.casefold(),
+            item.id,
+        ),
+    )
+    selected: list[InvestigationCandidate] = []
+    merge_omitted: list[tuple[str, str]] = []
+    remaining_bytes = MAX_PLAN_BYTES
+    for index, candidate in enumerate(ranked):
+        if len(selected) >= cap:
+            merge_omitted.extend(
+                (
+                    item.id,
+                    "omitted by the merged max_generated/limit/budget bound",
+                )
+                for item in ranked[index:]
+            )
+            break
+        candidate_size = len(candidate.model_dump_json().encode())
+        if candidate_size > remaining_bytes:
+            merge_omitted.extend(
+                (
+                    item.id,
+                    "omitted because merged candidates reached the 192 KiB payload bound",
+                )
+                for item in ranked[index:]
+            )
+            break
+        selected.append(candidate)
+        remaining_bytes -= candidate_size
+    candidates = tuple(selected)
+    merged_omitted = tuple(
+        dict.fromkeys(
+            (
+                *(item for plan in plans for item in plan.omitted),
+                *merge_omitted,
+            )
+        )
+    )
+    return HypothesisPlan(
+        candidates=candidates,
+        session_revision=snapshot.session_revision,
+        ready=tuple(item.id for item in candidates if item.state == "ready"),
+        conditional=tuple(
+            item.id for item in candidates if item.state == "conditional"
+        ),
+        context_discovery=tuple(
+            item.id for item in candidates if item.state == "context_discovery"
+        ),
+        inapplicable=tuple(
+            (item.id, item.applicability_rationale)
+            for item in candidates
+            if item.state == "inapplicable"
+        ),
+        omitted=merged_omitted,
+        context_suggestions=tuple(
+            dict.fromkeys(
+                suggestion for plan in plans for suggestion in plan.context_suggestions
+            )
+        ),
+        catalog_result=None,
+        invariant_count=sum(item.source == "invariant" for item in by_id.values()),
+        relationship_count=sum(
+            item.source == "relationship" for item in by_id.values()
+        ),
+        duplicate_count=sum(
+            plan.duplicate_count for plan in (*plans, relationship_plan)
+        ),
+        truncated=any(plan.truncated for plan in (*plans, relationship_plan))
+        or bool(merge_omitted),
     )

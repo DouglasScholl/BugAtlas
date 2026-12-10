@@ -38,6 +38,9 @@ applicability:
   domains:
   - generic_web
   - saas
+  required_capabilities:
+  - owner_scoped_records
+
 signals:
 - A synthetic marker belonging only to an out-of-scope record appears in an ordinary list, search result,
   report, export, detail view, or known supported route.

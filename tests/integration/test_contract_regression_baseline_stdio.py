@@ -281,9 +281,9 @@ def test_imp037_publishes_compact_spontaneous_registration_contract(
                     )
             assert historical_total == 33_649
             assert historical_total - previous_total == 1_596
-            assert current_total == 33_944
-            assert current_total - historical_total == 295
-            assert current_total < 34_000
+            assert current_total == 34_534
+            assert current_total - historical_total == 885
+            assert current_total < 35_000
 
             start_schema = tools["start_exploration"].inputSchema
             serialized = json.dumps(start_schema)

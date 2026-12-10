@@ -41,6 +41,9 @@ applicability:
   - large_data_sets
   domains:
   - generic_web
+  required_capabilities:
+  - resource_lifecycle_management
+
 signals:
 - A completed, cancelled, replaced, or rotated synthetic operation leaves an associated resource active
   or present beyond the documented cleanup boundary.

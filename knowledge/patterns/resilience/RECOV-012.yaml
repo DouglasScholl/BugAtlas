@@ -39,6 +39,9 @@ applicability:
   - slow_response
   domains:
   - generic_web
+  required_capabilities:
+  - dependent_background_operation
+
 signals:
 - Applying an unchanged synthetic configuration disrupts a dependent operation or regresses its documented
   readiness state.

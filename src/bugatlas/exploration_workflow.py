@@ -164,6 +164,15 @@ class WorkflowObservation(Contract):
         "condition",
         "note",
     ] = "note"
+    capability_status: (
+        Literal[
+            "observed", "documented", "inferred", "absent", "unknown", "out_of_scope"
+        ]
+        | None
+    ) = Field(
+        default=None,
+        description="Optional applicability evidence for a feature observation; it does not authorize execution.",
+    )
     subject: Term
     detail: Text | None = None
     target: Term | None = Field(
@@ -745,6 +754,7 @@ def _observations(value: ObservationInput, scope: SessionScope) -> ObservationBa
             ObservationDraft(
                 key=item.key,
                 kind=item.kind,
+                capability_status=item.capability_status,
                 subject=item.subject,
                 detail=item.detail,
                 target=target_by_label.get(slug(item.target)) if item.target else None,

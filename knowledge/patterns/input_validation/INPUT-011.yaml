@@ -34,6 +34,9 @@ applicability:
   - empty_data
   domains:
   - generic_web
+  required_capabilities:
+  - invalid_input_handling
+
 signals:
 - A value known from the contract to be invalid ends in an internal failure rather than the defined validation
   result.

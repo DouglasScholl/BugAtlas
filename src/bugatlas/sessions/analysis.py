@@ -5,9 +5,9 @@ import json
 import re
 from collections import Counter, defaultdict
 from datetime import datetime
-from typing import Literal
+from typing import Literal, cast
 
-from ..context import Query, slug
+from ..context import CapabilityEvidence, CapabilityStatus, Query, slug
 from ..heuristic_engine import HeuristicEngine
 from ..hypothesis_models import HypothesisQuery
 from ..knowledge.models import Cost, RiskLevel
@@ -589,14 +589,58 @@ def _catalog_signals(
                     }
                 )
             )
+            capability_evidence: list[CapabilityEvidence] = []
+            provenance_status: dict[str, CapabilityStatus] = {
+                "observed": "observed",
+                "stated_requirement": "documented",
+                "inferred": "inferred",
+                "unknown": "unknown",
+                "hypothesis": "unknown",
+                "excluded": "out_of_scope",
+            }
+            for record in bundle.observations:
+                observation = record.document.get("observation", {})
+                if (
+                    not isinstance(observation, dict)
+                    or observation.get("kind") != "feature"
+                    or observation.get("target") != target
+                ):
+                    continue
+                capability = slug(str(observation.get("subject", "")))
+                if not re.fullmatch(r"[a-z][a-z0-9]*(?:_[a-z0-9]+)*", capability):
+                    continue
+                status = observation.get("capability_status") or provenance_status.get(
+                    observation.get("provenance", "")
+                )
+                if status not in {
+                    "observed",
+                    "documented",
+                    "inferred",
+                    "absent",
+                    "unknown",
+                    "out_of_scope",
+                }:
+                    continue
+                capability_evidence.append(
+                    CapabilityEvidence(
+                        capability=capability,
+                        status=cast(CapabilityStatus, status),
+                        target=target,
+                        confidence=observation.get("confidence"),
+                        provenance=str(observation.get("provenance", "")),
+                    )
+                )
             query = Query(
                 components=components,
                 operations=operations,
                 conditions=conditions,
+                capability_evidence=tuple(capability_evidence),
+                target=target,
                 limit=5,
                 diversify=False,
             )
             patterns = retrieval.search_patterns(query).results
+            discovery_added = False
             for opportunity in options:
                 surface = opportunity.surface
                 for match in patterns:
@@ -609,7 +653,39 @@ def _catalog_signals(
                             or surface.condition in applies.conditions
                         )
                     ):
-                        pattern_signals[opportunity.id] = (match.score, match.id)
+                        if match.prerequisite_status in {"satisfied", "not_defined"}:
+                            pattern_signals[opportunity.id] = (match.score, match.id)
+                        elif (
+                            match.prerequisite_status == "conditional"
+                            and match.missing_capabilities
+                            and not discovery_added
+                        ):
+                            target_record = next(
+                                (
+                                    item
+                                    for item in bundle.session.scope.targets
+                                    if item.id == target
+                                ),
+                                None,
+                            )
+                            if target_record is not None:
+                                proposals.append(
+                                    _recommendation(
+                                        "discover",
+                                        "Confirm relevant application capabilities before selecting a specific catalog investigation.",
+                                        discovery_targets=(target_record,),
+                                        uncertainty=tuple(
+                                            f"Capability {name} is unknown or inferred for this target."
+                                            for name in match.missing_capabilities
+                                        ),
+                                        known_gaps=(
+                                            f"Applicability of {match.id} is unresolved.",
+                                        ),
+                                        cost="low",
+                                        relevance=match.score,
+                                    )
+                                )
+                                discovery_added = True
                         break
             if planner is None or not allow_hypotheses or not conditions:
                 continue

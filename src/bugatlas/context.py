@@ -1,11 +1,13 @@
 """Public query contracts and deterministic normalization."""
 
+from __future__ import annotations
+
 import re
 import unicodedata
 from difflib import get_close_matches
 from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from .knowledge.models import Taxonomy
 
@@ -83,6 +85,102 @@ class Application(BaseModel):
     description: ShortText = ""
 
 
+CapabilityStatus = Literal[
+    "observed", "documented", "inferred", "absent", "unknown", "out_of_scope"
+]
+
+
+class CapabilityEvidence(BaseModel):
+    """Target-scoped evidence about an application capability, separate from authorization."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    capability: Annotated[
+        str,
+        Field(min_length=1, max_length=100, pattern=r"^[a-z][a-z0-9]*(?:_[a-z0-9]+)*$"),
+    ]
+    status: CapabilityStatus
+    target: Annotated[str, Field(max_length=150)] = ""
+    confidence: Literal["low", "medium", "high"] | None = None
+    provenance: Annotated[str, Field(max_length=200)] = ""
+
+    @model_validator(mode="after")
+    def inferred_requires_confidence(self) -> CapabilityEvidence:
+        if self.status == "inferred" and self.confidence is None:
+            raise ValueError("Inferred capability evidence requires confidence.")
+        return self
+
+
+CapabilityGateStatus = Literal[
+    "satisfied", "conditional", "incompatible", "out_of_scope", "not_defined"
+]
+
+
+def assess_capabilities(
+    required: tuple[str, ...],
+    evidence: tuple[CapabilityEvidence, ...],
+    target: str,
+) -> tuple[CapabilityGateStatus, tuple[str, ...], tuple[str, ...]]:
+    """Evaluate prerequisites independently from lexical or category relevance."""
+    if not required:
+        return "not_defined", (), ()
+    statuses: list[CapabilityStatus] = []
+    reasons: list[str] = []
+    missing: list[str] = []
+    for capability in required:
+        matches = tuple(
+            item
+            for item in evidence
+            if item.capability == capability and item.target == target
+        )
+        grounded = {
+            item.status
+            for item in matches
+            if item.status in {"observed", "documented", "absent"}
+        }
+        status: CapabilityStatus
+        if "out_of_scope" in {item.status for item in matches}:
+            status = "out_of_scope"
+            reasons.append(
+                f"Required capability {capability} is outside the supplied scope."
+            )
+        elif "absent" in grounded and grounded.intersection({"observed", "documented"}):
+            status = "unknown"
+            reasons.append(
+                f"Conflicting evidence for {capability}; confirm the capability for this target."
+            )
+            missing.append(capability)
+        elif "absent" in grounded:
+            status = "absent"
+            reasons.append(
+                f"Required capability {capability} is explicitly absent for this target."
+            )
+        elif grounded.intersection({"observed", "documented"}):
+            status = "observed" if "observed" in grounded else "documented"
+        elif "inferred" in {item.status for item in matches}:
+            status = "inferred"
+            reasons.append(
+                f"Required capability {capability} is inferred and needs confirmation."
+            )
+            missing.append(capability)
+        else:
+            status = "unknown"
+            reasons.append(
+                f"Required capability {capability} is not established for this target."
+            )
+            missing.append(capability)
+        statuses.append(status)
+    if "out_of_scope" in statuses:
+        outcome: CapabilityGateStatus = "out_of_scope"
+    elif "absent" in statuses:
+        outcome = "incompatible"
+    elif "unknown" in statuses or "inferred" in statuses:
+        outcome = "conditional"
+    else:
+        outcome = "satisfied"
+    return outcome, tuple(reasons), tuple(missing)
+
+
 class Query(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True)
 
@@ -110,6 +208,10 @@ class Query(BaseModel):
     origins: dict[str, Literal["observed", "specified", "inferred", "unknown"]] = Field(
         default_factory=dict
     )
+    capability_evidence: Annotated[
+        tuple[CapabilityEvidence, ...], Field(max_length=80)
+    ] = ()
+    target: Annotated[str, Field(max_length=150)] = ""
 
 
 def clean(value: str) -> str:

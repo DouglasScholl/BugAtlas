@@ -14,6 +14,17 @@
 
 The GitHub repository must stay private until the project owner explicitly authorizes publication. See [project state](PROJECT_STATE.md) for progress and the [task board](agents/TASKS.md) for work that can be claimed.
 
+## Current product priorities
+
+BugAtlas's primary mission is effective and efficient exploratory software testing.
+Prioritize defect-discovery effectiveness, contextual relevance, investigation depth,
+evidence quality, false-positive reduction, token and interaction efficiency, and
+validation with real agents. After Phase 09.6.7, use an empirical test-measure-correct
+cycle before adding speculative capabilities. Defer Inspector, graphical UI,
+multi-agent orchestration, Knowledge Packs and continuous monitoring until practical
+testing results justify them. Preserve existing benchmark-readiness requirements and
+outstanding Pilot 05 dependencies; this reprioritization does not waive either gate.
+
 ## Phase 09.4 — Pilot hardening
 
 | Subphase | Milestone | Scope |
@@ -113,8 +124,8 @@ IMP-042 real-client validation remain separate follow-up phases.
 | 09.6.2 | Automated Curation | **Complete at the mining stage.** Candidate consistency, taxonomy and automated semantic distinctness reviews were recorded. No independent human QA review was performed. |
 | 09.6.3 | Knowledge Mining and Persistence | **Complete.** A 200-title run was persisted before the following run; its summaries used generic content only. |
 | 09.6.4 | Incremental Knowledge Mining | **Complete.** Twenty batches processed 1,000 titles and persisted candidates incrementally. The total across runs is 1,230; unique titles across runs remain unknown. See the approved `progress.json` and the integration report. |
-| 09.6.5 | Catalog Integration and Validation | **Local implementation complete; review pending.** Twelve new patterns and 15 enrichments across 13 entries were integrated; no heuristics or taxonomy terms were added. Validation evidence and limitations are in [TASK-044](agents/TASKS.md#task-044--phase-0965-catalog-integration-and-validation) and the [report](KNOWLEDGE_CATALOG_EXPANSION.md). |
-| 09.6.6 | Contextual Applicability Gate | **Not started.** Prepare a gate that distinguishes observed, documented, absent and unknown application capabilities; verifies pattern prerequisites before actionable investigation selection; reuses observations, relationships, invariants and planner structures; suppresses hypotheses for confirmed incompatible functionality; performs bounded context discovery for unknown functionality; and reconsiders applicability when new application context arrives. Evaluate cross-domain relevance, catalogs at multiple sizes, unnecessary recommendations and contextual response overhead. Preserve spontaneous discovery, exploratory creativity and explicit authorization boundaries. Do not implement this in Phase 09.6.5. |
+| 09.6.5 | Catalog Integration and Validation | **Merged.** PR #47 integrated 12 new pattern hypotheses and 15 enrichments across 13 entries; no heuristics or taxonomy terms were added. Validation evidence and limitations are in [TASK-044](agents/TASKS.md#task-044--phase-0965-catalog-integration-and-validation) and the [report](KNOWLEDGE_CATALOG_EXPANSION.md). |
+| 09.6.6 | Contextual Applicability Gate | **Implemented and locally validated.** Pattern prerequisites remain separate from retrieval relevance; target-scoped evidence distinguishes observed, documented, inferred, absent, unknown and out-of-scope. Session observations, relationships and planner structures are reused; confirmed incompatible hypotheses are not selected, and relevant unknown functionality can produce bounded discovery. Fictional cross-domain cases and synthetic catalogs of 114, 500 and 1,000 patterns were measured. See [TASK-045](agents/TASKS.md#task-045--contextual-applicability-gate) and [evaluation](CONTEXTUAL_APPLICABILITY.md). Preserve spontaneous discovery, exploratory creativity and explicit authorization boundaries. |
 | 09.6.7 | Integrated Validation and Release Readiness | **Not started.** Follow 09.6.6 with integrated regression, distribution and release-readiness validation. Pilot 05 and formal benchmark gates remain outstanding and are not part of this catalog integration. |
 
 Candidate counts are hypotheses and not quotas. The approved files report 12 proposed patterns, zero proposed heuristics, 15 enrichment hypotheses for 13 entries and four already-covered hypotheses. Mining processed 1,230 titles across multiple runs without establishing cross-run uniqueness. The catalog changes do not demonstrate improved real-world defect discovery. Do not start Pilot 05 or the formal comparative benchmark under this phase.

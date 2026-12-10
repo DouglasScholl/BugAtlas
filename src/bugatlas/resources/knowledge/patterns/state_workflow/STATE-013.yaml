@@ -33,6 +33,9 @@ applicability:
   - slow_response
   domains:
   - generic_web
+  required_capabilities:
+  - recurring_schedule
+
 signals:
 - The current occurrence reaches its documented terminal success state, but the expected next occurrence
   is absent after the scheduling interval.
