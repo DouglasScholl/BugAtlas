@@ -58,6 +58,7 @@ Use the [checkpoint template](../../templates/CHECKPOINT.md) after planning, fun
 | TASK-043 | [Independent browser call accounting](#task-043--independent-browser-call-accounting-checkpoint) | `feat/phase-09-4-10-9b-browser-accounting` | 2026-12-10 |
 | TASK-044 | [Phase 09.6.5 catalog integration and validation](#task-044--phase-0965-catalog-integration-and-validation-checkpoint) | `feat/phase-09-6-5-catalog-expansion` | 2026-12-10 |
 | TASK-045 | [Phase 09.6.6 contextual applicability gate](#task-045--phase-0966-contextual-applicability-gate-checkpoint) | `feat/TASK-045-contextual-applicability` | 2026-12-10 |
+| TASK-046 | [Phase 09.6.7 practical readiness](#task-046--phase-0967-practical-readiness-checkpoint) | `docs/TASK-046-phase-09-6-7` | 2026-12-10 |
 
 Record the full SHA and branch availability. Describe staged and unstaged changes and worktree access. Publish the checkpoint on the authorized branch or in the official tracker. If a session stops unexpectedly, recover the most recent accessible checkpoint using the [protocol](PROTOCOL.md).
 
@@ -614,3 +615,15 @@ Record the full SHA and branch availability. Describe staged and unstaged change
 - Boundaries — synthetic results only; no autonomous agents, real apps or defect discovery tested. Pilot 05 remains pending; formal benchmark remains NO-GO; Phase 09.6.7 remains not started.
 - Delivery — Conventional Commits `2e42ab7` (implementation), `fec1f28`/`3e1b979` (handoff) and `9eb9578` (review fixes) are pushed to `feat/TASK-045-contextual-applicability`; [PR #48](https://github.com/DouglasScholl/BugAtlas/pull/48) is open against `main`, mergeable, with no hosted status checks reported. Both automated review threads are resolved; independent human review remains pending.
 - Next — obtain independent review; do not merge before review. Stop after Phase 09.6.6.
+
+## TASK-046 — Phase 09.6.7 practical readiness checkpoint
+
+- Date/base — 2026-12-10; exact fetched `origin/main` PR #48 merge `8ef76060431eca7e05400f187f1a466b3a8eb3f`; branch `docs/TASK-046-phase-09-6-7`.
+- Scope — validate the integrated implementation after review corrections, prepare concise setup/reporting instructions and a future four-run fictional diagnostic, update task/state/roadmap/handoff. No agent trials or runtime feature development.
+- Files — [readiness report](../PHASE_09_6_7_READINESS.md), [diagnostic protocol](../../benchmark/PRACTICAL_DIAGNOSTIC.md), task board, project state, roadmap and handoff.
+- Install guidance — existing Linux/Windows private-wheel, source checkout, managed six-Skill install/update and Codex MCP procedures reviewed. Linux environment uses CPython 3.12.14; Windows and real Codex Desktop remain operator checks.
+- Validation — Linux CPython 3.12.14: `uv sync --locked --cache-dir /workspace/.bugatlas-uv-cache` passed; full suite 453 passed in 333.13 s at 89%. Catalog (114/26), 32 rules, six Skills/52 scenarios, hypothesis smoke, resources, official MCP SDK STDIO 1.30.0, Ruff, format (296 files), strict Mypy (47 files), template, 724-path collision scan, wheel/sdist build/archive validation and outside-checkout smokes passed. Wheel/sdist sizes 445,856 / 290,362 B. Isolated uv tool install/reinstall, doctor with writable paths and six Skill dry-run/install/repeat-install passed. `gh run list --commit 8ef7606...` returned no hosted runs. Windows host commands and Codex Desktop were not exercised.
+- Review follow-up — PR #49 P2 findings are addressed in the readiness and diagnostic docs: commands now match wheel versus checkout installs, each arm has isolated OS/host skill and MCP profiles with visible-inventory preflight, and the report includes distribution build/validation/outside-checkout smoke commands.
+- Safeguards — Pilot 05 remains PENDING; formal benchmark stays NO-GO; no evaluator truth or hidden app defects accessed; diagnostic task is separate from the formal benchmark.
+- Delivery — Conventional Commits are pushed on `docs/TASK-046-phase-09-6-7`; [PR #49](https://github.com/DouglasScholl/BugAtlas/pull/49) is open. Latest GitHub state is `UNKNOWN` merge state with no hosted checks or review decision reported. `origin/main` remains `8ef76060431eca7e05400f187f1a466b3a8eb3f`.
+- Next — await PR review/integration and Windows/Codex Desktop/Playwright operator evidence. Stop at Phase 09.6.7; keep Pilot 05 pending and formal benchmark NO-GO.
