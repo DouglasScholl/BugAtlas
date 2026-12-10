@@ -75,6 +75,12 @@ records.
 
 No runtime, session, observation, MCP or benchmark evaluator schema changes are made. Technical summaries fit existing agent-reported observation and evidence text; a future benchmark may need a typed evidence extension only if analysis requires structured event-level comparison.
 
+## Phase 09.4.10.9B — Independent browser invocation accounting
+
+| Finding | Disposition | Remaining work |
+| --- | --- | --- |
+| BugAtlas telemetry and agent reports cannot independently count physical browser MCP invocations across Playwright-only, Skills-only and full BugAtlas arms. | TASK-043 adds a standalone transparent STDIO proxy, JSONL event contract, deterministic reconciliation, SDK fixture calibration and Windows-first project-local configuration. It is outside the BugAtlas package and does not change the benchmark's 120-call ceiling. | Fixture calibration passed at exactly four independent invocations. Direct Windows Playwright MCP compatibility, Codex Desktop configuration loading, real-client validation and all other Pilot 05 gates remain pending. See [ADR 0033](decisions/0033-independent-browser-mcp-accounting.md) and [operator guide](../benchmark/browser_accounting/README.md). |
+
 ## Phase 09.4.7.2 — MCP contract audit
 
 The findings below are verified against `origin/main` `5566398` using synthetic fixtures

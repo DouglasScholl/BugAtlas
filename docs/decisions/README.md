@@ -43,3 +43,4 @@ Keep historical ADRs. Link old and new records when replacing a decision and upd
 - [ADR 0030 — Actionable and safe MCP diagnostics](0030-actionable-safe-mcp-diagnostics.md)
 - [ADR 0031 — Telemetry measurement boundaries and snapshots](0031-telemetry-measurement-boundaries.md)
 - [ADR 0032 — Progressive MCP response profiles](0032-progressive-mcp-response-profiles.md)
+- [ADR 0033 — Independent browser MCP accounting](0033-independent-browser-mcp-accounting.md)

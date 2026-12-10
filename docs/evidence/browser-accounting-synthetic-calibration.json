@@ -1,0 +1,362 @@
+{
+  "schema_version": "1",
+  "fixture": "fictional MCP STDIO SDK fixture; not browser performance",
+  "repetitions": 10,
+  "physical_calls_per_arm_per_repetition": 4,
+  "tool_schemas_equivalent": true,
+  "successful_and_error_results_equivalent": true,
+  "proxy_accounting_complete": true,
+  "process_cleanup": "stdio SDK transports exited through context managers",
+  "paired_differences_ns": [
+    195228475,
+    78731290,
+    43708716,
+    13575546,
+    42535230,
+    135489461,
+    203083186,
+    57934867,
+    107676524,
+    95902895
+  ],
+  "paired_difference_median_ns": 87317092,
+  "paired_difference_mean_ns": 97386619,
+  "artifact_bytes": [
+    2496,
+    2496,
+    2496,
+    2496,
+    2496,
+    2496,
+    2496,
+    2496,
+    2496,
+    2496
+  ],
+  "rows": [
+    {
+      "repetition": 1,
+      "order": [
+        "control",
+        "proxy"
+      ],
+      "control_elapsed_ns": 580531132,
+      "proxy_elapsed_ns": 775759607,
+      "paired_difference_ns": 195228475,
+      "physical_calls_each": 4,
+      "response_and_schema_equivalent": true,
+      "accounting_reconciliation": {
+        "schema_version": "1",
+        "measurement_status": "valid",
+        "measurement_complete": true,
+        "total_observed_physical_calls": 4,
+        "forwarded_calls": 4,
+        "completed_calls": 4,
+        "successful_results": 2,
+        "rejected_or_failed_results": 1,
+        "cancellations": 0,
+        "observed_timeouts": 1,
+        "client_disconnections": 0,
+        "downstream_terminations": 0,
+        "transport_failures": 0,
+        "unresolved_completions": 0,
+        "duplicate_event_identities": 0,
+        "accounting_persistence_failures": 0,
+        "issues": []
+      },
+      "accounting_artifact_bytes": 2496
+    },
+    {
+      "repetition": 2,
+      "order": [
+        "proxy",
+        "control"
+      ],
+      "control_elapsed_ns": 558736178,
+      "proxy_elapsed_ns": 637467468,
+      "paired_difference_ns": 78731290,
+      "physical_calls_each": 4,
+      "response_and_schema_equivalent": true,
+      "accounting_reconciliation": {
+        "schema_version": "1",
+        "measurement_status": "valid",
+        "measurement_complete": true,
+        "total_observed_physical_calls": 4,
+        "forwarded_calls": 4,
+        "completed_calls": 4,
+        "successful_results": 2,
+        "rejected_or_failed_results": 1,
+        "cancellations": 0,
+        "observed_timeouts": 1,
+        "client_disconnections": 0,
+        "downstream_terminations": 0,
+        "transport_failures": 0,
+        "unresolved_completions": 0,
+        "duplicate_event_identities": 0,
+        "accounting_persistence_failures": 0,
+        "issues": []
+      },
+      "accounting_artifact_bytes": 2496
+    },
+    {
+      "repetition": 3,
+      "order": [
+        "control",
+        "proxy"
+      ],
+      "control_elapsed_ns": 526383248,
+      "proxy_elapsed_ns": 570091964,
+      "paired_difference_ns": 43708716,
+      "physical_calls_each": 4,
+      "response_and_schema_equivalent": true,
+      "accounting_reconciliation": {
+        "schema_version": "1",
+        "measurement_status": "valid",
+        "measurement_complete": true,
+        "total_observed_physical_calls": 4,
+        "forwarded_calls": 4,
+        "completed_calls": 4,
+        "successful_results": 2,
+        "rejected_or_failed_results": 1,
+        "cancellations": 0,
+        "observed_timeouts": 1,
+        "client_disconnections": 0,
+        "downstream_terminations": 0,
+        "transport_failures": 0,
+        "unresolved_completions": 0,
+        "duplicate_event_identities": 0,
+        "accounting_persistence_failures": 0,
+        "issues": []
+      },
+      "accounting_artifact_bytes": 2496
+    },
+    {
+      "repetition": 4,
+      "order": [
+        "proxy",
+        "control"
+      ],
+      "control_elapsed_ns": 610537211,
+      "proxy_elapsed_ns": 624112757,
+      "paired_difference_ns": 13575546,
+      "physical_calls_each": 4,
+      "response_and_schema_equivalent": true,
+      "accounting_reconciliation": {
+        "schema_version": "1",
+        "measurement_status": "valid",
+        "measurement_complete": true,
+        "total_observed_physical_calls": 4,
+        "forwarded_calls": 4,
+        "completed_calls": 4,
+        "successful_results": 2,
+        "rejected_or_failed_results": 1,
+        "cancellations": 0,
+        "observed_timeouts": 1,
+        "client_disconnections": 0,
+        "downstream_terminations": 0,
+        "transport_failures": 0,
+        "unresolved_completions": 0,
+        "duplicate_event_identities": 0,
+        "accounting_persistence_failures": 0,
+        "issues": []
+      },
+      "accounting_artifact_bytes": 2496
+    },
+    {
+      "repetition": 5,
+      "order": [
+        "control",
+        "proxy"
+      ],
+      "control_elapsed_ns": 609755082,
+      "proxy_elapsed_ns": 652290312,
+      "paired_difference_ns": 42535230,
+      "physical_calls_each": 4,
+      "response_and_schema_equivalent": true,
+      "accounting_reconciliation": {
+        "schema_version": "1",
+        "measurement_status": "valid",
+        "measurement_complete": true,
+        "total_observed_physical_calls": 4,
+        "forwarded_calls": 4,
+        "completed_calls": 4,
+        "successful_results": 2,
+        "rejected_or_failed_results": 1,
+        "cancellations": 0,
+        "observed_timeouts": 1,
+        "client_disconnections": 0,
+        "downstream_terminations": 0,
+        "transport_failures": 0,
+        "unresolved_completions": 0,
+        "duplicate_event_identities": 0,
+        "accounting_persistence_failures": 0,
+        "issues": []
+      },
+      "accounting_artifact_bytes": 2496
+    },
+    {
+      "repetition": 6,
+      "order": [
+        "proxy",
+        "control"
+      ],
+      "control_elapsed_ns": 481235908,
+      "proxy_elapsed_ns": 616725369,
+      "paired_difference_ns": 135489461,
+      "physical_calls_each": 4,
+      "response_and_schema_equivalent": true,
+      "accounting_reconciliation": {
+        "schema_version": "1",
+        "measurement_status": "valid",
+        "measurement_complete": true,
+        "total_observed_physical_calls": 4,
+        "forwarded_calls": 4,
+        "completed_calls": 4,
+        "successful_results": 2,
+        "rejected_or_failed_results": 1,
+        "cancellations": 0,
+        "observed_timeouts": 1,
+        "client_disconnections": 0,
+        "downstream_terminations": 0,
+        "transport_failures": 0,
+        "unresolved_completions": 0,
+        "duplicate_event_identities": 0,
+        "accounting_persistence_failures": 0,
+        "issues": []
+      },
+      "accounting_artifact_bytes": 2496
+    },
+    {
+      "repetition": 7,
+      "order": [
+        "control",
+        "proxy"
+      ],
+      "control_elapsed_ns": 498691831,
+      "proxy_elapsed_ns": 701775017,
+      "paired_difference_ns": 203083186,
+      "physical_calls_each": 4,
+      "response_and_schema_equivalent": true,
+      "accounting_reconciliation": {
+        "schema_version": "1",
+        "measurement_status": "valid",
+        "measurement_complete": true,
+        "total_observed_physical_calls": 4,
+        "forwarded_calls": 4,
+        "completed_calls": 4,
+        "successful_results": 2,
+        "rejected_or_failed_results": 1,
+        "cancellations": 0,
+        "observed_timeouts": 1,
+        "client_disconnections": 0,
+        "downstream_terminations": 0,
+        "transport_failures": 0,
+        "unresolved_completions": 0,
+        "duplicate_event_identities": 0,
+        "accounting_persistence_failures": 0,
+        "issues": []
+      },
+      "accounting_artifact_bytes": 2496
+    },
+    {
+      "repetition": 8,
+      "order": [
+        "proxy",
+        "control"
+      ],
+      "control_elapsed_ns": 540703751,
+      "proxy_elapsed_ns": 598638618,
+      "paired_difference_ns": 57934867,
+      "physical_calls_each": 4,
+      "response_and_schema_equivalent": true,
+      "accounting_reconciliation": {
+        "schema_version": "1",
+        "measurement_status": "valid",
+        "measurement_complete": true,
+        "total_observed_physical_calls": 4,
+        "forwarded_calls": 4,
+        "completed_calls": 4,
+        "successful_results": 2,
+        "rejected_or_failed_results": 1,
+        "cancellations": 0,
+        "observed_timeouts": 1,
+        "client_disconnections": 0,
+        "downstream_terminations": 0,
+        "transport_failures": 0,
+        "unresolved_completions": 0,
+        "duplicate_event_identities": 0,
+        "accounting_persistence_failures": 0,
+        "issues": []
+      },
+      "accounting_artifact_bytes": 2496
+    },
+    {
+      "repetition": 9,
+      "order": [
+        "control",
+        "proxy"
+      ],
+      "control_elapsed_ns": 535902590,
+      "proxy_elapsed_ns": 643579114,
+      "paired_difference_ns": 107676524,
+      "physical_calls_each": 4,
+      "response_and_schema_equivalent": true,
+      "accounting_reconciliation": {
+        "schema_version": "1",
+        "measurement_status": "valid",
+        "measurement_complete": true,
+        "total_observed_physical_calls": 4,
+        "forwarded_calls": 4,
+        "completed_calls": 4,
+        "successful_results": 2,
+        "rejected_or_failed_results": 1,
+        "cancellations": 0,
+        "observed_timeouts": 1,
+        "client_disconnections": 0,
+        "downstream_terminations": 0,
+        "transport_failures": 0,
+        "unresolved_completions": 0,
+        "duplicate_event_identities": 0,
+        "accounting_persistence_failures": 0,
+        "issues": []
+      },
+      "accounting_artifact_bytes": 2496
+    },
+    {
+      "repetition": 10,
+      "order": [
+        "proxy",
+        "control"
+      ],
+      "control_elapsed_ns": 539380081,
+      "proxy_elapsed_ns": 635282976,
+      "paired_difference_ns": 95902895,
+      "physical_calls_each": 4,
+      "response_and_schema_equivalent": true,
+      "accounting_reconciliation": {
+        "schema_version": "1",
+        "measurement_status": "valid",
+        "measurement_complete": true,
+        "total_observed_physical_calls": 4,
+        "forwarded_calls": 4,
+        "completed_calls": 4,
+        "successful_results": 2,
+        "rejected_or_failed_results": 1,
+        "cancellations": 0,
+        "observed_timeouts": 1,
+        "client_disconnections": 0,
+        "downstream_terminations": 0,
+        "transport_failures": 0,
+        "unresolved_completions": 0,
+        "duplicate_event_identities": 0,
+        "accounting_persistence_failures": 0,
+        "issues": []
+      },
+      "accounting_artifact_bytes": 2496
+    }
+  ],
+  "limitations": [
+    "Synthetic fixture results do not estimate actual browser or production overhead.",
+    "No concurrent host load or Codex Desktop execution was measured."
+  ]
+}

@@ -1,7 +1,7 @@
 # Pilot 05 readiness gate
 
-**As of:** 2026-12-09
-**Base:** `72af46b8c95f20356a18b8a0d68234e0156d626a`
+**As of:** 2026-12-10
+**Base:** `24df8dd52e86e741c0887e58d303510f3d04176b`
 **Pilot status:** not started
 
 ## Outcome meanings
@@ -28,7 +28,8 @@
 | Finalization and telemetry | Session finish and independent local event DB reconciliation | PASS (scripted contract) / PENDING (client) | PENDING | 10 physical calls matched 10 events; errors preserve unavailable response bytes; snapshot semantics retained. |
 | Standard response profile | Default response behavior | PASS (scripted contract) | PASS | `standard` remains the default in `explore_next`. |
 | Compact response profile | Opt-in brief and stable-ID detail at one revision | PASS (scripted contract) / PENDING (client) | PENDING | Revision consistency and detail availability pass SDK regressions; actual client interpretation is unobserved. |
-| Independent browser call accounting | Host counter covers every physical tool request, including invalid calls, retries and timeouts | PENDING | FAIL | No browser MCP endpoint/counter attached. Add and calibrate a local STDIO accounting proxy before any Pilot 05 browser execution. |
+| Independent browser call accounting | Official SDK fictional STDIO fixture plus four independently issued physical `tools/call` requests | PASS (synthetic fixture) | FAIL | Four requests reconciled exactly once: 2 successes, 1 tool rejection and 1 explicitly mapped controlled timeout. Real Playwright route and Codex Desktop loading remain pending; see [ADR 0033](decisions/0033-independent-browser-mcp-accounting.md) and [calibration evidence](evidence/browser-accounting-synthetic-calibration.json). |
+| Actual Playwright proxy compatibility | Windows operator connects the project-local proxy to the pinned real Playwright MCP server using disposable synthetic data | PENDING | FAIL | Cloud validation used only the fictional SDK server. Complete the direct Windows smoke and reconcile its private accounting artifact before browser pilot use. |
 | Independent review | Separate reviewer follows repository and benchmark review requirements | PENDING | FAIL | PR #44 review history and this phase's independent review are not asserted here. Obtain independent review of implementation and protocol evidence. |
 | Benchmark prerequisites | Frozen protocol, matched controls, task/target revisions, equal browser setup and approved budget | PENDING | FAIL | Follow existing `benchmark/OPERATOR_RUNBOOK.md` and protocol unchanged. Do not tune thresholds. |
 | Ground-truth adjudication | Evaluator-only frozen truth and independent blinded adjudicators | NOT APPLICABLE to exploratory pilot | FAIL until complete | Formal comparisons require external frozen ground truth, independent review/adjudication and dispute handling; never package truth in agent materials. |
@@ -58,5 +59,5 @@ Passing local or installed SDK scripts does not satisfy these gates.
 | B-042-01 | Current checkout's `.git` metadata is read-only; no local task branch exists. The remote feature branch and PR were created through the GitHub API. | Independent reviewer reviews [PR #45](https://github.com/DouglasScholl/BugAtlas/pull/45); synchronize to a writable checkout if follow-up changes are needed. | Conventional remote commits based on confirmed PR #44 SHA; review findings resolved and local checkout synchronized. |
 | B-042-02 | Codex CLI app-server cannot initialize under the current read-only Codex home. | Windows operator follows [Codex runbook](CODEX_CLIENT_VALIDATION_RUNBOOK.md); keep global config unchanged unless explicitly approved. | CLI version, four tool names and fields observed in the model-facing client; schema and Skill checks recorded. |
 | B-042-03 | Autonomous start and workflow were not executed in the real client. | Run evaluator prompt unchanged, then run the blinded fictional workflow. | Raw event metadata and state checks with autonomous/assisted labels and operator interventions. |
-| B-042-04 | No independent browser invocation counter is configured or calibrated. | Prepare a reviewed proxy around the Playwright MCP STDIO boundary; no browser benchmark until it is proven complete. | Counter captures a controlled success, rejected call, retry and timeout exactly once each without recording arguments. |
+| B-042-04 | Synthetic independent counter calibration is complete; actual Playwright MCP and Codex Desktop route are not verified. | Windows operator performs direct disposable-data smoke using the [proxy guide](../benchmark/browser_accounting/README.md); keep Pilot 05 blocked meanwhile. | Directly verified Playwright MCP initialization/tools/list/calls, valid reconciliation and process cleanup. |
 | B-042-05 | Independent review and formal benchmark control/adjudication prerequisites remain open. | Request independent reviewers under existing governance; prepare controls and frozen evaluator-only materials separately. | Review decisions, control-run evidence, frozen truth digest and validated adjudications under the existing protocol. |
