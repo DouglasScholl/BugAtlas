@@ -1,6 +1,3 @@
-Warning: truncated output (original token count: 18149)
-Total output lines: 1739
-
 """MCP contract characterizations and IMP-035 client-usability regressions."""
 
 import asyncio
@@ -447,7 +444,872 @@ def test_explore_next_optional_fields_and_invalid_combinations_are_explicit(
                         **request,
                         "expected_revision": started["revision"] - 1,
                     }
-  …9149 tokens truncated…he sensor shows the evening reading.",
+                },
+            )
+            assert "revision_conflict" in stale["message"]
+
+            invalid_combinations = (
+                {"request_id": "orphan-request-id"},
+                {"detail_candidate_id": "HYP-" + "a" * 24, "remaining_budget": 2},
+                {
+                    "detail_candidate_id": "HYP-" + "a" * 24,
+                    "observations": {"observations": [{"subject": "New fact"}]},
+                    "expected_revision": started["revision"],
+                    "request_id": "detail-and-write",
+                },
+            )
+            expected_diagnostics = (
+                "request_id applies only",
+                "remaining_budget does not apply",
+                "use separate calls",
+            )
+            for extra, expected_diagnostic in zip(
+                invalid_combinations, expected_diagnostics, strict=True
+            ):
+                invalid = await client.call_tool(
+                    "explore_next", {"request": {**request, **extra}}
+                )
+                assert invalid.isError
+                diagnostic = json.loads(invalid.content[0].text)
+                assert diagnostic["error"] == "invalid_arguments"
+                assert diagnostic["state_changed"] is False
+                assert expected_diagnostic in str(diagnostic)
+
+            empty = await client.call_tool(
+                "explore_next",
+                {
+                    "request": {
+                        **request,
+                        "expected_revision": started["revision"],
+                        "request_id": "empty-batch",
+                        "observations": {"observations": []},
+                    }
+                },
+            )
+            assert empty.isError
+            assert json.loads(empty.content[0].text)["state_changed"] is False
+            current = await _call(
+                client,
+                "get_test_session",
+                {"session_id": started["session_id"]},
+            )
+            assert current["revision"] == started["revision"]
+
+            unknown = await client.call_tool(
+                "explore_next",
+                {
+                    "request": {
+                        **request,
+                        "detail_candidate_id": "HYP-" + "f" * 24,
+                    }
+                },
+            )
+            assert unknown.isError
+            assert "candidate_unknown" in str(unknown.content)
+            malformed = await client.call_tool(
+                "explore_next",
+                {
+                    "request": {
+                        **request,
+                        "detail_candidate_id": "not-a-candidate",
+                    }
+                },
+            )
+            assert malformed.isError
+            malformed_diagnostic = json.loads(malformed.content[0].text)
+            assert malformed_diagnostic["error"] == "invalid_arguments"
+            assert "pattern" in json.dumps(malformed_diagnostic["details"])
+            unchanged = await _call(
+                client,
+                "get_test_session",
+                {"session_id": started["session_id"]},
+            )
+            assert unchanged["revision"] == started["revision"]
+        finally:
+            await _close(transport, client)
+
+    asyncio.run(exercise())
+
+
+def test_explore_next_exact_observation_retry_replays_before_revision_check(
+    tmp_path: Path,
+) -> None:
+    async def exercise() -> None:
+        transport, client = await _connect(tmp_path)
+        try:
+            started = await _call(
+                client,
+                "start_exploration",
+                {
+                    "request": {
+                        "objective": "Observe a fictional greenhouse sensor.",
+                        "request_id": "imp038-replay-start",
+                        "scope": {
+                            "environment": "fictional greenhouse fixture",
+                            "statement": "Read the synthetic humidity sensor.",
+                            "targets": [
+                                {
+                                    "label": "Sensor panel",
+                                    "components": ["sensor display"],
+                                    "operations": ["read"],
+                                }
+                            ],
+                        },
+                    }
+                },
+            )
+            arguments = {
+                "request": {
+                    "session_id": started["session_id"],
+                    "expected_revision": started["revision"],
+                    "request_id": "imp038-replay-batch",
+                    "register_candidates": False,
+                    "observations": {
+                        "observations": [
+                            {
+                                "key": "humidity",
+                                "kind": "attribute",
+                                "subject": "The synthetic sensor displays humidity.",
+                                "target": "Sensor panel",
+                                "component": "sensor display",
+                                "operation": "read",
+                                "evidence": ["fixture-humidity"],
+                            }
+                        ]
+                    },
+                }
+            }
+            first = await _call(client, "explore_next", arguments)
+            replay = await _call(client, "explore_next", arguments)
+            assert first["revision"] == started["revision"] + 1
+            assert replay["revision"] == first["revision"]
+            assert replay["observation_count"] == first["observation_count"] == 1
+            with sqlite3.connect(tmp_path / "sessions.sqlite3") as db:
+                count = db.execute(
+                    "SELECT count(*) FROM observations WHERE session_id = ?",
+                    (started["session_id"],),
+                ).fetchone()[0]
+            assert count == 1
+        finally:
+            await _close(transport, client)
+
+    asyncio.run(exercise())
+
+
+def test_relationship_provenance_requires_valid_references_or_inference_confidence(
+    tmp_path: Path,
+) -> None:
+    async def exercise() -> None:
+        transport, client = await _connect(tmp_path)
+        try:
+            started = await _call(
+                client,
+                "start_exploration",
+                {
+                    "request": {
+                        "objective": "Map a fictional greenhouse sensor.",
+                        "request_id": "imp038-provenance-start",
+                        "scope": {
+                            "environment": "fictional greenhouse fixture",
+                            "statement": "Read the synthetic moisture sensor.",
+                            "targets": [
+                                {
+                                    "label": "Moisture panel",
+                                    "components": ["sensor display"],
+                                    "operations": ["read"],
+                                }
+                            ],
+                        },
+                    }
+                },
+            )
+            obs = {
+                "key": "sensor",
+                "kind": "attribute",
+                "subject": "The synthetic sensor displays a moisture value.",
+                "target": "Moisture panel",
+                "component": "sensor display",
+                "operation": "read",
+                "evidence": ["fixture-sensor"],
+            }
+            invalid_relationships = (
+                {
+                    "kind": "state_dependent_operation",
+                    "provenance": "observed",
+                    "observation_keys": [],
+                    "observation_ids": [],
+                },
+                {
+                    "kind": "state_dependent_operation",
+                    "provenance": "inferred",
+                    "observation_keys": [],
+                    "observation_ids": [],
+                },
+            )
+            for index, relationship in enumerate(invalid_relationships):
+                rejected = await client.call_tool(
+                    "explore_next",
+                    {
+                        "request": {
+                            "session_id": started["session_id"],
+                            "expected_revision": started["revision"],
+                            "request_id": f"invalid-relationship-{index}",
+                            "observations": {
+                                "observations": [obs],
+                                "relationships": [relationship],
+                            },
+                        }
+                    },
+                )
+                assert rejected.isError
+                diagnostic = json.loads(rejected.content[0].text)
+                assert diagnostic["state_changed"] is False
+                if index == 0:
+                    assert "requires observation references" in str(diagnostic)
+                else:
+                    assert "needs an explicit confidence" in str(diagnostic)
+
+            valid = await _call(
+                client,
+                "explore_next",
+                {
+                    "request": {
+                        "session_id": started["session_id"],
+                        "expected_revision": started["revision"],
+                        "request_id": "valid-unreferenced-inference",
+                        "observations": {
+                            "observations": [obs],
+                            "relationships": [
+                                {
+                                    "kind": "state_dependent_operation",
+                                    "provenance": "inferred",
+                                    "confidence": "low",
+                                    "observation_keys": [],
+                                    "observation_ids": [],
+                                }
+                            ],
+                        },
+                    }
+                },
+            )
+            assert valid["revision"] == started["revision"] + 1
+            with sqlite3.connect(tmp_path / "sessions.sqlite3") as db:
+                saved = db.execute(
+                    "SELECT document FROM relationships WHERE session_id = ?",
+                    (started["session_id"],),
+                ).fetchone()[0]
+            record = json.loads(saved)
+            assert record["provenance"] == "inferred"
+            assert record["confidence"] == "low"
+            assert record["observation_ids"] == []
+        finally:
+            await _close(transport, client)
+
+    asyncio.run(exercise())
+
+
+def test_sanitized_scope_statement_constraints_are_public_and_rejected_prewrite(
+    tmp_path: Path,
+) -> None:
+    async def exercise() -> None:
+        transport, client = await _connect(tmp_path)
+        try:
+            tool = (await _tool_map(client))["start_exploration"]
+            schema = tool.inputSchema
+            schema_text = json.dumps(schema)
+            assert "credential-like values" in schema_text
+            assert "not" in schema_text and "pattern" in schema_text
+            for index, statement in enumerate(
+                (
+                    "Authorized fixture: https://greenhouse.example.invalid",
+                    "Authorization: Bearer abcdef1234567890",
+                    "single line\nsecond line",
+                ),
+                start=1,
+            ):
+                arguments = {
+                    "request": {
+                        "objective": "Explore a fictional greenhouse inventory panel.",
+                        "request_id": f"greenhouse-sanitized-{index}",
+                        "scope": {
+                            "environment": "fictional greenhouse fixture",
+                            "statement": statement,
+                            "targets": [
+                                {
+                                    "label": "Inventory panel",
+                                    "components": ["quantity editor"],
+                                    "operations": ["update"],
+                                }
+                            ],
+                        },
+                    }
+                }
+                assert not Draft202012Validator(schema).is_valid(arguments)
+                result = await client.call_tool("start_exploration", arguments)
+                assert result.isError
+                diagnostic = json.loads(result.content[0].text)
+                assert diagnostic["error"] == "invalid_arguments"
+                assert diagnostic["state_changed"] is False
+                assert statement not in json.dumps(diagnostic)
+            unsafe_label = {
+                "request": {
+                    "objective": "Explore a fictional greenhouse panel.",
+                    "request_id": "greenhouse-label-reject",
+                    "scope": {
+                        "environment": "fictional greenhouse fixture",
+                        "statement": "Read synthetic greenhouse rows.",
+                        "targets": [
+                            {
+                                "label": "https://private.example.invalid",
+                                "components": ["quantity editor"],
+                                "operations": ["update"],
+                            }
+                        ],
+                    },
+                }
+            }
+            assert not Draft202012Validator(schema).is_valid(unsafe_label)
+            unsafe_label_result = await client.call_tool(
+                "start_exploration", unsafe_label
+            )
+            assert unsafe_label_result.isError
+            assert "private.example.invalid" not in str(unsafe_label_result.content)
+            with sqlite3.connect(tmp_path / "sessions.sqlite3") as db:
+                assert db.execute("SELECT count(*) FROM sessions").fetchone()[0] == 0
+            accepted = await _call(
+                client,
+                "start_exploration",
+                {
+                    "request": {
+                        "objective": "Explore a fictional greenhouse inventory panel.",
+                        "request_id": "greenhouse-sanitized-corrected",
+                        "scope": {
+                            "environment": "fictional greenhouse fixture",
+                            "statement": "Authorized read and update checks on synthetic rows.",
+                            "targets": [
+                                {
+                                    "label": "Inventory panel",
+                                    "components": ["quantity editor"],
+                                    "operations": ["update"],
+                                }
+                            ],
+                        },
+                    }
+                },
+            )
+            assert accepted["status"] == "active"
+        finally:
+            await _close(transport, client)
+
+    asyncio.run(exercise())
+
+
+def test_observation_scalar_sanitizer_is_advertised_and_redacted(
+    tmp_path: Path,
+) -> None:
+    async def exercise() -> None:
+        transport, client = await _connect(tmp_path)
+        try:
+            started = await _call(
+                client,
+                "start_exploration",
+                {
+                    "request": {
+                        "objective": "Explore a fictional catalog panel.",
+                        "request_id": "scalar-sanitizer-start",
+                        "scope": {
+                            "environment": "fictional catalog fixture",
+                            "statement": "Read synthetic catalog rows.",
+                            "targets": [
+                                {
+                                    "label": "Catalog panel",
+                                    "components": ["product list"],
+                                    "operations": ["read"],
+                                }
+                            ],
+                        },
+                    }
+                },
+            )
+            arguments = {
+                "request": {
+                    "session_id": started["session_id"],
+                    "expected_revision": started["revision"],
+                    "request_id": "scalar-sanitizer-reject",
+                    "observations": {
+                        "observations": [
+                            {
+                                "subject": "listed count",
+                                "target": "Catalog panel",
+                                "component": "product list",
+                                "operation": "read",
+                                "value": "Authorization: Bearer private-marker-token",
+                            }
+                        ]
+                    },
+                }
+            }
+            schema = (await _tool_map(client))["explore_next"].inputSchema
+            schema_text = json.dumps(schema)
+            assert '"not"' in schema_text and "credential-like" in schema_text
+            assert not Draft202012Validator(schema).is_valid(arguments)
+            result = await client.call_tool("explore_next", arguments)
+            assert result.isError
+            diagnostic = json.loads(result.content[0].text)
+            assert diagnostic["error"] == "invalid_arguments"
+            assert diagnostic["state_changed"] is False
+            assert "private-marker-token" not in json.dumps(diagnostic)
+            current = await _call(
+                client,
+                "get_test_session",
+                {"session_id": started["session_id"]},
+            )
+            assert current["revision"] == started["revision"]
+        finally:
+            await _close(transport, client)
+
+    asyncio.run(exercise())
+
+
+def test_authorization_conflicts_ambiguity_and_scoped_discovery(tmp_path: Path) -> None:
+    async def exercise() -> None:
+        transport, client = await _connect(tmp_path)
+        try:
+            base = {
+                "objective": "Characterize a synthetic account control panel.",
+                "request_id": "account-panel-auth",
+                "scope": {
+                    "environment": "fictional account panel fixture",
+                    "statement": "Do not delete synthetic profile records.",
+                    "excluded_operations": ["do not delete profile records"],
+                    "targets": [
+                        {
+                            "label": "Account panel",
+                            "components": ["profile records"],
+                            "operations": ["delete profile"],
+                        }
+                    ],
+                },
+            }
+            ambiguous = await _rejected(client, "start_exploration", {"request": base})
+            assert "authorization_ambiguous" in str(ambiguous)
+            with sqlite3.connect(tmp_path / "sessions.sqlite3") as db:
+                assert db.execute("SELECT count(*) FROM sessions").fetchone()[0] == 0
+
+            contradictory = json.loads(json.dumps(base))
+            contradictory["request_id"] = "account-panel-conflict"
+            contradictory["scope"]["restriction_resolution"] = (
+                "represented_by_structured_scope"
+            )
+            contradictory["scope"]["excluded_operations"] = ["DELETE-profile"]
+            conflict = await _rejected(
+                client, "start_exploration", {"request": contradictory}
+            )
+            assert "authorization_conflict" in str(conflict)
+            with sqlite3.connect(tmp_path / "sessions.sqlite3") as db:
+                assert db.execute("SELECT count(*) FROM sessions").fetchone()[0] == 0
+
+            started = await _call(
+                client,
+                "start_exploration",
+                {
+                    "request": {
+                        "objective": "Discover account panel features in a fictional fixture.",
+                        "request_id": "account-panel-discovery",
+                        "scope": {
+                            "environment": "fictional account panel fixture",
+                            "statement": "Explore authorized read operations in the synthetic account panel.",
+                            "targets": [
+                                {
+                                    "label": "Account panel",
+                                    "components": ["profile summary"],
+                                    "operations": ["read"],
+                                    "discover_components": True,
+                                }
+                            ],
+                            "excluded_operations": ["delete"],
+                        },
+                    }
+                },
+            )
+            assert started["authorization_digest"]
+            resumed = await _call(
+                client,
+                "start_exploration",
+                {
+                    "request": {
+                        "mode": "resume",
+                        "resume_session_id": started["session_id"],
+                        "expected_authorization_digest": started[
+                            "authorization_digest"
+                        ],
+                    }
+                },
+            )
+            assert resumed["authorization_digest"] == started["authorization_digest"]
+            altered = await _rejected(
+                client,
+                "start_exploration",
+                {
+                    "request": {
+                        "mode": "resume",
+                        "resume_session_id": started["session_id"],
+                        "expected_authorization_digest": "0" * 64,
+                    }
+                },
+            )
+            assert "authorization_provenance_altered" in str(altered)
+            discovered = {
+                "key": "new-read-component",
+                "kind": "component",
+                "subject": "A newly observed read-only component is present.",
+                "target": "Account panel",
+                "component": "notification preferences",
+                "operation": "read",
+                "evidence": ["fixture-observation"],
+            }
+            accepted = await _call(
+                client,
+                "explore_next",
+                {
+                    "request": {
+                        "session_id": started["session_id"],
+                        "expected_revision": started["revision"],
+                        "request_id": "record-new-component",
+                        "observations": {"observations": [discovered]},
+                    }
+                },
+            )
+            assert accepted["observation_count"] == 1
+            revision = accepted["revision"]
+            context_auth_arguments = {
+                "session_id": started["session_id"],
+                "change": {
+                    "expected_revision": revision,
+                    "request_id": "context-cannot-change-auth",
+                    "context": {
+                        "summary": "A context-only update.",
+                        "authorization_manifest": {"digest": "0" * 64},
+                    },
+                },
+            }
+            context_tool = (await _tool_map(client))["update_session_context"]
+            assert not Draft202012Validator(context_tool.inputSchema).is_valid(
+                context_auth_arguments
+            )
+            context_auth_write = await client.call_tool(
+                "update_session_context", context_auth_arguments
+            )
+            assert context_auth_write.isError
+
+            for index, (change, expected_error) in enumerate(
+                (
+                    ({"target": "Unknown panel"}, "authorization_unknown_target"),
+                    ({"operation": "submit"}, "authorization_operation"),
+                    ({"operation": "delete"}, "authorization_prohibited"),
+                ),
+                start=1,
+            ):
+                rejected = await _rejected(
+                    client,
+                    "explore_next",
+                    {
+                        "request": {
+                            "session_id": started["session_id"],
+                            "expected_revision": revision,
+                            "request_id": f"out-of-scope-{index}",
+                            "observations": {
+                                "observations": [
+                                    {
+                                        **discovered,
+                                        **change,
+                                        "key": f"out-of-scope-{index}",
+                                    }
+                                ]
+                            },
+                        }
+                    },
+                )
+                assert expected_error in str(rejected)
+
+            narrow = await _call(
+                client,
+                "start_exploration",
+                {
+                    "request": {
+                        "objective": "Inspect one explicitly named profile component.",
+                        "request_id": "narrow-profile-start",
+                        "scope": {
+                            "environment": "fictional narrow profile fixture",
+                            "statement": "Explore authorized read operations on the profile summary.",
+                            "targets": [
+                                {
+                                    "label": "Narrow profile",
+                                    "components": ["profile summary"],
+                                    "operations": ["read"],
+                                }
+                            ],
+                        },
+                    }
+                },
+            )
+            component_error = await _rejected(
+                client,
+                "explore_next",
+                {
+                    "request": {
+                        "session_id": narrow["session_id"],
+                        "expected_revision": narrow["revision"],
+                        "request_id": "narrow-new-component",
+                        "observations": {
+                            "observations": [
+                                {
+                                    **discovered,
+                                    "key": "narrow-new-component",
+                                    "target": "Narrow profile",
+                                    "component": "notification preferences",
+                                }
+                            ]
+                        },
+                    }
+                },
+            )
+            assert "authorization_component_outside_scope" in str(component_error)
+            unchanged = await _call(
+                client, "get_test_session", {"session_id": started["session_id"]}
+            )
+            assert unchanged["revision"] == revision
+            with sqlite3.connect(tmp_path / "sessions.sqlite3") as db:
+                row = db.execute(
+                    "SELECT document FROM sessions WHERE id = ?",
+                    (started["session_id"],),
+                ).fetchone()
+                legacy_header = json.loads(row[0])
+                legacy_header.pop("authorization_manifest")
+                db.execute(
+                    "UPDATE sessions SET document = ? WHERE id = ?",
+                    (json.dumps(legacy_header), started["session_id"]),
+                )
+            legacy_resume = await _rejected(
+                client,
+                "start_exploration",
+                {
+                    "request": {
+                        "mode": "resume",
+                        "resume_session_id": started["session_id"],
+                        "expected_authorization_digest": started[
+                            "authorization_digest"
+                        ],
+                    }
+                },
+            )
+            assert "authorization_provenance_missing" in str(legacy_resume)
+        finally:
+            await _close(transport, client)
+
+    asyncio.run(exercise())
+
+
+def test_context_facts_reject_free_form_keys_without_revision_change(
+    tmp_path: Path,
+) -> None:
+    async def exercise() -> None:
+        transport, client = await _connect(tmp_path)
+        try:
+            setup = json.loads((ROOT / "examples/sessions/helpdesk.json").read_text())
+            created = await _call(
+                client,
+                "create_test_session",
+                {"request_id": "facts-create", "session": setup},
+            )
+            active = await _call(
+                client,
+                "manage_session_status",
+                {
+                    "session_id": created["session_id"],
+                    "change": {
+                        "expected_revision": created["revision"],
+                        "request_id": "facts-activate",
+                        "status": "active",
+                        "rationale": "Begin the fictional helpdesk fixture.",
+                    },
+                },
+            )
+            arguments = {
+                "session_id": created["session_id"],
+                "change": {
+                    "expected_revision": active["revision"],
+                    "request_id": "facts-free-form-reject",
+                    "context": {
+                        "summary": "A fictional note is available.",
+                        "facts": {"unreviewed_free_form_note": "observed"},
+                    },
+                },
+            }
+            result = await client.call_tool("update_session_context", arguments)
+            assert result.isError
+            diagnostic = json.loads(result.content[0].text)
+            assert diagnostic["state_changed"] is False
+            unchanged = await _call(
+                client,
+                "get_test_session",
+                {"session_id": created["session_id"]},
+            )
+            assert unchanged["revision"] == active["revision"]
+        finally:
+            await _close(transport, client)
+
+    asyncio.run(exercise())
+
+
+def test_cross_batch_observation_ids_are_discoverable_and_session_bound(
+    tmp_path: Path,
+) -> None:
+    async def exercise() -> None:
+        transport, client = await _connect(tmp_path)
+        try:
+            started = await _call(
+                client,
+                "start_exploration",
+                {
+                    "request": {
+                        "objective": "Explore a fictional greenhouse moisture control.",
+                        "request_id": "relationship-start",
+                        "scope": {
+                            "environment": "fictional greenhouse fixture",
+                            "statement": "Observe the synthetic moisture control.",
+                            "targets": [
+                                {
+                                    "label": "Moisture panel",
+                                    "components": ["sensor display"],
+                                    "operations": ["read"],
+                                }
+                            ],
+                        },
+                    }
+                },
+            )
+            first = await _call(
+                client,
+                "explore_next",
+                {
+                    "request": {
+                        "session_id": started["session_id"],
+                        "expected_revision": started["revision"],
+                        "request_id": "relationship-first-batch",
+                        "observations": {
+                            "observations": [
+                                {
+                                    "key": "morning-reading",
+                                    "kind": "attribute",
+                                    "subject": "The sensor shows the morning reading.",
+                                    "target": "Moisture panel",
+                                    "component": "sensor display",
+                                    "operation": "read",
+                                    "evidence": ["morning-reading-fixture"],
+                                }
+                            ]
+                        },
+                    }
+                },
+            )
+            first_revision = first["revision"]
+            await _close(transport, client)
+            transport, client = await _connect(tmp_path)
+            recovered = await _call(
+                client,
+                "explore_next",
+                {"request": {"session_id": started["session_id"]}},
+            )
+            assert recovered["revision"] == first_revision
+            assert len(recovered["observation_references"]) <= 12
+            first = recovered
+            later = {
+                "key": "afternoon-reading",
+                "kind": "attribute",
+                "subject": "The sensor shows the afternoon reading.",
+                "target": "Moisture panel",
+                "component": "sensor display",
+                "operation": "read",
+                "evidence": ["afternoon-reading-fixture"],
+            }
+            earlier = next(
+                item
+                for item in first["observation_references"]
+                if item["subject"] == "The sensor shows the morning reading."
+            )
+            assert earlier["id"].startswith("OBS-")
+            rejected = await _rejected(
+                client,
+                "explore_next",
+                {
+                    "request": {
+                        "session_id": started["session_id"],
+                        "expected_revision": first["revision"],
+                        "request_id": "relationship-cross-batch-key",
+                        "observations": {
+                            "observations": [later],
+                            "relationships": [
+                                {
+                                    "kind": "operation_sequence",
+                                    "observation_keys": [
+                                        "morning-reading",
+                                        "afternoon-reading",
+                                    ],
+                                    "description": "Compare the two fixture readings.",
+                                    "provenance": "observed",
+                                }
+                            ],
+                        },
+                    }
+                },
+            )
+            assert "message" in rejected or rejected["error"] == "invalid_arguments"
+            unchanged = await _call(
+                client,
+                "get_test_session",
+                {"session_id": started["session_id"]},
+            )
+            assert unchanged["revision"] == first["revision"]
+            linked = await _call(
+                client,
+                "explore_next",
+                {
+                    "request": {
+                        "session_id": started["session_id"],
+                        "expected_revision": first["revision"],
+                        "request_id": "relationship-cross-batch-id",
+                        "observations": {
+                            "observations": [later],
+                            "relationships": [
+                                {
+                                    "kind": "operation_sequence",
+                                    "observation_ids": [earlier["id"]],
+                                    "observation_keys": ["afternoon-reading"],
+                                    "description": "Compare the two fixture readings.",
+                                    "provenance": "observed",
+                                }
+                            ],
+                        },
+                    }
+                },
+            )
+            assert linked["revision"] > first["revision"]
+            assert linked["relationship_count"] >= 1
+            foreign = await _rejected(
+                client,
+                "explore_next",
+                {
+                    "request": {
+                        "session_id": started["session_id"],
+                        "expected_revision": linked["revision"],
+                        "request_id": "relationship-foreign-id",
+                        "observations": {
+                            "observations": [
+                                {
+                                    **later,
+                                    "key": "third-reading",
+                                    "subject": "The sensor shows the evening reading.",
                                     "evidence": ["evening-reading-fixture"],
                                 }
                             ],
