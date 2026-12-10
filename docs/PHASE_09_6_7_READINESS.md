@@ -37,10 +37,28 @@ and host-side Playwright wiring require an operator machine.
 ## Operator setup checklist
 
 1. On Linux or Windows, use Python 3.12+, Git access to the private repository, and
-   uv 0.13.9+. Download the wheel from the successful distribution artifact for the
-   validated commit. Install or update with
-   `uv tool install --reinstall --from <wheel-path> bugatlas`; run `bugatlas doctor`.
-   For a developer checkout, use `uv sync --locked` and `uv run --locked bugatlas doctor`.
+   uv 0.13.9+. Use the wheel from a successful distribution artifact for the validated
+   commit when one exists. This task observed no hosted runs/artifacts for the merge SHA;
+   if none is available, check out that exact private revision and build with
+   `uv sync --locked` then `uv build --clear --out-dir dist`.
+
+   Linux update from a downloaded wheel:
+
+   ```sh
+   uv tool install --reinstall --from "$HOME/Downloads/bugatlas-0.1.0.dev0-py3-none-any.whl" bugatlas
+   bugatlas doctor
+   ```
+
+   Windows PowerShell update from a downloaded wheel:
+
+   ```powershell
+   $wheel = "$HOME\Downloads\bugatlas-0.1.0.dev0-py3-none-any.whl"
+   uv tool install --force --from $wheel bugatlas
+   bugatlas doctor
+   ```
+
+   For a developer checkout, use `uv sync --locked` and
+   `uv run --locked bugatlas doctor`.
 2. Install/update all six skills with `bugatlas skills list`, then
    `bugatlas skills install --client codex --dry-run` and repeat without
    `--dry-run`. Review the printed destination and changes before applying. Repeat the
