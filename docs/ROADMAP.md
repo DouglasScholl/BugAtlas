@@ -42,7 +42,7 @@ The GitHub repository must stay private until the project owner explicitly autho
 | 09.4.10.6 | Actionable Sanitization Diagnostics (IMP-039) | Explain safe validation categories and corrections without returning rejected content. Implemented locally; see [diagnostic contract and measurements](MCP_DIAGNOSTICS.md). |
 | 09.4.10.7 | Telemetry Consistency (IMP-040) | Implemented locally: align checkpoint/report/finish summaries, expose pre-current-call snapshot semantics, and preserve explicit response-size unavailability. See [telemetry and synthetic reconciliation](TELEMETRY.md). |
 | 09.4.10.8 | Response Efficiency (IMP-041) | Implemented locally: opt-in compact `explore_next` shortlist, with stable-ID detail retrieval and explicit omitted-field list. Paired official-SDK STDIO journeys show positive but modest net measured savings; final checkpoint/report stays complete. See [ADR 0032](decisions/0032-progressive-mcp-response-profiles.md) and [TASK-041](agents/TASKS.md#task-041--mcp-response-efficiency-and-progressive-disclosure). |
-| 09.4.10.9 | Integrated Client Validation (IMP-042) | Validate the end-to-end workflow using the pinned client and an explicitly authorized disposable environment after preceding changes. |
+| 09.4.10.9 | Integrated Client Validation (IMP-042) | Validate scripted contracts and installed distribution, prepare a blind fictional target and real Codex runbook, and gate Pilot 05 on observed host behavior and independent accounting. SDK evidence passes; actual Codex app-server initialization is pending. See [validation report](IMP_042_INTEGRATED_VALIDATION.md) and [readiness gate](PILOT_05_READINESS.md). |
 ## Phase 09 work tracking
 
 Phase 09.2 is TASK-009 and Phase 09.3 is TASK-010 on

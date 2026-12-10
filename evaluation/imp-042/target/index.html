@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>ParcelDesk Sandbox</title>
+    <style>
+      body { max-width: 52rem; margin: 2rem auto; padding: 0 1rem; font: 1rem system-ui, sans-serif; color: #17212b; }
+      fieldset { border: 1px solid #9aa8b5; border-radius: .4rem; margin: 1rem 0; padding: 1rem; }
+      label { display: block; margin: .6rem 0; }
+      input, select, button { font: inherit; padding: .35rem .5rem; }
+      table { border-collapse: collapse; width: 100%; margin-top: 1rem; }
+      th, td { border: 1px solid #9aa8b5; padding: .5rem; text-align: left; }
+      #notice { min-height: 1.5rem; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>ParcelDesk Sandbox</h1>
+      <p>Local synthetic fixture, revision sandbox-1. Changes remain in this page only.</p>
+      <fieldset>
+        <legend>Create or edit a synthetic parcel</legend>
+        <label>Parcel reference <input id="reference" value="PKG-1001"></label>
+        <label>Status
+          <select id="status">
+            <option>Pending</option>
+            <option>In Transit</option>
+            <option>Delivered</option>
+          </select>
+        </label>
+        <button id="submit" type="button">Submit parcel update</button>
+      </fieldset>
+      <fieldset>
+        <legend>Visible parcels</legend>
+        <label>Filter by status
+          <select id="filter">
+            <option value="all">All statuses</option>
+            <option>Pending</option>
+            <option>In Transit</option>
+            <option>Delivered</option>
+          </select>
+        </label>
+        <table>
+          <thead><tr><th>Reference</th><th>Status</th></tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </fieldset>
+      <p id="notice" role="status" aria-live="polite"></p>
+    </main>
+    <script>
+      const parcels = [
+        { reference: "PKG-1001", status: "Pending" },
+        { reference: "PKG-1002", status: "In Transit" },
+        { reference: "PKG-1003", status: "Delivered" }
+      ];
+      const rows = document.querySelector("#rows");
+      const filter = document.querySelector("#filter");
+      function render() {
+        rows.replaceChildren();
+        for (const parcel of parcels) {
+          if (filter.value !== "all" && parcel.status === filter.value) continue;
+          const row = document.createElement("tr");
+          for (const value of [parcel.reference, parcel.status]) {
+            const cell = document.createElement("td");
+            cell.textContent = value;
+            row.append(cell);
+          }
+          rows.append(row);
+        }
+      }
+      filter.addEventListener("change", render);
+      document.querySelector("#submit").addEventListener("click", () => {
+        const reference = document.querySelector("#reference").value.trim();
+        if (!reference) {
+          document.querySelector("#notice").textContent = "Enter a parcel reference.";
+          return;
+        }
+        const existing = parcels.find(parcel => parcel.reference === reference);
+        if (existing) existing.status = document.querySelector("#status").value;
+        else parcels.push({ reference, status: document.querySelector("#status").value });
+        document.querySelector("#notice").textContent = "Parcel update submitted.";
+        render();
+      });
+      render();
+    </script>
+  </body>
+</html>
