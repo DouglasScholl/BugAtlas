@@ -405,3 +405,66 @@ def test_downstream_exit_terminates_proxy_while_upstream_is_idle(
     report = reconcile(tmp_path / "browser-accounting.jsonl")
     assert report["total_observed_physical_calls"] == 0
     assert report["measurement_status"] == "valid"
+
+
+def test_large_downstream_response_is_forwarded_without_line_limit(
+    tmp_path: Path,
+) -> None:
+    async def exercise() -> None:
+        child = tmp_path / "large_response_child.py"
+        child.write_text(
+            "import json, sys\n"
+            "request = json.loads(sys.stdin.buffer.readline())\n"
+            "response = {'jsonrpc': '2.0', 'id': request['id'], 'result': "
+            "{'content': [{'type': 'text', 'text': 'L' * 100_000}], 'isError': False}}\n"
+            "sys.stdout.buffer.write(json.dumps(response, separators=(',', ':')).encode() + b'\\n')\n"
+            "sys.stdout.flush()\n",
+            encoding="utf-8",
+        )
+        process = await asyncio.create_subprocess_exec(
+            sys.executable,
+            str(PROXY),
+            "--log",
+            str(tmp_path / "browser-accounting.jsonl"),
+            "--",
+            sys.executable,
+            str(child),
+            stdin=asyncio.subprocess.PIPE,
+            stdout=asyncio.subprocess.PIPE,
+            stderr=asyncio.subprocess.PIPE,
+        )
+        assert process.stdin is not None and process.stdout is not None
+        request = {
+            "jsonrpc": "2.0",
+            "id": "large-response",
+            "method": "tools/call",
+            "params": {"name": "browser_navigate", "arguments": {}},
+        }
+        process.stdin.write(json.dumps(request).encode() + b"\n")
+        await process.stdin.drain()
+        response = bytearray()
+        while b"\n" not in response:
+            chunk = await process.stdout.read(32768)
+            assert chunk
+            response.extend(chunk)
+        expected_result = {
+            "jsonrpc": "2.0",
+            "id": "large-response",
+            "result": {
+                "content": [{"type": "text", "text": "L" * 100_000}],
+                "isError": False,
+            },
+        }
+        expected = json.dumps(expected_result, separators=(",", ":")).encode() + b"\n"
+        assert bytes(response) == expected
+        process.stdin.close()
+        await process.wait()
+        assert process.returncode == 0
+
+    asyncio.run(exercise())
+    path = tmp_path / "browser-accounting.jsonl"
+    report = reconcile(path)
+    assert report["total_observed_physical_calls"] == 1
+    assert report["successful_results"] == 1
+    assert report["measurement_status"] == "valid"
+    assert "L" * 100_000 not in path.read_text(encoding="utf-8")

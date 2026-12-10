@@ -223,67 +223,72 @@ class Proxy:
         if self.child is not None and self.child.stdin is not None:
             self.child.stdin.close()
 
+    def _observe_downstream_line(self, raw: bytes) -> None:
+        try:
+            message = json.loads(raw)
+        except (json.JSONDecodeError, UnicodeDecodeError):
+            message = None
+        if not (
+            isinstance(message, dict)
+            and "id" in message
+            and ("result" in message or "error" in message)
+        ):
+            return
+        key = self._request_key(message["id"])
+        queue = self.pending.get(key)
+        # Reused IDs with overlapping requests cannot be correlated safely.
+        if queue and key in self.ambiguous_ids:
+            for event_id, started in queue:
+                self.log.completion(
+                    event_id, started, "unresolved", "duplicate_request_id_ambiguous"
+                )
+            queue.clear()
+            self.ambiguous_ids.remove(key)
+        elif queue and len(queue) == 1:
+            event_id, started = queue.popleft()
+            if "error" in message:
+                error = message.get("error")
+                code = error.get("code") if isinstance(error, dict) else None
+                if code == -32800:
+                    status, failure = "cancelled", "downstream_cancelled"
+                elif (
+                    self.timeout_error_code is not None
+                    and code == self.timeout_error_code
+                ):
+                    status, failure = "observed_timeout", "downstream_timeout_error"
+                elif code == -32601:
+                    status, failure = "rejected", "unknown_method"
+                elif code == -32602:
+                    status, failure = "rejected", "invalid_request"
+                else:
+                    status, failure = "json_rpc_error", "downstream_json_rpc_error"
+            else:
+                result = message.get("result")
+                if isinstance(result, dict) and result.get("isError") is True:
+                    status, failure = "tool_error", "tool_result_error"
+                else:
+                    status, failure = "success", None
+            self.log.completion(event_id, started, status, failure)
+
+    @staticmethod
+    def _write_upstream(raw: bytes) -> None:
+        sys.stdout.buffer.write(raw)
+        sys.stdout.buffer.flush()
+
     async def _downstream_to_upstream(self) -> None:
         assert self.child is not None and self.child.stdout is not None
-        while True:
-            raw = await self.child.stdout.readline()
-            if not raw:
-                break
-            try:
-                message = json.loads(raw)
-            except (json.JSONDecodeError, UnicodeDecodeError):
-                message = None
-            if (
-                isinstance(message, dict)
-                and "id" in message
-                and ("result" in message or "error" in message)
-            ):
-                key = self._request_key(message["id"])
-                queue = self.pending.get(key)
-                # Reused IDs with overlapping requests cannot be correlated safely.
-                if queue and key in self.ambiguous_ids:
-                    for event_id, started in queue:
-                        self.log.completion(
-                            event_id,
-                            started,
-                            "unresolved",
-                            "duplicate_request_id_ambiguous",
-                        )
-                    queue.clear()
-                    self.ambiguous_ids.remove(key)
-                elif queue and len(queue) == 1:
-                    event_id, started = queue.popleft()
-                    if "error" in message:
-                        error = message.get("error")
-                        code = error.get("code") if isinstance(error, dict) else None
-                        if code == -32800:
-                            status, failure = "cancelled", "downstream_cancelled"
-                        elif (
-                            self.timeout_error_code is not None
-                            and code == self.timeout_error_code
-                        ):
-                            status, failure = (
-                                "observed_timeout",
-                                "downstream_timeout_error",
-                            )
-                        elif code == -32601:
-                            status, failure = "rejected", "unknown_method"
-                        elif code == -32602:
-                            status, failure = "rejected", "invalid_request"
-                        else:
-                            status, failure = (
-                                "json_rpc_error",
-                                "downstream_json_rpc_error",
-                            )
-                    else:
-                        result = message.get("result")
-                        if isinstance(result, dict) and result.get("isError") is True:
-                            status, failure = "tool_error", "tool_result_error"
-                        else:
-                            status, failure = "success", None
-                    self.log.completion(event_id, started, status, failure)
-            sys.stdout.buffer.write(raw)
-            sys.stdout.buffer.flush()
+        pending = bytearray()
+        while chunk := await self.child.stdout.read(65536):
+            pending.extend(chunk)
+            while (newline := pending.find(b"\n")) >= 0:
+                raw = bytes(pending[: newline + 1])
+                del pending[: newline + 1]
+                self._observe_downstream_line(raw)
+                self._write_upstream(raw)
+        if pending:
+            raw = bytes(pending)
+            self._observe_downstream_line(raw)
+            self._write_upstream(raw)
         # A response never seen is not presumed to have timed out.
         for key, queue in self.pending.items():
             for event_id, started in queue:

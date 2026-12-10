@@ -8,19 +8,19 @@
   "proxy_accounting_complete": true,
   "process_cleanup": "stdio SDK transports exited through context managers",
   "paired_differences_ns": [
-    98647389,
-    160393052,
-    88478121,
-    154098351,
-    155550421,
-    129244991,
-    128008496,
-    112989744,
-    130425758,
-    77052803
+    195228475,
+    78731290,
+    43708716,
+    13575546,
+    42535230,
+    135489461,
+    203083186,
+    57934867,
+    107676524,
+    95902895
   ],
-  "paired_difference_median_ns": 128626743,
-  "paired_difference_mean_ns": 123488912,
+  "paired_difference_median_ns": 87317092,
+  "paired_difference_mean_ns": 97386619,
   "artifact_bytes": [
     2496,
     2496,
@@ -40,9 +40,9 @@
         "control",
         "proxy"
       ],
-      "control_elapsed_ns": 618148590,
-      "proxy_elapsed_ns": 716795979,
-      "paired_difference_ns": 98647389,
+      "control_elapsed_ns": 580531132,
+      "proxy_elapsed_ns": 775759607,
+      "paired_difference_ns": 195228475,
       "physical_calls_each": 4,
       "response_and_schema_equivalent": true,
       "accounting_reconciliation": {
@@ -72,9 +72,9 @@
         "proxy",
         "control"
       ],
-      "control_elapsed_ns": 552872781,
-      "proxy_elapsed_ns": 713265833,
-      "paired_difference_ns": 160393052,
+      "control_elapsed_ns": 558736178,
+      "proxy_elapsed_ns": 637467468,
+      "paired_difference_ns": 78731290,
       "physical_calls_each": 4,
       "response_and_schema_equivalent": true,
       "accounting_reconciliation": {
@@ -104,9 +104,9 @@
         "control",
         "proxy"
       ],
-      "control_elapsed_ns": 627892531,
-      "proxy_elapsed_ns": 716370652,
-      "paired_difference_ns": 88478121,
+      "control_elapsed_ns": 526383248,
+      "proxy_elapsed_ns": 570091964,
+      "paired_difference_ns": 43708716,
       "physical_calls_each": 4,
       "response_and_schema_equivalent": true,
       "accounting_reconciliation": {
@@ -136,9 +136,9 @@
         "proxy",
         "control"
       ],
-      "control_elapsed_ns": 510842219,
-      "proxy_elapsed_ns": 664940570,
-      "paired_difference_ns": 154098351,
+      "control_elapsed_ns": 610537211,
+      "proxy_elapsed_ns": 624112757,
+      "paired_difference_ns": 13575546,
       "physical_calls_each": 4,
       "response_and_schema_equivalent": true,
       "accounting_reconciliation": {
@@ -168,9 +168,9 @@
         "control",
         "proxy"
       ],
-      "control_elapsed_ns": 586418412,
-      "proxy_elapsed_ns": 741968833,
-      "paired_difference_ns": 155550421,
+      "control_elapsed_ns": 609755082,
+      "proxy_elapsed_ns": 652290312,
+      "paired_difference_ns": 42535230,
       "physical_calls_each": 4,
       "response_and_schema_equivalent": true,
       "accounting_reconciliation": {
@@ -200,9 +200,9 @@
         "proxy",
         "control"
       ],
-      "control_elapsed_ns": 580943030,
-      "proxy_elapsed_ns": 710188021,
-      "paired_difference_ns": 129244991,
+      "control_elapsed_ns": 481235908,
+      "proxy_elapsed_ns": 616725369,
+      "paired_difference_ns": 135489461,
       "physical_calls_each": 4,
       "response_and_schema_equivalent": true,
       "accounting_reconciliation": {
@@ -232,9 +232,9 @@
         "control",
         "proxy"
       ],
-      "control_elapsed_ns": 546715384,
-      "proxy_elapsed_ns": 674723880,
-      "paired_difference_ns": 128008496,
+      "control_elapsed_ns": 498691831,
+      "proxy_elapsed_ns": 701775017,
+      "paired_difference_ns": 203083186,
       "physical_calls_each": 4,
       "response_and_schema_equivalent": true,
       "accounting_reconciliation": {
@@ -264,9 +264,9 @@
         "proxy",
         "control"
       ],
-      "control_elapsed_ns": 587171771,
-      "proxy_elapsed_ns": 700161515,
-      "paired_difference_ns": 112989744,
+      "control_elapsed_ns": 540703751,
+      "proxy_elapsed_ns": 598638618,
+      "paired_difference_ns": 57934867,
       "physical_calls_each": 4,
       "response_and_schema_equivalent": true,
       "accounting_reconciliation": {
@@ -296,9 +296,9 @@
         "control",
         "proxy"
       ],
-      "control_elapsed_ns": 541248653,
-      "proxy_elapsed_ns": 671674411,
-      "paired_difference_ns": 130425758,
+      "control_elapsed_ns": 535902590,
+      "proxy_elapsed_ns": 643579114,
+      "paired_difference_ns": 107676524,
       "physical_calls_each": 4,
       "response_and_schema_equivalent": true,
       "accounting_reconciliation": {
@@ -328,9 +328,9 @@
         "proxy",
         "control"
       ],
-      "control_elapsed_ns": 577084384,
-      "proxy_elapsed_ns": 654137187,
-      "paired_difference_ns": 77052803,
+      "control_elapsed_ns": 539380081,
+      "proxy_elapsed_ns": 635282976,
+      "paired_difference_ns": 95902895,
       "physical_calls_each": 4,
       "response_and_schema_equivalent": true,
       "accounting_reconciliation": {

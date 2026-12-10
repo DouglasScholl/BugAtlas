@@ -62,7 +62,8 @@ The SDK-backed fictional server covers initialization and `tools/list` (not coun
 successful and tool-error results, an independently identified repeated call, a
 controlled JSON-RPC timeout error, sensitive markers, concurrent out-of-order
 responses, explicit cancellation versus client disconnection, downstream termination,
-unknown tools, privacy, reconciliation, persistence failure and incomplete/corrupt logs.
+unknown tools, privacy, reconciliation, persistence failure, incomplete/corrupt logs,
+and byte-for-byte forwarding of a 100 KiB response beyond the default asyncio line limit.
 The calibration alternates paired control/proxy order and calculates each repetition's
 proxy-minus-control latency before summarizing paired differences. It checks schema and
 result equivalence and independently requires four calls per journey. It measures only
