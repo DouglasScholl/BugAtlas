@@ -1,7 +1,7 @@
 id: HEUR-019
 name: Triangulate the oracle
 schema_version: '1.0'
-knowledge_version: 1.0.0
+knowledge_version: 1.1.0
 status: active
 review_status: needs_human_review
 description: Compare observations with more than one independent explanation or source.
@@ -25,7 +25,15 @@ operations:
 - export
 examples:
 - Compare a displayed total with a calculation from the eligible synthetic line items.
+- Compare related-list membership with an independently derived synthetic relationship set and documented
+  visibility or filter rules.
+- Check a computed status in an edit view and summary against an independent decision table at the same
+  settled state.
+- Compare a documented API response envelope, requested projection, and resulting state with its contract
+  for normal and rejected requests.
 limitations:
 - Two views backed by the same flawed calculation are weak independent evidence.
+- Agreement between views backed by the same calculation is not independent confirmation; distinguish
+  allowed filters, projections, and status mappings.
 references:
 - oracles

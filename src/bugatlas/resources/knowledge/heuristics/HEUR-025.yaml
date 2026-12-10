@@ -1,7 +1,7 @@
 id: HEUR-025
 name: Compare authorized role expectations
 schema_version: '1.0'
-knowledge_version: 1.0.0
+knowledge_version: 1.1.0
 status: active
 review_status: needs_human_review
 description: Use role fixtures and an agreed permission matrix to compare ordinary user workflows.
@@ -24,8 +24,11 @@ operations:
 - navigate
 examples:
 - Confirm that a fixture's designated reviewer receives its review action after reassignment.
+- For an assigned synthetic role, compare the documented action result across supported paths after the
+  permission propagation point.
 limitations:
 - Some changes are intentionally effective only after a new session begins.
+- Control visibility alone does not establish operation authorization; retain object-level scope constraints.
 references:
 - istqb
 - oracles

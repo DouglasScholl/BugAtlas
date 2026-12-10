@@ -1,0 +1,83 @@
+id: ROLE-008
+name: Read View Includes Records Outside Authorized Scope
+schema_version: '1.0'
+knowledge_version: 1.0.0
+status: active
+review_status: needs_human_review
+category: permissions_roles
+secondary_categories:
+- business_logic
+description: A list, search, report, export, or detail read may include records outside the current actor’s
+  documented ownership, assignment, organization, or tenant scope.
+failure_mechanism: A read path may omit or inconsistently apply the access-scope condition used to determine
+  eligible records.
+impact: Users may see or export information they are not authorized to access.
+risk:
+  default: high
+  rationale: Out-of-scope records can expose private information; assess the data sensitivity and affected
+    actor roles.
+applicability:
+  applies_when:
+  - The applicable access policy explicitly limits which records an actor may read.
+  - Synthetic records can be placed both inside and outside that actor’s scope.
+  does_not_apply_when:
+  - The actor has a documented global or administrative view.
+  - The records are explicitly shared or public to the actor.
+  components:
+  - data_table
+  - search_field
+  - dashboard
+  - file_export
+  operations:
+  - read
+  - search
+  - export
+  conditions:
+  - identity_change
+  - historical_data
+  domains:
+  - generic_web
+  - saas
+signals:
+- A synthetic marker belonging only to an out-of-scope record appears in an ordinary list, search result,
+  report, export, detail view, or known supported route.
+- Two supported read surfaces return different record membership for the same actor and documented scope.
+hypotheses:
+- A read path may not apply the actor’s documented record-scope predicate consistently.
+exploration:
+- Create separate synthetic actors and records with distinct scope markers under the documented access
+  model.
+- For one lower-privilege actor, compare ordinary list, search, report, export, detail, and any known
+  supported direct-navigation path with the independently known eligible fixture set.
+- Check only supported authorized paths; do not enumerate guessed identifiers or hidden routes.
+- Repeat after a permitted scope change only when the expected propagation point is documented.
+oracles:
+- basis: documented_contract
+  check: Compare every returned synthetic record with the access policy for the actor and read surface;
+    use the fixture manifest as an independent membership oracle.
+  uncertainty: Resolve administrator exceptions, shared records, service identities, and cache propagation
+    before treating a result as unauthorized.
+expected_behavior: Each read surface returns only records that the documented policy permits the current
+  actor to access.
+evidence:
+- Use fictional actor and record aliases, the applicable access rule, a sanitized result-membership comparison,
+  and the observation time.
+- Do not retain real user data, credentials, source mappings, or raw access tokens.
+false_positives:
+- The actor may have an administrative or global reporting role.
+- A record may be intentionally shared across organizations or assignments.
+- A cached view may remain within a documented propagation interval.
+safety:
+- Use isolated synthetic actors and records with no customer content.
+- Do not probe guessed identifiers, hidden routes, or real users’ data.
+related_patterns:
+- ROLE-004
+- ROLE-005
+related_heuristics:
+- HEUR-019
+tags:
+- record_access_scope
+- out_of_scope_disclosure
+references:
+- oracles
+- sbtm

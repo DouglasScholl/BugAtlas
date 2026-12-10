@@ -1,7 +1,7 @@
 id: HEUR-004
 name: Compare equivalent paths
 schema_version: '1.0'
-knowledge_version: 1.0.0
+knowledge_version: 1.1.0
 status: active
 review_status: needs_human_review
 description: Find operations whose outcomes should be equivalent for the same inputs and context.
@@ -25,7 +25,10 @@ operations:
 - import
 examples:
 - Compare the record created by a form with the record created from one valid import row.
+- Compare a documented input rule across two supported paths using assigned synthetic values; preserve
+  any distinct constraint the contract defines.
 limitations:
 - Some routes intentionally use different defaults or permissions.
+- Equivalent paths are comparable only for the fields and outcomes the contract promises to share.
 references:
 - metamorphic

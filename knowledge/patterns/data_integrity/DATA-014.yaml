@@ -1,0 +1,85 @@
+id: DATA-014
+name: Parent Lifecycle Changes Leave Dependents Active
+schema_version: '1.0'
+knowledge_version: 1.0.0
+status: active
+review_status: needs_human_review
+category: data_integrity
+secondary_categories:
+- state_workflow
+description: Removing, merging, or cancelling a parent entity may leave dependent relationships or reservations
+  active after the documented lifecycle transition completes.
+failure_mechanism: The parent lifecycle transition may not reconcile dependent references or reservations
+  according to the declared cascade, rewire, detach, cancellation, or blocking rule.
+impact: Orphaned dependent state can continue to affect behavior or become difficult to manage.
+risk:
+  default: medium
+  rationale: Residual dependencies can cause unexpected behavior or prevent later cleanup; severity depends
+    on what remains active.
+applicability:
+  applies_when:
+  - A documented remove, merge, or cancel transition defines how dependent relationships or reservations
+    are handled.
+  does_not_apply_when:
+  - The dependent is intentionally retained as an independent object or shared link.
+  - The transition or dependent cleanup is pending within a documented asynchronous interval.
+  components:
+  - workflow
+  - data_table
+  - integration_adapter
+  operations:
+  - delete
+  - update
+  - cancel
+  - read
+  conditions:
+  - dependent_values
+  - partial_completion
+  - identity_change
+  - invalid_transition
+  domains:
+  - generic_web
+signals:
+- A dependent relationship or reservation remains active after its parent was removed, merged, or cancelled
+  contrary to contract.
+- A dependent becomes invalid or inaccessible after a parent identity change when the contract says it
+  should follow the surviving identity.
+hypotheses:
+- The lifecycle transition may not update or validate all dependent references.
+exploration:
+- Create a synthetic parent with one or more dependent relationships or reservations and record their
+  identities and active state.
+- Perform one supported remove, merge, or cancel operation in a reversible fixture.
+- After the documented completion point, read each dependent and compare its state with the declared cascade,
+  rewire, detach, cancellation, or blocking behavior.
+oracles:
+- basis: documented_contract
+  check: Compare the resulting relationship and dependent activity with the declared cascade, detach,
+    retention, or blocking rule.
+  uncertainty: Confirm whether dependents are retained independently or cleanup is asynchronous before
+    classifying them as orphaned.
+expected_behavior: Every dependent relationship or reservation follows the documented parent lifecycle
+  rule after removal, merge, or cancellation.
+evidence:
+- Use fictional parent and dependent aliases, their initial relationship, the removal completion point,
+  and sanitized post-removal state.
+- Do not retain source mappings, raw event logs, or customer data.
+false_positives:
+- The dependent may be intentionally retained as an independent object.
+- Cleanup may be eventual within a documented interval.
+- A blocked removal may be the contractually correct behavior while dependents exist.
+safety:
+- Use isolated synthetic parent/dependent fixtures and a reversible test environment.
+- Do not remove shared, production, or customer-owned records.
+related_patterns:
+- DATA-001
+- STATE-001
+related_heuristics:
+- HEUR-019
+tags:
+- dependent_state
+- relationship_reconciliation
+- entity_lifecycle
+references:
+- oracles
+- sbtm

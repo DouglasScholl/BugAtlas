@@ -1,0 +1,84 @@
+id: RECOV-012
+name: No-Change Apply Disrupts Unrelated Work
+schema_version: '1.0'
+knowledge_version: 1.0.0
+status: active
+review_status: needs_human_review
+category: resilience
+secondary_categories:
+- state_workflow
+description: An apply action with no effective configuration change may trigger broader work or disruption
+  beyond what the documented operation promises.
+failure_mechanism: The apply path may not distinguish an unchanged configuration from a change that requires
+  downstream processing.
+impact: A no-op can consume shared resources, interrupt dependent operations, or make a safe repeat unexpectedly
+  disruptive.
+risk:
+  default: medium
+  rationale: Unnecessary work can interrupt active use or amplify load; assess the documented apply behavior
+    and affected dependents.
+applicability:
+  applies_when:
+  - The contract says an unchanged configuration is a no-op or does not require a disruptive downstream
+    apply.
+  - A synthetic environment can observe ordinary readiness or completion signals.
+  does_not_apply_when:
+  - The operation is explicitly a force-reconcile, restart, or rebuild action even when values are unchanged.
+  - A documented background reconciliation is still within its expected interval.
+  components:
+  - settings_page
+  - workflow
+  - background_job
+  operations:
+  - update
+  - read
+  - refresh
+  conditions:
+  - configuration_change
+  - repeated_interaction
+  - slow_response
+  domains:
+  - generic_web
+signals:
+- Applying an unchanged synthetic configuration disrupts a dependent operation or regresses its documented
+  readiness state.
+- The no-change action triggers an observable effect that the contract says requires an effective change.
+hypotheses:
+- The apply operation may schedule or perform dependent work even when the effective configuration is
+  unchanged.
+exploration:
+- In an isolated fixture, record a valid configuration and the readiness of one synthetic dependent operation.
+- Invoke the supported apply action without changing any value and observe only ordinary completion and
+  readiness signals.
+- Compare with a small documented change in a separate reset fixture to distinguish a no-op from required
+  reconfiguration.
+- Keep the number of applies bounded and stop if readiness degrades.
+oracles:
+- basis: documented_contract
+  check: Compare the no-change apply outcome and dependent readiness with the documented idempotency,
+    reconcile, and restart semantics.
+  uncertainty: An explicit force-reconcile or restart may legitimately perform work even when values are
+    unchanged.
+expected_behavior: A no-change apply follows its documented semantics and does not disrupt unrelated work
+  when the contract defines it as a no-op.
+evidence:
+- Use a fictional configuration alias, a before/after value comparison, a synthetic dependent readiness
+  signal, and the operation completion point.
+- Do not retain production configuration, raw service logs, or source mappings.
+false_positives:
+- The action may intentionally force a full reconciliation.
+- A required service may restart under a documented apply contract.
+- Transient load may be unrelated to the no-change operation.
+safety:
+- Use an isolated reversible fixture and one bounded no-change apply.
+- Do not apply network or security changes to production or shared systems.
+related_patterns:
+- RECOV-010
+related_heuristics:
+- HEUR-019
+tags:
+- no_op_apply
+- unnecessary_reconfiguration
+references:
+- oracles
+- sbtm

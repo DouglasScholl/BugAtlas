@@ -46,6 +46,7 @@ Allocate sequential IDs such as `TASK-001` in coordination with task owners. Use
 | [TASK-041](#task-041--mcp-response-efficiency-and-progressive-disclosure) | MCP response efficiency and progressive disclosure (Phase 09.4.10.8 / IMP-041) | High | `REVIEW` | Current session | `feat/imp-041-mcp-response-efficiency` | 2026-12-09 |
 | [TASK-042](#task-042--integrated-client-validation-and-pilot-05-readiness) | Integrated client validation and Pilot 05 readiness (Phase 09.4.10.9 / IMP-042) | High | `REVIEW` | Current session | `feat/imp-042-integrated-validation` (PR #45 ready for review; local Git metadata read-only) | 2026-12-10 |
 | [TASK-043](#task-043--independent-browser-call-accounting) | Independent browser call accounting (Phase 09.4.10.9B) | High | `REVIEW` | Current session | `feat/phase-09-4-10-9b-browser-accounting` | 2026-12-10 |
+| [TASK-044](#task-044--phase-0965-catalog-integration-and-validation) | Catalog integration and validation (Phase 09.6.5) | High | `REVIEW` | Current session | `feat/phase-09-6-5-catalog-expansion` | 2026-12-10 |
 
 ## TASK-001 — Repository bootstrap
 
@@ -566,3 +567,25 @@ Markdown lacks atomic claiming. Coordinate claims through the Orchestrator. For 
 - Remaining gates — actual Playwright MCP STDIO compatibility and Codex Desktop project-local config loading have not been tested. Do not start Pilot 05. The accounting directory must remain inaccessible to evaluated agents under the existing approved isolation.
 - Review correction — PR #46 identified the default 64 KiB asyncio `readline()` cap on downstream responses. Replaced it with chunk-based framing and added exact byte-transparency coverage for a 100 KiB JSON-RPC response; sensitive response content is not persisted.
 - Delivery — review fix `d7197e1` is pushed on `feat/phase-09-4-10-9b-browser-accounting`; [PR #46](https://github.com/DouglasScholl/BugAtlas/pull/46) remains open against verified base `24df8dd52e86e741c0887e58d303510f3d04176b`. The P1 review thread was answered and resolved. Pilot 05 stays pending actual client/browser validation.
+
+## TASK-044 — Phase 09.6.5 catalog integration and validation
+
+- Scope — Integrate approved, generic candidate knowledge into the universal defect catalog. Review all proposals against the current catalog, preserve uncertainty, update applicability and package resources, measure fictional retrieval relevance and performance, document roadmap stages and preserve Pilot 05/formal benchmark gates.
+- Base — fetched `origin/main` and local baseline both resolved to `998f034ac79f9e2a6eda797194544dc2c10356d2`; feature branch `feat/phase-09-6-5-catalog-expansion`.
+- Inputs — disclosure-approved `patterns.yaml`, `heuristics.yaml`, `enrichments.yaml` and `progress.json`. The files report 1,230 titles across multiple runs with cross-run uniqueness unknown.
+- Status — `REVIEW`; local implementation and validation are complete. Independent review and hosted PR checks remain pending.
+- Evidence — [catalog expansion report](../KNOWLEDGE_CATALOG_EXPANSION.md); [checkpoint](CHECKPOINTS.md#task-044--phase-0965-catalog-integration-and-validation-checkpoint).
+- Boundaries — no new heuristic, taxonomy term, combination rule, applicability engine, public schema, corporate integration, benchmark fixture edit, Pilot 05 or formal comparative benchmark. New permission/protected-data guidance uses assigned synthetic identities, synthetic values and ordinary documented interfaces only.
+
+### Acceptance criteria
+
+- [x] Review all 12 pattern proposals and distinguish four separately reported already-covered hypotheses without reconstructing unavailable descriptions.
+- [x] Add 12 new canonical patterns with unused IDs, explicit prerequisites and exclusions, concise exploration, contract-aware oracles, uncertainty, references and `needs_human_review`.
+- [x] Enrich 13 existing entries with 15 hypotheses, preserve stable IDs and increment knowledge versions; add no new heuristics.
+- [x] Synchronize canonical and packaged knowledge resources without changing taxonomy or runtime contracts.
+- [x] Record Phase 09.6.1–09.6.7 states and preserve Pilot 05/formal benchmark gates.
+- [x] Complete local regression, quality, taxonomy, distribution, retrieval and full-suite checks; record observed outcomes below.
+- [ ] Commit without co-authorship, push the feature branch and open a pull request with evidence.
+
+- Validation — Linux CPython 3.12.14: `uv run --locked pytest -q` passed 446 tests in 329.92 s at 89% coverage. `ruff check .`, `ruff format --check .` (289 files), strict `mypy src`, `python3 -I scripts/validate-template.py`, package-resource sync, knowledge Pydantic/schema/taxonomy/cross-reference/ID validation (114 patterns, 26 heuristics), statistics, 32-rule validation, seven-case hypothesis smoke and `git diff --check` passed. `uv build --clear`, distribution validation and outside-checkout wheel/sdist smoke passed (wheel 441,356 B; sdist 286,284 B); both installed packages passed doctor, index build, MCP/official-SDK, `uv tool install` and `uvx` smoke. Six fictional retrieval contexts and local before/after size/latency measurements are recorded in the [report](../KNOWLEDGE_CATALOG_EXPANSION.md). These are local synthetic results; independent human semantic review remains pending.
+- Next — create the conventional commit, push the feature branch and open the private PR; keep implementation unmerged for independent human review.

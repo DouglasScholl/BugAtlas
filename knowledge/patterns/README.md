@@ -6,4 +6,6 @@ Find an entry by its primary category directory and stable ID. Secondary categor
 
 Runtime observability adds two distinct resilience leads: [RECOV-009](resilience/RECOV-009.yaml) compares transport success with the application result and functional oracle; [RECOV-010](resilience/RECOV-010.yaml) covers an authorized operation that fails or remains incomplete without meaningful user feedback. They complement DATA-001's specific partial-persistence mechanism and existing retry/duplicate patterns; they do not treat a technical signal alone as a defect.
 
+Phase 09.6.5 adds 12 functional QA hypotheses covering contract-bound validation, audit history, scoped mutations, recurring work, parent/dependent lifecycle, supported reporting groups, resource cleanup, owner-scoped identity, protected configuration, upgrade preservation, record visibility and no-op application. See the [catalog expansion and validation report](../../docs/KNOWLEDGE_CATALOG_EXPANSION.md). All new entries remain `needs_human_review`.
+
 Use the [pattern template](../schemas/pattern-template.yaml) and [schema guide](../schemas/README.md). [Review rubric](../../docs/KNOWLEDGE_REVIEW.md)

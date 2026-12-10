@@ -1,0 +1,87 @@
+id: RECOV-011
+name: Ended Work Leaves Resources Behind
+schema_version: '1.0'
+knowledge_version: 1.0.0
+status: active
+review_status: needs_human_review
+category: resilience
+secondary_categories:
+- integration
+description: A process, subscription, cache, or temporary artifact may persist after its owning operation
+  reaches the documented cleanup or rotation boundary.
+failure_mechanism: The lifecycle cleanup may not release or remove every resource associated with completed,
+  cancelled, replaced, or rotated work.
+impact: Retained resources can consume shared capacity or influence later operations after they should
+  no longer be active.
+risk:
+  default: medium
+  rationale: Resource retention can degrade other work over time; assess the bounded load, cleanup guarantee,
+    and recovery path.
+applicability:
+  applies_when:
+  - A documented lifecycle, retention, cancellation, or rotation rule defines when an associated resource
+    should be released or removed.
+  - A bounded synthetic fixture can observe the expected cleanup through a supported status or ordinary
+    read.
+  does_not_apply_when:
+  - The resource is intentionally durable after client disconnect or retained by a documented audit or
+    recovery policy.
+  - The observation is within the documented cleanup interval or ordinary warm-up period.
+  components:
+  - background_job
+  - integration_adapter
+  operations:
+  - submit
+  - read
+  - refresh
+  - delete
+  conditions:
+  - connection_interruption
+  - partial_completion
+  - large_data_sets
+  domains:
+  - generic_web
+signals:
+- A completed, cancelled, replaced, or rotated synthetic operation leaves an associated resource active
+  or present beyond the documented cleanup boundary.
+- A small repeated lifecycle fixture shows increasing supported resource use or later behavior attributable
+  to retained work.
+hypotheses:
+- The lifecycle transition may not account for every process or artifact associated with the ended work.
+exploration:
+- Create one bounded synthetic operation or artifact covered by a documented cleanup or rotation rule.
+- Complete, cancel, replace, or rotate it through the supported workflow and wait through the stated cleanup
+  interval.
+- Check only ordinary reads or supported status indicators for whether the associated resource remains.
+- Repeat a small number of times only if a baseline and safe capacity budget are established; stop at
+  the first degradation signal.
+oracles:
+- basis: documented_contract
+  check: Compare the resource lifecycle and any supported capacity signal with the documented cleanup,
+    retention, and recovery rules.
+  uncertainty: Audit retention, recovery windows, asynchronous cleanup, and intentional caching may legitimately
+    preserve an artifact.
+expected_behavior: Resources are released or retained according to their documented lifecycle after the
+  owning operation ends.
+evidence:
+- Use fictional session aliases, the cleanup condition, bounded fixture size, sanitized readiness or response
+  categories, and timestamps.
+- Do not capture credentials, raw logs, or private resource identifiers.
+false_positives:
+- The artifact may be intentionally retained for audit, recovery, or cache reuse.
+- Cleanup may be asynchronous within a documented interval.
+- Ordinary warm-up or unrelated workload may change capacity indicators.
+safety:
+- Use a small isolated fixture and an explicit capacity budget.
+- Do not create disk exhaustion, unbounded sessions, or production load.
+related_patterns:
+- RECOV-010
+related_heuristics:
+- HEUR-026
+tags:
+- resource_lifecycle_cleanup
+- stale_artifact
+- shared_capacity
+references:
+- oracles
+- sbtm

@@ -56,6 +56,7 @@ Use the [checkpoint template](../../templates/CHECKPOINT.md) after planning, fun
 | TASK-039 | [Actionable and safe MCP diagnostics](#task-039--actionable-and-safe-mcp-diagnostics-checkpoint) | `feat/imp-039-actionable-diagnostics` | 2026-12-09 |
 | TASK-040 | [Telemetry consistency and measurement integrity](#task-040--telemetry-consistency-and-measurement-integrity-checkpoint) | `feat/imp-040-telemetry-consistency` | 2026-12-09 |
 | TASK-043 | [Independent browser call accounting](#task-043--independent-browser-call-accounting-checkpoint) | `feat/phase-09-4-10-9b-browser-accounting` | 2026-12-10 |
+| TASK-044 | [Phase 09.6.5 catalog integration and validation](#task-044--phase-0965-catalog-integration-and-validation-checkpoint) | `feat/phase-09-6-5-catalog-expansion` | 2026-12-10 |
 
 Record the full SHA and branch availability. Describe staged and unstaged changes and worktree access. Publish the checkpoint on the authorized branch or in the official tracker. If a session stops unexpectedly, recover the most recent accessible checkpoint using the [protocol](PROTOCOL.md).
 
@@ -586,3 +587,16 @@ Record the full SHA and branch availability. Describe staged and unstaged change
 - Open — actual Playwright server compatibility, Windows operator workflow, evaluator-log access boundary and Codex Desktop project config loading are pending. Pilot 05 remains PENDING and formal benchmark NO-GO.
 - Delivery — review fix `d7197e1` is pushed to `feat/phase-09-4-10-9b-browser-accounting`; [PR #46](https://github.com/DouglasScholl/BugAtlas/pull/46) remains open against verified `main` base `24df8dd52e86e741c0887e58d303510f3d04176b`. The P1 thread was answered and resolved. Pilot 05 remains pending actual Playwright/Codex Desktop validation.
 - Next — obtain independent review and record actual Windows Playwright/Codex Desktop validation; keep Pilot 05 pending.
+
+## TASK-044 — Phase 09.6.5 catalog integration and validation checkpoint
+
+- Date — 2026-12-10.
+- Base — fetched `origin/main` and local base `998f034ac79f9e2a6eda797194544dc2c10356d2`; branch `feat/phase-09-6-5-catalog-expansion`.
+- Scope — integrate the disclosure-approved generic knowledge hypotheses and validate the complete source/package catalog; do not implement the Phase 09.6.6 applicability gate.
+- Changes — 12 new patterns (`INPUT-011`, `DATA-013/014/015/016`, `RULE-011/012`, `STATE-013`, `RECOV-011/012`, `ROLE-007/008`); 15 enrichments across 13 stable IDs. No new heuristics, combination rules, taxonomy terms or public schemas. All new entries remain `needs_human_review`.
+- Catalog result — 102→114 patterns, 26 heuristics unchanged, 32 rules unchanged, and 128→140 retrieval entries. Source/package resource sync passed.
+- Retrieval result — six fictional contexts; target rank 1 in 3/3 positive cases after contextual feature/category input, 0/3 at baseline; exact-target precision at K=5 20% for this author-labeled sample. Incomplete history context returned `DATA-013` as `potentially_applicable`. Two negative cases produced six new-candidate recommendations with absent prerequisites. See [evaluation report](../KNOWLEDGE_CATALOG_EXPANSION.md).
+- Cost sample — SQLite index 413,696→446,464 bytes (+7.9%); one build 28.635→29.354 ms; 180 warm retrieval calls median 5.983→6.772 ms and p95 6.691→7.584 ms. Six compact JSON response sums 20,161→22,088 bytes (+9.6%); these byte counts are not token savings. Local sample is not a formal performance benchmark.
+- Validation — Linux CPython 3.12.14: full suite 446 passed in 329.92 s at 89% coverage. Ruff check, format (289 files), strict Mypy (`src`), template, package-resource synchronization, catalog schema/taxonomy/cross-reference/unique-ID validation, statistics, 32-rule validation, seven-case hypothesis smoke and diff checks passed. Wheel/sdist distribution validation and outside-checkout smoke passed (441,356 / 286,284 B); installed doctor, index, MCP/official-SDK and tool-install smokes passed.
+- Remaining — review the diff, commit, push and open PR. Independent semantic review and hosted checks are pending. Pilot 05 stays pending; formal comparative benchmark stays NO-GO.
+- Next — complete the commit and PR with this validation evidence; do not merge before independent review.

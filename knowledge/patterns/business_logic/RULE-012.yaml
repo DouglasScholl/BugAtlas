@@ -1,0 +1,77 @@
+id: RULE-012
+name: Supported Grouping Combination Fails to Produce a Report
+schema_version: '1.0'
+knowledge_version: 1.0.0
+status: active
+review_status: needs_human_review
+category: business_logic
+secondary_categories:
+- resilience
+description: A report or analytical query may fail or omit a result for a supported combination of grouping
+  dimensions and otherwise valid data.
+failure_mechanism: The report may not correctly handle the relationship between its selected grouping
+  dimensions, projected values, and source records.
+impact: Users may be unable to inspect or compare valid data, or may receive an incomplete report.
+risk:
+  default: medium
+  rationale: A failed or incomplete report can delay decisions; assess the data importance, fallback,
+    and recovery path.
+applicability:
+  applies_when:
+  - The report documents the tested grouping or aggregation combination as supported.
+  - The synthetic fixture contains eligible records for the selected dimensions.
+  does_not_apply_when:
+  - The selected combination is explicitly unsupported.
+  - The result is empty under the documented filters or the test fixture violates a stated prerequisite.
+  components:
+  - dashboard
+  - data_table
+  operations:
+  - read
+  - filter
+  conditions:
+  - dependent_values
+  - historical_data
+  domains:
+  - generic_web
+signals:
+- A supported grouping request fails instead of returning a report.
+- A grouped result omits or misplaces eligible synthetic records compared with an independent calculation.
+hypotheses:
+- The report may not reconcile the selected groupings and returned values for a supported data shape.
+exploration:
+- Seed a bounded synthetic dataset with two grouping dimensions and known totals.
+- Exercise each documented grouping alone and in supported combinations, including a group with multiple
+  records and one with a single record.
+- Compare returned membership and aggregates with an independent calculation from the fixture.
+- Record whether the failure depends on a grouping combination, empty group, or documented boundary.
+oracles:
+- basis: independent_calculation
+  check: Calculate expected groups, membership, and totals from the eligible synthetic records using the
+    documented aggregation rule.
+  uncertainty: Confirm supported dimensions, filters, access scope, and freshness interval before treating
+    an empty or failed result as a defect.
+expected_behavior: Every documented grouping combination returns the expected report for valid eligible
+  data or a contractually defined validation result.
+evidence:
+- Use fictional record aliases, grouping dimensions, filters, expected groups and independently calculated
+  totals.
+- Record a sanitized response category and completion point; do not retain raw queries, customer data,
+  or source mappings.
+false_positives:
+- A grouping combination may be unsupported or excluded by the current user scope.
+- The fixture may contain no eligible rows after filters.
+- A documented asynchronous report may still be processing.
+safety:
+- Use a small synthetic dataset and an authorized read-only report path.
+- Stay within documented row and query limits; do not use expensive production-scale aggregation.
+related_patterns:
+- DATA-004
+related_heuristics:
+- HEUR-019
+tags:
+- grouped_report
+- aggregation_oracle
+references:
+- oracles
+- sbtm

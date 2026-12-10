@@ -1,7 +1,7 @@
 id: HEUR-013
 name: Separate transient from durable failures
 schema_version: '1.0'
-knowledge_version: 1.0.0
+knowledge_version: 1.1.0
 status: active
 review_status: needs_human_review
 description: Compare an early observation with one after the documented readiness point.
@@ -25,8 +25,11 @@ operations:
 - retry
 examples:
 - Read a test projection while a job is pending and again after it reports completion.
+- Check a documented dependency in active, unavailable, and intentionally disabled states before interpreting
+  the primary operation.
 limitations:
 - Without a reliable readiness criterion, classify the result as uncertain.
+- A disabled dependency need not block an action when the contract defines a valid fallback.
 references:
 - oracles
 - sbtm

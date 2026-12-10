@@ -1,7 +1,7 @@
 id: UI-006
 name: Zoom Conceals Primary Action
 schema_version: '1.0'
-knowledge_version: 1.0.0
+knowledge_version: 1.1.0
 status: active
 review_status: needs_human_review
 category: ui_accessibility
@@ -36,6 +36,8 @@ hypotheses:
 exploration:
 - Open a disposable form at the stated supported viewport and zoom.
 - Use normal scrolling and keyboard navigation to reach all required fields and actions.
+- At a supported narrow viewport, verify essential navigation, the final visible records, and required
+  actions remain reachable through supported scrolling or reflow.
 oracles:
 - basis: accessibility_standard
   check: Evaluate loss of information or functionality against relevant WCAG Reflow conditions.
@@ -47,6 +49,7 @@ evidence:
 - Focused element
 false_positives:
 - An action below the fold is usable if it remains reachable.
+- Content below the fold is not inaccessible when supported scrolling or reflow reaches it.
 safety:
 - Use only authorized test environments and synthetic records. Retain sanitized evidence.
 related_patterns:
