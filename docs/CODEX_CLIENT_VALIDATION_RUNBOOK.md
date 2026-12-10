@@ -15,8 +15,10 @@ the evaluator; never copy it into the temporary workspace or prompt.
 - A Codex CLI login already usable by the operator. This runbook does not copy or move
   authentication files. If the client cannot initialize under its normal filesystem
   policy, stop and record the block.
-- A clean, private BugAtlas checkout at confirmed base
-  `72af46b8c95f20356a18b8a0d68234e0156d626a`, containing the IMP-042 runbook and runner.
+- A clean, private BugAtlas checkout of the reviewed IMP-042 branch / PR #45, based on
+  confirmed PR #44 merge `72af46b8c95f20356a18b8a0d68234e0156d626a`. Verify the checked
+  out commit against the approved PR head before building; the confirmed base alone does
+  not contain the IMP-042 runbook or runner.
 - Browser step only: a locally available Chromium/Playwright MCP version and the
   instrumented STDIO route described under [browser accounting](#browser-accounting).
   Do not connect to corporate or historical pilot targets.
