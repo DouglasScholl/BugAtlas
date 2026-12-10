@@ -14,6 +14,18 @@
 
 The GitHub repository must stay private until the project owner explicitly authorizes publication. See [project state](PROJECT_STATE.md) for progress and the [task board](agents/TASKS.md) for work that can be claimed.
 
+## Phase 09.6.7 and next priority
+
+Phase 09.6.7 validates the merged contextual applicability implementation and prepares
+operator-led practical exploration. Its diagnostic protocol is future-only and separate
+from the frozen benchmark. After this phase, the priority is to run authorized practical
+tests, review their reports and telemetry, and fix only concrete failures, measured
+inefficiencies or demonstrated limitations. Defer Inspector, graphical UI, Knowledge
+Packs, multi-agent orchestration, continuous monitoring and speculative architectural
+extensions. Add no catalog entries, MCP tools, Skills, planners or runtime dependencies
+without practical evidence. Preserve [Pilot 05 readiness](PILOT_05_READINESS.md) and
+formal benchmark safeguards. See the [Phase 09.6.7 readiness report](PHASE_09_6_7_READINESS.md).
+
 ## Current product priorities
 
 BugAtlas's primary mission is effective and efficient exploratory software testing.
