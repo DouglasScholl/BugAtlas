@@ -2136,7 +2136,12 @@ def register_exploration_tools(
                     *(
                         _PLAN_GUIDANCE[code]
                         for code in _PLAN_GUIDANCE
-                        if code in diagnostics
+                        if latest.session.status == "active"
+                        and code in diagnostics
+                        and (
+                            code == "budget_restrictions"
+                            or _has_remaining_execution_budget(current_budget)
+                        )
                     ),
                 )[:3],
                 next_action=(
