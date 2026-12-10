@@ -2,6 +2,7 @@
 
 import asyncio
 import json
+import os
 import sqlite3
 import sys
 import time
@@ -427,24 +428,27 @@ def test_authorized_condition_discovery_over_real_stdio(tmp_path: Path) -> None:
 
 
 def _parameters(directory: Path) -> StdioServerParameters:
-    executable = Path(sys.executable).parent / (
-        "bugatlas.exe" if sys.platform == "win32" else "bugatlas"
+    external_distribution = "BUGATLAS_VALIDATION_CLI" in os.environ
+    executable = Path(
+        os.environ.get("BUGATLAS_VALIDATION_CLI")
+        or Path(sys.executable).parent
+        / ("bugatlas.exe" if sys.platform == "win32" else "bugatlas")
     )
-    return StdioServerParameters(
-        command=str(executable),
-        cwd=str(ROOT),
-        args=[
-            "mcp",
-            "serve",
-            "--transport",
-            "stdio",
-            "--root",
-            str(ROOT / "knowledge"),
+    args = ["mcp", "serve", "--transport", "stdio"]
+    if not external_distribution:
+        args.extend(["--root", str(ROOT / "knowledge")])
+    args.extend(
+        [
             "--index",
             str(directory / "index.sqlite3"),
             "--session-store",
             str(directory / "sessions.sqlite3"),
-        ],
+        ]
+    )
+    return StdioServerParameters(
+        command=str(executable),
+        cwd=str(ROOT),
+        args=args,
     )
 
 

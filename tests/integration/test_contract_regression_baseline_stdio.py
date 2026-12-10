@@ -2,6 +2,7 @@
 
 import asyncio
 import json
+import os
 import sqlite3
 import sys
 from datetime import timedelta
@@ -15,25 +16,28 @@ ROOT = Path(__file__).resolve().parents[2]
 
 
 async def _connect(directory: Path):
-    executable = Path(sys.executable).parent / (
-        "bugatlas.exe" if sys.platform == "win32" else "bugatlas"
+    external_distribution = "BUGATLAS_VALIDATION_CLI" in os.environ
+    executable = Path(
+        os.environ.get("BUGATLAS_VALIDATION_CLI")
+        or Path(sys.executable).parent
+        / ("bugatlas.exe" if sys.platform == "win32" else "bugatlas")
+    )
+    args = ["mcp", "serve", "--transport", "stdio"]
+    if not external_distribution:
+        args.extend(["--root", str(ROOT / "knowledge")])
+    args.extend(
+        [
+            "--index",
+            str(directory / "index.sqlite3"),
+            "--session-store",
+            str(directory / "sessions.sqlite3"),
+        ]
     )
     transport = stdio_client(
         StdioServerParameters(
             command=str(executable),
             cwd=str(ROOT),
-            args=[
-                "mcp",
-                "serve",
-                "--transport",
-                "stdio",
-                "--root",
-                str(ROOT / "knowledge"),
-                "--index",
-                str(directory / "index.sqlite3"),
-                "--session-store",
-                str(directory / "sessions.sqlite3"),
-            ],
+            args=args,
         )
     )
     reader, writer = await transport.__aenter__()
