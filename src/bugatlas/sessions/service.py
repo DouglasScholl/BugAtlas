@@ -268,12 +268,14 @@ def _check_revision(header: Header, expected: int) -> None:
         )
 
 
-def _active(bundle: SessionExport, now: datetime) -> None:
+def _active(
+    bundle: SessionExport, now: datetime, *, require_execution_budget: bool = True
+) -> None:
     if bundle.session.status != "active":
         raise SessionError(
             "session_inactive", "Activate the session before starting an investigation."
         )
-    if {"interactions", "active_seconds"}.intersection(
+    if require_execution_budget and {"interactions", "active_seconds"}.intersection(
         budget_for(bundle, now).exhausted
     ):
         raise SessionError(
@@ -1273,8 +1275,10 @@ class SessionService:
         bundle: SessionExport,
         now: datetime,
         spec: InvestigationSpec,
+        *,
+        previously_executed: bool = False,
     ) -> Investigation:
-        _active(bundle, now)
+        _active(bundle, now, require_execution_budget=not previously_executed)
         header = bundle.session
         current = surfaces(
             header.scope, bundle.contexts[-1].context, bundle.observations
@@ -1523,6 +1527,7 @@ class SessionService:
                             ),
                             now,
                             spec,
+                            previously_executed=True,
                         )
                     except SessionError as error:
                         error.field = f"{field}.completed_discovery"

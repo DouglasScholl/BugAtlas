@@ -1665,3 +1665,72 @@ def test_active_time_exhaustion_survives_restart(
         status(other, paused, "active")
     completed = status(other, paused, "completed")
     assert other.checkpoint(running.session_id).session.revision == completed.revision
+
+
+def test_completed_discovery_can_be_saved_after_execution_budget_expires(
+    service: SessionService, clock: Clock
+) -> None:
+    running = active(service, charter(budget=Budget(active_seconds=3)))
+    existing = progress(service, register(service, running))
+    observed = service.record_observations(
+        running.session_id,
+        ObservationBatch(
+            expected_revision=existing.revision,
+            request_id="late-observation",
+            observations=(
+                ObservationDraft(
+                    kind="operation",
+                    subject="Reopened a synthetic ticket",
+                    target="tickets",
+                    component="form",
+                    operation="read",
+                    evidence=("fixture-reopen",),
+                ),
+            ),
+        ),
+    )
+    saved = service.observation_snapshot(running.session_id).observations[0]
+    clock.now += timedelta(seconds=4)
+    assert service.checkpoint(running.session_id).budget.exhausted == (
+        "active_seconds",
+    )
+    with error_code("budget_exhausted"):
+        register(service, observed, request="late-new-registration")
+    batch = RecordOutcomes(
+        expected_revision=observed.revision,
+        request_id="late-results",
+        outcomes=(
+            InvestigationOutcome(
+                investigation_id=existing.entity_id,
+                outcome="passed",
+                observations=("The supplied title remained unchanged.",),
+            ),
+            InvestigationOutcome(
+                completed_discovery=SpontaneousDiscovery(
+                    observation_ids=(saved.id,),
+                    observed_inconsistency="The original marker was unavailable.",
+                    expected_behavior="The authorized read should show the saved title.",
+                    expected_source="Fictional ticket requirements",
+                    actual_behavior="The title was visible but had no comparison value.",
+                    evidence=("fixture-reopen",),
+                    confidence="low",
+                    uncertainty="The original fixture title was unavailable.",
+                    reproduction="Reopen the same synthetic ticket.",
+                ),
+                outcome="inconclusive",
+                observations=("There was no baseline title to compare.",),
+                executed_variations=("Reopen the ticket once",),
+            ),
+        ),
+    )
+    receipt = service.record_outcomes(running.session_id, batch)
+    assert receipt.revision == observed.revision + 1
+    assert receipt.recorded == 2
+    assert service.record_outcomes(running.session_id, batch) == receipt
+    bundle = service.validate(running.session_id)
+    assert {item.outcome for item in bundle.investigations} == {
+        "passed",
+        "inconclusive",
+    }
+    with error_code("budget_exhausted"):
+        register(service, receipt, request="new-registration-after-batch")
