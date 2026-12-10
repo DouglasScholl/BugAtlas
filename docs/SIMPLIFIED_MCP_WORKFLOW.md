@@ -142,7 +142,7 @@ or operation. See the [lifecycle contract and validation](EXPLORATION_LIFECYCLE.
 
 ## Compact output and detail
 
-The default shortlist includes stable candidate IDs, state, objective, applicability, prerequisites, complete suggested procedure, up to eight variation examples, expected relationship, oracle, uncertainty and estimated effort. Full candidate records can be recovered by ID. Report and unresolved pagination returns explicit continuation flags. Do not describe a page as complete while its continuation flag is true.
+The standard shortlist remains the compatibility default and includes stable candidate IDs, state, objective, applicability, prerequisites, complete suggested procedure, up to eight variation examples, expected relationship, oracle, uncertainty and estimated effort. Normal agent Skills now request `response_profile: "compact"` for shortlist decisions. Compact results retain session revision/state, the exact current authorization digest and scope (including exclusions), condition discovery eligibility, stable candidate ID and origin, lifecycle/outcome eligibility, exact oracle provenance, decision summary, prerequisites and uncertainty. They declare omitted procedure, variation examples, expected-relationship narrative, effort and ranking rationale. `variation_count` remains visible. Retrieve a selected candidate by its current ID to obtain full detail; explicit detail requests always return full detail. Standard is still the default for existing callers. Report and unresolved pagination returns explicit continuation flags. Do not describe a page as complete while its continuation flag is true.
 
 Historical Phase 09.4.6.3 planner output had a median serialized response of 16,526 bytes. In the STDIO lifecycle regression, the default shortlist response was 3,124 bytes and the full detail response was 2,714 bytes. The default shortlist was 81.1% smaller than that earlier median. These are serialized JSON byte counts, not tokenizer measurements; the payload contents differ.
 
@@ -173,6 +173,38 @@ UV_CACHE_DIR=/tmp/bugatlas-uv-cache uv run --locked pytest -s -q tests/integrati
 ```
 
 The separate recovery scenario measured 12 calls including three deliberate rejections (out-of-scope observation, stale revision and invalid outcome batch), 6,864 request argument bytes and 16,324 response content bytes. Its default shortlist was 3,124 bytes and candidate detail was 2,714 bytes. The eight-investigation comparison and this recovery scenario are scripted fixtures, not autonomous-agent behavior. The older pilot's 70-call observation remains historical and is not compared directly. No tokenizer was used, and no token savings or defect-detection improvement is claimed.
+
+## IMP-041 paired response profile evaluation
+
+Before and after measurements use the same fictional official-SDK STDIO fixtures,
+temporary SQLite, compact UTF-8 JSON serializer and independent physical-call counter.
+The preserved pre-change capture and post-change result are in
+[`phase-09-4-10-8-before.json`](../evaluation/response-efficiency/phase-09-4-10-8-before.json)
+and [`phase-09-4-10-8-after.json`](../evaluation/response-efficiency/phase-09-4-10-8-after.json).
+Successful result bytes count SDK `structuredContent`; the SDK-side rejected result
+sizes are unavailable and are not summed as zero.
+
+| Equivalent journey | Calls before/after | Request bytes before/after | Structured result bytes before/after | Combined measured bytes before/after | Additional detail calls |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Planner recovery, outcome batch and completion | 24 / 24 | 10,005 / 10,063 | 78,280 / 77,768 | 88,285 / 87,831 (−454; −0.51%) | 1 / 1 |
+| Recommend, detail and registration | 5 / 5 | 1,595 / 1,657 | 15,900 / 15,780 | 17,495 / 17,437 (−58; −0.33%) | 1 / 1 |
+
+On the 24-call journey, the measured shortlist fell from 6,427 to 5,910 bytes (−517;
+−8.04%); selected full detail is 3,720 bytes after the additive metadata change
+(3,726 B before). Both include the complete candidate. Call, accepted/rejected and
+recovery counts remained 24, 17/7 and 3. No low-level fallbacks were added. The
+five-call journey also saves a small net amount after request-profile overhead. The
+13-call spontaneous registration fixture has no shortlist-detail payload to compact;
+its registration, stable investigation ID, evidence, finding and final report remain
+covered by the official-STDIO regression.
+
+The four public input schemas grow from 33,649 to 33,944 bytes (+295; +0.88%); only
+`explore_next` changes. The standard output remains the default and keeps its legacy
+shape. Full detail is returned for explicit candidate-detail calls. Finalization was
+left complete because its authorization, lifecycle, gap, finding, telemetry and
+recovery context overlap in ways that are not safe to remove. These are scripted
+journey measurements, not autonomous-agent effectiveness, tokens, provider cost or
+actual model-context consumption.
 
 ## Compatibility and limits
 

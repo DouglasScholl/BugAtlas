@@ -18,9 +18,11 @@ from bugatlas import exploration_workflow
 from bugatlas.context import slug
 from bugatlas.exploration_workflow import (
     ExploreNext,
+    ExploreResponse,
     StartExploration,
     ToolError,
     _candidate_surface,
+    _compact_explore_response,
     _has_remaining_execution_budget,
     _related_spontaneous_investigation,
     register_exploration_tools,
@@ -61,6 +63,7 @@ WORKFLOW_METRICS = {
     "unexpected_rejections": 0,
     "recovery_attempts": 0,
     "latency_ms": 0.0,
+    "by_operation": {},
 }
 
 
@@ -83,6 +86,31 @@ def test_discovery_execution_budget_gate_preserves_unknown_budget() -> None:
 
     assert _has_remaining_execution_budget(unknown)
     assert not _has_remaining_execution_budget(exhausted)
+
+
+def test_compact_projection_rejects_snapshot_from_another_revision(
+    tmp_path: Path,
+) -> None:
+    response = ExploreResponse(
+        session_id="SES-" + "a" * 32,
+        revision=2,
+        planning_revision=2,
+        lifecycle_state="active",
+        observation_count=0,
+        relationship_count=0,
+        candidates=(),
+        next_action="Refresh the shortlist.",
+    )
+    request = ExploreNext.model_validate(
+        {"session_id": response.session_id, "response_profile": "compact"}
+    )
+    stale_snapshot = SimpleNamespace(
+        session=SimpleNamespace(revision=1, authorization_manifest=None)
+    )
+    service = SessionService(tmp_path / "stale-compact-projection.sqlite3", "0" * 64)
+
+    with pytest.raises(SessionError, match="changed before the compact response"):
+        _compact_explore_response(response, request, service, stale_snapshot)
 
 
 def test_allowlisted_observation_surface_matches_registration_eligibility() -> None:
@@ -280,6 +308,7 @@ def test_authorized_condition_discovery_over_real_stdio(tmp_path: Path) -> None:
                         "session_id": session_id,
                         "expected_revision": checkpoint["revision"],
                         "request_id": "condition-discovery-observation",
+                        "response_profile": "compact",
                         "observations": {
                             "observations": [
                                 {
@@ -317,6 +346,10 @@ def test_authorized_condition_discovery_over_real_stdio(tmp_path: Path) -> None:
                 },
             )
             assert discovered["observation_count"] == 2
+            assert discovered["condition_discovery_authorized"] is True
+            assert discovered["authorization_scope"]["excluded_conditions"] == [
+                "archived_shipment"
+            ]
             eligible = [
                 item for item in discovered["candidates"] if item["outcome_eligible"]
             ]
@@ -441,7 +474,7 @@ async def _call(
     started = time.perf_counter()
     response = await client.call_tool(name, arguments)
     elapsed_ms = (time.perf_counter() - started) * 1000
-    _measure(arguments, response, elapsed_ms, recovery=recovery)
+    _measure(arguments, response, elapsed_ms, recovery=recovery, name=name)
     assert not response.isError, response.content
     assert response.structuredContent is not None
     assert tools[name].outputSchema is not None
@@ -459,6 +492,7 @@ async def _rejected(client: ClientSession, name: str, arguments: dict) -> str:
         response,
         (time.perf_counter() - started) * 1000,
         intentional_negative=True,
+        name=name,
     )
     assert response.isError
     return response.content[0].text
@@ -471,6 +505,7 @@ def _measure(
     *,
     intentional_negative: bool = False,
     recovery: bool = False,
+    name: str = "unknown",
 ) -> None:
     WORKFLOW_METRICS["calls"] += 1
     WORKFLOW_METRICS["request_bytes"] += len(
@@ -489,6 +524,34 @@ def _measure(
     WORKFLOW_METRICS["response_bytes"] += len(
         json.dumps(payload, ensure_ascii=False, separators=(",", ":")).encode()
     )
+    operation = WORKFLOW_METRICS["by_operation"].setdefault(
+        name,
+        {
+            "calls": 0,
+            "accepted": 0,
+            "rejected": 0,
+            "request_bytes": 0,
+            "structured_result_bytes": 0,
+            "unavailable_result_sizes": 0,
+        },
+    )
+    request_size = len(
+        json.dumps(arguments, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+    )
+    operation["calls"] += 1
+    operation["request_bytes"] += request_size
+    if response.isError:
+        operation["rejected"] += 1
+        operation["unavailable_result_sizes"] += 1
+    else:
+        operation["accepted"] += 1
+        operation["structured_result_bytes"] += len(
+            json.dumps(
+                response.structuredContent,
+                ensure_ascii=False,
+                separators=(",", ":"),
+            ).encode("utf-8")
+        )
     WORKFLOW_METRICS["latency_ms"] += elapsed_ms
     if recovery:
         WORKFLOW_METRICS["recovery_attempts"] += 1
@@ -505,6 +568,7 @@ def test_complete_workflow_survives_restart_and_batch_retry(tmp_path: Path) -> N
             unexpected_rejections=0,
             recovery_attempts=0,
             latency_ms=0.0,
+            by_operation={},
         )
         transport, client = await _connect(tmp_path)
         tools = {tool.name: tool for tool in (await client.list_tools()).tools}
@@ -585,8 +649,18 @@ def test_complete_workflow_survives_restart_and_batch_retry(tmp_path: Path) -> N
         shortlist = await _call(
             client,
             "explore_next",
-            {"request": {"session_id": session_id, "remaining_budget": 3}},
+            {
+                "request": {
+                    "session_id": session_id,
+                    "remaining_budget": 3,
+                    "response_profile": "compact",
+                }
+            },
         )
+        assert shortlist["response_profile"] == "compact"
+        assert shortlist["authorization_digest"] == start["authorization_digest"]
+        assert shortlist["authorization_scope"]
+        assert shortlist["omitted_sections"]
         shortlist_bytes = len(
             json.dumps(shortlist, ensure_ascii=False, separators=(",", ":")).encode()
         )
@@ -608,6 +682,7 @@ def test_complete_workflow_survives_restart_and_batch_retry(tmp_path: Path) -> N
                 "request": {
                     "session_id": session_id,
                     "detail_candidate_id": candidate_id,
+                    "response_profile": "compact",
                 }
             },
         )
@@ -1054,6 +1129,7 @@ def test_eight_investigation_batch_uses_one_outcome_and_finish_call(
             unexpected_rejections=0,
             recovery_attempts=0,
             latency_ms=0.0,
+            by_operation={},
         )
         transport, client = await _connect(tmp_path)
         opportunities = [
@@ -1212,6 +1288,7 @@ def test_eight_investigation_batch_uses_one_outcome_and_finish_call(
             unexpected_rejections=0,
             recovery_attempts=0,
             latency_ms=0.0,
+            by_operation={},
         )
         low_scope = {
             "environment": "fictional disposable profile fixture",
@@ -1654,6 +1731,7 @@ def test_explore_next_recommend_detail_register_journey_over_stdio(
             unexpected_rejections=0,
             recovery_attempts=0,
             latency_ms=0.0,
+            by_operation={},
         )
         transport, client = await _connect(tmp_path)
         try:
@@ -1667,6 +1745,7 @@ def test_explore_next_recommend_detail_register_journey_over_stdio(
                         "scope": {
                             "environment": "fictional helpdesk fixture",
                             "statement": "Read and edit synthetic ticket titles.",
+                            "excluded_operations": ["delete"],
                             "targets": [
                                 {
                                     "label": "Ticket editor",
@@ -1733,6 +1812,7 @@ def test_explore_next_recommend_detail_register_journey_over_stdio(
                         "session_id": session_id,
                         "expected_revision": started["revision"],
                         "register_candidates": False,
+                        "response_profile": "compact",
                     }
                 },
             )
@@ -1744,6 +1824,29 @@ def test_explore_next_recommend_detail_register_journey_over_stdio(
             assert ready, recommendation
             assert all(item["investigation_id"] is None for item in ready)
             assert all(item["outcome_eligible"] is False for item in ready)
+            assert recommendation["response_profile"] == "compact"
+            assert recommendation["authorization_digest"]
+            assert recommendation["authorization_scope"]["targets"]
+            assert recommendation["authorization_scope"]["excluded_operations"] == [
+                "delete"
+            ]
+            assert recommendation["lifecycle_state"] == "active"
+            assert recommendation["lifecycle"]["termination_reason"] is None
+            assert recommendation["budget"]
+            assert recommendation["condition_discovery_authorized"] is False
+            assert recommendation["omitted_sections"]
+            assert all(item["procedure"] == [] for item in ready)
+            assert all(
+                item["variation_count"] >= len(item["variations"]) for item in ready
+            )
+            compact_size = len(
+                json.dumps(
+                    recommendation,
+                    ensure_ascii=False,
+                    separators=(",", ":"),
+                ).encode("utf-8")
+            )
+            assert compact_size < 6427  # Paired IMP-041 standard shortlist baseline.
             assert recommendation["revision"] == started["revision"]
             with sqlite3.connect(tmp_path / "sessions.sqlite3") as db:
                 assert (
@@ -1768,6 +1871,7 @@ def test_explore_next_recommend_detail_register_journey_over_stdio(
             )
             assert detail["detail"]["id"] == candidate_id
             assert detail["detail"]["procedure"]
+            assert "response_profile" not in detail
             assert detail["detail_investigation_id"] is None
 
             registered = await _call(
@@ -1825,7 +1929,11 @@ def test_explore_next_recommend_detail_register_journey_over_stdio(
             print(
                 "IMP038_MCP_METRICS "
                 + json.dumps(
-                    {**WORKFLOW_METRICS, "low_level_fallback_calls": 0},
+                    {
+                        **WORKFLOW_METRICS,
+                        "low_level_fallback_calls": 0,
+                        "compact_shortlist_response_bytes": compact_size,
+                    },
                     sort_keys=True,
                 )
             )
@@ -1855,6 +1963,7 @@ def test_spontaneous_discovery_registers_and_validates_without_planner_candidate
             unexpected_rejections=0,
             recovery_attempts=0,
             latency_ms=0.0,
+            by_operation={},
         )
         transport, client = await _connect(tmp_path)
         try:
@@ -1911,6 +2020,12 @@ def test_spontaneous_discovery_registers_and_validates_without_planner_candidate
                 },
             )
             observation_id = shortlist["observation_references"][0]["id"]
+            assert "response_profile" not in shortlist
+            assert "authorization_digest" not in shortlist
+            assert all(item["procedure"] for item in shortlist["candidates"])
+            assert all(
+                "variation_count" not in item for item in shortlist["candidates"]
+            )
             discovery_request = {
                 "request": {
                     "session_id": session_id,

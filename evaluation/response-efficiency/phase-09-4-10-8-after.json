@@ -1,0 +1,92 @@
+{
+  "phase": "09.4.10.8",
+  "capture_revision": "9e9cc70ea81dd648133343611bacf2bfafb24841",
+  "implementation_revision": "334d45f4d792d069e35a33a81de2409bfc487a22",
+  "method": "official Python MCP SDK over STDIO; temporary SQLite; same fictional integration fixtures; compact UTF-8 JSON; independent call counters; successful result bytes from structuredContent; SDK-side error result sizes unavailable",
+  "schema_bytes": {
+    "start_exploration": 14203,
+    "explore_next": 12781,
+    "record_outcomes": 5314,
+    "finish_exploration": 1646,
+    "total": 33944,
+    "baseline_total": 33649,
+    "change_bytes": 295,
+    "change_percent": 0.88
+  },
+  "representative_shortlist": {
+    "standard_baseline_bytes": 6427,
+    "compact_after_bytes": 5910,
+    "change_bytes": -517,
+    "change_percent": -8.04,
+    "detail_retrieval_calls": 1,
+    "detail_response_is_full": true
+  },
+  "journeys": {
+    "planner_recovery_and_batch_retry": {
+      "physical_calls_before_after": [24, 24],
+      "accepted_before_after": [17, 17],
+      "rejected_before_after": [7, 7],
+      "recovery_attempts_before_after": [3, 3],
+      "low_level_fallback_calls_before_after": [0, 0],
+      "request_bytes_before_after": [10005, 10063],
+      "structured_result_bytes_before_after": [78280, 77768],
+      "combined_measured_bytes_before_after": [88285, 87831],
+      "combined_change_bytes": -454,
+      "combined_change_percent": -0.51,
+      "all_result_content_bytes_before_after": [83431, 82919],
+      "detail_retrieval_calls_before_after": [1, 1],
+      "operation_totals_after": {
+        "start_exploration": {"calls": 1, "accepted": 1, "request_bytes": 1249, "structured_result_bytes": 548},
+        "explore_next": {"calls": 7, "accepted": 7, "request_bytes": 959, "structured_result_bytes": 34938},
+        "record_outcomes": {"calls": 2, "accepted": 2, "request_bytes": 2442, "structured_result_bytes": 194},
+        "finish_exploration": {"calls": 3, "accepted": 3, "request_bytes": 425, "structured_result_bytes": 38259},
+        "get_exploration_coverage": {"calls": 1, "request_bytes": 53, "structured_result_bytes": 3202},
+        "get_test_session": {"calls": 3, "request_bytes": 159, "structured_result_bytes": 627},
+        "rejected_calls": {"calls": 7, "request_bytes": 4776, "structured_result_bytes": null, "unavailable_reason": "sdk_error_envelope_outside_dispatch_boundary"}
+      },
+      "final_state": "Equivalent session completion, investigation/outcome and finding assertions passed; compact projection performs no write and registration count/revision checks remain unchanged."
+    },
+    "five_call_recommend_detail_register_journey": {
+      "physical_calls_before_after": [5, 5],
+      "accepted_before_after": [4, 4],
+      "rejected_before_after": [1, 1],
+      "recovery_attempts_before_after": [0, 0],
+      "low_level_fallback_calls_before_after": [0, 0],
+      "request_bytes_before_after": [1595, 1657],
+      "structured_result_bytes_before_after": [15900, 15780],
+      "combined_measured_bytes_before_after": [17495, 17437],
+      "combined_change_bytes": -58,
+      "combined_change_percent": -0.33,
+      "detail_retrieval_calls_before_after": [1, 1],
+      "operation_totals_after": {
+        "start_exploration": {"calls": 1, "accepted": 1, "request_bytes": 1139, "structured_result_bytes": 548},
+        "explore_next": {"calls": 3, "accepted": 3, "request_bytes": 404, "structured_result_bytes": 15232},
+        "rejected_calls": {"calls": 1, "request_bytes": 114, "structured_result_bytes": null, "unavailable_reason": "sdk_error_envelope_outside_dispatch_boundary"}
+      },
+      "finding": "The shortlist shrank; authorization/lifecycle/budget context and request-profile overhead still left a small positive net saving across the complete journey."
+    },
+    "spontaneous_registration_and_outcome": {
+      "physical_calls": 13,
+      "accepted": 7,
+      "rejected": 6,
+      "recovery_attempts": 1,
+      "low_level_fallback_calls": 0,
+      "request_bytes": 9528,
+      "structured_result_bytes": 11691,
+      "unavailable_result_sizes": 6,
+      "operation_totals_after": {
+        "start_exploration": {"calls": 1, "accepted": 1, "request_bytes": 653, "structured_result_bytes": 548},
+        "explore_next": {"calls": 10, "accepted": 4, "rejected": 6, "request_bytes": 7340, "structured_result_bytes": 2661, "unavailable_result_sizes": 6, "unavailable_reason": "sdk_error_envelope_outside_dispatch_boundary"},
+        "record_outcomes": {"calls": 1, "accepted": 1, "request_bytes": 1391, "structured_result_bytes": 134},
+        "finish_exploration": {"calls": 1, "accepted": 1, "request_bytes": 144, "structured_result_bytes": 8348}
+      },
+      "finding_state": "One confirmed synthetic finding retained its saved oracle and evidence reference at finalization."
+    }
+  },
+  "interpretation": [
+    "Both measured complete planner journeys produced net measured savings; savings are modest and workload-dependent.",
+    "No additional mandatory detail calls were introduced; each journey already fetched one selected candidate detail, which remained full.",
+    "Bytes are not tokens, provider cost or actual model context use. Scripted evidence is not autonomous-agent effectiveness.",
+    "Finalization output is unchanged because removing report context safely has not been shown to reduce complete journey cost."
+  ]
+}
