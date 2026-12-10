@@ -17,6 +17,7 @@ Use the [handoff template](../../templates/HANDOFF.md) to record a transfer. Kee
 | TASK-010 | [Packaging and installation experience](#task-010--packaging-and-installation-experience) | `feat/distribution-and-installation` | 2026-12-04 |
 | TASK-042 | [Integrated validation and Pilot 05 readiness](#task-042--integrated-validation-and-pilot-05-readiness) | `feat/imp-042-integrated-validation` ([PR #45](https://github.com/DouglasScholl/BugAtlas/pull/45), ready for review) | 2026-12-10 |
 | TASK-043 | [Independent browser call accounting](#task-043--independent-browser-call-accounting) | `feat/phase-09-4-10-9b-browser-accounting` ([PR #46](https://github.com/DouglasScholl/BugAtlas/pull/46), open for review) | 2026-12-10 |
+| TASK-046 | [Integrated validation and practical readiness](#task-046--phase-0967-practical-readiness) | `docs/TASK-046-phase-09-6-7` | 2026-12-10 |
 | TASK-015 | [Observation and relationship engine](#task-015--observation-and-relationship-engine) | `feat/observation-relationship-engine` | 2026-12-07 |
 | TASK-031 | [Lifecycle reason length hotfix](#task-031--lifecycle-reason-length-hotfix) | `fix/lifecycle-reason-length` | 2026-12-08 |
 | TASK-016 | [Invariant and hypothesis engine](#task-016--invariant-and-hypothesis-engine) | `feat/invariant-hypothesis-engine` | 2026-12-07 |
@@ -537,3 +538,14 @@ Use the [handoff template](../../templates/HANDOFF.md) to record a transfer. Kee
 - Roadmap — Phase 09.6.1–09.6.4 marked complete from the approved mining progress record; 09.6.5 local implementation complete/review pending; 09.6.6 and 09.6.7 not started. The specified contextual applicability requirements are documented; none were implemented here.
 - Delivery — implementation commit `15f1b4c6a0fc7e7ef680f6bb4c3c30748451d84b` is pushed on `feat/phase-09-6-5-catalog-expansion`; open private [PR #47](https://github.com/DouglasScholl/BugAtlas/pull/47). GitHub reports a clean merge state, no review decision and no checks in the current rollup.
 - Remaining — obtain independent human semantic review and hosted checks. Do not start Pilot 05 or the formal benchmark. Keep Pilot 05 pending and the formal benchmark NO-GO.
+
+## TASK-046 — Phase 09.6.7 practical readiness
+
+- Base — PR #48 merge `8ef76060431eca7e05400f187f1a466b3a8eb3f`, fetched from `origin/main`.
+- Branch/worktree — `docs/TASK-046-phase-09-6-7` in `/workspace/BugAtlas`.
+- Scope — final integrated validation after PR #48 review fixes; operator installation/update and Codex setup guidance; future four-arm fictional diagnostic protocol; project state and roadmap. No real agent trials, Pilot 05, formal benchmark, or runtime/catalog/Skill/tool changes.
+- Docs — [readiness report](../PHASE_09_6_7_READINESS.md), [diagnostic protocol](../../benchmark/PRACTICAL_DIAGNOSTIC.md), [TASK-046](TASKS.md#task-046--integrated-validation-and-practical-readiness).
+- Validation — Linux CPython 3.12.14: full pytest 453 passed in 333.13 s at 89%; catalog, 32 rules, six Skills/52 scenarios, hypothesis smoke, official MCP SDK STDIO, Ruff/format/strict Mypy, template/resources/case-collision, wheel/sdist validation, isolated install smoke, uv tool install/reinstall and Skill dry-run/install/repeat passed. See [TASK-046](TASKS.md#task-046--integrated-validation-and-practical-readiness) for exact counts.
+- Environment note — default uv cache and default user data paths were read-only; checks passed with writable cache/data paths under `/workspace` and `/tmp`. `gh run list` for the merge SHA returned no hosted runs. Windows host commands and actual Codex Desktop loading were not exercised.
+- Operator-only gates — Windows PowerShell execution, Codex Desktop configuration loading, and actual Playwright MCP proxy path remain unverified until the operator runs them locally. Pilot 05 remains PENDING; formal comparison remains NO-GO.
+- Next action — commit with Conventional Commits, push, open a PR, and record hosted checks/review. Stop at Phase 09.6.7.
