@@ -34,6 +34,9 @@ applicability:
   - partial_completion
   domains:
   - generic_web
+  required_capabilities:
+  - audit_history
+
 signals:
 - An authorized change is visible in an ordinary read, but the required event or actor is absent from
   history after the documented publication point.

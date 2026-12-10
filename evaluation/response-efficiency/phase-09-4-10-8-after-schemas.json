@@ -32,7 +32,7 @@
     "explore_next": {
       "conditional_construct_counts": {
         "allOf": 0,
-        "anyOf": 26,
+        "anyOf": 27,
         "else": 0,
         "if": 0,
         "not": 7,
@@ -40,7 +40,7 @@
         "then": 0
       },
       "definition_count": 11,
-      "optional_field_count_including_definitions": 40,
+      "optional_field_count_including_definitions": 41,
       "reference_depth": 6,
       "repeated_descriptions": {
         "Optional descriptive scalar, up to 500 characters; URL, credential-like and control text is rejected.": 4
@@ -49,8 +49,8 @@
         "://|\\b(?:[aA][uU][tT][hH][oO][rR][iI][zZ][aA][tT][iI][oO][nN]|[cC][oO][oO][kK][iI][eE]|[sS][eE][tT]\\-[cC][oO][oO][kK][iI][eE]|[pP][aA][sS][sS][wW][oO][rR][dD]|[sS][eE][cC][rR][eE][tT]|[aA][pP][iI]\\[\\-_\\ \\]\\?[kK][eE][yY]|[aA][cC][cC][eE][sS][sS]\\[\\-_\\ \\]\\?[tT][oO][kK][eE][nN])\\s*[:=]|\\bbearer\\s+[\\w.\\-]{12,}|-----BEGIN .*PRIVATE KEY-----|[\\u0000-\\u001f]": 7
       },
       "required_field_count_including_definitions": 20,
-      "schema_property_count_including_definitions": 60,
-      "serialized_schema_utf8_bytes": 12781,
+      "schema_property_count_including_definitions": 61,
+      "serialized_schema_utf8_bytes": 13076,
       "top_level_optional_fields": [],
       "top_level_required_fields": [
         "request"
@@ -105,7 +105,7 @@
     "start_exploration": {
       "conditional_construct_counts": {
         "allOf": 0,
-        "anyOf": 32,
+        "anyOf": 33,
         "else": 0,
         "if": 0,
         "not": 7,
@@ -113,7 +113,7 @@
         "then": 0
       },
       "definition_count": 14,
-      "optional_field_count_including_definitions": 52,
+      "optional_field_count_including_definitions": 53,
       "reference_depth": 6,
       "repeated_descriptions": {
         "Optional descriptive scalar, up to 500 characters; URL, credential-like and control text is rejected.": 4
@@ -122,8 +122,8 @@
         "://|\\b(?:[aA][uU][tT][hH][oO][rR][iI][zZ][aA][tT][iI][oO][nN]|[cC][oO][oO][kK][iI][eE]|[sS][eE][tT]\\-[cC][oO][oO][kK][iI][eE]|[pP][aA][sS][sS][wW][oO][rR][dD]|[sS][eE][cC][rR][eE][tT]|[aA][pP][iI]\\[\\-_\\ \\]\\?[kK][eE][yY]|[aA][cC][cC][eE][sS][sS]\\[\\-_\\ \\]\\?[tT][oO][kK][eE][nN])\\s*[:=]|\\bbearer\\s+[\\w.\\-]{12,}|-----BEGIN .*PRIVATE KEY-----|[\\u0000-\\u001f]": 7
       },
       "required_field_count_including_definitions": 15,
-      "schema_property_count_including_definitions": 67,
-      "serialized_schema_utf8_bytes": 14203,
+      "schema_property_count_including_definitions": 68,
+      "serialized_schema_utf8_bytes": 14498,
       "top_level_optional_fields": [],
       "top_level_required_fields": [
         "request"
@@ -848,6 +848,27 @@
                   }
                 ],
                 "default": null
+              },
+              "capability_status": {
+                "anyOf": [
+                  {
+                    "enum": [
+                      "observed",
+                      "documented",
+                      "inferred",
+                      "absent",
+                      "unknown",
+                      "out_of_scope"
+                    ],
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "description": "Optional applicability evidence for a feature observation; it does not authorize execution.",
+                "title": "Capability Status"
               },
               "component": {
                 "anyOf": [
@@ -1691,6 +1712,27 @@
                 ],
                 "default": null
               },
+              "capability_status": {
+                "anyOf": [
+                  {
+                    "enum": [
+                      "observed",
+                      "documented",
+                      "inferred",
+                      "absent",
+                      "unknown",
+                      "out_of_scope"
+                    ],
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "description": "Optional applicability evidence for a feature observation; it does not authorize execution.",
+                "title": "Capability Status"
+              },
               "component": {
                 "anyOf": [
                   {
@@ -2452,6 +2494,18 @@
                 ],
                 "title": "Strategy",
                 "type": "string"
+              },
+              "target_id": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Target Id"
               },
               "variations": {
                 "$ref": "#/$defs/VariationPlan"
@@ -6544,23 +6598,23 @@
     "explain_test_hypothesis": {
       "conditional_construct_counts": {
         "allOf": 0,
-        "anyOf": 5,
+        "anyOf": 6,
         "else": 0,
         "if": 0,
         "not": 0,
         "oneOf": 0,
         "then": 0
       },
-      "definition_count": 3,
-      "optional_field_count_including_definitions": 37,
+      "definition_count": 4,
+      "optional_field_count_including_definitions": 43,
       "reference_depth": 3,
       "repeated_descriptions": {},
       "repeated_patterns": {
         "^HYP-[0-9a-f]{24}$": 2
       },
-      "required_field_count_including_definitions": 3,
-      "schema_property_count_including_definitions": 40,
-      "serialized_schema_utf8_bytes": 5121,
+      "required_field_count_including_definitions": 5,
+      "schema_property_count_including_definitions": 48,
+      "serialized_schema_utf8_bytes": 6191,
       "top_level_optional_fields": [],
       "top_level_required_fields": [
         "hypothesis_id",
@@ -6570,7 +6624,7 @@
     "explore_next": {
       "conditional_construct_counts": {
         "allOf": 0,
-        "anyOf": 26,
+        "anyOf": 27,
         "else": 0,
         "if": 0,
         "not": 7,
@@ -6578,7 +6632,7 @@
         "then": 0
       },
       "definition_count": 11,
-      "optional_field_count_including_definitions": 40,
+      "optional_field_count_including_definitions": 41,
       "reference_depth": 6,
       "repeated_descriptions": {
         "Optional descriptive scalar, up to 500 characters; URL, credential-like and control text is rejected.": 4
@@ -6587,8 +6641,8 @@
         "://|\\b(?:[aA][uU][tT][hH][oO][rR][iI][zZ][aA][tT][iI][oO][nN]|[cC][oO][oO][kK][iI][eE]|[sS][eE][tT]\\-[cC][oO][oO][kK][iI][eE]|[pP][aA][sS][sS][wW][oO][rR][dD]|[sS][eE][cC][rR][eE][tT]|[aA][pP][iI]\\[\\-_\\ \\]\\?[kK][eE][yY]|[aA][cC][cC][eE][sS][sS]\\[\\-_\\ \\]\\?[tT][oO][kK][eE][nN])\\s*[:=]|\\bbearer\\s+[\\w.\\-]{12,}|-----BEGIN .*PRIVATE KEY-----|[\\u0000-\\u001f]": 7
       },
       "required_field_count_including_definitions": 20,
-      "schema_property_count_including_definitions": 60,
-      "serialized_schema_utf8_bytes": 12781,
+      "schema_property_count_including_definitions": 61,
+      "serialized_schema_utf8_bytes": 13076,
       "top_level_optional_fields": [],
       "top_level_required_fields": [
         "request"
@@ -6647,21 +6701,21 @@
     "generate_test_hypotheses": {
       "conditional_construct_counts": {
         "allOf": 0,
-        "anyOf": 5,
+        "anyOf": 6,
         "else": 0,
         "if": 0,
         "not": 0,
         "oneOf": 0,
         "then": 0
       },
-      "definition_count": 3,
-      "optional_field_count_including_definitions": 37,
+      "definition_count": 4,
+      "optional_field_count_including_definitions": 43,
       "reference_depth": 3,
       "repeated_descriptions": {},
       "repeated_patterns": {},
-      "required_field_count_including_definitions": 2,
-      "schema_property_count_including_definitions": 39,
-      "serialized_schema_utf8_bytes": 5017,
+      "required_field_count_including_definitions": 4,
+      "schema_property_count_including_definitions": 47,
+      "serialized_schema_utf8_bytes": 6087,
       "top_level_optional_fields": [],
       "top_level_required_fields": [
         "query"
@@ -6737,21 +6791,21 @@
     "get_exploration_brief": {
       "conditional_construct_counts": {
         "allOf": 0,
-        "anyOf": 3,
+        "anyOf": 4,
         "else": 0,
         "if": 0,
         "not": 0,
         "oneOf": 0,
         "then": 0
       },
-      "definition_count": 2,
-      "optional_field_count_including_definitions": 25,
+      "definition_count": 3,
+      "optional_field_count_including_definitions": 30,
       "reference_depth": 2,
       "repeated_descriptions": {},
       "repeated_patterns": {},
-      "required_field_count_including_definitions": 2,
-      "schema_property_count_including_definitions": 27,
-      "serialized_schema_utf8_bytes": 3110,
+      "required_field_count_including_definitions": 4,
+      "schema_property_count_including_definitions": 34,
+      "serialized_schema_utf8_bytes": 4101,
       "top_level_optional_fields": [
         "max_heuristics",
         "max_patterns"
@@ -7036,21 +7090,21 @@
     "search_bug_patterns": {
       "conditional_construct_counts": {
         "allOf": 0,
-        "anyOf": 2,
+        "anyOf": 3,
         "else": 0,
         "if": 0,
         "not": 0,
         "oneOf": 0,
         "then": 0
       },
-      "definition_count": 2,
-      "optional_field_count_including_definitions": 24,
+      "definition_count": 3,
+      "optional_field_count_including_definitions": 29,
       "reference_depth": 2,
       "repeated_descriptions": {},
       "repeated_patterns": {},
-      "required_field_count_including_definitions": 1,
-      "schema_property_count_including_definitions": 25,
-      "serialized_schema_utf8_bytes": 2873,
+      "required_field_count_including_definitions": 3,
+      "schema_property_count_including_definitions": 32,
+      "serialized_schema_utf8_bytes": 3864,
       "top_level_optional_fields": [
         "limit"
       ],
@@ -7061,21 +7115,21 @@
     "search_heuristics": {
       "conditional_construct_counts": {
         "allOf": 0,
-        "anyOf": 4,
+        "anyOf": 5,
         "else": 0,
         "if": 0,
         "not": 0,
         "oneOf": 0,
         "then": 0
       },
-      "definition_count": 2,
-      "optional_field_count_including_definitions": 26,
+      "definition_count": 3,
+      "optional_field_count_including_definitions": 31,
       "reference_depth": 2,
       "repeated_descriptions": {},
       "repeated_patterns": {},
-      "required_field_count_including_definitions": 1,
-      "schema_property_count_including_definitions": 27,
-      "serialized_schema_utf8_bytes": 3252,
+      "required_field_count_including_definitions": 3,
+      "schema_property_count_including_definitions": 34,
+      "serialized_schema_utf8_bytes": 4243,
       "top_level_optional_fields": [
         "category_filter",
         "limit",
@@ -7088,7 +7142,7 @@
     "start_exploration": {
       "conditional_construct_counts": {
         "allOf": 0,
-        "anyOf": 32,
+        "anyOf": 33,
         "else": 0,
         "if": 0,
         "not": 7,
@@ -7096,7 +7150,7 @@
         "then": 0
       },
       "definition_count": 14,
-      "optional_field_count_including_definitions": 52,
+      "optional_field_count_including_definitions": 53,
       "reference_depth": 6,
       "repeated_descriptions": {
         "Optional descriptive scalar, up to 500 characters; URL, credential-like and control text is rejected.": 4
@@ -7105,8 +7159,8 @@
         "://|\\b(?:[aA][uU][tT][hH][oO][rR][iI][zZ][aA][tT][iI][oO][nN]|[cC][oO][oO][kK][iI][eE]|[sS][eE][tT]\\-[cC][oO][oO][kK][iI][eE]|[pP][aA][sS][sS][wW][oO][rR][dD]|[sS][eE][cC][rR][eE][tT]|[aA][pP][iI]\\[\\-_\\ \\]\\?[kK][eE][yY]|[aA][cC][cC][eE][sS][sS]\\[\\-_\\ \\]\\?[tT][oO][kK][eE][nN])\\s*[:=]|\\bbearer\\s+[\\w.\\-]{12,}|-----BEGIN .*PRIVATE KEY-----|[\\u0000-\\u001f]": 7
       },
       "required_field_count_including_definitions": 15,
-      "schema_property_count_including_definitions": 67,
-      "serialized_schema_utf8_bytes": 14203,
+      "schema_property_count_including_definitions": 68,
+      "serialized_schema_utf8_bytes": 14498,
       "top_level_optional_fields": [],
       "top_level_required_fields": [
         "request"

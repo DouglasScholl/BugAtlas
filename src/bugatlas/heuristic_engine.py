@@ -10,7 +10,16 @@ from pathlib import Path
 from time import perf_counter
 from typing import Literal, cast
 
-from .context import ALIASES, Facets, SearchInputError, clean, normalize, slug, tokens
+from .context import (
+    ALIASES,
+    Facets,
+    SearchInputError,
+    assess_capabilities,
+    clean,
+    normalize,
+    slug,
+    tokens,
+)
 from .hypothesis_models import (
     Applicability,
     Compatibility,
@@ -56,6 +65,72 @@ def _terms(
     if canonical.difference(getattr(taxonomy, dimension)):
         raise SearchInputError(f"Unknown scope value in {dimension}.")
     return tuple(sorted(canonical))
+
+
+def _capability_gate(
+    hypothesis: Hypothesis, query: HypothesisQuery, retrieval: Retrieval
+) -> Hypothesis:
+    """Apply structured pattern prerequisites after relevance ranking."""
+    requirements = tuple(
+        dict.fromkeys(
+            capability
+            for pattern_id in hypothesis.sources.patterns
+            for capability in retrieval.get_pattern(
+                pattern_id
+            ).applicability.required_capabilities
+        )
+    )
+    if not requirements:
+        return hypothesis
+
+    gate_status, reasons, missing = assess_capabilities(
+        requirements,
+        query.context.capability_evidence,
+        query.target_id or query.entity,
+    )
+    if gate_status in {"satisfied", "not_defined"}:
+        return hypothesis
+    if gate_status == "incompatible":
+        final_status: Applicability = "incompatible"
+    elif gate_status == "out_of_scope":
+        final_status = "out_of_scope"
+    elif any(
+        "not established" in reason or "Conflicting evidence" in reason
+        for reason in reasons
+    ):
+        final_status = "insufficient_context"
+    else:
+        final_status = "conditional"
+
+    details = hypothesis.details
+    if details is not None:
+        details = details.model_copy(
+            update={
+                "compatibility": details.compatibility.model_copy(
+                    update={
+                        "status": final_status,
+                        "reasons": tuple(
+                            dict.fromkeys((*details.compatibility.reasons, *reasons))
+                        ),
+                        "missing": tuple(
+                            dict.fromkeys((*details.compatibility.missing, *missing))
+                        ),
+                        "capability_evidence": tuple(
+                            item
+                            for item in query.context.capability_evidence
+                            if item.capability in requirements
+                            and item.target == (query.target_id or query.entity)
+                        ),
+                    }
+                ),
+                "prerequisites": tuple(
+                    dict.fromkeys((*details.prerequisites, *reasons))
+                ),
+            }
+        )
+    return hypothesis.model_copy(
+        update={"applicability": final_status, "details": details}
+    )
 
 
 @dataclass(frozen=True)
@@ -257,14 +332,16 @@ def hypothesis_identifier(
     rule: CombinationRule, dimensions: Dimensions, context: RuleContext
 ) -> str:
     """Fingerprint mechanism, dimensions and scoped entity/state independently of input order."""
-    data = (
+    data: list[object] = [
         rule.mechanism,
         dimensions.components,
         dimensions.operations,
         dimensions.condition,
         clean(context.request.entity),
         [(item.dimension, item.value) for item in context.markers],
-    )
+    ]
+    if context.request.target_id:
+        data.append(clean(context.request.target_id))
     payload = json.dumps(data, ensure_ascii=False, separators=(",", ":")).encode()
     return "HYP-" + hashlib.sha256(payload).hexdigest()[:24]
 
@@ -640,6 +717,7 @@ class HeuristicEngine:
         remaining_bytes = MAX_RESULT_BYTES
         for candidate in selected:
             result = _compose(candidate, detailed=query.detail == "detailed")
+            result = _capability_gate(result, query, self.retrieval)
             remaining_bytes -= len(result.model_dump_json().encode())
             if remaining_bytes < 0:
                 break

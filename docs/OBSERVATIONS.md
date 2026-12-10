@@ -76,6 +76,14 @@ Contradictory claims remain separate records,
 with their own provenance and evidence. Missing details stay missing. `evidence` stores
 sanitized handles supplied by the agent; BugAtlas does not open or interpret those files.
 
+For `kind="feature"`, optional `capability_status` distinguishes observed, documented,
+inferred, absent, unknown and out-of-scope capabilities. The feature subject is an
+open-vocabulary capability label; target is required context for interpreting it. Inferred
+capability status requires confidence. Use `absent` only when a capability was checked or a
+documented requirement confirms its absence; omit the field while it remains unknown.
+`out_of_scope` records a scope restriction and does not assert product functionality. A
+session observation records reported evidence, not a verified fact or permission to act.
+
 Input variation data is attached only when observed or useful: named dimensions, supported
 values, boundary markers and values, equivalence classes with optional rationale, and
 operation sequences. These structures make future combinatorial exploration possible

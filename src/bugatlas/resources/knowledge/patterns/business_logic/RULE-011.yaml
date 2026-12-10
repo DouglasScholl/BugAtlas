@@ -41,6 +41,9 @@ applicability:
   - dependent_values
   domains:
   - generic_web
+  required_capabilities:
+  - scoped_mutation_policy
+
 signals:
 - A target outside the declared selection changes after the documented completion point.
 - A record that should be preserved by the selection or retention rule is changed or removed.

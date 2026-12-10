@@ -62,6 +62,15 @@ Conflicting inputs favor exclusions. Common phrases for carts, product lists, ch
 orders, records, forms, dashboards and settings normalize to existing canonical facets or
 a small number of shared concepts; ambiguous actions such as “add to cart” remain free text.
 
+`Query.capability_evidence` carries open-vocabulary, target-scoped assertions with status
+`observed`, `documented`, `inferred` (with confidence), `absent`, `unknown` or
+`out_of_scope`; `Query.target` selects the target the evidence describes. Pattern matches
+keep their independent relevance and taxonomy applicability, and additionally return
+`prerequisite_status`, `missing_capabilities` and the scoped source evidence. A confirmed absence or an out-of-scope
+capability does not erase a relevant match, but the match is unavailable for a specific
+actionable investigation. Unknown and inferred evidence stay conditional. Missing evidence
+is never absence. Capability evidence does not grant execution authorization.
+
 YAML remains canonical. The index stores IDs and types, facet rows, directed relationship
 rows, indexed descriptions and selected searchable text, along with format, catalog schema,
 creation time and a deterministic catalog/configuration fingerprint. The builder validates

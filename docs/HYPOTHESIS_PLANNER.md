@@ -36,6 +36,26 @@ The registry covers:
 
 Applicability is `ready`, `conditional`, `context_discovery`, or `inapplicable`. The engine only considers a family when the cited relationship kind and its required observation kinds are available. Missing facts produce a discovery prerequisite. Unknown, inferred or hypothetical evidence lowers applicability and oracle strength. Explicit exclusions suppress candidates. Unsupported families and inapplicable relationships are returned with reasons.
 
+## Pattern capability prerequisites
+
+Catalog patterns may declare open-vocabulary `applicability.required_capabilities` in
+addition to existing component, operation, condition and domain facets. Retrieval ranks
+matches without treating score or lexical similarity as proof of a capability; each result
+reports prerequisite status separately. Before a catalog hypothesis becomes an actionable
+planner candidate, the existing `HeuristicEngine` applies structured requirements from its
+source patterns using target-scoped `Query.capability_evidence`.
+
+Observed or documented capabilities satisfy a requirement. A confirmed absence marks the
+hypothesis incompatible; explicit out-of-scope evidence remains controlling. Unknown or
+inferred prerequisites remain conditional or request context discovery. Conflicting
+grounded claims remain unresolved, with evidence provenance retained in compatibility
+details. `ObservationDraft(kind="feature")` can carry an explicit
+`capability_status`; ordinary feature observations map observed and stated requirements to
+their respective evidence strengths. The session workflow reuses revision-consistent
+observations and target IDs when planning again, so new evidence can change a later plan.
+Capabilities never grant execution authorization, and requirements are never inferred from
+a catalog pattern.
+
 `ready` means the candidate is sufficiently grounded for human review. It is not a defect finding and does not override the session charter. An observed relationship is an exploratory oracle unless a requirement is cited. Only `stated_requirement` provenance makes a normative comparison. Observed examples do not establish universal behavior.
 
 ## Systematic variation (IMP-026)

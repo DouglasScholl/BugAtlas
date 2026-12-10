@@ -22,6 +22,7 @@ applicability:
   operations: [update, read]
   conditions: [stale_state]
   domains: []
+  required_capabilities: []
 signals:
   - Confirmation and reopened detail show different marked values.
 hypotheses:

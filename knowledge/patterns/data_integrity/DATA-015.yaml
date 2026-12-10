@@ -37,6 +37,10 @@ applicability:
   - multiple_sessions
   domains:
   - saas
+  required_capabilities:
+  - owner_scoped_records
+  - hierarchical_relationships
+
 signals:
 - Creating or changing one same-named resource changes or removes the other owner’s distinct resource.
 - A read under one owner returns a resource belonging to another owner or parent.

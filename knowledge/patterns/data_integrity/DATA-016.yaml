@@ -35,6 +35,9 @@ applicability:
   - historical_data
   domains:
   - generic_web
+  required_capabilities:
+  - supported_configuration_upgrade
+
 signals:
 - A nondefault synthetic setting differs from its pre-update value after the documented upgrade completion
   point without a declared migration.

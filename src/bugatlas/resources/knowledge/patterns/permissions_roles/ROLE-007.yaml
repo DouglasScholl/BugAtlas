@@ -35,6 +35,9 @@ applicability:
   - configuration_change
   domains:
   - generic_web
+  required_capabilities:
+  - protected_configuration_fields
+
 signals:
 - Reopening an ordinary editor visibly exposes the previously saved synthetic secret despite a masking
   requirement.

@@ -34,6 +34,9 @@ applicability:
   - historical_data
   domains:
   - generic_web
+  required_capabilities:
+  - configurable_report_grouping
+
 signals:
 - A supported grouping request fails instead of returning a report.
 - A grouped result omits or misplaces eligible synthetic records compared with an independent calculation.
