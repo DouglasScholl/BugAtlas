@@ -326,7 +326,14 @@ def main() -> int:
     parser.add_argument("--setup-exe", type=Path, help="BugAtlas-Setup.exe (Windows)")
     parser.add_argument("--report", type=Path)
     args = parser.parse_args()
-    for name in ("bundle", "linux_installer", "wheel", "legacy_installer", "setup_exe", "report"):
+    for name in (
+        "bundle",
+        "linux_installer",
+        "wheel",
+        "legacy_installer",
+        "setup_exe",
+        "report",
+    ):
         value = getattr(args, name)
         if value is not None:
             setattr(args, name, value.resolve())

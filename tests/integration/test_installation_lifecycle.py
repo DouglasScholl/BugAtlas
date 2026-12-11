@@ -252,3 +252,72 @@ def test_repair_from_bundle_forces_reinstall(
         "expected": None,
         "force": True,
     }
+
+
+def test_partial_state_write_is_rolled_back(installed, monkeypatch) -> None:
+    root, _skills, config, state, _calls = installed
+    monkeypatch.setattr(lifecycle, "_bundled_skill_names", lambda _python: [])
+    before = (
+        config.read_text(),
+        (root / "installation.json").read_bytes(),
+        (root / "active").read_bytes(),
+    )
+    new = root / "slots" / "2.0-new"
+    new.mkdir()
+    real_write = system.write_atomic
+
+    def failing_write(path: Path, data: bytes) -> None:
+        # installation.json is written first; fail on the pointer that follows it.
+        if path == root / "active" and data == b"2.0-new":
+            assert (root / "installation.json").read_bytes() != before[1]
+            raise OSError("disk full")
+        real_write(path, data)
+
+    monkeypatch.setattr(system, "write_atomic", failing_write)
+    plan = lifecycle.Plan("test", codex_path=config, codex_before=before[0])
+    target = lifecycle.Target("2.0-new", new, "2.0", "2" * 40, "o/r", staged=True)
+
+    with pytest.raises(OSError, match="disk full"):
+        lifecycle.activate(lifecycle.Options(root=root, yes=True), plan, target, state)
+
+    assert (
+        config.read_text(),
+        (root / "installation.json").read_bytes(),
+        (root / "active").read_bytes(),
+    ) == before
+    assert lifecycle.read_state(root) == state
+    assert not new.exists(), "staged version was not removed"
+
+
+class _Reinstall(Exception):
+    """Raised where a reinstall starts planning, so the test stops there."""
+
+
+@pytest.mark.parametrize("healthy", [True, False])
+def test_same_revision_reinstalls_only_when_damaged(
+    installed, monkeypatch, healthy: bool
+) -> None:
+    root, _skills, _config, state, _calls = installed
+    bundle = artifacts.Bundle(
+        root / "bundle", "1.0", state["source_commit"], "linux", "x86_64", "o/r", "3"
+    )
+
+    def fake_verify(*_args) -> None:
+        if not healthy:
+            raise VerificationError("damaged")
+
+    def fake_plan_codex(*_args, **_kwargs):
+        raise _Reinstall
+
+    monkeypatch.setattr(lifecycle, "verify_runtime", fake_verify)
+    monkeypatch.setattr(lifecycle, "repair", lambda _options: 0)
+    monkeypatch.setattr(lifecycle, "plan_codex", fake_plan_codex)
+    options = lifecycle.Options(root=root, yes=True)
+
+    if healthy:
+        assert lifecycle.deploy(options, bundle, "install") == 0
+    else:
+        with pytest.raises(_Reinstall):
+            lifecycle.deploy(options, bundle, "install")
+    with pytest.raises(_Reinstall):
+        lifecycle.deploy(options, bundle, "install", force=True)
