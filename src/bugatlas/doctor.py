@@ -22,7 +22,7 @@ from .sessions.store import SessionStore, default_store
 from .skills import validate_skills
 
 
-def run_doctor(output_format: str = "text") -> int:
+def run_doctor(output_format: str = "text", scope: str = "all") -> int:
     checks: list[dict[str, str]] = []
 
     def record(name: str, state: str, detail: str) -> None:
@@ -185,20 +185,33 @@ def run_doctor(output_format: str = "text") -> int:
             "optional",
             "npx is not installed; Playwright MCP is optional",
         )
+    if scope == "all":
+        from .installation.health import installation_checks
+
+        installation_checks(record)
+    probe = next((item for item in checks if item["check"] == "mcp_stdio"), None)
     result = {
         "ok": all(item["status"] in {"ok", "optional"} for item in checks),
         "checks": checks,
         "process": "cli",
-        "mcp_server_health": "unverified",
+        "mcp_server_health": (
+            "passed"
+            if probe and probe["status"] == "ok"
+            else "failed"
+            if probe and probe["status"] == "error"
+            else "unverified"
+        ),
         "client_connectivity": "unverified",
     }
     if output_format == "json":
         print(json.dumps(result, ensure_ascii=True, indent=2))
     else:
         print(f"BugAtlas doctor: {'passed' if result['ok'] else 'issues found'}")
-        print(
-            "Checks apply to this CLI process. MCP server health and client connectivity require separate checks."
-        )
+        print("Checks apply to this CLI process and its configured MCP server.")
         for item in checks:
             print(f"[{item['status'].upper()}] {item['check']}: {item['detail']}")
+        print(
+            "[UNVERIFIED] client_discovery: open your AI client, confirm the BugAtlas "
+            "tools are listed and start a session; this command cannot observe the client."
+        )
     return 0 if result["ok"] else 1
