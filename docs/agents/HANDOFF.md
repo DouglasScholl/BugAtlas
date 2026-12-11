@@ -36,6 +36,7 @@ Use the [handoff template](../../templates/HANDOFF.md) to record a transfer. Kee
 | TASK-035 | [MCP client-compatible contracts](#task-035--mcp-client-compatible-contracts) | `feat/imp-035-mcp-client-contracts` | 2026-12-09 |
 | TASK-039 | [Actionable and safe MCP diagnostics](#task-039--actionable-and-safe-mcp-diagnostics) | `feat/imp-039-actionable-diagnostics` | 2026-12-09 |
 | TASK-040 | [Telemetry consistency and measurement integrity](#task-040--telemetry-consistency-and-measurement-integrity) | `feat/imp-040-telemetry-consistency` | 2026-12-09 |
+| TASK-047 | [Effectiveness and usability recovery](#task-047--effectiveness-and-usability-recovery) | `feat/phase-09-7-effectiveness` ([PR #50](https://github.com/DouglasScholl/BugAtlas/pull/50)) | 2026-12-10 |
 
 ## TASK-001 — Repository bootstrap
 
@@ -551,3 +552,9 @@ Use the [handoff template](../../templates/HANDOFF.md) to record a transfer. Kee
 - Delivery — Conventional Commits are on the pushed branch; [PR #49](https://github.com/DouglasScholl/BugAtlas/pull/49) is open. Latest GitHub state is `UNKNOWN` merge state with no hosted checks or review decision reported. Base `main` is still `8ef76060431eca7e05400f187f1a466b3a8eb3f`.
 - PR #49 review corrections — readiness guide now provides separate wheel/checkout CLI and MCP configuration commands plus exact distribution checks; the future evaluation requires isolated per-run OS/host profiles and verified visible Skills/tool inventories before fresh sessions.
 - Next action — await PR review/integration and operator evidence for Windows, Codex Desktop and Playwright MCP. Stop at Phase 09.6.7; do not initiate another implementation phase.
+
+## TASK-047 — Effectiveness and usability recovery
+
+- Changes — direct patterns and related heuristic guidance in the existing planner, target-scoped context, indexed diagnostics, completed manual outcomes and a guided private installer.
+- Evidence — [Phase 09.7 validation](../PHASE_09_7_RECOVERY.md) links the SDK requests and responses, measurement procedure and remaining limits.
+- Next — independently review the PR and run the local Windows, Codex Desktop and matched Luna/Sol checks in the [operator checklist](../PHASE_09_7_LOCAL_ACCEPTANCE.md). Preserve the Pilot 05 gate.

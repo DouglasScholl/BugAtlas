@@ -44,6 +44,11 @@ ALIASES: dict[str, dict[str, str]] = {
     "operations": {
         "edit": "update",
         "edits": "update",
+        "draft_edit": "edit_draft",
+        "draft_cancel": "discard_draft",
+        "cancel_draft": "discard_draft",
+        "pagination": "navigate",
+        "paginate": "navigate",
         "submission": "submit",
         "place_order": "submit",
         "submit_order": "submit",

@@ -108,7 +108,9 @@ class SessionError(ValueError):
         expected_revision: int | None = None,
         current_revision: int | None = None,
         state_changed: bool | None = None,
+        field: str | None = None,
     ) -> None:
+        self.field = field
         self.code = code
         self.expected_revision = expected_revision
         self.current_revision = current_revision

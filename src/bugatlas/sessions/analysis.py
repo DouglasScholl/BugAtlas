@@ -65,7 +65,10 @@ def _observed_unregistered_functionality(
         raw = document.get("observation", {}) if isinstance(document, dict) else {}
         if not isinstance(raw, dict):
             continue
-        if raw.get("provenance") in {"unknown", "excluded"}:
+        if raw.get("provenance") != "observed" or raw.get("capability_status") not in {
+            None,
+            "observed",
+        }:
             continue
         if raw.get("component") is None and raw.get("operation") is None:
             continue
@@ -140,20 +143,14 @@ def surfaces(
         target = next((item for item in scope.targets if item.id == target_id), None)
         if target is None:
             continue
-        newly_discovered_component = (
-            component not in target.components and target.discover_components
-        )
-        condition_is_authorized = condition is not None and (
-            condition in target.conditions or target.discover_conditions
-        )
-        # Include both explicitly allowlisted conditions and variations covered
-        # by condition discovery. Preserve the existing component-discovery path
-        # for observations without a condition. `permits` applies the same
-        # target, component, operation and exclusion checks used by registration.
-        if not (
-            condition_is_authorized
-            or (condition is None and newly_discovered_component)
-        ):
+        if document.get("provenance") != "observed" and condition is None:
+            continue
+        if document.get("capability_status") in {
+            "absent",
+            "unknown",
+            "inferred",
+            "out_of_scope",
+        }:
             continue
         surface = Surface(
             target=target_id,
@@ -284,9 +281,11 @@ def coverage_for(bundle: SessionExport) -> Coverage:
             observation.get("target"),
             observation.get("component"),
             observation.get("operation"),
+            observation.get("condition"),
         )
         for observation in observations
-        if observation.get("provenance") not in {"excluded", "unknown"}
+        if observation.get("provenance") == "observed"
+        and observation.get("capability_status") in {None, "observed"}
     }
     observed_surface_count = sum(
         1
@@ -295,6 +294,7 @@ def coverage_for(bundle: SessionExport) -> Coverage:
             opportunity.surface.target,
             opportunity.surface.component,
             opportunity.surface.operation,
+            opportunity.surface.condition,
         )
         in observed_surface_keys
     )
@@ -400,7 +400,55 @@ def coverage_for(bundle: SessionExport) -> Coverage:
 
     variation_kinds = variation_groups(0)
     variation_dimensions = variation_groups(1)
+    identified_surfaces = {
+        opportunity_id(surface)
+        for surface in (
+            *bundle.session.scope.seeds,
+            *bundle.contexts[-1].context.surfaces,
+        )
+    }
+    documented_keys = {
+        (
+            item.get("target"),
+            item.get("component"),
+            item.get("operation"),
+            item.get("condition"),
+        )
+        for item in observations
+        if (
+            item.get("provenance") == "stated_requirement"
+            or item.get("capability_status") == "documented"
+        )
+        and item.get("capability_status")
+        not in {"absent", "out_of_scope", "inferred", "unknown"}
+    }
+    identified_count = sum(
+        1
+        for item in known_surfaces
+        if item.id in identified_surfaces
+        or (
+            item.surface.target,
+            item.surface.component,
+            item.surface.operation,
+            item.surface.condition,
+        )
+        in documented_keys
+    )
     dimensions = {
+        "identified_feature": CoverageDimension(
+            numerator=identified_count,
+            denominator=surface_denominator,
+            ratio=identified_count / surface_denominator
+            if surface_denominator
+            else None,
+            applicability="partial" if surface_denominator else "unknown",
+            evidence=(
+                "Inventory, documentation and explicitly declared opportunities.",
+            ),
+            limitations=(
+                "Identification alone provides no evidence of interaction or investigation.",
+            ),
+        ),
         "observed_feature": CoverageDimension(
             numerator=observed_surface_count,
             denominator=surface_denominator,
@@ -409,10 +457,10 @@ def coverage_for(bundle: SessionExport) -> Coverage:
             else None,
             applicability="partial" if surface_denominator else "unknown",
             evidence=(
-                f"{observed_surface_count} registered opportunities have a matching non-excluded observation",
+                f"{observed_surface_count} in-scope opportunities have evidence of actual interaction",
             ),
             limitations=(
-                "Denominator contains only explicitly registered in-scope opportunities; undiscovered features are not counted.",
+                "Denominator contains known in-scope opportunities, including explicit inventory and observed coordinates; total application functionality is unknown.",
             ),
         ),
         "entity_operation": CoverageDimension(

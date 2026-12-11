@@ -257,3 +257,36 @@ and latest session revision available. Continue without observations at that lat
 revision; if it has advanced again, refresh and retry with the current revision. Exact
 batch retries keep the same request ID and consult the receipt ledger before revision
 validity, so an uncertain write cannot be duplicated.
+
+## Phase 09.7 session contract
+
+For a narrowly authorized read-only target, use an explicit statement, such as
+`Read-only.`, with operations from `read`, `search`, `filter`, `sort`, `navigate`
+and `refresh`. Other operation sets require an explicit charter describing the
+authorized work. Use `excluded_targets`, `excluded_operations` or
+`excluded_conditions` for prohibitions. Unresolved restrictions require operator
+clarification. A valid minimum initialization is published in the tool schema.
+
+Use `explore_next` with `response_profile: "compact"` to get candidate IDs,
+pattern and rule IDs, applicability, and the current revision. Retrieve the
+chosen procedure with `detail_candidate_id`. A candidate without `rule_id` and
+with `pattern_ids` is a direct pattern recommendation. Related heuristic
+guidance appears in detail. Supply `known_candidate_ids` to omit current work
+from one shortlist. An empty shortlist can include `planning_diagnostics` and
+bounded `discovery_guidance`.
+
+An outcome references one in-progress `investigation_id`, its eligible
+`candidate_id`, or a `completed_discovery`. The latter reuses the spontaneous
+discovery evidence fields, omitting target coordinates because the server
+derives them from same-session saved observations. Include only work already
+executed, with its variation, observations and sanitized saved evidence. Mix
+report variants in one batch when appropriate. For `inconclusive`, omit
+`finding` and explain the uncertainty in `observations`. Record a finding
+for a suspected or confirmed defect according to the existing oracle and
+evidence requirements.
+
+Application inventory and stated requirements establish identified functionality.
+Only actual interaction provenance counts toward observed coverage. Finished
+investigations, executed variations and classified results retain their own
+accounting. The denominator represents known scoped opportunities and the total
+application surface is unknown.

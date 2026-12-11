@@ -342,3 +342,49 @@ into client discovery directories; no marketplace submission is prepared.
 [Cursor skills](https://cursor.com/docs/context/skills) ·
 [Playwright MCP installation](https://playwright.dev/mcp/installation) ·
 [PyPI Trusted Publishing](https://packaging.python.org/en/latest/guides/publishing-package-distribution-releases-using-github-actions-ci-cd-workflows/)
+
+## Guided private installation for Linux and Windows
+
+Use Python 3.12 or newer and the installer script, wheel and SHA-256 received
+through your approved private distribution channel. Contributors can produce the
+exact source-linked wheel and sdist with:
+
+```sh
+python scripts/build-private-distribution.py --revision HEAD --output dist
+```
+
+Run from a checkout with Git and uv. The builder archives the selected commit
+and embeds the commit and package version. Existing manual `uv build` artifacts
+remain usable with the manual setup. Use the source-linked wheel with the guided
+installer. Verify the separate digest supplied with the approved artifact.
+
+```sh
+python install-bugatlas.py install --wheel <wheel> --sha256 <approved-sha256> --configure-codex
+python install-bugatlas.py diagnose
+```
+
+On Windows PowerShell use `py -3.12` in place of `python` if needed. Replace angle
+bracket placeholders with paths or hashes. Review the preview and confirm. Add
+`--dry-run` to preview without writing. In unattended scripts `--yes` explicitly
+authorizes the displayed plan. Use `--wheelhouse <approved-dependency-directory>`
+to install runtime dependencies offline, or use your existing approved pip
+configuration. The installer stores no package credentials.
+
+The default managed installation is under `~/.bugatlas/installation`. Codex
+Skills go under `~/.agents/skills`. The optional assisted step backs up the Codex
+config and manages a single `mcp_servers.bugatlas` stanza. An existing manually
+managed BugAtlas entry requires a manual migration. Review the backup before
+making changes. Unrelated TOML and other Skills remain in place.
+
+- `update` accepts a new approved wheel and digest. `repair` rebuilds from the
+  installed artifact and repairs managed Skills and configuration.
+- `diagnose` reports package identity, local CLI and storage checks, and a
+  separate SDK STDIO probe under the calling process's environment. Restart
+  Codex and verify live tool discovery and session persistence inside the client.
+- `uninstall` removes the managed environment, Skill copies and own config
+  section. Saved sessions and backups remain. An interrupted installer prints
+  the failed stage and leaves the active configuration or its backup available.
+  Use the same root and approved artifact when retrying repair.
+
+The approved optional Codex configuration applies to user-level setup. For
+other clients, follow the existing manual guides.

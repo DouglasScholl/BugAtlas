@@ -138,6 +138,21 @@ IMP-042 real-client validation remain separate follow-up phases.
 | 09.6.4 | Incremental Knowledge Mining | **Complete.** Twenty batches processed 1,000 titles and persisted candidates incrementally. The total across runs is 1,230; unique titles across runs remain unknown. See the approved `progress.json` and the integration report. |
 | 09.6.5 | Catalog Integration and Validation | **Merged.** PR #47 integrated 12 new pattern hypotheses and 15 enrichments across 13 entries; no heuristics or taxonomy terms were added. Validation evidence and limitations are in [TASK-044](agents/TASKS.md#task-044--phase-0965-catalog-integration-and-validation) and the [report](KNOWLEDGE_CATALOG_EXPANSION.md). |
 | 09.6.6 | Contextual Applicability Gate | **Implemented and locally validated.** Pattern prerequisites remain separate from retrieval relevance; target-scoped evidence distinguishes observed, documented, inferred, absent, unknown and out-of-scope. Session observations, relationships and planner structures are reused; confirmed incompatible hypotheses are not selected, and relevant unknown functionality can produce bounded discovery. Fictional cross-domain cases and synthetic catalogs of 114, 500 and 1,000 patterns were measured. See [TASK-045](agents/TASKS.md#task-045--contextual-applicability-gate) and [evaluation](CONTEXTUAL_APPLICABILITY.md). Preserve spontaneous discovery, exploratory creativity and explicit authorization boundaries. |
-| 09.6.7 | Integrated Validation and Release Readiness | **Not started.** Follow 09.6.6 with integrated regression, distribution and release-readiness validation. Pilot 05 and formal benchmark gates remain outstanding and are not part of this catalog integration. |
+| 09.6.7 | Integrated Validation and Release Readiness | **Merged.** [PR #49](https://github.com/DouglasScholl/BugAtlas/pull/49) recorded integrated validation and operator readiness. Pilot 05 and formal benchmark gates remain outstanding. |
 
 Candidate counts are hypotheses and not quotas. The approved files report 12 proposed patterns, zero proposed heuristics, 15 enrichment hypotheses for 13 entries and four already-covered hypotheses. Mining processed 1,230 titles across multiple runs without establishing cross-run uniqueness. The catalog changes do not demonstrate improved real-world defect discovery. Do not start Pilot 05 or the formal comparative benchmark under this phase.
+
+## Phase 09.7 — Effectiveness and Usability Recovery
+
+| Stage | Milestone | Scope |
+| --- | --- | --- |
+| 09.7.1 | Catalog Intelligence and Retrieval | Ground direct pattern guidance in target observations and combine it with rules, relationships and invariants. Account for applicability, prior work and empty shortlists. |
+| 09.7.2 | Session and MCP Usability | Simplify restricted initialization, diagnose exact failing fields, register completed independent work atomically, and distinguish inventory, interaction and investigation coverage. |
+| 09.7.3 | Installation and Setup Experience | Provide a private, guided Linux and Windows installer with revision-linked artifacts, existing Skill ownership checks and optional Codex configuration. |
+| 09.7.4 | MCP Cooperation and Efficiency | Clarify the roles of application MCP servers, BugAtlas and the agent. Use compact shortlists and batch context and outcomes at meaningful decision points. |
+| 09.7.5 | Integrated Practical Validation | Compare fictional SDK workflows against the original revision, validate the installed distribution and prepare independent local agent and operator checks. |
+
+The catalog stays at 114 patterns, 26 heuristics and 32 combination rules. Keep the
+graphical UI, Inspector, Knowledge Packs, multi-agent orchestration and continuous
+monitoring deferred. Existing Pilot 05 and formal benchmark gates still apply.
+See [Phase 09.7 evidence](PHASE_09_7_RECOVERY.md).

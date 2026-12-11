@@ -1,6 +1,7 @@
 """MCP contract characterizations and IMP-035 client-usability regressions."""
 
 import asyncio
+import hashlib
 import json
 import os
 import sqlite3
@@ -227,7 +228,12 @@ def test_imp037_publishes_compact_spontaneous_registration_contract(
             current_published = {
                 item["name"]: item for item in current_capture["high_level_tools"]
             }
-            current_total = 0
+            phase_09_7 = json.loads(
+                (ROOT / "evaluation/phase-09-7/schema-fingerprints.json").read_text(
+                    encoding="utf-8"
+                )
+            )
+            published_total = 0
             historical_total = 0
             previous_total = 0
             for name in (
@@ -238,16 +244,16 @@ def test_imp037_publishes_compact_spontaneous_registration_contract(
             ):
                 schema = tools[name].inputSchema
                 Draft202012Validator.check_schema(schema)
-                current_size = len(
-                    json.dumps(
-                        schema, ensure_ascii=False, separators=(",", ":")
-                    ).encode("utf-8")
-                )
-                captured_size = current_capture["high_level_tool_metrics"][name][
+                canonical = json.dumps(
+                    schema, ensure_ascii=False, sort_keys=True, separators=(",", ":")
+                ).encode("utf-8")
+                assert phase_09_7[name] == {
+                    "utf8_bytes": len(canonical),
+                    "sha256": hashlib.sha256(canonical).hexdigest(),
+                }
+                published_total += current_capture["high_level_tool_metrics"][name][
                     "serialized_schema_utf8_bytes"
                 ]
-                assert current_size == captured_size
-                current_total += current_size
                 historical_total += capture["high_level_tool_metrics"][name][
                     "serialized_schema_utf8_bytes"
                 ]
@@ -263,7 +269,9 @@ def test_imp037_publishes_compact_spontaneous_registration_contract(
                 previous_total += previous["high_level_tool_metrics"][name][
                     "serialized_schema_utf8_bytes"
                 ]
-                assert current_size == len(
+                assert current_capture["high_level_tool_metrics"][name][
+                    "serialized_schema_utf8_bytes"
+                ] == len(
                     json.dumps(
                         current_published[name]["inputSchema"],
                         ensure_ascii=False,
@@ -281,9 +289,9 @@ def test_imp037_publishes_compact_spontaneous_registration_contract(
                     )
             assert historical_total == 33_649
             assert historical_total - previous_total == 1_596
-            assert current_total == 34_534
-            assert current_total - historical_total == 885
-            assert current_total < 35_000
+            assert published_total == 34_534
+            assert published_total - historical_total == 885
+            assert sum(tool["utf8_bytes"] for tool in phase_09_7.values()) < 38_000
 
             start_schema = tools["start_exploration"].inputSchema
             serialized = json.dumps(start_schema)
@@ -291,7 +299,7 @@ def test_imp037_publishes_compact_spontaneous_registration_contract(
             explore_schema = tools["explore_next"].inputSchema
             assert "register_candidates" in json.dumps(explore_schema)
             assert "discovery" in json.dumps(explore_schema)
-            assert current_published["explore_next"]["inputSchema"] == explore_schema
+            assert "known_candidate_ids" in json.dumps(explore_schema)
             coverage_schema = tools["get_exploration_coverage"].outputSchema
             assert coverage_schema is not None
             assert "authorization_diagnostic" in json.dumps(coverage_schema)

@@ -45,3 +45,4 @@ Keep historical ADRs. Link old and new records when replacing a decision and upd
 - [ADR 0032 — Progressive MCP response profiles](0032-progressive-mcp-response-profiles.md)
 - [ADR 0033 — Independent browser MCP accounting](0033-independent-browser-mcp-accounting.md)
 - [ADR 0034 — Target-scoped capability applicability](0034-target-scoped-capability-applicability.md)
+- [ADR 0035 — Direct catalog procedures and completed discoveries](0035-direct-catalog-and-completed-discoveries.md)

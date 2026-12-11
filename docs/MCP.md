@@ -524,3 +524,18 @@ and the host remains responsible for process permissions and isolation.
 For startup failures, verify the Python runtime, FTS5 availability, catalog path and
 cache permissions. A tool's relevance score ranges from 0 to 100 and does not
 establish that a defect exists. Detector effectiveness belongs to the later benchmark.
+
+## Cooperation with an application MCP server
+
+An application MCP server can provide inventory, documented behavior, authentication,
+authorized application actions, safeguards and evidence. Use its documented
+interfaces and the operator's separately recorded authorization. An inventory or
+available tool describes capability, and carries no authorization.
+
+BugAtlas supplies generic pattern and heuristic guidance, compatibility checks,
+adaptive shortlists, and investigation and evidence records. The agent chooses
+and executes work in the application, reconciles the oracle with local requirements,
+and reports outcomes. Consolidate observations at a meaningful decision point,
+request a compact shortlist, retrieve selected details, and batch outcomes at
+the current revision. Application calls, reasoning and external waiting should
+be counted across the full workflow. See the [four-tool contract](SIMPLIFIED_MCP_WORKFLOW.md#phase-097-session-contract).

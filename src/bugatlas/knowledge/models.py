@@ -53,6 +53,15 @@ class Risk(KnowledgeModel):
     rationale: Text
 
 
+class DirectExploration(KnowledgeModel):
+    """Reviewed procedure and its complete action scope for direct recommendations."""
+
+    component: Slug
+    operations: Terms
+    procedure: Prompts
+    effort: Literal["low", "medium", "high"] = "medium"
+
+
 class Applicability(KnowledgeModel):
     applies_when: Prompts
     does_not_apply_when: Prompts
@@ -61,6 +70,7 @@ class Applicability(KnowledgeModel):
     conditions: Terms
     domains: list[Slug] = Field(default_factory=list, max_length=12)
     required_capabilities: list[Slug] = Field(default_factory=list, max_length=12)
+    direct: DirectExploration | None = None
 
 
 class Oracle(KnowledgeModel):

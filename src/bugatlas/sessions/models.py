@@ -430,6 +430,7 @@ class StatusChange(Write):
 
 
 class Receipt(Record):
+    investigation_ids: tuple[InvestigationID, ...] = ()
     session_id: SessionID
     revision: Revision
     entity_id: str | None = None
@@ -696,6 +697,10 @@ class FindingReport(Record):
 class InvestigationOutcome(Record):
     investigation_id: InvestigationID | None = None
     candidate_id: HypothesisID | None = None
+    completed_discovery: SpontaneousDiscovery | None = Field(
+        default=None,
+        description="Register an independent investigation already performed. Cite saved observed evidence on one authorized surface and include executed_variations. Omit investigation_id and candidate_id.",
+    )
     outcome: Literal[
         "passed", "suspected_defect", "confirmed_defect", "blocked", "inconclusive"
     ]
@@ -710,8 +715,26 @@ class InvestigationOutcome(Record):
 
     @model_validator(mode="after")
     def blocked_reason_matches(self) -> Self:
-        if (self.investigation_id is None) == (self.candidate_id is None):
-            raise ValueError("Supply exactly one investigation_id or candidate_id.")
+        if (
+            sum(
+                value is not None
+                for value in (
+                    self.investigation_id,
+                    self.candidate_id,
+                    self.completed_discovery,
+                )
+            )
+            != 1
+        ):
+            raise ValueError(
+                "Supply exactly one investigation_id, candidate_id or completed_discovery."
+            )
+        if self.completed_discovery is not None and (
+            self.outcome == "blocked" or not self.executed_variations
+        ):
+            raise ValueError(
+                "Completed discovery requires executed_variations and a non-blocked outcome."
+            )
         if (self.outcome == "blocked") != (self.blocked_reason is not None):
             raise ValueError(
                 "Blocked outcomes require blocked_reason; other outcomes omit it."
@@ -745,10 +768,12 @@ class RecordOutcomes(Write):
 
     @model_validator(mode="after")
     def unique_investigations(self) -> Self:
-        identities = {
-            item.investigation_id or item.candidate_id for item in self.outcomes
-        }
-        if len(identities) != len(self.outcomes):
+        identities = tuple(
+            identity
+            for item in self.outcomes
+            if (identity := item.investigation_id or item.candidate_id) is not None
+        )
+        if len(set(identities)) != len(identities):
             raise ValueError(
                 "An investigation can appear only once in an outcome batch."
             )
@@ -756,6 +781,7 @@ class RecordOutcomes(Write):
 
 
 class OutcomeReceipt(Record):
+    investigation_ids: tuple[InvestigationID, ...] = ()
     session_id: SessionID
     revision: Revision
     recorded: int = Field(ge=1, le=20)
@@ -792,6 +818,7 @@ EventKind = Literal[
 class ActivityOutcome(Record):
     investigation_id: InvestigationID
     status: Literal["blocked", "finished"]
+    registered_in_batch: bool = False
     outcome: Outcome | None = None
     interaction_delta: CounterValue = 0
     effort_seconds: CounterValue = 0

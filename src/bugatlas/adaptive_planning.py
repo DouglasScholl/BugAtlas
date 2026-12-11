@@ -192,7 +192,10 @@ def adapt_plan(
     if session.session.status != "active":
         return plan
     candidates: list[InvestigationCandidate] = []
+    diagnostics = set(plan.diagnostics)
     for original in plan.candidates:
+        if original.state == "inapplicable":
+            continue
         history = _history(original, session.investigations)
         item = (
             max(history, key=lambda record: (record.updated_at, record.id))
@@ -201,9 +204,11 @@ def adapt_plan(
         )
         candidate = _adapt_candidate(original, history, session)
         if candidate is None:
+            diagnostics.add("previously_investigated")
             continue
         effort = _EFFORT_UNITS.get(candidate.effort, 3)
         if remaining_interactions is not None and remaining_interactions < effort:
+            diagnostics.add("budget_restrictions")
             continue
         observed_revision = max(
             (record.created_revision for record in session.observations), default=0
@@ -256,6 +261,30 @@ def adapt_plan(
             )
         )
 
+    parent_child_invariants = {
+        (
+            item.target_id,
+            frozenset(item.relationship_ids),
+            frozenset(item.observation_ids),
+        )
+        for item in candidates
+        if item.invariant_family == "parent_child" and item.state == "ready"
+    }
+    candidates = [
+        item
+        for item in candidates
+        if not (
+            item.source == "relationship"
+            and item.deduplication_context == "parent_child"
+            and (
+                item.target_id,
+                frozenset(item.relationship_ids),
+                frozenset(item.observation_ids),
+            )
+            in parent_child_invariants
+        )
+    ]
+
     # Greedy source/relationship diversification prevents a cheap single family
     # from taking every slot when several useful areas have comparable value.
     selected: list[InvestigationCandidate] = []
@@ -295,4 +324,9 @@ def adapt_plan(
             )
         selected.append(chosen)
         spent_estimate += estimated_effort
-    return plan.model_copy(update={"candidates": tuple(selected)})
+    return plan.model_copy(
+        update={
+            "candidates": tuple(selected),
+            "diagnostics": tuple(sorted(diagnostics)),
+        }
+    )

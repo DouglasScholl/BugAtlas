@@ -365,3 +365,51 @@ def test_session_replanning_keeps_capabilities_target_scoped(
     assert not oversized_plan.candidates
     assert oversized_plan.truncated
     assert any("192 KiB" in reason for _, reason in oversized_plan.omitted)
+
+
+def test_direct_catalog_procedure_never_reuses_another_targets_observation(
+    retrieval: Retrieval,
+) -> None:
+    from bugatlas.hypothesis_planner import HypothesisPlanner
+
+    engine = HeuristicEngine(ROOT, retrieval)
+    planner = HypothesisPlanner(engine)
+    foreign = Observation(
+        id="OBS-" + "b" * 24,
+        session_revision=2,
+        created_revision=2,
+        updated_revision=2,
+        observation=ObservationDraft(
+            kind="operation",
+            subject="Sorted fixture rows",
+            target="target_b",
+            component="data_table",
+            operation="sort",
+            provenance="observed",
+        ),
+        fingerprint="b" * 64,
+    )
+    query = HypothesisQuery(
+        objective="Check missing-value placement for target A.",
+        context=Query(
+            domains=("generic_web",),
+            components=("data_table",),
+            operations=("sort",),
+            target="target_a",
+        ),
+        target_id="target_a",
+        allowed_components=("data_table",),
+        allowed_operations=("sort",),
+        detail="detailed",
+    )
+
+    plan = planner.generate(query, observations=(foreign,))
+    candidate = next(
+        item
+        for item in plan.candidates
+        if "SEARCH-005" in item.pattern_ids and item.source == "catalog"
+    )
+
+    assert candidate.target_id == "target_a"
+    assert candidate.state == "conditional"
+    assert candidate.observation_ids == ()

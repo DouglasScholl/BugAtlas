@@ -16,3 +16,5 @@ Choose variations that distinguish plausible behavior. A passing representative 
 Load [variation methods](references/systematic-variation.md) for compact fictional examples and decision rules. For suspicious results, use `bug-investigation` to validate the oracle and reproduce.
 
 Vary technical checks only when an observed action, supported capability, or plausible functional difference justifies it. Do not trigger repeated side effects to generate signals; see [variation methods](references/systematic-variation.md).
+
+Use observations and constraints from the application MCP to choose a small set of high-value variations. Reuse existing authorized fixtures, stop when a variation needs a new permission, and record the variations actually executed.

@@ -29,6 +29,20 @@ applicability:
   - stale_state
   domains:
   - helpdesk
+  direct:
+    component: workflow
+    operations:
+    - navigate
+    - read
+    effort: medium
+    procedure:
+    - Open a previously prepared workflow fixture and read its step, state and offered resume
+      action.
+    - Compare the displayed destination with the documented transition. Stop before any transition
+      that commits a change.
+  required_capabilities:
+  - workflow_resume_view
+
 signals:
 - A freshly assigned reviewer sees only a creator's edit affordance.
 hypotheses:

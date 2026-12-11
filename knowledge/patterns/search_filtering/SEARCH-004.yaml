@@ -29,6 +29,19 @@ applicability:
   - equivalent_paths
   domains:
   - generic_web
+  direct:
+    component: search_field
+    operations:
+    - filter
+    effort: medium
+    procedure:
+    - Use existing rows representing both criteria, each alone and neither. Record any missing
+      fixture classes.
+    - Apply each criterion separately and together. Compare row IDs with the documented Boolean
+      grouping and repeat in reverse order if supported.
+  required_capabilities:
+  - filter_combination
+
 signals:
 - Each filter works alone while the combination is too broad.
 hypotheses:

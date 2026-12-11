@@ -29,6 +29,21 @@ applicability:
   - partial_completion
   domains:
   - generic_web
+  direct:
+    component: form
+    operations:
+    - edit_draft
+    - discard_draft
+    - read
+    effort: medium
+    procedure:
+    - Verify the fixture supports an unpublished, non-autosaving draft and that cancel discards
+      it. Use only an authorized synthetic record.
+    - Read the baseline, change a draft field without saving or submitting, discard the draft,
+      and reread the published value.
+  required_capabilities:
+  - non_persistent_draft
+
 signals:
 - A separate ordinary read shows a marker entered before cancel.
 hypotheses:

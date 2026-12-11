@@ -182,6 +182,7 @@ class ObservationSnapshot(Record):
 
     session_revision: int = Field(ge=1, le=500)
     charter: Text
+    context_summary: Text | None = None
     scope: SessionScope
     observations: tuple[Observation, ...] = Field(max_length=1200)
     relationships: tuple[Relationship, ...] = Field(max_length=1200)

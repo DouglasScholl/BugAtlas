@@ -10,6 +10,7 @@ import sqlite3
 import sys
 import tempfile
 from importlib.metadata import PackageNotFoundError, version
+from importlib.resources import files
 
 from .knowledge import CatalogValidationError, load_catalog
 from .knowledge.rules import validate_combination_rules
@@ -32,6 +33,30 @@ def run_doctor(output_format: str = "text") -> int:
     except PackageNotFoundError:
         installed_version = "source checkout"
     record("version", "ok", installed_version)
+    build_resource = files("bugatlas").joinpath("_build.json")
+    try:
+        build = json.loads(build_resource.read_text(encoding="utf-8"))
+        if not isinstance(build, dict) or not isinstance(
+            build.get("source_commit"), str
+        ):
+            raise TypeError("Invalid source metadata")
+        record(
+            "source_revision",
+            "ok" if build.get("version") == installed_version else "error",
+            build["source_commit"],
+        )
+    except FileNotFoundError:
+        record(
+            "source_revision",
+            "optional",
+            "No committed-revision metadata in this build.",
+        )
+    except (KeyError, TypeError, ValueError):
+        record(
+            "source_revision",
+            "error",
+            "Installed source-revision metadata is malformed.",
+        )
     compatible = sys.version_info >= (3, 12)
     record(
         "python",
@@ -163,11 +188,17 @@ def run_doctor(output_format: str = "text") -> int:
     result = {
         "ok": all(item["status"] in {"ok", "optional"} for item in checks),
         "checks": checks,
+        "process": "cli",
+        "mcp_server_health": "unverified",
+        "client_connectivity": "unverified",
     }
     if output_format == "json":
         print(json.dumps(result, ensure_ascii=True, indent=2))
     else:
         print(f"BugAtlas doctor: {'passed' if result['ok'] else 'issues found'}")
+        print(
+            "Checks apply to this CLI process. MCP server health and client connectivity require separate checks."
+        )
         for item in checks:
             print(f"[{item['status'].upper()}] {item['check']}: {item['detail']}")
     return 0 if result["ok"] else 1

@@ -29,6 +29,20 @@ applicability:
   - dependent_values
   domains:
   - generic_web
+  direct:
+    component: data_table
+    operations:
+    - navigate
+    - read
+    effort: low
+    procedure:
+    - Compare how the same authorized row detail is discovered by pointer and standard keyboard
+      navigation.
+    - Use the documented read-only route and record whether an equivalent control opens the same
+      allowed detail.
+  required_capabilities:
+  - read_only_detail
+
 signals:
 - The action works with a pointer but skips keyboard navigation.
 hypotheses:

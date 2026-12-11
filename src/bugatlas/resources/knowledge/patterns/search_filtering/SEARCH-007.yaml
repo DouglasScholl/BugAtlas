@@ -29,6 +29,19 @@ applicability:
   - partial_completion
   domains:
   - ecommerce
+  direct:
+    component: search_field
+    operations:
+    - filter
+    - read
+    effort: medium
+    procedure:
+    - Record a documented facet count before applying the criterion.
+    - Apply it to existing rows and compare the reported count and matches under the same base
+      criteria.
+  required_capabilities:
+  - facet_counts
+
 signals:
 - A fixture facet promises several matches but selecting it produces none.
 hypotheses:

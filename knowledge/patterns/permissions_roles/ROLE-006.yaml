@@ -28,7 +28,22 @@ applicability:
   - identity_change
   - dependent_values
   domains:
+  - generic_web
   - document_management
+  direct:
+    component: modal
+    operations:
+    - read
+    - navigate
+    effort: low
+    procedure:
+    - With the current assigned role, open an authorized synthetic item and use its documented
+      read-only preview.
+    - Compare preview availability and content with the role's published contract. Stop if opening
+      would create or save a draft.
+  required_capabilities:
+  - read_only_preview
+
 signals:
 - A participant can see a finalized item but cannot launch the authorized preview.
 hypotheses:

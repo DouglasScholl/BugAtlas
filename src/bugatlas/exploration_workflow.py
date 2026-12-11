@@ -104,6 +104,18 @@ type Term = Annotated[
 SmallLimit = Annotated[int, Field(strict=True, ge=1, le=20)]
 
 
+_PLAN_GUIDANCE = {
+    "missing_application_context": "Record an observed component and operation, or document a missing capability on the authorized target.",
+    "taxonomy_normalization": "Use recognizable component and operation labels, such as data_table, search, filter or sort.",
+    "authorization_exclusions": "Review the saved target, operation and condition restrictions before selecting other work.",
+    "incompatible_capabilities": "Choose an authorized surface with matching capabilities or confirm conflicting capability evidence.",
+    "previously_investigated": "Review prior outcomes or report a different mechanism or newly available evidence.",
+    "budget_restrictions": "Review the remaining budget and checkpoint before attempting additional work.",
+    "no_relevant_knowledge": "Report a concrete new observation if one is available, or finish with the current uncertainty.",
+    "no_eligible_combination_rules": "No composed rule applies to the supplied target context and authorization.",
+}
+
+
 def _has_remaining_execution_budget(budget: BudgetStatus) -> bool:
     """Discovery advice must stop when a configured hard execution meter is exhausted."""
     return not {"active_seconds", "interactions"}.intersection(budget.exhausted)
@@ -242,17 +254,17 @@ class StartExploration(Contract):
             ),
             "examples": [
                 {
-                    "mode": "start",
-                    "objective": "Explore a fictional inventory panel",
+                    "objective": "Check sorting on a fictional inventory panel",
                     "request_id": "inventory-start-1",
                     "scope": {
                         "environment": "fictional inventory fixture",
-                        "statement": "Read and update synthetic inventory rows.",
+                        "statement": "Read-only.",
                         "targets": [
                             {
                                 "label": "Inventory panel",
-                                "components": ["quantity editor"],
-                                "operations": ["update"],
+                                "components": ["table"],
+                                "operations": ["sort"],
+                                "conditions": [],
                             }
                         ],
                     },
@@ -339,6 +351,7 @@ class ExploreNext(Contract):
     )
     expected_revision: int | None = Field(
         default=None,
+        strict=True,
         ge=1,
         le=501,
         description="Required with observation writes; otherwise, when supplied, it must match the current revision.",
@@ -353,6 +366,12 @@ class ExploreNext(Contract):
     observations: ObservationInput | None = Field(
         default=None,
         description="Omitted or null means no write. A batch needs 1–30 observations, expected_revision, and request_id.",
+    )
+    known_candidate_ids: Annotated[tuple[HypothesisID, ...], Field(max_length=30)] = (
+        Field(
+            default=(),
+            description="Current session candidates already planned or performed independently. Suppresses them for this shortlist without recording work.",
+        )
     )
     focus: Text | None = Field(
         default=None,
@@ -417,6 +436,8 @@ class ExploreNext(Contract):
 
 class CandidateBrief(Contract):
     id: HypothesisID
+    pattern_ids: tuple[str, ...] = ()
+    rule_id: str | None = None
     origin: str | None = Field(
         default=None,
         description="Candidate source category; present in the compact profile.",
@@ -442,7 +463,11 @@ class CandidateBrief(Contract):
         description="True only when this candidate is linked to a persisted investigation currently in progress. Use its investigation_id for record_outcomes.",
     )
     oracle_provenance: Literal[
-        "stated_requirement", "observed_relationship", "catalog_rule", "exploratory"
+        "stated_requirement",
+        "observed_relationship",
+        "catalog_rule",
+        "catalog_pattern",
+        "exploratory",
     ] = Field(
         default="exploratory",
         description="Source category for the suggested oracle; this does not itself prove an oracle source was saved.",
@@ -506,6 +531,7 @@ class ExploreResponse(Contract):
         default=(),
         description="Deterministic guidance to observe and map already authorized functionality when registered candidates are absent or insufficient.",
     )
+    planning_diagnostics: tuple[str, ...] = ()
     next_action: str
     omitted_sections: tuple[str, ...] = Field(
         default=(),
@@ -592,29 +618,6 @@ def _canonical(value: str, dimension: str) -> str:
 def _target_id(label: str) -> str:
     digest = hashlib.sha256(slug(label).encode()).hexdigest()[:12]
     return f"target_{digest}"
-
-
-def _has_restriction_language(value: str) -> bool:
-    """Flag obvious restriction wording for caller resolution; never parse it as policy."""
-    return (
-        re.search(
-            r"\b(?:do\s+not|don't|must\s+not|never|only|except|exclud(?:e|es|ed|ing)|without|outside|restricted\s+to|prohibit(?:ed)?|forbid(?:den)?)\b",
-            value,
-            re.IGNORECASE,
-        )
-        is not None
-    )
-
-
-def _has_direct_prohibition(value: str) -> bool:
-    return (
-        re.search(
-            r"\b(?:do\s+not|don't|must\s+not|should\s+not|never|no|cannot|can't|prohibit(?:ed)?|forbid(?:den)?)\b",
-            value,
-            re.IGNORECASE,
-        )
-        is not None
-    )
 
 
 def _scope(value: AuthorizedScope) -> SessionScope:
@@ -727,15 +730,36 @@ def _scope(value: AuthorizedScope) -> SessionScope:
     )
 
 
-def _observations(value: ObservationInput, scope: SessionScope) -> ObservationBatch:
+def _observations(
+    value: ObservationInput,
+    scope: SessionScope,
+    *,
+    field: str = "request.observations.observations",
+) -> ObservationBatch:
     target_by_label = {slug(item.label): item.id for item in scope.targets}
     target_by_id = {item.id: item for item in scope.targets}
     records: list[ObservationDraft] = []
-    for item in value.observations:
+    for index, item in enumerate(value.observations):
+        prefix = f"{field}.{index}"
+        if item.capability_status is not None and item.kind != "feature":
+            raise SessionError(
+                "invalid_capability",
+                "Use a feature observation for capability_status.",
+                field=f"{prefix}.capability_status",
+            )
+        if (
+            item.provenance == "inferred" or item.capability_status == "inferred"
+        ) and not item.confidence:
+            raise SessionError(
+                "observation_confidence_required",
+                "Supply a confidence for inferred observations.",
+                field=f"{prefix}.confidence",
+            )
         if item.target and slug(item.target) not in target_by_label:
             raise SessionError(
                 "authorization_unknown_target",
                 "The target is not in the authorized session scope. Recover the original authorization or obtain explicit authorization before adding a target.",
+                field=f"{prefix}.target",
             )
         target_label = slug(item.target) if item.target else ""
         target = target_by_id.get(target_by_label.get(target_label, ""))
@@ -744,11 +768,13 @@ def _observations(value: ObservationInput, scope: SessionScope) -> ObservationBa
             raise SessionError(
                 "authorization_prohibited",
                 "This operation is explicitly prohibited by the session scope. Preserve the prohibition and request explicit scope resolution from the authorizing person.",
+                field=f"{prefix}.operation",
             )
         if target and operation and operation not in target.operations:
             raise SessionError(
                 "authorization_operation",
                 "This operation is not authorized for the target. Recover the saved scope or obtain explicit authorization before expanding it.",
+                field=f"{prefix}.operation",
             )
         records.append(
             ObservationDraft(
@@ -813,6 +839,8 @@ def _brief(
     return CandidateBrief(
         id=candidate.id,
         origin=candidate.source,
+        pattern_ids=candidate.pattern_ids,
+        rule_id=candidate.rule_id,
         strategy=candidate.strategy,
         investigation_id=investigation_id,
         state=candidate.state,
@@ -936,6 +964,29 @@ def _candidate_surface(
         and record.observation.component
         and record.observation.operation
     }
+    if (
+        getattr(candidate, "primary_component", None)
+        and candidate.pattern_ids
+        and not candidate.rule_id
+    ):
+        triples = {
+            triple
+            for triple in triples
+            if triple[0] == candidate.target_id
+            and triple[1] == candidate.primary_component
+            and triple[2] in candidate.operation_scope
+        }
+        if triples:
+            triples = {
+                min(
+                    triples,
+                    key=lambda triple: (
+                        triple[3] is not None,
+                        triple[2] or "",
+                        triple[3] or "",
+                    ),
+                )
+            }
     if len(triples) != 1:
         return None
     target, component, operation, condition = next(iter(triples))
@@ -960,13 +1011,17 @@ def _candidate_surface(
     # An observed condition can become an actionable planning surface only when
     # its target explicitly opted into condition discovery and all existing
     # target/component/operation/exclusion checks still pass.
-    if condition is None:
-        return None
     source_records = [
         record
         for record in records
         if record.id in observation_ids
-        and record.observation.provenance in {"observed", "stated_requirement"}
+        and (
+            record.observation.provenance == "observed"
+            or (
+                condition is not None
+                and record.observation.provenance == "stated_requirement"
+            )
+        )
         and (
             record.observation.target,
             slug(record.observation.component)
@@ -1419,25 +1474,6 @@ def register_exploration_tools(
                     ),
                 )
             assert request.objective and request.scope and request.request_id
-            if _has_restriction_language(request.scope.statement) and (
-                request.scope.restriction_resolution is None
-            ):
-                raise SessionError(
-                    "authorization_ambiguous",
-                    "The narrative contains restriction-like wording. Resolve its meaning in restriction_resolution and encode each prohibition in the structured exclusion fields before starting; do not remove a restriction to bypass this check.",
-                )
-            if _has_direct_prohibition(request.scope.statement) and (
-                request.scope.restriction_resolution == "context_only"
-                or not (
-                    request.scope.excluded_targets
-                    or request.scope.excluded_operations
-                    or request.scope.excluded_conditions
-                )
-            ):
-                raise SessionError(
-                    "authorization_ambiguous",
-                    "A direct narrative prohibition must remain preserved and also be represented in structured exclusions before starting.",
-                )
             scope = _scope(request.scope)
             session = CreateSession(
                 objective=request.objective,
@@ -1451,7 +1487,11 @@ def register_exploration_tools(
             )
             initial = None
             if request.initial_observations is not None:
-                payload = _observations(request.initial_observations, scope)
+                payload = _observations(
+                    request.initial_observations,
+                    scope,
+                    field="request.initial_observations.observations",
+                )
                 digest = hashlib.sha256(
                     request.initial_observations.model_dump_json().encode()
                 ).hexdigest()[:12]
@@ -1739,13 +1779,9 @@ def register_exploration_tools(
             snapshot = sessions.observation_snapshot(request.session_id)
             objective = request.focus or snapshot.charter
             query = HypothesisQuery(
-                objective=objective,
+                objective=objective[:400],
                 context=Query(
-                    application=Application(description=snapshot.charter),
-                    observations=tuple(
-                        item.observation.detail or item.observation.subject
-                        for item in snapshot.observations[-30:]
-                    ),
+                    application=Application(description=snapshot.context_summary or ""),
                     text=request.focus or "",
                     limit=50,
                 ),
@@ -1759,7 +1795,10 @@ def register_exploration_tools(
                 sessions,
                 request.session_id,
                 query,
+                snapshot=snapshot,
                 budget=50,
+                exclude_candidate_ids=frozenset(request.known_candidate_ids)
+                - {request.detail_candidate_id},
             )
             planning_bundle = sessions.snapshot(request.session_id)
             execution_budget = budget_for(planning_bundle, sessions.clock())
@@ -1923,6 +1962,10 @@ def register_exploration_tools(
                             source=HypothesisSource(
                                 kind="generated",
                                 hypothesis_id=candidate.id,
+                                knowledge_ids=(
+                                    *candidate.pattern_ids,
+                                    *candidate.heuristic_guidance,
+                                )[:12],
                                 catalog_fingerprint=latest.session.catalog_fingerprint,
                             ),
                             oracle=candidate.oracle,
@@ -2050,9 +2093,15 @@ def register_exploration_tools(
             current_lifecycle = lifecycle_for(
                 latest, coverage_for(latest), current_budget
             )
+            diagnostics = (
+                set(plan.diagnostics) if not selected and not detail else set()
+            )
+            if not selected and not detail and not registration_budget_available:
+                diagnostics.add("budget_restrictions")
             response = ExploreResponse(
                 session_id=request.session_id,
                 revision=final_revision,
+                planning_diagnostics=tuple(sorted(diagnostics)),
                 planning_revision=planning_revision,
                 lifecycle_state=latest.session.status,
                 observation_count=observation_count,
@@ -2072,18 +2121,30 @@ def register_exploration_tools(
                 discovery_investigation_id=discovery_investigation_id,
                 observation_references=references,
                 discovery_guidance=(
-                    (
-                        "Observe and map the existing authorized targets before requesting another shortlist. Record a newly observed component only when that target has discover_components=true; a new target or operation requires explicit authorization.",
-                    )
-                    if (
-                        latest.session.status == "active"
-                        and not detail
-                        and len(actionable) < request.remaining_budget
-                        and current_lifecycle.functional_discovery == "incomplete"
-                        and _has_remaining_execution_budget(current_budget)
-                    )
-                    else ()
-                ),
+                    *(
+                        (
+                            "Observe and map the existing authorized targets before requesting another shortlist. Record a newly observed component only when that target has discover_components=true; a new target or operation requires explicit authorization.",
+                        )
+                        if (
+                            latest.session.status == "active"
+                            and not detail
+                            and len(actionable) < request.remaining_budget
+                            and current_lifecycle.functional_discovery == "incomplete"
+                            and _has_remaining_execution_budget(current_budget)
+                        )
+                        else ()
+                    ),
+                    *(
+                        _PLAN_GUIDANCE[code]
+                        for code in _PLAN_GUIDANCE
+                        if latest.session.status == "active"
+                        and code in diagnostics
+                        and (
+                            code == "budget_restrictions"
+                            or _has_remaining_execution_budget(current_budget)
+                        )
+                    ),
+                )[:3],
                 next_action=(
                     "Start a new session with explicit authorization before continuing exploration."
                     if latest.session.status in {"completed", "cancelled"}
@@ -2124,6 +2185,7 @@ def register_exploration_tools(
                 revision=receipt.revision,
                 recorded=receipt.recorded or len(data.outcomes),
                 finding_ids=receipt.finding_ids,
+                investigation_ids=receipt.investigation_ids,
             )
 
     @app.tool(annotations=WRITE)

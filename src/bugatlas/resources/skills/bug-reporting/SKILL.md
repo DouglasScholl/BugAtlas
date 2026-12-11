@@ -16,3 +16,5 @@ Report what was actually observed and what remains unknown. Do not require a def
 Load [outcome and finalization guidance](references/outcomes-and-finalization.md) for compact batches, classification, and coverage language. External issue creation is outside this workflow.
 
 Include only sanitized technical evidence that was actually captured; label unavailable or uninspected signals explicitly. See [outcome and finalization guidance](references/outcomes-and-finalization.md).
+
+Batch outcomes with the latest revision. For inconclusive results, omit finding and describe the uncertainty in observations. Include a completed_discovery only for independently executed work with saved interaction evidence and at least one executed variation.

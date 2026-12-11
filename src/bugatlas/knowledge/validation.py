@@ -86,6 +86,19 @@ def check_pattern(
 ) -> Iterator[CatalogIssue]:
     app = pattern.applicability
     if taxonomy:
+        if app.direct is not None:
+            yield from check_values(
+                path,
+                "applicability.direct.component",
+                (app.direct.component,),
+                taxonomy.components,
+            )
+            yield from check_values(
+                path,
+                "applicability.direct.operations",
+                app.direct.operations,
+                taxonomy.operations,
+            )
         category = taxonomy.categories.get(pattern.category)
         if category is None:
             yield CatalogIssue(
