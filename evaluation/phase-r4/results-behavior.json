@@ -61,17 +61,17 @@
         "executed": 8,
         "distinct_families": 2,
         "family_entropy": 0.9544,
-        "max_consecutive_family": 4,
-        "max_consecutive_with_alternative": 4,
+        "max_consecutive_family": 3,
+        "max_consecutive_with_alternative": 3,
         "max_consecutive_with_admissible_alternative": 3,
         "families": [
           "workflow/change",
           "data_table/read",
           "data_table/read",
+          "workflow/change",
+          "workflow/change",
+          "workflow/change",
           "data_table/read",
-          "workflow/change",
-          "workflow/change",
-          "workflow/change",
           "workflow/change"
         ]
       }
@@ -100,10 +100,10 @@
         "max_consecutive_with_alternative": 2,
         "max_consecutive_with_admissible_alternative": 2,
         "families": [
-          "data_table/present",
-          "pagination/read",
-          "pagination/read",
           "data_table/read",
+          "pagination/read",
+          "pagination/read",
+          "data_table/present",
           "pagination/present"
         ]
       }
@@ -128,15 +128,15 @@
         "executed": 5,
         "distinct_families": 2,
         "family_entropy": 0.971,
-        "max_consecutive_family": 3,
-        "max_consecutive_with_alternative": 3,
-        "max_consecutive_with_admissible_alternative": 2,
+        "max_consecutive_family": 2,
+        "max_consecutive_with_alternative": 2,
+        "max_consecutive_with_admissible_alternative": 1,
         "families": [
           "numeric_input/change",
           "text_input/change",
           "text_input/change",
-          "text_input/change",
-          "numeric_input/change"
+          "numeric_input/change",
+          "text_input/change"
         ]
       }
     },
@@ -163,16 +163,16 @@
         "executed": 8,
         "distinct_families": 3,
         "family_entropy": 1.2988,
-        "max_consecutive_family": 4,
+        "max_consecutive_family": 2,
         "max_consecutive_with_alternative": 2,
         "max_consecutive_with_admissible_alternative": 2,
         "families": [
           "form/change",
           "data_table/read",
           "data_table/read",
+          "form/change",
+          "form/change",
           "data_table/present",
-          "form/change",
-          "form/change",
           "form/change",
           "form/change"
         ]
@@ -274,18 +274,18 @@
       "v2": {
         "executed": 8,
         "distinct_families": 3,
-        "family_entropy": 1.2988,
-        "max_consecutive_family": 4,
-        "max_consecutive_with_alternative": 4,
+        "family_entropy": 1.4056,
+        "max_consecutive_family": 2,
+        "max_consecutive_with_alternative": 2,
         "max_consecutive_with_admissible_alternative": 2,
         "families": [
           "data_table/read",
-          "data_table/present",
-          "data_table/present",
+          "form/change",
           "form/change",
           "data_table/read",
+          "data_table/present",
           "data_table/read",
-          "data_table/read",
+          "form/change",
           "data_table/read"
         ]
       }
@@ -298,6 +298,14 @@
           {
             "effort": "low",
             "basic": true
+          },
+          {
+            "effort": "medium",
+            "basic": false
+          },
+          {
+            "effort": "medium",
+            "basic": false
           }
         ],
         "v2": [
@@ -307,11 +315,11 @@
           },
           {
             "effort": "low",
-            "basic": true
+            "basic": false
           },
           {
             "effort": "low",
-            "basic": false
+            "basic": true
           }
         ]
       },
@@ -322,18 +330,22 @@
             "basic": true
           },
           {
-            "effort": "low",
+            "effort": "medium",
+            "basic": false
+          },
+          {
+            "effort": "medium",
             "basic": false
           }
         ],
         "v2": [
           {
-            "effort": "medium",
+            "effort": "low",
             "basic": false
           },
           {
-            "effort": "low",
-            "basic": true
+            "effort": "medium",
+            "basic": false
           },
           {
             "effort": "low",
@@ -358,12 +370,12 @@
         ],
         "v2": [
           {
-            "effort": "medium",
+            "effort": "low",
             "basic": false
           },
           {
-            "effort": "low",
-            "basic": true
+            "effort": "medium",
+            "basic": false
           },
           {
             "effort": "low",
@@ -378,6 +390,14 @@
           {
             "effort": "low",
             "basic": true
+          },
+          {
+            "effort": "medium",
+            "basic": false
+          },
+          {
+            "effort": "medium",
+            "basic": false
           }
         ],
         "v2": [
@@ -387,7 +407,7 @@
           },
           {
             "effort": "low",
-            "basic": true
+            "basic": false
           },
           {
             "effort": "low",
@@ -400,6 +420,14 @@
           {
             "effort": "low",
             "basic": true
+          },
+          {
+            "effort": "medium",
+            "basic": false
+          },
+          {
+            "effort": "medium",
+            "basic": false
           }
         ],
         "v2": [
@@ -409,7 +437,7 @@
           },
           {
             "effort": "low",
-            "basic": true
+            "basic": false
           },
           {
             "effort": "medium",
@@ -439,7 +467,7 @@
           },
           {
             "effort": "low",
-            "basic": true
+            "basic": false
           },
           {
             "effort": "medium",
@@ -454,6 +482,14 @@
           {
             "effort": "low",
             "basic": true
+          },
+          {
+            "effort": "medium",
+            "basic": true
+          },
+          {
+            "effort": "medium",
+            "basic": true
           }
         ],
         "v2": [
@@ -474,7 +510,11 @@
             "basic": true
           },
           {
-            "effort": "low",
+            "effort": "medium",
+            "basic": true
+          },
+          {
+            "effort": "medium",
             "basic": true
           }
         ],
@@ -484,11 +524,11 @@
             "basic": true
           },
           {
-            "effort": "medium",
+            "effort": "low",
             "basic": true
           },
           {
-            "effort": "low",
+            "effort": "medium",
             "basic": true
           }
         ]
@@ -514,11 +554,11 @@
             "basic": true
           },
           {
-            "effort": "medium",
+            "effort": "low",
             "basic": true
           },
           {
-            "effort": "low",
+            "effort": "medium",
             "basic": true
           }
         ]
@@ -526,7 +566,20 @@
     },
     "dev-harborview-clinic-booking": {
       "1": {
-        "v1": [],
+        "v1": [
+          {
+            "effort": "medium",
+            "basic": false
+          },
+          {
+            "effort": "medium",
+            "basic": false
+          },
+          {
+            "effort": "low",
+            "basic": false
+          }
+        ],
         "v2": [
           {
             "effort": "low",
@@ -539,7 +592,20 @@
         ]
       },
       "3": {
-        "v1": [],
+        "v1": [
+          {
+            "effort": "medium",
+            "basic": false
+          },
+          {
+            "effort": "medium",
+            "basic": false
+          },
+          {
+            "effort": "low",
+            "basic": false
+          }
+        ],
         "v2": [
           {
             "effort": "low",
@@ -592,6 +658,14 @@
           {
             "effort": "low",
             "basic": true
+          },
+          {
+            "effort": "low",
+            "basic": true
+          },
+          {
+            "effort": "medium",
+            "basic": false
           }
         ],
         "v2": [
@@ -605,7 +679,7 @@
           },
           {
             "effort": "low",
-            "basic": true
+            "basic": false
           }
         ]
       },
@@ -618,9 +692,17 @@
           {
             "effort": "low",
             "basic": true
+          },
+          {
+            "effort": "medium",
+            "basic": false
           }
         ],
         "v2": [
+          {
+            "effort": "low",
+            "basic": false
+          },
           {
             "effort": "medium",
             "basic": false
@@ -628,10 +710,6 @@
           {
             "effort": "low",
             "basic": true
-          },
-          {
-            "effort": "low",
-            "basic": false
           }
         ]
       },
@@ -652,16 +730,16 @@
         ],
         "v2": [
           {
+            "effort": "low",
+            "basic": false
+          },
+          {
             "effort": "medium",
             "basic": false
           },
           {
             "effort": "low",
             "basic": true
-          },
-          {
-            "effort": "low",
-            "basic": false
           }
         ]
       }
@@ -671,6 +749,14 @@
         "v1": [
           {
             "effort": "low",
+            "basic": false
+          },
+          {
+            "effort": "medium",
+            "basic": false
+          },
+          {
+            "effort": "medium",
             "basic": false
           }
         ],
@@ -690,7 +776,20 @@
         ]
       },
       "3": {
-        "v1": [],
+        "v1": [
+          {
+            "effort": "low",
+            "basic": false
+          },
+          {
+            "effort": "medium",
+            "basic": false
+          },
+          {
+            "effort": "medium",
+            "basic": false
+          }
+        ],
         "v2": [
           {
             "effort": "low",
@@ -743,6 +842,14 @@
           {
             "effort": "low",
             "basic": true
+          },
+          {
+            "effort": "low",
+            "basic": true
+          },
+          {
+            "effort": "medium",
+            "basic": true
           }
         ],
         "v2": [
@@ -768,6 +875,10 @@
           },
           {
             "effort": "low",
+            "basic": true
+          },
+          {
+            "effort": "medium",
             "basic": true
           }
         ],
@@ -823,6 +934,14 @@
           {
             "effort": "low",
             "basic": true
+          },
+          {
+            "effort": "medium",
+            "basic": false
+          },
+          {
+            "effort": "medium",
+            "basic": false
           }
         ],
         "v2": [
@@ -832,11 +951,11 @@
           },
           {
             "effort": "low",
-            "basic": true
+            "basic": false
           },
           {
             "effort": "low",
-            "basic": false
+            "basic": true
           }
         ]
       },
@@ -847,7 +966,11 @@
             "basic": true
           },
           {
-            "effort": "low",
+            "effort": "medium",
+            "basic": false
+          },
+          {
+            "effort": "medium",
             "basic": false
           }
         ],
@@ -858,11 +981,11 @@
           },
           {
             "effort": "low",
-            "basic": true
+            "basic": false
           },
           {
             "effort": "low",
-            "basic": false
+            "basic": true
           }
         ]
       },
@@ -888,11 +1011,11 @@
           },
           {
             "effort": "low",
-            "basic": true
+            "basic": false
           },
           {
             "effort": "low",
-            "basic": false
+            "basic": true
           }
         ]
       }
@@ -901,17 +1024,17 @@
   "consistency": {
     "dev-crateworks-stock-orders": {
       "routine": [
-        "HYP-710d94de0d20fd7293cf49f7",
-        "HYP-413fcdc42e663870320fef71",
         "HYP-1eaba8d608da4109a4132bb9",
+        "HYP-710d94de0d20fd7293cf49f7",
         "HYP-7c625f2b7a204dfbbd549b2e",
+        "HYP-413fcdc42e663870320fef71",
         "HYP-b8d4a789a0581c849f4af694"
       ],
       "checkpoint": [
-        "HYP-710d94de0d20fd7293cf49f7",
-        "HYP-413fcdc42e663870320fef71",
         "HYP-1eaba8d608da4109a4132bb9",
+        "HYP-710d94de0d20fd7293cf49f7",
         "HYP-7c625f2b7a204dfbbd549b2e",
+        "HYP-413fcdc42e663870320fef71",
         "HYP-b8d4a789a0581c849f4af694"
       ],
       "same_order": true,
@@ -920,32 +1043,32 @@
     "dev-expensely-approvals": {
       "routine": [
         "HYP-3613da1efc8e5c5d87bbdc39",
-        "HYP-c9c5077bc860d37baed1c5d1",
-        "HYP-7130266eac10165ddbef240d",
         "HYP-97099065ea4efb80443fa5fd",
-        "HYP-55ea115a2a46f22a28570cb4"
+        "HYP-7130266eac10165ddbef240d",
+        "HYP-c9c5077bc860d37baed1c5d1",
+        "HYP-b955e53dfcc085b787c54bed"
       ],
       "checkpoint": [
         "HYP-3613da1efc8e5c5d87bbdc39",
-        "HYP-c9c5077bc860d37baed1c5d1",
-        "HYP-7130266eac10165ddbef240d",
         "HYP-97099065ea4efb80443fa5fd",
-        "HYP-55ea115a2a46f22a28570cb4"
+        "HYP-7130266eac10165ddbef240d",
+        "HYP-c9c5077bc860d37baed1c5d1",
+        "HYP-b955e53dfcc085b787c54bed"
       ],
       "same_order": true,
       "interactions_remaining": null
     },
     "dev-fernhollow-library-search": {
       "routine": [
+        "HYP-d50171613de8666a44023d69",
         "HYP-b6a8711ed9933adc7ff042ee",
         "HYP-c0a01d11ff74aa3b22cde000",
-        "HYP-d50171613de8666a44023d69",
         "HYP-e111fd760b3bb123b57f9030"
       ],
       "checkpoint": [
+        "HYP-d50171613de8666a44023d69",
         "HYP-b6a8711ed9933adc7ff042ee",
         "HYP-c0a01d11ff74aa3b22cde000",
-        "HYP-d50171613de8666a44023d69",
         "HYP-e111fd760b3bb123b57f9030"
       ],
       "same_order": true,
@@ -955,30 +1078,30 @@
       "routine": [
         "HYP-47ddd461238fcbbfec2bce6a",
         "HYP-7a158dd617757a478623d2e3",
-        "HYP-b4b4496fd1eb3d41334def20",
-        "HYP-519a6972f44f49a8cbbc2db8"
+        "HYP-519a6972f44f49a8cbbc2db8",
+        "HYP-b4b4496fd1eb3d41334def20"
       ],
       "checkpoint": [
         "HYP-47ddd461238fcbbfec2bce6a",
         "HYP-7a158dd617757a478623d2e3",
-        "HYP-b4b4496fd1eb3d41334def20",
-        "HYP-519a6972f44f49a8cbbc2db8"
+        "HYP-519a6972f44f49a8cbbc2db8",
+        "HYP-b4b4496fd1eb3d41334def20"
       ],
       "same_order": true,
       "interactions_remaining": null
     },
     "dev-ledgerleaf-invoices": {
       "routine": [
+        "HYP-0cc9013292859d7fd5cec119",
         "HYP-33c396eaadbf69cf83862366",
         "HYP-249808ea82e9d3211c605908",
-        "HYP-0cc9013292859d7fd5cec119",
         "HYP-1d40424fd3d9d110eb41586b",
         "HYP-5f57131c2873781c31dbb7bc"
       ],
       "checkpoint": [
+        "HYP-0cc9013292859d7fd5cec119",
         "HYP-33c396eaadbf69cf83862366",
         "HYP-249808ea82e9d3211c605908",
-        "HYP-0cc9013292859d7fd5cec119",
         "HYP-1d40424fd3d9d110eb41586b",
         "HYP-5f57131c2873781c31dbb7bc"
       ],
@@ -1024,15 +1147,17 @@
     "dev-tasktrellis-projects": {
       "routine": [
         "HYP-9117c2d6f38bdaa689d0eb9c",
-        "HYP-93058ab4b990d541e20a6ff6",
         "HYP-b29d960e9e365b2bbbae7375",
-        "HYP-2361e79320426c50b23dd273"
+        "HYP-93058ab4b990d541e20a6ff6",
+        "HYP-2361e79320426c50b23dd273",
+        "HYP-cc266d0ad9d7da2d89bae367"
       ],
       "checkpoint": [
         "HYP-9117c2d6f38bdaa689d0eb9c",
-        "HYP-93058ab4b990d541e20a6ff6",
         "HYP-b29d960e9e365b2bbbae7375",
-        "HYP-2361e79320426c50b23dd273"
+        "HYP-93058ab4b990d541e20a6ff6",
+        "HYP-2361e79320426c50b23dd273",
+        "HYP-cc266d0ad9d7da2d89bae367"
       ],
       "same_order": true,
       "interactions_remaining": null

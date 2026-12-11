@@ -65,7 +65,7 @@
         "max_candidate_units": 3,
         "serialized_static_bytes": 6011,
         "serialized_adaptive_bytes": 6713,
-        "adaptive_latency_ms": 0.2699
+        "adaptive_latency_ms": 0.4071
       },
       {
         "id": "dev-search-filter",
@@ -123,7 +123,7 @@
         "max_candidate_units": 3,
         "serialized_static_bytes": 6014,
         "serialized_adaptive_bytes": 6687,
-        "adaptive_latency_ms": 0.1664
+        "adaptive_latency_ms": 0.1928
       },
       {
         "id": "dev-workflow-transfer",
@@ -180,7 +180,7 @@
         "max_candidate_units": 3,
         "serialized_static_bytes": 6038,
         "serialized_adaptive_bytes": 4486,
-        "adaptive_latency_ms": 0.1474
+        "adaptive_latency_ms": 0.1321
       },
       {
         "id": "dev-state-transition",
@@ -238,7 +238,7 @@
         "max_candidate_units": 1,
         "serialized_static_bytes": 6032,
         "serialized_adaptive_bytes": 2245,
-        "adaptive_latency_ms": 0.0985
+        "adaptive_latency_ms": 0.1284
       },
       {
         "id": "dev-derived-value",
@@ -296,7 +296,7 @@
         "max_candidate_units": 3,
         "serialized_static_bytes": 6014,
         "serialized_adaptive_bytes": 6726,
-        "adaptive_latency_ms": 0.1388
+        "adaptive_latency_ms": 0.1598
       },
       {
         "id": "dev-equivalent-action",
@@ -353,7 +353,7 @@
         "max_candidate_units": 3,
         "serialized_static_bytes": 6074,
         "serialized_adaptive_bytes": 6878,
-        "adaptive_latency_ms": 0.1617
+        "adaptive_latency_ms": 0.1793
       },
       {
         "id": "dev-boundary-value",
@@ -411,7 +411,7 @@
         "max_candidate_units": 1,
         "serialized_static_bytes": 6011,
         "serialized_adaptive_bytes": 2242,
-        "adaptive_latency_ms": 0.1
+        "adaptive_latency_ms": 0.1422
       },
       {
         "id": "dev-operation-order",
@@ -469,7 +469,7 @@
         "max_candidate_units": 3,
         "serialized_static_bytes": 6044,
         "serialized_adaptive_bytes": 6714,
-        "adaptive_latency_ms": 0.1335
+        "adaptive_latency_ms": 0.1668
       }
     ],
     "static_recommendation_redundancy": 8,
@@ -477,7 +477,7 @@
     "adaptive_budget_violations": 0,
     "shortlist_total_exceeds_budget": 6,
     "median_adaptive_bytes_per_candidate": 2242,
-    "median_adaptive_latency_ms": 0.1431,
+    "median_adaptive_latency_ms": 0.1633,
     "median_static_serialized_bytes": 6023,
     "median_adaptive_serialized_bytes": 6700
   },
@@ -539,7 +539,7 @@
         "max_candidate_units": 3,
         "serialized_static_bytes": 6032,
         "serialized_adaptive_bytes": 6739,
-        "adaptive_latency_ms": 0.137
+        "adaptive_latency_ms": 0.1792
       },
       {
         "id": "held-configuration",
@@ -597,7 +597,7 @@
         "max_candidate_units": 3,
         "serialized_static_bytes": 6056,
         "serialized_adaptive_bytes": 6768,
-        "adaptive_latency_ms": 0.1378
+        "adaptive_latency_ms": 0.1567
       },
       {
         "id": "held-recovery",
@@ -654,7 +654,7 @@
         "max_candidate_units": 0,
         "serialized_static_bytes": 6008,
         "serialized_adaptive_bytes": 2,
-        "adaptive_latency_ms": 0.0449
+        "adaptive_latency_ms": 0.0505
       },
       {
         "id": "held-entity-state",
@@ -712,7 +712,7 @@
         "max_candidate_units": 3,
         "serialized_static_bytes": 6023,
         "serialized_adaptive_bytes": 6691,
-        "adaptive_latency_ms": 0.136
+        "adaptive_latency_ms": 0.1525
       },
       {
         "id": "held-derived-calculation",
@@ -770,7 +770,7 @@
         "max_candidate_units": 1,
         "serialized_static_bytes": 6056,
         "serialized_adaptive_bytes": 2255,
-        "adaptive_latency_ms": 0.0927
+        "adaptive_latency_ms": 0.0968
       },
       {
         "id": "held-cross-feature",
@@ -827,7 +827,7 @@
         "max_candidate_units": 3,
         "serialized_static_bytes": 6011,
         "serialized_adaptive_bytes": 6815,
-        "adaptive_latency_ms": 0.1497
+        "adaptive_latency_ms": 0.1617
       },
       {
         "id": "held-empty-boundary",
@@ -885,7 +885,7 @@
         "max_candidate_units": 3,
         "serialized_static_bytes": 6026,
         "serialized_adaptive_bytes": 6727,
-        "adaptive_latency_ms": 0.1467
+        "adaptive_latency_ms": 0.1607
       },
       {
         "id": "held-operation-sequence",
@@ -943,7 +943,7 @@
         "max_candidate_units": 3,
         "serialized_static_bytes": 6041,
         "serialized_adaptive_bytes": 6754,
-        "adaptive_latency_ms": 0.1342
+        "adaptive_latency_ms": 0.1504
       }
     ],
     "static_recommendation_redundancy": 8,
@@ -951,7 +951,7 @@
     "adaptive_budget_violations": 0,
     "shortlist_total_exceeds_budget": 6,
     "median_adaptive_bytes_per_candidate": 2248,
-    "median_adaptive_latency_ms": 0.1365,
+    "median_adaptive_latency_ms": 0.1546,
     "median_static_serialized_bytes": 6029,
     "median_adaptive_serialized_bytes": 6733
   },

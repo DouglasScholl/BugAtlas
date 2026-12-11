@@ -26,6 +26,6 @@
   "estimated_setup_plus_verification_median": 2.0,
   "payload_bytes_median": 12198.0,
   "payload_bytes_max": 20906,
-  "planning_latency_ms_median": 36.319,
+  "planning_latency_ms_median": 34.5,
   "disclosed_variation_assumptions": 2
 }

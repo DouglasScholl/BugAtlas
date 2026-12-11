@@ -98,16 +98,25 @@ Selection and its constraints:
   data. At most one appears in the top three while non-basic alternatives exist. A
   basic check is kept or promoted when:
   - it establishes a prerequisite of a higher-value conditional candidate on the same
-    target and component;
+    target and component, whose stated prerequisite names one of the check's
+    operations (at most one check is promoted per conditional candidate);
   - only low effort fits the budget; or
   - no alternative exists.
 
-  `explore_next` reports the displaced basic checks as `deferred.basic_checks`.
+  `explore_next` reports the basic checks beyond the shown shortlist as
+  `deferred.basic_checks`.
+- **Anchoring before selection.** When an interface supplies its surface resolver,
+  only candidates with an authorized surface take part in selection, so the cap and
+  tiers apply to the set that is shown. Unanchored candidates are listed after the
+  selection, still counted as `deferred.unanchored`, and never anchored by ranking.
 - **Repetition limit.** After three consecutive executions in one family, that family
   is demoted ×0.5 while another family is available.
 
 `adapt_plan(ranking_model=...)` keeps the preserved v1 function, `adapt_plan_v1`. The
-internal switch `BUGATLAS_RANKING_MODEL=v1` restores it for comparison and rollback.
+internal switch `BUGATLAS_RANKING_MODEL=v1` restores it in `explore_next` for
+comparison and rollback, with routine ranking again unbudgeted as before R4. It does
+not restore the pre-R4 checkpoint scoring: checkpoints keep the single path and the
+single effort multiplier under either model.
 This switch is not a public contract and never changes authorization, scope or
 candidate content.
 
@@ -115,21 +124,32 @@ candidate content.
 
 Checkpoint priorities apply effort once, through the same multiplier. The contribution
 appears as `execution_effort`, and priority still equals the sum of contributions. The
-short-budget penalty is replaced by per-recommendation feasibility. A recommendation
-whose estimated interactions exceed the remaining budget is dropped, and a `stop`
-recommendation is returned when nothing fits.
+short-budget penalty is replaced by per-recommendation feasibility. New product work
+(`investigate`, `underexplored`, `hypothesis`) whose estimated interactions exceed the
+remaining budget is dropped; lifecycle advice about existing investigations (`resume`,
+`missing_evidence`, `reproduce`) is kept. A `stop` recommendation is returned when
+nothing fits.
+
+The opportunity and catalog suggestions are a fallback only when there is no
+authoritative shortlist: no planner, a changed catalog fingerprint, a planning failure
+(for example an unreadable knowledge index), or no observed application context for the
+planner to work from. An empty shortlist otherwise means there is nothing to
+recommend, as `explore_next` reports.
 
 ## Deviations from R2
 
 - **Unsupported conditional work.** R2 did not define it. R4 uses the oracle basis,
   because a strict ready-first order buried context-discovery invariants that rest on
   stated requirements below generic catalog checks. Labels on the development fixtures
-  showed this; the reserved fixtures were evaluated once, after the model was frozen.
+  showed this. The reserved fixtures were evaluated after the model was frozen, and
+  re-run once after the review fixes, which were correctness fixes and not tuning
+  (see `evaluation/phase-r4/README.md`).
 - **Repetition limit.** R2 states it as a gate. R4 implements it as a ranking rule,
   because novelty decay alone did not prevent four-round runs.
-- **Gate links.** They come from records only: the conditional candidate cites an
-  observation on the basic check's target and component, and states a verification
-  prerequisite. No relationship or capability is invented.
+- **Gate links.** They come from records only: the conditional candidate is on, or
+  cites an observation on, the basic check's target and component, and a stated
+  prerequisite names one of the check's operations. Generic "verify" wording is not a
+  link. No relationship or capability is invented.
 - **Observational oracles.** R2 listed "observational" at 0.5. The planner has no such
   provenance, so it is not used.
 

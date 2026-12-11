@@ -734,8 +734,8 @@ Markdown lacks atomic claiming. Coordinate claims through the Orchestrator. For 
   - **Checkpoints.** Effort counts once, and feasibility replaces the short-budget penalty.
   - **Routine.** `explore_next` reports `deferred.basic_checks`.
 - Evidence — [ADR 0041](../decisions/0041-exploratory-value-model-and-single-recommendation-path.md) and the [R4 evaluation](../../evaluation/phase-r4/README.md):
-  - nDCG@3, development: v1 0.456 → v2 0.779.
-  - nDCG@3, reserved (evaluated once): v1 0.506 → v2 0.829, never worse on any app.
+  - nDCG@3, development: v1 0.456 → v2 0.782.
+  - nDCG@3, reserved: v1 0.506 → v2 0.880, never worse on any app. The first post-freeze run gave 0.829; the split was re-run once after the review correctness fixes, not tuned against.
   - Checkpoint and routine order agree in 8 of 8 fixtures.
   - Short budgets produce no violation.
   - Intelligence and invariant evaluations match the baseline.
@@ -745,6 +745,9 @@ Markdown lacks atomic claiming. Coordinate claims through the Orchestrator. For 
   - Fictional offline fixtures only; no real-agent productivity is claimed.
   - Labels come from one independent model labeler.
   - Gate promotion is labeled in one development fixture and does not discriminate v1 from v2.
-  - `dev-fernhollow-library-search` ranks worse under v2.
+  - `dev-fernhollow-library-search` and `dev-crateworks-stock-orders` rank worse under v2: equal-significance basic checks favour low effort, and the stated-requirement oracle can lift a context-discovery invariant above a ready relationship check.
+  - The v1 rollback restores `explore_next` ranking only; checkpoints keep the single path.
+  - History families use the surface operation and candidate families use the highest operation class, so multi-operation candidates can escape novelty decay; lifecycle priorities (about 40–50) sit below value-model priorities (about 50–90).
+- Review — first independent review (not mergeable) found: an unreadable index crashed checkpoints; generic "verify" prerequisites promoted any basic check; the basic-check cap ran before anchoring; checkpoints fell back to old suggestions on an empty shortlist; the budget filter dropped lifecycle advice. All fixed with regression tests.
 - Status — `REVIEW`.
 

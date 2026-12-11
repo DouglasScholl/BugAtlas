@@ -7,7 +7,7 @@
       "gate_cases_promoted": 0
     },
     "v2": {
-      "mean_ndcg3": 0.8285,
+      "mean_ndcg3": 0.8803,
       "basic_share_top3": 0.0833,
       "gate_cases_promoted": 0
     },
@@ -187,21 +187,21 @@
             "objective": "Check derived value consistency for Cart with 2 adult crossings at 38.00 and one cabin at 55.00 shows total 131.00, Fare rules: cart total i"
           },
           {
-            "id": "HYP-f6a595d5056053bc42427a97",
-            "grade": 2,
-            "basic": false,
-            "family": "form/read",
-            "objective": "Check derived value consistency for Booking summary shows subtotal, port fee 4.50 per passenger and total, Booking summary total shows 126.9"
-          },
-          {
             "id": "HYP-787fd3ee4aec5b7d5ba26d4d",
             "grade": 3,
             "basic": false,
             "family": "text_input/change",
             "objective": "Check derived value consistency for After ISLE10 the cart total shows 117.90, Promo code ISLE10 gives 10% off crossings only."
+          },
+          {
+            "id": "HYP-f6a595d5056053bc42427a97",
+            "grade": 2,
+            "basic": false,
+            "family": "form/read",
+            "objective": "Check derived value consistency for Booking summary shows subtotal, port fee 4.50 per passenger and total, Booking summary total shows 126.9"
           }
         ],
-        "ndcg3": 0.6151,
+        "ndcg3": 0.6655,
         "basic_in_top3": 0,
         "labeled_basic_in_top3": 2,
         "gate_promoted": false,
@@ -317,21 +317,21 @@
             "objective": "Check derived value consistency for Objective 'Expand seed library' has key results 40% and 80% and shows score 60%, Help: objective score i"
           },
           {
-            "id": "HYP-42f1ad9070054134f8f8e78c",
-            "grade": 1,
-            "basic": true,
-            "family": "data_table/present",
-            "objective": "Check whether null sort direction violates placement policy."
-          },
-          {
             "id": "HYP-cce5f7f98653d03f4e6cec3f",
             "grade": 3,
             "basic": false,
             "family": "numeric_input/change",
             "objective": "Check derived value consistency for Updating a key-result current value from 4 to 8 of 10 changes its score to 80%, Key-result score is curr"
+          },
+          {
+            "id": "HYP-42f1ad9070054134f8f8e78c",
+            "grade": 1,
+            "basic": true,
+            "family": "data_table/present",
+            "objective": "Check whether null sort direction violates placement policy."
           }
         ],
-        "ndcg3": 0.6861,
+        "ndcg3": 0.7617,
         "basic_in_top3": 1,
         "labeled_basic_in_top3": 2,
         "gate_promoted": false,
@@ -505,11 +505,11 @@
       "v2": {
         "top3": [
           {
-            "id": "HYP-d91debee9d3cfd8c5cfe52b0",
-            "grade": 1,
+            "id": "HYP-89a19d491820d522841a5faf",
+            "grade": 3,
             "basic": false,
             "family": "form/change",
-            "objective": "Explore whether the observed derived calculation relationship remains consistent."
+            "objective": "Check derived value consistency for Net pay equals gross minus pension minus income tax, Pension deduction is 5% of gross, Income tax is 20%"
           },
           {
             "id": "HYP-a5340bd0d39e38860d1d50fc",
@@ -519,14 +519,14 @@
             "objective": "Check derived value consistency for Overtime hours are paid at 1.5 times the hourly rate, Entering 4 overtime hours raises gross to 624.80."
           },
           {
-            "id": "HYP-89a19d491820d522841a5faf",
-            "grade": 3,
+            "id": "HYP-d91debee9d3cfd8c5cfe52b0",
+            "grade": 1,
             "basic": false,
             "family": "form/change",
-            "objective": "Check derived value consistency for Net pay equals gross minus pension minus income tax, Pension deduction is 5% of gross, Income tax is 20%"
+            "objective": "Explore whether the observed derived calculation relationship remains consistent."
           }
         ],
-        "ndcg3": 0.6151,
+        "ndcg3": 0.9038,
         "basic_in_top3": 0,
         "labeled_basic_in_top3": 0,
         "gate_promoted": false,

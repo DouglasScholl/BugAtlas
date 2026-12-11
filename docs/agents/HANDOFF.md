@@ -622,6 +622,6 @@ Use the [handoff template](../../templates/HANDOFF.md) to record a transfer. Kee
   - development, reserved and behavior results;
   - regression outputs;
   - the README with the method and every number.
-- Integration — one focused PR from `claude/funny-dirac-p44bhe`; independent review is pending at the time of this record.
+- Integration — one focused PR ([#57](https://github.com/DouglasScholl/BugAtlas/pull/57)) from `claude/funny-dirac-p44bhe`. The first independent review was not mergeable (index crash, gate fallback, cap before anchoring, checkpoint fallback, lifecycle advice filtered); the fixes and regression tests are on the branch and re-review follows.
 - Next action — finish the R4 review cycle and merge if the gates hold. R5 (Skills for `routine-2`, default-profile work) remains a separate phase.
 

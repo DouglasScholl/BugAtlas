@@ -7,8 +7,8 @@
       "gate_cases_promoted": 1
     },
     "v2": {
-      "mean_ndcg3": 0.7785,
-      "basic_share_top3": 0.375,
+      "mean_ndcg3": 0.7822,
+      "basic_share_top3": 0.2917,
       "gate_cases_promoted": 1
     },
     "v2_not_worse_every_fixture": false,
@@ -50,6 +50,13 @@
       "v2": {
         "top3": [
           {
+            "id": "HYP-1eaba8d608da4109a4132bb9",
+            "grade": 1,
+            "basic": false,
+            "family": "data_table/read",
+            "objective": "Check derived value consistency for Help: available quantity never goes below zero; orders beyond it are blocked, Available is shown as on h"
+          },
+          {
             "id": "HYP-710d94de0d20fd7293cf49f7",
             "grade": 3,
             "basic": false,
@@ -57,22 +64,15 @@
             "objective": "Explore whether the observed derived calculation relationship remains consistent."
           },
           {
-            "id": "HYP-413fcdc42e663870320fef71",
-            "grade": 1,
-            "basic": true,
-            "family": "data_table/read",
-            "objective": "Check whether displayed filters diverge from applied query."
-          },
-          {
-            "id": "HYP-1eaba8d608da4109a4132bb9",
+            "id": "HYP-7c625f2b7a204dfbbd549b2e",
             "grade": 1,
             "basic": false,
             "family": "data_table/read",
-            "objective": "Check derived value consistency for Help: available quantity never goes below zero; orders beyond it are blocked, Available is shown as on h"
+            "objective": "Check derived value consistency for Stock table lists item code, on hand, reserved and available, Available is shown as on hand minus reserv"
           }
         ],
-        "ndcg3": 0.8657,
-        "basic_in_top3": 1,
+        "ndcg3": 0.6299,
+        "basic_in_top3": 0,
         "labeled_basic_in_top3": 3,
         "gate_promoted": false,
         "unlabeled_in_top3": 0
@@ -122,11 +122,11 @@
             "objective": "Check state transitions for Rejecting a claim with a reason shows status Rejected in the list, Policy: a rejected claim returns to Draft wit"
           },
           {
-            "id": "HYP-c9c5077bc860d37baed1c5d1",
-            "grade": 0,
-            "basic": true,
+            "id": "HYP-97099065ea4efb80443fa5fd",
+            "grade": 2,
+            "basic": false,
             "family": "data_table/read",
-            "objective": "Check whether displayed filters diverge from applied query."
+            "objective": "Check dependent attribute updates for Help: the Pending decision filter lists Submitted claims, Claims list filter by status Approved."
           },
           {
             "id": "HYP-7130266eac10165ddbef240d",
@@ -136,8 +136,8 @@
             "objective": "Explore whether the observed state dependent operation relationship remains consistent."
           }
         ],
-        "ndcg3": 0.8179,
-        "basic_in_top3": 1,
+        "ndcg3": 1.0,
+        "basic_in_top3": 0,
         "labeled_basic_in_top3": 1,
         "gate_promoted": false,
         "unlabeled_in_top3": 0
@@ -180,6 +180,13 @@
       "v2": {
         "top3": [
           {
+            "id": "HYP-d50171613de8666a44023d69",
+            "grade": 1,
+            "basic": true,
+            "family": "data_table/read",
+            "objective": "Check whether displayed filters diverge from applied query."
+          },
+          {
             "id": "HYP-b6a8711ed9933adc7ff042ee",
             "grade": 1,
             "basic": true,
@@ -192,16 +199,9 @@
             "basic": true,
             "family": "pagination/read",
             "objective": "Check whether page cursor survives result set change."
-          },
-          {
-            "id": "HYP-d50171613de8666a44023d69",
-            "grade": 1,
-            "basic": true,
-            "family": "data_table/read",
-            "objective": "Check whether displayed filters diverge from applied query."
           }
         ],
-        "ndcg3": 0.6291,
+        "ndcg3": 0.5806,
         "basic_in_top3": 3,
         "labeled_basic_in_top3": 3,
         "gate_promoted": false,
@@ -259,10 +259,10 @@
             "objective": "Check boundary enforcement for Form note: phone must have 10 digits; spaces and dashes are allowed, Phone field is marked required with an a"
           },
           {
-            "id": "HYP-b4b4496fd1eb3d41334def20",
+            "id": "HYP-519a6972f44f49a8cbbc2db8",
             "grade": 2,
             "basic": false,
-            "family": "text_input/change",
+            "family": "numeric_input/change",
             "objective": "Explore whether the observed business constraint relationship remains consistent."
           }
         ],
@@ -310,6 +310,13 @@
       "v2": {
         "top3": [
           {
+            "id": "HYP-0cc9013292859d7fd5cec119",
+            "grade": 3,
+            "basic": false,
+            "family": "form/change",
+            "objective": "Check derived value consistency for Invoice subtotal is the sum of line totals after line discounts, Tax shown for a 141.20 subtotal with a "
+          },
+          {
             "id": "HYP-33c396eaadbf69cf83862366",
             "grade": 3,
             "basic": false,
@@ -322,16 +329,9 @@
             "basic": true,
             "family": "data_table/read",
             "objective": "Check whether displayed filters diverge from applied query."
-          },
-          {
-            "id": "HYP-0cc9013292859d7fd5cec119",
-            "grade": 3,
-            "basic": false,
-            "family": "form/change",
-            "objective": "Check derived value consistency for Invoice subtotal is the sum of line totals after line discounts, Tax shown for a 141.20 subtotal with a "
           }
         ],
-        "ndcg3": 0.8129,
+        "ndcg3": 0.8839,
         "basic_in_top3": 1,
         "labeled_basic_in_top3": 1,
         "gate_promoted": false,
@@ -512,21 +512,21 @@
             "objective": "Check derived value consistency for Progress is completed tasks divided by all tasks, rounded down, Project Lantern Walk shows 50% with 2 of"
           },
           {
-            "id": "HYP-93058ab4b990d541e20a6ff6",
-            "grade": 1,
-            "basic": true,
-            "family": "data_table/present",
-            "objective": "Check whether null sort direction violates placement policy."
-          },
-          {
             "id": "HYP-b29d960e9e365b2bbbae7375",
             "grade": 3,
             "basic": false,
             "family": "form/change",
             "objective": "Check state transitions for Deleting a task asks for confirmation, Help: deleting a task removes it from its project counts immediately."
+          },
+          {
+            "id": "HYP-93058ab4b990d541e20a6ff6",
+            "grade": 1,
+            "basic": true,
+            "family": "data_table/present",
+            "objective": "Check whether null sort direction violates placement policy."
           }
         ],
-        "ndcg3": 0.8618,
+        "ndcg3": 0.9226,
         "basic_in_top3": 1,
         "labeled_basic_in_top3": 2,
         "gate_promoted": false,
