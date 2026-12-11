@@ -357,7 +357,10 @@ The `Installers` workflow builds and tests both installers on every relevant pul
 the manual **Private release preparation** workflow builds them for a version, writes
 `bugatlas-release.json` and `SHA256SUMS`, stores a private candidate artifact and, only when
 `publish` is selected and a reviewer approves the `private-release` environment, creates the
-private GitHub release. To build locally on the target platform:
+private GitHub release. Without GitHub Actions, follow
+[Preparing a private installer release](RELEASING_INSTALLERS.md). It uses the same scripts
+on Linux and Windows machines and produces the same release files. To build locally on the
+target platform:
 
 ```sh
 uv run --locked python scripts/build-private-distribution.py --revision HEAD --output dist

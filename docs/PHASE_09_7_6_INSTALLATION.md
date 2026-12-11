@@ -82,12 +82,10 @@ offline integrity. A real Codex Desktop session was **not** exercised.
 
 ## Operator checks (cannot be automated here)
 
-0. **Windows build and automated test:** enable GitHub Actions for the repository (or check
-   its minutes), then rerun the `Installers` workflow on this PR. Alternatively, on a
-   Windows machine with uv and Inno Setup 6, run the commands in
-   [building the installers](ADVANCED_INSTALLATION.md#building-the-installers) and
-   `validate-installer-lifecycle.py --bundle out\bugatlas-<version>-windows-x86_64.zip
-   --setup-exe out\BugAtlas-Setup.exe`.
+0. **Windows build and automated test:** GitHub Actions stays disabled for this delivery.
+   On a Windows 10/11 x64 machine with uv and Inno Setup 6, follow step 3 of
+   [Preparing a private installer release](RELEASING_INSTALLERS.md#3-build-and-test-the-windows-installer-windows-1011-x64).
+   It must report `0 failed`.
 1. **Windows desktop:** on a Windows 10/11 account with Codex Desktop, run
    `BugAtlas-Setup.exe` interactively. Confirm the console plan, quit and reopen Codex,
    check that the BugAtlas tools are listed, and start a fictional session. Then run
@@ -95,10 +93,11 @@ offline integrity. A real Codex Desktop session was **not** exercised.
 2. **Update with Codex open:** with Codex running, run the next Setup.exe (or
    `bugatlas update`) and restart Codex. Confirm the new version
    (`bugatlas version`) and that earlier sessions are still listed.
-3. **Release:** run **Private release preparation** with `publish=false`, inspect the
-   artifact, then rerun with `publish=true`. Approve the run in the `private-release`
-   environment (create it with required reviewers first). Test `bugatlas update` from a
-   managed install against that release.
+3. **Release:** follow [Preparing a private installer release](RELEASING_INSTALLERS.md)
+   without GitHub Actions. Steps 1–4 build and verify the release directory. Step 5
+   publishes it, only after maintainer approval. Then test `bugatlas update` from a managed
+   install against that release. The **Private release preparation** workflow does the same
+   job when Actions is available.
 
 ## Limitations
 

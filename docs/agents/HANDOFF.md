@@ -564,4 +564,5 @@ Use the [handoff template](../../templates/HANDOFF.md) to record a transfer. Kee
 
 - Changes — installer engine, platform installers, release workflow and end-user docs; see [TASK-048](TASKS.md#task-048--frictionless-installation-and-updates).
 - Evidence — [Phase 09.7.6 report](../PHASE_09_7_6_INSTALLATION.md): Linux lifecycle scenarios pass locally; Windows results come from the `Installers` workflow on the PR.
-- Next action — review the PR; run the three operator checks in the report (Windows Codex Desktop, update with Codex open, first private release with `publish=true` after creating the `private-release` environment).
+- Distribution — GitHub Actions is disabled for this delivery. Releases are prepared by hand with [Preparing a private installer release](../RELEASING_INSTALLERS.md), using the same scripts as the workflow; `tests/integration/test_manual_release_channel.py` proves the result works with `bugatlas update`.
+- Next action — review the PR. Then the operator: builds and validates Windows locally (step 3 of the release procedure); checks Codex Desktop and an update with Codex open; and publishes the first private release only after approving it. Windows and Codex Desktop stay pending until those runs are recorded.
