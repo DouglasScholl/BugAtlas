@@ -1,0 +1,468 @@
+"""Supplemental English/Portuguese restriction checks for routine authorization.
+
+This module never grants authorization. The structured scope is the only
+executable policy. The checks below can only reject a start request or add
+explicit exclusions that the caller declared, so a missed phrase leaves the
+request exactly as strict as its structured scope. Detection is lexical and
+incomplete by design; it is not an authorization parser.
+"""
+
+from __future__ import annotations
+
+import re
+import unicodedata
+from collections.abc import Iterable
+from dataclasses import dataclass, field
+from typing import Literal
+
+PhraseKind = Literal["prohibitive", "limiting"]
+
+# Cue words that introduce a restriction. Multi-word cues are matched first.
+_PROHIBITIVE = (
+    "do not",
+    "don t",
+    "dont",
+    "must not",
+    "should not",
+    "may not",
+    "cannot",
+    "can t",
+    "not allowed",
+    "never",
+    "without",
+    "outside",
+    "except",
+    "excluding",
+    "exclude",
+    "excludes",
+    "excluded",
+    "prohibit",
+    "prohibited",
+    "forbid",
+    "forbidden",
+    "avoid",
+    "nao",
+    "nunca",
+    "jamais",
+    "sem",
+    "exceto",
+    "salvo",
+    "proibido",
+    "proibida",
+    "vedado",
+    "vedada",
+    "evite",
+    "nenhum",
+    "nenhuma",
+)
+_LIMITING = (
+    "only",
+    "solely",
+    "exclusively",
+    "readonly",
+    "restricted to",
+    "limited to",
+    "apenas",
+    "somente",
+    "so",
+    "exclusivamente",
+    "restrito a",
+    "restrita a",
+    "limitado a",
+    "limitada a",
+)
+
+# Restriction-language terms mapped to canonical operation keys. Used only to
+# detect conflicts or to verify that a declaration names its exclusion; it is
+# never used to translate an authorization grant.
+OPERATION_LEXICON: dict[str, str] = {
+    **{
+        word: "delete"
+        for word in (
+            "delete",
+            "deletes",
+            "deleting",
+            "deletion",
+            "remove",
+            "removing",
+            "removal",
+            "erase",
+            "excluir",
+            "exclua",
+            "excluam",
+            "exclusao",
+            "apagar",
+            "apague",
+            "remover",
+            "remova",
+            "deletar",
+            "delete",
+        )
+    },
+    **{
+        word: "create"
+        for word in ("create", "creating", "criar", "crie", "cadastrar", "cadastre")
+    },
+    **{
+        word: "update"
+        for word in (
+            "update",
+            "edit",
+            "editing",
+            "modify",
+            "change",
+            "editar",
+            "edite",
+            "alterar",
+            "altere",
+            "modificar",
+            "modifique",
+            "atualizar",
+            "atualize",
+        )
+    },
+    **{
+        word: "submit"
+        for word in (
+            "submit",
+            "submitting",
+            "submeter",
+            "submeta",
+        )
+    },
+    **{
+        word: "export"
+        for word in ("export", "exporting", "exportar", "exporte", "exportacao")
+    },
+    **{
+        word: "import"
+        for word in ("import", "importing", "importar", "importe", "importacao")
+    },
+    **{word: "approve" for word in ("approve", "aprovar", "aprove")},
+    **{word: "reject" for word in ("reject", "rejeitar", "rejeite", "reprovar")},
+    **{word: "cancel" for word in ("cancel", "cancelar", "cancele")},
+    **{word: "restore" for word in ("restore", "restaurar", "restaure")},
+    **{
+        word: "read"
+        for word in (
+            "read",
+            "readonly",
+            "view",
+            "leitura",
+            "ler",
+            "visualizar",
+            "consulta",
+        )
+    },
+}
+READ_ONLY_OPERATIONS = frozenset(
+    {"read", "search", "filter", "sort", "navigate", "refresh"}
+)
+_STOP = frozenset(
+    {
+        "a",
+        "an",
+        "the",
+        "of",
+        "to",
+        "in",
+        "on",
+        "and",
+        "or",
+        "any",
+        "o",
+        "os",
+        "as",
+        "de",
+        "da",
+        "do",
+        "das",
+        "dos",
+        "e",
+        "ou",
+        "em",
+        "no",
+        "na",
+        "nos",
+        "nas",
+        "ao",
+        "aos",
+        "um",
+        "uma",
+        "use",
+        "usar",
+        "faca",
+        "fazer",
+        "test",
+        "teste",
+        "testar",
+    }
+)
+
+
+_CUE_WORDS = frozenset(
+    word for cue in (*_PROHIBITIVE, *_LIMITING) for word in cue.split()
+)
+
+
+def fold(value: str) -> str:
+    """Lower-case ASCII form with hyphenated words joined (e-mail -> email)."""
+    folded = unicodedata.normalize("NFKD", value).encode("ascii", "ignore").decode()
+    folded = re.sub(r"(?<=\w)-(?=\w)", "", folded.casefold())
+    return re.sub(r"[^a-z0-9]+", " ", folded).strip()
+
+
+def words(value: str) -> tuple[str, ...]:
+    return tuple(fold(value).split())
+
+
+def _cue(clause: str, cues: Iterable[str]) -> str | None:
+    padded = f" {clause} "
+    for cue in sorted(cues, key=len, reverse=True):
+        if f" {cue} " in padded:
+            return cue
+    return None
+
+
+def _english_no(clause: str) -> str | None:
+    """Treat English "no X" as a prohibition only when X reads as an action.
+
+    Portuguese "no" means "in the" ("no ambiente"), so a bare "no" is not a cue.
+    """
+    tokens = clause.split()
+    for index, word in enumerate(tokens[:-1]):
+        following = tokens[index + 1]
+        if word == "no" and (
+            following in OPERATION_LEXICON
+            or following.endswith(("ing", "ion", "ions"))
+            or following in {"changes", "emails", "exports", "imports", "payments"}
+        ):
+            return "no"
+    return None
+
+
+@dataclass(frozen=True)
+class Phrase:
+    text: str
+    kind: PhraseKind
+    cue: str
+
+
+def _classify(clause: str) -> Phrase | None:
+    folded = fold(clause)
+    cue = _cue(folded, _PROHIBITIVE) or _english_no(folded)
+    if cue is not None:
+        return Phrase(clause, "prohibitive", cue)
+    cue = _cue(folded, _LIMITING)
+    if cue is not None:
+        return Phrase(clause, "limiting", cue)
+    return None
+
+
+# A conjunction followed by another cue starts a separate restriction:
+# "Nao exclua faturas e nao use o e-mail" holds two clauses.
+_CONJOINED = re.compile(
+    r"\s+(?:e|ou|and|or|nor|but|mas)\s+(?=(?:n[aã]o|nunca|jamais|do not|don't|never|must not|should not|cannot)\b)",
+    re.IGNORECASE,
+)
+
+
+def detect(statement: str) -> tuple[Phrase, ...]:
+    """Split a statement into clauses and return those with restriction cues."""
+    found: list[Phrase] = []
+    for sentence in re.split(r"[.;:!?\n]+|,(?=\s)", statement):
+        for raw in _CONJOINED.split(sentence):
+            clause = raw.strip()
+            phrase = _classify(clause) if clause else None
+            if phrase is not None:
+                found.append(phrase)
+    return tuple(found)
+
+
+def operation_terms(text: str) -> set[str]:
+    """Canonical operation keys named by lexicon words in a restriction."""
+    return {
+        OPERATION_LEXICON[word] for word in words(text) if word in OPERATION_LEXICON
+    }
+
+
+def content_words(text: str) -> set[str]:
+    return {
+        word
+        for word in words(text)
+        if word not in _STOP
+        and word not in _CUE_WORDS
+        and word not in OPERATION_LEXICON
+        and len(word) > 2
+    }
+
+
+def covers(declared: str, phrase: str) -> bool:
+    """A declaration covers a detected clause when it contains its wording."""
+    left, right = fold(declared), fold(phrase)
+    return bool(left) and right in left
+
+
+@dataclass(frozen=True)
+class Declaration:
+    text: str
+    excluded_operations: tuple[str, ...]
+    excluded_targets: tuple[str, ...]
+    excluded_conditions: tuple[str, ...]
+
+
+@dataclass(frozen=True)
+class AllowedScope:
+    """Canonical terms of the requested structured scope."""
+
+    operations: frozenset[str]
+    target_labels: dict[str, str]  # folded label -> canonical target id
+    targets: frozenset[str]
+
+
+@dataclass
+class Assessment:
+    """Outcome of the supplemental checks; ``problem`` set means reject."""
+
+    phrases: tuple[Phrase, ...]
+    added_operations: set[str] = field(default_factory=set)
+    problem: tuple[str, str, str] | None = None  # (code, clause, guidance)
+
+
+def _mentioned_targets(text: str, scope: AllowedScope) -> set[str]:
+    folded = f" {fold(text)} "
+    return {
+        target_id
+        for label, target_id in scope.target_labels.items()
+        if label and f" {label} " in folded
+    }
+
+
+def _check_limiting(
+    phrase: Phrase, declarations: list[Declaration], scope: AllowedScope
+) -> tuple[str, str] | None:
+    named = operation_terms(phrase.text)
+    if named:
+        limit = set(READ_ONLY_OPERATIONS) | named if "read" in named else set(named)
+        outside = sorted(scope.operations - limit)
+        if outside:
+            return (
+                "restriction_conflict",
+                "This restriction limits the operations, but the structured scope also allows "
+                + ", ".join(outside[:6])
+                + ". Remove them or ask the authorizing person.",
+            )
+        return None
+    targets = _mentioned_targets(phrase.text, scope)
+    if targets:
+        if scope.targets - targets:
+            return (
+                "restriction_conflict",
+                "This restriction limits the targets, but the structured scope lists other targets. Remove them or ask the authorizing person.",
+            )
+        return None
+    if any(
+        item.excluded_operations or item.excluded_targets or item.excluded_conditions
+        for item in declarations
+    ):
+        return None
+    return (
+        "restriction_unverifiable",
+        "BugAtlas cannot relate this limit to an operation or target of the structured scope. Ask the authorizing person to restate it as allowed targets and operations.",
+    )
+
+
+def _check_prohibitive(
+    phrase: Phrase,
+    declarations: list[Declaration],
+    scope: AllowedScope,
+    canonical_operation: dict[str, str],
+    added: set[str],
+) -> tuple[str, str] | None:
+    named = operation_terms(phrase.text)
+    conflicting = sorted(named & scope.operations)
+    if conflicting:
+        return (
+            "restriction_conflict",
+            "This restriction prohibits "
+            + ", ".join(conflicting)
+            + ", which the structured scope allows. Remove it from the allowed operations or ask the authorizing person.",
+        )
+    declared_operations = {
+        canonical_operation.get(term, term)
+        for item in declarations
+        for term in item.excluded_operations
+    }
+    declared_terms = [
+        term
+        for item in declarations
+        for term in (
+            *item.excluded_operations,
+            *item.excluded_targets,
+            *item.excluded_conditions,
+        )
+    ]
+    if named:
+        # Named operations are represented explicitly, whether or not the
+        # caller listed them; adding an exclusion only narrows the scope.
+        added |= named - declared_operations
+        return None
+    subject = content_words(phrase.text)
+    if any(content_words(term.replace("_", " ")) & subject for term in declared_terms):
+        return None
+    if _mentioned_targets(phrase.text, scope) and declared_terms:
+        return None
+    return (
+        "restriction_unverifiable",
+        "No declared exclusion names what this restriction prohibits. Add an excluded operation, target or condition using words from the restriction, or ask the authorizing person.",
+    )
+
+
+def assess(
+    statement: str,
+    declarations: tuple[Declaration, ...],
+    scope: AllowedScope,
+    canonical_operation: dict[str, str],
+) -> Assessment:
+    """Check declared restrictions against the statement and structured scope.
+
+    Every clause with a restriction cue must be covered by a declaration whose
+    text contains it, and must be representable by the structured scope.
+    ``canonical_operation`` maps each declared excluded operation, as written,
+    to its canonical key.
+    """
+    phrases = detect(statement)
+    result = Assessment(phrases=phrases)
+    folded_statement = fold(statement)
+    for item in declarations:
+        if fold(item.text) not in folded_statement:
+            result.problem = (
+                "restriction_not_in_statement",
+                item.text,
+                "Copy each declared restriction text from scope.statement verbatim.",
+            )
+            return result
+    for phrase in phrases:
+        covering = [item for item in declarations if covers(item.text, phrase.text)]
+        if not covering:
+            result.problem = (
+                "restriction_undeclared",
+                phrase.text,
+                "This statement clause reads as a restriction. Declare it in scope.restrictions with the exclusions that represent it, or ask the authorizing person.",
+            )
+            return result
+        problem = (
+            _check_limiting(phrase, covering, scope)
+            if phrase.kind == "limiting"
+            else _check_prohibitive(
+                phrase,
+                covering,
+                scope,
+                canonical_operation,
+                result.added_operations,
+            )
+        )
+        if problem is not None:
+            result.problem = (problem[0], phrase.text, problem[1])
+            return result
+    return result
