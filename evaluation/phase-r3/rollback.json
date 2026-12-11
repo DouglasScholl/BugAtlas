@@ -1,0 +1,62 @@
+{
+  "old_source": "old-main",
+  "session_store_user_version": 3,
+  "offer_cache_separate_file": true,
+  "cli": {
+    "show.cartesian": {
+      "exit": 0,
+      "result": null
+    },
+    "checkpoint.cartesian": {
+      "exit": 0,
+      "result": null
+    },
+    "report.cartesian": {
+      "exit": 0,
+      "result": null
+    },
+    "export.cartesian": {
+      "exit": 0,
+      "result": null
+    },
+    "show.exact_pairs": {
+      "exit": 1,
+      "result": "invalid_session_data: Check required fields and use sanitized local data."
+    },
+    "checkpoint.exact_pairs": {
+      "exit": 1,
+      "result": "invalid_session_data: Check required fields and use sanitized local data."
+    },
+    "report.exact_pairs": {
+      "exit": 1,
+      "result": "invalid_session_data: Check required fields and use sanitized local data."
+    },
+    "export.exact_pairs": {
+      "exit": 1,
+      "result": "invalid_session_data: Check required fields and use sanitized local data."
+    },
+    "show.long_statement": {
+      "exit": 1,
+      "result": "invalid_session_data: Check required fields and use sanitized local data."
+    },
+    "checkpoint.long_statement": {
+      "exit": 1,
+      "result": "invalid_session_data: Check required fields and use sanitized local data."
+    },
+    "report.long_statement": {
+      "exit": 1,
+      "result": "invalid_session_data: Check required fields and use sanitized local data."
+    },
+    "export.long_statement": {
+      "exit": 1,
+      "result": "invalid_session_data: Check required fields and use sanitized local data."
+    }
+  },
+  "mcp": {
+    "old_tools": 26,
+    "get_test_session.cartesian": "ok",
+    "get_test_session.exact_pairs": "invalid_session_data: Check the argument schema or verify the stored data.",
+    "get_test_session.long_statement": "invalid_session_data: Check the argument schema or verify the stored data.",
+    "finish_exploration.cartesian": "completed"
+  }
+}

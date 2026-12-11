@@ -1,0 +1,310 @@
+{
+  "schemas_legacy": {
+    "tools": 26,
+    "instructions_bytes": 755,
+    "routine_five": {
+      "get_catalog_info": {
+        "input": 33,
+        "description": 84,
+        "output": 1729
+      },
+      "start_exploration": {
+        "input": 16995,
+        "description": 573,
+        "output": 2042
+      },
+      "explore_next": {
+        "input": 15303,
+        "description": 638,
+        "output": 20629
+      },
+      "record_outcomes": {
+        "input": 6307,
+        "description": 386,
+        "output": 624
+      },
+      "finish_exploration": {
+        "input": 763,
+        "description": 217,
+        "output": 37442
+      }
+    },
+    "routine_input_plus_description": 41299,
+    "routine_output": 62466,
+    "all_input_plus_description": 90138,
+    "all_output": 181257
+  },
+  "schemas_routine": {
+    "tools": 5,
+    "instructions_bytes": 368,
+    "routine_five": {
+      "get_catalog_info": {
+        "input": 33,
+        "description": 84,
+        "output": 742
+      },
+      "start_exploration": {
+        "input": 2383,
+        "description": 374,
+        "output": 1237
+      },
+      "explore_next": {
+        "input": 2468,
+        "description": 226,
+        "output": 1546
+      },
+      "record_outcomes": {
+        "input": 2634,
+        "description": 148,
+        "output": 1117
+      },
+      "finish_exploration": {
+        "input": 254,
+        "description": 159,
+        "output": 927
+      }
+    },
+    "routine_input_plus_description": 8763,
+    "routine_output": 5569,
+    "all_input_plus_description": 8763,
+    "all_output": 5569
+  },
+  "scenario": {
+    "log": [
+      {
+        "case": "catalog",
+        "tool": "get_catalog_info",
+        "accepted": true,
+        "request_bytes": 2,
+        "response_bytes": 965,
+        "replayed": false
+      },
+      {
+        "case": "start",
+        "tool": "start_exploration",
+        "accepted": true,
+        "request_bytes": 827,
+        "response_bytes": 936,
+        "replayed": false
+      },
+      {
+        "case": "start_retry",
+        "tool": "start_exploration",
+        "accepted": true,
+        "request_bytes": 827,
+        "response_bytes": 935,
+        "replayed": true
+      },
+      {
+        "case": "observe",
+        "tool": "explore_next",
+        "accepted": true,
+        "request_bytes": 911,
+        "response_bytes": 1812,
+        "replayed": false
+      },
+      {
+        "case": "record_batch",
+        "tool": "record_outcomes",
+        "accepted": true,
+        "request_bytes": 1004,
+        "response_bytes": 1538,
+        "replayed": false
+      },
+      {
+        "case": "record_retry",
+        "tool": "record_outcomes",
+        "accepted": true,
+        "request_bytes": 1004,
+        "response_bytes": 1534,
+        "replayed": true
+      },
+      {
+        "case": "follow_up",
+        "tool": "record_outcomes",
+        "accepted": true,
+        "request_bytes": 239,
+        "response_bytes": 515,
+        "replayed": false
+      },
+      {
+        "case": "shortlist",
+        "tool": "explore_next",
+        "accepted": true,
+        "request_bytes": 63,
+        "response_bytes": 1239,
+        "replayed": false
+      },
+      {
+        "case": "detail",
+        "tool": "explore_next",
+        "accepted": true,
+        "request_bytes": 93,
+        "response_bytes": 1791,
+        "replayed": false
+      },
+      {
+        "case": "finish",
+        "tool": "finish_exploration",
+        "accepted": true,
+        "request_bytes": 53,
+        "response_bytes": 1402,
+        "replayed": false
+      }
+    ],
+    "calls": 10,
+    "fixed_calls": 4,
+    "variable_calls": 6,
+    "replays": 2,
+    "executed_investigations": 3,
+    "blocked_attempts": 1,
+    "unexecuted_recommendations": 2,
+    "finish_status": "completed_with_gaps",
+    "request_bytes": 5023,
+    "response_bytes": 12667,
+    "max_response_bytes": {
+      "get_catalog_info": 965,
+      "start_exploration": 936,
+      "explore_next": 1812,
+      "record_outcomes": 1538,
+      "finish_exploration": 1402
+    }
+  },
+  "corpus": {
+    "log": [
+      {
+        "case": "c_start_long_statement",
+        "tool": "start_exploration",
+        "accepted": true,
+        "request_bytes": 1191,
+        "response_bytes": 936,
+        "replayed": false
+      },
+      {
+        "case": "R01_long_text_and_state",
+        "tool": "explore_next",
+        "accepted": true,
+        "request_bytes": 318,
+        "response_bytes": 320,
+        "replayed": false
+      },
+      {
+        "case": "R02_R04_text_field",
+        "tool": "explore_next",
+        "accepted": true,
+        "request_bytes": 154,
+        "response_bytes": 320,
+        "replayed": false
+      },
+      {
+        "case": "R05_plain_string",
+        "tool": "explore_next",
+        "accepted": true,
+        "request_bytes": 112,
+        "response_bytes": 320,
+        "replayed": false
+      },
+      {
+        "case": "R06_long_subject",
+        "tool": "explore_next",
+        "accepted": true,
+        "request_bytes": 260,
+        "response_bytes": 344,
+        "replayed": false
+      },
+      {
+        "case": "R07_evidence_label",
+        "tool": "explore_next",
+        "accepted": true,
+        "request_bytes": 182,
+        "response_bytes": 658,
+        "replayed": false
+      },
+      {
+        "case": "2.7_kind_capability_target_revision_request_id_omitted",
+        "tool": "explore_next",
+        "accepted": true,
+        "request_bytes": 180,
+        "response_bytes": 1042,
+        "replayed": false
+      },
+      {
+        "case": "c_keyed",
+        "tool": "explore_next",
+        "accepted": true,
+        "request_bytes": 307,
+        "response_bytes": 1134,
+        "replayed": false
+      },
+      {
+        "case": "R08_discovery_other_surface",
+        "tool": "record_outcomes",
+        "accepted": false,
+        "request_bytes": 370,
+        "response_bytes": 473,
+        "code": "invalid_discovery_evidence",
+        "class": "integrity",
+        "state_changed": false
+      },
+      {
+        "case": "R10_discovery_without_evidence_list",
+        "tool": "record_outcomes",
+        "accepted": true,
+        "request_bytes": 339,
+        "response_bytes": 495,
+        "replayed": false
+      },
+      {
+        "case": "c_shortlist",
+        "tool": "explore_next",
+        "accepted": true,
+        "request_bytes": 63,
+        "response_bytes": 965,
+        "replayed": false
+      },
+      {
+        "case": "E1_evidence_other_surface",
+        "tool": "record_outcomes",
+        "accepted": false,
+        "request_bytes": 198,
+        "response_bytes": 354,
+        "code": "evidence_surface_mismatch",
+        "class": "integrity",
+        "state_changed": false
+      },
+      {
+        "case": "R09_unattached_label",
+        "tool": "record_outcomes",
+        "accepted": true,
+        "request_bytes": 201,
+        "response_bytes": 515,
+        "replayed": false
+      },
+      {
+        "case": "auth_out_of_scope_operation",
+        "tool": "explore_next",
+        "accepted": false,
+        "request_bytes": 142,
+        "response_bytes": 430,
+        "code": "authorization_prohibited",
+        "class": "authorization",
+        "state_changed": false
+      },
+      {
+        "case": "auth_undeclared_restriction",
+        "tool": "start_exploration",
+        "accepted": false,
+        "request_bytes": 539,
+        "response_bytes": 582,
+        "code": "restriction_undeclared",
+        "class": "authorization",
+        "state_changed": false
+      }
+    ],
+    "rejections_by_class": {
+      "integrity": 2,
+      "authorization": 2
+    },
+    "rejected_state_changed": []
+  }
+}
