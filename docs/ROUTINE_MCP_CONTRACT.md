@@ -82,9 +82,12 @@ derives an idempotency key from the tool, the session and the payload.
     the operation's object ("Do not delete invoices") or the clause's subject
     ("Invoices must not be deleted"). A target reached by another verb ("Never delete
     or open the Billing page"), a second allowed target, or an allowed component or
-    condition is a conflict or `restriction_unverifiable`. Words that name nothing in
-    the allow-list ("in production") are accepted, because excluding the operation
-    everywhere is at least as strict.
+    condition is a conflict or `restriction_unverifiable`. When the clause names an
+    allowed target, every other word must be the operation, a cue or a declared
+    qualifier ("Do not delete invoices in production" needs `production`), whatever
+    the word order: "Never touch or delete the Billing page" is rejected. Without an
+    allowed target, words that name nothing in the allow-list are accepted, because
+    excluding the operation everywhere is at least as strict.
   - Declaring `purge` as excluded while `purge_records` or `bulk_purge` stays allowed
     is a conflict. So is excluding a partial target label ("billing") while the full
     target ("Billing page") stays allowed.

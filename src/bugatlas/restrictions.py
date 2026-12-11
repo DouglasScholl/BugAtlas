@@ -617,6 +617,14 @@ def _check_limiting(
     )
 
 
+# Stop words that are verbs: inside a clause naming a target they may prohibit more.
+_STOP_VERBS = frozenset({"use", "usar", "faca", "fazer", "test", "teste", "testar"})
+# Auxiliary words that never carry what a restriction prohibits.
+_FILLER = frozenset(
+    {"be", "been", "is", "are", "was", "were", "all", "please", "ser", "sejam", "seja"}
+)
+
+
 def _is_object(text: str, label: str) -> bool:
     """The target is the named operation's object or the clause's subject.
 
@@ -703,6 +711,34 @@ def _check_prohibitive(
                         f"This restriction prohibits more than the named operation on the target {target_id}, which the structured scope allows. Remove the target or ask the authorizing person.",
                     )
                 rest -= {stem(word) for word in label.split()}
+        if objects:
+            # With an allowed target in the clause, every word must be read as
+            # the operation, its object, a cue or a declared qualifier. Any other
+            # verb ("touch", "open", "opened") may prohibit more than the
+            # operation, so the clause cannot be represented by excluding it.
+            labels = {
+                stem(word)
+                for label, target_id in scope.target_labels.items()
+                if target_id in objects
+                for word in label.split()
+            }
+            declared = _declared_words(declarations) - generic
+            unread = sorted(
+                word
+                for word in words(phrase.text)
+                if (word not in _STOP or word in _STOP_VERBS)
+                and word not in _CUE_WORDS
+                and word not in _FILLER
+                and lexicon(word) is None
+                and stem(word) not in labels | declared
+            )
+            if unread:
+                return (
+                    "restriction_unverifiable",
+                    "This restriction names an allowed target with words other than the prohibited operation ("
+                    + ", ".join(unread[:4])
+                    + "). State the operation alone, declare exclusions for the rest, or ask the authorizing person.",
+                )
         if rest & _known_words(scope):
             return (
                 "restriction_conflict",

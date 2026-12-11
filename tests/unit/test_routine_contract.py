@@ -965,7 +965,12 @@ def test_named_operation_with_unscoped_qualifier_is_accepted():
         scope(
             "Test invoices. Do not delete invoices in production.",
             ADMIN,
-            [{"text": "Do not delete invoices in production"}],
+            [
+                {
+                    "text": "Do not delete invoices in production",
+                    "excluded_conditions": ["production"],
+                }
+            ],
         )
     )
     assert "delete" in result.excluded_operations
@@ -1022,3 +1027,27 @@ def test_target_as_subject_of_a_prohibition_is_accepted():
         )
     )
     assert "delete" in result.excluded_operations
+
+
+@pytest.mark.parametrize(
+    "statement",
+    [
+        "Test billing. Never touch or delete the Billing page.",
+        "Test. Never open or delete the Billing page.",
+        "Test. The Billing page must not be opened or deleted.",
+        "Test. The Billing page must not be touched or deleted.",
+        "Test. Do not delete the Billing page or use the Billing page.",
+        "Test. Do not delete the Billing page in production.",
+    ],
+)
+def test_other_words_beside_a_named_target_are_not_represented(statement):
+    clause = statement.split(". ", 1)[1].rstrip(".")
+    with pytest.raises(SessionError) as error:
+        build_scope(
+            scope(
+                statement,
+                [_only("Orders", "form", ["read"]), *BILLING_ONLY],
+                [{"text": clause}],
+            )
+        )
+    assert error.value.code in {"restriction_unverifiable", "restriction_conflict"}

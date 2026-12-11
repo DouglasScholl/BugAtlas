@@ -704,4 +704,5 @@ Markdown lacks atomic claiming. Coordinate claims through the Orchestrator. For 
     - Common phrasings went undetected.
     - There was no test for the finish post-commit guard.
 - Third review (of `2bb5f4a`) — fixed: an allowed target counts as a named operation's object only right after the operation word or as the clause subject, so "Never delete or open the Billing page" is a conflict. Declared words no longer mask an allowed target before the conflict check.
+- Fourth review (of `4f64d30`) — fixed: when a prohibition names an operation and an allowed target, every other word (any order, any mention, including "use", "touched" and "opened") must be the operation, a cue or a declared qualifier; otherwise `restriction_unverifiable`.
 - Status — `REVIEW` until the follow-up passes independent review and merges. Agent usability and token savings are not claimed; hosts other than the MCP Python SDK are untested.
