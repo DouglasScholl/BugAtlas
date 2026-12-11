@@ -91,7 +91,8 @@ def test_declared_restrictions_become_structured_exclusions():
             ],
         )
     )
-    assert set(result.excluded_operations) == {"delete", "send_email"}
+    # "envio" names the send operation, which is excluded too (only narrows).
+    assert set(result.excluded_operations) == {"delete", "send_email", "send"}
     assert result.narrative_resolution == "represented_by_structured_scope"
     assert len(detected) == 2
     assert result.exclusions == (
@@ -644,3 +645,149 @@ def test_component_discovery_never_widens_cartesian_pairs():
     assert saved.permits_component("new_panel")
     assert not saved.permits_operation("new_panel", "update")
     assert saved.permits_operation("form", "update")
+
+
+# ------------------------------------- post-merge review regressions (R3 gate)
+
+BILLING = [
+    {"label": "Orders", "allow": [{"component": "form", "operations": ["update"]}]},
+    {
+        "label": "Billing page",
+        "allow": [{"component": "data_table", "operations": ["read"]}],
+    },
+]
+
+
+@pytest.mark.parametrize(
+    ("statement", "targets", "restriction", "code"),
+    [
+        (
+            "Test orders. Never touch the Billing page.",
+            BILLING,
+            {"text": "Never touch the Billing page", "excluded_conditions": ["touch"]},
+            "restriction_conflict",
+        ),
+        (
+            "Test orders. Never run against production environment.",
+            [
+                {
+                    "label": "Orders",
+                    "allow": [{"component": "form", "operations": ["update"]}],
+                    "discover_conditions": True,
+                }
+            ],
+            {
+                "text": "Never run against production environment",
+                "excluded_conditions": ["run"],
+            },
+            "restriction_unverifiable",
+        ),
+        (
+            "Test invoices. Do not delete, export or import invoices.",
+            [
+                {
+                    "label": "Invoices",
+                    "allow": [
+                        {"component": "data_table", "operations": ["read", "export"]}
+                    ],
+                }
+            ],
+            {
+                "text": "Do not delete, export or import invoices",
+                "excluded_operations": ["delete"],
+            },
+            "restriction_conflict",
+        ),
+        (
+            "Test drafts. Do not edit drafts.",
+            [
+                {
+                    "label": "Drafts",
+                    "allow": [
+                        {"component": "form", "operations": ["edit_draft", "read"]}
+                    ],
+                }
+            ],
+            {"text": "Do not edit drafts", "excluded_operations": ["update"]},
+            "restriction_conflict",
+        ),
+        (
+            "Test users. Never delete users.",
+            [
+                {
+                    "label": "Users",
+                    "allow": [
+                        {"component": "form", "operations": ["delete_user", "read"]}
+                    ],
+                }
+            ],
+            {"text": "Never delete users", "excluded_operations": ["delete"]},
+            "restriction_conflict",
+        ),
+        (
+            "Test records. Never purge anything.",
+            [
+                {
+                    "label": "Records",
+                    "allow": [
+                        {"component": "form", "operations": ["purge_records", "read"]}
+                    ],
+                }
+            ],
+            {"text": "Never purge anything", "excluded_operations": ["purge"]},
+            "restriction_conflict",
+        ),
+        (
+            "Test drafts. Only Drafts with sandbox accounts.",
+            [
+                {
+                    "label": "Drafts",
+                    "allow": [{"component": "form", "operations": ["update"]}],
+                    "discover_conditions": True,
+                }
+            ],
+            {"text": "Only Drafts with sandbox accounts"},
+            "restriction_unverifiable",
+        ),
+    ],
+)
+def test_post_merge_restriction_regressions(statement, targets, restriction, code):
+    with pytest.raises(SessionError) as error:
+        build_scope(scope(statement, targets, [restriction]))
+    assert error.value.code == code
+
+
+def test_clause_initial_no_is_a_cue_in_mixed_statements():
+    with pytest.raises(SessionError) as error:
+        build_scope(scope("Test Casa de Papel drafts. No admin area.", [INVOICES]))
+    assert error.value.code == "restriction_undeclared"
+
+
+def test_english_so_is_not_a_limit():
+    result, detected = build_scope(
+        scope("Test the Faturas list so we can release.", [INVOICES])
+    )
+    assert detected == ()
+    assert result.exclusions == ()
+
+
+def test_every_identifying_word_can_be_declared():
+    result, _ = build_scope(
+        scope(
+            "Test orders. Never use production or staging data.",
+            [
+                {
+                    "label": "Orders",
+                    "allow": [{"component": "form", "operations": ["update"]}],
+                    "discover_conditions": True,
+                }
+            ],
+            [
+                {
+                    "text": "Never use production or staging data",
+                    "excluded_conditions": ["production", "staging"],
+                }
+            ],
+        )
+    )
+    assert set(result.excluded_conditions) == {"production", "staging"}

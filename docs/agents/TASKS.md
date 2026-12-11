@@ -686,4 +686,12 @@ Markdown lacks atomic claiming. Coordinate claims through the Orchestrator. For 
   - **Discovery surface.** A discovery's declared surface was ignored at registration. Fixed.
   - **Post-commit failures.** A failure after a commit reported `state_changed: false`. Fixed: it now returns `partial_response`.
   - **Minor findings.** Fixed: a suspected defect no longer leaves the gaps after a passing retry; finish and record now compute evidence the same way; offer rows can no longer be deleted; `close_active` is renamed `acknowledge_active` and documented. Documented: the legacy candidate lookup change and the offer-version limitation.
-- Status — `REVIEW`. Agent usability and token savings are not claimed; hosts other than the MCP Python SDK are untested. R4 requires separate authorization.
+- Merge — [PR #55](https://github.com/DouglasScholl/BugAtlas/pull/55) merged as `c7b625a` (head `02f65ec`, 579 tests).
+- Post-merge gate — an independent review of `02f65ec` found further restriction gaps, now fixed by a follow-up on `claude/funny-dirac-p44bhe` with regressions in `tests/unit/test_routine_contract.py`:
+  - a single shared word or verb proved a prohibition of an allowed target;
+  - comma splitting dropped the restriction cue;
+  - compound operation keys were not compared;
+  - a target limit that carried another limit was accepted;
+  - a clause-initial "No" was missed in mixed statements; English "so" was read as "só";
+  - finish lacked the post-commit partial-response guard.
+- Status — `REVIEW` until the follow-up passes independent review and merges. Agent usability and token savings are not claimed; hosts other than the MCP Python SDK are untested.

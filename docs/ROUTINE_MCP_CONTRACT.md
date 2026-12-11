@@ -66,16 +66,29 @@ derives an idempotency key from the tool, the session and the payload.
   - the text expresses a restriction the structure cannot represent
     (`restriction_unverifiable`).
 - An exclusion counts for a clause only if it uses the clause's own words.
+  - Every identifying word of a prohibition must be covered by declared exclusions.
+    Generic verbs and nouns such as "touch", "run", "use", "page" and "data" do not
+    count. One shared word never proves the whole clause: "Never run against production
+    environment" needs `production`, not `run`.
   - An unrelated exclusion never proves a restriction.
-  - A prohibition that names an allowed operation, or an operation synonym such as
-    "remove" for `delete`, is a conflict. So is one that names an allowed component,
-    condition or target.
+  - A prohibition is a conflict when it names an allowed operation. That includes:
+    - a synonym, such as "remove" for `delete`;
+    - a compound key, such as `edit_draft` for "edit" or `delete_user` for "delete";
+    - the leading verb of a key, such as `purge_records` for "purge".
+  - A prohibition that names an allowed component, condition or target is also a
+    conflict.
+  - Declaring `purge` as excluded while `purge_records` stays allowed is a conflict.
   - An excluded target or condition that names an allowed component is a conflict,
     because the component would stay allowed.
   - A limit ("only…", "somente…") that cannot be expressed as operations or targets stays
-    `restriction_unverifiable`.
-- In English statements a bare "no X" (for example "No admin area") is a restriction cue.
-  In Portuguese, "no" is the contraction "em + o" and is a cue only before an action.
+    `restriction_unverifiable`, including a target limit that carries another limit
+    ("Only Drafts with sandbox accounts").
+- Commas do not split a clause: "Do not delete, export or import invoices" is checked as
+  one prohibition.
+- A clause that starts with "No …" is a restriction cue in either language. In English
+  statements, "no X" anywhere is also a cue. In Portuguese, "no" is the contraction
+  "em + o" and is a cue only before an action. "so" counts as a limit ("só") only in
+  Portuguese statements.
 - The EN/PT detector is supplemental. It can only reject; passing it does not prove that
   every restriction was represented.
 - The response returns `session_id`, `targets` (label → ID) and `authorization`: allowed

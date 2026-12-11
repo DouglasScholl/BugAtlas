@@ -598,10 +598,10 @@ Use the [handoff template](../../templates/HANDOFF.md) to record a transfer. Kee
   - `rollback_check.py` and `rollback.json` (pre-R3 binary `5e5a0f3`);
   - unit and STDIO tests (including two-process concurrency);
   - full-suite result in the PR.
-- Integration — branch `claude/funny-dirac-p44bhe`, one focused PR, not merged. GitHub Actions is disabled.
+- Integration — [PR #55](https://github.com/DouglasScholl/BugAtlas/pull/55) merged as `c7b625a`. A post-merge review found restriction gaps; the follow-up PR from `claude/funny-dirac-p44bhe` fixes them (see TASK-051 on the task board). GitHub Actions is disabled.
 - Next action:
-  - maintainer review of the R3 PR;
-  - then authorize R4 separately.
+  - independent review and merge of the follow-up;
+  - then start R4 from the resulting `main`.
 
   R5 must ship Skills for `routine-2` before the default profile changes.
 
