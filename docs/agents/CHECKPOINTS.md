@@ -634,3 +634,15 @@ Record the full SHA and branch availability. Describe staged and unstaged change
 - Safeguards — Pilot 05 remains PENDING; formal benchmark stays NO-GO; no evaluator truth or hidden app defects accessed; diagnostic task is separate from the formal benchmark.
 - Delivery — Conventional Commits are pushed on `docs/TASK-046-phase-09-6-7`; [PR #49](https://github.com/DouglasScholl/BugAtlas/pull/49) is open. Latest GitHub state is `UNKNOWN` merge state with no hosted checks or review decision reported. `origin/main` remains `8ef76060431eca7e05400f187f1a466b3a8eb3f`.
 - Next — await PR review/integration and Windows/Codex Desktop/Playwright operator evidence. Stop at Phase 09.6.7; keep Pilot 05 pending and formal benchmark NO-GO.
+
+## TASK-051 — R3 routine MCP interface checkpoint
+
+- Date/base — 2026-12-11; `main` at `5e5a0f3`; branch `claude/funny-dirac-p44bhe`.
+- Resume — read [ROUTINE_MCP_CONTRACT.md](../ROUTINE_MCP_CONTRACT.md), then `src/bugatlas/routine_workflow.py` (tools) and `SessionService.routine_write` (transaction).
+- Invariants:
+  - the store stays at `user_version` 3;
+  - offers live in a separate file;
+  - each registered candidate writes `investigation_registered` and `investigation_progressed` activities, so the bundle validator is unchanged;
+  - `allowed_pairs` is omitted when it equals the Cartesian product.
+- Validation — see the PR for the full-suite, Ruff, mypy, catalog, Skills and packaging results.
+

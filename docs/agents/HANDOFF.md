@@ -582,3 +582,26 @@ Use the [handoff template](../../templates/HANDOFF.md) to record a transfer. Kee
 - Integration — branch `claude/funny-dirac-p44bhe`, one focused PR. GitHub Actions is disabled.
 - Next action — run the Luna prompt in the report on Almost Works Blind Mode and record calls, rejection codes, observations, outcome evidence and both time windows.
 
+## TASK-051 — R3 routine MCP interface
+
+- Changes:
+  - routine and full profiles;
+  - the `routine-2` contract;
+  - structured restrictions;
+  - candidate offers (sidecar);
+  - atomic outcome registration;
+  - finish gaps.
+
+  See the [contract](../ROUTINE_MCP_CONTRACT.md) and ADRs [0039](../decisions/0039-routine-mcp-profile-and-flat-contracts.md) and [0040](../decisions/0040-candidate-offer-lifecycle.md).
+- Evidence:
+  - `evaluation/phase-r3/measure_r3.py` and `measurements.json` (schema bytes, scenario, natural v2 corpus);
+  - `rollback_check.py` and `rollback.json` (pre-R3 binary `5e5a0f3`);
+  - unit and STDIO tests (including two-process concurrency);
+  - full-suite result in the PR.
+- Integration — branch `claude/funny-dirac-p44bhe`, one focused PR, not merged. GitHub Actions is disabled.
+- Next action:
+  - maintainer review of the R3 PR;
+  - then authorize R4 separately.
+
+  R5 must ship Skills for `routine-2` before the default profile changes.
+
