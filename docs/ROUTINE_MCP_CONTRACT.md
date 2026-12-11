@@ -95,6 +95,10 @@ derives an idempotency key from the tool, the session and the payload.
     because the component would stay allowed.
   - A limit that names operations also limits the targets and components it names:
     "Only read invoices" conflicts with an allowed Orders target.
+    Every action a compound operation key names must fit the limit: "Only read"
+    conflicts with an allowed `read_and_delete`.
+  - An excluded operation that the scope never allows ("browse") narrows nothing, so it
+    never proves a prohibition of an allowed target.
   - A limit ("only…", "somente…") that cannot be expressed as operations or targets stays
     `restriction_unverifiable`, including a target limit that carries another limit
     ("Only Drafts with sandbox accounts").

@@ -579,7 +579,13 @@ def _check_limiting(
     components = {term for term in scope.components if names(phrase.text, term)}
     if named:
         limit = set(READ_ONLY_OPERATIONS) | named if "read" in named else set(named)
-        outside = sorted(op for op in scope.operations if not meanings(op) & limit)
+        # Every action a compound key names must fit the limit:
+        # "Only read" leaves read_and_delete outside.
+        outside = sorted(
+            op
+            for op in scope.operations
+            if not meanings(op) & limit or (meanings(op) - {op}) - limit
+        )
         if outside:
             return (
                 "restriction_conflict",
@@ -621,7 +627,24 @@ def _check_limiting(
 _STOP_VERBS = frozenset({"use", "usar", "faca", "fazer", "test", "teste", "testar"})
 # Auxiliary words that never carry what a restriction prohibits.
 _FILLER = frozenset(
-    {"be", "been", "is", "are", "was", "were", "all", "please", "ser", "sejam", "seja"}
+    {
+        "be",
+        "been",
+        "is",
+        "are",
+        "was",
+        "were",
+        "all",
+        "please",
+        "you",
+        "must",
+        "ser",
+        "sejam",
+        "seja",
+        "pode",
+        "podem",
+        "voce",
+    }
 )
 
 
@@ -647,12 +670,24 @@ def _is_object(text: str, label: str) -> bool:
     return False
 
 
-def _declared_words(declarations: Iterable[Declaration]) -> set[str]:
+def _declared_words(
+    declarations: Iterable[Declaration], operations: frozenset[str] | None = None
+) -> set[str]:
+    """Words of declared exclusions.
+
+    With ``operations`` set, an excluded operation counts only if the scope
+    allows it: excluding an operation the scope never grants ("browse") narrows
+    nothing and cannot represent a prohibition of an allowed target.
+    """
     return {
         stem(word)
         for item in declarations
         for term in (
-            *item.excluded_operations,
+            *(
+                op
+                for op in item.excluded_operations
+                if operations is None or op in operations
+            ),
             *item.excluded_targets,
             *item.excluded_conditions,
         )
@@ -722,7 +757,7 @@ def _check_prohibitive(
                 if target_id in objects
                 for word in label.split()
             }
-            declared = _declared_words(declarations) - generic
+            declared = _declared_words(declarations, scope.operations) - generic
             unread = sorted(
                 word
                 for word in words(phrase.text)
@@ -770,7 +805,7 @@ def _check_prohibitive(
                     "restriction_conflict",
                     f"This restriction prohibits the target {target_id}, which the structured scope allows. Remove the target or ask the authorizing person.",
                 )
-    declared = _declared_words(declarations)
+    declared = _declared_words(declarations, scope.operations if mentioned else None)
     # Every identifying word of the prohibition must be represented; one shared
     # word ("touch", "run") never proves the whole restriction.
     if subject and subject <= declared:

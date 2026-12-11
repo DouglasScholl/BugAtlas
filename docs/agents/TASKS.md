@@ -705,4 +705,11 @@ Markdown lacks atomic claiming. Coordinate claims through the Orchestrator. For 
     - There was no test for the finish post-commit guard.
 - Third review (of `2bb5f4a`) — fixed: an allowed target counts as a named operation's object only right after the operation word or as the clause subject, so "Never delete or open the Billing page" is a conflict. Declared words no longer mask an allowed target before the conflict check.
 - Fourth review (of `4f64d30`) — fixed: when a prohibition names an operation and an allowed target, every other word (any order, any mention, including "use", "touched" and "opened") must be the operation, a cue or a declared qualifier; otherwise `restriction_unverifiable`.
+- Final review (of `6c14fa4`) — mergeable. Then fixed:
+  - Codex: a limit naming operations now checks every action of a compound key (`read_and_delete` under "Only read").
+  - Declared excluded operations the scope never allows ("browse") no longer cover a prohibition of an allowed target.
+  - "you", "must" and "pode" are read as auxiliaries.
+- Known residual (lexical detector, documented as incomplete):
+  - A declared condition word used as a verb ("inspect") can cover an unknown verb beside a target.
+  - Cross-language target synonyms are not recognized.
 - Status — `REVIEW` until the follow-up passes independent review and merges. Agent usability and token savings are not claimed; hosts other than the MCP Python SDK are untested.

@@ -1051,3 +1051,55 @@ def test_other_words_beside_a_named_target_are_not_represented(statement):
             )
         )
     assert error.value.code in {"restriction_unverifiable", "restriction_conflict"}
+
+
+@pytest.mark.parametrize(
+    ("statement", "targets", "restriction"),
+    [
+        (
+            "Only read invoices.",
+            [_only("Invoices", "form", ["read", "read_and_delete"])],
+            {"text": "Only read invoices"},
+        ),
+        (
+            "Only Orders, never delete records.",
+            [_only("Orders", "form", ["read"]), _only("Billing", "form", ["read"])],
+            {
+                "text": "Only Orders, never delete records",
+                "excluded_operations": ["delete"],
+            },
+        ),
+        (
+            "Test. Never browse or delete the Billing page.",
+            [_only("Orders", "form", ["read"]), *BILLING_ONLY],
+            {
+                "text": "Never browse or delete the Billing page",
+                "excluded_operations": ["browse"],
+            },
+        ),
+        (
+            "Test. Never browse the Billing page.",
+            [_only("Orders", "form", ["read"]), *BILLING_ONLY],
+            {
+                "text": "Never browse the Billing page",
+                "excluded_operations": ["browse"],
+            },
+        ),
+    ],
+)
+def test_codex_and_final_review_restriction_regressions(
+    statement, targets, restriction
+):
+    with pytest.raises(SessionError):
+        build_scope(scope(statement, targets, [restriction]))
+
+
+def test_addressed_prohibition_is_accepted():
+    result, _ = build_scope(
+        scope(
+            "Test invoices. You must not delete invoices.",
+            [_only("Invoices", "form", ["update"])],
+            [{"text": "You must not delete invoices"}],
+        )
+    )
+    assert "delete" in result.excluded_operations
