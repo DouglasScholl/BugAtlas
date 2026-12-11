@@ -221,6 +221,12 @@ async def exercise(data: Path) -> dict[str, object]:
         reference = enriched["observation_references"][0]
         assert reference["target"] == list_id
         assert reference["id"] == first["observation_references"][0]["id"]
+        # An untargeted resubmission after enrichment keeps the assigned target.
+        again = await explore(
+            [feature(subject, evidence=["list-shot-2"], **plain)], "dup-4"
+        )
+        assert again["observation_count"] == 1
+        assert again["observation_references"][0]["target"] == list_id
         # A different subject stays a distinct observation.
         distinct = await explore(
             [feature("Search narrows the visible parcels", target=list_id, **multi)],
@@ -295,7 +301,7 @@ async def exercise(data: Path) -> dict[str, object]:
             [discovery([list_obs], ["unattached-9"])], "r09", error=True
         )
         assert body["details"][0]["field"].endswith("evidence.0")
-        assert body["valid_references"] == ["list-shot-1"]
+        assert body["valid_references"] == ["list-shot-1", "list-shot-2"]
         # Cross-surface outcome evidence is rejected; nothing is written.
         body = await outcomes(
             [
@@ -338,7 +344,9 @@ async def exercise(data: Path) -> dict[str, object]:
             for item in report["investigations"]
             if item["spec"].get("spontaneous_discovery")
         ]
-        assert [item["evidence"] for item in discovered] == [["list-shot-1"]]
+        assert [item["evidence"] for item in discovered] == [
+            ["list-shot-1", "list-shot-2"]
+        ]
 
         # R01: descriptive workflow/state labels normalize; summary length is kept.
         body = await client.call(

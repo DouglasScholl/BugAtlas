@@ -941,6 +941,14 @@ class SessionService:
                     draft.model_copy(update={"target": None})
                 )
                 row = db.execute(lookup, (session_id, untargeted)).fetchone()
+            if row is None and draft.target is None:
+                # An untargeted resubmission of an observation that was already
+                # enriched: its retained ID is the one derived from this draft.
+                # The assigned target is kept.
+                row = db.execute(
+                    "SELECT document, created_revision FROM observations WHERE session_id = ? AND id = ?",
+                    (session_id, observation_id),
+                ).fetchone()
             evidence = tuple(sorted(set(draft.evidence)))
             if row:
                 current = Observation.model_validate_json(row[0])
@@ -954,8 +962,12 @@ class SessionService:
                         "An observation can retain at most eight evidence references.",
                     )
                 merged = current.observation.model_copy(
-                    update={"evidence": merged_evidence, "target": draft.target}
+                    update={
+                        "evidence": merged_evidence,
+                        "target": draft.target or current.observation.target,
+                    }
                 )
+                fingerprint = observation_fingerprint(merged)
                 record = current.model_copy(
                     update={
                         "session_revision": revision,
