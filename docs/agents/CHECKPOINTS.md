@@ -646,3 +646,12 @@ Record the full SHA and branch availability. Describe staged and unstaged change
   - `allowed_pairs` is omitted when it equals the Cartesian product.
 - Validation — see the PR for the full-suite, Ruff, mypy, catalog, Skills and packaging results.
 
+## TASK-052 — R4 exploratory intelligence correction
+
+- Date — 2026-12-11.
+- Base — `main` at `0b9cd0e` (R3 merged); branch `claude/funny-dirac-p44bhe`.
+- State:
+  - The value model and the single recommendation path are implemented.
+  - The fixtures are labeled, and reserved was evaluated once after the model was frozen.
+- Resume — read [ADR 0041](../decisions/0041-exploratory-value-model-and-single-recommendation-path.md) and `evaluation/phase-r4/README.md`. To reproduce, rerun `evaluation/phase-r4/harness.py`. Do not retune against `labels/reserved`.
+

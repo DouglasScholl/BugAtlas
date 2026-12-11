@@ -29,6 +29,8 @@ Use the [handoff template](../../templates/HANDOFF.md) to record a transfer. Kee
 | TASK-023 | [Analytics and reporting](#task-023--analytics-and-reporting) | `feat/benchmark-analytics-reporting` | 2026-12-07 |
 | TASK-024 | [Benchmark integration and validation](#task-024--benchmark-integration-and-validation) | `test/benchmark-integration-validation` | 2026-12-07 |
 | TASK-049 | [Contract usability and target resolution](#task-049--contract-usability-and-target-resolution) | `claude/funny-dirac-p44bhe` | 2026-12-11 |
+| TASK-051 | [R3 routine MCP interface](#task-051--r3-routine-mcp-interface) | `0b9cd0e` (PR #55, PR #56 merged) | 2026-12-11 |
+| TASK-052 | [R4 exploratory intelligence correction](#task-052--r4-exploratory-intelligence-correction) | `claude/funny-dirac-p44bhe` | 2026-12-11 |
 | TASK-025 | [Runtime observability and silent failure detection](#task-025--runtime-observability-and-silent-failure-detection) | `feat/runtime-observability` | 2026-12-07 |
 | TASK-026 | [MCP contract audit](#task-026--mcp-contract-audit) | `docs/mcp-contract-audit` | 2026-12-08 |
 | TASK-032 | [Telemetry and accounting](#task-032--telemetry-and-accounting) | `feat/exploration-telemetry` | 2026-12-08 |
@@ -598,10 +600,28 @@ Use the [handoff template](../../templates/HANDOFF.md) to record a transfer. Kee
   - `rollback_check.py` and `rollback.json` (pre-R3 binary `5e5a0f3`);
   - unit and STDIO tests (including two-process concurrency);
   - full-suite result in the PR.
-- Integration — [PR #55](https://github.com/DouglasScholl/BugAtlas/pull/55) merged as `c7b625a`. A post-merge review found restriction gaps; the follow-up PR from `claude/funny-dirac-p44bhe` fixes them (see TASK-051 on the task board). GitHub Actions is disabled.
-- Next action:
-  - independent review and merge of the follow-up;
-  - then start R4 from the resulting `main`.
+- Integration — [PR #55](https://github.com/DouglasScholl/BugAtlas/pull/55) merged as `c7b625a`, and the restriction follow-up [PR #56](https://github.com/DouglasScholl/BugAtlas/pull/56) merged as `0b9cd0e`, after independent review cycles. Known lexical residuals are listed under TASK-051 on the task board. GitHub Actions is disabled.
+- Next action: none for R3; R4 continues in TASK-052.
 
   R5 must ship Skills for `routine-2` before the default profile changes.
+
+## TASK-052 — R4 exploratory intelligence correction
+
+- Changes:
+  - one recommendation path (`recommendation.py`);
+  - the exploratory value model (`value_model.py`, v2 in `adapt_plan`, v1 preserved behind `BUGATLAS_RANKING_MODEL=v1`);
+  - checkpoint consolidation and single effort accounting (`sessions/analysis.py`, `SessionService._ranked`);
+  - `deferred.basic_checks`;
+  - the adaptive evaluation now counts per-candidate budget violations.
+
+  See [ADR 0041](../decisions/0041-exploratory-value-model-and-single-recommendation-path.md).
+- Evidence — `evaluation/phase-r4/`:
+  - baseline;
+  - fixtures from an independent author;
+  - blind pools and independent labels;
+  - development, reserved and behavior results;
+  - regression outputs;
+  - the README with the method and every number.
+- Integration — one focused PR from `claude/funny-dirac-p44bhe`; independent review is pending at the time of this record.
+- Next action — finish the R4 review cycle and merge if the gates hold. R5 (Skills for `routine-2`, default-profile work) remains a separate phase.
 
