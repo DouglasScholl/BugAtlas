@@ -40,6 +40,7 @@ SCOPE = {
             "label": "Column help dialog",
             "components": ["dialog"],
             "operations": ["edit_draft", "discard_draft"],
+            "discover_conditions": True,
         },
     ],
     "excluded_targets": ["Billing settings"],
@@ -311,6 +312,13 @@ async def exercise(data):
                                 "target": "shipment_ledger",
                                 "component": "table",
                                 "operation": "paginate",
+                            },
+                            {
+                                # Permitted by condition discovery: no diagnostic.
+                                "target": "column_help_dialog",
+                                "component": "dialog",
+                                "operation": "edit_draft",
+                                "condition": "repeated_interaction",
                             },
                             {
                                 "target": "billing_settings",

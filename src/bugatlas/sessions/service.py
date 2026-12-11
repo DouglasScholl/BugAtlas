@@ -674,17 +674,19 @@ class SessionService:
         notes = []
         for item in data.context.surfaces:
             surface = resolve_surface(scope, item)
-            reason = authorization_diagnostic(scope, surface)
-            if reason is not None:
-                notes.append(
-                    SurfaceScopeNote(
-                        target=surface.target,
-                        component=surface.component,
-                        operation=surface.operation,
-                        condition=surface.condition,
-                        reason=reason,
-                    )
+            if scope.permits(surface):
+                # Discovery policies can permit unlisted components or conditions.
+                continue
+            notes.append(
+                SurfaceScopeNote(
+                    target=surface.target,
+                    component=surface.component,
+                    operation=surface.operation,
+                    condition=surface.condition,
+                    reason=authorization_diagnostic(scope, surface)
+                    or "target_not_authorized",
                 )
+            )
         return receipt.model_copy(update={"scope_diagnostics": tuple(notes)})
 
     def record_observations(self, session_id: str, data: ObservationBatch) -> Receipt:
