@@ -1,0 +1,5 @@
+{
+  "baseInstall": "cd /tmp\ncurl -LsSf https://astral.sh/uv/0.13.9/install.sh | sh\nsudo ln -sf \"$HOME/.local/bin/uv\" /usr/local/bin/uv\nsudo ln -sf \"$HOME/.local/bin/uvx\" /usr/local/bin/uvx\nuv --version",
+  "install": "[ ! -d '/agent/repos/BugAtlas' ] || cd '/agent/repos/BugAtlas' || exit $?\nuv sync --locked",
+  "start": ""
+}
