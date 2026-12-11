@@ -17,6 +17,7 @@ from ..context import clean, slug
 from ..heuristic_engine import HeuristicEngine
 from ..retrieval import Retrieval
 from .analysis import (
+    ESTIMATED_INTERACTIONS,
     TERMINAL,
     budget_for,
     coverage_for,
@@ -2133,7 +2134,72 @@ class SessionService:
             self.retrieval if same_catalog else None,
             self.planner if same_catalog else None,
             limit,
+            ranked=self._ranked(bundle, budget, limit) if same_catalog else (),
         )
+
+    def _ranked(
+        self, bundle: SessionExport, budget: BudgetStatus, limit: int
+    ) -> tuple[Recommendation, ...]:
+        """The authoritative candidate shortlist, as routine explore_next ranks it."""
+        if (
+            self.planner is None
+            or bundle.session.status != "active"
+            or "investigations" in budget.exhausted
+        ):
+            return ()
+        from ..hypothesis_planner import HypothesisPlanner
+        from ..recommendation import shortlist
+
+        try:
+            pairs, _, _ = shortlist(
+                HypothesisPlanner(self.planner),
+                self,
+                bundle.session.id,
+                remaining_interactions=budget.interactions.remaining,
+            )
+        except (SessionError, ValueError, sqlite3.Error):
+            # Checkpoints still work from lifecycle state if planning fails.
+            return ()
+        ranked: list[Recommendation] = []
+        floor = 100.0
+        for index, (candidate, surface) in enumerate(pairs[: max(limit, 1)]):
+            # Keep the shortlist order inside the merged, priority-sorted list.
+            floor = round(min(candidate.score, floor - 0.001 if index else floor), 4)
+            ranked.append(
+                Recommendation.model_validate(
+                    {
+                        "kind": "investigate",
+                        "reason": (
+                            f"Ranked candidate ({candidate.state}): {candidate.objective}"
+                        )[:400],
+                        "opportunity_id": opportunity_id(surface),
+                        "hypothesis_id": candidate.id,
+                        "knowledge_ids": tuple(
+                            dict.fromkeys(
+                                (
+                                    *candidate.pattern_ids,
+                                    *(
+                                        (candidate.rule_id,)
+                                        if candidate.rule_id
+                                        else ()
+                                    ),
+                                )
+                            )
+                        )[:12],
+                        "cost": candidate.effort,
+                        "estimated_interactions": ESTIMATED_INTERACTIONS[
+                            candidate.effort
+                        ],
+                        "relevance": candidate.score,
+                        "contributions": {
+                            "value_model": candidate.score,
+                            "shortlist_order": round(floor - candidate.score, 4),
+                        },
+                        "priority": floor,
+                    }
+                )
+            )
+        return tuple(ranked)
 
     def coverage(self, session_id: str) -> Coverage:
         return coverage_for(self.snapshot(session_id))

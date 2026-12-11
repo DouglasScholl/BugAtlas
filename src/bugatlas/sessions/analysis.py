@@ -88,18 +88,19 @@ def _observed_unregistered_functionality(
 TERMINAL = {"completed", "cancelled"}
 COVERAGE_EXCLUSIONS = {"out_of_scope", "not_applicable"}
 EVIDENCE_OUTCOMES = {"passed", "confirmed_defect", "suspected_defect", "inconclusive"}
-COST_PENALTY: dict[Cost, int] = {"low": 0, "medium": 3, "high": 7, "unknown": 2}
+# One effort adjustment (the value-model multiplier); feasibility is checked
+# per recommendation against the remaining interactions, never accumulated.
+EFFORT_MULTIPLIER: dict[Cost, float] = {
+    "low": 1.00,
+    "medium": 0.95,
+    "high": 0.88,
+    "unknown": 0.95,
+}
 ESTIMATED_INTERACTIONS: dict[Cost, int | None] = {
     "low": 1,
     "medium": 3,
     "high": 6,
     "unknown": None,
-}
-EFFORT_POINTS: dict[Cost, float] = {
-    "low": 2.0,
-    "medium": 0.0,
-    "high": -6.0,
-    "unknown": -2.0,
 }
 IMPACT_POINTS: dict[RiskLevel, int] = {"critical": 12, "high": 9, "medium": 5, "low": 2}
 
@@ -819,17 +820,18 @@ def _recommendation(
         "coverage_contribution": float(contribution),
         "prerequisites": float(readiness),
         "impact": float(IMPACT_POINTS[impact] if impact else 0),
-        "cost": -float(COST_PENALTY[cost]),
-        "execution_effort": EFFORT_POINTS[cost],
         "remaining_budget": -float(budget_penalty),
     }
+    base = sum(points.values())
+    # Effort enters once, as the value-model multiplier expressed additively.
+    points["execution_effort"] = round(base * (EFFORT_MULTIPLIER[cost] - 1), 4)
     return Recommendation.model_validate(
         {
             "kind": kind,
             "reason": reason,
             "relevance": relevance,
             "contributions": points,
-            "priority": round(sum(points.values()), 4),
+            "priority": round(base * EFFORT_MULTIPLIER[cost], 4),
             "cost": cost,
             "estimated_interactions": ESTIMATED_INTERACTIONS[cost],
             "impact": impact,
@@ -963,7 +965,15 @@ def recommend(
     retrieval: Retrieval | None,
     planner: HeuristicEngine | None,
     limit: int,
+    ranked: tuple[Recommendation, ...] = (),
 ) -> tuple[Recommendation, ...]:
+    """Lifecycle recommendations plus the ranked candidate shortlist.
+
+    ``ranked`` is the authoritative shortlist from ``bugatlas.recommendation``
+    (the same order routine ``explore_next`` shows). When it is available it
+    replaces the opportunity- and catalog-based investigation suggestions, so
+    there is one ranking mechanism; without a planner those remain the fallback.
+    """
     status = bundle.session.status
     lifecycle = lifecycle_for(bundle, coverage, budget)
     if status in TERMINAL:
@@ -1004,17 +1014,18 @@ def recommend(
         if item.status == "evaluated"
     }
     registration_available = "investigations" not in budget.exhausted
-    short_budget = budget.investigations.remaining == 1 or (
-        budget.interactions.remaining is not None and budget.interactions.remaining <= 2
+    signals, suggestions = (
+        ({}, list(ranked))
+        if ranked and registration_available
+        else _catalog_signals(
+            bundle,
+            available if registration_available else [],
+            retrieval,
+            planner,
+            "hypotheses" not in budget.exhausted,
+        )
     )
-    signals, suggestions = _catalog_signals(
-        bundle,
-        available if registration_available else [],
-        retrieval,
-        planner,
-        "hypotheses" not in budget.exhausted,
-    )
-    if registration_available:
+    if registration_available and not ranked:
         for item in available:
             relevance, source = signals.get(item.id, (35.0, ""))
             kind = (
@@ -1085,9 +1096,6 @@ def recommend(
                     relevance=55,
                     contribution=20,
                     readiness=8 if investigation.spec.oracle else 2,
-                    budget_penalty=8
-                    if short_budget and investigation.spec.cost == "high"
-                    else 0,
                 )
             )
     if bundle.contexts[-1].context.questions:
@@ -1158,26 +1166,23 @@ def recommend(
                 known_gaps=lifecycle.known_gaps,
             )
         )
-    if short_budget:
-        budget_adjustments: dict[Cost, float] = {
-            "low": 0.0,
-            "medium": -3.0,
-            "high": -8.0,
-            "unknown": 0.0,
-        }
+    remaining = budget.interactions.remaining
+    if remaining is not None:
+        # Per-recommendation feasibility replaces the old short-budget penalty.
         suggestions = [
-            item.model_copy(
-                update={
-                    "contributions": {
-                        **item.contributions,
-                        "remaining_budget": budget_adjustments[item.cost],
-                    },
-                    "priority": item.priority + budget_adjustments[item.cost],
-                }
-            )
-            if item.cost != "unknown"
-            else item
+            item
             for item in suggestions
+            if item.kind == "stop"
+            or item.estimated_interactions is None
+            or item.estimated_interactions <= remaining
+        ] or [
+            _recommendation(
+                "stop",
+                "No recommendation fits the remaining interaction budget. Record existing evidence and close or pause the session.",
+                termination_reason="budget_exhausted",
+                uncertainty=lifecycle.uncertainty,
+                known_gaps=lifecycle.known_gaps,
+            )
         ]
     return tuple(
         sorted(
