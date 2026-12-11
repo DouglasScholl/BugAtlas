@@ -1,0 +1,9 @@
+{
+  "start_returns_targets": true,
+  "canonical_id": "accepted",
+  "exact_label": "accepted",
+  "normalized_label": "accepted",
+  "component_name": "authorization_unknown_target",
+  "array_shorthand": "accepted",
+  "planning_only_request_id": "accepted"
+}

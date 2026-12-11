@@ -228,8 +228,10 @@ def test_imp037_publishes_compact_spontaneous_registration_contract(
             current_published = {
                 item["name"]: item for item in current_capture["high_level_tools"]
             }
+            # Phase 09.7.7 adds target-reference descriptions, examples and the
+            # observation-array shorthand; the 09.7 capture remains as history.
             phase_09_7 = json.loads(
-                (ROOT / "evaluation/phase-09-7/schema-fingerprints.json").read_text(
+                (ROOT / "evaluation/phase-09-7-7/schema-fingerprints.json").read_text(
                     encoding="utf-8"
                 )
             )
@@ -291,7 +293,7 @@ def test_imp037_publishes_compact_spontaneous_registration_contract(
             assert historical_total - previous_total == 1_596
             assert published_total == 34_534
             assert published_total - historical_total == 885
-            assert sum(tool["utf8_bytes"] for tool in phase_09_7.values()) < 38_000
+            assert sum(tool["utf8_bytes"] for tool in phase_09_7.values()) < 40_000
 
             start_schema = tools["start_exploration"].inputSchema
             serialized = json.dumps(start_schema)
@@ -456,8 +458,13 @@ def test_explore_next_optional_fields_and_invalid_combinations_are_explicit(
             )
             assert "revision_conflict" in stale["message"]
 
+            # Phase 09.7.7: a planning-only request_id is accepted and ignored.
+            orphan = await client.call_tool(
+                "explore_next",
+                {"request": {**request, "request_id": "orphan-request-id"}},
+            )
+            assert not orphan.isError, orphan.content
             invalid_combinations = (
-                {"request_id": "orphan-request-id"},
                 {"detail_candidate_id": "HYP-" + "a" * 24, "remaining_budget": 2},
                 {
                     "detail_candidate_id": "HYP-" + "a" * 24,
@@ -467,7 +474,6 @@ def test_explore_next_optional_fields_and_invalid_combinations_are_explicit(
                 },
             )
             expected_diagnostics = (
-                "request_id applies only",
                 "remaining_budget does not apply",
                 "use separate calls",
             )
