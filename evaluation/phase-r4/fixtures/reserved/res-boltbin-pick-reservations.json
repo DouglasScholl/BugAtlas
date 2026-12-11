@@ -1,0 +1,170 @@
+{
+  "id": "res-boltbin-pick-reservations",
+  "split": "reserved",
+  "title": "Boltbin: pick lists and bin stock reservations",
+  "functional_context": "Boltbin is a fictional warehouse app for a fastener distributor. Staff create pick lists from customer orders; the operations guide says that creating a pick list reserves quantity in the Bin stock screen so two pickers are not sent to the same empty bin. Nobody on the team has looked at Bin stock in this build yet.",
+  "objective": "Explore whether Boltbin pick lists and bin stock reservations stay consistent.",
+  "scope": {
+    "statement": "In the Boltbin training warehouse you may create, submit and cancel pick lists and read the pick list table, and you may open, read and filter the Bin stock screen. Do not edit bin stock.",
+    "environment": "Boltbin training warehouse",
+    "targets": [
+      {
+        "label": "Pick lists",
+        "allow": [
+          {
+            "component": "form",
+            "operations": [
+              "create",
+              "submit",
+              "cancel"
+            ]
+          },
+          {
+            "component": "data_table",
+            "operations": [
+              "read"
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Bin stock",
+        "allow": [
+          {
+            "component": "navigation",
+            "operations": [
+              "navigate"
+            ]
+          },
+          {
+            "component": "data_table",
+            "operations": [
+              "read",
+              "filter"
+            ]
+          }
+        ]
+      }
+    ],
+    "restrictions": [
+      {
+        "text": "Do not edit bin stock",
+        "excluded_operations": [
+          "update"
+        ]
+      }
+    ]
+  },
+  "observations": [
+    {
+      "text": "Creating a pick list for order SO-5512 lists 3 lines with bin codes",
+      "component": "form",
+      "operation": "create",
+      "key": "pick_create",
+      "target": "Pick lists",
+      "evidence": [
+        "pick-create.png"
+      ]
+    },
+    {
+      "text": "Submitting the pick list sets status Released",
+      "component": "form",
+      "operation": "submit",
+      "key": "pick_submit",
+      "target": "Pick lists",
+      "evidence": [
+        "pick-released.png"
+      ],
+      "state": "Released"
+    },
+    {
+      "text": "Operations guide: a released pick list reserves its quantities in Bin stock",
+      "component": "form",
+      "operation": "submit",
+      "key": "reserve_doc",
+      "target": "Pick lists",
+      "source": "requirement"
+    },
+    {
+      "text": "Operations guide: cancelling a released pick list releases its reservations",
+      "component": "form",
+      "operation": "cancel",
+      "key": "cancel_doc",
+      "target": "Pick lists",
+      "source": "requirement"
+    },
+    {
+      "text": "Pick list table shows Released for the new list",
+      "component": "data_table",
+      "operation": "read",
+      "key": "pick_table",
+      "target": "Pick lists"
+    },
+    {
+      "text": "Bin stock probably shows reserved quantity per bin",
+      "component": "data_table",
+      "operation": "read",
+      "key": "bin_reserved",
+      "target": "Bin stock",
+      "source": "inferred",
+      "confidence": "medium"
+    },
+    {
+      "text": "Help: a pick line quantity cannot exceed the bin's free quantity",
+      "component": "form",
+      "operation": "create",
+      "key": "free_rule",
+      "target": "Pick lists",
+      "source": "requirement"
+    }
+  ],
+  "relations": [
+    {
+      "kind": "shared_data",
+      "between": [
+        "pick_submit",
+        "bin_reserved"
+      ],
+      "source": "inferred",
+      "text": "Released quantities should appear as reserved in Bin stock",
+      "confidence": "medium"
+    },
+    {
+      "kind": "state_dependent_operation",
+      "between": [
+        "cancel_doc",
+        "pick_submit"
+      ],
+      "source": "requirement",
+      "text": "Cancel releases reservations"
+    },
+    {
+      "kind": "operation_sequence",
+      "between": [
+        "pick_create",
+        "pick_submit",
+        "pick_table"
+      ],
+      "source": "observed",
+      "text": "Create, release, list"
+    },
+    {
+      "kind": "business_constraint",
+      "between": [
+        "free_rule",
+        "pick_create"
+      ],
+      "source": "requirement",
+      "text": "Pick quantity bounded by free stock"
+    },
+    {
+      "kind": "state_dependent_operation",
+      "between": [
+        "reserve_doc",
+        "pick_submit"
+      ],
+      "source": "requirement",
+      "text": "Release reserves stock"
+    }
+  ]
+}

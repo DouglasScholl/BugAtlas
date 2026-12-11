@@ -1,0 +1,127 @@
+{
+  "id": "res-marlowe-archive-search",
+  "split": "reserved",
+  "title": "Marlowe Records archive search (read access)",
+  "functional_context": "Marlowe Records is a fictional regional newspaper archive where researchers search digitised articles by keyword, date range and section. Searching is the only thing most visitors do, and a missed article means a researcher concludes a story was never printed.",
+  "objective": "Explore keyword search and result filtering in the Marlowe Records archive using read access.",
+  "scope": {
+    "statement": "You may search the Marlowe Records archive, filter and sort results, page through them and open article records. Do not export, download or modify documents.",
+    "environment": "Marlowe Records public archive preview",
+    "targets": [
+      {
+        "label": "Archive",
+        "allow": [
+          {
+            "component": "search_field",
+            "operations": [
+              "search"
+            ]
+          },
+          {
+            "component": "data_table",
+            "operations": [
+              "read",
+              "filter",
+              "sort"
+            ]
+          },
+          {
+            "component": "pagination",
+            "operations": [
+              "navigate"
+            ]
+          }
+        ],
+        "discover_conditions": true
+      }
+    ],
+    "restrictions": [
+      {
+        "text": "Do not export, download or modify documents",
+        "excluded_operations": [
+          "export",
+          "download",
+          "update"
+        ]
+      }
+    ]
+  },
+  "observations": [
+    {
+      "text": "Keyword search box returns articles with headline, date and section",
+      "component": "search_field",
+      "operation": "search",
+      "key": "kw_search",
+      "evidence": [
+        "search.png"
+      ]
+    },
+    {
+      "text": "Archive help: phrase search with quotes matches the exact phrase",
+      "component": "search_field",
+      "operation": "search",
+      "key": "phrase_rule",
+      "source": "requirement"
+    },
+    {
+      "text": "Archive help: date range filter includes both start and end dates",
+      "component": "data_table",
+      "operation": "filter",
+      "key": "date_rule",
+      "source": "requirement",
+      "condition": "boundary_values"
+    },
+    {
+      "text": "Results show a total count above the list",
+      "component": "data_table",
+      "operation": "read",
+      "key": "count"
+    },
+    {
+      "text": "Results paginate 25 per page",
+      "component": "pagination",
+      "operation": "navigate",
+      "key": "paging"
+    },
+    {
+      "text": "Searching harbour fire without quotes returns 312 results",
+      "component": "search_field",
+      "operation": "search",
+      "key": "unquoted",
+      "value": "312"
+    }
+  ],
+  "relations": [
+    {
+      "kind": "dependent_attribute",
+      "between": [
+        "kw_search",
+        "date_rule"
+      ],
+      "source": "inferred",
+      "text": "Date filter narrows the keyword results",
+      "confidence": "medium"
+    },
+    {
+      "kind": "derived_calculation",
+      "between": [
+        "kw_search",
+        "count",
+        "paging"
+      ],
+      "source": "inferred",
+      "text": "Count and pages derive from the result set",
+      "confidence": "medium"
+    },
+    {
+      "kind": "dependent_attribute",
+      "between": [
+        "phrase_rule",
+        "unquoted",
+        "kw_search"
+      ],
+      "source": "requirement",
+      "text": "Quoted phrase should return a subset of the unquoted search"
+    }
+  ]
+}

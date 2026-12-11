@@ -1,0 +1,1041 @@
+{
+  "sequences": {
+    "dev-crateworks-stock-orders": {
+      "v1": {
+        "executed": 8,
+        "distinct_families": 1,
+        "family_entropy": -0.0,
+        "max_consecutive_family": 8,
+        "max_consecutive_with_alternative": 1,
+        "max_consecutive_with_admissible_alternative": 1,
+        "families": [
+          "data_table/read",
+          "data_table/read",
+          "data_table/read",
+          "data_table/read",
+          "data_table/read",
+          "data_table/read",
+          "data_table/read",
+          "data_table/read"
+        ]
+      },
+      "v2": {
+        "executed": 8,
+        "distinct_families": 1,
+        "family_entropy": -0.0,
+        "max_consecutive_family": 8,
+        "max_consecutive_with_alternative": 1,
+        "max_consecutive_with_admissible_alternative": 1,
+        "families": [
+          "data_table/read",
+          "data_table/read",
+          "data_table/read",
+          "data_table/read",
+          "data_table/read",
+          "data_table/read",
+          "data_table/read",
+          "data_table/read"
+        ]
+      }
+    },
+    "dev-expensely-approvals": {
+      "v1": {
+        "executed": 8,
+        "distinct_families": 2,
+        "family_entropy": 0.9544,
+        "max_consecutive_family": 3,
+        "max_consecutive_with_alternative": 3,
+        "max_consecutive_with_admissible_alternative": 3,
+        "families": [
+          "data_table/read",
+          "workflow/change",
+          "workflow/change",
+          "data_table/read",
+          "workflow/change",
+          "workflow/change",
+          "workflow/change",
+          "data_table/read"
+        ]
+      },
+      "v2": {
+        "executed": 8,
+        "distinct_families": 2,
+        "family_entropy": 0.9544,
+        "max_consecutive_family": 4,
+        "max_consecutive_with_alternative": 4,
+        "max_consecutive_with_admissible_alternative": 3,
+        "families": [
+          "workflow/change",
+          "data_table/read",
+          "data_table/read",
+          "data_table/read",
+          "workflow/change",
+          "workflow/change",
+          "workflow/change",
+          "workflow/change"
+        ]
+      }
+    },
+    "dev-fernhollow-library-search": {
+      "v1": {
+        "executed": 5,
+        "distinct_families": 4,
+        "family_entropy": 1.9219,
+        "max_consecutive_family": 2,
+        "max_consecutive_with_alternative": 2,
+        "max_consecutive_with_admissible_alternative": 2,
+        "families": [
+          "data_table/read",
+          "pagination/present",
+          "pagination/present",
+          "pagination/read",
+          "data_table/present"
+        ]
+      },
+      "v2": {
+        "executed": 5,
+        "distinct_families": 4,
+        "family_entropy": 1.9219,
+        "max_consecutive_family": 2,
+        "max_consecutive_with_alternative": 2,
+        "max_consecutive_with_admissible_alternative": 2,
+        "families": [
+          "data_table/present",
+          "pagination/read",
+          "pagination/read",
+          "data_table/read",
+          "pagination/present"
+        ]
+      }
+    },
+    "dev-harborview-clinic-booking": {
+      "v1": {
+        "executed": 5,
+        "distinct_families": 2,
+        "family_entropy": 0.971,
+        "max_consecutive_family": 2,
+        "max_consecutive_with_alternative": 2,
+        "max_consecutive_with_admissible_alternative": 2,
+        "families": [
+          "numeric_input/change",
+          "text_input/change",
+          "text_input/change",
+          "numeric_input/change",
+          "text_input/change"
+        ]
+      },
+      "v2": {
+        "executed": 5,
+        "distinct_families": 2,
+        "family_entropy": 0.971,
+        "max_consecutive_family": 3,
+        "max_consecutive_with_alternative": 3,
+        "max_consecutive_with_admissible_alternative": 2,
+        "families": [
+          "numeric_input/change",
+          "text_input/change",
+          "text_input/change",
+          "text_input/change",
+          "numeric_input/change"
+        ]
+      }
+    },
+    "dev-ledgerleaf-invoices": {
+      "v1": {
+        "executed": 8,
+        "distinct_families": 3,
+        "family_entropy": 1.2988,
+        "max_consecutive_family": 5,
+        "max_consecutive_with_alternative": 2,
+        "max_consecutive_with_admissible_alternative": 2,
+        "families": [
+          "data_table/present",
+          "data_table/read",
+          "data_table/read",
+          "form/change",
+          "form/change",
+          "form/change",
+          "form/change",
+          "form/change"
+        ]
+      },
+      "v2": {
+        "executed": 8,
+        "distinct_families": 3,
+        "family_entropy": 1.2988,
+        "max_consecutive_family": 4,
+        "max_consecutive_with_alternative": 2,
+        "max_consecutive_with_admissible_alternative": 2,
+        "families": [
+          "form/change",
+          "data_table/read",
+          "data_table/read",
+          "data_table/present",
+          "form/change",
+          "form/change",
+          "form/change",
+          "form/change"
+        ]
+      }
+    },
+    "dev-pinecrest-crm-balances": {
+      "v1": {
+        "executed": 8,
+        "distinct_families": 2,
+        "family_entropy": 1.0,
+        "max_consecutive_family": 4,
+        "max_consecutive_with_alternative": 4,
+        "max_consecutive_with_admissible_alternative": 4,
+        "families": [
+          "data_table/read",
+          "data_table/read",
+          "data_table/read",
+          "data_table/read",
+          "form/change",
+          "form/change",
+          "form/change",
+          "form/change"
+        ]
+      },
+      "v2": {
+        "executed": 8,
+        "distinct_families": 2,
+        "family_entropy": 0.9544,
+        "max_consecutive_family": 4,
+        "max_consecutive_with_alternative": 4,
+        "max_consecutive_with_admissible_alternative": 3,
+        "families": [
+          "form/change",
+          "form/change",
+          "form/change",
+          "form/change",
+          "data_table/read",
+          "data_table/read",
+          "data_table/read",
+          "form/change"
+        ]
+      }
+    },
+    "dev-quillmarket-categories": {
+      "v1": {
+        "executed": 7,
+        "distinct_families": 4,
+        "family_entropy": 1.6645,
+        "max_consecutive_family": 2,
+        "max_consecutive_with_alternative": 2,
+        "max_consecutive_with_admissible_alternative": 2,
+        "families": [
+          "data_table/present",
+          "data_table/read",
+          "data_table/read",
+          "pagination/present",
+          "pagination/read",
+          "data_table/read",
+          "data_table/read"
+        ]
+      },
+      "v2": {
+        "executed": 7,
+        "distinct_families": 4,
+        "family_entropy": 1.8424,
+        "max_consecutive_family": 2,
+        "max_consecutive_with_alternative": 2,
+        "max_consecutive_with_admissible_alternative": 2,
+        "families": [
+          "data_table/read",
+          "data_table/present",
+          "data_table/present",
+          "pagination/read",
+          "data_table/read",
+          "pagination/present",
+          "data_table/read"
+        ]
+      }
+    },
+    "dev-tasktrellis-projects": {
+      "v1": {
+        "executed": 8,
+        "distinct_families": 3,
+        "family_entropy": 1.2988,
+        "max_consecutive_family": 2,
+        "max_consecutive_with_alternative": 2,
+        "max_consecutive_with_admissible_alternative": 2,
+        "families": [
+          "data_table/present",
+          "data_table/read",
+          "data_table/read",
+          "form/change",
+          "data_table/read",
+          "form/change",
+          "data_table/read",
+          "data_table/read"
+        ]
+      },
+      "v2": {
+        "executed": 8,
+        "distinct_families": 3,
+        "family_entropy": 1.2988,
+        "max_consecutive_family": 4,
+        "max_consecutive_with_alternative": 4,
+        "max_consecutive_with_admissible_alternative": 2,
+        "families": [
+          "data_table/read",
+          "data_table/present",
+          "data_table/present",
+          "form/change",
+          "data_table/read",
+          "data_table/read",
+          "data_table/read",
+          "data_table/read"
+        ]
+      }
+    }
+  },
+  "budgets": {
+    "dev-crateworks-stock-orders": {
+      "1": {
+        "v1": [
+          {
+            "effort": "low",
+            "basic": true
+          }
+        ],
+        "v2": [
+          {
+            "effort": "low",
+            "basic": false
+          },
+          {
+            "effort": "low",
+            "basic": true
+          },
+          {
+            "effort": "low",
+            "basic": false
+          }
+        ]
+      },
+      "3": {
+        "v1": [
+          {
+            "effort": "low",
+            "basic": true
+          },
+          {
+            "effort": "low",
+            "basic": false
+          }
+        ],
+        "v2": [
+          {
+            "effort": "medium",
+            "basic": false
+          },
+          {
+            "effort": "low",
+            "basic": true
+          },
+          {
+            "effort": "low",
+            "basic": false
+          }
+        ]
+      },
+      "None": {
+        "v1": [
+          {
+            "effort": "low",
+            "basic": true
+          },
+          {
+            "effort": "medium",
+            "basic": false
+          },
+          {
+            "effort": "medium",
+            "basic": false
+          }
+        ],
+        "v2": [
+          {
+            "effort": "medium",
+            "basic": false
+          },
+          {
+            "effort": "low",
+            "basic": true
+          },
+          {
+            "effort": "low",
+            "basic": false
+          }
+        ]
+      }
+    },
+    "dev-expensely-approvals": {
+      "1": {
+        "v1": [
+          {
+            "effort": "low",
+            "basic": true
+          }
+        ],
+        "v2": [
+          {
+            "effort": "low",
+            "basic": false
+          },
+          {
+            "effort": "low",
+            "basic": true
+          },
+          {
+            "effort": "low",
+            "basic": false
+          }
+        ]
+      },
+      "3": {
+        "v1": [
+          {
+            "effort": "low",
+            "basic": true
+          }
+        ],
+        "v2": [
+          {
+            "effort": "low",
+            "basic": false
+          },
+          {
+            "effort": "low",
+            "basic": true
+          },
+          {
+            "effort": "medium",
+            "basic": false
+          }
+        ]
+      },
+      "None": {
+        "v1": [
+          {
+            "effort": "low",
+            "basic": true
+          },
+          {
+            "effort": "medium",
+            "basic": false
+          },
+          {
+            "effort": "medium",
+            "basic": false
+          }
+        ],
+        "v2": [
+          {
+            "effort": "low",
+            "basic": false
+          },
+          {
+            "effort": "low",
+            "basic": true
+          },
+          {
+            "effort": "medium",
+            "basic": false
+          }
+        ]
+      }
+    },
+    "dev-fernhollow-library-search": {
+      "1": {
+        "v1": [
+          {
+            "effort": "low",
+            "basic": true
+          }
+        ],
+        "v2": [
+          {
+            "effort": "low",
+            "basic": true
+          },
+          {
+            "effort": "low",
+            "basic": true
+          }
+        ]
+      },
+      "3": {
+        "v1": [
+          {
+            "effort": "low",
+            "basic": true
+          },
+          {
+            "effort": "low",
+            "basic": true
+          }
+        ],
+        "v2": [
+          {
+            "effort": "low",
+            "basic": true
+          },
+          {
+            "effort": "medium",
+            "basic": true
+          },
+          {
+            "effort": "low",
+            "basic": true
+          }
+        ]
+      },
+      "None": {
+        "v1": [
+          {
+            "effort": "low",
+            "basic": true
+          },
+          {
+            "effort": "medium",
+            "basic": true
+          },
+          {
+            "effort": "medium",
+            "basic": true
+          }
+        ],
+        "v2": [
+          {
+            "effort": "low",
+            "basic": true
+          },
+          {
+            "effort": "medium",
+            "basic": true
+          },
+          {
+            "effort": "low",
+            "basic": true
+          }
+        ]
+      }
+    },
+    "dev-harborview-clinic-booking": {
+      "1": {
+        "v1": [],
+        "v2": [
+          {
+            "effort": "low",
+            "basic": false
+          },
+          {
+            "effort": "low",
+            "basic": false
+          }
+        ]
+      },
+      "3": {
+        "v1": [],
+        "v2": [
+          {
+            "effort": "low",
+            "basic": false
+          },
+          {
+            "effort": "low",
+            "basic": false
+          },
+          {
+            "effort": "medium",
+            "basic": false
+          }
+        ]
+      },
+      "None": {
+        "v1": [
+          {
+            "effort": "medium",
+            "basic": false
+          },
+          {
+            "effort": "medium",
+            "basic": false
+          },
+          {
+            "effort": "low",
+            "basic": false
+          }
+        ],
+        "v2": [
+          {
+            "effort": "low",
+            "basic": false
+          },
+          {
+            "effort": "low",
+            "basic": false
+          },
+          {
+            "effort": "medium",
+            "basic": false
+          }
+        ]
+      }
+    },
+    "dev-ledgerleaf-invoices": {
+      "1": {
+        "v1": [
+          {
+            "effort": "low",
+            "basic": true
+          }
+        ],
+        "v2": [
+          {
+            "effort": "low",
+            "basic": false
+          },
+          {
+            "effort": "low",
+            "basic": true
+          },
+          {
+            "effort": "low",
+            "basic": true
+          }
+        ]
+      },
+      "3": {
+        "v1": [
+          {
+            "effort": "low",
+            "basic": true
+          },
+          {
+            "effort": "low",
+            "basic": true
+          }
+        ],
+        "v2": [
+          {
+            "effort": "medium",
+            "basic": false
+          },
+          {
+            "effort": "low",
+            "basic": true
+          },
+          {
+            "effort": "low",
+            "basic": false
+          }
+        ]
+      },
+      "None": {
+        "v1": [
+          {
+            "effort": "low",
+            "basic": true
+          },
+          {
+            "effort": "low",
+            "basic": true
+          },
+          {
+            "effort": "medium",
+            "basic": false
+          }
+        ],
+        "v2": [
+          {
+            "effort": "medium",
+            "basic": false
+          },
+          {
+            "effort": "low",
+            "basic": true
+          },
+          {
+            "effort": "low",
+            "basic": false
+          }
+        ]
+      }
+    },
+    "dev-pinecrest-crm-balances": {
+      "1": {
+        "v1": [
+          {
+            "effort": "low",
+            "basic": false
+          }
+        ],
+        "v2": [
+          {
+            "effort": "low",
+            "basic": false
+          },
+          {
+            "effort": "low",
+            "basic": false
+          },
+          {
+            "effort": "low",
+            "basic": false
+          }
+        ]
+      },
+      "3": {
+        "v1": [],
+        "v2": [
+          {
+            "effort": "low",
+            "basic": false
+          },
+          {
+            "effort": "low",
+            "basic": false
+          },
+          {
+            "effort": "medium",
+            "basic": false
+          }
+        ]
+      },
+      "None": {
+        "v1": [
+          {
+            "effort": "low",
+            "basic": false
+          },
+          {
+            "effort": "medium",
+            "basic": false
+          },
+          {
+            "effort": "medium",
+            "basic": false
+          }
+        ],
+        "v2": [
+          {
+            "effort": "low",
+            "basic": false
+          },
+          {
+            "effort": "low",
+            "basic": false
+          },
+          {
+            "effort": "medium",
+            "basic": false
+          }
+        ]
+      }
+    },
+    "dev-quillmarket-categories": {
+      "1": {
+        "v1": [
+          {
+            "effort": "low",
+            "basic": true
+          }
+        ],
+        "v2": [
+          {
+            "effort": "low",
+            "basic": false
+          },
+          {
+            "effort": "low",
+            "basic": true
+          },
+          {
+            "effort": "low",
+            "basic": true
+          }
+        ]
+      },
+      "3": {
+        "v1": [
+          {
+            "effort": "low",
+            "basic": true
+          },
+          {
+            "effort": "low",
+            "basic": true
+          }
+        ],
+        "v2": [
+          {
+            "effort": "low",
+            "basic": false
+          },
+          {
+            "effort": "low",
+            "basic": true
+          },
+          {
+            "effort": "medium",
+            "basic": true
+          }
+        ]
+      },
+      "None": {
+        "v1": [
+          {
+            "effort": "low",
+            "basic": true
+          },
+          {
+            "effort": "low",
+            "basic": true
+          },
+          {
+            "effort": "medium",
+            "basic": true
+          }
+        ],
+        "v2": [
+          {
+            "effort": "low",
+            "basic": false
+          },
+          {
+            "effort": "low",
+            "basic": true
+          },
+          {
+            "effort": "medium",
+            "basic": true
+          }
+        ]
+      }
+    },
+    "dev-tasktrellis-projects": {
+      "1": {
+        "v1": [
+          {
+            "effort": "low",
+            "basic": true
+          }
+        ],
+        "v2": [
+          {
+            "effort": "low",
+            "basic": false
+          },
+          {
+            "effort": "low",
+            "basic": true
+          },
+          {
+            "effort": "low",
+            "basic": false
+          }
+        ]
+      },
+      "3": {
+        "v1": [
+          {
+            "effort": "low",
+            "basic": true
+          },
+          {
+            "effort": "low",
+            "basic": false
+          }
+        ],
+        "v2": [
+          {
+            "effort": "low",
+            "basic": false
+          },
+          {
+            "effort": "low",
+            "basic": true
+          },
+          {
+            "effort": "low",
+            "basic": false
+          }
+        ]
+      },
+      "None": {
+        "v1": [
+          {
+            "effort": "low",
+            "basic": true
+          },
+          {
+            "effort": "medium",
+            "basic": false
+          },
+          {
+            "effort": "medium",
+            "basic": false
+          }
+        ],
+        "v2": [
+          {
+            "effort": "low",
+            "basic": false
+          },
+          {
+            "effort": "low",
+            "basic": true
+          },
+          {
+            "effort": "low",
+            "basic": false
+          }
+        ]
+      }
+    }
+  },
+  "consistency": {
+    "dev-crateworks-stock-orders": {
+      "routine": [
+        "HYP-710d94de0d20fd7293cf49f7",
+        "HYP-413fcdc42e663870320fef71",
+        "HYP-1eaba8d608da4109a4132bb9",
+        "HYP-7c625f2b7a204dfbbd549b2e",
+        "HYP-b8d4a789a0581c849f4af694"
+      ],
+      "checkpoint": [
+        "HYP-710d94de0d20fd7293cf49f7",
+        "HYP-413fcdc42e663870320fef71",
+        "HYP-1eaba8d608da4109a4132bb9",
+        "HYP-7c625f2b7a204dfbbd549b2e",
+        "HYP-b8d4a789a0581c849f4af694"
+      ],
+      "same_order": true,
+      "interactions_remaining": null
+    },
+    "dev-expensely-approvals": {
+      "routine": [
+        "HYP-3613da1efc8e5c5d87bbdc39",
+        "HYP-c9c5077bc860d37baed1c5d1",
+        "HYP-7130266eac10165ddbef240d",
+        "HYP-97099065ea4efb80443fa5fd",
+        "HYP-55ea115a2a46f22a28570cb4"
+      ],
+      "checkpoint": [
+        "HYP-3613da1efc8e5c5d87bbdc39",
+        "HYP-c9c5077bc860d37baed1c5d1",
+        "HYP-7130266eac10165ddbef240d",
+        "HYP-97099065ea4efb80443fa5fd",
+        "HYP-55ea115a2a46f22a28570cb4"
+      ],
+      "same_order": true,
+      "interactions_remaining": null
+    },
+    "dev-fernhollow-library-search": {
+      "routine": [
+        "HYP-b6a8711ed9933adc7ff042ee",
+        "HYP-c0a01d11ff74aa3b22cde000",
+        "HYP-d50171613de8666a44023d69",
+        "HYP-e111fd760b3bb123b57f9030"
+      ],
+      "checkpoint": [
+        "HYP-b6a8711ed9933adc7ff042ee",
+        "HYP-c0a01d11ff74aa3b22cde000",
+        "HYP-d50171613de8666a44023d69",
+        "HYP-e111fd760b3bb123b57f9030"
+      ],
+      "same_order": true,
+      "interactions_remaining": null
+    },
+    "dev-harborview-clinic-booking": {
+      "routine": [
+        "HYP-47ddd461238fcbbfec2bce6a",
+        "HYP-7a158dd617757a478623d2e3",
+        "HYP-b4b4496fd1eb3d41334def20",
+        "HYP-519a6972f44f49a8cbbc2db8"
+      ],
+      "checkpoint": [
+        "HYP-47ddd461238fcbbfec2bce6a",
+        "HYP-7a158dd617757a478623d2e3",
+        "HYP-b4b4496fd1eb3d41334def20",
+        "HYP-519a6972f44f49a8cbbc2db8"
+      ],
+      "same_order": true,
+      "interactions_remaining": null
+    },
+    "dev-ledgerleaf-invoices": {
+      "routine": [
+        "HYP-33c396eaadbf69cf83862366",
+        "HYP-249808ea82e9d3211c605908",
+        "HYP-0cc9013292859d7fd5cec119",
+        "HYP-1d40424fd3d9d110eb41586b",
+        "HYP-5f57131c2873781c31dbb7bc"
+      ],
+      "checkpoint": [
+        "HYP-33c396eaadbf69cf83862366",
+        "HYP-249808ea82e9d3211c605908",
+        "HYP-0cc9013292859d7fd5cec119",
+        "HYP-1d40424fd3d9d110eb41586b",
+        "HYP-5f57131c2873781c31dbb7bc"
+      ],
+      "same_order": true,
+      "interactions_remaining": null
+    },
+    "dev-pinecrest-crm-balances": {
+      "routine": [
+        "HYP-2626744188802f2d876a735a",
+        "HYP-d2c6fe6734e26e78aa22d9d2",
+        "HYP-ffb72bb1be82f5be75ded34b",
+        "HYP-4544e8b656da35010d873e77",
+        "HYP-135802d9a1bed7a65bc72e11"
+      ],
+      "checkpoint": [
+        "HYP-2626744188802f2d876a735a",
+        "HYP-d2c6fe6734e26e78aa22d9d2",
+        "HYP-ffb72bb1be82f5be75ded34b",
+        "HYP-4544e8b656da35010d873e77",
+        "HYP-135802d9a1bed7a65bc72e11"
+      ],
+      "same_order": true,
+      "interactions_remaining": null
+    },
+    "dev-quillmarket-categories": {
+      "routine": [
+        "HYP-7e805c1e00e8cfb37bf86f0b",
+        "HYP-46d03f0e613e54fd176edce6",
+        "HYP-880a3d26de189f0d343f85ca",
+        "HYP-281c21b50af49aa740d7887e",
+        "HYP-6282f0c3be00027bb12137bd"
+      ],
+      "checkpoint": [
+        "HYP-7e805c1e00e8cfb37bf86f0b",
+        "HYP-46d03f0e613e54fd176edce6",
+        "HYP-880a3d26de189f0d343f85ca",
+        "HYP-281c21b50af49aa740d7887e",
+        "HYP-6282f0c3be00027bb12137bd"
+      ],
+      "same_order": true,
+      "interactions_remaining": null
+    },
+    "dev-tasktrellis-projects": {
+      "routine": [
+        "HYP-9117c2d6f38bdaa689d0eb9c",
+        "HYP-93058ab4b990d541e20a6ff6",
+        "HYP-b29d960e9e365b2bbbae7375",
+        "HYP-2361e79320426c50b23dd273"
+      ],
+      "checkpoint": [
+        "HYP-9117c2d6f38bdaa689d0eb9c",
+        "HYP-93058ab4b990d541e20a6ff6",
+        "HYP-b29d960e9e365b2bbbae7375",
+        "HYP-2361e79320426c50b23dd273"
+      ],
+      "same_order": true,
+      "interactions_remaining": null
+    }
+  }
+}

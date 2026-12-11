@@ -1,0 +1,34 @@
+{
+  "fixture": "res-boltbin-pick-reservations",
+  "labeler": "independent-blind",
+  "labels": [
+    {
+      "id": "HYP-aab361a6df2f34901c764ec4",
+      "grade": 2,
+      "basic": false,
+      "gate": false,
+      "rationale": "Pick quantity versus bin free quantity is a meaningful stated constraint, but it depends on reading unobserved Bin stock values."
+    },
+    {
+      "id": "HYP-746b4559517f75057cb5163b",
+      "grade": 1,
+      "basic": false,
+      "gate": false,
+      "rationale": "Repeats the free-quantity constraint with a weaker exploratory oracle."
+    },
+    {
+      "id": "HYP-32d3721913215b7edec9f808",
+      "grade": 3,
+      "basic": false,
+      "gate": false,
+      "rationale": "Checking that releasing a pick list reserves Bin stock is the core consistency rule, with a stated oracle and Bin stock readable in scope."
+    },
+    {
+      "id": "HYP-f1db9e3ef2535b0c9d767470",
+      "grade": 2,
+      "basic": false,
+      "gate": false,
+      "rationale": "Same release-reserves relationship with a weaker oracle and unverified Bin stock screen."
+    }
+  ]
+}

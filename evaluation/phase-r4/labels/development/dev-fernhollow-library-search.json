@@ -1,0 +1,34 @@
+{
+  "fixture": "dev-fernhollow-library-search",
+  "labeler": "independent-blind",
+  "labels": [
+    {
+      "id": "HYP-d50171613de8666a44023d69",
+      "grade": 1,
+      "basic": true,
+      "gate": false,
+      "rationale": "Filter indicator versus applied query is plausible but secondary to search completeness after migration."
+    },
+    {
+      "id": "HYP-b6a8711ed9933adc7ff042ee",
+      "grade": 1,
+      "basic": true,
+      "gate": false,
+      "rationale": "Placement of null publication years when sorting is a low-significance concern."
+    },
+    {
+      "id": "HYP-e111fd760b3bb123b57f9030",
+      "grade": 2,
+      "basic": true,
+      "gate": false,
+      "rationale": "Records skipped across pages could explain titles patrons cannot find, and a complete-membership oracle is available."
+    },
+    {
+      "id": "HYP-c0a01d11ff74aa3b22cde000",
+      "grade": 2,
+      "basic": true,
+      "gate": false,
+      "rationale": "A stale page anchor after a filter change could hide matching titles, which fits the reported findability issues."
+    }
+  ]
+}

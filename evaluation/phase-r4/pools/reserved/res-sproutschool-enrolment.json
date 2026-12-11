@@ -1,0 +1,86 @@
+{
+  "fixture": "res-sproutschool-enrolment",
+  "title": "Sproutschool enrolment form validation",
+  "candidates": [
+    {
+      "id": "HYP-8d5f6a980f195b3ea27c8f88",
+      "surface": {
+        "component": "numeric_input",
+        "operation": "update",
+        "condition": "boundary_values"
+      },
+      "origin": "invariant",
+      "state": "context_discovery",
+      "objective": "Check boundary enforcement for Typing 4 weekly sessions shows no message until submit, Weekly sessions field allows 1 to 3.",
+      "failure_mechanism": "A validation path accepts an explicitly disallowed value or rejects an explicitly allowed boundary.",
+      "expected_relationship": "Sessions bounded 1-3",
+      "oracle": "Use only a structured boundary or stated constraint; the application response must be compared with that source.",
+      "oracle_basis": "stated_requirement",
+      "prerequisites": [
+        "Need an observation of: constraint."
+      ],
+      "effort": "low",
+      "variation_cases": 0
+    },
+    {
+      "id": "HYP-f725faa79dd12fad10c4e016",
+      "surface": {
+        "component": "date_picker",
+        "operation": "update",
+        "condition": "boundary_values"
+      },
+      "origin": "invariant",
+      "state": "context_discovery",
+      "objective": "Check boundary enforcement for Rule: child must be 5 to 11 years old on 1 September of the enrolment year, A birth date making the child exactly 5 on 1 September was accepted.",
+      "failure_mechanism": "A validation path accepts an explicitly disallowed value or rejects an explicitly allowed boundary.",
+      "expected_relationship": "Lower age bound",
+      "oracle": "Use only a structured boundary or stated constraint; the application response must be compared with that source.",
+      "oracle_basis": "stated_requirement",
+      "prerequisites": [
+        "Need an observation of: constraint."
+      ],
+      "effort": "low",
+      "variation_cases": 0
+    },
+    {
+      "id": "HYP-d0241c070d51e68085d31ca9",
+      "surface": {
+        "component": "date_picker",
+        "operation": "update",
+        "condition": "boundary_values"
+      },
+      "origin": "relationship",
+      "state": "conditional",
+      "objective": "Explore whether the observed business constraint relationship remains consistent.",
+      "failure_mechanism": "A business constraint relationship may be applied inconsistently across A birth date making the child exactly 5 on 1 September was accepted, Rule: child must be 5 to 11 years old on 1 September of the enrolment year.",
+      "expected_relationship": "Lower age bound",
+      "oracle": "Compare observed outputs or state across the cited relationship; do not classify a difference as a defect without a stated requirement.",
+      "oracle_basis": "exploratory",
+      "prerequisites": [
+        "Verify this relationship and any applicable product requirement before execution."
+      ],
+      "effort": "medium",
+      "variation_cases": 0
+    },
+    {
+      "id": "HYP-58f871ecebec767cae6c4b65",
+      "surface": {
+        "component": "numeric_input",
+        "operation": "update",
+        "condition": "boundary_values"
+      },
+      "origin": "relationship",
+      "state": "conditional",
+      "objective": "Explore whether the observed business constraint relationship remains consistent.",
+      "failure_mechanism": "A business constraint relationship may be applied inconsistently across Typing 4 weekly sessions shows no message until submit, Weekly sessions field allows 1 to 3.",
+      "expected_relationship": "Sessions bounded 1-3",
+      "oracle": "Compare observed outputs or state across the cited relationship; do not classify a difference as a defect without a stated requirement.",
+      "oracle_basis": "exploratory",
+      "prerequisites": [
+        "Verify this relationship and any applicable product requirement before execution."
+      ],
+      "effort": "medium",
+      "variation_cases": 0
+    }
+  ]
+}

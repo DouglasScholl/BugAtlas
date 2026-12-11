@@ -1,0 +1,126 @@
+{
+  "fixture": "res-permitpath-applications",
+  "title": "Permitpath: building-permit application decisions",
+  "candidates": [
+    {
+      "id": "HYP-f15d4e1ac29266463ab120ec",
+      "surface": {
+        "component": "workflow",
+        "operation": "approve",
+        "condition": null
+      },
+      "origin": "relationship",
+      "state": "conditional",
+      "objective": "Explore whether the observed state dependent operation relationship remains consistent.",
+      "failure_mechanism": "A state dependent operation relationship may be applied inconsistently across Clerk approved an application and status became Approved, Rule: approve and reject are available to clerks on Under review applications.",
+      "expected_relationship": "Approval from Under review",
+      "oracle": "Compare observed outputs or state across the cited relationship; do not classify a difference as a defect without a stated requirement.",
+      "oracle_basis": "exploratory",
+      "prerequisites": [
+        "Verify this relationship and any applicable product requirement before execution."
+      ],
+      "effort": "medium",
+      "variation_cases": 1
+    },
+    {
+      "id": "HYP-5fb163ee1a24b53fe8ea7724",
+      "surface": {
+        "component": "workflow",
+        "operation": "reject",
+        "condition": null
+      },
+      "origin": "invariant",
+      "state": "context_discovery",
+      "objective": "Check state transitions for Rule: a rejected application can be resubmitted once with changes, Clerk rejected an application with a reason; status became Rejected.",
+      "failure_mechanism": "An operation is available or produces an outcome inconsistent with the current state rule.",
+      "expected_relationship": "Rejected applications may be resubmitted once",
+      "oracle": "Compare the attempted transition with an explicitly stated transition rule; observed transitions alone support exploratory comparison.",
+      "oracle_basis": "stated_requirement",
+      "prerequisites": [
+        "Need an observation of: transition."
+      ],
+      "effort": "low",
+      "variation_cases": 1
+    },
+    {
+      "id": "HYP-e5bfc6b6d1c093302b0687c4",
+      "surface": {
+        "component": "workflow",
+        "operation": "reject",
+        "condition": null
+      },
+      "origin": "relationship",
+      "state": "conditional",
+      "objective": "Explore whether the observed state dependent operation relationship remains consistent.",
+      "failure_mechanism": "A state dependent operation relationship may be applied inconsistently across Clerk rejected an application with a reason; status became Rejected, Rule: a rejected application can be resubmitted once with changes.",
+      "expected_relationship": "Rejected applications may be resubmitted once",
+      "oracle": "Compare observed outputs or state across the cited relationship; do not classify a difference as a defect without a stated requirement.",
+      "oracle_basis": "exploratory",
+      "prerequisites": [
+        "Verify this relationship and any applicable product requirement before execution."
+      ],
+      "effort": "medium",
+      "variation_cases": 1
+    },
+    {
+      "id": "HYP-0298d9538c55b00fd904166d",
+      "surface": {
+        "component": "workflow",
+        "operation": "cancel",
+        "condition": null
+      },
+      "origin": "relationship",
+      "state": "conditional",
+      "objective": "Explore whether the observed state dependent operation relationship remains consistent.",
+      "failure_mechanism": "A state dependent operation relationship may be applied inconsistently across Applicant account still shows a Withdraw (cancel) button on an Approved application, Rule: applicants may cancel while Under review; decided applications cannot be cancelled.",
+      "expected_relationship": "Withdraw should be unavailable after a decision",
+      "oracle": "Compare observed outputs or state across the cited relationship; do not classify a difference as a defect without a stated requirement.",
+      "oracle_basis": "exploratory",
+      "prerequisites": [
+        "Verify this relationship and any applicable product requirement before execution."
+      ],
+      "effort": "medium",
+      "variation_cases": 1
+    },
+    {
+      "id": "HYP-b06a00530859081187ba0485",
+      "surface": {
+        "component": "workflow",
+        "operation": "cancel",
+        "condition": null
+      },
+      "origin": "invariant",
+      "state": "context_discovery",
+      "objective": "Check state transitions for Rule: applicants may cancel while Under review; decided applications cannot be cancelled, Applicant account still shows a Withdraw (cancel) button on an Approved application.",
+      "failure_mechanism": "An operation is available or produces an outcome inconsistent with the current state rule.",
+      "expected_relationship": "Withdraw should be unavailable after a decision",
+      "oracle": "Compare the attempted transition with an explicitly stated transition rule; observed transitions alone support exploratory comparison.",
+      "oracle_basis": "stated_requirement",
+      "prerequisites": [
+        "Need an observation of: transition."
+      ],
+      "effort": "low",
+      "variation_cases": 1
+    },
+    {
+      "id": "HYP-62937f76103d8f3271bca7d1",
+      "surface": {
+        "component": "workflow",
+        "operation": "approve",
+        "condition": null
+      },
+      "origin": "invariant",
+      "state": "context_discovery",
+      "objective": "Check state transitions for Rule: approve and reject are available to clerks on Under review applications, Clerk approved an application and status became Approved.",
+      "failure_mechanism": "An operation is available or produces an outcome inconsistent with the current state rule.",
+      "expected_relationship": "Approval from Under review",
+      "oracle": "Compare the attempted transition with an explicitly stated transition rule; observed transitions alone support exploratory comparison.",
+      "oracle_basis": "stated_requirement",
+      "prerequisites": [
+        "Need an observation of: transition."
+      ],
+      "effort": "low",
+      "variation_cases": 1
+    }
+  ]
+}

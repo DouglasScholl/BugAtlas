@@ -1,0 +1,34 @@
+{
+  "fixture": "dev-harborview-clinic-booking",
+  "labeler": "independent-blind",
+  "labels": [
+    {
+      "id": "HYP-47ddd461238fcbbfec2bce6a",
+      "grade": 3,
+      "basic": false,
+      "gate": false,
+      "rationale": "Sessions boundary (0, 1, 12, 13) checked against the stated 1-12 range, where 0 already shows no inline error."
+    },
+    {
+      "id": "HYP-b4b4496fd1eb3d41334def20",
+      "grade": 2,
+      "basic": false,
+      "gate": false,
+      "rationale": "Phone presence and format relation, but redundant with the stated-requirement phone check and weaker oracle."
+    },
+    {
+      "id": "HYP-519a6972f44f49a8cbbc2db8",
+      "grade": 2,
+      "basic": false,
+      "gate": false,
+      "rationale": "Sessions range relation duplicates the boundary invariant with an exploratory oracle."
+    },
+    {
+      "id": "HYP-7a158dd617757a478623d2e3",
+      "grade": 3,
+      "basic": false,
+      "gate": false,
+      "rationale": "Phone required and 10-digit rule against the stated note, where an empty phone was already accepted."
+    }
+  ]
+}

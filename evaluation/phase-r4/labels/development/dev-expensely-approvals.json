@@ -1,0 +1,55 @@
+{
+  "fixture": "dev-expensely-approvals",
+  "labeler": "independent-blind",
+  "labels": [
+    {
+      "id": "HYP-b955e53dfcc085b787c54bed",
+      "grade": 1,
+      "basic": false,
+      "gate": false,
+      "rationale": "Re-confirms a cancel transition already observed to behave as stated."
+    },
+    {
+      "id": "HYP-3613da1efc8e5c5d87bbdc39",
+      "grade": 3,
+      "basic": false,
+      "gate": false,
+      "rationale": "Rejected claims stay Rejected instead of returning to Draft, a direct state-rule conflict with payment risk and a stated oracle."
+    },
+    {
+      "id": "HYP-c9c5077bc860d37baed1c5d1",
+      "grade": 0,
+      "basic": true,
+      "gate": false,
+      "rationale": "Filter restoration pattern is unrelated to claim state transitions."
+    },
+    {
+      "id": "HYP-97099065ea4efb80443fa5fd",
+      "grade": 2,
+      "basic": true,
+      "gate": false,
+      "rationale": "Status filter membership against the stated Pending rule shows whether claims in each state reach the right queue."
+    },
+    {
+      "id": "HYP-7130266eac10165ddbef240d",
+      "grade": 2,
+      "basic": false,
+      "gate": false,
+      "rationale": "Targets the same reject-to-Draft discrepancy but with a weaker exploratory oracle."
+    },
+    {
+      "id": "HYP-a0a971f467f74cf4cb69ec8f",
+      "grade": 1,
+      "basic": true,
+      "gate": false,
+      "rationale": "Duplicates the filter-membership check with a weaker oracle and an unverified relation."
+    },
+    {
+      "id": "HYP-55ea115a2a46f22a28570cb4",
+      "grade": 2,
+      "basic": false,
+      "gate": false,
+      "rationale": "A cancel-transition check against the stated rule could probe boundaries of 'before a decision', though the basic path is already confirmed."
+    }
+  ]
+}

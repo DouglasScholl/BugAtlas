@@ -302,6 +302,13 @@ def evaluate_group(cases: list[dict[str, object]]) -> dict[str, object]:
                     {"low": 1, "medium": 3, "high": 6}.get(item.effort, 3)
                     for item in adaptive.candidates
                 ),
+                "max_candidate_units": max(
+                    (
+                        {"low": 1, "medium": 3, "high": 6}.get(item.effort, 3)
+                        for item in adaptive.candidates
+                    ),
+                    default=0,
+                ),
                 "serialized_static_bytes": serialized_static,
                 "serialized_adaptive_bytes": serialized_adaptive,
                 "adaptive_latency_ms": round(latency_ms, 4),
@@ -315,8 +322,21 @@ def evaluate_group(cases: list[dict[str, object]]) -> dict[str, object]:
         "adaptive_recommendation_redundancy": sum(
             row["adaptive_repeats_completed_candidate"] for row in rows
         ),
+        # The shortlist offers alternatives; since R4 each candidate must fit
+        # the remaining budget on its own (ADR 0041).
         "adaptive_budget_violations": sum(
+            row["max_candidate_units"] > row["budget_units"] for row in rows
+        ),
+        # Informational: the pre-R4 cumulative reading of the same shortlist.
+        "shortlist_total_exceeds_budget": sum(
             row["estimated_selected_units"] > row["budget_units"] for row in rows
+        ),
+        "median_adaptive_bytes_per_candidate": int(
+            statistics.median(
+                row["serialized_adaptive_bytes"]
+                / max(1, row["adaptive_candidate_count"])
+                for row in rows
+            )
         ),
         "median_adaptive_latency_ms": round(
             statistics.median(row["adaptive_latency_ms"] for row in rows), 4

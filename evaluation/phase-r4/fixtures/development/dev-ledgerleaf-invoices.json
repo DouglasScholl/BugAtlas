@@ -1,0 +1,223 @@
+{
+  "id": "dev-ledgerleaf-invoices",
+  "split": "development",
+  "title": "Ledgerleaf invoice editor: line totals, discounts and tax",
+  "functional_context": "Ledgerleaf is a fictional invoicing tool used by small craft studios to bill their customers. An invoice has lines with quantity, unit price and a line discount, an invoice-level coupon, and a regional tax applied to the discounted subtotal. Studio owners rely on the totals being exactly right because the PDF is sent unchanged to customers.",
+  "objective": "Explore how Ledgerleaf calculates invoice line totals, discounts, tax and the grand total while editing draft invoices.",
+  "scope": {
+    "statement": "You may test the Invoices area of the Ledgerleaf staging copy: list, filter and sort invoices, create draft invoices and edit their lines. Do not delete invoices.",
+    "environment": "Ledgerleaf staging (fictional data)",
+    "targets": [
+      {
+        "label": "Invoices",
+        "allow": [
+          {
+            "component": "data_table",
+            "operations": [
+              "read",
+              "filter",
+              "sort"
+            ]
+          },
+          {
+            "component": "form",
+            "operations": [
+              "create",
+              "update"
+            ]
+          },
+          {
+            "component": "numeric_input",
+            "operations": [
+              "update"
+            ]
+          }
+        ],
+        "discover_conditions": true
+      }
+    ],
+    "restrictions": [
+      {
+        "text": "Do not delete invoices",
+        "excluded_operations": [
+          "delete"
+        ]
+      }
+    ]
+  },
+  "context": "Draft invoices for the fictional studio Copperwren Pottery; currency is a fictional credit unit with two decimals.",
+  "observations": [
+    "The invoice list shows number, customer, status, issue date and grand total, 25 rows per page",
+    {
+      "text": "Line total is shown as quantity x unit price minus the line discount percentage",
+      "component": "form",
+      "operation": "update",
+      "key": "line_total",
+      "evidence": [
+        "line-editor.png"
+      ],
+      "values": [
+        "3",
+        "12.50",
+        "10%"
+      ],
+      "value": "33.75"
+    },
+    {
+      "text": "Editing quantity in the numeric field recalculates the line total immediately",
+      "component": "numeric_input",
+      "operation": "update",
+      "key": "qty_edit",
+      "evidence": [
+        "qty-edit.png"
+      ]
+    },
+    {
+      "text": "Invoice subtotal is the sum of line totals after line discounts",
+      "component": "form",
+      "operation": "update",
+      "key": "subtotal",
+      "evidence": [
+        "totals-panel.png"
+      ],
+      "value": "141.20"
+    },
+    {
+      "text": "Help text: the coupon is applied to the subtotal before tax",
+      "component": "form",
+      "operation": "update",
+      "key": "coupon_rule",
+      "source": "requirement"
+    },
+    {
+      "text": "Help text: regional tax of 8.5% applies to the subtotal after the coupon, rounded half up to two decimals",
+      "component": "form",
+      "operation": "update",
+      "key": "tax_rule",
+      "source": "requirement"
+    },
+    {
+      "text": "Tax shown for a 141.20 subtotal with a 10.00 coupon is 11.15",
+      "component": "form",
+      "operation": "update",
+      "key": "tax_value",
+      "evidence": [
+        "totals-panel.png"
+      ],
+      "value": "11.15"
+    },
+    {
+      "text": "Grand total equals subtotal minus coupon plus tax",
+      "component": "form",
+      "operation": "update",
+      "key": "grand_total",
+      "evidence": [
+        "totals-panel.png"
+      ],
+      "value": "142.35"
+    },
+    {
+      "text": "The list column Grand total for the same draft shows 142.35",
+      "component": "data_table",
+      "operation": "read",
+      "key": "list_total",
+      "evidence": [
+        "invoice-list.png"
+      ]
+    },
+    {
+      "text": "Sorting the list by grand total orders rows numerically",
+      "component": "data_table",
+      "operation": "sort",
+      "key": "sort_total",
+      "evidence": [
+        "invoice-list.png"
+      ]
+    },
+    {
+      "text": "Filtering by status Draft shows draft invoices",
+      "component": "data_table",
+      "operation": "filter",
+      "key": "filter_draft"
+    },
+    {
+      "text": "Line discount field accepts values from 0 to 100",
+      "component": "numeric_input",
+      "operation": "update",
+      "key": "discount_range",
+      "condition": "boundary_values",
+      "source": "requirement"
+    },
+    {
+      "text": "Creating a new draft opens an empty invoice with one blank line",
+      "component": "form",
+      "operation": "create",
+      "key": "new_draft",
+      "evidence": [
+        "new-draft.png"
+      ]
+    }
+  ],
+  "relations": [
+    {
+      "kind": "derived_calculation",
+      "between": [
+        "line_total",
+        "subtotal"
+      ],
+      "source": "observed",
+      "text": "Subtotal sums line totals"
+    },
+    {
+      "kind": "derived_calculation",
+      "between": [
+        "subtotal",
+        "coupon_rule",
+        "tax_rule",
+        "tax_value"
+      ],
+      "source": "requirement",
+      "text": "Tax derives from subtotal minus coupon"
+    },
+    {
+      "kind": "derived_calculation",
+      "between": [
+        "subtotal",
+        "tax_value",
+        "grand_total"
+      ],
+      "source": "observed",
+      "text": "Grand total derives from subtotal, coupon and tax"
+    },
+    {
+      "kind": "shared_data",
+      "between": [
+        "grand_total",
+        "list_total"
+      ],
+      "source": "observed",
+      "text": "Same grand total shown in editor and list"
+    },
+    {
+      "kind": "dependent_attribute",
+      "between": [
+        "qty_edit",
+        "line_total"
+      ],
+      "source": "observed",
+      "text": "Quantity changes drive the line total"
+    },
+    {
+      "kind": "business_constraint",
+      "between": [
+        "discount_range",
+        "line_total"
+      ],
+      "source": "requirement",
+      "text": "Line discount is bounded 0-100%"
+    }
+  ],
+  "effort": {
+    "investigations": 6
+  }
+}

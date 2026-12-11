@@ -1,0 +1,126 @@
+{
+  "fixture": "res-gullwing-travel-quotes",
+  "title": "Gullwing Travel: quote cart and booking summary totals",
+  "candidates": [
+    {
+      "id": "HYP-c749d5d3a81235cf7a32a74c",
+      "surface": {
+        "component": "form",
+        "operation": "read",
+        "condition": null
+      },
+      "origin": "relationship",
+      "state": "conditional",
+      "objective": "Explore whether the observed derived calculation relationship remains consistent.",
+      "failure_mechanism": "A derived calculation relationship may be applied inconsistently across Booking summary shows subtotal, port fee 4.50 per passenger and total, Booking summary total shows 126.90 with the promo applied, Fare rules: port fees are added in the summary, not in the cart.",
+      "expected_relationship": "Summary adds per-passenger port fees",
+      "oracle": "Compare observed outputs or state across the cited relationship; do not classify a difference as a defect without a stated requirement.",
+      "oracle_basis": "exploratory",
+      "prerequisites": [
+        "Verify this relationship and any applicable product requirement before execution."
+      ],
+      "effort": "medium",
+      "variation_cases": 1
+    },
+    {
+      "id": "HYP-f6a595d5056053bc42427a97",
+      "surface": {
+        "component": "form",
+        "operation": "read",
+        "condition": null
+      },
+      "origin": "invariant",
+      "state": "context_discovery",
+      "objective": "Check derived value consistency for Booking summary shows subtotal, port fee 4.50 per passenger and total, Booking summary total shows 126.90 with the promo applied, Fare rules: port fees are added in the summary, not in the cart.",
+      "failure_mechanism": "A derived value uses stale, incomplete, or differently rounded inputs.",
+      "expected_relationship": "Summary adds per-passenger port fees",
+      "oracle": "Recalculate from the observed source values and the stated formula; if no formula is stated, compare only two recorded calculation paths.",
+      "oracle_basis": "stated_requirement",
+      "prerequisites": [
+        "Need an observation of: derived_value."
+      ],
+      "effort": "low",
+      "variation_cases": 1
+    },
+    {
+      "id": "HYP-787fd3ee4aec5b7d5ba26d4d",
+      "surface": {
+        "component": "text_input",
+        "operation": "update",
+        "condition": null
+      },
+      "origin": "invariant",
+      "state": "context_discovery",
+      "objective": "Check derived value consistency for After ISLE10 the cart total shows 117.90, Promo code ISLE10 gives 10% off crossings only.",
+      "failure_mechanism": "A derived value uses stale, incomplete, or differently rounded inputs.",
+      "expected_relationship": "Discount should apply to the 76.00 of crossings",
+      "oracle": "Recalculate from the observed source values and the stated formula; if no formula is stated, compare only two recorded calculation paths.",
+      "oracle_basis": "stated_requirement",
+      "prerequisites": [
+        "Need an observation of: derived_value."
+      ],
+      "effort": "low",
+      "variation_cases": 1
+    },
+    {
+      "id": "HYP-35ffbf3571213e75faa76d44",
+      "surface": {
+        "component": "shopping_cart",
+        "operation": "read",
+        "condition": null
+      },
+      "origin": "invariant",
+      "state": "context_discovery",
+      "objective": "Check derived value consistency for Cart with 2 adult crossings at 38.00 and one cabin at 55.00 shows total 131.00, Fare rules: cart total is the sum of crossing fares per passenger plus cabin prices.",
+      "failure_mechanism": "A derived value uses stale, incomplete, or differently rounded inputs.",
+      "expected_relationship": "Cart total sums lines",
+      "oracle": "Recalculate from the observed source values and the stated formula; if no formula is stated, compare only two recorded calculation paths.",
+      "oracle_basis": "stated_requirement",
+      "prerequisites": [
+        "Need an observation of: derived_value."
+      ],
+      "effort": "low",
+      "variation_cases": 1
+    },
+    {
+      "id": "HYP-15981c5ecee14594f2af5bf9",
+      "surface": {
+        "component": "text_input",
+        "operation": "update",
+        "condition": null
+      },
+      "origin": "relationship",
+      "state": "conditional",
+      "objective": "Explore whether the observed derived calculation relationship remains consistent.",
+      "failure_mechanism": "A derived calculation relationship may be applied inconsistently across After ISLE10 the cart total shows 117.90, Promo code ISLE10 gives 10% off crossings only.",
+      "expected_relationship": "Discount should apply to the 76.00 of crossings",
+      "oracle": "Compare observed outputs or state across the cited relationship; do not classify a difference as a defect without a stated requirement.",
+      "oracle_basis": "exploratory",
+      "prerequisites": [
+        "Verify this relationship and any applicable product requirement before execution."
+      ],
+      "effort": "medium",
+      "variation_cases": 1
+    },
+    {
+      "id": "HYP-718dd31b07993c44538a1622",
+      "surface": {
+        "component": "shopping_cart",
+        "operation": "read",
+        "condition": null
+      },
+      "origin": "relationship",
+      "state": "conditional",
+      "objective": "Explore whether the observed derived calculation relationship remains consistent.",
+      "failure_mechanism": "A derived calculation relationship may be applied inconsistently across Cart with 2 adult crossings at 38.00 and one cabin at 55.00 shows total 131.00, Fare rules: cart total is the sum of crossing fares per passenger plus cabin prices.",
+      "expected_relationship": "Cart total sums lines",
+      "oracle": "Compare observed outputs or state across the cited relationship; do not classify a difference as a defect without a stated requirement.",
+      "oracle_basis": "exploratory",
+      "prerequisites": [
+        "Verify this relationship and any applicable product requirement before execution."
+      ],
+      "effort": "medium",
+      "variation_cases": 1
+    }
+  ]
+}

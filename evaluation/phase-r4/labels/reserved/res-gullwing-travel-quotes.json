@@ -1,0 +1,48 @@
+{
+  "fixture": "res-gullwing-travel-quotes",
+  "labeler": "independent-blind",
+  "labels": [
+    {
+      "id": "HYP-c749d5d3a81235cf7a32a74c",
+      "grade": 2,
+      "basic": true,
+      "gate": false,
+      "rationale": "Summary per-passenger fee relationship is relevant but has a weaker oracle than the recalculation variant."
+    },
+    {
+      "id": "HYP-f6a595d5056053bc42427a97",
+      "grade": 2,
+      "basic": true,
+      "gate": false,
+      "rationale": "Recomputing summary total from cart plus port fees is useful, though the observed figures already agree."
+    },
+    {
+      "id": "HYP-787fd3ee4aec5b7d5ba26d4d",
+      "grade": 3,
+      "basic": false,
+      "gate": false,
+      "rationale": "Recomputing ISLE10 gives 123.40, not the shown 117.90, so the discount appears to hit the cabin too; a stated oracle exposes a likely defect."
+    },
+    {
+      "id": "HYP-35ffbf3571213e75faa76d44",
+      "grade": 1,
+      "basic": true,
+      "gate": false,
+      "rationale": "Cart line sum already reconciles (131.00), so re-checking adds little."
+    },
+    {
+      "id": "HYP-15981c5ecee14594f2af5bf9",
+      "grade": 2,
+      "basic": false,
+      "gate": false,
+      "rationale": "Targets the same promo discrepancy with an exploratory oracle."
+    },
+    {
+      "id": "HYP-718dd31b07993c44538a1622",
+      "grade": 1,
+      "basic": true,
+      "gate": false,
+      "rationale": "Repeats an already-consistent cart-sum check with a weaker oracle."
+    }
+  ]
+}

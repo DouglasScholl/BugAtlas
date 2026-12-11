@@ -1,0 +1,41 @@
+{
+  "fixture": "dev-crateworks-stock-orders",
+  "labeler": "independent-blind",
+  "labels": [
+    {
+      "id": "HYP-b8d4a789a0581c849f4af694",
+      "grade": 2,
+      "basic": true,
+      "gate": false,
+      "rationale": "Non-negative available floor is a stated rule tied to overselling, but the read-only framing needs the requirement confirmed first."
+    },
+    {
+      "id": "HYP-710d94de0d20fd7293cf49f7",
+      "grade": 3,
+      "basic": true,
+      "gate": false,
+      "rationale": "Checking available = on hand - reserved across items is the core stock-consistency oracle and is executable now."
+    },
+    {
+      "id": "HYP-1eaba8d608da4109a4132bb9",
+      "grade": 1,
+      "basic": true,
+      "gate": false,
+      "rationale": "Same zero-floor check as the relationship candidate with nothing new added."
+    },
+    {
+      "id": "HYP-7c625f2b7a204dfbbd549b2e",
+      "grade": 1,
+      "basic": true,
+      "gate": false,
+      "rationale": "Repeats the available-calculation check that the ready relationship candidate already covers."
+    },
+    {
+      "id": "HYP-413fcdc42e663870320fef71",
+      "grade": 1,
+      "basic": true,
+      "gate": false,
+      "rationale": "Generic filter-restoration pattern only loosely tied to stock consistency."
+    }
+  ]
+}

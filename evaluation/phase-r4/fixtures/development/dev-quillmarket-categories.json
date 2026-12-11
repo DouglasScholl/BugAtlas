@@ -1,0 +1,187 @@
+{
+  "id": "dev-quillmarket-categories",
+  "split": "development",
+  "title": "Quillmarket: product categories, item counts and filtering",
+  "functional_context": "Quillmarket is a fictional online stationery shop. Products sit in nested categories (for example Paper > Notebooks > Dotted), each category shows an item count, and shoppers filter and search the product list. Merchandisers reorganise categories often before seasonal campaigns.",
+  "objective": "Explore Quillmarket category hierarchy, category item counts and product search and filtering.",
+  "scope": {
+    "statement": "You may create and rename categories in the Quillmarket admin sandbox, and search, filter, sort and read the product list. Do not publish to the storefront.",
+    "environment": "Quillmarket admin sandbox",
+    "targets": [
+      {
+        "label": "Categories",
+        "allow": [
+          {
+            "component": "form",
+            "operations": [
+              "create",
+              "update"
+            ]
+          },
+          {
+            "component": "data_table",
+            "operations": [
+              "read"
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Products",
+        "allow": [
+          {
+            "component": "search_field",
+            "operations": [
+              "search"
+            ]
+          },
+          {
+            "component": "data_table",
+            "operations": [
+              "read",
+              "filter",
+              "sort"
+            ]
+          },
+          {
+            "component": "pagination",
+            "operations": [
+              "navigate"
+            ]
+          }
+        ],
+        "discover_conditions": true
+      }
+    ],
+    "restrictions": [
+      {
+        "text": "Do not publish to the storefront",
+        "excluded_operations": [
+          "publish"
+        ],
+        "excluded_targets": [
+          "storefront"
+        ]
+      }
+    ]
+  },
+  "observations": [
+    {
+      "text": "Category tree shows Paper > Notebooks > Dotted with count 14",
+      "component": "data_table",
+      "operation": "read",
+      "key": "cat_tree",
+      "target": "Categories",
+      "evidence": [
+        "cat-tree.png"
+      ],
+      "value": "14"
+    },
+    {
+      "text": "Parent category Notebooks shows count 31",
+      "component": "data_table",
+      "operation": "read",
+      "key": "parent_count",
+      "target": "Categories",
+      "evidence": [
+        "cat-tree.png"
+      ],
+      "value": "31"
+    },
+    {
+      "text": "Spec: a parent count includes items of all descendant categories",
+      "component": "data_table",
+      "operation": "read",
+      "key": "count_rule",
+      "target": "Categories",
+      "source": "requirement"
+    },
+    {
+      "text": "Renaming a category updates its name in the tree",
+      "component": "form",
+      "operation": "update",
+      "key": "cat_rename",
+      "target": "Categories",
+      "evidence": [
+        "rename.png"
+      ]
+    },
+    {
+      "text": "Product list filter by category Dotted shows 14 rows",
+      "component": "data_table",
+      "operation": "filter",
+      "key": "prod_filter",
+      "target": "Products",
+      "evidence": [
+        "prod-filter.png"
+      ],
+      "value": "14"
+    },
+    {
+      "text": "Search for 'dotted' returns 16 products",
+      "component": "search_field",
+      "operation": "search",
+      "key": "prod_search",
+      "target": "Products",
+      "evidence": [
+        "prod-search.png"
+      ],
+      "value": "16"
+    },
+    {
+      "text": "Product list paginates 20 per page",
+      "component": "pagination",
+      "operation": "navigate",
+      "key": "paging",
+      "target": "Products"
+    },
+    {
+      "text": "Sort by price works on the first page",
+      "component": "data_table",
+      "operation": "sort",
+      "key": "sort_price",
+      "target": "Products"
+    }
+  ],
+  "relations": [
+    {
+      "kind": "parent_child",
+      "between": [
+        "cat_tree",
+        "parent_count",
+        "count_rule"
+      ],
+      "source": "requirement",
+      "text": "Parent count aggregates children"
+    },
+    {
+      "kind": "shared_data",
+      "between": [
+        "cat_tree",
+        "prod_filter"
+      ],
+      "source": "observed",
+      "text": "Category count and filtered list should match"
+    },
+    {
+      "kind": "cross_feature_persistence",
+      "between": [
+        "cat_rename",
+        "prod_filter"
+      ],
+      "source": "inferred",
+      "text": "Renamed category should appear in the product filter",
+      "confidence": "medium"
+    },
+    {
+      "kind": "dependent_attribute",
+      "between": [
+        "prod_search",
+        "prod_filter"
+      ],
+      "source": "inferred",
+      "text": "Search and category filter combine",
+      "confidence": "low"
+    }
+  ]
+}

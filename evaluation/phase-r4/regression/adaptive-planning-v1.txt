@@ -1,0 +1,960 @@
+{
+  "schema_version": "1.0",
+  "method": "Static score ordering and the adaptive outcome-aware ranking receive the same three candidate envelopes, persisted prior outcome, variation history, newer observations, and interaction budget for each fictional case.",
+  "limitations": [
+    "Fictional authored scenarios only; no application, browser, defect, or ground-truth claim.",
+    "Development and held-out cases use disjoint IDs and distinct fictional operation labels.",
+    "Effort values are ordinal planning units, not measured execution time.",
+    "Local Python ranking latency only; no MCP or browser calls are executed by this offline script."
+  ],
+  "development": {
+    "cases": [
+      {
+        "id": "dev-record-save",
+        "static_repeats_completed_candidate": true,
+        "adaptive_repeats_completed_candidate": false,
+        "static_candidate_count": 3,
+        "adaptive_candidate_count": 2,
+        "static_variation_kinds": 3,
+        "adaptive_variation_kinds": 3,
+        "proposed_variations": 5,
+        "reported_executed_variations": 1,
+        "variation_status_counts": {
+          "passed": 1,
+          "untested": 2
+        },
+        "coverage_dimensions": {
+          "identified_feature": {
+            "numerator": 1,
+            "denominator": 1,
+            "applicability": "partial"
+          },
+          "observed_feature": {
+            "numerator": 1,
+            "denominator": 1,
+            "applicability": "partial"
+          },
+          "entity_operation": {
+            "numerator": 1,
+            "denominator": 1,
+            "applicability": "partial"
+          },
+          "functional_relationship": {
+            "numerator": 1,
+            "denominator": 1,
+            "applicability": "partial"
+          },
+          "failure_mechanism": {
+            "numerator": 1,
+            "denominator": 1,
+            "applicability": "partial"
+          },
+          "executed_variation": {
+            "numerator": 1,
+            "denominator": 3,
+            "applicability": "partial"
+          },
+          "hypothesis_evaluation": {
+            "numerator": 1,
+            "denominator": 1,
+            "applicability": "partial"
+          }
+        },
+        "budget_units": 4,
+        "estimated_selected_units": 4,
+        "max_candidate_units": 3,
+        "serialized_static_bytes": 6011,
+        "serialized_adaptive_bytes": 4454,
+        "adaptive_latency_ms": 0.144
+      },
+      {
+        "id": "dev-search-filter",
+        "static_repeats_completed_candidate": true,
+        "adaptive_repeats_completed_candidate": false,
+        "static_candidate_count": 3,
+        "adaptive_candidate_count": 2,
+        "static_variation_kinds": 3,
+        "adaptive_variation_kinds": 3,
+        "proposed_variations": 4,
+        "reported_executed_variations": 1,
+        "variation_status_counts": {
+          "untested": 2,
+          "failed": 1
+        },
+        "coverage_dimensions": {
+          "identified_feature": {
+            "numerator": 1,
+            "denominator": 1,
+            "applicability": "partial"
+          },
+          "observed_feature": {
+            "numerator": 1,
+            "denominator": 1,
+            "applicability": "partial"
+          },
+          "entity_operation": {
+            "numerator": 1,
+            "denominator": 1,
+            "applicability": "partial"
+          },
+          "functional_relationship": {
+            "numerator": 1,
+            "denominator": 1,
+            "applicability": "partial"
+          },
+          "failure_mechanism": {
+            "numerator": 1,
+            "denominator": 1,
+            "applicability": "partial"
+          },
+          "executed_variation": {
+            "numerator": 1,
+            "denominator": 3,
+            "applicability": "partial"
+          },
+          "hypothesis_evaluation": {
+            "numerator": 1,
+            "denominator": 1,
+            "applicability": "partial"
+          }
+        },
+        "budget_units": 6,
+        "estimated_selected_units": 4,
+        "max_candidate_units": 3,
+        "serialized_static_bytes": 6014,
+        "serialized_adaptive_bytes": 4433,
+        "adaptive_latency_ms": 0.0621
+      },
+      {
+        "id": "dev-workflow-transfer",
+        "static_repeats_completed_candidate": true,
+        "adaptive_repeats_completed_candidate": false,
+        "static_candidate_count": 3,
+        "adaptive_candidate_count": 1,
+        "static_variation_kinds": 3,
+        "adaptive_variation_kinds": 3,
+        "proposed_variations": 3,
+        "reported_executed_variations": 0,
+        "variation_status_counts": {
+          "proposed": 3
+        },
+        "coverage_dimensions": {
+          "identified_feature": {
+            "numerator": 1,
+            "denominator": 1,
+            "applicability": "partial"
+          },
+          "observed_feature": {
+            "numerator": 1,
+            "denominator": 1,
+            "applicability": "partial"
+          },
+          "entity_operation": {
+            "numerator": 0,
+            "denominator": 1,
+            "applicability": "partial"
+          },
+          "functional_relationship": {
+            "numerator": 0,
+            "denominator": 1,
+            "applicability": "partial"
+          },
+          "failure_mechanism": {
+            "numerator": 0,
+            "denominator": 1,
+            "applicability": "partial"
+          },
+          "executed_variation": {
+            "numerator": 0,
+            "denominator": 3,
+            "applicability": "partial"
+          },
+          "hypothesis_evaluation": {
+            "numerator": 0,
+            "denominator": 1,
+            "applicability": "partial"
+          }
+        },
+        "budget_units": 3,
+        "estimated_selected_units": 3,
+        "max_candidate_units": 3,
+        "serialized_static_bytes": 6038,
+        "serialized_adaptive_bytes": 2236,
+        "adaptive_latency_ms": 0.0749
+      },
+      {
+        "id": "dev-state-transition",
+        "static_repeats_completed_candidate": true,
+        "adaptive_repeats_completed_candidate": false,
+        "static_candidate_count": 3,
+        "adaptive_candidate_count": 1,
+        "static_variation_kinds": 3,
+        "adaptive_variation_kinds": 2,
+        "proposed_variations": 2,
+        "reported_executed_variations": 1,
+        "variation_status_counts": {
+          "inconclusive": 1,
+          "untested": 2
+        },
+        "coverage_dimensions": {
+          "identified_feature": {
+            "numerator": 1,
+            "denominator": 1,
+            "applicability": "partial"
+          },
+          "observed_feature": {
+            "numerator": 1,
+            "denominator": 1,
+            "applicability": "partial"
+          },
+          "entity_operation": {
+            "numerator": 1,
+            "denominator": 1,
+            "applicability": "partial"
+          },
+          "functional_relationship": {
+            "numerator": 1,
+            "denominator": 1,
+            "applicability": "partial"
+          },
+          "failure_mechanism": {
+            "numerator": 1,
+            "denominator": 1,
+            "applicability": "partial"
+          },
+          "executed_variation": {
+            "numerator": 1,
+            "denominator": 3,
+            "applicability": "partial"
+          },
+          "hypothesis_evaluation": {
+            "numerator": 1,
+            "denominator": 1,
+            "applicability": "partial"
+          }
+        },
+        "budget_units": 2,
+        "estimated_selected_units": 1,
+        "max_candidate_units": 1,
+        "serialized_static_bytes": 6032,
+        "serialized_adaptive_bytes": 2240,
+        "adaptive_latency_ms": 0.0421
+      },
+      {
+        "id": "dev-derived-value",
+        "static_repeats_completed_candidate": true,
+        "adaptive_repeats_completed_candidate": false,
+        "static_candidate_count": 3,
+        "adaptive_candidate_count": 2,
+        "static_variation_kinds": 3,
+        "adaptive_variation_kinds": 3,
+        "proposed_variations": 5,
+        "reported_executed_variations": 1,
+        "variation_status_counts": {
+          "untested": 2,
+          "passed": 1
+        },
+        "coverage_dimensions": {
+          "identified_feature": {
+            "numerator": 1,
+            "denominator": 1,
+            "applicability": "partial"
+          },
+          "observed_feature": {
+            "numerator": 1,
+            "denominator": 1,
+            "applicability": "partial"
+          },
+          "entity_operation": {
+            "numerator": 1,
+            "denominator": 1,
+            "applicability": "partial"
+          },
+          "functional_relationship": {
+            "numerator": 1,
+            "denominator": 1,
+            "applicability": "partial"
+          },
+          "failure_mechanism": {
+            "numerator": 1,
+            "denominator": 1,
+            "applicability": "partial"
+          },
+          "executed_variation": {
+            "numerator": 1,
+            "denominator": 3,
+            "applicability": "partial"
+          },
+          "hypothesis_evaluation": {
+            "numerator": 1,
+            "denominator": 1,
+            "applicability": "partial"
+          }
+        },
+        "budget_units": 5,
+        "estimated_selected_units": 4,
+        "max_candidate_units": 3,
+        "serialized_static_bytes": 6014,
+        "serialized_adaptive_bytes": 4466,
+        "adaptive_latency_ms": 0.0576
+      },
+      {
+        "id": "dev-equivalent-action",
+        "static_repeats_completed_candidate": true,
+        "adaptive_repeats_completed_candidate": false,
+        "static_candidate_count": 3,
+        "adaptive_candidate_count": 2,
+        "static_variation_kinds": 3,
+        "adaptive_variation_kinds": 3,
+        "proposed_variations": 6,
+        "reported_executed_variations": 0,
+        "variation_status_counts": {
+          "proposed": 3
+        },
+        "coverage_dimensions": {
+          "identified_feature": {
+            "numerator": 1,
+            "denominator": 1,
+            "applicability": "partial"
+          },
+          "observed_feature": {
+            "numerator": 1,
+            "denominator": 1,
+            "applicability": "partial"
+          },
+          "entity_operation": {
+            "numerator": 0,
+            "denominator": 1,
+            "applicability": "partial"
+          },
+          "functional_relationship": {
+            "numerator": 0,
+            "denominator": 1,
+            "applicability": "partial"
+          },
+          "failure_mechanism": {
+            "numerator": 0,
+            "denominator": 1,
+            "applicability": "partial"
+          },
+          "executed_variation": {
+            "numerator": 0,
+            "denominator": 3,
+            "applicability": "partial"
+          },
+          "hypothesis_evaluation": {
+            "numerator": 0,
+            "denominator": 1,
+            "applicability": "partial"
+          }
+        },
+        "budget_units": 6,
+        "estimated_selected_units": 4,
+        "max_candidate_units": 3,
+        "serialized_static_bytes": 6074,
+        "serialized_adaptive_bytes": 4611,
+        "adaptive_latency_ms": 0.0657
+      },
+      {
+        "id": "dev-boundary-value",
+        "static_repeats_completed_candidate": true,
+        "adaptive_repeats_completed_candidate": false,
+        "static_candidate_count": 3,
+        "adaptive_candidate_count": 1,
+        "static_variation_kinds": 3,
+        "adaptive_variation_kinds": 2,
+        "proposed_variations": 2,
+        "reported_executed_variations": 1,
+        "variation_status_counts": {
+          "passed": 1,
+          "untested": 2
+        },
+        "coverage_dimensions": {
+          "identified_feature": {
+            "numerator": 1,
+            "denominator": 1,
+            "applicability": "partial"
+          },
+          "observed_feature": {
+            "numerator": 1,
+            "denominator": 1,
+            "applicability": "partial"
+          },
+          "entity_operation": {
+            "numerator": 1,
+            "denominator": 1,
+            "applicability": "partial"
+          },
+          "functional_relationship": {
+            "numerator": 1,
+            "denominator": 1,
+            "applicability": "partial"
+          },
+          "failure_mechanism": {
+            "numerator": 1,
+            "denominator": 1,
+            "applicability": "partial"
+          },
+          "executed_variation": {
+            "numerator": 1,
+            "denominator": 3,
+            "applicability": "partial"
+          },
+          "hypothesis_evaluation": {
+            "numerator": 1,
+            "denominator": 1,
+            "applicability": "partial"
+          }
+        },
+        "budget_units": 1,
+        "estimated_selected_units": 1,
+        "max_candidate_units": 1,
+        "serialized_static_bytes": 6011,
+        "serialized_adaptive_bytes": 2237,
+        "adaptive_latency_ms": 0.0383
+      },
+      {
+        "id": "dev-operation-order",
+        "static_repeats_completed_candidate": true,
+        "adaptive_repeats_completed_candidate": false,
+        "static_candidate_count": 3,
+        "adaptive_candidate_count": 2,
+        "static_variation_kinds": 3,
+        "adaptive_variation_kinds": 3,
+        "proposed_variations": 4,
+        "reported_executed_variations": 1,
+        "variation_status_counts": {
+          "failed": 1,
+          "untested": 2
+        },
+        "coverage_dimensions": {
+          "identified_feature": {
+            "numerator": 1,
+            "denominator": 1,
+            "applicability": "partial"
+          },
+          "observed_feature": {
+            "numerator": 1,
+            "denominator": 1,
+            "applicability": "partial"
+          },
+          "entity_operation": {
+            "numerator": 1,
+            "denominator": 1,
+            "applicability": "partial"
+          },
+          "functional_relationship": {
+            "numerator": 1,
+            "denominator": 1,
+            "applicability": "partial"
+          },
+          "failure_mechanism": {
+            "numerator": 1,
+            "denominator": 1,
+            "applicability": "partial"
+          },
+          "executed_variation": {
+            "numerator": 1,
+            "denominator": 3,
+            "applicability": "partial"
+          },
+          "hypothesis_evaluation": {
+            "numerator": 1,
+            "denominator": 1,
+            "applicability": "partial"
+          }
+        },
+        "budget_units": 6,
+        "estimated_selected_units": 4,
+        "max_candidate_units": 3,
+        "serialized_static_bytes": 6044,
+        "serialized_adaptive_bytes": 4451,
+        "adaptive_latency_ms": 0.0493
+      }
+    ],
+    "static_recommendation_redundancy": 8,
+    "adaptive_recommendation_redundancy": 0,
+    "adaptive_budget_violations": 0,
+    "shortlist_total_exceeds_budget": 0,
+    "median_adaptive_bytes_per_candidate": 2234,
+    "median_adaptive_latency_ms": 0.0599,
+    "median_static_serialized_bytes": 6023,
+    "median_adaptive_serialized_bytes": 4442
+  },
+  "held_out": {
+    "cases": [
+      {
+        "id": "held-parent-child",
+        "static_repeats_completed_candidate": true,
+        "adaptive_repeats_completed_candidate": false,
+        "static_candidate_count": 3,
+        "adaptive_candidate_count": 1,
+        "static_variation_kinds": 3,
+        "adaptive_variation_kinds": 3,
+        "proposed_variations": 3,
+        "reported_executed_variations": 1,
+        "variation_status_counts": {
+          "untested": 2,
+          "inconclusive": 1
+        },
+        "coverage_dimensions": {
+          "identified_feature": {
+            "numerator": 1,
+            "denominator": 1,
+            "applicability": "partial"
+          },
+          "observed_feature": {
+            "numerator": 1,
+            "denominator": 1,
+            "applicability": "partial"
+          },
+          "entity_operation": {
+            "numerator": 1,
+            "denominator": 1,
+            "applicability": "partial"
+          },
+          "functional_relationship": {
+            "numerator": 1,
+            "denominator": 1,
+            "applicability": "partial"
+          },
+          "failure_mechanism": {
+            "numerator": 1,
+            "denominator": 1,
+            "applicability": "partial"
+          },
+          "executed_variation": {
+            "numerator": 1,
+            "denominator": 3,
+            "applicability": "partial"
+          },
+          "hypothesis_evaluation": {
+            "numerator": 1,
+            "denominator": 1,
+            "applicability": "partial"
+          }
+        },
+        "budget_units": 3,
+        "estimated_selected_units": 3,
+        "max_candidate_units": 3,
+        "serialized_static_bytes": 6032,
+        "serialized_adaptive_bytes": 2234,
+        "adaptive_latency_ms": 0.0487
+      },
+      {
+        "id": "held-configuration",
+        "static_repeats_completed_candidate": true,
+        "adaptive_repeats_completed_candidate": false,
+        "static_candidate_count": 3,
+        "adaptive_candidate_count": 2,
+        "static_variation_kinds": 3,
+        "adaptive_variation_kinds": 3,
+        "proposed_variations": 5,
+        "reported_executed_variations": 1,
+        "variation_status_counts": {
+          "untested": 2,
+          "passed": 1
+        },
+        "coverage_dimensions": {
+          "identified_feature": {
+            "numerator": 1,
+            "denominator": 1,
+            "applicability": "partial"
+          },
+          "observed_feature": {
+            "numerator": 1,
+            "denominator": 1,
+            "applicability": "partial"
+          },
+          "entity_operation": {
+            "numerator": 1,
+            "denominator": 1,
+            "applicability": "partial"
+          },
+          "functional_relationship": {
+            "numerator": 1,
+            "denominator": 1,
+            "applicability": "partial"
+          },
+          "failure_mechanism": {
+            "numerator": 1,
+            "denominator": 1,
+            "applicability": "partial"
+          },
+          "executed_variation": {
+            "numerator": 1,
+            "denominator": 3,
+            "applicability": "partial"
+          },
+          "hypothesis_evaluation": {
+            "numerator": 1,
+            "denominator": 1,
+            "applicability": "partial"
+          }
+        },
+        "budget_units": 4,
+        "estimated_selected_units": 4,
+        "max_candidate_units": 3,
+        "serialized_static_bytes": 6056,
+        "serialized_adaptive_bytes": 4500,
+        "adaptive_latency_ms": 0.0784
+      },
+      {
+        "id": "held-recovery",
+        "static_repeats_completed_candidate": true,
+        "adaptive_repeats_completed_candidate": false,
+        "static_candidate_count": 3,
+        "adaptive_candidate_count": 0,
+        "static_variation_kinds": 3,
+        "adaptive_variation_kinds": 0,
+        "proposed_variations": 0,
+        "reported_executed_variations": 0,
+        "variation_status_counts": {
+          "proposed": 3
+        },
+        "coverage_dimensions": {
+          "identified_feature": {
+            "numerator": 1,
+            "denominator": 1,
+            "applicability": "partial"
+          },
+          "observed_feature": {
+            "numerator": 1,
+            "denominator": 1,
+            "applicability": "partial"
+          },
+          "entity_operation": {
+            "numerator": 0,
+            "denominator": 1,
+            "applicability": "partial"
+          },
+          "functional_relationship": {
+            "numerator": 0,
+            "denominator": 1,
+            "applicability": "partial"
+          },
+          "failure_mechanism": {
+            "numerator": 0,
+            "denominator": 1,
+            "applicability": "partial"
+          },
+          "executed_variation": {
+            "numerator": 0,
+            "denominator": 3,
+            "applicability": "partial"
+          },
+          "hypothesis_evaluation": {
+            "numerator": 0,
+            "denominator": 1,
+            "applicability": "partial"
+          }
+        },
+        "budget_units": 2,
+        "estimated_selected_units": 0,
+        "max_candidate_units": 0,
+        "serialized_static_bytes": 6008,
+        "serialized_adaptive_bytes": 2,
+        "adaptive_latency_ms": 0.0193
+      },
+      {
+        "id": "held-entity-state",
+        "static_repeats_completed_candidate": true,
+        "adaptive_repeats_completed_candidate": false,
+        "static_candidate_count": 3,
+        "adaptive_candidate_count": 2,
+        "static_variation_kinds": 3,
+        "adaptive_variation_kinds": 3,
+        "proposed_variations": 4,
+        "reported_executed_variations": 1,
+        "variation_status_counts": {
+          "untested": 2,
+          "failed": 1
+        },
+        "coverage_dimensions": {
+          "identified_feature": {
+            "numerator": 1,
+            "denominator": 1,
+            "applicability": "partial"
+          },
+          "observed_feature": {
+            "numerator": 1,
+            "denominator": 1,
+            "applicability": "partial"
+          },
+          "entity_operation": {
+            "numerator": 1,
+            "denominator": 1,
+            "applicability": "partial"
+          },
+          "functional_relationship": {
+            "numerator": 1,
+            "denominator": 1,
+            "applicability": "partial"
+          },
+          "failure_mechanism": {
+            "numerator": 1,
+            "denominator": 1,
+            "applicability": "partial"
+          },
+          "executed_variation": {
+            "numerator": 1,
+            "denominator": 3,
+            "applicability": "partial"
+          },
+          "hypothesis_evaluation": {
+            "numerator": 1,
+            "denominator": 1,
+            "applicability": "partial"
+          }
+        },
+        "budget_units": 6,
+        "estimated_selected_units": 4,
+        "max_candidate_units": 3,
+        "serialized_static_bytes": 6023,
+        "serialized_adaptive_bytes": 4434,
+        "adaptive_latency_ms": 0.0476
+      },
+      {
+        "id": "held-derived-calculation",
+        "static_repeats_completed_candidate": true,
+        "adaptive_repeats_completed_candidate": false,
+        "static_candidate_count": 3,
+        "adaptive_candidate_count": 1,
+        "static_variation_kinds": 3,
+        "adaptive_variation_kinds": 2,
+        "proposed_variations": 2,
+        "reported_executed_variations": 1,
+        "variation_status_counts": {
+          "passed": 1,
+          "untested": 2
+        },
+        "coverage_dimensions": {
+          "identified_feature": {
+            "numerator": 1,
+            "denominator": 1,
+            "applicability": "partial"
+          },
+          "observed_feature": {
+            "numerator": 1,
+            "denominator": 1,
+            "applicability": "partial"
+          },
+          "entity_operation": {
+            "numerator": 1,
+            "denominator": 1,
+            "applicability": "partial"
+          },
+          "functional_relationship": {
+            "numerator": 1,
+            "denominator": 1,
+            "applicability": "partial"
+          },
+          "failure_mechanism": {
+            "numerator": 1,
+            "denominator": 1,
+            "applicability": "partial"
+          },
+          "executed_variation": {
+            "numerator": 1,
+            "denominator": 3,
+            "applicability": "partial"
+          },
+          "hypothesis_evaluation": {
+            "numerator": 1,
+            "denominator": 1,
+            "applicability": "partial"
+          }
+        },
+        "budget_units": 2,
+        "estimated_selected_units": 1,
+        "max_candidate_units": 1,
+        "serialized_static_bytes": 6056,
+        "serialized_adaptive_bytes": 2244,
+        "adaptive_latency_ms": 0.0365
+      },
+      {
+        "id": "held-cross-feature",
+        "static_repeats_completed_candidate": true,
+        "adaptive_repeats_completed_candidate": false,
+        "static_candidate_count": 3,
+        "adaptive_candidate_count": 2,
+        "static_variation_kinds": 3,
+        "adaptive_variation_kinds": 3,
+        "proposed_variations": 6,
+        "reported_executed_variations": 0,
+        "variation_status_counts": {
+          "proposed": 3
+        },
+        "coverage_dimensions": {
+          "identified_feature": {
+            "numerator": 1,
+            "denominator": 1,
+            "applicability": "partial"
+          },
+          "observed_feature": {
+            "numerator": 1,
+            "denominator": 1,
+            "applicability": "partial"
+          },
+          "entity_operation": {
+            "numerator": 0,
+            "denominator": 1,
+            "applicability": "partial"
+          },
+          "functional_relationship": {
+            "numerator": 0,
+            "denominator": 1,
+            "applicability": "partial"
+          },
+          "failure_mechanism": {
+            "numerator": 0,
+            "denominator": 1,
+            "applicability": "partial"
+          },
+          "executed_variation": {
+            "numerator": 0,
+            "denominator": 3,
+            "applicability": "partial"
+          },
+          "hypothesis_evaluation": {
+            "numerator": 0,
+            "denominator": 1,
+            "applicability": "partial"
+          }
+        },
+        "budget_units": 5,
+        "estimated_selected_units": 4,
+        "max_candidate_units": 3,
+        "serialized_static_bytes": 6011,
+        "serialized_adaptive_bytes": 4569,
+        "adaptive_latency_ms": 0.0569
+      },
+      {
+        "id": "held-empty-boundary",
+        "static_repeats_completed_candidate": true,
+        "adaptive_repeats_completed_candidate": false,
+        "static_candidate_count": 3,
+        "adaptive_candidate_count": 2,
+        "static_variation_kinds": 3,
+        "adaptive_variation_kinds": 3,
+        "proposed_variations": 5,
+        "reported_executed_variations": 1,
+        "variation_status_counts": {
+          "inconclusive": 1,
+          "untested": 2
+        },
+        "coverage_dimensions": {
+          "identified_feature": {
+            "numerator": 1,
+            "denominator": 1,
+            "applicability": "partial"
+          },
+          "observed_feature": {
+            "numerator": 1,
+            "denominator": 1,
+            "applicability": "partial"
+          },
+          "entity_operation": {
+            "numerator": 1,
+            "denominator": 1,
+            "applicability": "partial"
+          },
+          "functional_relationship": {
+            "numerator": 1,
+            "denominator": 1,
+            "applicability": "partial"
+          },
+          "failure_mechanism": {
+            "numerator": 1,
+            "denominator": 1,
+            "applicability": "partial"
+          },
+          "executed_variation": {
+            "numerator": 1,
+            "denominator": 3,
+            "applicability": "partial"
+          },
+          "hypothesis_evaluation": {
+            "numerator": 1,
+            "denominator": 1,
+            "applicability": "partial"
+          }
+        },
+        "budget_units": 4,
+        "estimated_selected_units": 4,
+        "max_candidate_units": 3,
+        "serialized_static_bytes": 6026,
+        "serialized_adaptive_bytes": 4469,
+        "adaptive_latency_ms": 0.0517
+      },
+      {
+        "id": "held-operation-sequence",
+        "static_repeats_completed_candidate": true,
+        "adaptive_repeats_completed_candidate": false,
+        "static_candidate_count": 3,
+        "adaptive_candidate_count": 1,
+        "static_variation_kinds": 3,
+        "adaptive_variation_kinds": 3,
+        "proposed_variations": 3,
+        "reported_executed_variations": 1,
+        "variation_status_counts": {
+          "untested": 2,
+          "passed": 1
+        },
+        "coverage_dimensions": {
+          "identified_feature": {
+            "numerator": 1,
+            "denominator": 1,
+            "applicability": "partial"
+          },
+          "observed_feature": {
+            "numerator": 1,
+            "denominator": 1,
+            "applicability": "partial"
+          },
+          "entity_operation": {
+            "numerator": 1,
+            "denominator": 1,
+            "applicability": "partial"
+          },
+          "functional_relationship": {
+            "numerator": 1,
+            "denominator": 1,
+            "applicability": "partial"
+          },
+          "failure_mechanism": {
+            "numerator": 1,
+            "denominator": 1,
+            "applicability": "partial"
+          },
+          "executed_variation": {
+            "numerator": 1,
+            "denominator": 3,
+            "applicability": "partial"
+          },
+          "hypothesis_evaluation": {
+            "numerator": 1,
+            "denominator": 1,
+            "applicability": "partial"
+          }
+        },
+        "budget_units": 3,
+        "estimated_selected_units": 3,
+        "max_candidate_units": 3,
+        "serialized_static_bytes": 6041,
+        "serialized_adaptive_bytes": 2237,
+        "adaptive_latency_ms": 0.0516
+      }
+    ],
+    "static_recommendation_redundancy": 8,
+    "adaptive_recommendation_redundancy": 0,
+    "adaptive_budget_violations": 0,
+    "shortlist_total_exceeds_budget": 0,
+    "median_adaptive_bytes_per_candidate": 2235,
+    "median_adaptive_latency_ms": 0.0502,
+    "median_static_serialized_bytes": 6029,
+    "median_adaptive_serialized_bytes": 3339
+  },
+  "mcp_efficiency": "Measured separately by official STDIO regression and the matched Phase 09.4.6.4 workflow comparison.",
+  "defect_discovery_claim": false
+}

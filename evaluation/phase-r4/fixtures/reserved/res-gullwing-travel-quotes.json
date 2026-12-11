@@ -1,0 +1,226 @@
+{
+  "id": "res-gullwing-travel-quotes",
+  "split": "reserved",
+  "title": "Gullwing Travel: quote cart and booking summary totals",
+  "functional_context": "Gullwing Travel is a fictional ferry-and-cabin booking site for invented island routes. Travellers add crossings and cabins to a quote cart, apply a promo code and see a booking summary with fees before paying. Travellers compare the cart total with the summary total and abandon bookings when they differ.",
+  "objective": "Explore whether Gullwing quote totals, promo discounts and fees are consistent between the quote cart and the booking summary.",
+  "scope": {
+    "statement": "On the Gullwing staging site you may add, change and remove items in the quote cart, apply promo codes, and open the booking summary. Do not submit payments.",
+    "environment": "Gullwing Travel staging",
+    "targets": [
+      {
+        "label": "Quote cart",
+        "allow": [
+          {
+            "component": "shopping_cart",
+            "operations": [
+              "create",
+              "update",
+              "delete",
+              "read"
+            ]
+          },
+          {
+            "component": "text_input",
+            "operations": [
+              "update"
+            ]
+          }
+        ],
+        "conditions": [
+          "dependent_values",
+          "boundary_values",
+          "stale_state"
+        ]
+      },
+      {
+        "label": "Booking summary",
+        "allow": [
+          {
+            "component": "form",
+            "operations": [
+              "read"
+            ]
+          },
+          {
+            "component": "navigation",
+            "operations": [
+              "navigate"
+            ]
+          }
+        ],
+        "conditions": [
+          "stale_state",
+          "unexpected_navigation"
+        ]
+      }
+    ],
+    "restrictions": [
+      {
+        "text": "Do not submit payments",
+        "excluded_operations": [
+          "submit"
+        ]
+      }
+    ]
+  },
+  "observations": [
+    {
+      "text": "Cart with 2 adult crossings at 38.00 and one cabin at 55.00 shows total 131.00",
+      "component": "shopping_cart",
+      "operation": "read",
+      "key": "cart_total",
+      "target": "Quote cart",
+      "evidence": [
+        "cart.png"
+      ],
+      "value": "131.00"
+    },
+    {
+      "text": "Promo code ISLE10 gives 10% off crossings only",
+      "component": "text_input",
+      "operation": "update",
+      "key": "promo_rule",
+      "target": "Quote cart",
+      "source": "requirement"
+    },
+    {
+      "text": "After ISLE10 the cart total shows 117.90",
+      "component": "text_input",
+      "operation": "update",
+      "key": "promo_applied",
+      "target": "Quote cart",
+      "evidence": [
+        "cart-promo.png"
+      ],
+      "value": "117.90"
+    },
+    {
+      "text": "Booking summary shows subtotal, port fee 4.50 per passenger and total",
+      "component": "form",
+      "operation": "read",
+      "key": "summary",
+      "target": "Booking summary",
+      "evidence": [
+        "summary.png"
+      ]
+    },
+    {
+      "text": "Booking summary total shows 126.90 with the promo applied",
+      "component": "form",
+      "operation": "read",
+      "key": "summary_total",
+      "target": "Booking summary",
+      "evidence": [
+        "summary.png"
+      ],
+      "value": "126.90"
+    },
+    {
+      "text": "Fare rules: port fees are added in the summary, not in the cart",
+      "component": "form",
+      "operation": "read",
+      "key": "fee_rule",
+      "target": "Booking summary",
+      "source": "requirement"
+    },
+    {
+      "text": "Removing the cabin and returning to the summary via Back shows the old total",
+      "component": "navigation",
+      "operation": "navigate",
+      "key": "back_stale",
+      "target": "Booking summary",
+      "condition": "stale_state",
+      "evidence": [
+        "summary-back.png"
+      ]
+    },
+    {
+      "text": "Changing passengers from 2 to 3 updates crossing lines",
+      "component": "shopping_cart",
+      "operation": "update",
+      "key": "pax_change",
+      "target": "Quote cart",
+      "evidence": [
+        "pax.png"
+      ]
+    },
+    {
+      "text": "Fare rules: cart total is the sum of crossing fares per passenger plus cabin prices",
+      "component": "shopping_cart",
+      "operation": "read",
+      "key": "cart_line_rule",
+      "target": "Quote cart",
+      "source": "requirement"
+    }
+  ],
+  "relations": [
+    {
+      "kind": "derived_calculation",
+      "between": [
+        "cart_total",
+        "promo_rule",
+        "promo_applied"
+      ],
+      "source": "requirement",
+      "text": "Promo discount on crossings"
+    },
+    {
+      "kind": "derived_calculation",
+      "between": [
+        "promo_rule",
+        "promo_applied"
+      ],
+      "source": "requirement",
+      "text": "Discount should apply to the 76.00 of crossings"
+    },
+    {
+      "kind": "derived_calculation",
+      "between": [
+        "fee_rule",
+        "summary",
+        "summary_total"
+      ],
+      "source": "requirement",
+      "text": "Summary adds per-passenger port fees"
+    },
+    {
+      "kind": "derived_calculation",
+      "between": [
+        "cart_line_rule",
+        "cart_total"
+      ],
+      "source": "requirement",
+      "text": "Cart total sums lines"
+    },
+    {
+      "kind": "shared_data",
+      "between": [
+        "promo_applied",
+        "summary_total",
+        "fee_rule"
+      ],
+      "source": "requirement",
+      "text": "Summary total = cart total + port fees"
+    },
+    {
+      "kind": "cross_feature_persistence",
+      "between": [
+        "pax_change",
+        "summary"
+      ],
+      "source": "inferred",
+      "text": "Passenger count drives per-passenger fees",
+      "confidence": "high"
+    },
+    {
+      "kind": "workflow_transfer",
+      "between": [
+        "back_stale",
+        "cart_total"
+      ],
+      "source": "observed",
+      "text": "Back navigation after a cart change"
+    }
+  ]
+}

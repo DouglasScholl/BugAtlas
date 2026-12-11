@@ -1,0 +1,164 @@
+{
+  "fixture": "dev-ledgerleaf-invoices",
+  "title": "Ledgerleaf invoice editor: line totals, discounts and tax",
+  "candidates": [
+    {
+      "id": "HYP-0cc9013292859d7fd5cec119",
+      "surface": {
+        "component": "form",
+        "operation": "update",
+        "condition": null
+      },
+      "origin": "invariant",
+      "state": "context_discovery",
+      "objective": "Check derived value consistency for Invoice subtotal is the sum of line totals after line discounts, Tax shown for a 141.20 subtotal with a 10.00 coupon is 11.15, Help text: regional tax of 8.5% applies to the subtotal after the coupon, rounded half up to two….",
+      "failure_mechanism": "A derived value uses stale, incomplete, or differently rounded inputs.",
+      "expected_relationship": "Tax derives from subtotal minus coupon",
+      "oracle": "Recalculate from the observed source values and the stated formula; if no formula is stated, compare only two recorded calculation paths.",
+      "oracle_basis": "stated_requirement",
+      "prerequisites": [
+        "Need an observation of: derived_value."
+      ],
+      "effort": "low",
+      "variation_cases": 1
+    },
+    {
+      "id": "HYP-0f676bdec6feb22186de850b",
+      "surface": {
+        "component": "form",
+        "operation": "update",
+        "condition": null
+      },
+      "origin": "invariant",
+      "state": "context_discovery",
+      "objective": "Check derived value consistency for Invoice subtotal is the sum of line totals after line discounts, Tax shown for a 141.20 subtotal with a 10.00 coupon is 11.15, Grand total equals subtotal minus coupon plus tax.",
+      "failure_mechanism": "A derived value uses stale, incomplete, or differently rounded inputs.",
+      "expected_relationship": "Grand total derives from subtotal, coupon and tax",
+      "oracle": "Recalculate from the observed source values and the stated formula; if no formula is stated, compare only two recorded calculation paths.",
+      "oracle_basis": "observed_relationship",
+      "prerequisites": [
+        "Need an observation of: derived_value."
+      ],
+      "effort": "low",
+      "variation_cases": 1
+    },
+    {
+      "id": "HYP-caeb7b2493930e95fc6ed078",
+      "surface": {
+        "component": "form",
+        "operation": "update",
+        "condition": null
+      },
+      "origin": "relationship",
+      "state": "conditional",
+      "objective": "Explore whether the observed derived calculation relationship remains consistent.",
+      "failure_mechanism": "A derived calculation relationship may be applied inconsistently across Help text: regional tax of 8.5% applies to the subtotal after the coupon, rounded half up to two…, Help text: the coupon is applied to the subtotal before tax, Invoice subtotal is the sum of line totals after line discounts.",
+      "expected_relationship": "Tax derives from subtotal minus coupon",
+      "oracle": "Compare observed outputs or state across the cited relationship; do not classify a difference as a defect without a stated requirement.",
+      "oracle_basis": "exploratory",
+      "prerequisites": [
+        "Verify this relationship and any applicable product requirement before execution."
+      ],
+      "effort": "medium",
+      "variation_cases": 1
+    },
+    {
+      "id": "HYP-1d40424fd3d9d110eb41586b",
+      "surface": {
+        "component": "data_table",
+        "operation": "sort",
+        "condition": null
+      },
+      "origin": "catalog",
+      "state": "ready",
+      "objective": "Check whether null sort direction violates placement policy.",
+      "failure_mechanism": "The implementation reverses the whole ordering including a fixed null bucket.",
+      "expected_relationship": "Unknown rows fall in their declared bucket in both directions.",
+      "oracle": "Compare each direction against the declared null positioning independently of numeric comparison.",
+      "oracle_basis": "catalog_pattern",
+      "prerequisites": [
+        "The product defines a fixed or direction-specific location for nulls.",
+        "Stop if this exception applies: The location of nulls is unspecified and inconsequential."
+      ],
+      "effort": "low",
+      "variation_cases": 0
+    },
+    {
+      "id": "HYP-249808ea82e9d3211c605908",
+      "surface": {
+        "component": "data_table",
+        "operation": "filter",
+        "condition": null
+      },
+      "origin": "catalog",
+      "state": "ready",
+      "objective": "Check whether displayed filters diverge from applied query.",
+      "failure_mechanism": "State restoration updates indicators without restoring the active filter object.",
+      "expected_relationship": "Active filter indicators and results agree after restoration settles.",
+      "oracle": "Every displayed active filter agrees with the effective result predicate.",
+      "oracle_basis": "catalog_pattern",
+      "prerequisites": [
+        "The UI distinguishes active criteria from unsubmitted edits.",
+        "Stop if this exception applies: The displayed controls are clearly marked as unapplied."
+      ],
+      "effort": "low",
+      "variation_cases": 0
+    },
+    {
+      "id": "HYP-33c396eaadbf69cf83862366",
+      "surface": {
+        "component": "form",
+        "operation": "update",
+        "condition": null
+      },
+      "origin": "relationship",
+      "state": "ready",
+      "objective": "Explore whether the observed derived calculation relationship remains consistent.",
+      "failure_mechanism": "A derived calculation relationship may be applied inconsistently across Invoice subtotal is the sum of line totals after line discounts, Line total is shown as quantity x unit price minus the line discount percentage.",
+      "expected_relationship": "Subtotal sums line totals",
+      "oracle": "Compare observed outputs or state across the cited relationship; do not classify a difference as a defect without a stated requirement.",
+      "oracle_basis": "observed_relationship",
+      "prerequisites": [],
+      "effort": "medium",
+      "variation_cases": 4
+    },
+    {
+      "id": "HYP-5f57131c2873781c31dbb7bc",
+      "surface": {
+        "component": "form",
+        "operation": "update",
+        "condition": null
+      },
+      "origin": "relationship",
+      "state": "ready",
+      "objective": "Explore whether the observed derived calculation relationship remains consistent.",
+      "failure_mechanism": "A derived calculation relationship may be applied inconsistently across Grand total equals subtotal minus coupon plus tax, Invoice subtotal is the sum of line totals after line discounts, Tax shown for a 141.20 subtotal with a 10.00 coupon is 11.15.",
+      "expected_relationship": "Grand total derives from subtotal, coupon and tax",
+      "oracle": "Compare observed outputs or state across the cited relationship; do not classify a difference as a defect without a stated requirement.",
+      "oracle_basis": "observed_relationship",
+      "prerequisites": [],
+      "effort": "medium",
+      "variation_cases": 1
+    },
+    {
+      "id": "HYP-9b709206beea46b36149be81",
+      "surface": {
+        "component": "form",
+        "operation": "update",
+        "condition": null
+      },
+      "origin": "invariant",
+      "state": "context_discovery",
+      "objective": "Check derived value consistency for Invoice subtotal is the sum of line totals after line discounts, Line total is shown as quantity x unit price minus the line discount percentage.",
+      "failure_mechanism": "A derived value uses stale, incomplete, or differently rounded inputs.",
+      "expected_relationship": "Subtotal sums line totals",
+      "oracle": "Recalculate from the observed source values and the stated formula; if no formula is stated, compare only two recorded calculation paths.",
+      "oracle_basis": "observed_relationship",
+      "prerequisites": [
+        "Need an observation of: derived_value."
+      ],
+      "effort": "medium",
+      "variation_cases": 4
+    }
+  ]
+}

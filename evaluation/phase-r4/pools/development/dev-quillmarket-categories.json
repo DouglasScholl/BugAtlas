@@ -1,0 +1,130 @@
+{
+  "fixture": "dev-quillmarket-categories",
+  "title": "Quillmarket: product categories, item counts and filtering",
+  "candidates": [
+    {
+      "id": "HYP-7e805c1e00e8cfb37bf86f0b",
+      "surface": {
+        "component": "data_table",
+        "operation": "read",
+        "condition": null
+      },
+      "origin": "invariant",
+      "state": "context_discovery",
+      "objective": "Check parent-child consistency for Spec: a parent count includes items of all descendant categories, Parent category Notebooks shows count 31, Category tree shows Paper > Notebooks > Dotted with count 14.",
+      "failure_mechanism": "A child refers to a missing, wrong, or stale parent after an allowed parent operation.",
+      "expected_relationship": "Parent count aggregates children",
+      "oracle": "Compare the child's observed parent reference with the explicitly identified parent record and stated lifecycle rule.",
+      "oracle_basis": "stated_requirement",
+      "prerequisites": [
+        "Need an observation of: entity."
+      ],
+      "effort": "low",
+      "variation_cases": 0
+    },
+    {
+      "id": "HYP-880a3d26de189f0d343f85ca",
+      "surface": {
+        "component": "pagination",
+        "operation": "navigate",
+        "condition": null
+      },
+      "origin": "catalog",
+      "state": "ready",
+      "objective": "Check whether page cursor survives result set change.",
+      "failure_mechanism": "Pagination retains its anchor without recalculating its applicability.",
+      "expected_relationship": "The result set starts or anchors at a valid position under the new query.",
+      "oracle": "The narrowed view reaches its available matches through the promised navigation behavior.",
+      "oracle_basis": "catalog_pattern",
+      "prerequisites": [
+        "The filter change should reset or reposition the result view predictably.",
+        "Stop if this exception applies: The product deliberately maintains a valid anchor and explains its position."
+      ],
+      "effort": "medium",
+      "variation_cases": 0
+    },
+    {
+      "id": "HYP-281c21b50af49aa740d7887e",
+      "surface": {
+        "component": "pagination",
+        "operation": "navigate",
+        "condition": null
+      },
+      "origin": "catalog",
+      "state": "ready",
+      "objective": "Check whether unstable sort ties skip records.",
+      "failure_mechanism": "Adjacent page reads order tied values by different incidental positions.",
+      "expected_relationship": "Stable traversal preserves complete membership using a deterministic continuation rule.",
+      "oracle": "Every expected match appears once across a complete stable traversal.",
+      "oracle_basis": "catalog_pattern",
+      "prerequisites": [
+        "The product promises complete traversal of a stable ordered result set.",
+        "Stop if this exception applies: The view explicitly displays independently sampled pages."
+      ],
+      "effort": "medium",
+      "variation_cases": 0
+    },
+    {
+      "id": "HYP-6282f0c3be00027bb12137bd",
+      "surface": {
+        "component": "data_table",
+        "operation": "filter",
+        "condition": null
+      },
+      "origin": "catalog",
+      "state": "ready",
+      "objective": "Check whether displayed filters diverge from applied query.",
+      "failure_mechanism": "State restoration updates indicators without restoring the active filter object.",
+      "expected_relationship": "Active filter indicators and results agree after restoration settles.",
+      "oracle": "Every displayed active filter agrees with the effective result predicate.",
+      "oracle_basis": "catalog_pattern",
+      "prerequisites": [
+        "The UI distinguishes active criteria from unsubmitted edits.",
+        "Stop if this exception applies: The displayed controls are clearly marked as unapplied."
+      ],
+      "effort": "low",
+      "variation_cases": 0
+    },
+    {
+      "id": "HYP-b71764a7c7ce5e2de8e284b4",
+      "surface": {
+        "component": "data_table",
+        "operation": "read",
+        "condition": null
+      },
+      "origin": "relationship",
+      "state": "conditional",
+      "objective": "Explore whether the observed parent child relationship remains consistent.",
+      "failure_mechanism": "A parent child relationship may be applied inconsistently across Category tree shows Paper > Notebooks > Dotted with count 14, Parent category Notebooks shows count 31, Spec: a parent count includes items of all descendant categories.",
+      "expected_relationship": "Parent count aggregates children",
+      "oracle": "Compare observed outputs or state across the cited relationship; do not classify a difference as a defect without a stated requirement.",
+      "oracle_basis": "exploratory",
+      "prerequisites": [
+        "Verify this relationship and any applicable product requirement before execution."
+      ],
+      "effort": "medium",
+      "variation_cases": 0
+    },
+    {
+      "id": "HYP-46d03f0e613e54fd176edce6",
+      "surface": {
+        "component": "data_table",
+        "operation": "sort",
+        "condition": null
+      },
+      "origin": "catalog",
+      "state": "ready",
+      "objective": "Check whether null sort direction violates placement policy.",
+      "failure_mechanism": "The implementation reverses the whole ordering including a fixed null bucket.",
+      "expected_relationship": "Unknown rows fall in their declared bucket in both directions.",
+      "oracle": "Compare each direction against the declared null positioning independently of numeric comparison.",
+      "oracle_basis": "catalog_pattern",
+      "prerequisites": [
+        "The product defines a fixed or direction-specific location for nulls.",
+        "Stop if this exception applies: The location of nulls is unspecified and inconsequential."
+      ],
+      "effort": "low",
+      "variation_cases": 0
+    }
+  ]
+}

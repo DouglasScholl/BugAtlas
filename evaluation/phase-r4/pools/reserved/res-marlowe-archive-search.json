@@ -1,0 +1,111 @@
+{
+  "fixture": "res-marlowe-archive-search",
+  "title": "Marlowe Records archive search (read access)",
+  "candidates": [
+    {
+      "id": "HYP-374b1b60a9ccbdc81c2ddca6",
+      "surface": {
+        "component": "pagination",
+        "operation": "navigate",
+        "condition": null
+      },
+      "origin": "catalog",
+      "state": "ready",
+      "objective": "Check whether page cursor survives result set change.",
+      "failure_mechanism": "Pagination retains its anchor without recalculating its applicability.",
+      "expected_relationship": "The result set starts or anchors at a valid position under the new query.",
+      "oracle": "The narrowed view reaches its available matches through the promised navigation behavior.",
+      "oracle_basis": "catalog_pattern",
+      "prerequisites": [
+        "The filter change should reset or reposition the result view predictably.",
+        "Stop if this exception applies: The product deliberately maintains a valid anchor and explains its position."
+      ],
+      "effort": "medium",
+      "variation_cases": 0
+    },
+    {
+      "id": "HYP-88e158d1698b548b0b780c41",
+      "surface": {
+        "component": "pagination",
+        "operation": "navigate",
+        "condition": null
+      },
+      "origin": "catalog",
+      "state": "conditional",
+      "objective": "Check whether unstable sort ties skip records.",
+      "failure_mechanism": "Adjacent page reads order tied values by different incidental positions.",
+      "expected_relationship": "Stable traversal preserves complete membership using a deterministic continuation rule.",
+      "oracle": "Every expected match appears once across a complete stable traversal.",
+      "oracle_basis": "catalog_pattern",
+      "prerequisites": [
+        "The product promises complete traversal of a stable ordered result set.",
+        "Stop if this exception applies: The view explicitly displays independently sampled pages.",
+        "Verify that sort is available on this target."
+      ],
+      "effort": "medium",
+      "variation_cases": 0
+    },
+    {
+      "id": "HYP-c9108a82f2949bc4077b5ccf",
+      "surface": {
+        "component": "search_field",
+        "operation": "search",
+        "condition": null
+      },
+      "origin": "invariant",
+      "state": "context_discovery",
+      "objective": "Check dependent attribute updates for Archive help: phrase search with quotes matches the exact phrase, Searching harbour fire without quotes returns 312 results, Keyword search box returns articles with headline, date and section.",
+      "failure_mechanism": "Changing a source attribute leaves a dependent attribute stale or inconsistent.",
+      "expected_relationship": "Quoted phrase should return a subset of the unquoted search",
+      "oracle": "Use a stated dependency rule when available; otherwise compare only the recorded source and dependent attributes as an exploratory relation.",
+      "oracle_basis": "stated_requirement",
+      "prerequisites": [
+        "Need an observation of: attribute."
+      ],
+      "effort": "low",
+      "variation_cases": 0
+    },
+    {
+      "id": "HYP-278a6b8e84560be25d0bd84c",
+      "surface": {
+        "component": "search_field",
+        "operation": "search",
+        "condition": null
+      },
+      "origin": "relationship",
+      "state": "conditional",
+      "objective": "Explore whether the observed dependent attribute relationship remains consistent.",
+      "failure_mechanism": "A dependent attribute relationship may be applied inconsistently across Archive help: phrase search with quotes matches the exact phrase, Keyword search box returns articles with headline, date and section, Searching harbour fire without quotes returns 312 results.",
+      "expected_relationship": "Quoted phrase should return a subset of the unquoted search",
+      "oracle": "Compare observed outputs or state across the cited relationship; do not classify a difference as a defect without a stated requirement.",
+      "oracle_basis": "exploratory",
+      "prerequisites": [
+        "Verify this relationship and any applicable product requirement before execution."
+      ],
+      "effort": "medium",
+      "variation_cases": 0
+    },
+    {
+      "id": "HYP-b0549308322c2acb33285f16",
+      "surface": {
+        "component": "data_table",
+        "operation": "filter",
+        "condition": "boundary_values"
+      },
+      "origin": "catalog",
+      "state": "conditional",
+      "objective": "Check whether displayed filters diverge from applied query.",
+      "failure_mechanism": "State restoration updates indicators without restoring the active filter object.",
+      "expected_relationship": "Active filter indicators and results agree after restoration settles.",
+      "oracle": "Every displayed active filter agrees with the effective result predicate.",
+      "oracle_basis": "catalog_pattern",
+      "prerequisites": [
+        "The UI distinguishes active criteria from unsubmitted edits.",
+        "Stop if this exception applies: The displayed controls are clearly marked as unapplied.",
+        "Verify the documented interaction in the application first."
+      ],
+      "effort": "low",
+      "variation_cases": 0
+    }
+  ]
+}

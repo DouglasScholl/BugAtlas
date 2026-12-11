@@ -1,0 +1,86 @@
+{
+  "fixture": "res-cinderfleet-maintenance",
+  "title": "Cinderfleet: maintenance dashboard and vehicle list (read access)",
+  "candidates": [
+    {
+      "id": "HYP-f1f7c29c3ec4081e8ab23662",
+      "surface": {
+        "component": "search_field",
+        "operation": "search",
+        "condition": null
+      },
+      "origin": "invariant",
+      "state": "context_discovery",
+      "objective": "Check dependent attribute updates for User guide: vehicle search matches fleet number or registration plate, partial matches included, Searching fleet number 'B-214' returns one vehicle, Searching a partial fleet number 'B-2' returns 9 vehicles.",
+      "failure_mechanism": "Changing a source attribute leaves a dependent attribute stale or inconsistent.",
+      "expected_relationship": "Search matching rules",
+      "oracle": "Use a stated dependency rule when available; otherwise compare only the recorded source and dependent attributes as an exploratory relation.",
+      "oracle_basis": "stated_requirement",
+      "prerequisites": [
+        "Need an observation of: attribute."
+      ],
+      "effort": "low",
+      "variation_cases": 0
+    },
+    {
+      "id": "HYP-6755ceef6bbf15929e028a9c",
+      "surface": {
+        "component": "dashboard",
+        "operation": "read",
+        "condition": null
+      },
+      "origin": "invariant",
+      "state": "context_discovery",
+      "objective": "Check derived value consistency for User guide: dashboard tiles count vehicles by the same service status shown in the vehicle list, Dashboard tile Due this week shows 12, Dashboard tile Overdue services shows 7.",
+      "failure_mechanism": "A derived value uses stale, incomplete, or differently rounded inputs.",
+      "expected_relationship": "Tiles count by service status",
+      "oracle": "Recalculate from the observed source values and the stated formula; if no formula is stated, compare only two recorded calculation paths.",
+      "oracle_basis": "stated_requirement",
+      "prerequisites": [
+        "Need an observation of: derived_value."
+      ],
+      "effort": "low",
+      "variation_cases": 1
+    },
+    {
+      "id": "HYP-855856c0550da324bd6298d7",
+      "surface": {
+        "component": "dashboard",
+        "operation": "read",
+        "condition": null
+      },
+      "origin": "relationship",
+      "state": "conditional",
+      "objective": "Explore whether the observed derived calculation relationship remains consistent.",
+      "failure_mechanism": "A derived calculation relationship may be applied inconsistently across Dashboard tile Due this week shows 12, Dashboard tile Overdue services shows 7, User guide: dashboard tiles count vehicles by the same service status shown in the vehicle list.",
+      "expected_relationship": "Tiles count by service status",
+      "oracle": "Compare observed outputs or state across the cited relationship; do not classify a difference as a defect without a stated requirement.",
+      "oracle_basis": "exploratory",
+      "prerequisites": [
+        "Verify this relationship and any applicable product requirement before execution."
+      ],
+      "effort": "medium",
+      "variation_cases": 1
+    },
+    {
+      "id": "HYP-7504a90a3bdf20053297223b",
+      "surface": {
+        "component": "search_field",
+        "operation": "search",
+        "condition": null
+      },
+      "origin": "relationship",
+      "state": "conditional",
+      "objective": "Explore whether the observed dependent attribute relationship remains consistent.",
+      "failure_mechanism": "A dependent attribute relationship may be applied inconsistently across Searching a partial fleet number 'B-2' returns 9 vehicles, Searching fleet number 'B-214' returns one vehicle, User guide: vehicle search matches fleet number or registration plate, partial matches included.",
+      "expected_relationship": "Search matching rules",
+      "oracle": "Compare observed outputs or state across the cited relationship; do not classify a difference as a defect without a stated requirement.",
+      "oracle_basis": "exploratory",
+      "prerequisites": [
+        "Verify this relationship and any applicable product requirement before execution."
+      ],
+      "effort": "medium",
+      "variation_cases": 0
+    }
+  ]
+}

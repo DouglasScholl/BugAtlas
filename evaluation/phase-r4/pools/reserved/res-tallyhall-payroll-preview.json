@@ -1,0 +1,124 @@
+{
+  "fixture": "res-tallyhall-payroll-preview",
+  "title": "Tallyhall payroll preview: gross, deductions and net pay",
+  "candidates": [
+    {
+      "id": "HYP-d91debee9d3cfd8c5cfe52b0",
+      "surface": {
+        "component": "form",
+        "operation": "update",
+        "condition": null
+      },
+      "origin": "relationship",
+      "state": "ready",
+      "objective": "Explore whether the observed derived calculation relationship remains consistent.",
+      "failure_mechanism": "A derived calculation relationship may be applied inconsistently across Gross pay for 38 hours at 14.20 shows 539.60, Net pay shown for the 624.80 gross is 521.88.",
+      "expected_relationship": "Net shown alongside gross in the preview",
+      "oracle": "Compare observed outputs or state across the cited relationship; do not classify a difference as a defect without a stated requirement.",
+      "oracle_basis": "observed_relationship",
+      "prerequisites": [],
+      "effort": "medium",
+      "variation_cases": 1
+    },
+    {
+      "id": "HYP-d7f6fe01e731e29676bbe728",
+      "surface": {
+        "component": "form",
+        "operation": "update",
+        "condition": null
+      },
+      "origin": "relationship",
+      "state": "conditional",
+      "objective": "Explore whether the observed derived calculation relationship remains consistent.",
+      "failure_mechanism": "A derived calculation relationship may be applied inconsistently across Income tax is 20% of gross above the weekly tax-free allowance, Net pay equals gross minus pension minus income tax, Net pay shown for the 624.80 gross is 521.88.",
+      "expected_relationship": "Net derives from gross and deductions",
+      "oracle": "Compare observed outputs or state across the cited relationship; do not classify a difference as a defect without a stated requirement.",
+      "oracle_basis": "exploratory",
+      "prerequisites": [
+        "Verify this relationship and any applicable product requirement before execution."
+      ],
+      "effort": "medium",
+      "variation_cases": 1
+    },
+    {
+      "id": "HYP-990ae830e2dc68a9349221bb",
+      "surface": {
+        "component": "form",
+        "operation": "update",
+        "condition": null
+      },
+      "origin": "invariant",
+      "state": "context_discovery",
+      "objective": "Check derived value consistency for Gross pay for 38 hours at 14.20 shows 539.60, Net pay shown for the 624.80 gross is 521.88.",
+      "failure_mechanism": "A derived value uses stale, incomplete, or differently rounded inputs.",
+      "expected_relationship": "Net shown alongside gross in the preview",
+      "oracle": "Recalculate from the observed source values and the stated formula; if no formula is stated, compare only two recorded calculation paths.",
+      "oracle_basis": "observed_relationship",
+      "prerequisites": [
+        "Need an observation of: derived_value."
+      ],
+      "effort": "low",
+      "variation_cases": 1
+    },
+    {
+      "id": "HYP-61b24f061525d9e35b827e9c",
+      "surface": {
+        "component": "numeric_input",
+        "operation": "update",
+        "condition": null
+      },
+      "origin": "relationship",
+      "state": "conditional",
+      "objective": "Explore whether the observed derived calculation relationship remains consistent.",
+      "failure_mechanism": "A derived calculation relationship may be applied inconsistently across Entering 4 overtime hours raises gross to 624.80, Overtime hours are paid at 1.5 times the hourly rate.",
+      "expected_relationship": "Overtime premium of 1.5x",
+      "oracle": "Compare observed outputs or state across the cited relationship; do not classify a difference as a defect without a stated requirement.",
+      "oracle_basis": "exploratory",
+      "prerequisites": [
+        "Verify this relationship and any applicable product requirement before execution."
+      ],
+      "effort": "medium",
+      "variation_cases": 1
+    },
+    {
+      "id": "HYP-a5340bd0d39e38860d1d50fc",
+      "surface": {
+        "component": "numeric_input",
+        "operation": "update",
+        "condition": null
+      },
+      "origin": "invariant",
+      "state": "context_discovery",
+      "objective": "Check derived value consistency for Overtime hours are paid at 1.5 times the hourly rate, Entering 4 overtime hours raises gross to 624.80.",
+      "failure_mechanism": "A derived value uses stale, incomplete, or differently rounded inputs.",
+      "expected_relationship": "Overtime premium of 1.5x",
+      "oracle": "Recalculate from the observed source values and the stated formula; if no formula is stated, compare only two recorded calculation paths.",
+      "oracle_basis": "stated_requirement",
+      "prerequisites": [
+        "Need an observation of: derived_value."
+      ],
+      "effort": "low",
+      "variation_cases": 1
+    },
+    {
+      "id": "HYP-89a19d491820d522841a5faf",
+      "surface": {
+        "component": "form",
+        "operation": "update",
+        "condition": null
+      },
+      "origin": "invariant",
+      "state": "context_discovery",
+      "objective": "Check derived value consistency for Net pay equals gross minus pension minus income tax, Pension deduction is 5% of gross, Income tax is 20% of gross above the weekly tax-free allowance.",
+      "failure_mechanism": "A derived value uses stale, incomplete, or differently rounded inputs.",
+      "expected_relationship": "Net derives from gross and deductions",
+      "oracle": "Recalculate from the observed source values and the stated formula; if no formula is stated, compare only two recorded calculation paths.",
+      "oracle_basis": "stated_requirement",
+      "prerequisites": [
+        "Need an observation of: derived_value."
+      ],
+      "effort": "low",
+      "variation_cases": 1
+    }
+  ]
+}

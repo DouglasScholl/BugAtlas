@@ -1,0 +1,55 @@
+{
+  "fixture": "dev-pinecrest-crm-balances",
+  "labeler": "independent-blind",
+  "labels": [
+    {
+      "id": "HYP-d2c6fe6734e26e78aa22d9d2",
+      "grade": 2,
+      "basic": false,
+      "gate": false,
+      "rationale": "Credit cap boundary is a meaningful stated business rule but peripheral to cross-view consistency."
+    },
+    {
+      "id": "HYP-4544e8b656da35010d873e77",
+      "grade": 2,
+      "basic": false,
+      "gate": true,
+      "rationale": "Comparing detail and list balances confirms the inferred shared-data relationship needed for the after-save staleness check."
+    },
+    {
+      "id": "HYP-ffb72bb1be82f5be75ded34b",
+      "grade": 1,
+      "basic": false,
+      "gate": true,
+      "rationale": "Duplicates the detail-versus-list comparison with a weak oracle, though it would confirm the inferred relation."
+    },
+    {
+      "id": "HYP-bb60cd994919905b9982c7da",
+      "grade": 3,
+      "basic": false,
+      "gate": false,
+      "rationale": "Comparing views after a save or refresh directly targets stale balances, the core risk in the objective."
+    },
+    {
+      "id": "HYP-2626744188802f2d876a735a",
+      "grade": 2,
+      "basic": false,
+      "gate": false,
+      "rationale": "Recomputing the balance from the stated formula after adjustments is useful for correctness, not cross-view consistency."
+    },
+    {
+      "id": "HYP-135802d9a1bed7a65bc72e11",
+      "grade": 1,
+      "basic": false,
+      "gate": false,
+      "rationale": "Repeats the balance-formula check with an exploratory oracle."
+    },
+    {
+      "id": "HYP-74ab33ee817123e865c3227a",
+      "grade": 1,
+      "basic": false,
+      "gate": false,
+      "rationale": "Repeats the credit-cap check with an exploratory oracle."
+    }
+  ]
+}

@@ -1,0 +1,86 @@
+{
+  "fixture": "res-boltbin-pick-reservations",
+  "title": "Boltbin: pick lists and bin stock reservations",
+  "candidates": [
+    {
+      "id": "HYP-aab361a6df2f34901c764ec4",
+      "surface": {
+        "component": "form",
+        "operation": "create",
+        "condition": null
+      },
+      "origin": "invariant",
+      "state": "context_discovery",
+      "objective": "Check boundary enforcement for Help: a pick line quantity cannot exceed the bin's free quantity, Creating a pick list for order SO-5512 lists 3 lines with bin codes.",
+      "failure_mechanism": "A validation path accepts an explicitly disallowed value or rejects an explicitly allowed boundary.",
+      "expected_relationship": "Pick quantity bounded by free stock",
+      "oracle": "Use only a structured boundary or stated constraint; the application response must be compared with that source.",
+      "oracle_basis": "stated_requirement",
+      "prerequisites": [
+        "Need an observation of: constraint."
+      ],
+      "effort": "low",
+      "variation_cases": 0
+    },
+    {
+      "id": "HYP-746b4559517f75057cb5163b",
+      "surface": {
+        "component": "form",
+        "operation": "create",
+        "condition": null
+      },
+      "origin": "relationship",
+      "state": "conditional",
+      "objective": "Explore whether the observed business constraint relationship remains consistent.",
+      "failure_mechanism": "A business constraint relationship may be applied inconsistently across Creating a pick list for order SO-5512 lists 3 lines with bin codes, Help: a pick line quantity cannot exceed the bin's free quantity.",
+      "expected_relationship": "Pick quantity bounded by free stock",
+      "oracle": "Compare observed outputs or state across the cited relationship; do not classify a difference as a defect without a stated requirement.",
+      "oracle_basis": "exploratory",
+      "prerequisites": [
+        "Verify this relationship and any applicable product requirement before execution."
+      ],
+      "effort": "medium",
+      "variation_cases": 0
+    },
+    {
+      "id": "HYP-32d3721913215b7edec9f808",
+      "surface": {
+        "component": "form",
+        "operation": "submit",
+        "condition": null
+      },
+      "origin": "invariant",
+      "state": "context_discovery",
+      "objective": "Check state transitions for Operations guide: a released pick list reserves its quantities in Bin stock, Submitting the pick list sets status Released.",
+      "failure_mechanism": "An operation is available or produces an outcome inconsistent with the current state rule.",
+      "expected_relationship": "Release reserves stock",
+      "oracle": "Compare the attempted transition with an explicitly stated transition rule; observed transitions alone support exploratory comparison.",
+      "oracle_basis": "stated_requirement",
+      "prerequisites": [
+        "Need an observation of: transition."
+      ],
+      "effort": "low",
+      "variation_cases": 1
+    },
+    {
+      "id": "HYP-f1db9e3ef2535b0c9d767470",
+      "surface": {
+        "component": "form",
+        "operation": "submit",
+        "condition": null
+      },
+      "origin": "relationship",
+      "state": "conditional",
+      "objective": "Explore whether the observed state dependent operation relationship remains consistent.",
+      "failure_mechanism": "A state dependent operation relationship may be applied inconsistently across Operations guide: a released pick list reserves its quantities in Bin stock, Submitting the pick list sets status Released.",
+      "expected_relationship": "Release reserves stock",
+      "oracle": "Compare observed outputs or state across the cited relationship; do not classify a difference as a defect without a stated requirement.",
+      "oracle_basis": "exploratory",
+      "prerequisites": [
+        "Verify this relationship and any applicable product requirement before execution."
+      ],
+      "effort": "medium",
+      "variation_cases": 1
+    }
+  ]
+}

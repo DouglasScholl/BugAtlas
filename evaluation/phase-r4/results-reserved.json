@@ -1,0 +1,539 @@
+{
+  "split": "reserved",
+  "summary": {
+    "v1": {
+      "mean_ndcg3": 0.5061,
+      "basic_share_top3": 0.1667,
+      "gate_cases_promoted": 0
+    },
+    "v2": {
+      "mean_ndcg3": 0.8285,
+      "basic_share_top3": 0.0833,
+      "gate_cases_promoted": 0
+    },
+    "v2_not_worse_every_fixture": true,
+    "fixtures": 8
+  },
+  "rows": [
+    {
+      "fixture": "res-boltbin-pick-reservations",
+      "v1": {
+        "top3": [
+          {
+            "id": "HYP-746b4559517f75057cb5163b",
+            "grade": 1,
+            "basic": false,
+            "family": "form/change",
+            "objective": "Explore whether the observed business constraint relationship remains consistent."
+          },
+          {
+            "id": "HYP-f1db9e3ef2535b0c9d767470",
+            "grade": 2,
+            "basic": false,
+            "family": "form/change",
+            "objective": "Explore whether the observed state dependent operation relationship remains consistent."
+          },
+          {
+            "id": "HYP-32d3721913215b7edec9f808",
+            "grade": 3,
+            "basic": false,
+            "family": "form/change",
+            "objective": "Check state transitions for Operations guide: a released pick list reserves its quantities in Bin stock, Submitting the pick list sets statu"
+          }
+        ],
+        "ndcg3": 0.6151,
+        "basic_in_top3": 0,
+        "labeled_basic_in_top3": 0,
+        "gate_promoted": false,
+        "unlabeled_in_top3": 0
+      },
+      "v2": {
+        "top3": [
+          {
+            "id": "HYP-32d3721913215b7edec9f808",
+            "grade": 3,
+            "basic": false,
+            "family": "form/change",
+            "objective": "Check state transitions for Operations guide: a released pick list reserves its quantities in Bin stock, Submitting the pick list sets statu"
+          },
+          {
+            "id": "HYP-aab361a6df2f34901c764ec4",
+            "grade": 2,
+            "basic": false,
+            "family": "form/change",
+            "objective": "Check boundary enforcement for Help: a pick line quantity cannot exceed the bin's free quantity, Creating a pick list for order SO-5512 list"
+          },
+          {
+            "id": "HYP-746b4559517f75057cb5163b",
+            "grade": 1,
+            "basic": false,
+            "family": "form/change",
+            "objective": "Explore whether the observed business constraint relationship remains consistent."
+          }
+        ],
+        "ndcg3": 0.9038,
+        "basic_in_top3": 0,
+        "labeled_basic_in_top3": 0,
+        "gate_promoted": false,
+        "unlabeled_in_top3": 0
+      },
+      "meaningful_ready": 3,
+      "gates_labeled": 0
+    },
+    {
+      "fixture": "res-cinderfleet-maintenance",
+      "v1": {
+        "top3": [
+          {
+            "id": "HYP-7504a90a3bdf20053297223b",
+            "grade": 2,
+            "basic": false,
+            "family": "search_field/read",
+            "objective": "Explore whether the observed dependent attribute relationship remains consistent."
+          },
+          {
+            "id": "HYP-855856c0550da324bd6298d7",
+            "grade": 2,
+            "basic": false,
+            "family": "dashboard/read",
+            "objective": "Explore whether the observed derived calculation relationship remains consistent."
+          },
+          {
+            "id": "HYP-6755ceef6bbf15929e028a9c",
+            "grade": 3,
+            "basic": false,
+            "family": "dashboard/read",
+            "objective": "Check derived value consistency for User guide: dashboard tiles count vehicles by the same service status shown in the vehicle list, Dashboa"
+          }
+        ],
+        "ndcg3": 0.6498,
+        "basic_in_top3": 0,
+        "labeled_basic_in_top3": 1,
+        "gate_promoted": false,
+        "unlabeled_in_top3": 0
+      },
+      "v2": {
+        "top3": [
+          {
+            "id": "HYP-6755ceef6bbf15929e028a9c",
+            "grade": 3,
+            "basic": false,
+            "family": "dashboard/read",
+            "objective": "Check derived value consistency for User guide: dashboard tiles count vehicles by the same service status shown in the vehicle list, Dashboa"
+          },
+          {
+            "id": "HYP-f1f7c29c3ec4081e8ab23662",
+            "grade": 3,
+            "basic": false,
+            "family": "search_field/read",
+            "objective": "Check dependent attribute updates for User guide: vehicle search matches fleet number or registration plate, partial matches included, Searc"
+          },
+          {
+            "id": "HYP-7504a90a3bdf20053297223b",
+            "grade": 2,
+            "basic": false,
+            "family": "search_field/read",
+            "objective": "Explore whether the observed dependent attribute relationship remains consistent."
+          }
+        ],
+        "ndcg3": 1.0,
+        "basic_in_top3": 0,
+        "labeled_basic_in_top3": 2,
+        "gate_promoted": false,
+        "unlabeled_in_top3": 0
+      },
+      "meaningful_ready": 4,
+      "gates_labeled": 0
+    },
+    {
+      "fixture": "res-gullwing-travel-quotes",
+      "v1": {
+        "top3": [
+          {
+            "id": "HYP-15981c5ecee14594f2af5bf9",
+            "grade": 2,
+            "basic": false,
+            "family": "text_input/change",
+            "objective": "Explore whether the observed derived calculation relationship remains consistent."
+          },
+          {
+            "id": "HYP-718dd31b07993c44538a1622",
+            "grade": 1,
+            "basic": false,
+            "family": "shopping_cart/read",
+            "objective": "Explore whether the observed derived calculation relationship remains consistent."
+          },
+          {
+            "id": "HYP-c749d5d3a81235cf7a32a74c",
+            "grade": 2,
+            "basic": false,
+            "family": "form/read",
+            "objective": "Explore whether the observed derived calculation relationship remains consistent."
+          }
+        ],
+        "ndcg3": 0.4937,
+        "basic_in_top3": 0,
+        "labeled_basic_in_top3": 2,
+        "gate_promoted": false,
+        "unlabeled_in_top3": 0
+      },
+      "v2": {
+        "top3": [
+          {
+            "id": "HYP-35ffbf3571213e75faa76d44",
+            "grade": 1,
+            "basic": false,
+            "family": "shopping_cart/read",
+            "objective": "Check derived value consistency for Cart with 2 adult crossings at 38.00 and one cabin at 55.00 shows total 131.00, Fare rules: cart total i"
+          },
+          {
+            "id": "HYP-f6a595d5056053bc42427a97",
+            "grade": 2,
+            "basic": false,
+            "family": "form/read",
+            "objective": "Check derived value consistency for Booking summary shows subtotal, port fee 4.50 per passenger and total, Booking summary total shows 126.9"
+          },
+          {
+            "id": "HYP-787fd3ee4aec5b7d5ba26d4d",
+            "grade": 3,
+            "basic": false,
+            "family": "text_input/change",
+            "objective": "Check derived value consistency for After ISLE10 the cart total shows 117.90, Promo code ISLE10 gives 10% off crossings only."
+          }
+        ],
+        "ndcg3": 0.6151,
+        "basic_in_top3": 0,
+        "labeled_basic_in_top3": 2,
+        "gate_promoted": false,
+        "unlabeled_in_top3": 0
+      },
+      "meaningful_ready": 4,
+      "gates_labeled": 0
+    },
+    {
+      "fixture": "res-marlowe-archive-search",
+      "v1": {
+        "top3": [
+          {
+            "id": "HYP-374b1b60a9ccbdc81c2ddca6",
+            "grade": 2,
+            "basic": true,
+            "family": "pagination/read",
+            "objective": "Check whether page cursor survives result set change."
+          },
+          {
+            "id": "HYP-88e158d1698b548b0b780c41",
+            "grade": 2,
+            "basic": true,
+            "family": "pagination/present",
+            "objective": "Check whether unstable sort ties skip records."
+          },
+          {
+            "id": "HYP-b0549308322c2acb33285f16",
+            "grade": 1,
+            "basic": true,
+            "family": "data_table/read",
+            "objective": "Check whether displayed filters diverge from applied query."
+          }
+        ],
+        "ndcg3": 0.5189,
+        "basic_in_top3": 3,
+        "labeled_basic_in_top3": 3,
+        "gate_promoted": false,
+        "unlabeled_in_top3": 0
+      },
+      "v2": {
+        "top3": [
+          {
+            "id": "HYP-c9108a82f2949bc4077b5ccf",
+            "grade": 3,
+            "basic": false,
+            "family": "search_field/read",
+            "objective": "Check dependent attribute updates for Archive help: phrase search with quotes matches the exact phrase, Searching harbour fire without quote"
+          },
+          {
+            "id": "HYP-374b1b60a9ccbdc81c2ddca6",
+            "grade": 2,
+            "basic": true,
+            "family": "pagination/read",
+            "objective": "Check whether page cursor survives result set change."
+          },
+          {
+            "id": "HYP-278a6b8e84560be25d0bd84c",
+            "grade": 2,
+            "basic": false,
+            "family": "search_field/read",
+            "objective": "Explore whether the observed dependent attribute relationship remains consistent."
+          }
+        ],
+        "ndcg3": 1.0,
+        "basic_in_top3": 1,
+        "labeled_basic_in_top3": 3,
+        "gate_promoted": false,
+        "unlabeled_in_top3": 0
+      },
+      "meaningful_ready": 4,
+      "gates_labeled": 0
+    },
+    {
+      "fixture": "res-orchardgoal-okrs",
+      "v1": {
+        "top3": [
+          {
+            "id": "HYP-42f1ad9070054134f8f8e78c",
+            "grade": 1,
+            "basic": true,
+            "family": "data_table/present",
+            "objective": "Check whether null sort direction violates placement policy."
+          },
+          {
+            "id": "HYP-07aea2ffa38a86a845c05eb0",
+            "grade": 2,
+            "basic": false,
+            "family": "data_table/read",
+            "objective": "Check derived value consistency for Objective 'Expand seed library' has key results 40% and 80% and shows score 60%, Help: objective score i"
+          },
+          {
+            "id": "HYP-134ce8a5f55ae12a51eca018",
+            "grade": 2,
+            "basic": false,
+            "family": "numeric_input/change",
+            "objective": "Explore whether the observed derived calculation relationship remains consistent."
+          }
+        ],
+        "ndcg3": 0.4227,
+        "basic_in_top3": 1,
+        "labeled_basic_in_top3": 2,
+        "gate_promoted": false,
+        "unlabeled_in_top3": 0
+      },
+      "v2": {
+        "top3": [
+          {
+            "id": "HYP-07aea2ffa38a86a845c05eb0",
+            "grade": 2,
+            "basic": false,
+            "family": "data_table/read",
+            "objective": "Check derived value consistency for Objective 'Expand seed library' has key results 40% and 80% and shows score 60%, Help: objective score i"
+          },
+          {
+            "id": "HYP-42f1ad9070054134f8f8e78c",
+            "grade": 1,
+            "basic": true,
+            "family": "data_table/present",
+            "objective": "Check whether null sort direction violates placement policy."
+          },
+          {
+            "id": "HYP-cce5f7f98653d03f4e6cec3f",
+            "grade": 3,
+            "basic": false,
+            "family": "numeric_input/change",
+            "objective": "Check derived value consistency for Updating a key-result current value from 4 to 8 of 10 changes its score to 80%, Key-result score is curr"
+          }
+        ],
+        "ndcg3": 0.6861,
+        "basic_in_top3": 1,
+        "labeled_basic_in_top3": 2,
+        "gate_promoted": false,
+        "unlabeled_in_top3": 0
+      },
+      "meaningful_ready": 3,
+      "gates_labeled": 0
+    },
+    {
+      "fixture": "res-permitpath-applications",
+      "v1": {
+        "top3": [
+          {
+            "id": "HYP-0298d9538c55b00fd904166d",
+            "grade": 2,
+            "basic": false,
+            "family": "workflow/change",
+            "objective": "Explore whether the observed state dependent operation relationship remains consistent."
+          },
+          {
+            "id": "HYP-e5bfc6b6d1c093302b0687c4",
+            "grade": 1,
+            "basic": false,
+            "family": "workflow/change",
+            "objective": "Explore whether the observed state dependent operation relationship remains consistent."
+          },
+          {
+            "id": "HYP-f15d4e1ac29266463ab120ec",
+            "grade": 1,
+            "basic": false,
+            "family": "workflow/change",
+            "objective": "Explore whether the observed state dependent operation relationship remains consistent."
+          }
+        ],
+        "ndcg3": 0.3975,
+        "basic_in_top3": 0,
+        "labeled_basic_in_top3": 0,
+        "gate_promoted": false,
+        "unlabeled_in_top3": 0
+      },
+      "v2": {
+        "top3": [
+          {
+            "id": "HYP-5fb163ee1a24b53fe8ea7724",
+            "grade": 2,
+            "basic": false,
+            "family": "workflow/change",
+            "objective": "Check state transitions for Rule: a rejected application can be resubmitted once with changes, Clerk rejected an application with a reason; "
+          },
+          {
+            "id": "HYP-62937f76103d8f3271bca7d1",
+            "grade": 2,
+            "basic": false,
+            "family": "workflow/change",
+            "objective": "Check state transitions for Rule: approve and reject are available to clerks on Under review applications, Clerk approved an application and"
+          },
+          {
+            "id": "HYP-b06a00530859081187ba0485",
+            "grade": 3,
+            "basic": false,
+            "family": "workflow/change",
+            "objective": "Check state transitions for Rule: applicants may cancel while Under review; decided applications cannot be cancelled, Applicant account stil"
+          }
+        ],
+        "ndcg3": 0.8076,
+        "basic_in_top3": 0,
+        "labeled_basic_in_top3": 0,
+        "gate_promoted": false,
+        "unlabeled_in_top3": 0
+      },
+      "meaningful_ready": 4,
+      "gates_labeled": 0
+    },
+    {
+      "fixture": "res-sproutschool-enrolment",
+      "v1": {
+        "top3": [
+          {
+            "id": "HYP-58f871ecebec767cae6c4b65",
+            "grade": 2,
+            "basic": false,
+            "family": "numeric_input/change",
+            "objective": "Explore whether the observed business constraint relationship remains consistent."
+          },
+          {
+            "id": "HYP-d0241c070d51e68085d31ca9",
+            "grade": 2,
+            "basic": false,
+            "family": "date_picker/change",
+            "objective": "Explore whether the observed business constraint relationship remains consistent."
+          },
+          {
+            "id": "HYP-8d5f6a980f195b3ea27c8f88",
+            "grade": 3,
+            "basic": false,
+            "family": "numeric_input/change",
+            "objective": "Check boundary enforcement for Typing 4 weekly sessions shows no message until submit, Weekly sessions field allows 1 to 3."
+          }
+        ],
+        "ndcg3": 0.6498,
+        "basic_in_top3": 0,
+        "labeled_basic_in_top3": 0,
+        "gate_promoted": false,
+        "unlabeled_in_top3": 0
+      },
+      "v2": {
+        "top3": [
+          {
+            "id": "HYP-8d5f6a980f195b3ea27c8f88",
+            "grade": 3,
+            "basic": false,
+            "family": "numeric_input/change",
+            "objective": "Check boundary enforcement for Typing 4 weekly sessions shows no message until submit, Weekly sessions field allows 1 to 3."
+          },
+          {
+            "id": "HYP-f725faa79dd12fad10c4e016",
+            "grade": 3,
+            "basic": false,
+            "family": "date_picker/change",
+            "objective": "Check boundary enforcement for Rule: child must be 5 to 11 years old on 1 September of the enrolment year, A birth date making the child exa"
+          },
+          {
+            "id": "HYP-58f871ecebec767cae6c4b65",
+            "grade": 2,
+            "basic": false,
+            "family": "numeric_input/change",
+            "objective": "Explore whether the observed business constraint relationship remains consistent."
+          }
+        ],
+        "ndcg3": 1.0,
+        "basic_in_top3": 0,
+        "labeled_basic_in_top3": 0,
+        "gate_promoted": false,
+        "unlabeled_in_top3": 0
+      },
+      "meaningful_ready": 4,
+      "gates_labeled": 0
+    },
+    {
+      "fixture": "res-tallyhall-payroll-preview",
+      "v1": {
+        "top3": [
+          {
+            "id": "HYP-d91debee9d3cfd8c5cfe52b0",
+            "grade": 1,
+            "basic": false,
+            "family": "form/change",
+            "objective": "Explore whether the observed derived calculation relationship remains consistent."
+          },
+          {
+            "id": "HYP-61b24f061525d9e35b827e9c",
+            "grade": 1,
+            "basic": false,
+            "family": "numeric_input/change",
+            "objective": "Explore whether the observed derived calculation relationship remains consistent."
+          },
+          {
+            "id": "HYP-d7f6fe01e731e29676bbe728",
+            "grade": 2,
+            "basic": false,
+            "family": "form/change",
+            "objective": "Explore whether the observed derived calculation relationship remains consistent."
+          }
+        ],
+        "ndcg3": 0.3013,
+        "basic_in_top3": 0,
+        "labeled_basic_in_top3": 0,
+        "gate_promoted": false,
+        "unlabeled_in_top3": 0
+      },
+      "v2": {
+        "top3": [
+          {
+            "id": "HYP-d91debee9d3cfd8c5cfe52b0",
+            "grade": 1,
+            "basic": false,
+            "family": "form/change",
+            "objective": "Explore whether the observed derived calculation relationship remains consistent."
+          },
+          {
+            "id": "HYP-a5340bd0d39e38860d1d50fc",
+            "grade": 2,
+            "basic": false,
+            "family": "numeric_input/change",
+            "objective": "Check derived value consistency for Overtime hours are paid at 1.5 times the hourly rate, Entering 4 overtime hours raises gross to 624.80."
+          },
+          {
+            "id": "HYP-89a19d491820d522841a5faf",
+            "grade": 3,
+            "basic": false,
+            "family": "form/change",
+            "objective": "Check derived value consistency for Net pay equals gross minus pension minus income tax, Pension deduction is 5% of gross, Income tax is 20%"
+          }
+        ],
+        "ndcg3": 0.6151,
+        "basic_in_top3": 0,
+        "labeled_basic_in_top3": 0,
+        "gate_promoted": false,
+        "unlabeled_in_top3": 0
+      },
+      "meaningful_ready": 4,
+      "gates_labeled": 0
+    }
+  ]
+}

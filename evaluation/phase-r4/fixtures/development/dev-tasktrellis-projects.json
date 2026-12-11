@@ -1,0 +1,259 @@
+{
+  "id": "dev-tasktrellis-projects",
+  "split": "development",
+  "title": "Tasktrellis: projects, tasks and progress roll-up",
+  "functional_context": "Tasktrellis is a fictional project tracker for a volunteer events collective. Each project contains tasks, and the project card shows a progress percentage and an open-task count rolled up from its tasks. Coordinators use the project list to see which events are at risk.",
+  "objective": "Explore parent and child consistency between Tasktrellis projects and their tasks, including progress roll-up and deletion.",
+  "scope": {
+    "statement": "You may use the Tasktrellis sandbox workspace: read and sort projects, edit project details, and create, update and delete tasks inside sandbox projects.",
+    "environment": "Tasktrellis sandbox workspace",
+    "targets": [
+      {
+        "label": "Projects",
+        "allow": [
+          {
+            "component": "data_table",
+            "operations": [
+              "read",
+              "sort"
+            ]
+          },
+          {
+            "component": "form",
+            "operations": [
+              "update"
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Tasks",
+        "allow": [
+          {
+            "component": "form",
+            "operations": [
+              "create",
+              "update",
+              "delete"
+            ]
+          },
+          {
+            "component": "checkbox",
+            "operations": [
+              "update"
+            ]
+          }
+        ],
+        "discover_conditions": true
+      }
+    ],
+    "restrictions": []
+  },
+  "observations": [
+    {
+      "text": "Project list shows name, owner, progress % and open tasks",
+      "component": "data_table",
+      "operation": "read",
+      "key": "proj_list",
+      "target": "Projects",
+      "evidence": [
+        "projects.png"
+      ]
+    },
+    {
+      "text": "Project Lantern Walk shows 50% with 2 of 4 tasks done",
+      "component": "data_table",
+      "operation": "read",
+      "key": "progress",
+      "target": "Projects",
+      "evidence": [
+        "projects.png"
+      ],
+      "value": "50%"
+    },
+    {
+      "text": "Ticking the Done checkbox on a task marks it complete",
+      "component": "checkbox",
+      "operation": "update",
+      "key": "done_tick",
+      "target": "Tasks",
+      "evidence": [
+        "task-done.png"
+      ]
+    },
+    {
+      "text": "Creating a task under Lantern Walk adds it to the project task list",
+      "component": "form",
+      "operation": "create",
+      "key": "task_create",
+      "target": "Tasks",
+      "evidence": [
+        "task-create.png"
+      ]
+    },
+    {
+      "text": "Deleting a task asks for confirmation",
+      "component": "form",
+      "operation": "delete",
+      "key": "task_delete",
+      "target": "Tasks"
+    },
+    {
+      "text": "Progress is completed tasks divided by all tasks, rounded down",
+      "component": "data_table",
+      "operation": "read",
+      "key": "progress_rule",
+      "target": "Projects",
+      "source": "requirement"
+    },
+    {
+      "text": "Tasks can be moved to another project by editing the Project field",
+      "component": "form",
+      "operation": "update",
+      "key": "task_move",
+      "target": "Tasks",
+      "source": "inferred",
+      "confidence": "medium"
+    },
+    {
+      "text": "Sorting projects by progress orders them ascending and descending",
+      "component": "data_table",
+      "operation": "sort",
+      "key": "sort_progress",
+      "target": "Projects"
+    },
+    {
+      "text": "Help: deleting a task removes it from its project counts immediately",
+      "component": "form",
+      "operation": "delete",
+      "key": "delete_rule",
+      "target": "Tasks",
+      "source": "requirement"
+    },
+    {
+      "text": "Help: a task title is required and limited to 120 characters",
+      "component": "form",
+      "operation": "create",
+      "key": "title_rule",
+      "target": "Tasks",
+      "source": "requirement",
+      "condition": "boundary_values"
+    },
+    {
+      "text": "Help: open tasks count excludes tasks marked Done",
+      "component": "checkbox",
+      "operation": "update",
+      "key": "open_rule",
+      "target": "Tasks",
+      "source": "requirement"
+    },
+    {
+      "text": "Editing a project's owner saves and shows in the list",
+      "component": "form",
+      "operation": "update",
+      "key": "owner_edit",
+      "target": "Projects",
+      "evidence": [
+        "owner-edit.png"
+      ]
+    }
+  ],
+  "relations": [
+    {
+      "kind": "parent_child",
+      "between": [
+        "proj_list",
+        "task_create"
+      ],
+      "source": "observed",
+      "text": "Tasks belong to a project"
+    },
+    {
+      "kind": "derived_calculation",
+      "between": [
+        "done_tick",
+        "progress",
+        "progress_rule"
+      ],
+      "source": "requirement",
+      "text": "Project progress rolls up from task completion"
+    },
+    {
+      "kind": "parent_child",
+      "between": [
+        "task_delete",
+        "progress"
+      ],
+      "source": "inferred",
+      "text": "Deleting a task should change the roll-up",
+      "confidence": "high"
+    },
+    {
+      "kind": "parent_child",
+      "between": [
+        "task_move",
+        "progress"
+      ],
+      "source": "inferred",
+      "text": "Moving a task changes both projects' counts",
+      "confidence": "medium"
+    },
+    {
+      "kind": "dependent_attribute",
+      "between": [
+        "progress",
+        "sort_progress"
+      ],
+      "source": "inferred",
+      "text": "Sort order depends on rolled-up progress",
+      "confidence": "medium"
+    },
+    {
+      "kind": "parent_child",
+      "between": [
+        "delete_rule",
+        "task_delete",
+        "proj_list"
+      ],
+      "source": "requirement",
+      "text": "Delete updates parent counts"
+    },
+    {
+      "kind": "derived_calculation",
+      "between": [
+        "open_rule",
+        "done_tick",
+        "proj_list"
+      ],
+      "source": "requirement",
+      "text": "Open-task count derives from Done flags"
+    },
+    {
+      "kind": "business_constraint",
+      "between": [
+        "title_rule",
+        "task_create"
+      ],
+      "source": "requirement",
+      "text": "Task title required, max 120 characters"
+    },
+    {
+      "kind": "derived_calculation",
+      "between": [
+        "progress_rule",
+        "progress"
+      ],
+      "source": "requirement",
+      "text": "Displayed progress follows the stated formula"
+    },
+    {
+      "kind": "state_dependent_operation",
+      "between": [
+        "delete_rule",
+        "task_delete"
+      ],
+      "source": "requirement",
+      "text": "Delete after confirmation updates counts"
+    }
+  ]
+}

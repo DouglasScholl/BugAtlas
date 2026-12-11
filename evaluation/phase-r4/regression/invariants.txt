@@ -1,0 +1,31 @@
+{
+  "previous_catalog_candidate_median": 5.0,
+  "new_candidate_median": 2.0,
+  "labeled_family_availability": 1.0,
+  "contextual_grounding_mean": 1.0,
+  "oracle_provenance_counts": {
+    "exploratory": 4,
+    "observed_relationship": 36,
+    "stated_requirement": 6
+  },
+  "variation_kinds": [
+    "boundary",
+    "equivalence_class",
+    "interior",
+    "invalid",
+    "metamorphic",
+    "operation_sequence",
+    "pairwise",
+    "state_dependent",
+    "valid"
+  ],
+  "duplicate_candidates": 0,
+  "duplicate_rate": 0.0,
+  "explicit_exclusion_violations": 0,
+  "deterministic": true,
+  "estimated_setup_plus_verification_median": 2.0,
+  "payload_bytes_median": 12198.0,
+  "payload_bytes_max": 20906,
+  "planning_latency_ms_median": 36.319,
+  "disclosed_variation_assumptions": 2
+}
