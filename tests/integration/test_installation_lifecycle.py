@@ -48,16 +48,25 @@ def installed(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
 
     def fake_skills(python: Path, action: str, destination: Path) -> None:
         calls.append((python.parts[-3] if "slots" in python.parts else "?", action))
-        (destination / "version.txt").write_text(str(python), encoding="utf-8")
+        skill = destination / "bugatlas-explore"
+        skill.mkdir(exist_ok=True)
+        (skill / "SKILL.md").write_text(str(python), encoding="utf-8")
 
     monkeypatch.setattr(lifecycle, "_skills", fake_skills)
+    monkeypatch.setattr(
+        lifecycle, "_bundled_skill_names", lambda _python: ["bugatlas-explore"]
+    )
     return root, skills, config, state, calls
 
 
 def test_failed_activation_restores_skills_state_and_codex(
     installed, monkeypatch
 ) -> None:
-    root, _skills, config, state, calls = installed
+    root, skills, config, state, calls = installed
+    (skills / "bugatlas-explore").mkdir()
+    (skills / "bugatlas-explore" / "SKILL.md").write_text("pre-existing")
+    (skills / "unrelated").mkdir()
+    (skills / "unrelated" / "SKILL.md").write_text("mine")
     before = (
         config.read_text(),
         (root / "installation.json").read_bytes(),
@@ -87,7 +96,10 @@ def test_failed_activation_restores_skills_state_and_codex(
         (root / "installation.json").read_bytes(),
         (root / "active").read_bytes(),
     ) == before
-    assert calls[-1] == ("1.0-old", "install"), "previous Skills were not restored"
+    assert calls == [("2.0-new", "install")]
+    assert (skills / "bugatlas-explore" / "SKILL.md").read_text() == "pre-existing"
+    assert (skills / "unrelated" / "SKILL.md").read_text() == "mine"
+    assert not list(root.glob(".skills-backup-*")), "Skills snapshot left behind"
     assert not new.exists(), "staged version was not removed"
     assert list((root / "backups").iterdir()), "Codex backup missing"
 
@@ -208,3 +220,35 @@ def test_identity_failure_is_a_verification_error(tmp_path: Path) -> None:
 
     with pytest.raises(VerificationError):
         identity(tmp_path / "missing-python")
+
+
+@pytest.mark.parametrize(
+    "args",
+    [
+        ["mcp", "serve", "--session-store", "/data/s.sqlite3"],
+        ["mcp", "serve", "--session-store=/data/s.sqlite3"],
+    ],
+)
+def test_session_store_honours_server_flag(args: list[str]) -> None:
+    entry = {"command": "bugatlas", "args": args}
+    found = lifecycle.session_store(Path("/missing/python"), entry)
+    assert found == str(Path("/data/s.sqlite3"))
+
+
+def test_repair_from_bundle_forces_reinstall(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    seen: dict[str, object] = {}
+
+    def fake_install_from(_options, source, expected, force=False):
+        seen.update(source=source, expected=expected, force=force)
+        return 0
+
+    monkeypatch.setattr(lifecycle, "install_from", fake_install_from)
+    options = lifecycle.Options(root=tmp_path, yes=True)
+    assert lifecycle.repair(options, tmp_path / "bundle.tar.gz") == 0
+    assert seen == {
+        "source": tmp_path / "bundle.tar.gz",
+        "expected": None,
+        "force": True,
+    }

@@ -434,6 +434,14 @@ def plan_skills(plan: Plan, options: Options, python: Path, destination: Path) -
 
 
 def session_store(python: Path, entry: dict[str, Any] | None) -> str:
+    """The session database the configured server opens (flag, then env, then default)."""
+    args = entry.get("args") if entry else None
+    if isinstance(args, list):
+        for index, item in enumerate(args):
+            if item == "--session-store" and index + 1 < len(args):
+                return str(Path(str(args[index + 1])).expanduser())
+            if isinstance(item, str) and item.startswith("--session-store="):
+                return str(Path(item.split("=", 1)[1]).expanduser())
     env = dict(os.environ)
     if entry and isinstance(entry.get("env"), dict):
         env.update({k: str(v) for k, v in entry["env"].items()})
@@ -496,6 +504,51 @@ def _skills(python: Path, action: str, destination: Path) -> None:
         )
 
 
+def _bundled_skill_names(python: Path) -> list[str]:
+    """Names of the Agent Skill directories the runtime at ``python`` installs."""
+    result = subprocess.run(
+        [
+            str(python),
+            "-I",
+            "-c",
+            "from bugatlas.paths import skills_dir; print(skills_dir())",
+        ],
+        capture_output=True,
+        text=True,
+        timeout=60,
+        check=False,
+    )
+    source = Path(result.stdout.strip())
+    if result.returncode != 0 or not source.is_dir():
+        raise LifecycleError("The new version does not report its Agent Skills.")
+    return sorted(path.name for path in source.iterdir() if path.is_dir())
+
+
+def _snapshot_skills(root: Path, python: Path, destination: Path) -> Callable[[], None]:
+    """Copy the BugAtlas Skill directories so a failed activation restores them exactly."""
+    names = _bundled_skill_names(python)
+    backup = Path(tempfile.mkdtemp(prefix=".skills-backup-", dir=root))
+    existed = []
+    for name in names:
+        if (destination / name).exists():
+            shutil.copytree(destination / name, backup / name, symlinks=True)
+            existed.append(name)
+
+    def restore() -> None:
+        for name in names:
+            target = destination / name
+            if target.is_symlink() or target.is_file():
+                target.unlink()
+            elif target.exists():
+                shutil.rmtree(target)
+            if name in existed:
+                shutil.copytree(backup / name, target, symlinks=True)
+        shutil.rmtree(backup, ignore_errors=True)
+
+    restore.backup = backup  # type: ignore[attr-defined]
+    return restore
+
+
 def _backup(root: Path, path: Path, data: str) -> Path:
     backups = root / "backups"
     backups.mkdir(parents=True, exist_ok=True)
@@ -519,26 +572,12 @@ def activate(
         if state
         else (options.skills_dir or system.default_skills_dir())
     )
-    old_slot = slot_dir(root, state["slot"]) if state else None
-    old_python = system.slot_python(old_slot) if old_slot else None
     new_python = system.slot_python(target.path)
     now = datetime.now(UTC).isoformat(timespec="seconds")
     try:
+        restore_skills = _snapshot_skills(root, new_python, destination)
+        undo.append(("restore the previous Agent Skills", restore_skills))
         _skills(new_python, "install", destination)
-        if old_python is not None and old_python.exists():
-            undo.append(
-                (
-                    "restore the previous Agent Skills",
-                    lambda: _skills(old_python, "install", destination),
-                )
-            )
-        else:
-            undo.append(
-                (
-                    "remove the new Agent Skills",
-                    lambda: _skills(new_python, "uninstall", destination),
-                )
-            )
         out.say(f"Agent Skills updated in {destination}")
 
         previous_state = (
@@ -580,8 +619,8 @@ def activate(
                 else:
                     system.write_atomic(root / name, data)
 
-        write_state(root, new_state)
         undo.append(("restore the installation record", restore_state))
+        write_state(root, new_state)
 
         system.write_atomic(
             system.launcher_path(root), system.launcher_text(root).encode()
@@ -626,6 +665,7 @@ def activate(
             raise VerificationError(
                 "the command-line launcher does not start this version"
             )
+        shutil.rmtree(restore_skills.backup, ignore_errors=True)  # type: ignore[attr-defined]
         return new_state
     except BaseException as error:
         out.say(f"Activation failed: {error}", error=True)
@@ -814,14 +854,18 @@ def _bundle_title(action: str, bundle: artifacts.Bundle) -> str:
     )
 
 
-def deploy(options: Options, bundle: artifacts.Bundle, action: str) -> int:
+def deploy(
+    options: Options, bundle: artifacts.Bundle, action: str, force: bool = False
+) -> int:
     """Install or update from a verified bundle (the installers call this)."""
     root, out = options.root, options.out
     state = read_state(root)
-    if state and state["source_commit"] == bundle.source_commit:
+    if state and state["source_commit"] == bundle.source_commit and not force:
         active = slot_dir(root, state["slot"])
         try:
-            identity(system.slot_python(active))
+            verify_runtime(
+                system.slot_python(active), state["version"], state["source_commit"]
+            )
             out.say(
                 f"BugAtlas {state['version']} (revision {state['source_commit'][:12]}) "
                 "is already installed. Checking its health instead."
@@ -914,12 +958,15 @@ def deploy(options: Options, bundle: artifacts.Bundle, action: str) -> int:
 
 
 def install_from(
-    options: Options, bundle_path: Path, expected_sha256: str | None
+    options: Options,
+    bundle_path: Path,
+    expected_sha256: str | None,
+    force: bool = False,
 ) -> int:
     """Entry point for the platform installers and for offline updates."""
     out = options.out
     if bundle_path.is_dir():
-        return deploy(options, artifacts.load_bundle(bundle_path), "install")
+        return deploy(options, artifacts.load_bundle(bundle_path), "install", force)
     if not bundle_path.is_file():
         raise LifecycleError(f"{bundle_path} does not exist.")
     manifest_path = bundle_path.with_name(artifacts.MANIFEST)
@@ -953,7 +1000,7 @@ def install_from(
     work = artifacts.working_directory(options.root)
     try:
         bundle = artifacts.load_bundle(artifacts.extract(bundle_path, work))
-        return deploy(options, bundle, "install")
+        return deploy(options, bundle, "install", force)
     finally:
         shutil.rmtree(work, ignore_errors=True)
 
@@ -1095,11 +1142,8 @@ def rollback(options: Options) -> int:
 def repair(options: Options, source: Path | None = None) -> int:
     root, out = options.root, options.out
     if source is not None:
-        state = read_state(root)
-        if state is not None:
-            # Reinstall the recorded version from an approved local bundle.
-            shutil.rmtree(slot_dir(root, "pending"), ignore_errors=True)
-        return install_from(options, source, None)
+        # An explicit bundle always reinstalls, even for the installed revision.
+        return install_from(options, source, None, force=True)
     repaired: list[str] = []
     manual: list[str] = []
     try:
