@@ -9,3 +9,5 @@ Run `uv run --locked python scripts/evaluate-hypotheses.py --scale` for the Phas
 Run `uv run --locked python scripts/evaluate-intelligence.py --output evaluation/intelligence/report.json` for the Phase 09.4.3 fictional cross-domain baseline/revised comparison. It reports author-labeled retrieval metrics, structural hypothesis proxies, local latency and serialized response bytes; it does not run an agent or browser. [Method and limits](../docs/EXPLORATORY_INTELLIGENCE.md)
 
 Run `uv run --locked python scripts/demo-sessions.py` for the Phase 07 recovery demonstration. [Evaluation](../evaluation/sessions/README.md)
+
+The installers are built with `build-private-distribution.py` → `build-installer-bundle.py` → `render-linux-installer.py` (Linux) or `packaging/windows/BugAtlas.iss` (Windows), and released with `write-release-manifest.py`. `validate-installer-lifecycle.py` exercises install, update, rollback, repair, recovery, migration and uninstall against a real bundle. [Advanced installation](../docs/ADVANCED_INSTALLATION.md#building-the-installers)

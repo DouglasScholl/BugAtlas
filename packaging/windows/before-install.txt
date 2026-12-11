@@ -1,0 +1,20 @@
+BugAtlas will be installed for your Windows user only. No administrator
+rights, Python, Git or uv are needed.
+
+After the files are copied, a console window shows exactly what will change
+and asks for your confirmation:
+
+  - the BugAtlas program in %LOCALAPPDATA%\Programs\BugAtlas
+  - the "bugatlas" command (added to your user PATH)
+  - the six BugAtlas Agent Skills in %USERPROFILE%\.agents\skills
+  - the BugAtlas entry in your Codex configuration (a backup is made first;
+    other servers and settings are not changed)
+
+Existing BugAtlas installations (uv tool, source checkout or an earlier guided
+installation) are detected and migrated. Your exploratory session history is
+always kept.
+
+If you already have BugAtlas, running this installer updates it. The previous
+version stays available until the new one is verified.
+
+After setup, quit Codex completely and open it again.
