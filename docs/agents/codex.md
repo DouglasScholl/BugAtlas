@@ -1,5 +1,9 @@
 # OpenAI Codex
 
+> **Normal installation:** `BugAtlas-Setup.exe` or `bugatlas-install.sh` installs the Skills
+> and adds the Codex MCP entry for you (see [installation](../INSTALLATION.md)). The manual
+> steps below are for source checkouts and manual wheel installs.
+
 This is the recommended first host. Codex MCP configuration uses TOML in `~/.codex/config.toml`; skills are discovered from `~/.agents/skills/` or a project `.agents/skills/` folder. This setup syntax was checked against current Codex documentation. A live Codex host connection and skill activation have not yet been tested for this repository.
 
 ## Install skills

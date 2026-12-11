@@ -1,0 +1,89 @@
+#!/bin/sh
+# BugAtlas installer for Linux (x86_64).
+# Release @VERSION@, source revision @SOURCE_COMMIT@.
+#
+# Usage: sh bugatlas-install.sh [--bundle FILE] [--yes] [--codex auto|yes|no]
+#                               [--keep-previous]
+#
+# Installs or updates BugAtlas for the current user. No Python, Git or uv is
+# needed. If the bundle file below is not next to this script, it is downloaded
+# from the private release with your existing GitHub CLI login (gh auth login).
+set -eu
+
+VERSION='@VERSION@'
+TAG='@TAG@'
+REPOSITORY='@REPOSITORY@'
+BUNDLE='@BUNDLE_NAME@'
+BUNDLE_SHA256='@BUNDLE_SHA256@'
+
+say() { printf '%s\n' "$*"; }
+fail() { printf 'BugAtlas installer: %s\n' "$*" >&2; exit 1; }
+
+bundle=''
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --bundle) [ $# -ge 2 ] || fail "--bundle needs a file"; bundle=$2; shift 2 ;;
+    --bundle=*) bundle=${1#--bundle=}; shift ;;
+    -h|--help) sed -n '2,10p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    *) break ;;
+  esac
+done
+
+[ "$(uname -s)" = Linux ] || fail "this installer is for Linux. On Windows, use BugAtlas-Setup.exe."
+case "$(uname -m)" in
+  x86_64|amd64) ;;
+  *) fail "this release supports x86_64 Linux; this computer is $(uname -m)." ;;
+esac
+if [ "$(id -u)" = 0 ] && [ -n "${SUDO_USER:-}" ]; then
+  fail "run the installer as your normal user, without sudo. BugAtlas installs for your user only."
+fi
+if command -v ldd >/dev/null 2>&1 && ldd --version 2>&1 | grep -qi musl; then
+  fail "this Linux uses musl libc (for example Alpine), which the bundled runtime does not support."
+fi
+for tool in tar gzip mktemp; do
+  command -v "$tool" >/dev/null 2>&1 || fail "missing prerequisite '$tool'. Install it with your package manager and retry."
+done
+if command -v sha256sum >/dev/null 2>&1; then
+  digest() { sha256sum "$1" | cut -d' ' -f1; }
+elif command -v shasum >/dev/null 2>&1; then
+  digest() { shasum -a 256 "$1" | cut -d' ' -f1; }
+else
+  fail "missing prerequisite 'sha256sum' (coreutils). Install it with your package manager and retry."
+fi
+
+work=$(mktemp -d "${TMPDIR:-/tmp}/bugatlas-install.XXXXXX") || fail "cannot create a temporary directory."
+trap 'rm -rf "$work"' EXIT HUP INT TERM
+
+if [ -z "$bundle" ]; then
+  here=$(cd "$(dirname "$0")" && pwd)
+  for candidate in "$here/$BUNDLE" "$PWD/$BUNDLE"; do
+    if [ -f "$candidate" ]; then bundle=$candidate; break; fi
+  done
+fi
+if [ -z "$bundle" ]; then
+  say "Downloading BugAtlas $VERSION from the private release ($REPOSITORY)..."
+  command -v gh >/dev/null 2>&1 || fail "$BUNDLE was not found next to this script.
+Either download it from the private release page (while signed in to GitHub) into
+the same folder as this script, or install the GitHub CLI (https://cli.github.com),
+sign in with 'gh auth login' and run this installer again."
+  gh auth status >/dev/null 2>&1 || fail "the GitHub CLI is not signed in. Run 'gh auth login', then retry."
+  gh release download "$TAG" --repo "$REPOSITORY" --pattern "$BUNDLE" --dir "$work" \
+    || fail "could not download $BUNDLE. Check your network and access to $REPOSITORY, or download it manually."
+  bundle="$work/$BUNDLE"
+fi
+[ -f "$bundle" ] || fail "$bundle does not exist."
+
+say "Checking the integrity of $(basename "$bundle")..."
+[ "$(digest "$bundle")" = "$BUNDLE_SHA256" ] || fail "integrity check failed: $(basename "$bundle") is not the approved BugAtlas $VERSION bundle.
+Nothing was changed. Download it again from the approved release."
+
+mkdir "$work/bundle"
+tar -xzf "$bundle" -C "$work/bundle" --no-same-owner 2>/dev/null \
+  || fail "could not unpack the bundle. Check free space in ${TMPDIR:-/tmp} (about 200 MB is needed)."
+python="$work/bundle/bugatlas-bundle/runtime/bin/python3"
+"$python" -I -c 'import sys' 2>/dev/null \
+  || fail "the bundled runtime cannot start on this Linux (glibc 2.17 or newer is required)."
+
+status=0
+"$python" -I -m bugatlas install --bundle "$work/bundle/bugatlas-bundle" "$@" || status=$?
+exit "$status"

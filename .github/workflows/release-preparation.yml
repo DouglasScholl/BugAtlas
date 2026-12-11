@@ -7,6 +7,11 @@ on:
         description: Version in pyproject.toml to prepare
         required: true
         type: string
+      publish:
+        description: Create the private GitHub release (requires approval in the private-release environment)
+        required: false
+        default: false
+        type: boolean
 
 permissions:
   contents: read
@@ -64,3 +69,73 @@ jobs:
           path: dist/
           if-no-files-found: error
           retention-days: 30
+
+  installers:
+    needs: prepare
+    uses: ./.github/workflows/installers.yml
+
+  assemble:
+    needs: installers
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out the private repository
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Download installer artifacts
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          pattern: bugatlas-installers-*-${{ github.sha }}
+          path: collected
+      - name: Assemble the release directory and manifest
+        env:
+          RELEASE_VERSION: ${{ inputs.version }}
+        run: |
+          mkdir release
+          cp collected/*/out/BugAtlas-Setup.exe collected/*/out/bugatlas-install.sh release/
+          cp collected/*/out/bugatlas-*-linux-x86_64.tar.gz collected/*/out/bugatlas-*-windows-x86_64.zip release/
+          cp collected/bugatlas-installers-linux-*/dist/*.whl collected/bugatlas-installers-linux-*/dist/*.tar.gz release/
+          python scripts/write-release-manifest.py --directory release --version "$RELEASE_VERSION" \
+            --commit "$GITHUB_SHA" --repository "$GITHUB_REPOSITORY"
+          cat collected/*/lifecycle-*.json
+      - name: Store the private release candidate
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: bugatlas-private-release-${{ inputs.version }}-${{ github.sha }}
+          path: release/
+          if-no-files-found: error
+          retention-days: 30
+
+  publish:
+    if: inputs.publish
+    needs: assemble
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: private-release
+    permissions:
+      contents: write
+    steps:
+      - name: Download the release candidate
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: bugatlas-private-release-${{ inputs.version }}-${{ github.sha }}
+          path: release
+      - name: Create the private GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_VERSION: ${{ inputs.version }}
+        run: |
+          if [ "$(gh api "repos/$GITHUB_REPOSITORY" --jq .private)" != true ]; then
+            echo "Refusing to publish: the repository is not private." >&2
+            exit 1
+          fi
+          if gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/v$RELEASE_VERSION" >/dev/null 2>&1; then
+            echo "Tag v$RELEASE_VERSION already exists." >&2
+            exit 1
+          fi
+          prerelease=""
+          case "$RELEASE_VERSION" in *dev*|*a*|*b*|*rc*) prerelease="--prerelease" ;; esac
+          gh release create "v$RELEASE_VERSION" release/* --repo "$GITHUB_REPOSITORY" \
+            --target "$GITHUB_SHA" --title "BugAtlas $RELEASE_VERSION" $prerelease \
+            --notes "Private BugAtlas release $RELEASE_VERSION built from $GITHUB_SHA. Install with BugAtlas-Setup.exe (Windows) or bugatlas-install.sh (Linux); see docs/INSTALLATION.md."

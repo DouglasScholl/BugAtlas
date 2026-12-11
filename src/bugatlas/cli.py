@@ -15,6 +15,7 @@ from .hypothesis_cli import (
     run_hypothesis_command,
     run_rule_command,
 )
+from .installation.cli import add_lifecycle_commands, run_lifecycle, run_version
 from .knowledge import Catalog, CatalogValidationError, load_catalog
 from .knowledge.parsing import ParseError
 from .knowledge.rules import validate_combination_rules
@@ -58,6 +59,12 @@ def main(argv: list[str] | None = None) -> int:
     modules = parser.add_subparsers(dest="module", required=True)
     doctor = modules.add_parser("doctor", help="Check the local BugAtlas installation")
     doctor.add_argument("--format", choices=("text", "json"), default="text")
+    doctor.add_argument(
+        "--scope",
+        choices=("all", "package"),
+        default="all",
+        help="package: skip installation and client checks",
+    )
     knowledge = modules.add_parser(
         "knowledge", help="Inspect the source knowledge catalog"
     )
@@ -77,12 +84,18 @@ def main(argv: list[str] | None = None) -> int:
     add_mcp_commands(modules)
     add_skill_commands(modules)
     add_session_commands(modules)
+    add_lifecycle_commands(modules)
     args = parser.parse_args(argv)
+
+    if args.module in {"install", "update", "repair", "uninstall"}:
+        return run_lifecycle(args)
+    if args.module == "version":
+        return run_version(args)
 
     if args.module == "sessions":
         return run_sessions(args)
     if args.module == "doctor":
-        return run_doctor(args.format)
+        return run_doctor(args.format, args.scope)
     if args.module == "skills":
         return run_skills(args)
     if args.module == "mcp":

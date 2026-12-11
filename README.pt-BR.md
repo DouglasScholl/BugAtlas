@@ -20,21 +20,19 @@ Agentes que automatizam navegadores podem seguir o caminho feliz e deixar passar
 
 ## Início rápido
 
-O repositório do BugAtlas está **privado**. É necessário ter acesso ao GitHub, Git, Python 3.12 ou superior e uv. No PowerShell, Linux ou macOS:
+O BugAtlas é distribuído de forma privada e traz o próprio runtime: não é preciso Python,
+Git nem uv. Na página da release privada, baixe e execute:
 
-```sh
-git clone https://github.com/DouglasScholl/BugAtlas.git
-cd BugAtlas
-uv sync --locked
-uv run --locked bugatlas knowledge validate
-uv run --locked bugatlas index build
-```
+- **Windows:** `BugAtlas-Setup.exe`
+- **Linux:** `bugatlas-install.sh` (com o pacote `bugatlas-<versão>-linux-x86_64.tar.gz` na
+  mesma pasta) e depois `sh bugatlas-install.sh`
 
-Depois, configure BugAtlas MCP e, se necessário, Playwright MCP no seu agente. As skills devem ser copiadas por inteiro para a pasta de descoberta do cliente.
+Confirme o plano exibido e reinicie o Codex. Depois, use `bugatlas update`,
+`bugatlas repair`, `bugatlas doctor` e `bugatlas uninstall`.
 
 ## Como instalar e começar
 
-- [Como instalar](docs/INSTALLATION.md) — requisitos, Windows/Linux/macOS, instalação privada, skills, MCP e armazenamento.
+- [Como instalar](docs/INSTALACAO.md) — Windows, Linux, atualização, reparo, desinstalação e migração.
 - [Primeiros passos](docs/getting-started.md) — fluxo completo de uma sessão exploratória.
 - [Integração com OpenAI Codex](docs/agents/codex.md) — configuração recomendada.
 - [Outros clientes MCP](docs/agents/README.md) — Claude Code, Cursor e clientes genéricos.
@@ -42,7 +40,7 @@ Depois, configure BugAtlas MCP e, se necessário, Playwright MCP no seu agente. 
 - [Demonstração Almost Works](docs/almost-works.md) — aplicativo fictício independente em Blind Mode.
 - [Solução de problemas](docs/troubleshooting.md).
 
-Não há instalação pelo PyPI ou outro registro público. O caminho atual usa o checkout privado do GitHub.
+Não há instalação pelo PyPI ou outro registro público. Checkout do código-fonte e instalação manual estão na [instalação avançada](docs/ADVANCED_INSTALLATION.md).
 
 ## Documentação e avaliação
 

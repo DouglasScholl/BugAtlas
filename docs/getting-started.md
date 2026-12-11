@@ -4,21 +4,11 @@ This walkthrough uses BugAtlas for knowledge and session records and Playwright 
 
 ## 1. Install BugAtlas
 
-Follow the cross-platform [Installation guide](INSTALLATION.md). From a source checkout,
-run:
-
-```sh
-uv sync --locked
-uv run --locked bugatlas knowledge validate
-uv run --locked bugatlas skills validate
-uv run --locked bugatlas index build
-```
-
-From an installed wheel or source distribution, run `bugatlas doctor` and
-`bugatlas skills install --client codex --dry-run`, then repeat the install without
-`--dry-run`. Codex defaults to `~/.agents/skills`; other clients require an explicit
-destination. Configure the MCP server using the [Codex guide](agents/codex.md) or the guide
-for your client. Restart the agent so tools and skills can be discovered.
+Run `BugAtlas-Setup.exe` (Windows) or `sh bugatlas-install.sh` (Linux) from the private
+release, as described in the [installation guide](INSTALLATION.md). It installs the six
+Skills in `~/.agents/skills` and configures Codex. Restart the agent so tools and Skills are
+discovered, then run `bugatlas doctor`. Contributors working from a checkout use the
+[advanced installation](ADVANCED_INSTALLATION.md).
 
 ## 2. Confirm tool access
 

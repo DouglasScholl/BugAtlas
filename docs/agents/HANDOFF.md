@@ -37,6 +37,7 @@ Use the [handoff template](../../templates/HANDOFF.md) to record a transfer. Kee
 | TASK-039 | [Actionable and safe MCP diagnostics](#task-039--actionable-and-safe-mcp-diagnostics) | `feat/imp-039-actionable-diagnostics` | 2026-12-09 |
 | TASK-040 | [Telemetry consistency and measurement integrity](#task-040--telemetry-consistency-and-measurement-integrity) | `feat/imp-040-telemetry-consistency` | 2026-12-09 |
 | TASK-047 | [Effectiveness and usability recovery](#task-047--effectiveness-and-usability-recovery) | `feat/phase-09-7-effectiveness` ([PR #50](https://github.com/DouglasScholl/BugAtlas/pull/50)) | 2026-12-10 |
+| TASK-048 | [Frictionless installation and updates](#task-048--frictionless-installation-and-updates) | `claude/funny-dirac-p44bhe` | 2026-12-11 |
 
 ## TASK-001 — Repository bootstrap
 
@@ -558,3 +559,10 @@ Use the [handoff template](../../templates/HANDOFF.md) to record a transfer. Kee
 - Changes — direct patterns and related heuristic guidance in the existing planner, target-scoped context, indexed diagnostics, completed manual outcomes and a guided private installer.
 - Evidence — [Phase 09.7 validation](../PHASE_09_7_RECOVERY.md) links the SDK requests and responses, measurement procedure and remaining limits.
 - Next — independently review the PR and run the local Windows, Codex Desktop and matched Luna/Sol checks in the [operator checklist](../PHASE_09_7_LOCAL_ACCEPTANCE.md). Preserve the Pilot 05 gate.
+
+## TASK-048 — Frictionless installation and updates
+
+- Changes — installer engine, platform installers, release workflow and end-user docs; see [TASK-048](TASKS.md#task-048--frictionless-installation-and-updates).
+- Evidence — [Phase 09.7.6 report](../PHASE_09_7_6_INSTALLATION.md): Linux lifecycle scenarios pass locally; Windows results come from the `Installers` workflow on the PR.
+- Distribution — GitHub Actions is disabled for this delivery. Releases are prepared by hand with [Preparing a private installer release](../RELEASING_INSTALLERS.md), using the same scripts as the workflow; `tests/integration/test_manual_release_channel.py` proves the result works with `bugatlas update`.
+- Next action — review the PR. Then the operator: builds and validates Windows locally (step 3 of the release procedure); checks Codex Desktop and an update with Codex open; and publishes the first private release only after approving it. Windows and Codex Desktop stay pending until those runs are recorded.

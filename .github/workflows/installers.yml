@@ -1,0 +1,98 @@
+name: Installers
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "src/**"
+      - "packaging/**"
+      - "scripts/build-*.py"
+      - "scripts/render-linux-installer.py"
+      - "scripts/validate-installer-lifecycle.py"
+      - "pyproject.toml"
+      - "uv.lock"
+      - ".github/workflows/installers.yml"
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  installer:
+    name: ${{ matrix.platform }} installer build and lifecycle
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            platform: linux
+          - os: windows-latest
+            platform: windows
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Check out the private repository
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Set up uv and Python
+        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          version: "0.13.9"
+          python-version: "3.12"
+          enable-cache: false
+      - name: Build the source-linked wheel
+        run: uv run --locked python scripts/build-private-distribution.py --revision HEAD --output dist
+      - name: Build the self-contained bundle
+        run: |
+          extra=""
+          if [ "${{ matrix.platform }}" = windows ]; then extra="--keep-directory"; fi
+          uv run --locked python scripts/build-installer-bundle.py \
+            --wheel dist/bugatlas-*.whl --output out $extra | tee bundle.json
+      - name: Render bugatlas-install.sh
+        if: matrix.platform == 'linux'
+        run: uv run --locked python scripts/render-linux-installer.py --bundle out/bugatlas-*-linux-x86_64.tar.gz --output out/bugatlas-install.sh --repository "$GITHUB_REPOSITORY"
+      - name: Build BugAtlas-Setup.exe
+        if: matrix.platform == 'windows'
+        shell: pwsh
+        run: |
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) {
+            choco install innosetup --no-progress -y
+          }
+          $meta = Get-Content out\bugatlas-bundle\bundle.json | ConvertFrom-Json
+          & $iscc "/DAppVersion=$($meta.version)" "/DSourceCommit=$($meta.source_commit)" `
+            "/DBundleDir=$PWD\out\bugatlas-bundle" "/DOutputDir=$PWD\out" packaging\windows\BugAtlas.iss
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Remove-Item -Recurse -Force out\bugatlas-bundle
+          Get-FileHash out\* -Algorithm SHA256 | Format-Table -AutoSize
+      - name: Exercise the installation lifecycle
+        run: |
+          git show 543ea7105dcb3edeae27570f1aa8a43e34c69fd1:scripts/install-bugatlas.py > "$RUNNER_TEMP/legacy-install-bugatlas.py"
+          extra=""
+          if [ "${{ matrix.platform }}" = linux ]; then
+            extra="--linux-installer out/bugatlas-install.sh"
+          else
+            extra="--setup-exe out/BugAtlas-Setup.exe"
+          fi
+          uv run --no-project --python 3.12 python scripts/validate-installer-lifecycle.py \
+            --bundle out/bugatlas-*-${{ matrix.platform }}-x86_64.* $extra \
+            --wheel dist/bugatlas-*.whl --legacy-installer "$RUNNER_TEMP/legacy-install-bugatlas.py" \
+            --report "lifecycle-${{ matrix.platform }}.json"
+      - name: Upload private installer artifacts
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: bugatlas-installers-${{ matrix.platform }}-${{ github.sha }}
+          path: |
+            out/
+            dist/*.whl
+            dist/*.tar.gz
+            lifecycle-*.json
+          if-no-files-found: warn
+          retention-days: 14
