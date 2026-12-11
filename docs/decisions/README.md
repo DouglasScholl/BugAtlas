@@ -46,3 +46,5 @@ Keep historical ADRs. Link old and new records when replacing a decision and upd
 - [ADR 0033 — Independent browser MCP accounting](0033-independent-browser-mcp-accounting.md)
 - [ADR 0034 — Target-scoped capability applicability](0034-target-scoped-capability-applicability.md)
 - [ADR 0035 — Direct catalog procedures and completed discoveries](0035-direct-catalog-and-completed-discoveries.md)
+- [ADR 0036 — Self-contained installers and versioned activation](0036-frictionless-installation.md)
+- [ADR 0037 — Shared target-reference resolution](0037-shared-target-reference-resolution.md)
