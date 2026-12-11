@@ -1,0 +1,499 @@
+"""Unit checks for the routine (v2) contract: restrictions, derivation and schemas."""
+
+import json
+import sqlite3
+
+import pytest
+from pydantic import ValidationError
+
+from bugatlas.exploration_workflow import WorkflowObservation
+from bugatlas.restrictions import AllowedScope, Declaration, assess, detect
+from bugatlas.routine_contract import Observation, Outcome, Scope, compact_schema
+from bugatlas.routine_workflow import (
+    build_scope,
+    derive_drafts,
+    derive_kind,
+    derived_session_id,
+    evidence_status,
+    request_key,
+    shorten,
+    workflow_observation,
+)
+from bugatlas.sessions.models import SessionScope, Surface, Target
+from bugatlas.sessions.offers import OfferStore
+from bugatlas.sessions.store import SessionError
+
+SESSION = "SES-" + "0" * 32
+FATURA = (
+    "Pode testar a área de Faturas na homologação fictícia: listar, criar e editar "
+    "rascunhos e emitir faturas de teste. Não exclua faturas e não use o envio de "
+    "e-mail ao cliente."
+)
+
+
+def scope(statement, targets, restrictions=()):
+    return Scope.model_validate(
+        {
+            "statement": statement,
+            "environment": "Fictional fixture",
+            "targets": targets,
+            "restrictions": list(restrictions),
+        }
+    )
+
+
+INVOICES = {
+    "label": "Faturas",
+    "allow": [
+        {"component": "data_table", "operations": ["read", "filter"]},
+        {"component": "form", "operations": ["create", "update"]},
+    ],
+}
+
+
+# ---------------------------------------------------------------- restrictions
+
+
+def test_detection_splits_conjoined_portuguese_prohibitions():
+    phrases = detect(FATURA)
+    assert [item.kind for item in phrases] == ["prohibitive", "prohibitive"]
+    assert "envio de e-mail" in phrases[1].text
+
+
+def test_portuguese_contraction_no_is_not_a_prohibition():
+    assert detect("Teste o filtro no cabeçalho da lista.") == ()
+
+
+def test_every_restriction_must_be_declared():
+    with pytest.raises(SessionError) as error:
+        build_scope(
+            scope(
+                FATURA,
+                [INVOICES],
+                [{"text": "Não exclua faturas", "excluded_operations": ["delete"]}],
+            )
+        )
+    assert error.value.code == "restriction_undeclared"
+    assert "e-mail" in str(error.value)
+
+
+def test_declared_restrictions_become_structured_exclusions():
+    result, detected = build_scope(
+        scope(
+            FATURA,
+            [INVOICES],
+            [
+                {"text": "Não exclua faturas", "excluded_operations": ["delete"]},
+                {
+                    "text": "não use o envio de e-mail ao cliente",
+                    "excluded_operations": ["send_email"],
+                },
+            ],
+        )
+    )
+    assert set(result.excluded_operations) == {"delete", "send_email"}
+    assert result.narrative_resolution == "represented_by_structured_scope"
+    assert len(detected) == 2
+    assert result.exclusions == (
+        "Não exclua faturas",
+        "não use o envio de e-mail ao cliente",
+    )
+
+
+def test_contradictory_restriction_is_rejected():
+    target = {
+        "label": "Faturas",
+        "allow": [{"component": "data_table", "operations": ["read", "delete"]}],
+    }
+    with pytest.raises(SessionError) as error:
+        build_scope(
+            scope(
+                "Liste faturas. Não exclua faturas.",
+                [target],
+                [{"text": "Não exclua faturas", "excluded_operations": ["delete"]}],
+            )
+        )
+    assert error.value.code == "restriction_conflict"
+
+
+def test_read_only_statement_conflicts_with_write_operations():
+    with pytest.raises(SessionError) as error:
+        build_scope(
+            scope(
+                "Read-only exploration of the cart.",
+                [
+                    {
+                        "label": "Cart",
+                        "allow": [
+                            {"component": "form", "operations": ["read", "update"]}
+                        ],
+                    }
+                ],
+                [{"text": "Read-only exploration of the cart"}],
+            )
+        )
+    assert error.value.code == "restriction_conflict"
+
+
+def test_read_only_statement_with_read_operations_is_accepted():
+    result, _ = build_scope(
+        scope(
+            "Read-only exploration of the cart.",
+            [
+                {
+                    "label": "Cart",
+                    "allow": [
+                        {"component": "data_table", "operations": ["read", "sort"]}
+                    ],
+                }
+            ],
+            [{"text": "Read-only exploration of the cart"}],
+        )
+    )
+    assert result.targets[0].operations == ("read", "sort")
+
+
+def test_unsupported_restriction_requires_clarification():
+    with pytest.raises(SessionError) as error:
+        build_scope(
+            scope(
+                "Explore checkout. Use only the test card 4111.",
+                [
+                    {
+                        "label": "Checkout",
+                        "allow": [{"component": "form", "operations": ["submit"]}],
+                    }
+                ],
+                [{"text": "Use only the test card 4111"}],
+            )
+        )
+    assert error.value.code == "restriction_unverifiable"
+
+
+def test_declared_text_must_come_from_the_statement():
+    with pytest.raises(SessionError) as error:
+        build_scope(
+            scope(
+                "Explore invoices.",
+                [INVOICES],
+                [{"text": "Do not export invoices", "excluded_operations": ["export"]}],
+            )
+        )
+    assert error.value.code == "restriction_not_in_statement"
+
+
+def test_named_prohibited_operation_is_added_even_when_not_listed():
+    result = assess(
+        "Não exclua faturas.",
+        (Declaration("Não exclua faturas", (), (), ()),),
+        AllowedScope(
+            frozenset({"read"}), {"faturas": "target_x"}, frozenset({"target_x"})
+        ),
+        {},
+    )
+    assert result.problem is None
+    assert result.added_operations == {"delete"}
+
+
+# ---------------------------------------------------------------- exact pairs
+
+
+def test_exact_pairs_are_not_widened_into_a_cartesian_product():
+    result, _ = build_scope(scope("Explore invoices.", [INVOICES]))
+    target = result.targets[0]
+    assert target.allowed_pairs
+    assert result.permits(
+        Surface(target=target.id, component="form", operation="update")
+    )
+    assert not result.permits(
+        Surface(target=target.id, component="data_table", operation="update")
+    )
+    assert not result.permits(
+        Surface(target=target.id, component="form", operation="read")
+    )
+
+
+def test_cartesian_pairs_keep_the_historical_document():
+    result, _ = build_scope(
+        scope(
+            "Explore invoices.",
+            [
+                {
+                    "label": "Faturas",
+                    "allow": [
+                        {"component": "data_table", "operations": ["read", "filter"]}
+                    ],
+                }
+            ],
+        )
+    )
+    assert "allowed_pairs" not in result.targets[0].model_dump()
+
+
+def test_discovered_components_gain_no_operation_under_exact_pairs():
+    target = Target(
+        id="target_000000000000",
+        label="Faturas",
+        components=("form", "data_table"),
+        operations=("read", "update"),
+        discover_components=True,
+        allowed_pairs=(("form", "update"), ("data_table", "read")),
+    )
+    assert target.permits_component("new_panel")
+    assert not target.permits_operation("new_panel", "read")
+    with pytest.raises(ValidationError):
+        Target(
+            id="target_000000000000",
+            label="Faturas",
+            components=("form",),
+            operations=("read",),
+            allowed_pairs=(("form", "update"),),
+        )
+
+
+# ---------------------------------------------------------------- derivation
+
+
+def test_kind_derivation_is_deterministic():
+    def kind(**fields):
+        return derive_kind(Observation(text="x", **fields))
+
+    assert kind(absent=True, operation="export") == ("feature", "absent")
+    assert kind(value="12%") == ("value", None)
+    assert kind(state="Emitida", operation="update") == ("state", None)
+    assert kind(operation="update", component="form") == ("operation", None)
+    assert kind(component="form") == ("component", None)
+    assert kind(source="requirement") == ("constraint", None)
+    assert kind() == ("note", None)
+
+
+def test_plain_text_never_becomes_executed_evidence():
+    record = workflow_observation("The list shows 20 rows", SESSION, None)
+    assert record.provenance == "unknown"
+    assert record.kind == "note"
+    assert record.capability_status is None
+
+
+def test_inferred_observation_needs_confidence():
+    with pytest.raises(ValidationError):
+        Observation(text="Probably cached", source="inferred")
+
+
+def test_long_text_keeps_full_detail_and_derives_subject():
+    text = "Total " + "da linha recalcula com desconto " * 8
+    record = workflow_observation(Observation(text=text[:300]), SESSION, None)
+    assert len(record.subject) <= 100
+    assert record.subject.endswith("…")
+    assert (
+        record.detail == " ".join(text[:300].split())
+        or record.detail == text[:300].strip()
+    )
+
+
+def test_evidence_labels_become_session_handles_without_the_label():
+    record = workflow_observation(
+        Observation(text="Row", component="form", evidence=["shot-1.png"]),
+        SESSION,
+        None,
+    )
+    assert record.evidence[0].startswith("playwright_")
+    assert "shot" not in record.evidence[0]
+
+
+@pytest.mark.parametrize(
+    "label", ["../etc/passwd", "C:\\secret", "a/b.png", "https://x"]
+)
+def test_evidence_labels_reject_paths_and_urls(label):
+    with pytest.raises(ValidationError):
+        Observation(text="Row", evidence=[label])
+
+
+def test_ambiguous_target_is_not_guessed():
+    two = SessionScope(
+        environment="Fixture",
+        targets=(
+            Target(
+                id="target_aaaaaaaaaaaa",
+                label="A",
+                components=("form",),
+                operations=("read",),
+            ),
+            Target(
+                id="target_bbbbbbbbbbbb",
+                label="B",
+                components=("form",),
+                operations=("read",),
+            ),
+        ),
+    )
+    with pytest.raises(SessionError) as error:
+        derive_drafts(
+            (Observation(text="Form opens", component="form", operation="read"),),
+            two,
+            SESSION,
+            "observations",
+        )
+    assert error.value.code == "authorization_ambiguous_target"
+    assert set(error.value.valid_references) == {"A", "B"}
+
+
+def test_single_target_is_derived():
+    one, _ = build_scope(scope("Explore invoices.", [INVOICES]))
+    drafts = derive_drafts(
+        (Observation(text="Form saves", component="form", operation="update"),),
+        one,
+        SESSION,
+        "observations",
+    )
+    assert drafts[0].target == one.targets[0].id
+    assert drafts[0].kind == "operation"
+
+
+def test_operation_outside_exact_pairs_is_rejected():
+    one, _ = build_scope(scope("Explore invoices.", [INVOICES]))
+    with pytest.raises(SessionError) as error:
+        derive_drafts(
+            (
+                Observation(
+                    text="Grid edit", component="data_table", operation="update"
+                ),
+            ),
+            one,
+            SESSION,
+            "observations",
+        )
+    assert error.value.code == "authorization_operation"
+
+
+def test_one_label_cannot_describe_two_targets_in_a_batch():
+    two, _ = build_scope(
+        scope(
+            "Explore invoices and customers.",
+            [
+                INVOICES,
+                {
+                    "label": "Clientes",
+                    "allow": [{"component": "form", "operations": ["read"]}],
+                },
+            ],
+        )
+    )
+    with pytest.raises(SessionError) as error:
+        derive_drafts(
+            (
+                Observation(
+                    text="A",
+                    target="Faturas",
+                    component="form",
+                    operation="update",
+                    evidence=["s.png"],
+                ),
+                Observation(
+                    text="B",
+                    target="Clientes",
+                    component="form",
+                    operation="read",
+                    evidence=["s.png"],
+                ),
+            ),
+            two,
+            SESSION,
+            "observations",
+        )
+    assert error.value.code == "evidence_surface_mismatch"
+
+
+def test_evidence_status_terms():
+    owners = {"h1": {("t", "form")}, "h2": {("u", "grid")}}
+    allowed = {("t", "form")}
+    assert evidence_status(owners, (), allowed) == "missing"
+    assert evidence_status(owners, ("h1",), allowed) == "associated"
+    assert evidence_status(owners, ("h1", "h3"), allowed) == "unverified"
+    with pytest.raises(SessionError):
+        evidence_status(owners, ("h2",), allowed, "outcomes.0")
+
+
+def test_request_keys_and_session_ids_are_stable():
+    assert request_key("x", SESSION, {"a": 1}) == request_key("x", SESSION, {"a": 1})
+    assert request_key("x", SESSION, {"a": 1}) != request_key("x", SESSION, {"a": 2})
+    assert derived_session_id("rs-1") == derived_session_id("rs-1")
+    assert derived_session_id("rs-1").startswith("SES-")
+
+
+def test_shorten_marks_the_cut():
+    assert shorten("short", 10) == "short"
+    assert shorten("one two three four", 10).endswith("…")
+
+
+def test_outcome_rules_stay_explicit():
+    with pytest.raises(ValidationError):
+        Outcome(outcome="passed", summary="x")
+    with pytest.raises(ValidationError):
+        Outcome(candidate="HYP-" + "0" * 24, outcome="blocked", summary="x")
+    with pytest.raises(ValidationError):
+        Outcome(candidate="HYP-" + "0" * 24, outcome="confirmed_defect", summary="x")
+
+
+# ---------------------------------------------------------------- schemas
+
+
+def test_compaction_drops_null_branches_but_keeps_constraints():
+    schema = {
+        "type": "object",
+        "title": "X",
+        "properties": {
+            "a": {
+                "anyOf": [{"type": "string", "maxLength": 5}, {"type": "null"}],
+                "default": None,
+            },
+            "b": {"anyOf": [{"type": "string"}, {"type": "integer"}, {"type": "null"}]},
+        },
+    }
+    result = compact_schema(schema)
+    assert result["properties"]["a"] == {"type": "string", "maxLength": 5}
+    assert result["properties"]["b"] == {
+        "anyOf": [{"type": "string"}, {"type": "integer"}]
+    }
+    assert "title" not in json.dumps(result)
+
+
+def test_workflow_observation_matches_established_contract():
+    record = workflow_observation(
+        Observation(
+            text="Status filter",
+            component="data_table",
+            operation="filter",
+            values=["A", "B"],
+        ),
+        SESSION,
+        "Faturas",
+    )
+    assert isinstance(record, WorkflowObservation)
+    assert record.dimensions[0].supported_values == ("A", "B")
+
+
+# ---------------------------------------------------------------- offers
+
+
+def test_offers_are_versioned_and_immutable(tmp_path):
+    store = OfferStore(tmp_path / "offers.sqlite3")
+    first = store.offer(SESSION, "HYP-" + "1" * 24, 3, {"oracle": "a"})
+    same = store.offer(SESSION, "HYP-" + "1" * 24, 5, {"oracle": "a"})
+    changed = store.offer(SESSION, "HYP-" + "1" * 24, 6, {"oracle": "b"})
+    assert (first.version, same.version, changed.version) == (1, 1, 2)
+    assert same.offered_revision == 3
+    assert store.latest(SESSION, "HYP-" + "1" * 24).document == {"oracle": "b"}
+    assert store.versions(SESSION, "HYP-" + "1" * 24) == 2
+    with (
+        sqlite3.connect(tmp_path / "offers.sqlite3") as db,
+        pytest.raises(sqlite3.DatabaseError),
+    ):
+        db.execute("UPDATE offers SET document='{}'")
+
+
+def test_offer_cache_refuses_foreign_databases(tmp_path):
+    path = tmp_path / "other.sqlite3"
+    with sqlite3.connect(path) as db:
+        db.execute("CREATE TABLE t (x)")
+    with pytest.raises(SessionError):
+        OfferStore(path)
