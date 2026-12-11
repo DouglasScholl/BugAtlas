@@ -75,3 +75,17 @@ def ensure_writable_dir(kind: str) -> Path:
     path = writable_dir(kind)
     path.mkdir(parents=True, exist_ok=True)
     return path
+
+
+def installed_source_revision() -> str | None:
+    """Return the committed source revision recorded at build time, if any."""
+    import json
+
+    try:
+        build = json.loads(
+            files("bugatlas").joinpath("_build.json").read_text(encoding="utf-8")
+        )
+    except (FileNotFoundError, ValueError, OSError):
+        return None
+    commit = build.get("source_commit") if isinstance(build, dict) else None
+    return commit if isinstance(commit, str) and commit else None

@@ -109,8 +109,11 @@ class SessionError(ValueError):
         current_revision: int | None = None,
         state_changed: bool | None = None,
         field: str | None = None,
+        valid_references: tuple[str, ...] = (),
     ) -> None:
         self.field = field
+        # Bounded recovery hints drawn only from the persisted authorized scope.
+        self.valid_references = valid_references
         self.code = code
         self.expected_revision = expected_revision
         self.current_revision = current_revision

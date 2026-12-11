@@ -3,8 +3,6 @@
 from __future__ import annotations
 
 import hashlib
-import re
-import unicodedata
 from collections.abc import Callable, Iterator
 from contextlib import contextmanager
 from contextvars import ContextVar
@@ -17,16 +15,20 @@ from mcp.types import ToolAnnotations
 from pydantic import (
     AfterValidator,
     BaseModel,
+    BeforeValidator,
     ConfigDict,
     Field,
+    GetJsonSchemaHandler,
     StringConstraints,
     ValidationError,
     model_serializer,
     model_validator,
 )
+from pydantic.json_schema import JsonSchemaValue
+from pydantic_core import CoreSchema
 
 from .adaptive_planning import adapt_plan, recover_registered_followup
-from .context import ALIASES, Application, Query, clean, slug
+from .context import Application, Query, clean, slug
 from .diagnostics import domain_diagnostic, tool_error_message, validation_diagnostic
 from .heuristic_engine import HeuristicEngine
 from .hypothesis_models import HypothesisID, HypothesisQuery
@@ -82,6 +84,12 @@ from .sessions.observations import (
     RelationshipDraft,
     Scalar,
 )
+from .sessions.references import (
+    TargetResolver,
+    canonical_target_id,
+    canonical_term,
+    reference_collisions,
+)
 from .sessions.service import SessionService
 from .sessions.store import SessionError
 from .telemetry import TelemetryStore, enrich_session_report
@@ -127,14 +135,27 @@ class Contract(BaseModel):
 
 class ScopeTarget(Contract):
     label: Term = Field(
-        description="Human-readable target label; BugAtlas derives the low-level canonical target ID."
+        description="Human-readable product area label, not a URL. BugAtlas returns its canonical target ID in start_exploration.targets; either may be used later."
     )
-    components: Annotated[tuple[Term, ...], Field(min_length=1, max_length=16)]
-    operations: Annotated[tuple[Term, ...], Field(min_length=1, max_length=16)]
-    conditions: Annotated[tuple[Term, ...], Field(max_length=16)] = ()
+    components: Annotated[tuple[Term, ...], Field(min_length=1, max_length=16)] = Field(
+        description="UI components in this target, e.g. data_table, dialog, detail_view or a custom label. Known aliases are canonicalized; other words keep their own key."
+    )
+    operations: Annotated[tuple[Term, ...], Field(min_length=1, max_length=16)] = Field(
+        description="Authorized operations, e.g. read, search, filter, sort, navigate. Unlisted operations stay unauthorized."
+    )
+    conditions: Annotated[tuple[Term, ...], Field(max_length=16)] = Field(
+        default=(),
+        description="Authorized functional conditions, e.g. empty_data or boundary_values.",
+    )
     opportunities: Annotated[tuple[OpportunityInput, ...], Field(max_length=30)] = ()
-    discover_components: bool = False
-    discover_conditions: bool = False
+    discover_components: bool = Field(
+        default=False,
+        description="Allow observations to add components on this target; operations stay limited.",
+    )
+    discover_conditions: bool = Field(
+        default=False,
+        description="Allow newly observed conditions within listed components and operations; exclusions prevail.",
+    )
 
 
 class OpportunityInput(Contract):
@@ -144,19 +165,28 @@ class OpportunityInput(Contract):
 
 
 class AuthorizedScope(Contract):
-    environment: Term
+    environment: Term = Field(
+        description="Short human-readable environment label, such as 'Fictional staging fixture'. URLs, paths and credentials are rejected; keep addresses outside BugAtlas."
+    )
     statement: Text = Field(
-        description="Explicit user authorization for this test scope."
+        description="The operator's authorization statement, copied faithfully, including its restrictions. Do not replace it with a neutral summary."
     )
     targets: Annotated[tuple[ScopeTarget, ...], Field(min_length=1, max_length=12)]
-    excluded_targets: Annotated[tuple[Term, ...], Field(max_length=12)] = ()
-    excluded_operations: Annotated[tuple[Term, ...], Field(max_length=16)] = ()
-    excluded_conditions: Annotated[tuple[Term, ...], Field(max_length=16)] = ()
+    excluded_targets: Annotated[tuple[Term, ...], Field(max_length=12)] = Field(
+        default=(), description="Labels of areas the operator excluded."
+    )
+    excluded_operations: Annotated[tuple[Term, ...], Field(max_length=16)] = Field(
+        default=(),
+        description="Operations the statement prohibits, such as delete, export or submit.",
+    )
+    excluded_conditions: Annotated[tuple[Term, ...], Field(max_length=16)] = Field(
+        default=(), description="Functional conditions the statement prohibits."
+    )
     restriction_resolution: (
         Literal["represented_by_structured_scope", "context_only"] | None
     ) = Field(
         default=None,
-        description="Resolve restriction-like narrative explicitly; this records the caller's interpretation and does not prove human approval.",
+        description="Required when the statement contains restriction words (only, do not, never, except, without, no...). Use represented_by_structured_scope after every prohibition is in excluded_* fields or omitted from target operations; context_only cannot resolve a direct prohibition. Records the caller's interpretation, not human approval.",
     )
 
 
@@ -188,7 +218,8 @@ class WorkflowObservation(Contract):
     subject: Term
     detail: Text | None = None
     target: Term | None = Field(
-        default=None, description="Authorized target label, when known."
+        default=None,
+        description="Authorized target reference: the canonical target ID returned in start_exploration.targets (target_...), or its exact label. Component names are not targets.",
     )
     component: Term | None = None
     condition: Term | None = None
@@ -218,8 +249,57 @@ class ObservationInput(Contract):
     relationships: Annotated[tuple[RelationshipDraft, ...], Field(max_length=50)] = ()
 
 
+def _observation_shorthand(value: object) -> object:
+    """Accept a bare observation array as shorthand for {"observations": [...]}."""
+    if isinstance(value, (list, tuple)):
+        return {"observations": value}
+    return value
+
+
+class _ObservationShorthandSchema:
+    """Advertise the bare-array shorthand next to the batch object in JSON Schema."""
+
+    def __get_pydantic_json_schema__(
+        self, core_schema: CoreSchema, handler: GetJsonSchemaHandler
+    ) -> JsonSchemaValue:
+        schema = handler(core_schema)
+        options = schema.get("anyOf")
+        if isinstance(options, list):
+            options.insert(
+                1,
+                {
+                    "type": "array",
+                    "items": handler(WorkflowObservation.__pydantic_core_schema__),
+                    "minItems": 1,
+                    "maxItems": 30,
+                    "description": "Shorthand for {observations: [...]} without relationships.",
+                },
+            )
+        return schema
+
+
+ObservationPayload = Annotated[
+    ObservationInput | None,
+    BeforeValidator(_observation_shorthand),
+    _ObservationShorthandSchema(),
+]
+
+
+_OBSERVATION_EXAMPLE: Any = {
+    "kind": "feature",
+    "capability_status": "observed",
+    "subject": "Status filter narrows the visible rows",
+    "target": "target_0123456789ab",
+    "component": "data_table",
+    "operation": "filter",
+    "evidence": ["shot-1"],
+}
+
+
 class SpontaneousDiscoveryInput(Contract):
-    target: Term
+    target: Term = Field(
+        description="Canonical target ID returned by start_exploration, or its exact authorized label."
+    )
     component: Term
     operation: Term
     condition: Term | None = None
@@ -257,17 +337,29 @@ class StartExploration(Contract):
                     "objective": "Check sorting on a fictional inventory panel",
                     "request_id": "inventory-start-1",
                     "scope": {
-                        "environment": "fictional inventory fixture",
-                        "statement": "Read-only.",
+                        "environment": "Fictional inventory fixture",
+                        "statement": "Read-only. Do not export data.",
                         "targets": [
                             {
                                 "label": "Inventory panel",
                                 "components": ["table"],
-                                "operations": ["sort"],
+                                "operations": ["sort", "filter"],
                                 "conditions": [],
                             }
                         ],
+                        "excluded_operations": ["export"],
+                        "restriction_resolution": "represented_by_structured_scope",
                     },
+                    "initial_observations": [
+                        {
+                            "kind": "feature",
+                            "capability_status": "observed",
+                            "subject": "Inventory rows can be sorted by name",
+                            "target": "Inventory panel",
+                            "component": "table",
+                            "operation": "sort",
+                        }
+                    ],
                 },
                 {"mode": "resume", "resume_session_id": "SES-" + "0" * 32},
             ],
@@ -290,7 +382,10 @@ class StartExploration(Contract):
         default=None,
         description="Optional descriptive context for start; omit on resume. Put observations here, not free-form taxonomy facts.",
     )
-    initial_observations: ObservationInput | None = None
+    initial_observations: ObservationPayload = Field(
+        default=None,
+        description="Optional observations saved atomically with the new session. Use {observations: [...], relationships: [...]} or a bare observation array; each target may be a scope label.",
+    )
     request_id: (
         Annotated[str, StringConstraints(pattern=r"^[A-Za-z0-9][A-Za-z0-9_-]{0,79}$")]
         | None
@@ -332,17 +427,73 @@ class StartExploration(Contract):
         return self
 
 
+class TargetReference(Contract):
+    id: str = Field(
+        description="Canonical target ID. Reuse it unchanged as an observation or discovery target."
+    )
+    label: str = Field(description="Exact authorized label; also accepted as a target.")
+    components: tuple[str, ...]
+    operations: tuple[str, ...]
+    conditions: tuple[str, ...] = ()
+    discover_components: bool = False
+    discover_conditions: bool = False
+
+
 class StartResponse(Contract):
     session_id: SessionID
     revision: int
     status: SessionStatus
     resumed: bool
     authorization_digest: str | None = None
+    targets: tuple[TargetReference, ...] = Field(
+        default=(),
+        description="Authorized targets with canonical IDs, canonical components, operations, conditions and discovery policies. Reuse these references in later calls.",
+    )
+    excluded_targets: tuple[str, ...] = ()
+    excluded_operations: tuple[str, ...] = ()
+    excluded_conditions: tuple[str, ...] = ()
     guidance: tuple[str, ...]
+
+
+def _target_references(scope: SessionScope) -> dict[str, Any]:
+    return {
+        "targets": tuple(
+            TargetReference(
+                id=item.id,
+                label=item.label,
+                components=item.components,
+                operations=item.operations,
+                conditions=item.conditions,
+                discover_components=item.discover_components,
+                discover_conditions=item.discover_conditions,
+            )
+            for item in scope.targets
+        ),
+        "excluded_targets": scope.excluded_targets,
+        "excluded_operations": scope.excluded_operations,
+        "excluded_conditions": scope.excluded_conditions,
+    }
 
 
 class ExploreNext(Contract):
     """Plan from the saved session and optionally write observations/register work."""
+
+    model_config = ConfigDict(
+        extra="forbid",
+        frozen=True,
+        hide_input_in_errors=True,
+        json_schema_extra={
+            "examples": [
+                {
+                    "session_id": "SES-" + "0" * 32,
+                    "expected_revision": 2,
+                    "request_id": "obs-filter-1",
+                    "observations": [_OBSERVATION_EXAMPLE],
+                },
+                {"session_id": "SES-" + "0" * 32, "response_profile": "compact"},
+            ]
+        },
+    )
 
     session_id: SessionID
     response_profile: Literal["standard", "compact"] = Field(
@@ -361,11 +512,11 @@ class ExploreNext(Contract):
         | None
     ) = Field(
         default=None,
-        description="Required for a non-null observation batch; omit when observations are omitted or null.",
+        description="Required for an observation batch or discovery; stable idempotency key. Optional and ignored on a planning-only call, whose registrations are already idempotent per candidate.",
     )
-    observations: ObservationInput | None = Field(
+    observations: ObservationPayload = Field(
         default=None,
-        description="Omitted or null means no write. A batch needs 1–30 observations, expected_revision, and request_id.",
+        description="Omitted or null means no write. Send {observations: [...], relationships: [...]} or a bare array of 1–30 observations; a write needs expected_revision and request_id. Reference targets by the returned canonical ID or exact label.",
     )
     known_candidate_ids: Annotated[tuple[HypothesisID, ...], Field(max_length=30)] = (
         Field(
@@ -404,12 +555,6 @@ class ExploreNext(Contract):
             raise ValueError(
                 "Observation writes require expected_revision and request_id; retry with the same request_id."
             )
-        if (
-            self.observations is None
-            and self.discovery is None
-            and self.request_id is not None
-        ):
-            raise ValueError("Omit request_id when no observation batch is supplied.")
         if self.discovery is not None and (
             self.expected_revision is None or self.request_id is None
         ):
@@ -606,18 +751,11 @@ class UnresolvedInvestigation(Contract):
 
 
 def _canonical(value: str, dimension: str) -> str:
-    normalized = slug(value)
-    normalized = ALIASES.get(dimension, {}).get(normalized, normalized)
-    decomposed = (
-        unicodedata.normalize("NFKD", normalized).encode("ascii", "ignore").decode()
-    )
-    safe = re.sub(r"[^a-z0-9_]+", "_", decomposed).strip("_")
-    return safe[:64] or "unknown"
+    return canonical_term(value, dimension)
 
 
 def _target_id(label: str) -> str:
-    digest = hashlib.sha256(slug(label).encode()).hexdigest()[:12]
-    return f"target_{digest}"
+    return canonical_target_id(label)
 
 
 def _scope(value: AuthorizedScope) -> SessionScope:
@@ -645,9 +783,13 @@ def _scope(value: AuthorizedScope) -> SessionScope:
         )
         for item in value.targets
     )
-    if len({item.id for item in targets}) != len(targets):
+    if len({item.id for item in targets}) != len(targets) or reference_collisions(
+        targets
+    ):
         raise SessionError(
-            "invalid_scope", "Target labels must be distinct after normalization."
+            "invalid_scope",
+            "Target labels must be distinct after case, accent, spacing and punctuation normalization, so every reference names one target.",
+            field="request.scope.targets",
         )
     input_targets = {_target_id(item.label): item for item in value.targets}
     seeds: list[Surface] = []
@@ -736,8 +878,7 @@ def _observations(
     *,
     field: str = "request.observations.observations",
 ) -> ObservationBatch:
-    target_by_label = {slug(item.label): item.id for item in scope.targets}
-    target_by_id = {item.id: item for item in scope.targets}
+    resolver = TargetResolver(scope)
     records: list[ObservationDraft] = []
     for index, item in enumerate(value.observations):
         prefix = f"{field}.{index}"
@@ -755,14 +896,11 @@ def _observations(
                 "Supply a confidence for inferred observations.",
                 field=f"{prefix}.confidence",
             )
-        if item.target and slug(item.target) not in target_by_label:
-            raise SessionError(
-                "authorization_unknown_target",
-                "The target is not in the authorized session scope. Recover the original authorization or obtain explicit authorization before adding a target.",
-                field=f"{prefix}.target",
-            )
-        target_label = slug(item.target) if item.target else ""
-        target = target_by_id.get(target_by_label.get(target_label, ""))
+        target = (
+            resolver.resolve(item.target, field=f"{prefix}.target")
+            if item.target
+            else None
+        )
         operation = _canonical(item.operation, "operations") if item.operation else None
         if operation and operation in scope.excluded_operations:
             raise SessionError(
@@ -776,6 +914,16 @@ def _observations(
                 "This operation is not authorized for the target. Recover the saved scope or obtain explicit authorization before expanding it.",
                 field=f"{prefix}.operation",
             )
+        if (
+            item.condition
+            and _canonical(item.condition, "conditions") in scope.excluded_conditions
+        ):
+            # Discovery policies and unknown conditions never override an exclusion.
+            raise SessionError(
+                "authorization_prohibited",
+                "This condition is explicitly prohibited by the session scope. Preserve the prohibition and request explicit scope resolution from the authorizing person.",
+                field=f"{prefix}.condition",
+            )
         records.append(
             ObservationDraft(
                 key=item.key,
@@ -783,7 +931,7 @@ def _observations(
                 capability_status=item.capability_status,
                 subject=item.subject,
                 detail=item.detail,
-                target=target_by_label.get(slug(item.target)) if item.target else None,
+                target=target.id if target else None,
                 component=_canonical(item.component, "components")
                 if item.component
                 else None,
@@ -1319,7 +1467,9 @@ def register_exploration_tools(
                     committed, f"planning or registration failed ({error.code})"
                 ) from None
             guidance = {
-                "authorization_ambiguous": "Resolve restriction-like narrative explicitly and represent each prohibition in structured exclusions before retrying.",
+                "authorization_ambiguous": "Keep the statement unchanged. Represent each prohibition in scope.excluded_targets, scope.excluded_operations or scope.excluded_conditions (or leave the operation out of the target), then set scope.restriction_resolution to represented_by_structured_scope. Ask the authorizing person if a restriction cannot be represented.",
+                "authorization_unknown_target": "Use one of valid_references: a canonical target ID from start_exploration.targets or its exact label. Component names are not targets, and observations cannot add targets.",
+                "authorization_ambiguous_target": "Use one canonical target ID from valid_references; BugAtlas does not choose between targets.",
                 "authorization_conflict": "Preserve all exclusions and resolve the allowed/denied conflict with the authorizing person before retrying.",
                 "authorization_provenance_missing": "Recover the original authorization record and resolve its scope before resuming.",
                 "authorization_provenance_altered": "Recover the original authorization manifest and resolve the digest mismatch before resuming.",
@@ -1466,8 +1616,9 @@ def register_exploration_tools(
                     status=header.status,
                     resumed=True,
                     authorization_digest=saved_digest,
+                    **_target_references(header.scope),
                     guidance=(
-                        "Continue only within the saved charter and target scope.",
+                        "Continue only within the saved charter and target scope; reference targets by targets[].id.",
                         "A legacy session without a manifest must be resolved from its original scope before it can be resumed.",
                         "Call explore_next with the latest revision when recording new observations.",
                         "Use finish_exploration for checkpoint, gaps and final report.",
@@ -1512,18 +1663,18 @@ def register_exploration_tools(
             receipt = sessions.change_status(receipt.session_id, activation)
             committed_direct_revision.set((receipt.session_id, receipt.revision))
             summary = sessions.show(receipt.session_id)
-            manifest = sessions.snapshot(
-                receipt.session_id
-            ).session.authorization_manifest
+            created = sessions.snapshot(receipt.session_id).session
+            manifest = created.authorization_manifest
             return StartResponse(
                 session_id=receipt.session_id,
                 revision=summary.revision,
                 status=summary.status,
                 resumed=False,
                 authorization_digest=manifest.digest if manifest else None,
+                **_target_references(created.scope),
                 guidance=(
                     "The charter and scope are fixed. Missing scope information never grants access.",
-                    "Use explore_next to add observations and request a shortlist of one to three candidates.",
+                    f"Use explore_next with expected_revision={summary.revision} to add observations; set each observation target to a targets[].id or its exact label.",
                     "Candidate procedures are suggestions; verify each oracle and preserve evidence.",
                     "Use record_outcomes once for a batch, then finish_exploration to checkpoint and report.",
                 ),
@@ -1619,7 +1770,17 @@ def register_exploration_tools(
                         "authorization_provenance_missing",
                         "Spontaneous registration needs a persisted authorization manifest. Recover the original scope or create a new explicitly authorized session.",
                     )
-                target_id = _target_id(discovery.target)
+                try:
+                    target_id = (
+                        TargetResolver(discovery_bundle.session.scope)
+                        .resolve(discovery.target, field="request.discovery.target")
+                        .id
+                    )
+                except SessionError as error:
+                    if error.code != "authorization_unknown_target":
+                        raise
+                    # Unknown targets keep the established policy diagnostic below.
+                    target_id = _target_id(discovery.target)
                 surface = Surface(
                     target=target_id,
                     component=_canonical(discovery.component, "components"),

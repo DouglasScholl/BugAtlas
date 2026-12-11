@@ -192,10 +192,18 @@ class Target(Record):
 
 
 class Surface(Record):
-    target: Key
-    component: Key
-    operation: Key
-    condition: Key | None = None
+    target: Key = Field(
+        description="Canonical target ID from the session scope (start_exploration returns targets[].id). A lower-case form of the exact label is resolved when unambiguous."
+    )
+    component: Key = Field(
+        description="Canonical component key authorized for the target, e.g. data_table."
+    )
+    operation: Key = Field(
+        description="Canonical operation key authorized for the target, e.g. filter."
+    )
+    condition: Key | None = Field(
+        default=None, description="Optional canonical condition key, e.g. empty_data."
+    )
     workflow: Key | None = None
     state: Key | None = None
     relationship: Key | None = None
@@ -429,6 +437,28 @@ class StatusChange(Write):
     rationale: Text
 
 
+ScopeReason = Literal[
+    "target_not_authorized",
+    "component_not_authorized",
+    "operation_not_authorized",
+    "condition_not_authorized",
+    "explicit_exclusion",
+    "discovery_policy_disabled",
+    "ambiguous_authorization",
+]
+
+
+class SurfaceScopeNote(Record):
+    """Immediate classification of a context surface outside the saved scope."""
+
+    target: Key
+    component: Key
+    operation: Key
+    condition: Key | None = None
+    status: Literal["out_of_scope"] = "out_of_scope"
+    reason: ScopeReason
+
+
 class Receipt(Record):
     investigation_ids: tuple[InvestigationID, ...] = ()
     session_id: SessionID
@@ -436,6 +466,12 @@ class Receipt(Record):
     entity_id: str | None = None
     recorded: int | None = Field(default=None, ge=1, le=20)
     finding_ids: tuple[FindingID, ...] = ()
+    scope_diagnostics: Annotated[tuple[SurfaceScopeNote, ...], Field(max_length=30)] = (
+        Field(
+            default=(),
+            description="Context surfaces saved by this write that are out of scope and therefore never eligible for investigation. Use targets[].id and authorized components and operations instead.",
+        )
+    )
 
 
 class Header(Record):
