@@ -19,7 +19,7 @@ Fictional helpdesk: a category controls available subcategories; a product note 
 
 Use familiar terms. Distinguish `observed`, `stated_requirement`, `inferred`, `hypothesis`, `unknown`, and `excluded`; do not blend them into one narrative. Evidence handles point only to real sanitized artifacts. Several observations and relationships can share one write. Several completed investigations can share one outcome write.
 
-Recovery from `invalid_arguments`: follow the structured field/path guidance and correct the named issue before one retry. A rejected request reports no state change. On stale revision, read one current checkpoint, reconcile intervening state, and use its revision with a fresh request ID. For uncertain delivery, retry the exact same request with its original ID. Do not respond to rejection with a full catalog lookup or unrelated administrative calls.
+On a rejected call, correct the field the diagnostic names and retry once; recovery details are in the session MCP reference. Do not respond with catalog lookups, placeholder writes or unrelated administrative calls.
 
 ## Budget and browser visibility
 

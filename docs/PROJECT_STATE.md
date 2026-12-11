@@ -2,6 +2,7 @@
 
 | Field | Status |
 | --- | --- |
+| Phase 09.7.8 | TASK-050 stabilizes the existing workflow: self-contained schemas, actionable diagnostics, no duplicate observation on target enrichment, derived discovery evidence and cross-target evidence rejection. See the [report](PHASE_09_7_8_STABILIZATION.md). Luna practical acceptance is pending. |
 | Phase 09.7.7 | TASK-049 fixes canonical target-ID rejection with a shared resolver, publishes target mappings, accepts observation arrays, reports out-of-scope context surfaces and exposes `source_revision`. SDK before/after evidence is in the [report](PHASE_09_7_7_CONTRACT_USABILITY.md). Luna real-agent validation is pending. |
 | Phase 09.7.6 | TASK-048 adds `BugAtlas-Setup.exe`, `bugatlas-install.sh`, `bugatlas update/repair/doctor/uninstall` and a gated private release workflow; existing installations are migrated. See [report](PHASE_09_7_6_INSTALLATION.md). |
 | Current phase | TASK-047 — Phase 09.7 Effectiveness and Usability Recovery on `feat/phase-09-7-effectiveness`, based on verified `a404bcdb13cb3b28bd5866abf5a4981e7c596757`. |

@@ -1,0 +1,18 @@
+{
+  "start_exploration": {
+    "utf8_bytes": 16995,
+    "sha256": "ab2fd9e3081b76abb7c85e636ee014c9125b9fd7dab2884216da2ef01ef38964"
+  },
+  "explore_next": {
+    "utf8_bytes": 15303,
+    "sha256": "cd4598a26223aebab833c34d7ee338a56bf31385e082e13f4e2a2cdc28563b57"
+  },
+  "record_outcomes": {
+    "utf8_bytes": 6307,
+    "sha256": "4d1b88802efc96b30eb5804908cb140be612ce598dbfb168e1dc1de8474e8cec"
+  },
+  "finish_exploration": {
+    "utf8_bytes": 763,
+    "sha256": "1692432096dc216e69d1075a921d6394e5412ad27db01a29d8194a1b0ef2d53a"
+  }
+}

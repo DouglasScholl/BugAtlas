@@ -685,3 +685,20 @@ def test_domain_independent_fictional_scenarios(
         ),
     )
     assert service.observations(session_id)[0].observation.subject == subject
+
+
+def test_target_enrichment_keeps_identity_across_untargeted_resubmission(
+    tmp_path: Path,
+) -> None:
+    service, session_id = create_service(tmp_path / "sessions.sqlite3")
+    plain = {"kind": "feature", "subject": "Form saves", "component": "form"}
+    first = {**plain, "operation": "read"}
+    batch(service, session_id, "u-1", observations=[first])
+    batch(service, session_id, "u-2", observations=[{**first, "target": "parent_view"}])
+    # Both ticket_editor and parent_view permit this; the target stays assigned.
+    batch(service, session_id, "u-3", observations=[{**first, "evidence": ["shot-2"]}])
+    observations = service.observations(session_id)
+    assert len(observations) == 1
+    assert observations[0].observation.target == "parent_view"
+    assert observations[0].observation.evidence == ("shot-2",)
+    service.validate(session_id)

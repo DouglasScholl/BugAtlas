@@ -1,0 +1,433 @@
+{
+  "checkpoint_observations": null,
+  "finish_status": "completed",
+  "log": [
+    {
+      "accepted": true,
+      "case": "workflow_start",
+      "request_bytes": 537,
+      "response_bytes": 1059,
+      "tool": "start_exploration"
+    },
+    {
+      "accepted": false,
+      "case": "R02_summary_field",
+      "code": "invalid_arguments",
+      "details": [
+        {
+          "code": "missing_field",
+          "expected": "string; minimum length 1; maximum length 100",
+          "field": "request.observations.observations.0.subject",
+          "suggestion": "Supply this required field."
+        },
+        {
+          "code": "unknown_field",
+          "expected": "a known field: key, kind, capability_status, subject, detail, target, component, condition, entity_id, parent_entity_id, attribute, operation, state, value, provenance, confidence, evidence, dimensions",
+          "field": "request.observations.observations.0.summary",
+          "suggestion": "`summary` is not a field here and required `subject` is missing. If `summary` carries that value, rename it to `subject`; otherwise remove it."
+        }
+      ],
+      "request_bytes": 294,
+      "response_bytes": 869,
+      "tool": "explore_next"
+    },
+    {
+      "accepted": false,
+      "case": "R03_text_field",
+      "code": "invalid_arguments",
+      "details": [
+        {
+          "code": "missing_field",
+          "expected": "string; minimum length 1; maximum length 100",
+          "field": "request.observations.observations.0.subject",
+          "suggestion": "Supply this required field."
+        },
+        {
+          "code": "unknown_field",
+          "expected": "a known field: key, kind, capability_status, subject, detail, target, component, condition, entity_id, parent_entity_id, attribute, operation, state, value, provenance, confidence, evidence, dimensions",
+          "field": "request.observations.observations.0.text",
+          "suggestion": "`text` is not a field here and required `subject` is missing. If `text` carries that value, rename it to `subject`; otherwise remove it."
+        }
+      ],
+      "request_bytes": 288,
+      "response_bytes": 860,
+      "tool": "explore_next"
+    },
+    {
+      "accepted": false,
+      "case": "R04_observation_field",
+      "code": "invalid_arguments",
+      "details": [
+        {
+          "code": "missing_field",
+          "expected": "string; minimum length 1; maximum length 100",
+          "field": "request.observations.observations.0.subject",
+          "suggestion": "Supply this required field."
+        },
+        {
+          "code": "unknown_field",
+          "expected": "a known field: key, kind, capability_status, subject, detail, target, component, condition, entity_id, parent_entity_id, attribute, operation, state, value, provenance, confidence, evidence, dimensions",
+          "field": "request.observations.observations.0.observation",
+          "suggestion": "`observation` is not a field here and required `subject` is missing. If `observation` carries that value, rename it to `subject`; otherwise remove it."
+        }
+      ],
+      "request_bytes": 302,
+      "response_bytes": 881,
+      "tool": "explore_next"
+    },
+    {
+      "accepted": false,
+      "case": "R05_probe",
+      "code": "invalid_arguments",
+      "details": [
+        {
+          "code": "missing_field",
+          "expected": "string; minimum length 1; maximum length 100",
+          "field": "request.observations.observations.0.subject",
+          "suggestion": "Supply this required field."
+        },
+        {
+          "code": "unknown_field",
+          "expected": "a known field: key, kind, capability_status, subject, detail, target, component, condition, entity_id, parent_entity_id, attribute, operation, state, value, provenance, confidence, evidence, dimensions",
+          "field": "request.observations.observations.0.probe",
+          "suggestion": "`probe` is not a field here and required `subject` is missing. If `probe` carries that value, rename it to `subject`; otherwise remove it."
+        }
+      ],
+      "request_bytes": 272,
+      "response_bytes": 863,
+      "tool": "explore_next"
+    },
+    {
+      "accepted": false,
+      "case": "R06_long_subject",
+      "code": "invalid_arguments",
+      "details": [
+        {
+          "code": "maximum_length_exceeded",
+          "expected": "string; minimum length 1; maximum length 100",
+          "field": "request.observations.observations.0.subject",
+          "suggestion": "Keep subject to a short statement (up to 100 characters) and put the longer description in detail (up to 500)."
+        }
+      ],
+      "request_bytes": 472,
+      "response_bytes": 459,
+      "tool": "explore_next"
+    },
+    {
+      "accepted": false,
+      "case": "R07_evidence_object",
+      "code": "invalid_arguments",
+      "details": [
+        {
+          "code": "invalid_type",
+          "expected": "string; pattern `^[A-Za-z0-9][A-Za-z0-9_-]{0,79}$`",
+          "field": "request.observations.observations.0.evidence.0",
+          "suggestion": "Observation evidence is a list of handle strings such as shot-1. Describe what a handle shows in detail."
+        }
+      ],
+      "request_bytes": 395,
+      "response_bytes": 439,
+      "tool": "explore_next"
+    },
+    {
+      "accepted": true,
+      "case": "read_state",
+      "request_bytes": 53,
+      "response_bytes": 191,
+      "tool": "get_test_session"
+    },
+    {
+      "accepted": true,
+      "case": "D1_without_target",
+      "request_bytes": 304,
+      "response_bytes": 4594,
+      "tool": "explore_next"
+    },
+    {
+      "accepted": true,
+      "case": "D2_with_target",
+      "request_bytes": 335,
+      "response_bytes": 3974,
+      "tool": "explore_next"
+    },
+    {
+      "accepted": true,
+      "case": "D3_with_evidence",
+      "request_bytes": 362,
+      "response_bytes": 3974,
+      "tool": "explore_next"
+    },
+    {
+      "accepted": true,
+      "case": "read_observations",
+      "request_bytes": 53,
+      "response_bytes": 7310,
+      "tool": "get_session_checkpoint"
+    },
+    {
+      "accepted": true,
+      "case": "workflow_detail_observation",
+      "request_bytes": 362,
+      "response_bytes": 4161,
+      "tool": "explore_next"
+    },
+    {
+      "accepted": false,
+      "case": "R08_cross_surface_observations",
+      "code": "invalid_discovery_evidence",
+      "details": [
+        {
+          "code": "invalid_discovery_evidence",
+          "expected": "a request valid for the current session state and saved authorization",
+          "field": "request.outcomes.0.completed_discovery.observation_ids.1",
+          "suggestion": "Cite saved observations on one target, component, operation and condition, at least one observed in an executed interaction. valid_references lists the usable cited IDs or attached handles. Omit evidence to reuse the handles attached to those observations."
+        }
+      ],
+      "request_bytes": 720,
+      "response_bytes": 847,
+      "tool": "record_outcomes"
+    },
+    {
+      "accepted": false,
+      "case": "R09_unattached_handle",
+      "code": "invalid_discovery_evidence",
+      "details": [
+        {
+          "code": "invalid_discovery_evidence",
+          "expected": "a request valid for the current session state and saved authorization",
+          "field": "request.outcomes.0.completed_discovery.evidence.0",
+          "suggestion": "Cite saved observations on one target, component, operation and condition, at least one observed in an executed interaction. valid_references lists the usable cited IDs or attached handles. Omit evidence to reuse the handles attached to those observations."
+        }
+      ],
+      "request_bytes": 695,
+      "response_bytes": 823,
+      "tool": "record_outcomes"
+    },
+    {
+      "accepted": true,
+      "case": "R10_empty_evidence",
+      "request_bytes": 676,
+      "response_bytes": 157,
+      "tool": "record_outcomes"
+    },
+    {
+      "accepted": false,
+      "case": "E1_cross_surface_outcome_evidence",
+      "code": "evidence_surface_mismatch",
+      "details": [
+        {
+          "code": "evidence_surface_mismatch",
+          "expected": "a request valid for the current session state and saved authorization",
+          "field": "request.outcomes.0.evidence.0.reference",
+          "suggestion": "Cite evidence that shows this investigation's own surface. valid_references lists handles attached to observations on its target; a handle attached to no observation is accepted as opaque."
+        }
+      ],
+      "request_bytes": 338,
+      "response_bytes": 744,
+      "tool": "record_outcomes"
+    },
+    {
+      "accepted": true,
+      "case": "workflow_outcome",
+      "request_bytes": 345,
+      "response_bytes": 158,
+      "tool": "record_outcomes"
+    },
+    {
+      "accepted": false,
+      "case": "R01_context_descriptive",
+      "code": "invalid_arguments",
+      "details": [
+        {
+          "code": "maximum_length_exceeded",
+          "expected": "null or string; maximum length 500",
+          "field": "change.context.summary",
+          "suggestion": "Keep the summary to 500 characters; record individual facts as observations instead."
+        }
+      ],
+      "request_bytes": 1023,
+      "response_bytes": 412,
+      "tool": "update_session_context"
+    },
+    {
+      "accepted": true,
+      "case": "workflow_finish",
+      "request_bytes": 142,
+      "response_bytes": 9417,
+      "tool": "finish_exploration"
+    },
+    {
+      "accepted": true,
+      "case": "read_final",
+      "request_bytes": 53,
+      "response_bytes": 5619,
+      "tool": "get_session_checkpoint"
+    }
+  ],
+  "observation_count_after_duplicate_sequence": 1,
+  "schemas": {
+    "create_test_session": {
+      "input_schema_bytes": 8608,
+      "refs": 0,
+      "request_property_has_type": null
+    },
+    "explain_test_hypothesis": {
+      "input_schema_bytes": 5401,
+      "refs": 0,
+      "request_property_has_type": null
+    },
+    "explore_next": {
+      "input_schema_bytes": 16519,
+      "refs": 0,
+      "request_property_has_type": true
+    },
+    "finish_exploration": {
+      "input_schema_bytes": 831,
+      "refs": 0,
+      "request_property_has_type": true
+    },
+    "generate_session_report": {
+      "input_schema_bytes": 384,
+      "refs": 0,
+      "request_property_has_type": null
+    },
+    "generate_test_hypotheses": {
+      "input_schema_bytes": 5314,
+      "refs": 0,
+      "request_property_has_type": null
+    },
+    "get_bug_pattern": {
+      "input_schema_bytes": 171,
+      "refs": 0,
+      "request_property_has_type": null
+    },
+    "get_catalog_info": {
+      "input_schema_bytes": 36,
+      "refs": 0,
+      "request_property_has_type": null
+    },
+    "get_combination_rule": {
+      "input_schema_bytes": 122,
+      "refs": 0,
+      "request_property_has_type": null
+    },
+    "get_exploration_brief": {
+      "input_schema_bytes": 3536,
+      "refs": 0,
+      "request_property_has_type": null
+    },
+    "get_exploration_coverage": {
+      "input_schema_bytes": 129,
+      "refs": 0,
+      "request_property_has_type": null
+    },
+    "get_heuristic": {
+      "input_schema_bytes": 175,
+      "refs": 0,
+      "request_property_has_type": null
+    },
+    "get_related_knowledge": {
+      "input_schema_bytes": 435,
+      "refs": 0,
+      "request_property_has_type": null
+    },
+    "get_session_checkpoint": {
+      "input_schema_bytes": 246,
+      "refs": 0,
+      "request_property_has_type": null
+    },
+    "get_taxonomy": {
+      "input_schema_bytes": 250,
+      "refs": 0,
+      "request_property_has_type": null
+    },
+    "get_test_session": {
+      "input_schema_bytes": 129,
+      "refs": 0,
+      "request_property_has_type": null
+    },
+    "manage_investigation": {
+      "input_schema_bytes": 6063,
+      "refs": 0,
+      "request_property_has_type": null
+    },
+    "manage_session_status": {
+      "input_schema_bytes": 770,
+      "refs": 0,
+      "request_property_has_type": null
+    },
+    "record_finding": {
+      "input_schema_bytes": 3528,
+      "refs": 0,
+      "request_property_has_type": null
+    },
+    "record_outcomes": {
+      "input_schema_bytes": 6851,
+      "refs": 0,
+      "request_property_has_type": true
+    },
+    "record_test_result": {
+      "input_schema_bytes": 1949,
+      "refs": 0,
+      "request_property_has_type": null
+    },
+    "search_bug_patterns": {
+      "input_schema_bytes": 3333,
+      "refs": 0,
+      "request_property_has_type": null
+    },
+    "search_heuristics": {
+      "input_schema_bytes": 3692,
+      "refs": 0,
+      "request_property_has_type": null
+    },
+    "start_exploration": {
+      "input_schema_bytes": 18338,
+      "refs": 0,
+      "request_property_has_type": true
+    },
+    "suggest_next_investigation": {
+      "input_schema_bytes": 202,
+      "refs": 0,
+      "request_property_has_type": null
+    },
+    "update_session_context": {
+      "input_schema_bytes": 4110,
+      "refs": 0,
+      "request_property_has_type": null
+    }
+  },
+  "telemetry_at_final_checkpoint": {
+    "accepted_calls": 10,
+    "current_invocation": "in_flight_not_included",
+    "domain_errors": 3,
+    "observed_calls": 20,
+    "processing_duration_ms": 200.388,
+    "rejected_calls": 10,
+    "request_bytes": 7968,
+    "request_size_measured_calls": 20,
+    "request_size_unavailable_calls": 0,
+    "response_bytes": 86906,
+    "response_size_measured_calls": 10,
+    "response_size_unavailable_calls": 10,
+    "response_size_unavailable_reasons": {
+      "sdk_error_envelope_outside_dispatch_boundary": 10
+    },
+    "snapshot_semantics": "persisted_before_current_call",
+    "source": "server_observed",
+    "status": "measured",
+    "unavailable_reason": null,
+    "unexpected_errors": 0,
+    "validation_errors": 7
+  },
+  "totals": {
+    "calls": 21,
+    "rejected": 10,
+    "request_bytes": 8021,
+    "response_bytes": 47811,
+    "workflow_calls": 4,
+    "workflow_request_bytes": 1386,
+    "workflow_response_bytes": 14795
+  },
+  "unchanged_after_rejected_observations": true
+}

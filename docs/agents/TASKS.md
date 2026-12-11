@@ -645,3 +645,12 @@ Markdown lacks atomic claiming. Coordinate claims through the Orchestrator. For 
 - Changes — shared `TargetResolver` and `canonical_term` (`bugatlas.sessions.references`); start/resume `targets` mapping; observation-array shorthand; `valid_references` in target errors; `scope_diagnostics` on context receipts; excluded-condition rejection in observations; `get_catalog_info.source_revision`; schema descriptions/examples; Skill contract note. No engine, catalog, retrieval, ranking or installer change.
 - Evidence — [Phase 09.7.7 report](../PHASE_09_7_7_CONTRACT_USABILITY.md), [ADR 0037](../decisions/0037-shared-target-reference-resolution.md), `evaluation/phase-09-7-7/`.
 - Status — `REVIEW`. SDK fixtures prove technical correctness only. Real-agent (Luna) validation is pending, so practical usability is not yet proven. GitHub Actions is disabled.
+
+## TASK-050 — Product stabilization and simplification
+
+- Objective — Phase 09.7.8. Freeze features; fix demonstrated contract friction, duplicate observations and unverifiable evidence associations from a real-agent run.
+- Base — verified `main` at `eef8d8caa0338c2b2107da288e737f5c8d867a23`; branch `claude/funny-dirac-p44bhe`.
+- Changes — self-contained published input schemas (no `$ref`, no `not.pattern`); diagnostics listing accepted fields and renames; deterministic target attribution and in-place enrichment of untargeted observations; optional derived discovery evidence with one shared grounding check; `evidence_surface_mismatch` for outcome/result handles attached only to other targets; descriptive context `workflow`/`state` labels normalized; Skills consolidated and the stale packaged Skill synchronized; telemetry reconciliation documented and tested. No tool, Skill, catalog, retrieval, persistence table or installer change.
+- Evidence — [Phase 09.7.8 report](../PHASE_09_7_8_STABILIZATION.md), [ADR 0038](../decisions/0038-stabilized-contract-and-evidence-association.md), `evaluation/phase-09-7-8/`, `tests/integration/test_stabilization_stdio.py`.
+- Status — `REVIEW`. GitHub Actions is disabled. Luna practical acceptance on Almost Works Blind Mode is pending; the product is not declared stabilized from scripted tests.
+

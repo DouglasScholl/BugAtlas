@@ -1,0 +1,496 @@
+{
+  "checkpoint_observations": null,
+  "finish_status": "completed",
+  "log": [
+    {
+      "accepted": true,
+      "case": "workflow_start",
+      "request_bytes": 537,
+      "response_bytes": 1059,
+      "tool": "start_exploration"
+    },
+    {
+      "accepted": false,
+      "case": "R02_summary_field",
+      "code": "invalid_arguments",
+      "details": [
+        {
+          "code": "missing_field",
+          "expected": "the declared type",
+          "field": "request.observations.observations.0.subject",
+          "suggestion": "Supply this required field."
+        },
+        {
+          "code": "unknown_field",
+          "expected": "the declared type",
+          "field": "request.observations.observations.0.summary",
+          "suggestion": "Correct the field name or remove the unsupported field."
+        },
+        {
+          "code": "below_minimum_count",
+          "expected": "the declared type; minimum items 1",
+          "field": "request.observations.observations",
+          "suggestion": "Add items to meet the minimum count."
+        }
+      ],
+      "request_bytes": 294,
+      "response_bytes": 802,
+      "tool": "explore_next"
+    },
+    {
+      "accepted": false,
+      "case": "R03_text_field",
+      "code": "invalid_arguments",
+      "details": [
+        {
+          "code": "missing_field",
+          "expected": "the declared type",
+          "field": "request.observations.observations.0.subject",
+          "suggestion": "Supply this required field."
+        },
+        {
+          "code": "unknown_field",
+          "expected": "the declared type",
+          "field": "request.observations.observations.0.text",
+          "suggestion": "Correct the field name or remove the unsupported field."
+        },
+        {
+          "code": "below_minimum_count",
+          "expected": "the declared type; minimum items 1",
+          "field": "request.observations.observations",
+          "suggestion": "Add items to meet the minimum count."
+        }
+      ],
+      "request_bytes": 288,
+      "response_bytes": 799,
+      "tool": "explore_next"
+    },
+    {
+      "accepted": false,
+      "case": "R04_observation_field",
+      "code": "invalid_arguments",
+      "details": [
+        {
+          "code": "missing_field",
+          "expected": "the declared type",
+          "field": "request.observations.observations.0.subject",
+          "suggestion": "Supply this required field."
+        },
+        {
+          "code": "unknown_field",
+          "expected": "the declared type",
+          "field": "request.observations.observations.0.observation",
+          "suggestion": "Correct the field name or remove the unsupported field."
+        },
+        {
+          "code": "below_minimum_count",
+          "expected": "the declared type; minimum items 1",
+          "field": "request.observations.observations",
+          "suggestion": "Add items to meet the minimum count."
+        }
+      ],
+      "request_bytes": 302,
+      "response_bytes": 806,
+      "tool": "explore_next"
+    },
+    {
+      "accepted": false,
+      "case": "R05_probe",
+      "code": "invalid_arguments",
+      "details": [
+        {
+          "code": "missing_field",
+          "expected": "the declared type",
+          "field": "request.observations.observations.0.subject",
+          "suggestion": "Supply this required field."
+        },
+        {
+          "code": "unknown_field",
+          "expected": "the declared type",
+          "field": "request.observations.observations.0.probe",
+          "suggestion": "Correct the field name or remove the unsupported field."
+        },
+        {
+          "code": "below_minimum_count",
+          "expected": "the declared type; minimum items 1",
+          "field": "request.observations.observations",
+          "suggestion": "Add items to meet the minimum count."
+        }
+      ],
+      "request_bytes": 272,
+      "response_bytes": 800,
+      "tool": "explore_next"
+    },
+    {
+      "accepted": false,
+      "case": "R06_long_subject",
+      "code": "invalid_arguments",
+      "details": [
+        {
+          "code": "maximum_length_exceeded",
+          "expected": "the declared type; maximum length 100",
+          "field": "request.observations.observations.0.subject",
+          "suggestion": "Shorten the value to the maximum length."
+        },
+        {
+          "code": "below_minimum_count",
+          "expected": "the declared type; minimum items 1",
+          "field": "request.observations.observations",
+          "suggestion": "Add items to meet the minimum count."
+        }
+      ],
+      "request_bytes": 472,
+      "response_bytes": 613,
+      "tool": "explore_next"
+    },
+    {
+      "accepted": false,
+      "case": "R07_evidence_object",
+      "code": "invalid_arguments",
+      "details": [
+        {
+          "code": "invalid_type",
+          "expected": "the declared type",
+          "field": "request.observations.observations.0.evidence.0",
+          "suggestion": "Supply a string value."
+        },
+        {
+          "code": "below_minimum_count",
+          "expected": "the declared type; minimum items 1",
+          "field": "request.observations.observations",
+          "suggestion": "Add items to meet the minimum count."
+        }
+      ],
+      "request_bytes": 395,
+      "response_bytes": 555,
+      "tool": "explore_next"
+    },
+    {
+      "accepted": true,
+      "case": "read_state",
+      "request_bytes": 53,
+      "response_bytes": 191,
+      "tool": "get_test_session"
+    },
+    {
+      "accepted": true,
+      "case": "D1_without_target",
+      "request_bytes": 304,
+      "response_bytes": 3836,
+      "tool": "explore_next"
+    },
+    {
+      "accepted": true,
+      "case": "D2_with_target",
+      "request_bytes": 335,
+      "response_bytes": 4741,
+      "tool": "explore_next"
+    },
+    {
+      "accepted": true,
+      "case": "D3_with_evidence",
+      "request_bytes": 362,
+      "response_bytes": 4121,
+      "tool": "explore_next"
+    },
+    {
+      "accepted": true,
+      "case": "read_observations",
+      "request_bytes": 53,
+      "response_bytes": 7310,
+      "tool": "get_session_checkpoint"
+    },
+    {
+      "accepted": true,
+      "case": "workflow_detail_observation",
+      "request_bytes": 362,
+      "response_bytes": 4308,
+      "tool": "explore_next"
+    },
+    {
+      "accepted": false,
+      "case": "R08_cross_surface_observations",
+      "code": "invalid_discovery_evidence",
+      "details": [
+        {
+          "code": "invalid_discovery_evidence",
+          "expected": "a request valid for the current session state and saved authorization",
+          "field": "request.outcomes.0.completed_discovery.observation_ids",
+          "suggestion": "Use existing session observation IDs for the exact authorized surface and evidence handles already attached to those observations."
+        }
+      ],
+      "request_bytes": 720,
+      "response_bytes": 667,
+      "tool": "record_outcomes"
+    },
+    {
+      "accepted": false,
+      "case": "R09_unattached_handle",
+      "code": "invalid_discovery_evidence",
+      "details": [
+        {
+          "code": "invalid_discovery_evidence",
+          "expected": "a request valid for the current session state and saved authorization",
+          "field": "request.outcomes.0.completed_discovery.evidence",
+          "suggestion": "Use existing session observation IDs for the exact authorized surface and evidence handles already attached to those observations."
+        }
+      ],
+      "request_bytes": 695,
+      "response_bytes": 660,
+      "tool": "record_outcomes"
+    },
+    {
+      "accepted": false,
+      "case": "R10_empty_evidence",
+      "code": "invalid_arguments",
+      "details": [
+        {
+          "code": "below_minimum_count",
+          "expected": "the declared type; minimum items 1",
+          "field": "request.outcomes.0.completed_discovery.evidence",
+          "suggestion": "Add items to meet the minimum count."
+        },
+        {
+          "code": "below_minimum_count",
+          "expected": "array; minimum items 1; maximum items 20",
+          "field": "request.outcomes",
+          "suggestion": "Add items to meet the minimum count."
+        }
+      ],
+      "request_bytes": 676,
+      "response_bytes": 596,
+      "tool": "record_outcomes"
+    },
+    {
+      "accepted": true,
+      "case": "E1_cross_surface_outcome_evidence",
+      "request_bytes": 338,
+      "response_bytes": 157,
+      "tool": "record_outcomes"
+    },
+    {
+      "accepted": false,
+      "case": "workflow_outcome",
+      "code": "invalid_transition",
+      "details": [
+        {
+          "code": "invalid_transition",
+          "expected": "a request valid for the current session state and saved authorization",
+          "field": "request.outcomes.0.investigation_id",
+          "suggestion": "Start the registered investigation before recording its outcome."
+        }
+      ],
+      "request_bytes": 345,
+      "response_bytes": 562,
+      "tool": "record_outcomes"
+    },
+    {
+      "accepted": false,
+      "case": "R01_context_descriptive",
+      "code": "invalid_arguments",
+      "details": [
+        {
+          "code": "maximum_length_exceeded",
+          "expected": "null or object; maximum length 500",
+          "field": "change.context.summary",
+          "suggestion": "Shorten the value to the maximum length."
+        },
+        {
+          "code": "invalid_format",
+          "expected": "the declared type; pattern `^[a-z][a-z0-9_]{0,63}$`",
+          "field": "change.context.surfaces.0.workflow",
+          "suggestion": "Use a value matching the stated format."
+        },
+        {
+          "code": "invalid_format",
+          "expected": "the declared type; pattern `^[a-z][a-z0-9_]{0,63}$`",
+          "field": "change.context.surfaces.0.state",
+          "suggestion": "Use a value matching the stated format."
+        }
+      ],
+      "request_bytes": 1022,
+      "response_bytes": 861,
+      "tool": "update_session_context"
+    },
+    {
+      "accepted": true,
+      "case": "workflow_finish",
+      "request_bytes": 141,
+      "response_bytes": 9171,
+      "tool": "finish_exploration"
+    },
+    {
+      "accepted": true,
+      "case": "read_final",
+      "request_bytes": 53,
+      "response_bytes": 5403,
+      "tool": "get_session_checkpoint"
+    }
+  ],
+  "observation_count_after_duplicate_sequence": 2,
+  "schemas": {
+    "create_test_session": {
+      "input_schema_bytes": 8536,
+      "refs": 16,
+      "request_property_has_type": null
+    },
+    "explain_test_hypothesis": {
+      "input_schema_bytes": 6801,
+      "refs": 4,
+      "request_property_has_type": null
+    },
+    "explore_next": {
+      "input_schema_bytes": 15254,
+      "refs": 37,
+      "request_property_has_type": false
+    },
+    "finish_exploration": {
+      "input_schema_bytes": 1747,
+      "refs": 2,
+      "request_property_has_type": false
+    },
+    "generate_session_report": {
+      "input_schema_bytes": 508,
+      "refs": 0,
+      "request_property_has_type": null
+    },
+    "generate_test_hypotheses": {
+      "input_schema_bytes": 6689,
+      "refs": 4,
+      "request_property_has_type": null
+    },
+    "get_bug_pattern": {
+      "input_schema_bytes": 231,
+      "refs": 0,
+      "request_property_has_type": null
+    },
+    "get_catalog_info": {
+      "input_schema_bytes": 74,
+      "refs": 0,
+      "request_property_has_type": null
+    },
+    "get_combination_rule": {
+      "input_schema_bytes": 184,
+      "refs": 0,
+      "request_property_has_type": null
+    },
+    "get_exploration_brief": {
+      "input_schema_bytes": 4528,
+      "refs": 3,
+      "request_property_has_type": null
+    },
+    "get_exploration_coverage": {
+      "input_schema_bytes": 198,
+      "refs": 0,
+      "request_property_has_type": null
+    },
+    "get_heuristic": {
+      "input_schema_bytes": 235,
+      "refs": 0,
+      "request_property_has_type": null
+    },
+    "get_related_knowledge": {
+      "input_schema_bytes": 554,
+      "refs": 0,
+      "request_property_has_type": null
+    },
+    "get_session_checkpoint": {
+      "input_schema_bytes": 340,
+      "refs": 0,
+      "request_property_has_type": null
+    },
+    "get_taxonomy": {
+      "input_schema_bytes": 307,
+      "refs": 0,
+      "request_property_has_type": null
+    },
+    "get_test_session": {
+      "input_schema_bytes": 190,
+      "refs": 0,
+      "request_property_has_type": null
+    },
+    "manage_investigation": {
+      "input_schema_bytes": 8428,
+      "refs": 23,
+      "request_property_has_type": null
+    },
+    "manage_session_status": {
+      "input_schema_bytes": 1600,
+      "refs": 2,
+      "request_property_has_type": null
+    },
+    "record_finding": {
+      "input_schema_bytes": 4371,
+      "refs": 18,
+      "request_property_has_type": null
+    },
+    "record_outcomes": {
+      "input_schema_bytes": 7329,
+      "refs": 31,
+      "request_property_has_type": false
+    },
+    "record_test_result": {
+      "input_schema_bytes": 2988,
+      "refs": 5,
+      "request_property_has_type": null
+    },
+    "search_bug_patterns": {
+      "input_schema_bytes": 4267,
+      "refs": 3,
+      "request_property_has_type": null
+    },
+    "search_heuristics": {
+      "input_schema_bytes": 4684,
+      "refs": 3,
+      "request_property_has_type": null
+    },
+    "start_exploration": {
+      "input_schema_bytes": 17552,
+      "refs": 43,
+      "request_property_has_type": false
+    },
+    "suggest_next_investigation": {
+      "input_schema_bytes": 291,
+      "refs": 0,
+      "request_property_has_type": null
+    },
+    "update_session_context": {
+      "input_schema_bytes": 5090,
+      "refs": 6,
+      "request_property_has_type": null
+    }
+  },
+  "telemetry_at_final_checkpoint": {
+    "accepted_calls": 9,
+    "current_invocation": "in_flight_not_included",
+    "domain_errors": 3,
+    "observed_calls": 20,
+    "processing_duration_ms": 169.595,
+    "rejected_calls": 11,
+    "request_bytes": 7966,
+    "request_size_measured_calls": 20,
+    "request_size_unavailable_calls": 0,
+    "response_bytes": 86648,
+    "response_size_measured_calls": 9,
+    "response_size_unavailable_calls": 11,
+    "response_size_unavailable_reasons": {
+      "sdk_error_envelope_outside_dispatch_boundary": 11
+    },
+    "snapshot_semantics": "persisted_before_current_call",
+    "source": "server_observed",
+    "status": "measured",
+    "unavailable_reason": null,
+    "unexpected_errors": 0,
+    "validation_errors": 8
+  },
+  "totals": {
+    "calls": 21,
+    "rejected": 11,
+    "request_bytes": 8019,
+    "response_bytes": 48018,
+    "workflow_calls": 4,
+    "workflow_request_bytes": 1385,
+    "workflow_response_bytes": 15100
+  },
+  "unchanged_after_rejected_observations": true
+}

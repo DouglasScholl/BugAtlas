@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import json
 import logging
 import os
 import re
@@ -246,20 +247,17 @@ class BugAtlasMCP(FastMCP):
         tool = self._tool_manager.get_tool(name)
         if tool is None:
             return "the declared type and constraints"
-        schema = tool.parameters
-        root = schema
-        node = schema
+        node: dict[str, Any] = tool.parameters
         for part in location:
-            if "$ref" in node:
-                definition = node["$ref"].removeprefix("#/$defs/")
-                node = root.get("$defs", {}).get(definition, node)
+            parent = _branch(node, part)
             if part.isdigit():
-                node = node.get("items", {})
-            else:
-                node = node.get("properties", {}).get(part, {})
-        if "$ref" in node:
-            definition = node["$ref"].removeprefix("#/$defs/")
-            node = root.get("$defs", {}).get(definition, node)
+                node = parent.get("items", {})
+                continue
+            fields = parent.get("properties", {})
+            if part not in fields:
+                # An unknown field: list the names this object does accept.
+                return "a known field: " + ", ".join(fields) if fields else ""
+            node = fields[part]
         choices = node.get("enum")
         if choices:
             return "one of " + ", ".join(str(item) for item in choices[:8])
@@ -268,20 +266,13 @@ class BugAtlasMCP(FastMCP):
             return f"the literal {literal}"
         allowed_types = [node.get("type")]
         allowed_types.extend(
-            # A `$ref` option is an object definition; without this, a nullable
-            # object reports only `null` as its expected type.
-            option.get("type") or ("object" if "$ref" in option else None)
+            option.get("type")
             for option in (*node.get("anyOf", ()), *node.get("oneOf", ()))
         )
         type_names = sorted({item for item in allowed_types if item})
         constraints: list[str] = []
         if node.get("pattern"):
             constraints.append(f"pattern `{node['pattern']}`")
-        forbidden = node.get("not", {})
-        if isinstance(forbidden, dict) and forbidden.get("pattern"):
-            constraints.append(
-                f"must not match forbidden pattern `{forbidden['pattern']}`"
-            )
         for key, label in (
             ("minLength", "minimum length"),
             ("maxLength", "maximum length"),
@@ -314,6 +305,80 @@ class BugAtlasMCP(FastMCP):
             raise ToolError(
                 "tool_failed: Check the tool name and input schema."
             ) from None
+
+
+def _branch(node: dict[str, Any], part: str) -> dict[str, Any]:
+    """Pick the union option that can contain ``part`` (an index or a field)."""
+    options: list[dict[str, Any]] = [
+        node,
+        *node.get("anyOf", ()),
+        *node.get("oneOf", ()),
+    ]
+    for option in options:
+        if (
+            ("items" in option)
+            if part.isdigit()
+            else (part in option.get("properties", {}))
+        ):
+            return option
+    return next((item for item in options if "properties" in item), node)
+
+
+TEXT_RULE = (
+    "Text fields are single-line; URLs, credential-like values and control "
+    "characters are rejected. Do not send secrets or raw private data."
+)
+_SCHEMA_LISTS = ("anyOf", "oneOf", "allOf", "prefixItems")
+_SCHEMA_MAPS = ("properties", "patternProperties")
+_SCHEMA_NODES = ("items", "additionalProperties", "not")
+
+
+def inline_schema(schema: dict[str, Any]) -> dict[str, Any]:
+    """Return a self-contained copy of a tool schema without ``$ref`` indirection.
+
+    Pydantic publishes nested models and named scalar aliases as ``$defs``
+    references, so a routine field such as ``subject`` appears only as
+    ``{"$ref": "#/$defs/Term"}`` with no ``type``. Every property of the
+    returned schema states its own type. Validation is unchanged: the SDK
+    validates arguments with the Pydantic models, not with this schema.
+    Schema-node titles and OpenAPI ``discriminator`` hints are dropped; they
+    only repeat property names or point at the removed definitions.
+    """
+    definitions = schema.get("$defs", {})
+
+    def resolve(node: Any, stack: tuple[str, ...]) -> Any:
+        if not isinstance(node, dict):
+            return node
+        reference = node.get("$ref")
+        if isinstance(reference, str) and reference.startswith("#/$defs/"):
+            name = reference.removeprefix("#/$defs/")
+            if name in stack:
+                raise ValueError(f"Recursive schema definition: {name}")
+            definition = definitions[name]
+            if "properties" not in definition:
+                # A named scalar alias repeats one generic description at every
+                # use; its length and pattern constraints remain on each field.
+                definition = {k: v for k, v in definition.items() if k != "description"}
+            merged = {**definition, **{k: v for k, v in node.items() if k != "$ref"}}
+            return resolve(merged, (*stack, name))
+        result: dict[str, Any] = {}
+        for key, value in node.items():
+            if key in {"$defs", "title", "discriminator"}:
+                continue
+            if key in _SCHEMA_LISTS and isinstance(value, list):
+                result[key] = [resolve(item, stack) for item in value]
+            elif key in _SCHEMA_MAPS and isinstance(value, dict):
+                result[key] = {
+                    name: resolve(item, stack) for name, item in value.items()
+                }
+            elif key in _SCHEMA_NODES and isinstance(value, dict):
+                result[key] = resolve(value, stack)
+            else:
+                result[key] = value
+        return result
+
+    resolved: dict[str, Any] = resolve(schema, ())
+    return resolved
 
 
 def create_server(config: ServerConfig) -> FastMCP:
@@ -683,6 +748,10 @@ def create_server(config: ServerConfig) -> FastMCP:
         app.telemetry,
     )
     register_exploration_tools(app, lambda: session_service, planner, app.telemetry)
+    for tool in app._tool_manager.list_tools():
+        tool.parameters = inline_schema(tool.parameters)
+        if '"maxLength"' in json.dumps(tool.parameters):
+            tool.description = f"{tool.description or ''}\n\n{TEXT_RULE}".strip()
     return app
 
 

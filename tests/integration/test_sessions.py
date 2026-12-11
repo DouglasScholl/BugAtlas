@@ -1734,3 +1734,21 @@ def test_completed_discovery_can_be_saved_after_execution_budget_expires(
     }
     with error_code("budget_exhausted"):
         register(service, receipt, request="new-registration-after-batch")
+
+
+def test_active_seconds_cover_only_active_intervals_and_freeze_at_completion(
+    service: SessionService, clock: Clock
+) -> None:
+    """Active time is wall time while active; call counts and reads never add to it."""
+    running = active(service)
+    clock.now += timedelta(seconds=100)
+    for _ in range(5):
+        service.checkpoint(running.session_id)
+    paused = status(service, running, "paused")
+    clock.now += timedelta(seconds=300)
+    resumed = status(service, paused, "active", key="resume")
+    clock.now += timedelta(seconds=150)
+    completed = status(service, resumed, "completed", key="complete")
+    assert service.checkpoint(completed.session_id).budget.active_seconds.used == 250
+    clock.now += timedelta(seconds=1_000)
+    assert service.checkpoint(completed.session_id).budget.active_seconds.used == 250

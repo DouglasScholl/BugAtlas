@@ -2058,7 +2058,7 @@ def test_spontaneous_discovery_registers_and_validates_without_planner_candidate
             missing_evidence["request"]["discovery"]["evidence"] = [
                 "unlinked-fixture-artifact"
             ]
-            assert "evidence handles already attached" in await _rejected(
+            assert "fixture-parcel-status" in await _rejected(
                 client, "explore_next", missing_evidence
             )
             for suffix, field, value, diagnostic in (

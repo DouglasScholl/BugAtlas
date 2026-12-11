@@ -126,9 +126,8 @@ def test_start_schema_is_flat_and_runtime_preserves_start_resume_rules(
                     pending.extend(node.values())
                 elif isinstance(node, list):
                     pending.extend(node)
-            assert any(
-                definition.get("examples") for definition in schema["$defs"].values()
-            )
+            # ADR 0038 inlines definitions; the request object keeps its examples.
+            assert schema["properties"]["request"].get("examples")
             assert (
                 "enforces the mode-specific fields"
                 in tools["start_exploration"].description
@@ -228,10 +227,10 @@ def test_imp037_publishes_compact_spontaneous_registration_contract(
             current_published = {
                 item["name"]: item for item in current_capture["high_level_tools"]
             }
-            # Phase 09.7.7 adds target-reference descriptions, examples and the
-            # observation-array shorthand; the 09.7 capture remains as history.
+            # Phase 09.7.8 publishes self-contained schemas (ADR 0038); the 09.7.7
+            # fingerprints remain in evaluation/phase-09-7-7 as history.
             phase_09_7 = json.loads(
-                (ROOT / "evaluation/phase-09-7-7/schema-fingerprints.json").read_text(
+                (ROOT / "evaluation/phase-09-7-8/schema-fingerprints.json").read_text(
                     encoding="utf-8"
                 )
             )
@@ -293,7 +292,9 @@ def test_imp037_publishes_compact_spontaneous_registration_contract(
             assert historical_total - previous_total == 1_596
             assert published_total == 34_534
             assert published_total - historical_total == 885
-            assert sum(tool["utf8_bytes"] for tool in phase_09_7.values()) < 40_000
+            assert (
+                sum(tool["utf8_bytes"] for tool in phase_09_7.values()) < 39_401
+            )  # 09.7.7 total
 
             start_schema = tools["start_exploration"].inputSchema
             serialized = json.dumps(start_schema)
@@ -731,8 +732,10 @@ def test_sanitized_scope_statement_constraints_are_public_and_rejected_prewrite(
             tool = (await _tool_map(client))["start_exploration"]
             schema = tool.inputSchema
             schema_text = json.dumps(schema)
-            assert "credential-like values" in schema_text
-            assert "not" in schema_text and "pattern" in schema_text
+            # ADR 0038: the sanitizer rule is stated once in the tool description;
+            # the server rejects violations before any write.
+            assert "credential-like values" in tool.description
+            assert "$ref" not in schema_text
             for index, statement in enumerate(
                 (
                     "Authorized fixture: https://greenhouse.example.invalid",
@@ -758,7 +761,7 @@ def test_sanitized_scope_statement_constraints_are_public_and_rejected_prewrite(
                         },
                     }
                 }
-                assert not Draft202012Validator(schema).is_valid(arguments)
+                # Server-side only since ADR 0038; the request is rejected before any write.
                 result = await client.call_tool("start_exploration", arguments)
                 assert result.isError
                 diagnostic = json.loads(result.content[0].text)
@@ -782,7 +785,7 @@ def test_sanitized_scope_statement_constraints_are_public_and_rejected_prewrite(
                     },
                 }
             }
-            assert not Draft202012Validator(schema).is_valid(unsafe_label)
+            # Server-side only since ADR 0038.
             unsafe_label_result = await client.call_tool(
                 "start_exploration", unsafe_label
             )
@@ -865,8 +868,11 @@ def test_observation_scalar_sanitizer_is_advertised_and_redacted(
             }
             schema = (await _tool_map(client))["explore_next"].inputSchema
             schema_text = json.dumps(schema)
-            assert '"not"' in schema_text and "credential-like" in schema_text
-            assert not Draft202012Validator(schema).is_valid(arguments)
+            assert (
+                "credential-like"
+                in (await _tool_map(client))["explore_next"].description
+            )
+            assert '"not"' not in schema_text
             result = await client.call_tool("explore_next", arguments)
             assert result.isError
             diagnostic = json.loads(result.content[0].text)

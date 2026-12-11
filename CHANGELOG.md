@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Stabilize the MCP contract: self-contained tool schemas, actionable diagnostics, observation enrichment without duplicates, derived discovery evidence and rejection of evidence attached only to another target.
 - Package the full knowledge catalog and Agent Skills with the runtime wheel and source archive.
 - Add platform-aware writable storage, zero-configuration MCP startup, `bugatlas doctor`, and
   explicit-destination skill installation and removal.
