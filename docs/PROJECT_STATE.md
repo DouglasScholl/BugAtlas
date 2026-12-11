@@ -2,6 +2,7 @@
 
 | Field | Status |
 | --- | --- |
+| Recovery R3 | TASK-051 adds the opt-in `routine` MCP profile: 5 tools and the flat `routine-2` contract. Planning no longer registers investigations; candidate offers are stored in an append-only sidecar, and outcomes register atomically. Restrictions are structured and fail-closed; idempotency keys are derived by the server. `legacy` stays the default until R5 (Skills) and R6 (validation). See [contract and migration](ROUTINE_MCP_CONTRACT.md), [ADR 0039](decisions/0039-routine-mcp-profile-and-flat-contracts.md) and [ADR 0040](decisions/0040-candidate-offer-lifecycle.md). |
 | Phase 09.7.8 | TASK-050 stabilizes the existing workflow: self-contained schemas, actionable diagnostics, no duplicate observation on target enrichment, derived discovery evidence and cross-target evidence rejection. See the [report](PHASE_09_7_8_STABILIZATION.md). Luna practical acceptance is pending. |
 | Phase 09.7.7 | TASK-049 fixes canonical target-ID rejection with a shared resolver, publishes target mappings, accepts observation arrays, reports out-of-scope context surfaces and exposes `source_revision`. SDK before/after evidence is in the [report](PHASE_09_7_7_CONTRACT_USABILITY.md). Luna real-agent validation is pending. |
 | Phase 09.7.6 | TASK-048 adds `BugAtlas-Setup.exe`, `bugatlas-install.sh`, `bugatlas update/repair/doctor/uninstall` and a gated private release workflow; existing installations are migrated. See [report](PHASE_09_7_6_INSTALLATION.md). |

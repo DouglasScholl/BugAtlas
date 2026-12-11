@@ -5,6 +5,10 @@ The MCP adapter validates caller inputs and formats responses using the same ret
 service as the Python API and CLI. The client owns objectives, application interactions,
 and evidence. BugAtlas operates without application connectivity.
 
+There are three tool profiles: `legacy` (the default, documented below), `routine` (five
+tools) and `full`. Select one with `--tool-profile`. The routine profile and its migration
+steps are described in the [routine contract](ROUTINE_MCP_CONTRACT.md).
+
 ## Installation and configuration
 
 Install a private wheel or use the developer checkout instructions in the

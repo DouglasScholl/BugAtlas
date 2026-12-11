@@ -180,3 +180,17 @@ See [TASK-049](agents/TASKS.md#task-049--contract-usability-and-target-resolutio
 [ADR 0037](decisions/0037-shared-target-reference-resolution.md) and the
 [Phase 09.7.7 report](PHASE_09_7_7_CONTRACT_USABILITY.md). Real-agent (Luna) validation is
 pending.
+
+## BugAtlas Recovery (R1–R7)
+
+| Step | Scope | Status |
+| --- | --- | --- |
+| R2 | Architecture and contracts design (B+C direction, decisions D1–D13). | Approved with corrections. |
+| R3 | Routine MCP interface: `routine`/`full` profiles, flat v2 contracts, candidate offers, atomic outcomes, structured restrictions, derived idempotency, finish gaps. See [contract](ROUTINE_MCP_CONTRACT.md) and [TASK-051](agents/TASKS.md#task-051--r3-routine-mcp-interface). | `REVIEW` |
+| R4 | D10 (approved for R4). | Requires separate authorization. |
+| R5 | D8; Skills consolidation for the routine contract; coordinate default-profile activation. | Not started. |
+| R6 | Integrated validation, including the default profile. | Not started. |
+| R7 | — | Not started. |
+
+D13 remains pending until comparative acceptance preparation.
+

@@ -13,10 +13,14 @@ from pydantic import (
     BeforeValidator,
     ConfigDict,
     Field,
+    SerializationInfo,
+    SerializerFunctionWrapHandler,
     StringConstraints,
     WithJsonSchema,
+    model_serializer,
     model_validator,
 )
+from pydantic.json_schema import SkipJsonSchema
 
 from ..hypothesis_models import HypothesisID, Origin
 from ..knowledge.models import Cost, Fact, RiskLevel
@@ -71,6 +75,14 @@ type Text = Annotated[
     AfterValidator(sanitized),
     Field(
         description="1–500 characters. Single-line sanitized text; URLs, credential-like values and control characters are rejected. Do not send secrets or raw private data.",
+    ),
+]
+type Charter = Annotated[
+    str,
+    StringConstraints(strip_whitespace=True, min_length=1, max_length=2000),
+    AfterValidator(sanitized),
+    Field(
+        description="1–2000 characters. The operator's authorization statement, copied faithfully; single-line sanitized text.",
     ),
 ]
 type Label = Annotated[
@@ -191,6 +203,53 @@ class Target(Record):
             "within its authorized components and operations. Explicit exclusions prevail."
         ),
     )
+    # Exact component/operation pairs. Empty keeps the historical meaning: every
+    # listed operation on every listed component. When present, only these pairs
+    # are authorized and newly discovered components receive no operation.
+    # Omitted from published schemas and from serialization when empty, so
+    # historical documents and authorization digests are unchanged.
+    allowed_pairs: SkipJsonSchema[
+        Annotated[tuple[tuple[Key, Key], ...], Field(max_length=256)]
+    ] = ()
+
+    @model_validator(mode="after")
+    def pairs_within_lists(self) -> Self:
+        if len(set(self.allowed_pairs)) != len(self.allowed_pairs):
+            raise ValueError("Allowed component/operation pairs must be distinct.")
+        if any(
+            component not in self.components or operation not in self.operations
+            for component, operation in self.allowed_pairs
+        ):
+            raise ValueError(
+                "Each allowed pair must use a listed component and a listed operation."
+            )
+        return self
+
+    @model_serializer(mode="wrap")
+    def omit_empty_pairs(
+        self, handler: SerializerFunctionWrapHandler, info: SerializationInfo
+    ) -> dict[str, object]:
+        data: dict[str, object] = handler(self)
+        if not self.allowed_pairs:
+            data.pop("allowed_pairs", None)
+        return data
+
+    def permits_operation(self, component: str | None, operation: str) -> bool:
+        """Check one operation on an optional component of this target."""
+        if operation not in self.operations:
+            return False
+        if not self.allowed_pairs:
+            return (
+                component is None
+                or component in self.components
+                or self.discover_components
+            )
+        if component is None:
+            return any(item == operation for _, item in self.allowed_pairs)
+        return (component, operation) in self.allowed_pairs
+
+    def permits_component(self, component: str) -> bool:
+        return component in self.components or self.discover_components
 
 
 class Surface(Record):
@@ -265,8 +324,7 @@ class SessionScope(Record):
             return False
         return any(
             target.id == surface.target
-            and (surface.component in target.components or target.discover_components)
-            and surface.operation in target.operations
+            and target.permits_operation(surface.component, surface.operation)
             and (
                 surface.condition is None
                 or surface.condition in target.conditions
@@ -385,7 +443,7 @@ class AuthorizationManifest(Record):
 
 class CreateSession(Record):
     objective: Text = Field(description="Session objective.")
-    charter: Text = Field(description="User-authorized scope and constraints.")
+    charter: Charter = Field(description="User-authorized scope and constraints.")
     scope: SessionScope = Field(
         description="Fixed authorization boundary for this session."
     )
@@ -479,7 +537,7 @@ class Receipt(Record):
 class Header(Record):
     id: SessionID
     objective: Text
-    charter: Text
+    charter: Charter
     scope: SessionScope
     constraints: Notes
     budget: Budget
@@ -971,6 +1029,8 @@ def authorization_diagnostic(
         return "operation_not_authorized"
     if surface.component not in target.components and not target.discover_components:
         return "component_not_authorized"
+    if not target.permits_operation(surface.component, surface.operation):
+        return "operation_not_authorized"
     if surface.condition is not None and surface.condition not in target.conditions:
         return (
             "discovery_policy_disabled"
@@ -1137,7 +1197,7 @@ class SessionSummary(Record):
 
 class Checkpoint(Record):
     session: SessionSummary
-    charter: Text
+    charter: Charter
     scope: SessionScope
     constraints: Notes
     current_context: ContextVersion

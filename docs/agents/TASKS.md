@@ -51,6 +51,7 @@ Allocate sequential IDs such as `TASK-001` in coordination with task owners. Use
 | [TASK-046](#task-046--integrated-validation-and-practical-readiness) | Integrated validation and practical readiness (Phase 09.6.7) | High | `REVIEW` | Current session | `docs/TASK-046-phase-09-6-7` (PR #49 open) | 2026-12-10 |
 | [TASK-047](#task-047--effectiveness-and-usability-recovery) | Phase 09.7 effectiveness and usability recovery | High | `REVIEW` | Current session | `feat/phase-09-7-effectiveness` ([PR #50](https://github.com/DouglasScholl/BugAtlas/pull/50)) | 2026-12-10 |
 | [TASK-048](#task-048--frictionless-installation-and-updates) | Phase 09.7.6 — Frictionless Installation and Updates | High | `REVIEW` | Current session | `claude/funny-dirac-p44bhe` | 2026-12-11 |
+| [TASK-051](#task-051--r3-routine-mcp-interface) | Recovery R3 — Routine MCP interface | High | `REVIEW` | Current session | `claude/funny-dirac-p44bhe` | 2026-12-11 |
 
 ## TASK-001 — Repository bootstrap
 
@@ -654,3 +655,35 @@ Markdown lacks atomic claiming. Coordinate claims through the Orchestrator. For 
 - Evidence — [Phase 09.7.8 report](../PHASE_09_7_8_STABILIZATION.md), [ADR 0038](../decisions/0038-stabilized-contract-and-evidence-association.md), `evaluation/phase-09-7-8/`, `tests/integration/test_stabilization_stdio.py`.
 - Status — `REVIEW`. GitHub Actions is disabled. Luna practical acceptance on Almost Works Blind Mode is pending; the product is not declared stabilized from scripted tests.
 
+## TASK-051 — R3 routine MCP interface
+
+- Objective — Recovery R3 (R3.1–R3.8): give agents a simpler interface (investigate applications, not administer BugAtlas) while preserving authorization, integrity and persistence guarantees. The maintainer approved the B+C direction, with the R2 corrections.
+- Base — `main` at `5e5a0f3`; branch `claude/funny-dirac-p44bhe`.
+- Changes:
+  - **Profiles.** `routine` (5 tools) and `full` profiles added; `legacy` stays the default.
+  - **Flat contract.** The `routine-2` contract (`routine_contract.py`, `routine_workflow.py`) has compact, self-contained schemas.
+  - **Restrictions.** Structured restrictions with a supplemental EN/PT rejection detector (`restrictions.py`). Exact pairs are kept in `Target.allowed_pairs`.
+  - **Writes.** Derived idempotency keys; candidate offers go to an append-only sidecar (`sessions/offers.py`); `record_outcomes` registers and closes candidates atomically (`SessionService.routine_write`).
+  - **Diagnostics.** Errors carry a rejection class.
+  - **Finish.** Finalization reports explicit gaps and `active_work_pending`.
+  - **Text limits.** Charters accept up to 2,000 characters.
+- Out of scope:
+  - ranking/ValueModel;
+  - Skills (R5);
+  - default-profile activation (R5/R6);
+  - catalog changes;
+  - GitHub Actions;
+  - release.
+- Evidence:
+  - [Routine contract and migration](../ROUTINE_MCP_CONTRACT.md);
+  - [ADR 0039](../decisions/0039-routine-mcp-profile-and-flat-contracts.md) and [ADR 0040](../decisions/0040-candidate-offer-lifecycle.md);
+  - `evaluation/phase-r3/` (measurements, rollback with the pre-R3 binary);
+  - `tests/unit/test_routine_contract.py` and `tests/integration/test_routine_stdio.py`.
+- Independent review — a subagent review confirmed two fail-open restriction defects and four further defects. All six are fixed, with regressions in `tests/unit/test_routine_contract.py` and `tests/integration/test_routine_review.py`:
+  - **Restrictions accepted without proof.** An unrelated exclusion proved a restriction, and allowed-operation synonyms were not compared. Fixed: exclusions must now be relevant, synonyms are compared, and a component declared as a condition is rejected.
+  - **English "no".** A bare English "no X" was not detected as a restriction. Fixed.
+  - **Untargeted labels.** A label attached to an untargeted note was associated with every surface. Fixed.
+  - **Discovery surface.** A discovery's declared surface was ignored at registration. Fixed.
+  - **Post-commit failures.** A failure after a commit reported `state_changed: false`. Fixed: it now returns `partial_response`.
+  - **Minor findings.** Fixed: a suspected defect no longer leaves the gaps after a passing retry; finish and record now compute evidence the same way; offer rows can no longer be deleted; `close_active` is renamed `acknowledge_active` and documented. Documented: the legacy candidate lookup change and the offer-version limitation.
+- Status — `REVIEW`. Agent usability and token savings are not claimed; hosts other than the MCP Python SDK are untested. R4 requires separate authorization.

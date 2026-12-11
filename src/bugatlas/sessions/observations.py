@@ -9,6 +9,7 @@ from typing import Annotated, Literal
 from pydantic import AfterValidator, Field, StringConstraints, model_validator
 
 from .models import (
+    Charter,
     Label,
     Record,
     SessionScope,
@@ -179,7 +180,7 @@ class ObservationSnapshot(Record):
     """Revision-consistent session records and fixed authorization context."""
 
     session_revision: int = Field(ge=1, le=500)
-    charter: Text
+    charter: Charter
     context_summary: Text | None = None
     scope: SessionScope
     observations: tuple[Observation, ...] = Field(max_length=1200)

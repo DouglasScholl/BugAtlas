@@ -894,12 +894,8 @@ def _only_permitting_target(
         target
         for target in scope.targets
         if target.id not in scope.excluded_targets
-        and (
-            component is None
-            or component in target.components
-            or target.discover_components
-        )
-        and (operation is None or operation in target.operations)
+        and (component is None or target.permits_component(component))
+        and (operation is None or target.permits_operation(component, operation))
         and (
             condition is None
             or condition in target.conditions
@@ -945,7 +941,28 @@ def _observations(
                 "This operation is explicitly prohibited by the session scope. Preserve the prohibition and request explicit scope resolution from the authorizing person.",
                 field=f"{prefix}.operation",
             )
-        if target and operation and operation not in target.operations:
+        if (
+            target
+            and operation
+            and (
+                operation not in target.operations
+                or (
+                    target.allowed_pairs
+                    and (
+                        not item.component
+                        or target.permits_component(
+                            _canonical(item.component, "components")
+                        )
+                    )
+                    and not target.permits_operation(
+                        _canonical(item.component, "components")
+                        if item.component
+                        else None,
+                        operation,
+                    )
+                )
+            )
+        ):
             raise SessionError(
                 "authorization_operation",
                 "This operation is not authorized for the target. Recover the saved scope or obtain explicit authorization before expanding it.",

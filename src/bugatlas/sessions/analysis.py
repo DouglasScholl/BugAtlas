@@ -41,11 +41,12 @@ def _effective_discovery_targets(bundle: SessionExport) -> tuple[Target, ...]:
     """Return targets with at least one operation permitted after explicit exclusions."""
     effective: list[Target] = []
     for target in bundle.session.scope.targets:
-        component = target.components[0] if target.components else "discovery_probe"
+        components = target.components or ("discovery_probe",)
         if any(
             bundle.session.scope.permits(
                 Surface(target=target.id, component=component, operation=operation)
             )
+            for component in components
             for operation in target.operations
         ):
             effective.append(target)
