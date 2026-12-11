@@ -432,7 +432,8 @@ def build_scope(scope: Scope) -> tuple[SessionScope, tuple[str, ...]]:
             ),
             discover_components=item.discover_components,
             discover_conditions=item.discover_conditions,
-            allowed_pairs=() if cartesian else pairs,
+            # Discovered components gain no operation, so keep exact pairs.
+            allowed_pairs=() if cartesian and not item.discover_components else pairs,
         )
         targets.append(target)
         if len(pairs) == 1:

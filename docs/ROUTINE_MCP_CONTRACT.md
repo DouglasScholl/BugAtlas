@@ -213,9 +213,10 @@ A later passing retry of the same candidate does not resolve the suspicion.
 - **Store.** The store schema version is unchanged (`user_version` 3). The offer cache is
   a separate file.
 - **Pre-R3 binaries.** Validated with commit `5e5a0f3` (`evaluation/phase-r3/rollback.json`):
-  - They read, report, export and finish routine sessions with a Cartesian scope and a
-    statement of 500 characters or less.
-  - They refuse sessions with exact pairs or a longer statement, with
+  - They read, report, export and finish routine sessions with a Cartesian scope, no
+    component discovery, and a statement of 500 characters or less.
+  - They refuse sessions with exact pairs (which component discovery always stores) or a
+    longer statement, with
     `invalid_session_data` (fail-closed). Downgrade only after finishing or exporting such
     sessions with an R3 binary.
 - **Skills.** Installed Skills use v1 tools. Keep `legacy` for them, or use `full` for

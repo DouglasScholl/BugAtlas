@@ -45,8 +45,9 @@ without breaking installed Skills that still use the v1 tools.
   - A supplemental EN/PT detector can only reject a scope: undeclared, conflicting,
     unverifiable, or not in the statement. It never authorizes anything.
   - Exact component–operation pairs are stored in `Target.allowed_pairs` whenever they
-    differ from the Cartesian product. All scope checks, discovery targets and analysis
-    use these pairs.
+    differ from the Cartesian product, and always when `discover_components` is set, so
+    that discovered components gain no operation. All scope checks, discovery targets and
+    analysis use these pairs.
 - **Optional revision and request IDs (D2).**
   - The server derives idempotency keys from the tool, the session and the canonical
     payload.

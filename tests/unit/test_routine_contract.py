@@ -630,3 +630,17 @@ def test_component_declared_as_condition_is_rejected():
             )
         )
     assert error.value.code == "restriction_conflict"
+
+
+def test_component_discovery_never_widens_cartesian_pairs():
+    target = {
+        "label": "Faturas",
+        "allow": [{"component": "form", "operations": ["update"]}],
+        "discover_components": True,
+    }
+    result, _ = build_scope(scope("Teste o editor de faturas.", [target]))
+    saved = result.targets[0]
+    assert saved.allowed_pairs == (("form", "update"),)
+    assert saved.permits_component("new_panel")
+    assert not saved.permits_operation("new_panel", "update")
+    assert saved.permits_operation("form", "update")
