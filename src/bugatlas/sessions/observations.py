@@ -9,7 +9,6 @@ from typing import Annotated, Literal
 from pydantic import AfterValidator, Field, StringConstraints, model_validator
 
 from .models import (
-    SAFE_TEXT_SCHEMA_PATTERN,
     Label,
     Record,
     SessionScope,
@@ -27,7 +26,6 @@ ScalarText = Annotated[
     AfterValidator(sanitized),
     Field(
         description="Optional descriptive scalar, up to 500 characters; URL, credential-like and control text is rejected.",
-        json_schema_extra={"not": {"pattern": SAFE_TEXT_SCHEMA_PATTERN}},
     ),
 ]
 Scalar = ScalarText | int | float | bool | None

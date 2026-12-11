@@ -266,7 +266,13 @@ _DOMAIN_GUIDANCE: dict[str, tuple[str, str, bool | None, bool]] = {
     ),
     "invalid_discovery_evidence": (
         "The cited observations do not establish the exact proposed discovery.",
-        "Use saved observed evidence for the same authorized target, component, operation, and condition.",
+        "Cite saved observations on one target, component, operation and condition, at least one observed in an executed interaction. valid_references lists the usable cited IDs or attached handles. Omit evidence to reuse the handles attached to those observations.",
+        False,
+        False,
+    ),
+    "evidence_surface_mismatch": (
+        "An evidence handle is attached only to observations on another target.",
+        "Cite evidence that shows this investigation's own surface. valid_references lists handles attached to observations on its target; a new handle attached to no observation is accepted as opaque.",
         False,
         False,
     ),
@@ -559,6 +565,18 @@ def validation_diagnostic(
     # Prefer the direct child diagnostic and omit that duplicate root-level message.
     if any(len(issue.get("loc", ())) > 1 for issue in issues):
         issues = [issue for issue in issues if len(issue.get("loc", ())) > 1]
+    # A list whose only items are invalid also reports `too_short`, because no
+    # item survived. That count is a side effect of the item errors; drop it.
+    locations = [tuple(issue.get("loc", ())) for issue in issues]
+    issues = [
+        issue
+        for issue, location in zip(issues, locations, strict=True)
+        if issue.get("type") != "too_short"
+        or not any(
+            len(other) > len(location) and other[: len(location)] == location
+            for other in locations
+        )
+    ]
     details: list[dict[str, str]] = []
     for issue in issues[:max_details]:
         location = [str(part) for part in issue.get("loc", ())]
@@ -629,6 +647,11 @@ def validation_diagnostic(
             }.get(kind, "invalid_value")
             if kind == "extra_forbidden" and location[-2:] == ["scope", "exclusions"]:
                 suggestion = "Use scope.excluded_targets, scope.excluded_operations or scope.excluded_conditions. Preserve residual restrictions for operator clarification."
+            field_hint = _FIELD_HINTS.get(
+                (kind, next((p for p in reversed(location) if not p.isdigit()), ""))
+            )
+            if field_hint is not None:
+                suggestion = field_hint
             expected = _expected(schema_lookup, location)
             constraint = _observed_constraint(issue, kind)
             if constraint and constraint not in expected:
@@ -655,6 +678,7 @@ def validation_diagnostic(
                 "suggestion": suggestion,
             }
         )
+    _suggest_renames(details)
     return {
         "error": envelope,
         "tool": tool,
@@ -663,6 +687,41 @@ def validation_diagnostic(
         "retryable": True,
         "state_changed": False,
     }
+
+
+_FIELD_HINTS = {
+    (
+        "string_too_long",
+        "subject",
+    ): "Keep subject to a short statement (up to 100 characters) and put the longer description in detail (up to 500).",
+    (
+        "string_type",
+        "evidence",
+    ): "Observation evidence is a list of handle strings such as shot-1. Describe what a handle shows in detail.",
+    (
+        "string_too_long",
+        "summary",
+    ): "Keep the summary to 500 characters; record individual facts as observations instead.",
+}
+
+
+def _suggest_renames(details: list[dict[str, str]]) -> None:
+    """Pair one missing required field with unknown fields of the same object."""
+    missing: dict[str, list[str]] = {}
+    for item in details:
+        if item["code"] == "missing_field":
+            parent, _, name = item["field"].rpartition(".")
+            missing.setdefault(parent, []).append(name)
+    for item in details:
+        if item["code"] != "unknown_field":
+            continue
+        parent, _, name = item["field"].rpartition(".")
+        names = missing.get(parent, [])
+        if len(names) == 1:
+            item["suggestion"] = (
+                f"`{name}` is not a field here and required `{names[0]}` is missing. "
+                f"If `{name}` carries that value, rename it to `{names[0]}`; otherwise remove it."
+            )
 
 
 def domain_diagnostic(error: SessionError, *, tool: str) -> dict[str, Any]:
@@ -704,7 +763,7 @@ def domain_diagnostic(error: SessionError, *, tool: str) -> dict[str, Any]:
             else "result.evidence"
             if error.code == "invalid_result" and tool == "record_test_result"
             else "request.outcomes.evidence"
-            if error.code == "invalid_result"
+            if error.code in {"invalid_result", "evidence_surface_mismatch"}
             else "request.discovery"
             if error.code.startswith("candidate_")
             else "request.observations"

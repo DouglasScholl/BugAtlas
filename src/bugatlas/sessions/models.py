@@ -3,15 +3,18 @@
 import hashlib
 import json
 import re
+import unicodedata
 from typing import Annotated, Literal, Self
 
 from pydantic import (
     AfterValidator,
     AwareDatetime,
     BaseModel,
+    BeforeValidator,
     ConfigDict,
     Field,
     StringConstraints,
+    WithJsonSchema,
     model_validator,
 )
 
@@ -23,29 +26,6 @@ SECRET_SHAPE = re.compile(
     r"://|\b(?:authorization|cookie|set-cookie|password|secret|api[-_ ]?key|access[-_ ]?token)\s*[:=]"
     r"|\bbearer\s+[\w.\-]{12,}|-----BEGIN .*PRIVATE KEY-----",
     re.IGNORECASE,
-)
-_credential_terms = (
-    "authorization",
-    "cookie",
-    "set-cookie",
-    "password",
-    "secret",
-    "api[-_ ]?key",
-    "access[-_ ]?token",
-)
-
-
-def _case_pattern(value: str) -> str:
-    return "".join(
-        f"[{char.lower()}{char.upper()}]" if char.isalpha() else re.escape(char)
-        for char in value
-    )
-
-
-SAFE_TEXT_SCHEMA_PATTERN = (
-    r"://|\b(?:"
-    + "|".join(_case_pattern(item) for item in _credential_terms)
-    + r")\s*[:=]|\bbearer\s+[\w.\-]{12,}|-----BEGIN .*PRIVATE KEY-----|[\u0000-\u001f]"
 )
 
 
@@ -91,7 +71,6 @@ type Text = Annotated[
     AfterValidator(sanitized),
     Field(
         description="1–500 characters. Single-line sanitized text; URLs, credential-like values and control characters are rejected. Do not send secrets or raw private data.",
-        json_schema_extra={"not": {"pattern": SAFE_TEXT_SCHEMA_PATTERN}},
     ),
 ]
 type Label = Annotated[
@@ -100,10 +79,33 @@ type Label = Annotated[
     AfterValidator(sanitized),
     Field(
         description="1–100 characters. Single-line sanitized label; URLs, credential-like values and control characters are rejected. Do not send secrets or raw private data.",
-        json_schema_extra={"not": {"pattern": SAFE_TEXT_SCHEMA_PATTERN}},
     ),
 ]
 Key = Annotated[str, StringConstraints(pattern=r"^[a-z][a-z0-9_]{0,63}$")]
+
+
+def _descriptive_key(value: object) -> object:
+    """Normalize a descriptive label such as 'Filtered list' to 'filtered_list'."""
+    if not isinstance(value, str):
+        return value
+    folded = unicodedata.normalize("NFKD", value).encode("ascii", "ignore").decode()
+    return re.sub(r"[^a-z0-9]+", "_", folded.casefold()).strip("_") or value
+
+
+# Descriptive surface qualifiers keep one canonical key form; a human-readable
+# label is normalized deterministically instead of being rejected.
+DescriptiveKey = Annotated[
+    Key,
+    BeforeValidator(_descriptive_key),
+    WithJsonSchema(
+        {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "description": "Short descriptive label; normalized to a lower-case key (e.g. 'Filtered list' -> filtered_list).",
+        }
+    ),
+]
 EvidenceID = Annotated[
     str,
     StringConstraints(pattern=r"^[A-Za-z0-9][A-Za-z0-9_-]{0,79}$"),
@@ -204,9 +206,9 @@ class Surface(Record):
     condition: Key | None = Field(
         default=None, description="Optional canonical condition key, e.g. empty_data."
     )
-    workflow: Key | None = None
-    state: Key | None = None
-    relationship: Key | None = None
+    workflow: DescriptiveKey | None = None
+    state: DescriptiveKey | None = None
+    relationship: DescriptiveKey | None = None
     hypothesis_id: HypothesisID | None = None
     knowledge_ids: KnowledgeIDs = ()
     disposition: Literal["unexplored", "blocked", "deferred", "not_applicable"] = (
@@ -544,7 +546,10 @@ class SpontaneousDiscovery(Record):
     expected_behavior: Text
     expected_source: Text
     actual_behavior: Text
-    evidence: Annotated[tuple[EvidenceID, ...], Field(min_length=1, max_length=8)]
+    evidence: Annotated[tuple[EvidenceID, ...], Field(max_length=8)] = Field(
+        default=(),
+        description="Optional. Omit to reuse the evidence handles already attached to the cited executed observations; otherwise use only those handles.",
+    )
     confidence: Literal["low", "medium", "high"]
     uncertainty: Text
     reproduction: Text

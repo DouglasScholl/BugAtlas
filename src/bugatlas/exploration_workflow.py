@@ -45,7 +45,6 @@ from .sessions.analysis import (
     surfaces,
 )
 from .sessions.models import (
-    SAFE_TEXT_SCHEMA_PATTERN,
     AssociateCandidate,
     Budget,
     BudgetStatus,
@@ -90,7 +89,7 @@ from .sessions.references import (
     canonical_term,
     reference_collisions,
 )
-from .sessions.service import SessionService
+from .sessions.service import SessionService, discovery_grounding
 from .sessions.store import SessionError
 from .telemetry import TelemetryStore, enrich_session_report
 
@@ -106,7 +105,6 @@ type Term = Annotated[
     AfterValidator(sanitized),
     Field(
         description="1–100 characters; single-line sanitized text without URLs, credential-like values, or control characters.",
-        json_schema_extra={"not": {"pattern": SAFE_TEXT_SCHEMA_PATTERN}},
     ),
 ]
 SmallLimit = Annotated[int, Field(strict=True, ge=1, le=20)]
@@ -215,7 +213,7 @@ class WorkflowObservation(Contract):
         default=None,
         description="Optional applicability evidence for a feature observation; it does not authorize execution.",
     )
-    subject: Term
+    subject: Term = Field(description="Short statement; longer text goes in detail.")
     detail: Text | None = None
     target: Term | None = Field(
         default=None,
@@ -238,7 +236,10 @@ class WorkflowObservation(Contract):
         "excluded",
     ] = "observed"
     confidence: Literal["low", "medium", "high"] | None = None
-    evidence: Annotated[tuple[Term, ...], Field(max_length=8)] = ()
+    evidence: Annotated[tuple[EvidenceID, ...], Field(max_length=8)] = Field(
+        default=(),
+        description="Handle strings such as shot-1, not objects.",
+    )
     dimensions: Annotated[tuple[InputDimension, ...], Field(max_length=8)] = ()
 
 
@@ -308,7 +309,10 @@ class SpontaneousDiscoveryInput(Contract):
     expected_behavior: Text
     expected_source: Text
     actual_behavior: Text
-    evidence: Annotated[tuple[EvidenceID, ...], Field(min_length=1, max_length=8)]
+    evidence: Annotated[tuple[EvidenceID, ...], Field(max_length=8)] = Field(
+        default=(),
+        description="Optional. Omit to reuse the evidence handles already attached to the cited executed observations; otherwise use only those handles.",
+    )
     confidence: Literal["low", "medium", "high"]
     uncertainty: Text
     reproduction: Text
@@ -872,6 +876,39 @@ def _scope(value: AuthorizedScope) -> SessionScope:
     )
 
 
+def _only_permitting_target(
+    scope: SessionScope, item: WorkflowObservation
+) -> Target | None:
+    """Return the one authorized target that can hold an untargeted observation.
+
+    An observation without a target but with a component or operation is
+    attributed to a target only when exactly one authorized target permits all
+    of its coordinates. Otherwise it stays untargeted, as before.
+    """
+    if not (item.component or item.operation):
+        return None
+    component = _canonical(item.component, "components") if item.component else None
+    operation = _canonical(item.operation, "operations") if item.operation else None
+    condition = _canonical(item.condition, "conditions") if item.condition else None
+    matches = [
+        target
+        for target in scope.targets
+        if target.id not in scope.excluded_targets
+        and (
+            component is None
+            or component in target.components
+            or target.discover_components
+        )
+        and (operation is None or operation in target.operations)
+        and (
+            condition is None
+            or condition in target.conditions
+            or target.discover_conditions
+        )
+    ]
+    return matches[0] if len(matches) == 1 else None
+
+
 def _observations(
     value: ObservationInput,
     scope: SessionScope,
@@ -899,7 +936,7 @@ def _observations(
         target = (
             resolver.resolve(item.target, field=f"{prefix}.target")
             if item.target
-            else None
+            else _only_permitting_target(scope, item)
         )
         operation = _canonical(item.operation, "operations") if item.operation else None
         if operation and operation in scope.excluded_operations:
@@ -1475,7 +1512,8 @@ def register_exploration_tools(
                 "authorization_provenance_altered": "Recover the original authorization manifest and resolve the digest mismatch before resuming.",
                 "revision_conflict": "Read the current session revision and rebuild the request from current state.",
                 "investigation_not_found": "Use an investigation_id or candidate id returned by this session only when its response says outcome_eligible=true; register a ready candidate before recording an outcome.",
-                "invalid_discovery_evidence": "Use existing session observation IDs for the exact authorized surface and evidence handles already attached to those observations.",
+                "invalid_discovery_evidence": "Cite saved observations on one target, component, operation and condition, at least one observed in an executed interaction. valid_references lists the usable cited IDs or attached handles. Omit evidence to reuse the handles attached to those observations.",
+                "evidence_surface_mismatch": "Cite evidence that shows this investigation's own surface. valid_references lists handles attached to observations on its target; a handle attached to no observation is accepted as opaque.",
                 "observation_not_found": "Use stable observation IDs returned by this session; recover the latest checkpoint after a restart.",
                 "opportunity_not_found": "Record an in-scope observation that establishes the current opportunity before registering the discovery.",
                 "authorization_explicit_exclusion": "An explicit target, operation, or condition exclusion blocks this discovery. Exclusions take precedence over discovery policies.",
@@ -1797,50 +1835,13 @@ def register_exploration_tools(
                         f"authorization_{reason or 'blocked'}",
                         f"Discovery registration is blocked by the persisted authorization policy ({reason or 'surface_not_permitted'}). Adjust scope only through explicit authorization; observations cannot grant access.",
                     )
-                stored = {
-                    item.id: item
-                    for item in sessions.observation_snapshot(
-                        request.session_id
-                    ).observations
-                }
-                refs = [stored.get(key) for key in discovery.observation_ids]
-                if any(item is None for item in refs):
-                    raise SessionError(
-                        "observation_not_found",
-                        "Use stable observation IDs saved in this session; refresh the checkpoint after a restart.",
-                    )
-                for item in refs:
-                    assert item is not None
-                    observed = item.observation
-                    if (
-                        observed.provenance not in {"observed", "stated_requirement"}
-                        or observed.target != target_id
-                        or _canonical(observed.component or "", "components")
-                        != surface.component
-                        or _canonical(observed.operation or "", "operations")
-                        != surface.operation
-                        or (
-                            _canonical(observed.condition, "conditions")
-                            if observed.condition
-                            else None
-                        )
-                        != surface.condition
-                    ):
-                        raise SessionError(
-                            "invalid_discovery_evidence",
-                            "Cited observations must be saved, observed or stated requirements on the exact target, component, operation, and condition.",
-                        )
-                available_evidence = {
-                    handle
-                    for item in refs
-                    if item is not None
-                    for handle in item.observation.evidence
-                }
-                if not set(discovery.evidence) <= available_evidence:
-                    raise SessionError(
-                        "invalid_discovery_evidence",
-                        "Evidence handles must already be attached to the cited saved observations.",
-                    )
+                _, evidence = discovery_grounding(
+                    discovery_bundle,
+                    discovery.observation_ids,
+                    discovery.evidence,
+                    "request.discovery",
+                    surface,
+                )
                 known_surfaces = surfaces(
                     discovery_bundle.session.scope,
                     discovery_bundle.contexts[-1].context,
@@ -1858,7 +1859,7 @@ def register_exploration_tools(
                     expected_behavior=discovery.expected_behavior,
                     expected_source=discovery.expected_source,
                     actual_behavior=discovery.actual_behavior,
-                    evidence=discovery.evidence,
+                    evidence=evidence,
                     confidence=discovery.confidence,
                     uncertainty=discovery.uncertainty,
                     reproduction=discovery.reproduction,

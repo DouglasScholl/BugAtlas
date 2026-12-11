@@ -85,7 +85,7 @@ from .observations import (
     relationship_fingerprint,
     stable_id,
 )
-from .references import resolve_surface
+from .references import canonical_term, resolve_surface
 from .store import (
     SessionError,
     SessionStore,
@@ -257,6 +257,160 @@ def _observation_in_scope(scope: SessionScope, draft: ObservationDraft) -> bool:
         or (operation is not None and operation in scope.excluded_operations)
         or (condition is not None and condition in scope.excluded_conditions)
     )
+
+
+_EVIDENCE_HANDLE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_-]{0,79}$")
+
+
+def _executed(item: ObservationDraft) -> bool:
+    return item.provenance == "observed" and item.capability_status in {
+        None,
+        "observed",
+    }
+
+
+def discovery_grounding(
+    bundle: SessionExport,
+    observation_ids: tuple[str, ...],
+    evidence: tuple[str, ...],
+    field: str,
+    surface: Surface | None = None,
+) -> tuple[Surface, tuple[str, ...]]:
+    """Check that a discovery cites saved observations on one surface.
+
+    Every cited observation must be an observed fact or stated requirement on
+    the same target, component, operation and condition, and at least one must
+    come from an executed interaction. Without ``surface`` the first cited
+    observation defines it. Evidence handles must already be attached to the
+    cited executed observations; when none are supplied, those attached
+    handles are reused instead of being copied by the caller.
+    """
+    by_id = {record.id: record for record in bundle.observations}
+    cited: list[tuple[str, ObservationDraft]] = []
+    for index, observation_id in enumerate(observation_ids):
+        record = by_id.get(observation_id)
+        if record is None:
+            raise SessionError(
+                "observation_not_found",
+                "Use saved observation IDs from this session.",
+                field=f"{field}.observation_ids.{index}",
+            )
+        cited.append(
+            (observation_id, Observation.model_validate(record.document).observation)
+        )
+
+    def key(value: str | None, dimension: str) -> str | None:
+        return canonical_term(value, dimension) if value else None
+
+    if surface is None:
+        anchor = cited[0][1]
+        if not (anchor.target and anchor.component and anchor.operation):
+            raise SessionError(
+                "invalid_discovery_evidence",
+                "The first cited observation must name a target, component and operation.",
+                field=f"{field}.observation_ids.0",
+            )
+        surface = Surface(
+            target=anchor.target,
+            component=anchor.component,
+            operation=anchor.operation,
+            condition=anchor.condition,
+        )
+    coordinates = (
+        surface.target,
+        key(surface.component, "components"),
+        key(surface.operation, "operations"),
+        key(surface.condition, "conditions"),
+    )
+    off_surface = [
+        index
+        for index, (_, item) in enumerate(cited)
+        if item.provenance not in {"observed", "stated_requirement"}
+        or item.capability_status not in {None, "observed", "documented"}
+        or (
+            item.target,
+            key(item.component, "components"),
+            key(item.operation, "operations"),
+            key(item.condition, "conditions"),
+        )
+        != coordinates
+    ]
+    if off_surface or not any(_executed(item) for _, item in cited):
+        raise SessionError(
+            "invalid_discovery_evidence",
+            "Cite at least one observation from an executed interaction, all on the same authorized surface.",
+            field=f"{field}.observation_ids"
+            + (f".{off_surface[0]}" if off_surface else ""),
+            valid_references=tuple(
+                observation_id
+                for index, (observation_id, _) in enumerate(cited)
+                if index not in off_surface
+            ),
+        )
+    attached = tuple(
+        dict.fromkeys(
+            handle
+            for _, item in cited
+            if _executed(item)
+            for handle in item.evidence
+            if _EVIDENCE_HANDLE.fullmatch(handle)
+        )
+    )
+    if not evidence:
+        if not attached:
+            raise SessionError(
+                "invalid_discovery_evidence",
+                "The cited executed observations carry no evidence handles.",
+                field=f"{field}.evidence",
+            )
+        return surface, attached[:8]
+    for index, handle in enumerate(evidence):
+        if handle not in attached:
+            raise SessionError(
+                "invalid_discovery_evidence",
+                "Use evidence attached to a cited actual interaction.",
+                field=f"{field}.evidence.{index}",
+                valid_references=attached[:12],
+            )
+    return surface, evidence
+
+
+def evidence_targets(bundle: SessionExport) -> dict[str, set[str | None]]:
+    """Map each evidence handle to the targets of the observations it is attached to."""
+    owners: dict[str, set[str | None]] = {}
+    for record in bundle.observations:
+        item = Observation.model_validate(record.document).observation
+        for handle in item.evidence:
+            owners.setdefault(handle, set()).add(item.target)
+    return owners
+
+
+def check_evidence_target(
+    owners: dict[str, set[str | None]],
+    item: Investigation,
+    references: tuple[str, ...],
+    field: str,
+) -> None:
+    """Reject a handle that saved observations attach only to other targets.
+
+    The runtime knows a handle's surface only through the observations it is
+    attached to. A handle attached nowhere is accepted as opaque; one attached
+    only to observations on other targets cannot support this investigation.
+    """
+    target = item.surface.target
+    for index, handle in enumerate(references):
+        known = owners.get(handle)
+        if known and target not in known and None not in known:
+            raise SessionError(
+                "evidence_surface_mismatch",
+                "This evidence handle is attached only to observations on another target.",
+                field=f"{field}.evidence.{index}.reference",
+                valid_references=tuple(
+                    sorted(
+                        name for name, targets in owners.items() if target in targets
+                    )
+                )[:12],
+            )
 
 
 def _check_revision(header: Header, expected: int) -> None:
@@ -777,13 +931,20 @@ class SessionService:
                 )
             fingerprint = observation_fingerprint(draft)
             observation_id = stable_id("OBS", (bundle.session.id, fingerprint))
-            row = db.execute(
-                "SELECT document, created_revision FROM observations WHERE session_id = ? AND fingerprint = ?",
-                (session_id, fingerprint),
-            ).fetchone()
+            lookup = "SELECT document, created_revision FROM observations WHERE session_id = ? AND fingerprint = ?"
+            row = db.execute(lookup, (session_id, fingerprint)).fetchone()
+            if row is None and draft.target is not None:
+                # The same observation saved earlier without a target is enriched
+                # in place: identical fields except the missing target. Its ID,
+                # creation revision and evidence are kept.
+                untargeted = observation_fingerprint(
+                    draft.model_copy(update={"target": None})
+                )
+                row = db.execute(lookup, (session_id, untargeted)).fetchone()
             evidence = tuple(sorted(set(draft.evidence)))
             if row:
                 current = Observation.model_validate_json(row[0])
+                observation_id = current.id
                 merged_evidence = tuple(
                     dict.fromkeys((*current.observation.evidence, *evidence))
                 )
@@ -793,18 +954,20 @@ class SessionService:
                         "An observation can retain at most eight evidence references.",
                     )
                 merged = current.observation.model_copy(
-                    update={"evidence": merged_evidence}
+                    update={"evidence": merged_evidence, "target": draft.target}
                 )
                 record = current.model_copy(
                     update={
                         "session_revision": revision,
                         "updated_revision": revision,
                         "observation": merged,
+                        "fingerprint": fingerprint,
                     }
                 )
                 db.execute(
-                    "UPDATE observations SET updated_revision = ?, document = ? WHERE session_id = ? AND id = ?",
+                    "UPDATE observations SET fingerprint = ?, updated_revision = ?, document = ? WHERE session_id = ? AND id = ?",
                     (
+                        fingerprint,
                         revision,
                         record.model_dump_json(),
                         session_id,
@@ -1393,71 +1556,15 @@ class SessionService:
     def _completed_discovery_spec(
         self, bundle: SessionExport, discovery: SpontaneousDiscovery, field: str
     ) -> InvestigationSpec:
-        by_id = {record.id: record for record in bundle.observations}
-        observations = []
-        for observation_id in discovery.observation_ids:
-            record = by_id.get(observation_id)
-            if record is None:
-                raise SessionError(
-                    "observation_not_found",
-                    "Use saved observation IDs from this session.",
-                    field=f"{field}.observation_ids",
-                )
-            observations.append(Observation.model_validate(record.document).observation)
-        anchor = observations[0]
-        coordinates = (
-            anchor.target,
-            anchor.component,
-            anchor.operation,
-            anchor.condition,
-        )
-        if (
-            not anchor.target
-            or not anchor.component
-            or not anchor.operation
-            or not any(
-                item.provenance == "observed"
-                and item.capability_status in {None, "observed"}
-                for item in observations
-            )
-            or any(
-                item.provenance not in {"observed", "stated_requirement"}
-                or item.capability_status not in {None, "observed", "documented"}
-                or (item.target, item.component, item.operation, item.condition)
-                != coordinates
-                for item in observations
-            )
-        ):
-            raise SessionError(
-                "invalid_discovery_evidence",
-                "Cite at least one observation from an executed interaction, all on the same authorized surface.",
-                field=f"{field}.observation_ids",
-            )
-        evidence = {
-            handle
-            for item in observations
-            if item.provenance == "observed"
-            and item.capability_status in {None, "observed"}
-            for handle in item.evidence
-        }
-        if set(discovery.evidence) - evidence:
-            raise SessionError(
-                "invalid_discovery_evidence",
-                "Use evidence attached to a cited actual interaction.",
-                field=f"{field}.evidence",
-            )
-        surface = Surface(
-            target=anchor.target,
-            component=anchor.component,
-            operation=anchor.operation,
-            condition=anchor.condition,
+        surface, evidence = discovery_grounding(
+            bundle, discovery.observation_ids, discovery.evidence, field
         )
         return InvestigationSpec(
             opportunity_id=opportunity_id(surface),
             hypothesis=discovery.observed_inconsistency,
             oracle=discovery.expected_behavior,
             oracle_source=discovery.expected_source,
-            spontaneous_discovery=discovery,
+            spontaneous_discovery=discovery.model_copy(update={"evidence": evidence}),
         )
 
     def record_result(self, session_id: str, data: TestResult) -> Receipt:
@@ -1475,6 +1582,12 @@ class SessionService:
                     "invalid_result",
                     "Cumulative agent-reported effort cannot exceed 100000 seconds.",
                 )
+            check_evidence_target(
+                evidence_targets(bundle),
+                item,
+                tuple(note.reference for note in data.evidence),
+                "result",
+            )
             updated = item.model_copy(
                 update={
                     "status": "finished",
@@ -1523,6 +1636,7 @@ class SessionService:
                 )
             now = max(self.clock(), header.updated_at)
             investigations = {item.id: item for item in bundle.investigations}
+            owners = evidence_targets(bundle)
             activity_outcomes: list[ActivityOutcome] = []
             finding_ids: list[str] = []
             resolved_investigation_ids: set[str] = set()
@@ -1588,6 +1702,12 @@ class SessionService:
                         "invalid_result",
                         "Cumulative agent-reported effort cannot exceed 100000 seconds.",
                     )
+                check_evidence_target(
+                    owners,
+                    item,
+                    tuple(note.reference for note in report.evidence),
+                    field,
+                )
                 if report.outcome == "blocked":
                     updated = item.model_copy(
                         update={
@@ -2235,7 +2355,23 @@ def _validate_bundle(bundle: SessionExport) -> None:
         observation_created_event = events.get(created)
         if (
             observation_record.id != observation_data.id
-            or observation_record.id != stable_id("OBS", (header.id, fingerprint))
+            or observation_record.id
+            not in {
+                stable_id("OBS", (header.id, fingerprint)),
+                # An untargeted observation later enriched with its target
+                # keeps the ID derived from its original untargeted fingerprint.
+                stable_id(
+                    "OBS",
+                    (
+                        header.id,
+                        observation_fingerprint(
+                            observation_record.observation.model_copy(
+                                update={"target": None}
+                            )
+                        ),
+                    ),
+                ),
+            }
             or observation_record.fingerprint != fingerprint
             or observation_record.created_revision != created
             or observation_record.updated_revision != updated
