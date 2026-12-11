@@ -1,5 +1,7 @@
 # Validação local da Fase 09.7
 
+> Superseded for installation by Phase 09.7.6: `scripts/install-bugatlas.py` was replaced by the platform installers and `bugatlas install|update|repair|uninstall`. See [installation](INSTALLATION.md) and [Phase 09.7.6 report](PHASE_09_7_6_INSTALLATION.md).
+
 ## Windows e Codex Desktop
 
 No Windows real, abra PowerShell com a conta de uso do Codex Desktop. Use

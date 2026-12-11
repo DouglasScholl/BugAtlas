@@ -1,7 +1,9 @@
 # Troubleshooting
 
-For repository commands, run from the checkout with `uv run --locked`. Installed wheel and
-source-distribution commands run directly as `bugatlas` and use bundled resources.
+Installation, update and uninstall problems are covered in the
+[installation guide](INSTALLATION.md#troubleshooting); start with `bugatlas doctor` and
+`bugatlas repair`. The items below apply to manual and source-checkout installations; run
+repository commands from the checkout with `uv run --locked`.
 
 ## Python, uv, or package install
 
@@ -10,7 +12,7 @@ source-distribution commands run directly as `bugatlas` and use bundled resource
 - **Lockfile error:** run `uv sync --locked` from the checkout and confirm the revision's `uv.lock` is present. Do not remove `--locked` to hide an out-of-sync lockfile.
 - **`bugatlas` cannot find the package:** check `uv tool update-shell` and open a new terminal, or use `uv run --locked bugatlas ...` from the checkout.
 - **Private wheel install fails:** confirm the wheel came from a successful `Python distributions` workflow, reinstall with `uv tool install --reinstall --from <wheel> bugatlas`, then run `bugatlas doctor`.
-- **Windows says a file is locked during upgrade:** close the MCP host, identify the BugAtlas process and command line, and stop only that process if it remains. Then rerun the package-manager command. See [Windows safe upgrades](INSTALLATION.md#windows-private-codex-and-safe-upgrades). BugAtlas does not stop processes.
+- **Windows says a file is locked during upgrade:** close the MCP host, identify the BugAtlas process and command line, and stop only that process if it remains. Then rerun the package-manager command. See [Windows safe upgrades](ADVANCED_INSTALLATION.md#windows-private-codex-and-safe-upgrades); installer-managed copies never need this. BugAtlas does not stop processes.
 
 ## Knowledge catalog or SQLite index
 

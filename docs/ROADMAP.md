@@ -156,3 +156,15 @@ The catalog stays at 114 patterns, 26 heuristics and 32 combination rules. Keep 
 graphical UI, Inspector, Knowledge Packs, multi-agent orchestration and continuous
 monitoring deferred. Existing Pilot 05 and formal benchmark gates still apply.
 See [Phase 09.7 evidence](PHASE_09_7_RECOVERY.md).
+
+### Phase 09.7.6 — Frictionless Installation and Updates
+
+Self-contained `BugAtlas-Setup.exe` (Windows) and `bugatlas-install.sh` (Linux), backed by
+a private, manually triggered release workflow, with `bugatlas update`, `repair`, `doctor`
+and `uninstall`. Updates are staged, verified with temporary storage and reversible with
+`update --rollback`. Existing uv tool, source-checkout, Phase 09.7 and hand-written Codex
+installations are migrated after confirmation. Users need no Python, Git, uv, checksums or
+TOML edits. See [TASK-048](agents/TASKS.md#task-048--frictionless-installation-and-updates),
+[ADR 0036](decisions/0036-frictionless-installation.md) and the
+[Phase 09.7.6 report](PHASE_09_7_6_INSTALLATION.md). The Pilot 05 and formal benchmark gates
+are unchanged.

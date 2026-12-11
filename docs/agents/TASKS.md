@@ -50,6 +50,7 @@ Allocate sequential IDs such as `TASK-001` in coordination with task owners. Use
 | [TASK-045](#task-045--contextual-applicability-gate) | Contextual applicability gate (Phase 09.6.6) | High | `REVIEW` | Current session | `feat/TASK-045-contextual-applicability` (PR #48 open) | 2026-12-10 |
 | [TASK-046](#task-046--integrated-validation-and-practical-readiness) | Integrated validation and practical readiness (Phase 09.6.7) | High | `REVIEW` | Current session | `docs/TASK-046-phase-09-6-7` (PR #49 open) | 2026-12-10 |
 | [TASK-047](#task-047--effectiveness-and-usability-recovery) | Phase 09.7 effectiveness and usability recovery | High | `REVIEW` | Current session | `feat/phase-09-7-effectiveness` ([PR #50](https://github.com/DouglasScholl/BugAtlas/pull/50)) | 2026-12-10 |
+| [TASK-048](#task-048--frictionless-installation-and-updates) | Phase 09.7.6 — Frictionless Installation and Updates | High | `REVIEW` | Current session | `claude/funny-dirac-p44bhe` | 2026-12-11 |
 
 ## TASK-001 — Repository bootstrap
 
@@ -628,3 +629,11 @@ Markdown lacks atomic claiming. Coordinate claims through the Orchestrator. For 
 - Scope — catalog contribution, session and MCP usability, guided setup, cooperation and practical validation. Preserve existing gates for Pilot 05 and the formal benchmark.
 - Evidence — [Phase 09.7 validation](../PHASE_09_7_RECOVERY.md), [decision](../decisions/0035-direct-catalog-and-completed-discoveries.md) and [operator checklist](../PHASE_09_7_LOCAL_ACCEPTANCE.md).
 - Integration — [PR #50](https://github.com/DouglasScholl/BugAtlas/pull/50) is open. Automated review identified a retrospective write blocked by the execution deadline. Commit `b3a827e` corrects it and adds a regression test. Hosted checks and independent approval remain pending. Windows installer and live Codex Desktop remain operator checks. Matched agents are a separate local acceptance activity.
+
+## TASK-048 — Frictionless installation and updates
+
+- Objective — Phase 09.7.6. Let users install, update, repair and remove BugAtlas without Python, Git, uv, checksums, TOML edits or an AI agent.
+- Base — verified `main` at `543ea7105dcb3edeae27570f1aa8a43e34c69fd1`; branch `claude/funny-dirac-p44bhe`.
+- Changes — `bugatlas.installation` engine and `install|update|repair|uninstall|version` commands; `doctor` installation/Skill/Codex/MCP STDIO checks; self-contained bundle, `BugAtlas-Setup.exe`, `bugatlas-install.sh`; `Installers` workflow; release preparation extended with manifest, checksums and gated private publication; end-user docs and [advanced installation](../ADVANCED_INSTALLATION.md). Replaces `scripts/install-bugatlas.py`. No exploratory engine, catalog or Skill content changed.
+- Evidence — [Phase 09.7.6 report](../PHASE_09_7_6_INSTALLATION.md), [ADR 0036](../decisions/0036-frictionless-installation.md).
+- Status — `REVIEW`. Windows Setup.exe evidence comes from CI on the PR; actual Codex Desktop interaction and the first private release remain operator actions. Pilot 05 and formal benchmark gates are unchanged.

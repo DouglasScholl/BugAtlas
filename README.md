@@ -22,24 +22,24 @@ Browser agents can follow a happy path while missing boundary values, state chan
 
 ## Quick Start
 
-BugAtlas is distributed privately. You need repository access, Git, Python 3.12 or newer, and uv. From a fresh source checkout:
+BugAtlas is distributed privately and ships its own runtime: no Python, Git or uv needed.
+From the private release page, download and run:
 
-```sh
-git clone https://github.com/DouglasScholl/BugAtlas.git
-cd BugAtlas
-uv sync --locked
-uv run --locked bugatlas knowledge validate
-uv run --locked bugatlas doctor
-uv run --locked bugatlas skills install --client codex --dry-run
-uv run --locked bugatlas skills install --client codex
-```
+- **Windows:** `BugAtlas-Setup.exe`
+- **Linux:** `bugatlas-install.sh` (with the `bugatlas-<version>-linux-x86_64.tar.gz` bundle
+  next to it), then `sh bugatlas-install.sh`
 
-The final two commands preview and install the skills at `~/.agents/skills`. For a built wheel or sdist, see [Installation](docs/INSTALLATION.md). Then configure MCP and follow the [Getting Started walkthrough](docs/getting-started.md).
+Confirm the displayed plan and restart Codex. Later, `bugatlas update`, `bugatlas repair`,
+`bugatlas doctor` and `bugatlas uninstall` manage the installation. Then follow the
+[Getting Started walkthrough](docs/getting-started.md).
 
 
 ## How to Install
 
-The detailed [installation guide](docs/INSTALLATION.md) covers Windows, Linux, and macOS; installation from source or private build artifacts; runtime prerequisites; skill destinations and legacy migration; index and session storage; verification; safe upgrades; troubleshooting; and removal. No public package registry installation is offered.
+See the [installation guide](docs/INSTALLATION.md) ([Português](docs/INSTALACAO.md)) for
+Windows and Linux installation, updating, repairing, uninstalling, migration from older
+installations and troubleshooting. Source checkouts, manual wheel installs and building the
+installers are in [advanced installation](docs/ADVANCED_INSTALLATION.md).
 
 
 ## Architecture
@@ -65,12 +65,8 @@ The Python package validates YAML and provides CLI, retrieval, hypothesis, and M
 
 ### Install
 
-BugAtlas can be installed from a private wheel or source distribution without cloning the
-repository. Its MCP server starts with `bugatlas mcp serve`, discovers bundled resources, and
-initializes local storage automatically. See the [installation guide](docs/INSTALLATION.md)
-for private artifacts, platform commands, Agent Skills, diagnostics and upgrade steps. A
-Brazilian Portuguese guide is available at [docs/INSTALACAO.md](docs/INSTALACAO.md). No
-public package is published.
+The installers set up BugAtlas, its six Agent Skills and the Codex MCP entry; see the
+[installation guide](docs/INSTALLATION.md). No public package is published.
 
 Phase 02 provides 100 original defect patterns across 12 categories and 25 reusable testing heuristics. The catalog records applicability, expected behavior, observations, test oracles, uncertainty, evidence and false positives. Its versioned YAML is validated with Pydantic and checked for taxonomy and cross-reference consistency. All initial entries are marked for independent human QA review. [Catalog guide](knowledge/README.md) · [Project state](docs/PROJECT_STATE.md)
 
