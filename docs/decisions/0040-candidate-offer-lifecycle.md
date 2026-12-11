@@ -58,7 +58,7 @@ improving integrity.
 - **Finish (D4).** `finish_exploration` reports four separate gap lists: active,
   blocked, suspected-unverified and offered-not-executed. If another writer still has
   planned or in-progress work, it returns `active_work_pending` without changing state,
-  unless `close_active` is true.
+  unless `acknowledge_active` is true.
 
 ## Consequences and impact
 

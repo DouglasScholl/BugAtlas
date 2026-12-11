@@ -679,4 +679,11 @@ Markdown lacks atomic claiming. Coordinate claims through the Orchestrator. For 
   - [ADR 0039](../decisions/0039-routine-mcp-profile-and-flat-contracts.md) and [ADR 0040](../decisions/0040-candidate-offer-lifecycle.md);
   - `evaluation/phase-r3/` (measurements, rollback with the pre-R3 binary);
   - `tests/unit/test_routine_contract.py` and `tests/integration/test_routine_stdio.py`.
+- Independent review — a subagent review confirmed two fail-open restriction defects and four further defects. All six are fixed, with regressions in `tests/unit/test_routine_contract.py` and `tests/integration/test_routine_review.py`:
+  - **Restrictions accepted without proof.** An unrelated exclusion proved a restriction, and allowed-operation synonyms were not compared. Fixed: exclusions must now be relevant, synonyms are compared, and a component declared as a condition is rejected.
+  - **English "no".** A bare English "no X" was not detected as a restriction. Fixed.
+  - **Untargeted labels.** A label attached to an untargeted note was associated with every surface. Fixed.
+  - **Discovery surface.** A discovery's declared surface was ignored at registration. Fixed.
+  - **Post-commit failures.** A failure after a commit reported `state_changed: false`. Fixed: it now returns `partial_response`.
+  - **Minor findings.** Fixed: a suspected defect no longer leaves the gaps after a passing retry; finish and record now compute evidence the same way; offer rows can no longer be deleted; `close_active` is renamed `acknowledge_active` and documented. Documented: the legacy candidate lookup change and the offer-version limitation.
 - Status — `REVIEW`. Agent usability and token savings are not claimed; hosts other than the MCP Python SDK are untested. R4 requires separate authorization.

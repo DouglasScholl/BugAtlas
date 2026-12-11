@@ -59,14 +59,14 @@
         "output": 1117
       },
       "finish_exploration": {
-        "input": 254,
-        "description": 159,
+        "input": 260,
+        "description": 211,
         "output": 927
       }
     },
-    "routine_input_plus_description": 8763,
+    "routine_input_plus_description": 8821,
     "routine_output": 5569,
-    "all_input_plus_description": 8763,
+    "all_input_plus_description": 8821,
     "all_output": 5569
   },
   "scenario": {
@@ -241,7 +241,7 @@
         "tool": "record_outcomes",
         "accepted": false,
         "request_bytes": 370,
-        "response_bytes": 473,
+        "response_bytes": 455,
         "code": "invalid_discovery_evidence",
         "class": "integrity",
         "state_changed": false

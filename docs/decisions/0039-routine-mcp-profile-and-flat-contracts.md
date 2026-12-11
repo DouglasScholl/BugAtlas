@@ -69,7 +69,7 @@ without breaking installed Skills that still use the v1 tools.
 
 ## Consequences and impact
 
-- The routine schemas are 8,763 B of input schema and descriptions, plus 5,569 B of
+- The routine schemas are 8,821 B of input schema and descriptions, plus 5,569 B of
   output schemas. The five routine-named v1 tools were 41,299 B and 62,466 B. These are
   byte measurements, not tokens and not usability.
 - Legacy behavior is unchanged except for two things:

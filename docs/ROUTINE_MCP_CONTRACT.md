@@ -65,6 +65,17 @@ derives an idempotency key from the tool, the session and the payload.
   - an item excludes something the scope allows (`restriction_conflict`);
   - the text expresses a restriction the structure cannot represent
     (`restriction_unverifiable`).
+- An exclusion counts for a clause only if it uses the clause's own words.
+  - An unrelated exclusion never proves a restriction.
+  - A prohibition that names an allowed operation, or an operation synonym such as
+    "remove" for `delete`, is a conflict. So is one that names an allowed component,
+    condition or target.
+  - An excluded target or condition that names an allowed component is a conflict,
+    because the component would stay allowed.
+  - A limit ("only…", "somente…") that cannot be expressed as operations or targets stays
+    `restriction_unverifiable`.
+- In English statements a bare "no X" (for example "No admin area") is a restriction cue.
+  In Portuguese, "no" is the contraction "em + o" and is a cue only before an action.
 - The EN/PT detector is supplemental. It can only reject; passing it does not prove that
   every restriction was represented.
 - The response returns `session_id`, `targets` (label → ID) and `authorization`: allowed
@@ -137,8 +148,17 @@ The response has:
 - `gaps`: active, blocked, suspected-unverified, offered-not-executed and untouched areas;
 - evidence counts, with `content_inspected: 0`.
 
-When another writer still has planned or in-progress work, the result is
-`active_work_pending` and nothing changes, unless `close_active` is true.
+When planned or in-progress work exists (for example, started by an advanced client),
+the result is `active_work_pending` and nothing changes. With `acknowledge_active: true`
+the session is completed anyway. The active work is not closed: it stays recorded and is
+reported in `gaps.active`.
+
+A suspected defect stays in `gaps.suspected_unverified` until one of these happens:
+
+- a follow-up candidate passes or confirms it;
+- a later attempt of the same candidate confirms it.
+
+A later passing retry of the same candidate does not resolve the suspicion.
 
 ## Guarantees
 
@@ -149,6 +169,9 @@ When another writer still has planned or in-progress work, the result is
   - Read-only scopes reject mutating operations.
 - **Integrity**
   - Rejected requests leave the session unchanged and report `state_changed: false`.
+  - A failure after a write committed returns `partial_response` with
+    `state_changed: true`, the committed revision and `retryable: true`. Replay the
+    identical request to read its result. A changed payload would record the work again.
   - Errors carry a class (`authorization`, `integrity` or `mechanical`), a `fix` and
     `valid_references`.
 - **Concurrency**
@@ -165,11 +188,25 @@ When another writer still has planned or in-progress work, the result is
   - A label matches `^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$`: no path separators, no `..`, no
     spaces.
   - Handles are computed by the server.
-  - A label bound to another surface is rejected with `evidence_surface_mismatch`.
-  - `associated` means the label is attached to an observation on the same surface.
-    `unverified` means it was attached but not on that surface's executed observations.
-    `missing` means the label was never attached.
-  - BugAtlas never inspects artifact content.
+  - Observations bind a label to their target. A label already bound to another target
+    is rejected with `evidence_surface_mismatch`.
+  - An outcome's label must be bound to one of its surfaces: the candidate or discovery
+    surface, or the surfaces of the observations it cites. A label bound only to other
+    surfaces is rejected.
+  - A label attached to an untargeted note binds nothing.
+  - One label may be attached to several components of the same target, for example one
+    screenshot that shows a list and a form. That records the agent's assertion; it is
+    not a verification.
+  - Status values:
+    - `missing`: no evidence was cited;
+    - `unverified`: a cited label is not attached to any targeted saved observation;
+    - `associated`: every cited label is attached to a saved observation on an allowed
+      surface.
+  - Association is bookkeeping, not factual verification. BugAtlas never inspects
+    artifact content.
+- **Discoveries**
+  - The cited observations must lie on the declared target, component, operation and
+    condition. Otherwise the discovery is rejected with `invalid_discovery_evidence`.
 
 ## Compatibility and migration
 
@@ -185,8 +222,16 @@ When another writer still has planned or in-progress work, the result is
   mixed clients.
 - **Untested hosts.** The compact output schemas were validated with the MCP Python SDK
   1.30 client only. Codex, Claude Code, Cursor and other hosts are untested.
-- **Explicit null.** Optional fields are advertised without null branches. Omit them
-  instead of sending `null`.
+- **Explicit null and defaults.** Optional fields are advertised without null branches
+  and without `default` keywords. Defaults are stated in the field descriptions, for
+  example that `source` defaults to `observed`. Omit optional fields instead of sending
+  `null`.
+- **Legacy `record_outcomes` by `candidate_id`.** When a candidate already has an
+  in-progress investigation, the outcome now closes that investigation. Before R3 it
+  failed with `invalid_transition` when an older finished attempt also existed.
+- **Offer versions.** `record_outcomes` records the latest offered version of a candidate
+  ID. If that ID was offered again with different content, the earlier versions are kept,
+  but the outcome is attached to the latest one.
 
 ## Measurements (R3)
 
@@ -200,7 +245,7 @@ They are bytes, not tokens, and they say nothing about agent usability. Sources 
 | --- | --- | --- | --- | --- |
 | Legacy, 5 routine-named v1 tools | 5 | 41,299 B | 62,466 B | — |
 | Legacy, whole profile | 26 | 90,138 B | 181,257 B | 755 B |
-| Routine | 5 | 8,763 B | 5,569 B | 368 B |
+| Routine | 5 | 8,821 B | 5,569 B | 368 B |
 
 **Scenario**
 
