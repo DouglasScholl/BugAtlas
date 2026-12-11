@@ -319,6 +319,41 @@ advertised in the live schema. Descriptive observations, human labels, canonical
 enumerated facts and persisted IDs remain distinct. Unambiguous aliases are normalized
 deterministically; arbitrary facts are not silently coerced.
 
+### Phase 09.7.8 contract simplifications
+
+See the [stabilization report](PHASE_09_7_8_STABILIZATION.md) and
+[ADR 0038](decisions/0038-stabilized-contract-and-evidence-association.md).
+
+- **Self-contained input schemas.** Every published tool input schema is inlined: no
+  `$ref` or `$defs`, so each property, including `request`, `subject` and `evidence`,
+  states its own `type`. The long case-folded `not.pattern` sanitizer and repeated
+  scalar descriptions are no longer published. Each affected tool description states the
+  rule once; the server still rejects URLs, credential-like values and control
+  characters before any write.
+- **Diagnostics.** An unknown field lists the fields the object accepts. When one required
+  field is missing in the same object (for example `summary` sent instead of `subject`),
+  the suggestion names the rename. A side-effect `too_short` on a list whose only items
+  were invalid is omitted.
+- **Observations.** One shape: `subject` (≤100), optional `detail` (≤500), `target`,
+  `component`, `operation`, and `evidence` as handle strings matching the evidence-handle
+  pattern. An untargeted observation is saved on the one authorized target that permits
+  its component, operation and condition, when exactly one does. Resubmitting an
+  observation that was saved without a target, now with its target, updates that saved
+  observation in place (same ID and creation revision, merged evidence); new handles on
+  an otherwise identical observation also merge. A different subject or detail remains a
+  distinct observation.
+- **Discovery evidence.** `completed_discovery.evidence` and `explore_next.discovery.evidence`
+  are optional. When omitted, the handles attached to the cited executed observations are
+  reused. Cited observations must still share one target, component, operation and
+  condition, with at least one executed interaction; diagnostics name the offending item
+  and list usable IDs or handles in `valid_references`. Both paths share one check.
+- **Outcome evidence association.** `record_outcomes` and `record_test_result` reject an
+  evidence handle that saved observations attach only to other targets
+  (`evidence_surface_mismatch`). A handle attached to no observation is accepted as
+  opaque. BugAtlas never inspects artifact contents.
+- **Context surfaces.** `workflow`, `state` and `relationship` on low-level surfaces accept
+  short descriptive labels and normalize them to the canonical key form.
+
 ### Evidence reference mapping
 
 Playwright artifact paths are not valid `Evidence.reference` values and are never stored

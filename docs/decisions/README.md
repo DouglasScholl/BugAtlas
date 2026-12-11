@@ -48,3 +48,4 @@ Keep historical ADRs. Link old and new records when replacing a decision and upd
 - [ADR 0035 — Direct catalog procedures and completed discoveries](0035-direct-catalog-and-completed-discoveries.md)
 - [ADR 0036 — Self-contained installers and versioned activation](0036-frictionless-installation.md)
 - [ADR 0037 — Shared target-reference resolution](0037-shared-target-reference-resolution.md)
+- [ADR 0038 — Stabilized contract presentation and evidence association](0038-stabilized-contract-and-evidence-association.md)

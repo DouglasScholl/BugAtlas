@@ -242,6 +242,29 @@ synthetic sample does not establish causal overhead and does not model STDIO, ho
 scheduling or production load. The serialized structured result was 697 bytes
 in both modes. Do not treat the observed difference as a performance claim.
 
+## Phase 09.7.8 reconciliation
+
+The practical run reported different numbers for related quantities. They measure
+different things:
+
+| Quantity | Counts | Excludes |
+| --- | --- | --- |
+| Per-tool event count | Every dispatched BugAtlas call, accepted or rejected, including retries, replays and calls with no session. | Discovery, handshake, browser calls. |
+| Session `observed_calls` | Events associated with one existing session, including the successful `start_exploration` that created it. | Rejected starts, calls before the session existed, invalid session IDs and the in-flight call of the snapshot itself. |
+| `rejected_calls` | Associated rejected events. | Rejections without a session association. |
+| Checkpoint snapshot | Events persisted before the reading call (`persisted_before_current_call`). | The reading call. |
+| `active_seconds` | Wall-clock time while the session status is `active`, from activation (start) to pause or completion, frozen at completion. It includes agent and browser time between BugAtlas calls. | Paused time. It does not grow with call count or reads. |
+| Host elapsed time | The host's own measurement window. | Whatever the host's window omits. |
+
+`tests/integration/test_stabilization_stdio.py` reconciles per-tool events, associated
+events, rejected events and the checkpoint snapshot over STDIO.
+`test_active_seconds_cover_only_active_intervals_and_freeze_at_completion` verifies with a
+deterministic clock that reads add no time, paused time is excluded and the value freezes
+at completion. No double counting was found, and no metric definition changed. The
+reported 736 active seconds against 643 elapsed seconds is consistent with a BugAtlas
+session window that started before, or ended after, the host's measured window. The
+sanitized evidence does not include timestamps, so this remains an unverified hypothesis.
+
 ## Future Inspector integration
 
 A future read-only Inspector can use `TelemetryStore.summary(session_id)` for

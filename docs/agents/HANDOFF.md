@@ -574,3 +574,11 @@ Use the [handoff template](../../templates/HANDOFF.md) to record a transfer. Kee
 - Evidence — baseline and corrected SDK reproductions in `evaluation/phase-09-7-7/`; `tests/integration/test_contract_usability_stdio.py` and `tests/unit/test_target_references.py`; full-suite result recorded in the PR.
 - Integration — branch `claude/funny-dirac-p44bhe`, PR open for review. GitHub Actions is disabled.
 - Next action — run the Luna prompt from the report on a fictional app with Playwright and record calls, rejections and administrative calls. Do not declare practical usability proven before that.
+
+## TASK-050 — Product stabilization and simplification
+
+- Changes — see the [report](../PHASE_09_7_8_STABILIZATION.md) and [ADR 0038](../decisions/0038-stabilized-contract-and-evidence-association.md).
+- Evidence — `evaluation/phase-09-7-8/` before/after STDIO output; `tests/integration/test_stabilization_stdio.py`; active-time clock test in `tests/integration/test_sessions.py`; full-suite result in the PR.
+- Integration — branch `claude/funny-dirac-p44bhe`, one focused PR. GitHub Actions is disabled.
+- Next action — run the Luna prompt in the report on Almost Works Blind Mode and record calls, rejection codes, observations, outcome evidence and both time windows.
+
