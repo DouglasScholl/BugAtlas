@@ -200,7 +200,10 @@ def shortlist(
             plan,
             planned.bundle,
             limit=20,
-            remaining_interactions=remaining_interactions,
+            # The v1 rollback keeps routine's historical unbudgeted ranking.
+            remaining_interactions=(
+                None if ranking_model(model) == "v1" else remaining_interactions
+            ),
             focus=focus,
             model=model,
             snapshot=planned.snapshot,

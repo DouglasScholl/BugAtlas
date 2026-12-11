@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import re
 from collections import Counter
-from collections.abc import Callable, Iterable
+from collections.abc import Callable
 from dataclasses import dataclass, field
 
 from .hypothesis_planner import InvestigationCandidate
@@ -483,9 +483,10 @@ def gates(
 ) -> bool:
     """A ready basic check that establishes a conditional candidate's prerequisite.
 
-    The link is only taken from records: the conditional candidate must cite an
-    observation on the same target and component, or name the basic check's
-    operation in a stated prerequisite.
+    The link is only taken from records: the conditional candidate must be on,
+    or cite an observation on, the same target and component, and a stated
+    prerequisite must name one of the basic check's operations. Generic
+    prerequisite wording ("verify ...") is not a link.
     """
     if basic.state != "ready" or conditional.state != "conditional":
         return False
@@ -510,8 +511,4 @@ def gates(
     names_operation = any(
         re.search(rf"\b{re.escape(item)}\b", text) for item in area.operations
     )
-    return names_operation or "verify" in text
-
-
-def describe_deferred(items: Iterable[InvestigationCandidate]) -> tuple[str, ...]:
-    return tuple(item.id for item in items)
+    return names_operation

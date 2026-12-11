@@ -292,6 +292,9 @@ def _tier(item: InvestigationCandidate) -> int:
     return 1
 
 
+_ANCHORABLE_STATES = frozenset({"ready", "conditional", "context_discovery"})
+
+
 def adapt_plan_v2(
     plan: HypothesisPlan,
     session: SessionExport,
@@ -315,6 +318,7 @@ def adapt_plan_v2(
     )
     diagnostics = set(plan.diagnostics)
     candidates: list[InvestigationCandidate] = []
+    unanchored: list[InvestigationCandidate] = []
     for original in plan.candidates:
         if original.state == "inapplicable":
             continue
@@ -332,6 +336,15 @@ def adapt_plan_v2(
         if remaining_interactions is not None and units > remaining_interactions:
             # Per-candidate feasibility: earlier selections do not consume the budget.
             diagnostics.add("budget_restrictions")
+            continue
+        if (
+            surface_of is not None
+            and candidate.state in _ANCHORABLE_STATES
+            and surface_of(candidate) is None
+        ):
+            # Rank exactly the set an interface can show; unanchored candidates
+            # are listed after the selection so callers can still count them.
+            unanchored.append(candidate)
             continue
         candidates.append(
             candidate.model_copy(
@@ -357,17 +370,23 @@ def adapt_plan_v2(
         }
     priority = {key: value.priority for key, value in values.items()}
     promoted: dict[str, str] = {}
-    for gated in candidates:
+    for gated in sorted(candidates, key=lambda item: (-priority[item.id], item.id)):
         if gated.state != "conditional":
             continue
-        for check in candidates:
-            if (
-                values[check.id].basic
-                and priority[gated.id] > priority[check.id]
-                and value_model.gates(check, gated, context)
-            ):
-                priority[check.id] = max(priority[check.id], priority[gated.id])
-                promoted.setdefault(check.id, gated.id)
+        # One prerequisite-discovery step per conditional candidate: the
+        # strongest ready basic check that its stated prerequisite names.
+        links = [
+            check
+            for check in candidates
+            if check.id not in promoted
+            and values[check.id].basic
+            and priority[gated.id] > priority[check.id]
+            and value_model.gates(check, gated, context)
+        ]
+        if links:
+            check = min(links, key=lambda item: (-priority[item.id], item.id))
+            priority[check.id] = priority[gated.id]
+            promoted[check.id] = gated.id
     only_low = (
         remaining_interactions is not None
         and remaining_interactions < (value_model.EFFORT_UNITS["medium"])
@@ -460,6 +479,19 @@ def adapt_plan_v2(
                     "score": round(min(100.0, max(0.0, adjusted_scores[chosen.id])), 2),
                     "strategy": strategy,
                     "ranking_signals": tuple(signals),
+                }
+            )
+        )
+    for candidate in sorted(unanchored, key=lambda item: (-item.score, item.id)):
+        if len(ranked) >= limit:
+            break
+        ranked.append(
+            candidate.model_copy(
+                update={
+                    "ranking_signals": (
+                        *candidate.ranking_signals,
+                        "listed after anchorable work: no authorized surface",
+                    )
                 }
             )
         )

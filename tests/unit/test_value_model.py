@@ -118,7 +118,7 @@ def test_basic_check_that_establishes_a_prerequisite_is_promoted() -> None:
     conditional = relational(
         "40",
         state="conditional",
-        prerequisites=("Verify this relationship before execution.",),
+        prerequisites=("Read the stored total in the editor before execution.",),
     )
     gate = basic("30")
     other = relational("41", oracle_provenance="exploratory").model_copy(
@@ -135,6 +135,113 @@ def test_basic_check_that_establishes_a_prerequisite_is_promoted() -> None:
         "establishes a prerequisite" in signal
         for signal in result.candidates[0].ranking_signals
     )
+
+
+def test_generic_prerequisite_wording_does_not_promote_basic_checks() -> None:
+    conditional = relational(
+        "40",
+        state="conditional",
+        prerequisites=("Verify this relationship before execution.",),
+    )
+    checks = [
+        basic(str(30 + index)).model_copy(
+            update={"deduplication_context": f"editor-{index}"}
+        )
+        for index in range(3)
+    ]
+    alternatives = [
+        relational(str(41 + index), oracle_provenance="exploratory").model_copy(
+            update={"observation_ids": (), "target_id": "target_two"}
+        )
+        for index in range(2)
+    ]
+    result = adapt_plan(
+        plan(conditional, *checks, *alternatives),
+        bundle(),
+        candidate_limit=5,
+        remaining_interactions=None,
+    )
+    top = result.candidates[: value_model.TOP]
+    assert sum(value_model.is_basic(item) for item in top) <= 1
+    assert not any(
+        "establishes a prerequisite" in signal
+        for item in result.candidates
+        for signal in item.ranking_signals
+    )
+
+
+def test_one_basic_check_is_promoted_per_conditional_candidate() -> None:
+    conditional = relational(
+        "40",
+        state="conditional",
+        prerequisites=("Read the stored total in the editor before execution.",),
+    )
+    checks = [
+        basic(str(30 + index)).model_copy(
+            update={"deduplication_context": f"editor-{index}"}
+        )
+        for index in range(3)
+    ]
+    other = relational("41", oracle_provenance="exploratory").model_copy(
+        update={"observation_ids": (), "target_id": "target_two"}
+    )
+    result = adapt_plan(
+        plan(conditional, *checks, other),
+        bundle(),
+        candidate_limit=5,
+        remaining_interactions=None,
+    )
+    promoted = [
+        item.id
+        for item in result.candidates
+        if any("establishes a prerequisite" in s for s in item.ranking_signals)
+    ]
+    assert len(promoted) == 1
+    top = result.candidates[: value_model.TOP]
+    assert sum(value_model.is_basic(item) for item in top) <= 2
+
+
+def test_unanchored_candidates_do_not_consume_the_basic_check_cap() -> None:
+    from bugatlas.sessions.models import Surface
+
+    unanchored = relational("40", oracle_provenance="stated_requirement")
+    anchored = [
+        relational(str(41 + index), oracle_provenance="exploratory").model_copy(
+            update={
+                "observation_ids": (),
+                "target_id": "target_two",
+                "primary_component": f"grid{index}",
+            }
+        )
+        for index in range(2)
+    ]
+    checks = [
+        basic(str(30 + index)).model_copy(
+            update={
+                "primary_component": f"c{index}",
+                "deduplication_context": f"c{index}",
+            }
+        )
+        for index in range(3)
+    ]
+    surfaces = {
+        item.id: Surface(
+            target=item.target_id or "target_one",
+            component=item.primary_component or "editor",
+            operation=item.operation_scope[0] if item.operation_scope else "save",
+        )
+        for item in (*anchored, *checks)
+    }
+    result = adapt_plan(
+        plan(unanchored, *anchored, *checks),
+        bundle(),
+        candidate_limit=20,
+        remaining_interactions=None,
+        surface_of=lambda item: surfaces.get(item.id),
+    )
+    visible = [item for item in result.candidates if item.id in surfaces]
+    assert sum(value_model.is_basic(item) for item in visible[: value_model.TOP]) <= 1
+    assert result.candidates[-1].id == unanchored.id
 
 
 def test_novelty_decays_for_an_executed_family_and_new_observations_restore_it() -> (

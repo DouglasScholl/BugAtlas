@@ -965,14 +965,16 @@ def recommend(
     retrieval: Retrieval | None,
     planner: HeuristicEngine | None,
     limit: int,
-    ranked: tuple[Recommendation, ...] = (),
+    ranked: tuple[Recommendation, ...] | None = None,
 ) -> tuple[Recommendation, ...]:
     """Lifecycle recommendations plus the ranked candidate shortlist.
 
     ``ranked`` is the authoritative shortlist from ``bugatlas.recommendation``
-    (the same order routine ``explore_next`` shows). When it is available it
-    replaces the opportunity- and catalog-based investigation suggestions, so
-    there is one ranking mechanism; without a planner those remain the fallback.
+    (the same order routine ``explore_next`` shows). When it is available, even
+    empty, it replaces the opportunity- and catalog-based investigation
+    suggestions, so there is one ranking mechanism. ``None`` (no planner, a
+    changed catalog, failed planning, or no application context to plan from)
+    keeps those suggestions as the fallback.
     """
     status = bundle.session.status
     lifecycle = lifecycle_for(bundle, coverage, budget)
@@ -1014,9 +1016,10 @@ def recommend(
         if item.status == "evaluated"
     }
     registration_available = "investigations" not in budget.exhausted
+    authoritative = ranked is not None
     signals, suggestions = (
-        ({}, list(ranked))
-        if ranked and registration_available
+        ({}, list(ranked or ()) if registration_available else [])
+        if ranked is not None
         else _catalog_signals(
             bundle,
             available if registration_available else [],
@@ -1025,7 +1028,7 @@ def recommend(
             "hypotheses" not in budget.exhausted,
         )
     )
-    if registration_available and not ranked:
+    if registration_available and not authoritative:
         for item in available:
             relevance, source = signals.get(item.id, (35.0, ""))
             kind = (
@@ -1169,10 +1172,12 @@ def recommend(
     remaining = budget.interactions.remaining
     if remaining is not None:
         # Per-recommendation feasibility replaces the old short-budget penalty.
+        # Only new product work is filtered: resuming, completing evidence or
+        # reproducing an existing investigation is lifecycle advice.
         suggestions = [
             item
             for item in suggestions
-            if item.kind == "stop"
+            if item.kind not in {"investigate", "underexplored", "hypothesis"}
             or item.estimated_interactions is None
             or item.estimated_interactions <= remaining
         ] or [

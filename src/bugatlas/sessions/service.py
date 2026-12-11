@@ -2134,32 +2134,49 @@ class SessionService:
             self.retrieval if same_catalog else None,
             self.planner if same_catalog else None,
             limit,
-            ranked=self._ranked(bundle, budget, limit) if same_catalog else (),
+            ranked=self._ranked(bundle, budget, limit) if same_catalog else None,
         )
 
     def _ranked(
         self, bundle: SessionExport, budget: BudgetStatus, limit: int
-    ) -> tuple[Recommendation, ...]:
-        """The authoritative candidate shortlist, as routine explore_next ranks it."""
-        if (
-            self.planner is None
-            or bundle.session.status != "active"
-            or "investigations" in budget.exhausted
-        ):
+    ) -> tuple[Recommendation, ...] | None:
+        """The authoritative candidate shortlist, as routine explore_next ranks it.
+
+        ``None`` means no authoritative shortlist is available (no planner, or
+        planning failed); an empty tuple means the shortlist is empty.
+        """
+        if self.planner is None:
+            return None
+        if bundle.session.status != "active" or "investigations" in budget.exhausted:
             return ()
         from ..hypothesis_planner import HypothesisPlanner
         from ..recommendation import shortlist
+        from ..retrieval import EntryNotFoundError
+        from ..retrieval_index import IndexError as RetrievalIndexError
 
         try:
-            pairs, _, _ = shortlist(
+            pairs, _, planned = shortlist(
                 HypothesisPlanner(self.planner),
                 self,
                 bundle.session.id,
                 remaining_interactions=budget.interactions.remaining,
             )
-        except (SessionError, ValueError, sqlite3.Error):
-            # Checkpoints still work from lifecycle state if planning fails.
-            return ()
+        except (
+            SessionError,
+            ValueError,
+            sqlite3.Error,
+            RetrievalIndexError,
+            EntryNotFoundError,
+        ):
+            # Checkpoints still work, from lifecycle state and the catalog
+            # fallback, if planning fails (for example an unreadable index).
+            return None
+        if not planned.plan.candidates and "missing_application_context" in (
+            planned.plan.diagnostics
+        ):
+            # Without observed application context the planner has nothing to
+            # rank; the registered-opportunity suggestions remain the guidance.
+            return None
         ranked: list[Recommendation] = []
         floor = 100.0
         for index, (candidate, surface) in enumerate(pairs[: max(limit, 1)]):

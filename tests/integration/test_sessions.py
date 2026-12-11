@@ -176,6 +176,7 @@ def register(
     repeat: str | None = None,
     source: HypothesisSource | None = None,
     request: str = "register",
+    cost: str = "low",
 ) -> Receipt:
     return service.manage_investigation(
         session.session_id,
@@ -190,7 +191,7 @@ def register(
                 oracle="The title persists after successful save." if oracle else None,
                 oracle_source="Fictional charter save contract" if oracle else None,
                 repeat_rationale=repeat,
-                cost="low",
+                cost=cost,
             ),
         ),
     )
@@ -480,6 +481,28 @@ def test_legacy_exclusions_block_discovery_recommendations(
     assert lifecycle.functional_discovery == "blocked"
     assert lifecycle.termination_reason == "authorization_prevents_progress"
     assert not any(item.kind == "discover" for item in recommendations)
+
+
+def test_short_budget_keeps_lifecycle_advice_for_costly_investigations(
+    service: SessionService,
+) -> None:
+    session = active(service, charter(budget=Budget(interactions=8)))
+    costly = register(service, session, cost="high")
+    cheap = register(
+        service,
+        costly,
+        hypothesis="A saved title may differ between list and editor.",
+    )
+    finish(service, progress(service, cheap), "passed", interactions=3)
+
+    checkpoint = service.checkpoint(session.session_id)
+
+    assert checkpoint.budget.interactions.remaining == 5
+    assert any(
+        item.kind == "resume" and item.investigation_id == costly.entity_id
+        for item in checkpoint.recommendations
+    )
+    assert checkpoint.lifecycle.termination_reason != "budget_exhausted"
 
 
 def test_exhausted_reported_interaction_budget_has_explicit_reason(
