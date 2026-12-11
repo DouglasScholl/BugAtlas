@@ -828,3 +828,106 @@ def domain_diagnostic(error: SessionError, *, tool: str) -> dict[str, Any]:
 
 def tool_error_message(diagnostic: Mapping[str, Any]) -> str:
     return json.dumps(diagnostic, separators=(",", ":"), ensure_ascii=True)
+
+
+# Rejection classes separate legitimate refusals from contract friction:
+# authorization (the saved scope or operator intent refuses the request),
+# integrity (session state, evidence or identity rules refuse it) and
+# mechanical (shape, type or length of the request).
+_AUTHORIZATION_CODES = frozenset(
+    {
+        "out_of_scope",
+        "restriction_conflict",
+        "restriction_undeclared",
+        "restriction_unverifiable",
+        "restriction_not_in_statement",
+        "invalid_scope",
+    }
+)
+_INTEGRITY_CODES = frozenset(
+    {
+        "revision_conflict",
+        "request_conflict",
+        "evidence_surface_mismatch",
+        "invalid_discovery_evidence",
+        "duplicate_investigation",
+        "duplicate_finding",
+        "invalid_transition",
+        "candidate_unknown",
+        "candidate_unavailable",
+        "candidate_obsolete",
+        "investigation_not_found",
+        "observation_not_found",
+        "invalid_relationship",
+        "invalid_relationship_reference",
+        "oracle_source_mismatch",
+        "invalid_finding",
+        "invalid_result",
+        "session_closed",
+        "session_inactive",
+        "session_not_found",
+        "session_limit",
+        "observation_limit",
+        "budget_exhausted",
+        "invalid_capability",
+        "observation_confidence_required",
+    }
+)
+
+
+def rejection_class(code: str) -> str:
+    """Classify a rejection code as authorization, integrity or mechanical."""
+    if code.startswith("authorization_") or code in _AUTHORIZATION_CODES:
+        return "authorization"
+    if code in _INTEGRITY_CODES:
+        return "integrity"
+    return "mechanical"
+
+
+_ROUTINE_FIX = {
+    "restriction_undeclared": 'Add the clause to scope.restrictions with the exclusions it implies, e.g. {"text": "Do not delete invoices", "excluded_operations": ["delete"]}. If it cannot be represented, ask the operator.',
+    "restriction_conflict": "Remove the prohibited item from scope.targets[].allow, or ask the operator which one applies. BugAtlas does not choose.",
+    "restriction_unverifiable": "Ask the operator to restate the limit as allowed targets and operations, or as an excluded operation, target or condition.",
+    "restriction_not_in_statement": "Copy restriction text verbatim from scope.statement.",
+    "authorization_ambiguous": "Declare every restricting clause in scope.restrictions with its exclusions; ask the operator when one cannot be represented.",
+    "authorization_ambiguous_target": "Set target to one of valid_references.",
+    "candidate_unknown": "Use a candidate ID returned by this session; request a shortlist with explore_next.",
+    "evidence_surface_mismatch": "Use a different evidence label for this surface, or attach the label to an observation on this surface.",
+    "oracle_source_mismatch": "Omit oracle_source; the candidate's saved source is used.",
+    "invalid_discovery_evidence": "Include an observed observation with target, component, operation and evidence in the item, or cite saved OBS- IDs.",
+    "revision_conflict": "Omit revision, or resend with current_revision after reviewing the change.",
+}
+
+
+def routine_diagnostic(error: SessionError, *, tool: str) -> dict[str, Any]:
+    """Compact routine error: code, class, field, detail and one fix."""
+    _, suggestion, retryable, operator = _DOMAIN_GUIDANCE.get(
+        error.code,
+        (
+            "The request conflicts with current session state or eligibility.",
+            "Read the current session state and correct the request.",
+            False,
+            False,
+        ),
+    )
+    result: dict[str, Any] = {
+        "error": error.code,
+        "class": rejection_class(error.code),
+        "tool": tool,
+        "field": error.field or "",
+        "detail": str(error)[:600],
+        "fix": _ROUTINE_FIX.get(error.code, suggestion)[:400],
+        "retryable": retryable,
+        "state_changed": error.state_changed
+        if error.state_changed is not None
+        else False,
+    }
+    if error.expected_revision is not None:
+        result["expected_revision"] = error.expected_revision
+    if error.current_revision is not None:
+        result["current_revision"] = error.current_revision
+    if error.valid_references:
+        result["valid_references"] = list(error.valid_references)[:12]
+    if operator or result["class"] == "authorization":
+        result["requires_operator"] = True
+    return result
