@@ -64,9 +64,10 @@ revision (one of them has a deliberately corrupted catalog); they are not real r
 | Uninstall, then repeated uninstall | passed |
 | Setup.exe silent install, repeat, Windows uninstaller | not run (Windows) |
 
-Linux runs: the final commit `04923c5` as a non-root user passed all 17 applicable
-scenarios. An earlier run as root passed 16; the permissions scenario cannot apply to root.
-The full pytest suite passed: 494 tests in 440 s.
+Linux runs: commit `128ebc9`, which carries the review fixes, passed all 17 applicable
+scenarios as a non-root user, and so did the earlier commit `04923c5`. An earlier run as root passed 16; the permissions scenario cannot apply to root.
+The full pytest suite passed at `04923c5` (494 tests in 440 s). At `128ebc9` the
+installation unit and integration tests passed (41 tests).
 
 **Not executed:** the `Installers` workflow (Linux and Windows) did not start on the
 PR. No GitHub Actions run has been recorded in this repository since 2026-12-08, and the
