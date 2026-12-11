@@ -637,3 +637,11 @@ Markdown lacks atomic claiming. Coordinate claims through the Orchestrator. For 
 - Changes — `bugatlas.installation` engine and `install|update|repair|uninstall|version` commands; `doctor` installation/Skill/Codex/MCP STDIO checks; self-contained bundle, `BugAtlas-Setup.exe`, `bugatlas-install.sh`; `Installers` workflow; release preparation extended with manifest, checksums and gated private publication; end-user docs and [advanced installation](../ADVANCED_INSTALLATION.md). Replaces `scripts/install-bugatlas.py`. No exploratory engine, catalog or Skill content changed.
 - Evidence — [Phase 09.7.6 report](../PHASE_09_7_6_INSTALLATION.md), [ADR 0036](../decisions/0036-frictionless-installation.md).
 - Status — `REVIEW`. GitHub Actions is disabled, so there is no hosted CI evidence. Windows `Setup.exe` validation and actual Codex Desktop interaction are still pending. They require a local run on Windows with [the manual release procedure](../RELEASING_INSTALLERS.md). The first private release needs maintainer approval. Pilot 05 and formal benchmark gates are unchanged.
+
+## TASK-049 — Contract usability and target resolution
+
+- Objective — Phase 09.7.7. Fix the agent/runtime contract problems that prevented a real agent from persisting observations: canonical target IDs rejected, inconsistent target references, observation-array shape, planning `request_id`, silent out-of-scope context surfaces and missing source revision.
+- Base — verified `main` at `0580f63b21c46c6c781745412685735ef5d40581`; branch `claude/funny-dirac-p44bhe`.
+- Changes — shared `TargetResolver` and `canonical_term` (`bugatlas.sessions.references`); start/resume `targets` mapping; observation-array shorthand; `valid_references` in target errors; `scope_diagnostics` on context receipts; excluded-condition rejection in observations; `get_catalog_info.source_revision`; schema descriptions/examples; Skill contract note. No engine, catalog, retrieval, ranking or installer change.
+- Evidence — [Phase 09.7.7 report](../PHASE_09_7_7_CONTRACT_USABILITY.md), [ADR 0037](../decisions/0037-shared-target-reference-resolution.md), `evaluation/phase-09-7-7/`.
+- Status — `REVIEW`. SDK fixtures prove technical correctness only. Real-agent (Luna) validation is pending, so practical usability is not yet proven. GitHub Actions is disabled.

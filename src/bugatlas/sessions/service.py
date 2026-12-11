@@ -65,6 +65,7 @@ from .models import (
     SpontaneousDiscovery,
     StatusChange,
     Surface,
+    SurfaceScopeNote,
     TestResult,
     Write,
     authorization_diagnostic,
@@ -84,6 +85,7 @@ from .observations import (
     relationship_fingerprint,
     stable_id,
 )
+from .references import resolve_surface
 from .store import (
     SessionError,
     SessionStore,
@@ -623,6 +625,15 @@ class SessionService:
                 )
             previous = bundle.contexts[-1].context
             patch = data.context
+            if patch.surfaces:
+                patch = patch.model_copy(
+                    update={
+                        "surfaces": tuple(
+                            resolve_surface(bundle.session.scope, item)
+                            for item in patch.surfaces
+                        )
+                    }
+                )
             if data.replace_context:
                 updated_context = SessionContext.model_validate(
                     patch.model_dump(mode="python", exclude_unset=True)
@@ -656,7 +667,27 @@ class SessionService:
             )
             return {"context_revision": revision}, str(revision), None
 
-        return self._mutate(session_id, data, "context_updated", change)
+        receipt = self._mutate(session_id, data, "context_updated", change)
+        if not data.context.surfaces:
+            return receipt
+        scope = self.snapshot(session_id).session.scope
+        notes = []
+        for item in data.context.surfaces:
+            surface = resolve_surface(scope, item)
+            if scope.permits(surface):
+                # Discovery policies can permit unlisted components or conditions.
+                continue
+            notes.append(
+                SurfaceScopeNote(
+                    target=surface.target,
+                    component=surface.component,
+                    operation=surface.operation,
+                    condition=surface.condition,
+                    reason=authorization_diagnostic(scope, surface)
+                    or "target_not_authorized",
+                )
+            )
+        return receipt.model_copy(update={"scope_diagnostics": tuple(notes)})
 
     def record_observations(self, session_id: str, data: ObservationBatch) -> Receipt:
         """Record a bounded batch of observations and grounded or inferred links."""

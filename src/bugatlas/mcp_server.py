@@ -31,7 +31,7 @@ from .hypothesis_models import (
 )
 from .knowledge import CatalogValidationError
 from .knowledge.models import CombinationRule, DefectPattern, Heuristic, RuleID
-from .paths import knowledge_dir
+from .paths import installed_source_revision, knowledge_dir
 from .retrieval import EntryNotFoundError, Match, Relation, Retrieval
 from .retrieval_index import IndexError, fingerprint
 from .session_mcp import register_session_tools
@@ -105,6 +105,10 @@ class CatalogInfo(BaseModel):
     default_limit: int
     max_limit: int
     max_context_bytes: int
+    source_revision: str = Field(
+        default="unavailable",
+        description="Committed source revision recorded in the installed build, or `unavailable` when the package carries no source metadata.",
+    )
     limitations: list[str]
 
 
@@ -264,7 +268,9 @@ class BugAtlasMCP(FastMCP):
             return f"the literal {literal}"
         allowed_types = [node.get("type")]
         allowed_types.extend(
-            option.get("type")
+            # A `$ref` option is an object definition; without this, a nullable
+            # object reports only `null` as its expected type.
+            option.get("type") or ("object" if "$ref" in option else None)
             for option in (*node.get("anyOf", ()), *node.get("oneOf", ()))
         )
         type_names = sorted({item for item in allowed_types if item})
@@ -456,6 +462,7 @@ def create_server(config: ServerConfig) -> FastMCP:
             default_limit=config.default_limit,
             max_limit=config.max_limit,
             max_context_bytes=config.max_context_bytes,
+            source_revision=installed_source_revision() or "unavailable",
             limitations=[
                 "Relevance is not evidence of a defect.",
                 "Knowledge is for authorized functional QA.",

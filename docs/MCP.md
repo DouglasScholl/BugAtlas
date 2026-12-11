@@ -172,6 +172,18 @@ canonical target identifiers (`Target.id`, such as `local_app`, must match
 `^[a-z][a-z0-9_]{0,63}$`). High-level `ScopeTarget.label` accepts a readable label such as
 `Inventory panel`; BugAtlas derives its stable session target ID. Do not copy labels into
 low-level ID fields or present internal IDs as an initialization requirement.
+Since Phase 09.7.7, `start_exploration` returns `targets` (canonical `id`, label,
+canonical components, operations, conditions and discovery policies) on start and resume.
+Every workflow target reference (observation `target`, discovery `target`) resolves through
+one deterministic resolver: the exact returned ID, the exact label, or their unambiguous
+case-, accent-, spacing- and punctuation-insensitive form. Unknown and ambiguous references
+are rejected with `valid_references` drawn only from the authorized scope; no fuzzy match,
+implicit target, or new operation is created. `explore_next.observations` and
+`initial_observations` also accept a bare observation array as shorthand for the batch
+object. A planning-only `explore_next` call ignores a supplied `request_id`. Low-level
+`update_session_context` resolves the same references and returns `scope_diagnostics` for
+any saved surface that is out of scope. `get_catalog_info.source_revision` reports the
+installed source revision or `unavailable`.
 Human-readable component, operation and condition terms use deterministic aliases where
 defined; open vocabulary is retained. An unambiguous single component/operation pair can
 be used as a seed automatically. `conditions: []` permits only surfaces without a

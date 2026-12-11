@@ -28,6 +28,7 @@ Use the [handoff template](../../templates/HANDOFF.md) to record a transfer. Kee
 | TASK-022 | [Benchmark evaluator](#task-022--benchmark-evaluator) | `feat/benchmark-evaluator` | 2026-12-07 |
 | TASK-023 | [Analytics and reporting](#task-023--analytics-and-reporting) | `feat/benchmark-analytics-reporting` | 2026-12-07 |
 | TASK-024 | [Benchmark integration and validation](#task-024--benchmark-integration-and-validation) | `test/benchmark-integration-validation` | 2026-12-07 |
+| TASK-049 | [Contract usability and target resolution](#task-049--contract-usability-and-target-resolution) | `claude/funny-dirac-p44bhe` | 2026-12-11 |
 | TASK-025 | [Runtime observability and silent failure detection](#task-025--runtime-observability-and-silent-failure-detection) | `feat/runtime-observability` | 2026-12-07 |
 | TASK-026 | [MCP contract audit](#task-026--mcp-contract-audit) | `docs/mcp-contract-audit` | 2026-12-08 |
 | TASK-032 | [Telemetry and accounting](#task-032--telemetry-and-accounting) | `feat/exploration-telemetry` | 2026-12-08 |
@@ -566,3 +567,10 @@ Use the [handoff template](../../templates/HANDOFF.md) to record a transfer. Kee
 - Evidence — [Phase 09.7.6 report](../PHASE_09_7_6_INSTALLATION.md): Linux lifecycle scenarios pass locally; Windows results come from the `Installers` workflow on the PR.
 - Distribution — GitHub Actions is disabled for this delivery. Releases are prepared by hand with [Preparing a private installer release](../RELEASING_INSTALLERS.md), using the same scripts as the workflow; `tests/integration/test_manual_release_channel.py` proves the result works with `bugatlas update`.
 - Next action — review the PR. Then the operator: builds and validates Windows locally (step 3 of the release procedure); checks Codex Desktop and an update with Codex open; and publishes the first private release only after approving it. Windows and Codex Desktop stay pending until those runs are recorded.
+
+## TASK-049 — Contract usability and target resolution
+
+- Changes — shared target/vocabulary resolver, start/resume target mapping, observation-array shorthand, `valid_references`, context `scope_diagnostics`, excluded-condition rejection, `source_revision` in `get_catalog_info`, schema descriptions and a Skill contract note. See the [report](../PHASE_09_7_7_CONTRACT_USABILITY.md).
+- Evidence — baseline and corrected SDK reproductions in `evaluation/phase-09-7-7/`; `tests/integration/test_contract_usability_stdio.py` and `tests/unit/test_target_references.py`; full-suite result recorded in the PR.
+- Integration — branch `claude/funny-dirac-p44bhe`, PR open for review. GitHub Actions is disabled.
+- Next action — run the Luna prompt from the report on a fictional app with Playwright and record calls, rejections and administrative calls. Do not declare practical usability proven before that.

@@ -168,3 +168,15 @@ TOML edits. See [TASK-048](agents/TASKS.md#task-048--frictionless-installation-a
 [ADR 0036](decisions/0036-frictionless-installation.md) and the
 [Phase 09.7.6 report](PHASE_09_7_6_INSTALLATION.md). The Pilot 05 and formal benchmark gates
 are unchanged.
+
+### Phase 09.7.7 — Contract Usability and Target Resolution
+
+One deterministic resolver accepts the returned canonical target ID, the exact label or
+their unambiguous normalized form everywhere a workflow contract references an authorized
+target. Start/resume publish the target mapping; observation arrays are accepted as
+shorthand; out-of-scope context surfaces are reported immediately; `get_catalog_info`
+reports the installed source revision. Authorization, exclusions and digests are unchanged.
+See [TASK-049](agents/TASKS.md#task-049--contract-usability-and-target-resolution),
+[ADR 0037](decisions/0037-shared-target-reference-resolution.md) and the
+[Phase 09.7.7 report](PHASE_09_7_7_CONTRACT_USABILITY.md). Real-agent (Luna) validation is
+pending.

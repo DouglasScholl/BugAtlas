@@ -55,6 +55,13 @@ ALIASES: dict[str, dict[str, str]] = {
         "filter_products": "filter",
         "search_products": "search",
         "create_record": "create",
+        # Clearing or resetting a filter changes only the read-only view state.
+        # Bare "clear" or "reset" stay unmapped: they may mean deleting or
+        # restoring persistent records, which needs its own authorization.
+        "clear_filter": "filter",
+        "clear_filters": "filter",
+        "reset_filter": "filter",
+        "reset_filters": "filter",
     },
     "conditions": {
         "dependent_fields": "dependent_values",

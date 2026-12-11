@@ -116,7 +116,7 @@ _SANITIZED_DIAGNOSTICS: dict[str, tuple[str, str, str]] = {
 _DOMAIN_GUIDANCE: dict[str, tuple[str, str, bool | None, bool]] = {
     "authorization_ambiguous": (
         "Restriction meaning is unresolved, so the request was not authorized for execution.",
-        "Preserve every restriction and ask the authorizing person to resolve it explicitly in structured scope fields.",
+        "Keep the authorization statement unchanged. Represent each prohibition in scope.excluded_targets, scope.excluded_operations or scope.excluded_conditions and limit each target's operations; then set scope.restriction_resolution to represented_by_structured_scope. Ask the authorizing person when a restriction cannot be represented.",
         False,
         True,
     ),
@@ -140,9 +140,15 @@ _DOMAIN_GUIDANCE: dict[str, tuple[str, str, bool | None, bool]] = {
     ),
     "authorization_unknown_target": (
         "The target is outside the session's authorized scope.",
-        "Use a target from the saved scope or obtain explicit authorization before changing scope.",
+        "Use one of valid_references: a returned canonical target ID or its exact authorized label. Component names are not targets; obtain explicit authorization before adding a target.",
         False,
         True,
+    ),
+    "authorization_ambiguous_target": (
+        "The target reference matches more than one authorized target.",
+        "Use one canonical target ID from valid_references; BugAtlas does not guess between targets.",
+        False,
+        False,
     ),
     "authorization_prohibited": (
         "The requested operation is explicitly excluded by the session scope.",
@@ -683,7 +689,8 @@ def domain_diagnostic(error: SessionError, *, tool: str) -> dict[str, Any]:
             if error.code
             in {"authorization_ambiguous", "authorization_conflict", "invalid_scope"}
             else "request.observations.target"
-            if error.code == "authorization_unknown_target"
+            if error.code
+            in {"authorization_unknown_target", "authorization_ambiguous_target"}
             else "request.observations.operation"
             if error.code in {"authorization_prohibited", "authorization_operation"}
             else "request.discovery"
@@ -753,6 +760,8 @@ def domain_diagnostic(error: SessionError, *, tool: str) -> dict[str, Any]:
         result["expected_revision"] = error.expected_revision
     if error.current_revision is not None:
         result["current_revision"] = error.current_revision
+    if error.valid_references:
+        result["valid_references"] = list(error.valid_references)
     if operator or error.code.startswith("authorization_"):
         result["requires_operator"] = True
     return result
