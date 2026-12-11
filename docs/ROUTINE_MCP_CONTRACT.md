@@ -78,8 +78,10 @@ derives an idempotency key from the tool, the session and the payload.
     - the leading verb of a key, such as `purge_records` for "purge".
   - A prohibition that names an allowed component, condition or target is also a
     conflict.
-  - A prohibition that names an operation may name at most one allowed target, its
-    object ("Do not delete invoices"). Naming a second allowed target, component or
+  - A prohibition that names an operation may name at most one allowed target, as
+    the operation's object ("Do not delete invoices") or the clause's subject
+    ("Invoices must not be deleted"). A target reached by another verb ("Never delete
+    or open the Billing page"), a second allowed target, or an allowed component or
     condition is a conflict or `restriction_unverifiable`. Words that name nothing in
     the allow-list ("in production") are accepted, because excluding the operation
     everywhere is at least as strict.

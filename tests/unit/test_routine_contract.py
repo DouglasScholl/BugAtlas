@@ -969,3 +969,56 @@ def test_named_operation_with_unscoped_qualifier_is_accepted():
         )
     )
     assert "delete" in result.excluded_operations
+
+
+BILLING_ONLY = [_only("Billing page", "data_table", ["read"])]
+
+
+@pytest.mark.parametrize(
+    ("statement", "targets", "restriction"),
+    [
+        (
+            "Test billing. Never delete or open the Billing page.",
+            BILLING_ONLY,
+            {"text": "Never delete or open the Billing page"},
+        ),
+        (
+            "Test. Never delete anything or touch the Billing page.",
+            [_only("Orders", "form", ["update", "read"]), *BILLING_ONLY],
+            {"text": "Never delete anything or touch the Billing page"},
+        ),
+        (
+            "Test admin. Do not delete invoices or open the Admin area.",
+            [_only("Admin area", "form", ["read"])],
+            {"text": "Do not delete invoices or open the Admin area"},
+        ),
+        (
+            "Test. Do not delete invoices, the Admin area.",
+            [_only("Orders", "form", ["read"]), _only("Admin area", "form", ["read"])],
+            {"text": "Do not delete invoices, the Admin area"},
+        ),
+        (
+            "Test admin. Do not delete invoices or open the Admin area.",
+            [_only("Admin area", "form", ["read"])],
+            {
+                "text": "Do not delete invoices or open the Admin area",
+                "excluded_targets": ["admin area"],
+            },
+        ),
+    ],
+)
+def test_target_must_be_the_named_operation_object(statement, targets, restriction):
+    with pytest.raises(SessionError) as error:
+        build_scope(scope(statement, targets, [restriction]))
+    assert error.value.code == "restriction_conflict"
+
+
+def test_target_as_subject_of_a_prohibition_is_accepted():
+    result, _ = build_scope(
+        scope(
+            "Test invoices. Invoices must not be deleted.",
+            [_only("Invoices", "form", ["update"])],
+            [{"text": "Invoices must not be deleted"}],
+        )
+    )
+    assert "delete" in result.excluded_operations

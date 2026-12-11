@@ -617,6 +617,28 @@ def _check_limiting(
     )
 
 
+def _is_object(text: str, label: str) -> bool:
+    """The target is the named operation's object or the clause's subject.
+
+    "Do not delete invoices" and "Invoices must not be deleted" qualify;
+    "Never delete or open the Billing page" does not.
+    """
+    tokens = [word for word in words(text) if word not in _STOP]
+    target = label.split()
+    for index in range(len(tokens) - len(target) + 1):
+        if tokens[index : index + len(target)] != target:
+            continue
+        before = tokens[index - 1] if index else None
+        after = (
+            tokens[index + len(target)] if index + len(target) < len(tokens) else None
+        )
+        if before is not None and lexicon(before) is not None:
+            return True
+        if (before is None or before in _CUE_WORDS) and after in _CUE_WORDS:
+            return True
+    return False
+
+
 def _declared_words(declarations: Iterable[Declaration]) -> set[str]:
     return {
         stem(word)
@@ -673,8 +695,14 @@ def _check_prohibitive(
             )
         for label, target_id in scope.target_labels.items():
             if target_id in objects:
+                if not _is_object(phrase.text, label):
+                    # "Never delete or open the Billing page" also forbids
+                    # opening the target, which excluding delete does not cover.
+                    return (
+                        "restriction_conflict",
+                        f"This restriction prohibits more than the named operation on the target {target_id}, which the structured scope allows. Remove the target or ask the authorizing person.",
+                    )
                 rest -= {stem(word) for word in label.split()}
-        rest -= _declared_words(declarations)
         if rest & _known_words(scope):
             return (
                 "restriction_conflict",
