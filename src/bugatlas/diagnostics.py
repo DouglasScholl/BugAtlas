@@ -846,6 +846,7 @@ _AUTHORIZATION_CODES = frozenset(
 )
 _INTEGRITY_CODES = frozenset(
     {
+        "partial_response",
         "revision_conflict",
         "request_conflict",
         "evidence_surface_mismatch",
@@ -885,6 +886,7 @@ def rejection_class(code: str) -> str:
 
 
 _ROUTINE_FIX = {
+    "partial_response": "The write is saved. Replay the identical request (same arguments) to read its result; do not change the payload, or the work is recorded twice.",
     "restriction_undeclared": 'Add the clause to scope.restrictions with the exclusions it implies, e.g. {"text": "Do not delete invoices", "excluded_operations": ["delete"]}. If it cannot be represented, ask the operator.',
     "restriction_conflict": "Remove the prohibited item from scope.targets[].allow, or ask the operator which one applies. BugAtlas does not choose.",
     "restriction_unverifiable": "Ask the operator to restate the limit as allowed targets and operations, or as an excluded operation, target or condition.",
@@ -917,7 +919,7 @@ def routine_diagnostic(error: SessionError, *, tool: str) -> dict[str, Any]:
         "field": error.field or "",
         "detail": str(error)[:600],
         "fix": _ROUTINE_FIX.get(error.code, suggestion)[:400],
-        "retryable": retryable,
+        "retryable": retryable or error.code == "partial_response",
         "state_changed": error.state_changed
         if error.state_changed is not None
         else False,

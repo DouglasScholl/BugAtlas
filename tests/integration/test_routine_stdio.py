@@ -665,7 +665,7 @@ async def active_work(data: Path) -> None:
         assert pending["gaps"]["active"][0].startswith(investigation)
         assert state(data, session_id)[0] == registered["revision"] + 1
         closed = await routine.call(
-            "finish_exploration", {"session_id": session_id, "close_active": True}
+            "finish_exploration", {"session_id": session_id, "acknowledge_active": True}
         )
         assert closed["status"] == "completed_with_gaps"
         assert closed["gaps"]["active"]

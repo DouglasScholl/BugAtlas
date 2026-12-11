@@ -224,16 +224,50 @@ def _cue(clause: str, cues: Iterable[str]) -> str | None:
     return None
 
 
-def _english_no(clause: str) -> str | None:
-    """Treat English "no X" as a prohibition only when X reads as an action.
+_PORTUGUESE_MARKERS = frozenset(
+    {
+        "nao",
+        "de",
+        "da",
+        "das",
+        "dos",
+        "para",
+        "com",
+        "que",
+        "pode",
+        "em",
+        "um",
+        "uma",
+        "na",
+        "nas",
+        "nos",
+        "ao",
+        "aos",
+        "sem",
+        "apenas",
+        "somente",
+    }
+)
 
-    Portuguese "no" means "in the" ("no ambiente"), so a bare "no" is not a cue.
+
+def is_portuguese(text: str) -> bool:
+    """Lexical language hint: Portuguese function words make "no" an article."""
+    return bool(set(words(text)) & _PORTUGUESE_MARKERS)
+
+
+def _english_no(clause: str, portuguese: bool) -> str | None:
+    """Treat "no X" as a prohibition.
+
+    In an English statement any "no <word>" is a cue ("No admin area").
+    Portuguese "no" means "in the" ("no ambiente"), so there it is a cue only
+    when the next word reads as an action.
     """
     tokens = clause.split()
     for index, word in enumerate(tokens[:-1]):
         following = tokens[index + 1]
         if word == "no" and (
-            following in OPERATION_LEXICON
+            not portuguese
+            or following in OPERATION_LEXICON
             or following.endswith(("ing", "ion", "ions"))
             or following in {"changes", "emails", "exports", "imports", "payments"}
         ):
@@ -248,9 +282,9 @@ class Phrase:
     cue: str
 
 
-def _classify(clause: str) -> Phrase | None:
+def _classify(clause: str, portuguese: bool) -> Phrase | None:
     folded = fold(clause)
-    cue = _cue(folded, _PROHIBITIVE) or _english_no(folded)
+    cue = _cue(folded, _PROHIBITIVE) or _english_no(folded, portuguese)
     if cue is not None:
         return Phrase(clause, "prohibitive", cue)
     cue = _cue(folded, _LIMITING)
@@ -270,10 +304,11 @@ _CONJOINED = re.compile(
 def detect(statement: str) -> tuple[Phrase, ...]:
     """Split a statement into clauses and return those with restriction cues."""
     found: list[Phrase] = []
+    portuguese = is_portuguese(statement)
     for sentence in re.split(r"[.;:!?\n]+|,(?=\s)", statement):
         for raw in _CONJOINED.split(sentence):
             clause = raw.strip()
-            phrase = _classify(clause) if clause else None
+            phrase = _classify(clause, portuguese) if clause else None
             if phrase is not None:
                 found.append(phrase)
     return tuple(found)
@@ -318,6 +353,24 @@ class AllowedScope:
     operations: frozenset[str]
     target_labels: dict[str, str]  # folded label -> canonical target id
     targets: frozenset[str]
+    components: frozenset[str] = frozenset()
+    conditions: frozenset[str] = frozenset()
+
+
+def meanings(term: str) -> set[str]:
+    """A scope term plus the canonical operation its words denote, if any."""
+    folded = fold(term.replace("_", " "))
+    found = {term}
+    for candidate in (folded, folded.replace(" ", "")):
+        if candidate in OPERATION_LEXICON:
+            found.add(OPERATION_LEXICON[candidate])
+    return found
+
+
+def names(text: str, term: str) -> bool:
+    """The restriction text names the scope term as whole words."""
+    phrase = fold(term.replace("_", " "))
+    return bool(phrase) and f" {phrase} " in f" {fold(text)} "
 
 
 @dataclass
@@ -344,7 +397,7 @@ def _check_limiting(
     named = operation_terms(phrase.text)
     if named:
         limit = set(READ_ONLY_OPERATIONS) | named if "read" in named else set(named)
-        outside = sorted(scope.operations - limit)
+        outside = sorted(op for op in scope.operations if not meanings(op) & limit)
         if outside:
             return (
                 "restriction_conflict",
@@ -361,11 +414,7 @@ def _check_limiting(
                 "This restriction limits the targets, but the structured scope lists other targets. Remove them or ask the authorizing person.",
             )
         return None
-    if any(
-        item.excluded_operations or item.excluded_targets or item.excluded_conditions
-        for item in declarations
-    ):
-        return None
+    # An unrelated exclusion never proves that a limit is represented.
     return (
         "restriction_unverifiable",
         "BugAtlas cannot relate this limit to an operation or target of the structured scope. Ask the authorizing person to restate it as allowed targets and operations.",
@@ -380,7 +429,9 @@ def _check_prohibitive(
     added: set[str],
 ) -> tuple[str, str] | None:
     named = operation_terms(phrase.text)
-    conflicting = sorted(named & scope.operations)
+    conflicting = sorted(
+        op for op in scope.operations if meanings(op) & named or names(phrase.text, op)
+    )
     if conflicting:
         return (
             "restriction_conflict",
@@ -393,6 +444,32 @@ def _check_prohibitive(
         for item in declarations
         for term in item.excluded_operations
     }
+    if named:
+        # Named operations are represented explicitly, whether or not the
+        # caller listed them; adding an exclusion only narrows the scope.
+        added |= named - declared_operations
+        return None
+    allowed_surfaces = sorted(
+        term
+        for term in (*scope.components, *scope.conditions)
+        if names(phrase.text, term)
+    )
+    if allowed_surfaces:
+        return (
+            "restriction_conflict",
+            "This restriction prohibits "
+            + ", ".join(allowed_surfaces[:6])
+            + ", which the structured scope allows. Remove it from the scope or ask the authorizing person.",
+        )
+    subject = content_words(phrase.text)
+    for label, target_id in scope.target_labels.items():
+        if names(phrase.text, label):
+            subject -= set(label.split())
+            if not subject:
+                return (
+                    "restriction_conflict",
+                    f"This restriction prohibits the target {target_id}, which the structured scope allows. Remove the target or ask the authorizing person.",
+                )
     declared_terms = [
         term
         for item in declarations
@@ -402,20 +479,29 @@ def _check_prohibitive(
             *item.excluded_conditions,
         )
     ]
-    if named:
-        # Named operations are represented explicitly, whether or not the
-        # caller listed them; adding an exclusion only narrows the scope.
-        added |= named - declared_operations
-        return None
-    subject = content_words(phrase.text)
     if any(content_words(term.replace("_", " ")) & subject for term in declared_terms):
-        return None
-    if _mentioned_targets(phrase.text, scope) and declared_terms:
         return None
     return (
         "restriction_unverifiable",
         "No declared exclusion names what this restriction prohibits. Add an excluded operation, target or condition using words from the restriction, or ask the authorizing person.",
     )
+
+
+def _misplaced(
+    declarations: tuple[Declaration, ...], scope: AllowedScope
+) -> str | None:
+    """An exclusion that names an allowed component or target leaves it allowed."""
+    for item in declarations:
+        for term in (*item.excluded_targets, *item.excluded_conditions):
+            folded = fold(term.replace("_", " "))
+            if any(
+                folded == fold(component.replace("_", " "))
+                for component in scope.components
+            ):
+                return item.text
+            if term in item.excluded_conditions and folded in scope.target_labels:
+                return item.text
+    return None
 
 
 def assess(
@@ -442,6 +528,14 @@ def assess(
                 "Copy each declared restriction text from scope.statement verbatim.",
             )
             return result
+    misplaced = _misplaced(declarations, scope)
+    if misplaced is not None:
+        result.problem = (
+            "restriction_conflict",
+            misplaced,
+            "An excluded target or condition names an allowed component or target, which would stay allowed. Remove it from the allowed scope or ask the authorizing person.",
+        )
+        return result
     for phrase in phrases:
         covering = [item for item in declarations if covers(item.text, phrase.text)]
         if not covering:

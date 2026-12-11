@@ -38,6 +38,8 @@ _SCHEMA = (
     )""",
     """CREATE TRIGGER immutable_offer BEFORE UPDATE ON offers
     BEGIN SELECT RAISE(ABORT, 'offers are append-only'); END""",
+    """CREATE TRIGGER retained_offer BEFORE DELETE ON offers
+    BEGIN SELECT RAISE(ABORT, 'offers are append-only'); END""",
 )
 
 

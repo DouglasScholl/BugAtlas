@@ -12,7 +12,7 @@ import hashlib
 import json
 import sqlite3
 from collections.abc import Callable, Iterator
-from contextlib import contextmanager
+from contextlib import contextmanager, nullcontext
 from datetime import datetime
 from functools import cache
 from typing import Any
@@ -76,6 +76,7 @@ from .sessions.models import (
     Evidence,
     FindingReport,
     HypothesisSource,
+    Investigation,
     InvestigationOutcome,
     InvestigationSpec,
     PlannedVariation,
@@ -106,7 +107,7 @@ from .sessions.references import (
     canonical_term,
     reference_collisions,
 )
-from .sessions.service import RoutineChange, SessionService
+from .sessions.service import RoutineChange, SessionService, discovery_grounding
 from .sessions.store import SessionError
 from .telemetry import TelemetryStore
 
@@ -318,6 +319,11 @@ def _bound_labels(
     return owners
 
 
+def _concrete(bound: set[tuple[str | None, str | None]]) -> set[str]:
+    """Targets a label is bound to; untargeted notes bind it to nothing."""
+    return {target for target, _ in bound if target is not None}
+
+
 def check_observation_labels(
     bundle: SessionExport, drafts: tuple[ObservationDraft, ...], field: str
 ) -> None:
@@ -327,8 +333,8 @@ def check_observation_labels(
         if draft.target is None:
             continue
         for handle in draft.evidence:
-            targets = {target for target, _ in owners.get(handle, set())}
-            if targets and None not in targets and draft.target not in targets:
+            targets = _concrete(owners.get(handle, set()))
+            if targets and draft.target not in targets:
                 raise SessionError(
                     "evidence_surface_mismatch",
                     "This evidence label is already attached to another target.",
@@ -356,20 +362,31 @@ def evidence_status(
     allowed: set[tuple[str | None, str | None]],
     field: str | None = None,
 ) -> str:
-    """associated, unverified or missing; reject a handle bound elsewhere."""
+    """Association of cited labels with the outcome's surfaces.
+
+    ``missing``: no evidence cited. ``unverified``: a cited label is not
+    attached to any saved targeted observation. ``associated``: every label is
+    attached to a saved observation on an allowed (target, component) surface,
+    or on the same target without a component. A label attached only to other
+    surfaces is rejected. Untargeted notes never bind a label, and content is
+    never inspected.
+    """
     if not handles:
         return "missing"
     status = "associated"
+    targets = {target for target, _ in allowed if target is not None}
     for index, handle in enumerate(handles):
-        bound = owners.get(handle)
+        bound = {
+            (target, component)
+            for target, component in owners.get(handle, set())
+            if target is not None
+        }
         if not bound:
             status = "unverified"
             continue
-        if bound & allowed or (None, None) in bound:
-            continue
-        targets = {target for target, _ in allowed}
-        if any(target is None for target, _ in bound) and any(
-            target in targets for target, _ in bound
+        if any(
+            pair in allowed or (pair[1] is None and pair[0] in targets)
+            for pair in bound
         ):
             continue
         if field is not None:
@@ -448,6 +465,8 @@ def build_scope(scope: Scope) -> tuple[SessionScope, tuple[str, ...]]:
         operations=frozenset(op for target in targets for op in target.operations),
         target_labels={fold(target.label): target.id for target in targets},
         targets=frozenset(target.id for target in targets),
+        components=frozenset(c for target in targets for c in target.components),
+        conditions=frozenset(c for target in targets for c in target.conditions),
     )
     result = assess(scope.statement, declarations, allowed, operation_map)
     if result.problem is not None:
@@ -700,6 +719,19 @@ def register_routine_tools(
                     }
                 )
             ) from None
+
+    @contextmanager
+    def after_commit(revision: int) -> Iterator[None]:
+        """A failure after a committed write must not read as 'nothing changed'."""
+        try:
+            yield
+        except Exception as error:
+            raise SessionError(
+                "partial_response",
+                f"The write committed at revision {revision}; a later step failed. Replay the identical request to read its result.",
+                state_changed=True,
+                current_revision=revision,
+            ) from error
 
     def shortlist(
         sessions: SessionService,
@@ -983,34 +1015,35 @@ def register_routine_tools(
                 restrictions_assessed=True,
                 session_id=new_id,
             )
-            replayed = previous is not None
-            summary = sessions.show(receipt.session_id)
-            if summary.status == "created":
-                sessions.change_status(
-                    receipt.session_id,
-                    StatusChange(
-                        expected_revision=summary.revision,
-                        request_id=f"{key[:88]}-activate",
-                        status="active",
-                        rationale="Begin the explicitly authorized exploration.",
+            with after_commit(receipt.revision):
+                replayed = previous is not None
+                summary = sessions.show(receipt.session_id)
+                if summary.status == "created":
+                    sessions.change_status(
+                        receipt.session_id,
+                        StatusChange(
+                            expected_revision=summary.revision,
+                            request_id=f"{key[:88]}-activate",
+                            status="active",
+                            rationale="Begin the explicitly authorized exploration.",
+                        ),
+                    )
+                bundle = sessions.snapshot(receipt.session_id)
+                manifest = bundle.session.authorization_manifest
+                return StartResult(
+                    session_id=receipt.session_id,
+                    revision=bundle.session.revision,
+                    status=bundle.session.status,
+                    replayed=replayed,
+                    targets={t.label: t.id for t in bundle.session.scope.targets},
+                    authorization=authorization_view(
+                        bundle.session.scope,
+                        manifest.digest if manifest else None,
+                        len(scope.restrictions),
+                        detected,
                     ),
+                    next="Observe the authorized targets, then send observations to explore_next for candidates.",
                 )
-            bundle = sessions.snapshot(receipt.session_id)
-            manifest = bundle.session.authorization_manifest
-            return StartResult(
-                session_id=receipt.session_id,
-                revision=bundle.session.revision,
-                status=bundle.session.status,
-                replayed=replayed,
-                targets={t.label: t.id for t in bundle.session.scope.targets},
-                authorization=authorization_view(
-                    bundle.session.scope,
-                    manifest.digest if manifest else None,
-                    len(scope.restrictions),
-                    detected,
-                ),
-                next="Observe the authorized targets, then send observations to explore_next for candidates.",
-            )
 
     @app.tool(annotations=WRITE)
     def explore_next(
@@ -1062,34 +1095,35 @@ def register_routine_tools(
                     current_revision=current,
                     state_changed=False,
                 )
-            picked, deferred, bundle, stop = shortlist(
-                sessions,
-                session_id,
-                focus=focus,
-                limit=limit,
-                exclude=exclude,
-                detail=detail,
-            )
-            if detail and not picked:
-                raise SessionError(
-                    "candidate_unknown",
-                    "No current anchored candidate has this ID; request a fresh shortlist.",
-                    field="detail",
+            with after_commit(current) if saved is not None else nullcontext():
+                picked, deferred, bundle, stop = shortlist(
+                    sessions,
+                    session_id,
+                    focus=focus,
+                    limit=limit,
+                    exclude=exclude,
+                    detail=detail,
                 )
-            offer(session_id, bundle.session.revision, picked)
-            multi = len(bundle.session.scope.targets) > 1
-            return ExploreResult(
-                revision=bundle.session.revision,
-                replayed=replayed,
-                saved=saved,
-                candidates=()
-                if detail
-                else tuple(brief(c, s, multi) for c, s in picked),
-                detail=detail_of(*picked[0], multi) if detail else None,
-                deferred=deferred,
-                budget=budget_view(bundle, sessions.clock()),
-                stop=stop,
-            )
+                if detail and not picked:
+                    raise SessionError(
+                        "candidate_unknown",
+                        "No current anchored candidate has this ID; request a fresh shortlist.",
+                        field="detail",
+                    )
+                offer(session_id, bundle.session.revision, picked)
+                multi = len(bundle.session.scope.targets) > 1
+                return ExploreResult(
+                    revision=bundle.session.revision,
+                    replayed=replayed,
+                    saved=saved,
+                    candidates=()
+                    if detail
+                    else tuple(brief(c, s, multi) for c, s in picked),
+                    detail=detail_of(*picked[0], multi) if detail else None,
+                    deferred=deferred,
+                    budget=budget_view(bundle, sessions.clock()),
+                    stop=stop,
+                )
 
     @app.tool(annotations=WRITE)
     def record_outcomes(
@@ -1225,6 +1259,10 @@ def register_routine_tools(
                                 "This discovery surface is outside the saved authorization.",
                                 field=f"{field}.discovery",
                             )
+                        # The cited observations must lie on the declared surface.
+                        discovery_grounding(
+                            bundle, cited, (), f"{field}.discovery", surface
+                        )
                         allowed = surface_set(bundle, surface, cited)
                     evidence_status(owners, handles, allowed, field)
                     finding = None
@@ -1306,99 +1344,102 @@ def register_routine_tools(
             receipt, replayed = sessions.routine_write(
                 session_id, key, payload, revision, "outcomes_recorded", apply
             )
-            bundle = sessions.snapshot(session_id)
-            owners = _bound_labels(bundle)
-            by_id = {item.id: item for item in bundle.investigations}
-            recorded: list[Recorded] = []
-            new_offers: list[tuple[InvestigationCandidate, Surface]] = []
-            for index, (item, investigation_id) in enumerate(
-                zip(outcomes, receipt.investigation_ids, strict=False)
-            ):
-                record = by_id[investigation_id]
-                candidate_id = record.spec.source.hypothesis_id
-                attempts = sorted(
-                    (
-                        r
-                        for r in bundle.investigations
-                        if candidate_id and candidate_id in r.candidate_ids
-                    ),
-                    key=lambda r: (r.created_at, r.id),
-                )
-                attempt = next(
-                    (n + 1 for n, r in enumerate(attempts) if r.id == record.id), 1
-                )
-                follow = None
-                if record.outcome == "suspected_defect" and index in offers:
-                    original = InvestigationCandidate.model_validate(
-                        offers[index]["candidate"]
+            with after_commit(receipt.revision):
+                bundle = sessions.snapshot(session_id)
+                owners = _bound_labels(bundle)
+                by_id = {item.id: item for item in bundle.investigations}
+                recorded: list[Recorded] = []
+                new_offers: list[tuple[InvestigationCandidate, Surface]] = []
+                for index, (item, investigation_id) in enumerate(
+                    zip(outcomes, receipt.investigation_ids, strict=False)
+                ):
+                    record = by_id[investigation_id]
+                    candidate_id = record.spec.source.hypothesis_id
+                    attempts = sorted(
+                        (
+                            r
+                            for r in bundle.investigations
+                            if candidate_id and candidate_id in r.candidate_ids
+                        ),
+                        key=lambda r: (r.created_at, r.id),
                     )
-                    history = tuple(
-                        r
-                        for r in bundle.investigations
-                        if original.id in r.candidate_ids
-                        or r.spec.parent_candidate_id == original.id
+                    attempt = next(
+                        (n + 1 for n, r in enumerate(attempts) if r.id == record.id), 1
                     )
-                    adapted = _adapt_candidate(original, history, bundle)
-                    if adapted is not None:
-                        surface = Surface.model_validate(offers[index]["surface"])
-                        new_offers.append((adapted, surface))
-                        follow = brief(
-                            adapted, surface, len(bundle.session.scope.targets) > 1
+                    follow = None
+                    if record.outcome == "suspected_defect" and index in offers:
+                        original = InvestigationCandidate.model_validate(
+                            offers[index]["candidate"]
                         )
-                handles = tuple(note.reference for note in record.evidence)
-                cited = (
-                    record.spec.spontaneous_discovery.observation_ids
-                    if record.spec.spontaneous_discovery
-                    else InvestigationCandidate.model_validate(
-                        offers[index]["candidate"]
-                    ).observation_ids
-                    if index in offers
-                    else ()
-                )
-                status = evidence_status(
-                    owners, handles, surface_set(bundle, record.surface, cited)
-                )
-                finding = next(
-                    (
-                        f.id
-                        for f in bundle.findings
-                        if f.investigation_id == record.id
-                        and f.id in receipt.finding_ids
-                    ),
-                    None,
-                )
-                recorded.append(
-                    Recorded(
-                        candidate=item.candidate,
-                        investigation=record.id,
-                        attempt=attempt,
-                        outcome=record.outcome or record.status,
-                        evidence=status,  # type: ignore[arg-type]
-                        finding=finding,
-                        follow_up=follow,
+                        history = tuple(
+                            r
+                            for r in bundle.investigations
+                            if original.id in r.candidate_ids
+                            or r.spec.parent_candidate_id == original.id
+                        )
+                        adapted = _adapt_candidate(original, history, bundle)
+                        if adapted is not None:
+                            surface = Surface.model_validate(offers[index]["surface"])
+                            new_offers.append((adapted, surface))
+                            follow = brief(
+                                adapted, surface, len(bundle.session.scope.targets) > 1
+                            )
+                    handles = tuple(note.reference for note in record.evidence)
+                    cited = (
+                        record.spec.spontaneous_discovery.observation_ids
+                        if record.spec.spontaneous_discovery
+                        else InvestigationCandidate.model_validate(
+                            offers[index]["candidate"]
+                        ).observation_ids
+                        if index in offers
+                        else ()
                     )
+                    status = evidence_status(
+                        owners, handles, surface_set(bundle, record.surface, cited)
+                    )
+                    finding = next(
+                        (
+                            f.id
+                            for f in bundle.findings
+                            if f.investigation_id == record.id
+                            and f.id in receipt.finding_ids
+                        ),
+                        None,
+                    )
+                    recorded.append(
+                        Recorded(
+                            candidate=item.candidate,
+                            investigation=record.id,
+                            attempt=attempt,
+                            outcome=record.outcome or record.status,
+                            evidence=status,  # type: ignore[arg-type]
+                            finding=finding,
+                            follow_up=follow,
+                        )
+                    )
+                if new_offers:
+                    offer(session_id, bundle.session.revision, new_offers)
+                budget = budget_for(bundle, sessions.clock())
+                declared = bundle.session.budget.investigations
+                return RecordResult(
+                    revision=receipt.revision,
+                    replayed=replayed,
+                    current_revision=bundle.session.revision if replayed else None,
+                    recorded=tuple(recorded),
+                    over_budget=bool(
+                        declared and budget.investigations.used > declared
+                    ),
+                    note=EVIDENCE_NOTE,
                 )
-            if new_offers:
-                offer(session_id, bundle.session.revision, new_offers)
-            budget = budget_for(bundle, sessions.clock())
-            declared = bundle.session.budget.investigations
-            return RecordResult(
-                revision=receipt.revision,
-                replayed=replayed,
-                current_revision=bundle.session.revision if replayed else None,
-                recorded=tuple(recorded),
-                over_budget=bool(declared and budget.investigations.used > declared),
-                note=EVIDENCE_NOTE,
-            )
 
     @app.tool(annotations=WRITE)
     def finish_exploration(
         session_id: SessionRef,
         summary: Short | None = None,
         revision: Revision | None = None,
-        close_active: bool = False,
+        acknowledge_active: bool = False,
     ) -> FinishResult:
-        """Complete the session and report gaps. Active investigations of another writer block completion unless close_active is true."""
+        """Complete the session and report gaps. Planned or in-progress work blocks completion unless acknowledge_active is true; it then stays open and is reported as a gap, not closed."""
         with configured("finish_exploration") as sessions:
             for _ in range(3):
                 bundle = sessions.validate(session_id)
@@ -1420,7 +1461,7 @@ def register_routine_tools(
                     for item in bundle.investigations
                     if item.status in {"planned", "in_progress"}
                 )
-                if header.status in TERMINAL or (active and not close_active):
+                if header.status in TERMINAL or (active and not acknowledge_active):
                     break
                 try:
                     sessions.change_status(
@@ -1441,14 +1482,14 @@ def register_routine_tools(
                     continue
                 bundle = sessions.validate(session_id)
                 break
-            return finish_report(sessions, offer_store(), bundle, close_active)
+            return finish_report(sessions, offer_store(), bundle, acknowledge_active)
 
 
 def finish_report(
     sessions: SessionService,
     store: OfferStore,
     bundle: SessionExport,
-    close_active: bool,
+    acknowledge_active: bool,
 ) -> FinishResult:
     header = bundle.session
     counts: dict[str, int] = {}
@@ -1461,15 +1502,25 @@ def finish_report(
         if item.status in {"planned", "in_progress"}
     )
     blocked = tuple(item for item in bundle.investigations if item.status == "blocked")
+
+    def resolves(other: Investigation, item: Investigation) -> bool:
+        """A follow-up result, or a later confirmation of the same candidate."""
+        if other.id == item.id:
+            return False
+        shared = set(other.candidate_ids) & set(item.candidate_ids)
+        if shared:
+            return other.outcome == "confirmed_defect"
+        parent = other.spec.parent_candidate_id
+        return bool(
+            parent in item.candidate_ids
+            and other.outcome in {"confirmed_defect", "passed"}
+        )
+
     suspected = tuple(
         item
         for item in bundle.investigations
         if item.outcome == "suspected_defect"
-        and not any(
-            other.spec.parent_candidate_id in item.candidate_ids
-            and other.outcome in {"confirmed_defect", "passed"}
-            for other in bundle.investigations
-        )
+        and not any(resolves(other, item) for other in bundle.investigations)
     )
     executed_ids = {cid for item in bundle.investigations for cid in item.candidate_ids}
     offered = set(store.offered_ids(header.id))
@@ -1481,13 +1532,17 @@ def finish_report(
     for item in bundle.investigations:
         if item.status != "finished":
             continue
-        allowed = surface_set(
-            bundle,
-            item.surface,
-            item.spec.spontaneous_discovery.observation_ids
-            if item.spec.spontaneous_discovery
-            else (),
-        )
+        cited: tuple[str, ...] = ()
+        if item.spec.spontaneous_discovery:
+            cited = item.spec.spontaneous_discovery.observation_ids
+        elif item.spec.source.hypothesis_id:
+            # Same surfaces record_outcomes used: the offered candidate's citations.
+            found = store.latest(header.id, item.spec.source.hypothesis_id)
+            if found is not None:
+                cited = InvestigationCandidate.model_validate(
+                    found.document["candidate"]
+                ).observation_ids
+        allowed = surface_set(bundle, item.surface, cited)
         evidence[
             evidence_status(owners, tuple(n.reference for n in item.evidence), allowed)
         ] += 1

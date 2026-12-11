@@ -413,6 +413,18 @@ def test_evidence_status_terms():
         evidence_status(owners, ("h2",), allowed, "outcomes.0")
 
 
+def test_untargeted_notes_never_bind_a_label_to_every_surface():
+    # A label first saved on an untargeted note, then on two targets.
+    owners = {"h": {(None, None), ("faturas", "form"), ("clientes", "form")}}
+    assert evidence_status(owners, ("h",), {("faturas", "form")}) == "associated"
+    only_note = {"h": {(None, None)}}
+    assert evidence_status(only_note, ("h",), {("faturas", "form")}) == "unverified"
+    elsewhere = {"h": {(None, None), ("clientes", "form")}}
+    with pytest.raises(SessionError) as error:
+        evidence_status(elsewhere, ("h",), {("faturas", "form")}, "outcomes.0")
+    assert error.value.code == "evidence_surface_mismatch"
+
+
 def test_request_keys_and_session_ids_are_stable():
     assert request_key("x", SESSION, {"a": 1}) == request_key("x", SESSION, {"a": 1})
     assert request_key("x", SESSION, {"a": 1}) != request_key("x", SESSION, {"a": 2})
@@ -489,6 +501,11 @@ def test_offers_are_versioned_and_immutable(tmp_path):
         pytest.raises(sqlite3.DatabaseError),
     ):
         db.execute("UPDATE offers SET document='{}'")
+    with (
+        sqlite3.connect(tmp_path / "offers.sqlite3") as db,
+        pytest.raises(sqlite3.DatabaseError),
+    ):
+        db.execute("DELETE FROM offers")
 
 
 def test_offer_cache_refuses_foreign_databases(tmp_path):
@@ -497,3 +514,119 @@ def test_offer_cache_refuses_foreign_databases(tmp_path):
         db.execute("CREATE TABLE t (x)")
     with pytest.raises(SessionError):
         OfferStore(path)
+
+
+# ------------------------------------------- review regressions (fail-closed)
+
+
+@pytest.mark.parametrize(
+    ("statement", "targets", "restriction", "code"),
+    [
+        (
+            "Test the app. Do not test Faturas.",
+            [INVOICES],
+            {"text": "Do not test Faturas", "excluded_conditions": ["foo"]},
+            "restriction_conflict",
+        ),
+        (
+            "Test billing. Do not touch billing settings.",
+            [
+                {
+                    "label": "Billing",
+                    "allow": [
+                        {"component": "billing_settings", "operations": ["save"]}
+                    ],
+                }
+            ],
+            {
+                "text": "Do not touch billing settings",
+                "excluded_conditions": ["billing settings"],
+            },
+            "restriction_conflict",
+        ),
+        (
+            "Test Faturas. Only use tenant ACME.",
+            [INVOICES],
+            {"text": "Only use tenant ACME", "excluded_conditions": ["foo"]},
+            "restriction_unverifiable",
+        ),
+        (
+            "Teste o pagamento. Use somente o cartão de teste 4111.",
+            [INVOICES],
+            {
+                "text": "Use somente o cartão de teste 4111",
+                "excluded_conditions": ["foo"],
+            },
+            "restriction_unverifiable",
+        ),
+        (
+            "Test invoices. Do not remove invoices.",
+            [
+                {
+                    "label": "Faturas",
+                    "allow": [{"component": "form", "operations": ["remove", "read"]}],
+                }
+            ],
+            {"text": "Do not remove invoices", "excluded_operations": ["delete"]},
+            "restriction_conflict",
+        ),
+        (
+            "Teste faturas. Não apague faturas.",
+            [
+                {
+                    "label": "Faturas",
+                    "allow": [{"component": "form", "operations": ["erase", "read"]}],
+                }
+            ],
+            {"text": "Não apague faturas", "excluded_operations": ["delete"]},
+            "restriction_conflict",
+        ),
+        (
+            "Test Faturas. No admin area.",
+            [INVOICES],
+            {"text": "No admin area", "excluded_conditions": ["foo"]},
+            "restriction_unverifiable",
+        ),
+    ],
+)
+def test_unrelated_exclusions_never_prove_a_restriction(
+    statement, targets, restriction, code
+):
+    with pytest.raises(SessionError) as error:
+        build_scope(scope(statement, targets, [restriction]))
+    assert error.value.code == code
+
+
+def test_english_bare_no_is_a_restriction_cue():
+    for statement in ("Test Faturas. No admin area.", "Test checkout; no real cards."):
+        with pytest.raises(SessionError) as error:
+            build_scope(scope(statement, [INVOICES]))
+        assert error.value.code == "restriction_undeclared"
+
+
+def test_relevant_exclusion_still_represents_a_restriction():
+    result, _ = build_scope(
+        scope(
+            "Test Faturas. No admin area.",
+            [INVOICES],
+            [{"text": "No admin area", "excluded_targets": ["admin area"]}],
+        )
+    )
+    assert len(result.excluded_targets) == 1
+
+
+def test_component_declared_as_condition_is_rejected():
+    with pytest.raises(SessionError) as error:
+        build_scope(
+            scope(
+                "Test Faturas. Never use the form wizard.",
+                [INVOICES],
+                [
+                    {
+                        "text": "Never use the form wizard",
+                        "excluded_conditions": ["form"],
+                    }
+                ],
+            )
+        )
+    assert error.value.code == "restriction_conflict"
