@@ -15,9 +15,9 @@ For an ordinary multi-step exploration, use four high-level tools:
 opportunity may be registered and started even when `observations` is omitted or null.
 Set `register_candidates: false` to request suggestions or details without registration.
 Omitted and null observations both skip the observation write; an empty batch is invalid.
-A non-null batch needs 1–30 observations, `expected_revision`, and `request_id`. The ID
-is only for observation writes and must be omitted when there is no batch. An optional
-revision without a batch is checked before planning. For batch writes, the idempotency
+A non-null batch needs 1–30 observations, `expected_revision`, and `request_id`. On a
+call without a batch, `request_id` is optional and ignored. An optional revision without
+a batch is checked before planning. For batch writes, the idempotency
 ledger is checked before revision validity, so retry an uncertain write exactly with its
 original request ID and payload. `focus` affects planning, and
 `remaining_budget` defaults to three shortlisted candidates; omit it for
@@ -34,10 +34,11 @@ safe action. A detail request returns the full candidate even if the compact pro
 is supplied. Omit the profile to retain the standard result for existing clients.
 
 For a spontaneous inconsistency with no planner candidate, first save the observation
-and retain its stable ID. Submit `explore_next.discovery` in a later call with that ID,
-the exact authorized target/component/operation/condition, expected behavior and source,
-actual behavior, evidence handles already attached to the cited observation,
-confidence, uncertainty, and a reproduction procedure. Include the current
+with its evidence handles and retain its stable ID. Submit `explore_next.discovery` in a
+later call with that ID, the exact authorized target/component/operation/condition,
+expected behavior and source, actual behavior, confidence, uncertainty, and a
+reproduction procedure. Omit `evidence` to reuse the handles already attached to the
+cited executed observations. Include the current
 `expected_revision` and stable `request_id`. The tool records a manual-source
 investigation with spontaneous provenance and starts it for validation. A retry of the
 same request returns the same investigation ID. Registration alone is not an outcome or
@@ -55,6 +56,24 @@ no-observation request using that latest revision. If it has advanced again, ref
 retry with the current revision.
 
 Read the live tool schemas when needed; they define exact field names, limits and enums. Do not query the catalog or inspect every schema by default. Do not use low-level tools to recreate a normal high-level workflow.
+
+## Routine observation
+
+One observation has one shape:
+
+```json
+{"kind":"feature","capability_status":"observed","subject":"Status filter narrows the visible rows","detail":"Only rows with the chosen status remained after applying the filter.","target":"target_0123456789ab","component":"data_table","operation":"filter","evidence":["list-shot-1"]}
+```
+
+`subject` is a required statement of at most 100 characters; put longer prose in
+`detail` (500). `target` is a `targets[].id` from `start_exploration` or the exact
+label; it may be omitted only when exactly one authorized target permits the component
+and operation, and BugAtlas then saves that target. `evidence` is a list of handle
+strings, never objects. Submit each fact once with everything known. Resubmitting the
+same observation with new handles, or with the target an earlier copy lacked, updates
+the saved observation instead of adding a duplicate; a changed subject or detail is a
+different observation. Never write placeholder or test observations to learn the
+contract: a rejected request writes nothing, and its diagnostic names the accepted fields.
 
 The published `start_exploration` schema keeps one typed request object and describes
 mode guidance in fields and examples. The SDK schema does not encode the cross-field
@@ -124,13 +143,25 @@ Resume and compare the saved authorization digest returned by start:
 
 State the target, allowed operations, environment, synthetic data, exclusions, and budget explicitly. Track browser interactions separately from BugAtlas administrative calls and estimated effort units. The planner cannot observe Playwright calls. Leave room to reproduce suspicious behavior.
 
-Report observations as compact batches in familiar terms. Distinguish descriptive observations, human-readable labels, canonical taxonomy, enumerated facts, hypotheses, unknowns, exclusions and persisted IDs. Provide confidence for inferred relationships. Taxonomy enums are visible in the schema; prose belongs in summary, questions or observations. Only deterministic, unambiguous aliases are normalized; unsupported fact keys are not silently coerced. Do not fill unknown fields with assumptions. Context-analysis provides a compact example batch when that skill is needed.
+Report observations as compact batches in familiar terms. Distinguish observed facts, stated requirements, inferences, hypotheses, unknowns and exclusions. Provide confidence for inferred relationships. Only deterministic, unambiguous aliases are normalized. Do not fill unknown fields with assumptions, and do not register the same context again through `update_session_context`: observations already carry it. Context-analysis provides a compact example batch when that skill is needed.
 
 ## Adaptation and output
 
 Evaluate recommendations for scope, grounding, impact, diversity, oracle, cross-feature relevance, unexplored conditions, and effort. Scores order candidates; they do not predict defect probability. If there are no ready candidates, use returned discovery suggestions or a grounded agent-defined investigation. Do not request hypotheses repeatedly with unchanged inputs.
 
 Passed outcomes cover executed conditions only. Suspicious outcomes call for focused reproduction. Blocked work needs a changed prerequisite. Use new observations and outcomes to select the next experiment. Batch outcomes and retain exact variation identities when available. Candidate responses say whether an item is a suggestion, conditional, ready to register, registered, and `outcome_eligible`. Send outcomes only for candidates whose response says `outcome_eligible: true`; prefer the returned `investigation_id`. A ready but unregistered candidate needs observations grounded in one already authorized opportunity, then another `explore_next` call. Never invent a persisted investigation.
+
+## Evidence that supports the outcome
+
+Cite in an outcome only the handles whose artifacts show the asserted result on the
+investigated surface. Prefer handles already saved on that surface's observations. For a
+transition such as loading to loaded, cite an artifact of each asserted state; a final
+state alone does not show the transition, so report what it does show or use
+`inconclusive`. A `passed` outcome without supporting evidence must say so in its
+observations and confidence. BugAtlas rejects a handle that saved observations attach
+only to another target (`evidence_surface_mismatch`). It accepts a handle attached to no
+observation as opaque and never inspects artifact contents, so the factual support is
+the agent's responsibility.
 
 For a confirmed finding, copy the exact saved `oracle_source` from the candidate response or `detail_oracle_source`; provenance comparison is literal. Do not paraphrase or infer a source.
 
@@ -169,4 +200,4 @@ Use low-level session tools only when a specific supported need is missing from 
 | `get_session_checkpoint` | `session_id`, optional `known_revision` |
 | `generate_session_report` | `session_id`, optional `detail`, `limit`, `offset` |
 
-BugAtlas never drives the browser, verifies submitted evidence handles, or infers browser actions from MCP call counts.
+BugAtlas never drives the browser, opens evidence artifacts, or infers browser actions from MCP call counts. It checks only which saved observations an evidence handle is attached to.

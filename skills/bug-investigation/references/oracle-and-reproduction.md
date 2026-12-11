@@ -17,16 +17,13 @@ Confirm only when an applicable oracle is contradicted and evidence is sufficien
 
 ## Rejected calls
 
-- `invalid_arguments`: use the returned field path and correction guidance. Fix that field and retry once; rejected validation has no state effect.
-- Revision conflict: read the current checkpoint once, reconcile any new information, then use the current revision and a fresh request ID.
-- Uncertain delivery: replay the identical request with the original request ID.
-- Scope or authorization rejection: do not find another route to perform the same action. Record the block or ask for the needed authorization.
+Correct the field a diagnostic names and retry once; a rejected request writes nothing. After a revision conflict, refresh once and use a fresh request ID; replay an uncertain write unchanged with its original ID. Never route around a scope or authorization rejection: record the block or ask for authorization.
 
 Batch multiple actual results through `record_outcomes`. Do not create a finding for a merely unusual or undocumented behavior.
 
 When an inconsistency has no planner candidate, use the optional `discovery` field on
-`explore_next` after saving and retrieving the observation ID. Cite evidence handles
-already attached to that same-surface observation, name the expected behavior and its
+`explore_next` after saving the observation with its evidence handles. Cite its ID,
+omit `evidence` to reuse the handles already attached to it, name the expected behavior and its
 source, and keep uncertainty visible. The resulting investigation is only a validation
 path; it is not confirmation. Record the actual reproduction through `record_outcomes`
 and follow the same oracle and evidence checks as any other finding.

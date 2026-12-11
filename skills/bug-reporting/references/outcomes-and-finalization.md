@@ -24,7 +24,7 @@ This fictional `outcomes` payload reports one passed variation and one suspiciou
 }
 ```
 
-The enclosing `record_outcomes` request also needs the current `session_id`, `expected_revision`, and a fresh `request_id`. Every outcome requires one or more `observations`; `evidence` items are objects with `reference` and `observation`. `summary` is not an accepted field. Submit several outcomes together using the live schema. Include only variations that were executed, observed effort, genuine sanitized evidence handles, and new observations where useful. A successful write receipt confirms persistence, not correctness of the reported observation.
+The enclosing `record_outcomes` request also needs the current `session_id`, `expected_revision`, and a fresh `request_id`. Every outcome requires one or more `observations`; `evidence` items are objects with `reference` and `observation`. `summary` is not an accepted field. Submit several outcomes together using the live schema. Include only variations that were executed, observed effort, genuine sanitized evidence handles that show the asserted result on the investigated surface, and new observations where useful. A transition needs evidence of each asserted state. A handle attached only to another target's observations is rejected; for `completed_discovery`, omit `evidence` to reuse the handles attached to the cited observations. A successful write receipt confirms persistence, not correctness of the reported observation.
 
 ## Finish and coverage
 

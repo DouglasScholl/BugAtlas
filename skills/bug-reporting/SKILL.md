@@ -17,4 +17,4 @@ Load [outcome and finalization guidance](references/outcomes-and-finalization.md
 
 Include only sanitized technical evidence that was actually captured; label unavailable or uninspected signals explicitly. See [outcome and finalization guidance](references/outcomes-and-finalization.md).
 
-Batch outcomes with the latest revision. For inconclusive results, omit finding and describe the uncertainty in observations. Include a completed_discovery only for independently executed work with saved interaction evidence and at least one executed variation.
+For inconclusive results, omit finding and describe the uncertainty in observations. Cite only evidence that shows the asserted result on the investigated surface. Include a completed_discovery only for independently executed work with saved interaction evidence and at least one executed variation.
