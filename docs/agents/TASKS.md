@@ -694,4 +694,13 @@ Markdown lacks atomic claiming. Coordinate claims through the Orchestrator. For 
   - a target limit that carried another limit was accepted;
   - a clause-initial "No" was missed in mixed statements; English "so" was read as "só";
   - finish lacked the post-commit partial-response guard.
+- Second review (of `06b5bc4`) — two regressions from the follow-up and older gaps, all fixed with regressions in `tests/unit/test_routine_contract.py` and `tests/integration/test_routine_review.py`:
+  - **Regressions.** A comma before "only" merged a limit into a prohibition; "só" was lost without Portuguese markers.
+  - **Older gaps.**
+    - A named operation hid another allowed target.
+    - Limits naming operations ignored named targets and components.
+    - Passive, inflected, non-leading and synonym operation names were missed.
+    - Partial target labels were accepted as exclusions.
+    - Common phrasings went undetected.
+    - There was no test for the finish post-commit guard.
 - Status — `REVIEW` until the follow-up passes independent review and merges. Agent usability and token savings are not claimed; hosts other than the MCP Python SDK are untested.

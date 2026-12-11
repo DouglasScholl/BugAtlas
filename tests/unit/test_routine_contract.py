@@ -791,3 +791,181 @@ def test_every_identifying_word_can_be_declared():
         )
     )
     assert set(result.excluded_conditions) == {"production", "staging"}
+
+
+DRAFTS = [
+    {
+        "label": "Drafts",
+        "allow": [{"component": "form", "operations": ["update", "read"]}],
+    },
+    {
+        "label": "Invoices",
+        "allow": [{"component": "form", "operations": ["update", "read"]}],
+    },
+]
+ADMIN = [
+    {"label": "Invoices", "allow": [{"component": "form", "operations": ["update"]}]},
+    {"label": "Admin area", "allow": [{"component": "form", "operations": ["read"]}]},
+]
+FATURAS_ADMIN = [
+    {"label": "Faturas", "allow": [{"component": "form", "operations": ["update"]}]},
+    {"label": "Area admin", "allow": [{"component": "form", "operations": ["read"]}]},
+]
+
+
+def _only(label, component, operations):
+    return {
+        "label": label,
+        "allow": [{"component": component, "operations": operations}],
+    }
+
+
+@pytest.mark.parametrize(
+    ("statement", "targets", "restriction", "code"),
+    [
+        # A limit after a comma is its own clause.
+        (
+            "Test. Never delete anything, only Drafts.",
+            DRAFTS,
+            {"text": "Never delete anything, only Drafts"},
+            "restriction_conflict",
+        ),
+        # Portuguese "só" without other Portuguese markers.
+        (
+            "Faturas: só leitura.",
+            [_only("Faturas", "form", ["read", "update"])],
+            None,
+            "restriction_undeclared",
+        ),
+        # A named operation does not hide another allowed target.
+        (
+            "Test. Do not delete invoices or open the Admin area.",
+            ADMIN,
+            {
+                "text": "Do not delete invoices or open the Admin area",
+                "excluded_operations": ["delete"],
+            },
+            "restriction_unverifiable",
+        ),
+        (
+            "Test. No deleting and no Admin area.",
+            ADMIN,
+            {"text": "No deleting", "excluded_operations": ["delete"]},
+            "restriction_undeclared",
+        ),
+        (
+            "Teste. Não exclua faturas nem acesse a Area admin.",
+            FATURAS_ADMIN,
+            {
+                "text": "Não exclua faturas nem acesse a Area admin",
+                "excluded_operations": ["delete"],
+            },
+            "restriction_conflict",
+        ),
+        # A limit naming an operation also limits the target or component it names.
+        (
+            "Only read invoices.",
+            [_only("Invoices", "form", ["read"]), _only("Orders", "form", ["read"])],
+            {"text": "Only read invoices"},
+            "restriction_conflict",
+        ),
+        (
+            "Teste apenas leitura de Faturas.",
+            [_only("Faturas", "form", ["read"]), _only("Pedidos", "form", ["read"])],
+            {"text": "Teste apenas leitura de Faturas"},
+            "restriction_conflict",
+        ),
+        (
+            "Only update the form.",
+            [
+                {
+                    "label": "Orders",
+                    "allow": [
+                        {"component": "form", "operations": ["update"]},
+                        {"component": "data_table", "operations": ["update"]},
+                    ],
+                }
+            ],
+            {"text": "Only update the form"},
+            "restriction_conflict",
+        ),
+        # Inflected, passive, non-leading and synonym operation names.
+        (
+            "Invoices must not be edited.",
+            [_only("Invoices", "form", ["update"])],
+            {"text": "Invoices must not be edited", "excluded_conditions": ["edited"]},
+            "restriction_conflict",
+        ),
+        (
+            "Invoices must not be deleted.",
+            [_only("Invoices", "form", ["delete"])],
+            {
+                "text": "Invoices must not be deleted",
+                "excluded_conditions": ["deleted"],
+            },
+            "restriction_conflict",
+        ),
+        (
+            "Never purge anything.",
+            [_only("Invoices", "form", ["bulk_purge"])],
+            {"text": "Never purge anything", "excluded_operations": ["purge"]},
+            "restriction_conflict",
+        ),
+        (
+            "Never purge anything.",
+            [_only("Invoices", "form", ["delete_records"])],
+            {"text": "Never purge anything"},
+            "restriction_conflict",
+        ),
+        (
+            "Never purging records.",
+            [_only("Invoices", "form", ["purge_records"])],
+            {
+                "text": "Never purging records",
+                "excluded_conditions": ["purging records"],
+            },
+            "restriction_conflict",
+        ),
+        # A partial target label leaves the full target allowed.
+        (
+            "Do not touch the Billing.",
+            [_only("Billing page", "data_table", ["read"])],
+            {"text": "Do not touch the Billing", "excluded_targets": ["billing"]},
+            "restriction_conflict",
+        ),
+    ],
+)
+def test_second_review_restriction_regressions(statement, targets, restriction, code):
+    with pytest.raises(SessionError) as error:
+        build_scope(scope(statement, targets, [restriction] if restriction else []))
+    assert error.value.code == code
+
+
+@pytest.mark.parametrize(
+    "statement",
+    [
+        "You shouldn't delete invoices.",
+        "You mustn't delete invoices.",
+        "Deleting is not permitted.",
+        "Refrain from deleting invoices.",
+        "The Admin area is off-limits.",
+        "Stay away from the Admin area.",
+        "Evitar exclusão de faturas.",
+        "Teste tudo menos exclusão.",
+    ],
+)
+def test_common_prohibition_phrasings_are_detected(statement):
+    with pytest.raises(SessionError) as error:
+        build_scope(scope(statement, ADMIN))
+    assert error.value.code == "restriction_undeclared"
+
+
+def test_named_operation_with_unscoped_qualifier_is_accepted():
+    result, _ = build_scope(
+        scope(
+            "Test invoices. Do not delete invoices in production.",
+            ADMIN,
+            [{"text": "Do not delete invoices in production"}],
+        )
+    )
+    assert "delete" in result.excluded_operations

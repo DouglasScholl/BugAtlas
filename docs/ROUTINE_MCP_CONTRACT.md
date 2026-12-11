@@ -72,23 +72,37 @@ derives an idempotency key from the tool, the session and the payload.
     environment" needs `production`, not `run`.
   - An unrelated exclusion never proves a restriction.
   - A prohibition is a conflict when it names an allowed operation. That includes:
-    - a synonym, such as "remove" for `delete`;
+    - a synonym, such as "remove" or "purge" for `delete`;
+    - an inflected or passive form, such as "edited" or "must not be deleted";
     - a compound key, such as `edit_draft` for "edit" or `delete_user` for "delete";
     - the leading verb of a key, such as `purge_records` for "purge".
   - A prohibition that names an allowed component, condition or target is also a
     conflict.
-  - Declaring `purge` as excluded while `purge_records` stays allowed is a conflict.
+  - A prohibition that names an operation may name at most one allowed target, its
+    object ("Do not delete invoices"). Naming a second allowed target, component or
+    condition is a conflict or `restriction_unverifiable`. Words that name nothing in
+    the allow-list ("in production") are accepted, because excluding the operation
+    everywhere is at least as strict.
+  - Declaring `purge` as excluded while `purge_records` or `bulk_purge` stays allowed
+    is a conflict. So is excluding a partial target label ("billing") while the full
+    target ("Billing page") stays allowed.
   - An excluded target or condition that names an allowed component is a conflict,
     because the component would stay allowed.
+  - A limit that names operations also limits the targets and components it names:
+    "Only read invoices" conflicts with an allowed Orders target.
   - A limit ("only…", "somente…") that cannot be expressed as operations or targets stays
     `restriction_unverifiable`, including a target limit that carries another limit
     ("Only Drafts with sandbox accounts").
-- Commas do not split a clause: "Do not delete, export or import invoices" is checked as
-  one prohibition.
+- Commas split a clause only before another cue: "Do not delete, export or import
+  invoices" is one prohibition, while "Never delete anything, only Drafts" is a
+  prohibition and a limit. A clause with both kinds of cue is checked both ways.
+- "and no …", "e não …" and "nem …" start a new clause.
+- Common forms such as "shouldn't", "mustn't", "not permitted", "refrain", "off-limits",
+  "stay away", "evitar" and "menos" are cues.
 - A clause that starts with "No …" is a restriction cue in either language. In English
   statements, "no X" anywhere is also a cue. In Portuguese, "no" is the contraction
-  "em + o" and is a cue only before an action. "so" counts as a limit ("só") only in
-  Portuguese statements.
+  "em + o" and is a cue only before an action. "so" counts as a limit ("só") unless the
+  statement reads as English.
 - The EN/PT detector is supplemental. It can only reject; passing it does not prove that
   every restriction was represented.
 - The response returns `session_id`, `targets` (label → ID) and `authorization`: allowed

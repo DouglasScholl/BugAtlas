@@ -24,7 +24,16 @@ _PROHIBITIVE = (
     "dont",
     "must not",
     "should not",
+    "shouldn t",
+    "shouldnt",
+    "mustn t",
+    "mustnt",
     "may not",
+    "not permitted",
+    "refrain",
+    "off limits",
+    "offlimits",
+    "stay away",
     "cannot",
     "can t",
     "not allowed",
@@ -52,6 +61,9 @@ _PROHIBITIVE = (
     "vedado",
     "vedada",
     "evite",
+    "evitar",
+    "menos",
+    "nem",
     "nenhum",
     "nenhuma",
 )
@@ -87,6 +99,9 @@ OPERATION_LEXICON: dict[str, str] = {
             "removing",
             "removal",
             "erase",
+            "purge",
+            "purging",
+            "wipe",
             "excluir",
             "exclua",
             "excluam",
@@ -254,6 +269,32 @@ _PORTUGUESE_MARKERS = frozenset(
 )
 
 
+_ENGLISH_MARKERS = frozenset(
+    {
+        "the",
+        "a",
+        "an",
+        "to",
+        "of",
+        "and",
+        "or",
+        "is",
+        "are",
+        "be",
+        "do",
+        "not",
+        "that",
+        "with",
+        "for",
+    }
+)
+
+
+def is_english(text: str) -> bool:
+    """Lexical language hint used only to read "so" as English, not "só"."""
+    return bool(set(words(text)) & _ENGLISH_MARKERS) and not is_portuguese(text)
+
+
 def is_portuguese(text: str) -> bool:
     """Lexical language hint: Portuguese function words make "no" an article."""
     return bool(set(words(text)) & _PORTUGUESE_MARKERS)
@@ -289,46 +330,81 @@ class Phrase:
     cue: str
 
 
-def _classify(clause: str, portuguese: bool) -> Phrase | None:
+def _classify(clause: str, portuguese: bool, english: bool) -> list[Phrase]:
+    """Every restriction reading of a clause; a mixed clause is checked both ways."""
     folded = fold(clause)
+    found: list[Phrase] = []
     cue = _cue(folded, _PROHIBITIVE) or _english_no(folded, portuguese)
     if cue is not None:
-        return Phrase(clause, "prohibitive", cue)
-    cue = _cue(
-        folded, _LIMITING if portuguese else tuple(c for c in _LIMITING if c != "so")
-    )
-    if cue is not None:
-        return Phrase(clause, "limiting", cue)
-    return None
+        found.append(Phrase(clause, "prohibitive", cue))
+    # "so" is Portuguese "só" unless the statement reads as English.
+    limit = _cue(folded, tuple(c for c in _LIMITING if c != "so" or not english))
+    if limit is not None:
+        found.append(Phrase(clause, "limiting", limit))
+    return found
 
 
 # A conjunction followed by another cue starts a separate restriction:
 # "Nao exclua faturas e nao use o e-mail" holds two clauses.
+_NEXT_CUE = r"n[aã]o|nunca|jamais|do not|don't|never|must not|should not|cannot|without|sem|exceto|except"
 _CONJOINED = re.compile(
-    r"\s+(?:e|ou|and|or|nor|but|mas)\s+(?=(?:n[aã]o|nunca|jamais|do not|don't|never|must not|should not|cannot)\b)",
+    rf"\s+(?:e|ou|and|or|nor|but|mas)\s+(?=(?:{_NEXT_CUE})\b)", re.IGNORECASE
+)
+# English "and no Admin area" also starts a clause; Portuguese "e no" means "and in the".
+_CONJOINED_EN = re.compile(
+    rf"\s+(?:and|or|nor|but)\s+(?=(?:{_NEXT_CUE}|no)\b)", re.IGNORECASE
+)
+# "nem" (nor) starts a new prohibition and stays as its cue.
+_NEM = re.compile(r"\s+(?=nem\b)", re.IGNORECASE)
+# A comma before another cue starts a new clause: "Never delete, only Drafts".
+_COMMA_CUE = re.compile(
+    rf",\s*(?=(?:{_NEXT_CUE}|only|solely|apenas|somente|s[oó]|nem)\b)",
     re.IGNORECASE,
 )
+_COMMA_CUE_EN = re.compile(rf",\s*(?=(?:{_NEXT_CUE}|only|solely|no)\b)", re.IGNORECASE)
 
 
 def detect(statement: str) -> tuple[Phrase, ...]:
     """Split a statement into clauses and return those with restriction cues."""
     found: list[Phrase] = []
     portuguese = is_portuguese(statement)
-    # Commas do not split: "Do not delete, export or import" is one clause.
+    english = is_english(statement)
+    conjoined = _CONJOINED if portuguese else _CONJOINED_EN
+    comma = _COMMA_CUE if not english else _COMMA_CUE_EN
+    # Commas split only before another cue: "Do not delete, export or import"
+    # stays one clause, "Never delete anything, only Drafts" becomes two.
     for sentence in re.split(r"[.;:!?\n]+", statement):
-        for raw in _CONJOINED.split(sentence):
-            clause = raw.strip()
-            phrase = _classify(clause, portuguese) if clause else None
-            if phrase is not None:
-                found.append(phrase)
+        for part in comma.split(sentence):
+            for segment in conjoined.split(part):
+                for raw in _NEM.split(segment):
+                    clause = raw.strip(" ,")
+                    if clause:
+                        found.extend(_classify(clause, portuguese, english))
     return tuple(found)
+
+
+def _forms(word: str) -> tuple[str, ...]:
+    """The word and its likely base forms (deleted -> delete, purging -> purge)."""
+    forms = [word]
+    if word.endswith("s") and len(word) > 3:
+        forms.append(word[:-1])
+    if word.endswith("ed") and len(word) > 4:
+        forms += [word[:-1], word[:-2]]
+    if word.endswith("ing") and len(word) > 5:
+        forms += [word[:-3], word[:-3] + "e"]
+    return tuple(forms)
+
+
+def lexicon(word: str) -> str | None:
+    return next(
+        (OPERATION_LEXICON[form] for form in _forms(word) if form in OPERATION_LEXICON),
+        None,
+    )
 
 
 def operation_terms(text: str) -> set[str]:
     """Canonical operation keys named by lexicon words in a restriction."""
-    return {
-        OPERATION_LEXICON[word] for word in words(text) if word in OPERATION_LEXICON
-    }
+    return {term for word in words(text) if (term := lexicon(word))}
 
 
 def content_words(text: str) -> set[str]:
@@ -337,7 +413,7 @@ def content_words(text: str) -> set[str]:
         for word in words(text)
         if word not in _STOP
         and word not in _CUE_WORDS
-        and word not in OPERATION_LEXICON
+        and lexicon(word) is None
         and len(word) > 2
     }
 
@@ -417,12 +493,20 @@ _GENERIC = frozenset(
 
 
 def stem(word: str) -> str:
-    """Naive plural folding shared by both sides of every comparison."""
-    return (
-        word[:-1]
-        if len(word) > 3 and word.endswith("s") and not word.endswith("ss")
-        else word
-    )
+    """Naive folding shared by both sides of every comparison.
+
+    Plurals and -ed/-ing endings fold together: delete, deletes, deleted and
+    deleting all become ``delet``.
+    """
+    if len(word) > 3 and word.endswith("s") and not word.endswith("ss"):
+        word = word[:-1]
+    if len(word) > 5 and word.endswith("ing"):
+        word = word[:-3]
+    elif len(word) > 4 and word.endswith("ed"):
+        word = word[:-2]
+    if len(word) > 3 and word.endswith("e"):
+        word = word[:-1]
+    return word
 
 
 def stems(text: str) -> set[str]:
@@ -438,9 +522,9 @@ def meanings(term: str) -> set[str]:
     folded = fold(term.replace("_", " "))
     found = {term}
     parts = folded.split()
-    for candidate in (folded, folded.replace(" ", ""), *parts, *map(stem, parts)):
-        if candidate in OPERATION_LEXICON:
-            found.add(OPERATION_LEXICON[candidate])
+    for candidate in (folded, folded.replace(" ", ""), *parts):
+        if (term_meaning := lexicon(candidate)) is not None:
+            found.add(term_meaning)
     return found
 
 
@@ -474,10 +558,25 @@ def _mentioned_targets(text: str, scope: AllowedScope) -> set[str]:
     }
 
 
+def _known_words(scope: AllowedScope) -> set[str]:
+    return {
+        stem(word)
+        for term in (
+            *scope.target_labels,
+            *scope.components,
+            *scope.conditions,
+            *scope.operations,
+        )
+        for word in fold(term.replace("_", " ")).split()
+    }
+
+
 def _check_limiting(
     phrase: Phrase, declarations: list[Declaration], scope: AllowedScope
 ) -> tuple[str, str] | None:
     named = operation_terms(phrase.text)
+    targets = _mentioned_targets(phrase.text, scope)
+    components = {term for term in scope.components if names(phrase.text, term)}
     if named:
         limit = set(READ_ONLY_OPERATIONS) | named if "read" in named else set(named)
         outside = sorted(op for op in scope.operations if not meanings(op) & limit)
@@ -488,27 +587,24 @@ def _check_limiting(
                 + ", ".join(outside[:6])
                 + ". Remove them or ask the authorizing person.",
             )
+    if targets and scope.targets - targets:
+        return (
+            "restriction_conflict",
+            "This restriction limits the targets, but the structured scope lists other targets. Remove them or ask the authorizing person.",
+        )
+    if components and scope.components - components:
+        return (
+            "restriction_conflict",
+            "This restriction limits the components, but the structured scope allows "
+            + ", ".join(sorted(scope.components - components)[:6])
+            + ". Remove them or ask the authorizing person.",
+        )
+    if named:
         return None
-    targets = _mentioned_targets(phrase.text, scope)
-    if targets:
-        if scope.targets - targets:
-            return (
-                "restriction_conflict",
-                "This restriction limits the targets, but the structured scope lists other targets. Remove them or ask the authorizing person.",
-            )
-        known = {
-            stem(word)
-            for term in (
-                *scope.target_labels,
-                *scope.components,
-                *scope.conditions,
-                *scope.operations,
-            )
-            for word in fold(term.replace("_", " ")).split()
-        }
+    if targets or components:
         extra = (
             {stem(word) for word in content_words(phrase.text)}
-            - known
+            - _known_words(scope)
             - {stem(word) for word in _GENERIC}
         )
         if not extra:
@@ -517,8 +613,21 @@ def _check_limiting(
     # An unrelated exclusion never proves that a limit is represented.
     return (
         "restriction_unverifiable",
-        "BugAtlas cannot relate this limit to an operation or target of the structured scope. Ask the authorizing person to restate it as allowed targets and operations.",
+        "BugAtlas cannot relate this limit to the operations, targets or components of the structured scope. Ask the authorizing person to restate it as allowed targets and operations.",
     )
+
+
+def _declared_words(declarations: Iterable[Declaration]) -> set[str]:
+    return {
+        stem(word)
+        for item in declarations
+        for term in (
+            *item.excluded_operations,
+            *item.excluded_targets,
+            *item.excluded_conditions,
+        )
+        for word in fold(term.replace("_", " ")).split()
+    }
 
 
 def _check_prohibitive(
@@ -547,12 +656,32 @@ def _check_prohibitive(
         for item in declarations
         for term in item.excluded_operations
     }
+    generic = {stem(word) for word in _GENERIC}
     if named:
         # Named operations are represented explicitly, whether or not the
-        # caller listed them; adding an exclusion only narrows the scope.
+        # caller listed them; adding an exclusion only narrows the scope. The
+        # rest of the clause must not name anything else the scope allows: at
+        # most one allowed target as the operation's object. Other words name
+        # nothing the allow-list grants, so excluding the operation everywhere
+        # is at least as strict as the clause.
+        rest = {stem(word) for word in content_words(phrase.text)} - generic
+        objects = _mentioned_targets(phrase.text, scope)
+        if len(objects) > 1:
+            return (
+                "restriction_unverifiable",
+                "This restriction names an operation and several allowed targets. State one restriction per target, or ask the authorizing person.",
+            )
+        for label, target_id in scope.target_labels.items():
+            if target_id in objects:
+                rest -= {stem(word) for word in label.split()}
+        rest -= _declared_words(declarations)
+        if rest & _known_words(scope):
+            return (
+                "restriction_conflict",
+                "This restriction also names a component, condition or target that the structured scope allows. Remove it from the scope or ask the authorizing person.",
+            )
         added |= named - declared_operations
         return None
-    generic = {stem(word) for word in _GENERIC}
     subject = {stem(word) for word in content_words(phrase.text)} - generic
     allowed_surfaces = sorted(
         term
@@ -577,16 +706,7 @@ def _check_prohibitive(
                     "restriction_conflict",
                     f"This restriction prohibits the target {target_id}, which the structured scope allows. Remove the target or ask the authorizing person.",
                 )
-    declared = {
-        stem(word)
-        for item in declarations
-        for term in (
-            *item.excluded_operations,
-            *item.excluded_targets,
-            *item.excluded_conditions,
-        )
-        for word in fold(term.replace("_", " ")).split()
-    }
+    declared = _declared_words(declarations)
     # Every identifying word of the prohibition must be represented; one shared
     # word ("touch", "run") never proves the whole restriction.
     if subject and subject <= declared:
@@ -607,10 +727,29 @@ def _misplaced(
 ) -> str | None:
     """An exclusion that names an allowed component or target leaves it allowed."""
     allowed_verbs = {verb(op) for op in scope.operations}
+    allowed_meanings = {
+        meaning for op in scope.operations for meaning in meanings(op) - {op}
+    }
     for item in declarations:
         for term in item.excluded_operations:
-            if term not in scope.operations and verb(term) in allowed_verbs:
-                # Excluding "purge" leaves "purge_records" allowed.
+            if term in scope.operations:
+                continue
+            if verb(term) in allowed_verbs or (meanings(term) - {term}) & (
+                allowed_meanings | set(scope.operations)
+            ):
+                # Excluding "purge" leaves "purge_records" or "bulk_purge" allowed.
+                return item.text
+        for term in item.excluded_targets:
+            term_stems = stems(term)
+            if (
+                any(
+                    term_stems < stems(label)
+                    or (term_stems == stems(label) and label != fold(term))
+                    for label in scope.target_labels
+                )
+                and fold(term) not in scope.target_labels
+            ):
+                # Excluding "billing" leaves the target "Billing page" allowed.
                 return item.text
         for term in (*item.excluded_targets, *item.excluded_conditions):
             folded = fold(term.replace("_", " "))
