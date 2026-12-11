@@ -250,6 +250,7 @@ async def routine_flow(data: Path) -> dict[str, object]:
         assert started["authorization"]["excluded_operations"] == [
             "delete",
             "send_email",
+            "send",
         ]
         assert started["authorization"]["allowed"][started["targets"]["Faturas"]] == [
             "data_table: read, filter, sort",

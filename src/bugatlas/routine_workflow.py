@@ -1465,7 +1465,7 @@ def register_routine_tools(
                 if header.status in TERMINAL or (active and not acknowledge_active):
                     break
                 try:
-                    sessions.change_status(
+                    receipt = sessions.change_status(
                         session_id,
                         StatusChange(
                             expected_revision=header.revision,
@@ -1481,8 +1481,11 @@ def register_routine_tools(
                     if error.code != "revision_conflict" or revision is not None:
                         raise
                     continue
-                bundle = sessions.validate(session_id)
-                break
+                with after_commit(receipt.revision):
+                    bundle = sessions.validate(session_id)
+                    return finish_report(
+                        sessions, offer_store(), bundle, acknowledge_active
+                    )
             return finish_report(sessions, offer_store(), bundle, acknowledge_active)
 
 

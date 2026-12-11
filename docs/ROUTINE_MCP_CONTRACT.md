@@ -66,16 +66,52 @@ derives an idempotency key from the tool, the session and the payload.
   - the text expresses a restriction the structure cannot represent
     (`restriction_unverifiable`).
 - An exclusion counts for a clause only if it uses the clause's own words.
+  - Every identifying word of a prohibition must be covered by declared exclusions.
+    Generic verbs and nouns such as "touch", "run", "use", "page" and "data" do not
+    count. One shared word never proves the whole clause: "Never run against production
+    environment" needs `production`, not `run`.
   - An unrelated exclusion never proves a restriction.
-  - A prohibition that names an allowed operation, or an operation synonym such as
-    "remove" for `delete`, is a conflict. So is one that names an allowed component,
-    condition or target.
+  - A prohibition is a conflict when it names an allowed operation. That includes:
+    - a synonym, such as "remove" or "purge" for `delete`;
+    - an inflected or passive form, such as "edited" or "must not be deleted";
+    - a compound key, such as `edit_draft` for "edit" or `delete_user` for "delete";
+    - the leading verb of a key, such as `purge_records` for "purge".
+  - A prohibition that names an allowed component, condition or target is also a
+    conflict.
+  - A prohibition that names an operation may name at most one allowed target, as
+    the operation's object ("Do not delete invoices") or the clause's subject
+    ("Invoices must not be deleted"). A target reached by another verb ("Never delete
+    or open the Billing page"), a second allowed target, or an allowed component or
+    condition is a conflict or `restriction_unverifiable`. When the clause names an
+    allowed target, every other word must be the operation, a cue or a declared
+    qualifier ("Do not delete invoices in production" needs `production`), whatever
+    the word order: "Never touch or delete the Billing page" is rejected. Without an
+    allowed target, words that name nothing in the allow-list are accepted, because
+    excluding the operation everywhere is at least as strict.
+  - Declaring `purge` as excluded while `purge_records` or `bulk_purge` stays allowed
+    is a conflict. So is excluding a partial target label ("billing") while the full
+    target ("Billing page") stays allowed.
   - An excluded target or condition that names an allowed component is a conflict,
     because the component would stay allowed.
+  - A limit that names operations also limits the targets and components it names:
+    "Only read invoices" conflicts with an allowed Orders target.
+    Every action a compound operation key names must fit the limit: "Only read"
+    conflicts with an allowed `read_and_delete`.
+  - An excluded operation that the scope never allows ("browse") narrows nothing, so it
+    never proves a prohibition of an allowed target.
   - A limit ("only…", "somente…") that cannot be expressed as operations or targets stays
-    `restriction_unverifiable`.
-- In English statements a bare "no X" (for example "No admin area") is a restriction cue.
-  In Portuguese, "no" is the contraction "em + o" and is a cue only before an action.
+    `restriction_unverifiable`, including a target limit that carries another limit
+    ("Only Drafts with sandbox accounts").
+- Commas split a clause only before another cue: "Do not delete, export or import
+  invoices" is one prohibition, while "Never delete anything, only Drafts" is a
+  prohibition and a limit. A clause with both kinds of cue is checked both ways.
+- "and no …", "e não …" and "nem …" start a new clause.
+- Common forms such as "shouldn't", "mustn't", "not permitted", "refrain", "off-limits",
+  "stay away", "evitar" and "menos" are cues.
+- A clause that starts with "No …" is a restriction cue in either language. In English
+  statements, "no X" anywhere is also a cue. In Portuguese, "no" is the contraction
+  "em + o" and is a cue only before an action. "so" counts as a limit ("só") unless the
+  statement reads as English.
 - The EN/PT detector is supplemental. It can only reject; passing it does not prove that
   every restriction was represented.
 - The response returns `session_id`, `targets` (label → ID) and `authorization`: allowed

@@ -686,4 +686,30 @@ Markdown lacks atomic claiming. Coordinate claims through the Orchestrator. For 
   - **Discovery surface.** A discovery's declared surface was ignored at registration. Fixed.
   - **Post-commit failures.** A failure after a commit reported `state_changed: false`. Fixed: it now returns `partial_response`.
   - **Minor findings.** Fixed: a suspected defect no longer leaves the gaps after a passing retry; finish and record now compute evidence the same way; offer rows can no longer be deleted; `close_active` is renamed `acknowledge_active` and documented. Documented: the legacy candidate lookup change and the offer-version limitation.
-- Status — `REVIEW`. Agent usability and token savings are not claimed; hosts other than the MCP Python SDK are untested. R4 requires separate authorization.
+- Merge — [PR #55](https://github.com/DouglasScholl/BugAtlas/pull/55) merged as `c7b625a` (head `02f65ec`, 579 tests).
+- Post-merge gate — an independent review of `02f65ec` found further restriction gaps, now fixed by a follow-up on `claude/funny-dirac-p44bhe` with regressions in `tests/unit/test_routine_contract.py`:
+  - a single shared word or verb proved a prohibition of an allowed target;
+  - comma splitting dropped the restriction cue;
+  - compound operation keys were not compared;
+  - a target limit that carried another limit was accepted;
+  - a clause-initial "No" was missed in mixed statements; English "so" was read as "só";
+  - finish lacked the post-commit partial-response guard.
+- Second review (of `06b5bc4`) — two regressions from the follow-up and older gaps, all fixed with regressions in `tests/unit/test_routine_contract.py` and `tests/integration/test_routine_review.py`:
+  - **Regressions.** A comma before "only" merged a limit into a prohibition; "só" was lost without Portuguese markers.
+  - **Older gaps.**
+    - A named operation hid another allowed target.
+    - Limits naming operations ignored named targets and components.
+    - Passive, inflected, non-leading and synonym operation names were missed.
+    - Partial target labels were accepted as exclusions.
+    - Common phrasings went undetected.
+    - There was no test for the finish post-commit guard.
+- Third review (of `2bb5f4a`) — fixed: an allowed target counts as a named operation's object only right after the operation word or as the clause subject, so "Never delete or open the Billing page" is a conflict. Declared words no longer mask an allowed target before the conflict check.
+- Fourth review (of `4f64d30`) — fixed: when a prohibition names an operation and an allowed target, every other word (any order, any mention, including "use", "touched" and "opened") must be the operation, a cue or a declared qualifier; otherwise `restriction_unverifiable`.
+- Final review (of `6c14fa4`) — mergeable. Then fixed:
+  - Codex: a limit naming operations now checks every action of a compound key (`read_and_delete` under "Only read").
+  - Declared excluded operations the scope never allows ("browse") no longer cover a prohibition of an allowed target.
+  - "you", "must" and "pode" are read as auxiliaries.
+- Known residual (lexical detector, documented as incomplete):
+  - A declared condition word used as a verb ("inspect") can cover an unknown verb beside a target.
+  - Cross-language target synonyms are not recognized.
+- Status — `REVIEW` until the follow-up passes independent review and merges. Agent usability and token savings are not claimed; hosts other than the MCP Python SDK are untested.

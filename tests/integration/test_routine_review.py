@@ -167,3 +167,46 @@ def test_review_regressions(tmp_path: Path, monkeypatch) -> None:
             assert len(finished["findings"]) == 1
 
     asyncio.run(exercise())
+
+
+def test_finish_failure_after_commit_reports_partial_response(
+    tmp_path: Path, monkeypatch
+) -> None:
+    from bugatlas import routine_workflow
+
+    store = tmp_path / "sessions.sqlite3"
+
+    async def exercise() -> None:
+        server = create_server(
+            ServerConfig(
+                root=REPO / "knowledge",
+                index=tmp_path / "mcp.db",
+                session_store=store,
+                tool_profile="routine",
+            )
+        )
+        async with create_connected_server_and_client_session(server) as session:
+            started = await call(
+                session, "start_exploration", {"objective": "Faturas", "scope": SCOPE}
+            )
+            sid = started["session_id"]
+            original = routine_workflow.finish_report
+
+            def broken(*args, **kwargs):
+                raise sqlite3.OperationalError("database is locked")
+
+            monkeypatch.setattr(routine_workflow, "finish_report", broken)
+            partial = await call(
+                session, "finish_exploration", {"session_id": sid}, error=True
+            )
+            assert (partial["error"], partial["state_changed"]) == (
+                "partial_response",
+                True,
+            )
+            committed = revision(store, sid)
+            monkeypatch.setattr(routine_workflow, "finish_report", original)
+            replay = await call(session, "finish_exploration", {"session_id": sid})
+            assert "gaps" in replay
+            assert revision(store, sid) == committed
+
+    asyncio.run(exercise())
