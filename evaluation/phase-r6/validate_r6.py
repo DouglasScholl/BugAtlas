@@ -71,7 +71,10 @@ CHECKS: list[dict[str, Any]] = []
 
 def check(name: str, ok: bool, detail: object = None) -> bool:
     CHECKS.append({"check": name, "ok": bool(ok), "detail": detail})
-    print(("PASS " if ok else "FAIL ") + name + ("" if ok else f" :: {detail}"), flush=True)
+    print(
+        ("PASS " if ok else "FAIL ") + name + ("" if ok else f" :: {detail}"),
+        flush=True,
+    )
     return bool(ok)
 
 
@@ -123,7 +126,9 @@ class Env:
             env=self.environ(),
         )
 
-    def cli(self, *args: str, cwd: Path | None = None) -> subprocess.CompletedProcess[str]:
+    def cli(
+        self, *args: str, cwd: Path | None = None
+    ) -> subprocess.CompletedProcess[str]:
         return subprocess.run(
             [sys.executable, "-I", "-m", "bugatlas", *args],
             env=self.environ(),
@@ -158,7 +163,9 @@ def digest(path: Path) -> str:
 
 def tree_hashes(root: Path) -> dict[str, str]:
     return {
-        p.relative_to(root).as_posix(): digest(p) for p in sorted(root.rglob("*")) if p.is_file()
+        p.relative_to(root).as_posix(): digest(p)
+        for p in sorted(root.rglob("*"))
+        if p.is_file()
     }
 
 
@@ -172,7 +179,9 @@ async def section_profiles(env: Env, expected_revision: str) -> dict[str, Any]:
             data = dict(catalog.structuredContent or {})
             check(f"profile/{profile}/tool-count", len(names) == count, len(names))
             if profile == "routine":
-                check("profile/routine/exact-five", names == ROUTINE_TOOLS, sorted(names))
+                check(
+                    "profile/routine/exact-five", names == ROUTINE_TOOLS, sorted(names)
+                )
             check(
                 f"profile/{profile}/source-revision",
                 data.get("source_revision") == expected_revision,
@@ -187,7 +196,8 @@ async def section_profiles(env: Env, expected_revision: str) -> dict[str, Any]:
                 "server_name": init.serverInfo.name,
                 "tool_list_bytes": len(
                     json.dumps(
-                        [t.model_dump(mode="json") for t in tools], separators=(",", ":")
+                        [t.model_dump(mode="json") for t in tools],
+                        separators=(",", ":"),
                     ).encode()
                 ),
                 "contract": data.get("contract"),
@@ -214,7 +224,11 @@ async def section_routine_lifecycle(env: Env) -> dict[str, Any]:
     check("lifecycle/start", not err and sid.startswith("SES-"), sid)
     check(
         "lifecycle/offers-have-ids",
-        bool(started.get("candidates") or started.get("offers") or started.get("shortlist"))
+        bool(
+            started.get("candidates")
+            or started.get("offers")
+            or started.get("shortlist")
+        )
         or "authorization" in json.dumps(started),
         sorted(started),
     )
@@ -252,7 +266,11 @@ async def section_routine_lifecycle(env: Env) -> dict[str, Any]:
         },
     )
     candidates = observed.get("candidates") or []
-    check("lifecycle/observe-offers-candidates", not err and bool(candidates), sorted(observed))
+    check(
+        "lifecycle/observe-offers-candidates",
+        not err and bool(candidates),
+        sorted(observed),
+    )
     cid = candidates[0]["id"] if candidates else ""
     check("lifecycle/candidate-ids-are-HYP", cid.startswith("HYP-"), cid)
 
@@ -341,7 +359,11 @@ async def section_routine_lifecycle(env: Env) -> dict[str, Any]:
             {
                 "session_id": sid,
                 "outcomes": [
-                    {"candidate": follow, "outcome": "passed", "summary": "Not reproduced"}
+                    {
+                        "candidate": follow,
+                        "outcome": "passed",
+                        "summary": "Not reproduced",
+                    }
                 ],
             },
         )
@@ -351,7 +373,11 @@ async def section_routine_lifecycle(env: Env) -> dict[str, Any]:
 
     err, finished, _ = await run("finish_exploration", {"session_id": sid})
     check("lifecycle/finish", not err, sorted(finished))
-    return {"session_id": sid, "tool_calls_after_start": calls - 1, "session_calls": session_calls}
+    return {
+        "session_id": sid,
+        "tool_calls_after_start": calls - 1,
+        "session_calls": session_calls,
+    }
 
 
 async def section_cross_profile(env: Env, sid: str, session_calls: int) -> None:
@@ -360,7 +386,11 @@ async def section_cross_profile(env: Env, sid: str, session_calls: int) -> None:
         err, cp, text = await call(
             env, profile, "get_session_checkpoint", {"session_id": sid}
         )
-        check(f"persistence/{profile}-checkpoint-reads-routine-session", not err, text[:200])
+        check(
+            f"persistence/{profile}-checkpoint-reads-routine-session",
+            not err,
+            text[:200],
+        )
         targets = (cp.get("scope") or {}).get("targets") or []
         pairs = targets[0].get("allowed_pairs") if targets else None
         check(
@@ -379,15 +409,22 @@ async def section_cross_profile(env: Env, sid: str, session_calls: int) -> None:
         )
         check(f"authorization/{profile}-unknown-session-rejected", err)
     # Telemetry reconciliation: the report snapshot counts calls persisted before it.
-    err, report, text = await call(env, "full", "generate_session_report", {"session_id": sid})
+    err, report, text = await call(
+        env, "full", "generate_session_report", {"session_id": sid}
+    )
     telemetry = ((report.get("checkpoint") or {}).get("telemetry")) or {}
     observed = telemetry.get("observed_calls")
     # Calls on this session before this report: every server-observed call that named the
     # session. Rejected calls count (accepted + rejected = observed).
-    check("telemetry/report-has-measured-summary", telemetry.get("status") == "measured", telemetry.get("status"))
+    check(
+        "telemetry/report-has-measured-summary",
+        telemetry.get("status") == "measured",
+        telemetry.get("status"),
+    )
     check(
         "telemetry/accepted-plus-rejected-equals-observed",
-        telemetry.get("accepted_calls", -1) + telemetry.get("rejected_calls", -1) == observed,
+        telemetry.get("accepted_calls", -1) + telemetry.get("rejected_calls", -1)
+        == observed,
         [telemetry.get("accepted_calls"), telemetry.get("rejected_calls"), observed],
     )
     check(
@@ -405,37 +442,125 @@ async def section_cross_profile(env: Env, sid: str, session_calls: int) -> None:
 def section_skills(env: Env) -> dict[str, Any]:
     """Install/migrate/rollback of the Skill profiles in an isolated directory."""
     out: dict[str, Any] = {}
-    res = env.cli("skills", "install", "--profile", "legacy", "--client", "generic", "--destination", str(env.skills))
-    check("skills/install-legacy", res.returncode == 0, (res.stdout + res.stderr)[-300:])
+    res = env.cli(
+        "skills",
+        "install",
+        "--profile",
+        "legacy",
+        "--client",
+        "generic",
+        "--destination",
+        str(env.skills),
+    )
+    check(
+        "skills/install-legacy", res.returncode == 0, (res.stdout + res.stderr)[-300:]
+    )
     legacy = sorted(p.name for p in env.skills.iterdir() if p.is_dir())
     check("skills/legacy-installs-six", len(legacy) == 6, legacy)
-    res = env.cli("skills", "install", "--profile", "routine", "--client", "generic", "--destination", str(env.skills))
-    check("skills/migrate-to-routine", res.returncode == 0, (res.stdout + res.stderr)[-300:])
+    res = env.cli(
+        "skills",
+        "install",
+        "--profile",
+        "routine",
+        "--client",
+        "generic",
+        "--destination",
+        str(env.skills),
+    )
+    check(
+        "skills/migrate-to-routine",
+        res.returncode == 0,
+        (res.stdout + res.stderr)[-300:],
+    )
     routine = sorted(p.name for p in env.skills.iterdir() if p.is_dir())
     check("skills/routine-set-exact", set(routine) == ROUTINE_SKILLS, routine)
     backups = env.skills.parent / (env.skills.name + ".bugatlas-backups")
-    check("skills/legacy-backed-up-before-retire", backups.is_dir() and any(backups.iterdir()))
-    again = env.cli("skills", "install", "--profile", "routine", "--client", "generic", "--destination", str(env.skills))
+    check(
+        "skills/legacy-backed-up-before-retire",
+        backups.is_dir() and any(backups.iterdir()),
+    )
+    again = env.cli(
+        "skills",
+        "install",
+        "--profile",
+        "routine",
+        "--client",
+        "generic",
+        "--destination",
+        str(env.skills),
+    )
     before = tree_hashes(env.skills)
-    check("skills/repeat-install-is-noop", again.returncode == 0 and tree_hashes(env.skills) == before)
+    check(
+        "skills/repeat-install-is-noop",
+        again.returncode == 0 and tree_hashes(env.skills) == before,
+    )
     # Rollback: back to legacy.
-    res = env.cli("skills", "install", "--profile", "legacy", "--client", "generic", "--destination", str(env.skills))
+    res = env.cli(
+        "skills",
+        "install",
+        "--profile",
+        "legacy",
+        "--client",
+        "generic",
+        "--destination",
+        str(env.skills),
+    )
     after = sorted(p.name for p in env.skills.iterdir() if p.is_dir())
-    check("skills/rollback-to-legacy", res.returncode == 0 and set(after) == set(legacy), after)
+    check(
+        "skills/rollback-to-legacy",
+        res.returncode == 0 and set(after) == set(legacy),
+        after,
+    )
     # A locally edited Skill is never retired.
-    env.cli("skills", "install", "--profile", "routine", "--client", "generic", "--destination", str(env.skills))
+    env.cli(
+        "skills",
+        "install",
+        "--profile",
+        "routine",
+        "--client",
+        "generic",
+        "--destination",
+        str(env.skills),
+    )
     mine = env.skills / "qa-exploration" / "SKILL.md"
-    mine.write_text(mine.read_text(encoding="utf-8") + "\nlocal note\n", encoding="utf-8")
-    res = env.cli("skills", "install", "--profile", "legacy", "--client", "generic", "--destination", str(env.skills))
-    kept = (env.skills / "qa-exploration").is_dir() and "local note" in mine.read_text(encoding="utf-8")
+    mine.write_text(
+        mine.read_text(encoding="utf-8") + "\nlocal note\n", encoding="utf-8"
+    )
+    res = env.cli(
+        "skills",
+        "install",
+        "--profile",
+        "legacy",
+        "--client",
+        "generic",
+        "--destination",
+        str(env.skills),
+    )
+    kept = (env.skills / "qa-exploration").is_dir() and "local note" in mine.read_text(
+        encoding="utf-8"
+    )
     check("skills/locally-edited-skill-is-kept", kept, (res.stdout + res.stderr)[-300:])
     # Unrelated directories are untouched.
     other = env.skills / "unrelated"
     other.mkdir()
     (other / "SKILL.md").write_text("mine", encoding="utf-8")
-    env.cli("skills", "install", "--profile", "routine", "--client", "generic", "--destination", str(env.skills))
-    check("skills/unrelated-directory-untouched", (other / "SKILL.md").read_text() == "mine")
-    out["backups"] = sorted(p.name for p in backups.iterdir()) if backups.exists() else []
+    env.cli(
+        "skills",
+        "install",
+        "--profile",
+        "routine",
+        "--client",
+        "generic",
+        "--destination",
+        str(env.skills),
+    )
+    check(
+        "skills/unrelated-directory-untouched",
+        (other / "SKILL.md").read_text() == "mine",
+    )
+    out["backups"] = (
+        sorted(p.name for p in backups.iterdir()) if backups.exists() else []
+    )
     return out
 
 
@@ -497,9 +622,15 @@ async def section_ranking(env: Env) -> None:
     """One recommendation path: routine, legacy, checkpoint and suggest agree on the top."""
     sid, routine = await _observed_session(env)
     check("ranking/routine-offers-a-candidate", bool(routine), routine)
-    _, cp_full, _ = await call(env, "full", "get_session_checkpoint", {"session_id": sid})
-    _, cp_legacy, _ = await call(env, "legacy", "get_session_checkpoint", {"session_id": sid})
-    _, suggest, _ = await call(env, "legacy", "suggest_next_investigation", {"session_id": sid})
+    _, cp_full, _ = await call(
+        env, "full", "get_session_checkpoint", {"session_id": sid}
+    )
+    _, cp_legacy, _ = await call(
+        env, "legacy", "get_session_checkpoint", {"session_id": sid}
+    )
+    _, suggest, _ = await call(
+        env, "legacy", "suggest_next_investigation", {"session_id": sid}
+    )
 
     def top(cp: dict[str, Any]) -> str | None:
         rows = [r for r in cp.get("recommendations", []) if r.get("hypothesis_id")]
@@ -517,21 +648,30 @@ async def section_ranking(env: Env) -> None:
     )
     check(
         "ranking/suggest-next-equals-routine-top",
-        bool(routine) and suggest.get("hypothesis_id") == routine[0],
-        [suggest.get("hypothesis_id"), routine[:1]],
+        bool(routine)
+        and (suggest.get("result") or suggest).get("hypothesis_id") == routine[0],
+        [(suggest.get("result") or suggest).get("hypothesis_id"), routine[:1]],
     )
     # Legacy explore_next also lists unanchored candidates (kept by design); the anchored
     # candidates keep the routine relative order. It registers investigations, so it runs
     # on its own session.
     sid2, routine2 = await _observed_session(env)
     # sid2 is a different session with identical content, so the routine offers match.
-    check("ranking/identical-sessions-rank-identically", routine2 == routine, [routine2, routine])
-    err, legacy, _ = await call(env, "legacy", "explore_next", {"request": {"session_id": sid2}})
+    check(
+        "ranking/identical-sessions-rank-identically",
+        routine2 == routine,
+        [routine2, routine],
+    )
+    err, legacy, _ = await call(
+        env, "legacy", "explore_next", {"request": {"session_id": sid2}}
+    )
     legacy_ids = [c.get("id") for c in legacy.get("candidates", [])]
     present = [i for i in routine if i in legacy_ids]
     check(
         "ranking/legacy-explore-next-keeps-routine-order",
-        not err and present == [i for i in legacy_ids if i in routine] and bool(present),
+        not err
+        and present == [i for i in legacy_ids if i in routine]
+        and bool(present),
         {"routine": routine, "legacy": legacy_ids},
     )
 
@@ -565,7 +705,11 @@ async def section_previous_binary(
     err, info = await old_call("routine", "get_catalog_info", {})
     check(
         "migration/previous-binary-revision",
-        not err and (previous_revision is None or info.get("source_revision") == previous_revision),
+        not err
+        and (
+            previous_revision is None
+            or info.get("source_revision") == previous_revision
+        ),
         info.get("source_revision"),
     )
     # 1. The previous release writes a session.
@@ -574,25 +718,50 @@ async def section_previous_binary(
     err2, _ = await old_call(
         "routine", "explore_next", {"session_id": sid, **OBSERVATIONS}
     )
-    check("migration/previous-release-wrote-session", not err and not err2 and bool(sid))
+    check(
+        "migration/previous-release-wrote-session", not err and not err2 and bool(sid)
+    )
     # 2. This release reads and continues it, in every profile.
     for profile in ("routine", "full", "legacy"):
-        err, cp, text = await call(old_env, profile, "get_session_checkpoint", {"session_id": sid}) if profile != "routine" else (False, {}, "")
+        err, cp, text = (
+            await call(old_env, profile, "get_session_checkpoint", {"session_id": sid})
+            if profile != "routine"
+            else (False, {}, "")
+        )
         if profile != "routine":
-            check(f"migration/new-{profile}-reads-previous-session", not err, text[:200])
-    err, again, text = await call(old_env, "routine", "explore_next", {"session_id": sid})
+            check(
+                f"migration/new-{profile}-reads-previous-session", not err, text[:200]
+            )
+    err, again, text = await call(
+        old_env, "routine", "explore_next", {"session_id": sid}
+    )
     check("migration/new-routine-continues-previous-session", not err, text[:200])
     cid = ((again.get("candidates") or [{}])[0]).get("id")
     if cid is None:
-        _, detail, _ = await call(old_env, "full", "get_session_checkpoint", {"session_id": sid})
-        cid = next((r["hypothesis_id"] for r in detail.get("recommendations", []) if r.get("hypothesis_id")), None)
+        _, detail, _ = await call(
+            old_env, "full", "get_session_checkpoint", {"session_id": sid}
+        )
+        cid = next(
+            (
+                r["hypothesis_id"]
+                for r in detail.get("recommendations", [])
+                if r.get("hypothesis_id")
+            ),
+            None,
+        )
     err, rec, text = await call(
         old_env,
         "routine",
         "record_outcomes",
         {
             "session_id": sid,
-            "outcomes": [{"candidate": cid, "outcome": "passed", "summary": "Checked after upgrade"}],
+            "outcomes": [
+                {
+                    "candidate": cid,
+                    "outcome": "passed",
+                    "summary": "Checked after upgrade",
+                }
+            ],
         },
     )
     check("migration/new-release-records-on-previous-session", not err, text[:200])
@@ -607,7 +776,10 @@ async def main_async(args: argparse.Namespace) -> int:
     with tempfile.TemporaryDirectory(prefix="bugatlas-r6-") as raw:
         env = Env(Path(raw))
         env.skills.mkdir()
-        report: dict[str, Any] = {"python": sys.version.split()[0], "platform": sys.platform}
+        report: dict[str, Any] = {
+            "python": sys.version.split()[0],
+            "platform": sys.platform,
+        }
         report["profiles"] = await section_profiles(env, args.expected_revision)
         life = await section_routine_lifecycle(env)
         report["lifecycle"] = life
@@ -619,7 +791,9 @@ async def main_async(args: argparse.Namespace) -> int:
     report["checks"] = CHECKS
     report["failed"] = [c["check"] for c in CHECKS if not c["ok"]]
     if args.report:
-        args.report.write_text(json.dumps(report, indent=2, ensure_ascii=False), encoding="utf-8")
+        args.report.write_text(
+            json.dumps(report, indent=2, ensure_ascii=False), encoding="utf-8"
+        )
     print(f"{len(CHECKS) - len(report['failed'])}/{len(CHECKS)} checks passed")
     return 1 if report["failed"] else 0
 
@@ -627,8 +801,14 @@ async def main_async(args: argparse.Namespace) -> int:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--expected-revision", required=True)
-    parser.add_argument("--skills-source", type=Path, help="source skills/ directory to compare")
-    parser.add_argument("--previous-python", type=Path, help="interpreter of the previous release install")
+    parser.add_argument(
+        "--skills-source", type=Path, help="source skills/ directory to compare"
+    )
+    parser.add_argument(
+        "--previous-python",
+        type=Path,
+        help="interpreter of the previous release install",
+    )
     parser.add_argument("--previous-revision")
     parser.add_argument("--report", type=Path)
     return asyncio.run(main_async(parser.parse_args()))
