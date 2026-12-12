@@ -1,0 +1,86 @@
+{
+  "fixture": "dev-harborview-clinic-booking",
+  "title": "Harborview clinic booking form validation",
+  "candidates": [
+    {
+      "id": "HYP-47ddd461238fcbbfec2bce6a",
+      "surface": {
+        "component": "numeric_input",
+        "operation": "update",
+        "condition": "boundary_values"
+      },
+      "origin": "invariant",
+      "state": "context_discovery",
+      "objective": "Check boundary enforcement for Typing 0 in number of sessions shows no error until submit, Number of sessions accepts 1 to 12 according to the field hint.",
+      "failure_mechanism": "A validation path accepts an explicitly disallowed value or rejects an explicitly allowed boundary.",
+      "expected_relationship": "Sessions bounded 1-12",
+      "oracle": "Use only a structured boundary or stated constraint; the application response must be compared with that source.",
+      "oracle_basis": "stated_requirement",
+      "prerequisites": [
+        "Need an observation of: constraint."
+      ],
+      "effort": "low",
+      "variation_cases": 0
+    },
+    {
+      "id": "HYP-b4b4496fd1eb3d41334def20",
+      "surface": {
+        "component": "text_input",
+        "operation": "update",
+        "condition": null
+      },
+      "origin": "relationship",
+      "state": "conditional",
+      "objective": "Explore whether the observed business constraint relationship remains consistent.",
+      "failure_mechanism": "A business constraint relationship may be applied inconsistently across Form note: phone must have 10 digits; spaces and dashes are allowed, Phone field is marked required with an asterisk.",
+      "expected_relationship": "Phone format and presence",
+      "oracle": "Compare observed outputs or state across the cited relationship; do not classify a difference as a defect without a stated requirement.",
+      "oracle_basis": "exploratory",
+      "prerequisites": [
+        "Verify this relationship and any applicable product requirement before execution."
+      ],
+      "effort": "medium",
+      "variation_cases": 0
+    },
+    {
+      "id": "HYP-519a6972f44f49a8cbbc2db8",
+      "surface": {
+        "component": "numeric_input",
+        "operation": "update",
+        "condition": "boundary_values"
+      },
+      "origin": "relationship",
+      "state": "conditional",
+      "objective": "Explore whether the observed business constraint relationship remains consistent.",
+      "failure_mechanism": "A business constraint relationship may be applied inconsistently across Number of sessions accepts 1 to 12 according to the field hint, Typing 0 in number of sessions shows no error until submit.",
+      "expected_relationship": "Sessions bounded 1-12",
+      "oracle": "Compare observed outputs or state across the cited relationship; do not classify a difference as a defect without a stated requirement.",
+      "oracle_basis": "exploratory",
+      "prerequisites": [
+        "Verify this relationship and any applicable product requirement before execution."
+      ],
+      "effort": "medium",
+      "variation_cases": 0
+    },
+    {
+      "id": "HYP-7a158dd617757a478623d2e3",
+      "surface": {
+        "component": "text_input",
+        "operation": "update",
+        "condition": null
+      },
+      "origin": "invariant",
+      "state": "context_discovery",
+      "objective": "Check boundary enforcement for Form note: phone must have 10 digits; spaces and dashes are allowed, Phone field is marked required with an asterisk.",
+      "failure_mechanism": "A validation path accepts an explicitly disallowed value or rejects an explicitly allowed boundary.",
+      "expected_relationship": "Phone format and presence",
+      "oracle": "Use only a structured boundary or stated constraint; the application response must be compared with that source.",
+      "oracle_basis": "stated_requirement",
+      "prerequisites": [
+        "Need an observation of: constraint."
+      ],
+      "effort": "low",
+      "variation_cases": 0
+    }
+  ]
+}

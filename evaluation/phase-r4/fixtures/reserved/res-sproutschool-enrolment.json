@@ -1,0 +1,181 @@
+{
+  "id": "res-sproutschool-enrolment",
+  "split": "reserved",
+  "title": "Sproutschool enrolment form validation",
+  "functional_context": "Sproutschool is a fictional enrolment form for an invented after-school arts programme. Parents enter the child's name and birth date (ages 5 to 11 on 1 September), at least one guardian with a phone or email, and the number of weekly sessions (1 to 3). Admissions staff currently fix many invalid enrolments by hand.",
+  "objective": "Explore validation in the Sproutschool enrolment form: age limits, required guardian details and numeric limits.",
+  "scope": {
+    "statement": "You may fill in, edit and submit the Sproutschool enrolment form on the staging site with invented family details.",
+    "environment": "Sproutschool staging",
+    "targets": [
+      {
+        "label": "Enrolment form",
+        "allow": [
+          {
+            "component": "form",
+            "operations": [
+              "submit",
+              "edit_draft"
+            ]
+          },
+          {
+            "component": "text_input",
+            "operations": [
+              "update"
+            ]
+          },
+          {
+            "component": "date_picker",
+            "operations": [
+              "update"
+            ]
+          },
+          {
+            "component": "numeric_input",
+            "operations": [
+              "update"
+            ]
+          },
+          {
+            "component": "checkbox",
+            "operations": [
+              "update"
+            ]
+          }
+        ],
+        "conditions": [
+          "boundary_values",
+          "empty_data",
+          "dependent_values",
+          "timezone_variation"
+        ]
+      }
+    ],
+    "restrictions": []
+  },
+  "observations": [
+    {
+      "text": "Rule: child must be 5 to 11 years old on 1 September of the enrolment year",
+      "component": "date_picker",
+      "operation": "update",
+      "key": "age_rule",
+      "source": "requirement",
+      "condition": "boundary_values"
+    },
+    {
+      "text": "A birth date making the child exactly 5 on 1 September was accepted",
+      "component": "date_picker",
+      "operation": "update",
+      "key": "age_5",
+      "condition": "boundary_values",
+      "evidence": [
+        "age5.png"
+      ]
+    },
+    {
+      "text": "Rule: each guardian needs a phone number or an email address",
+      "component": "text_input",
+      "operation": "update",
+      "key": "contact_rule",
+      "source": "requirement"
+    },
+    {
+      "text": "Weekly sessions field allows 1 to 3",
+      "component": "numeric_input",
+      "operation": "update",
+      "key": "sessions_rule",
+      "source": "requirement",
+      "condition": "boundary_values"
+    },
+    {
+      "text": "Ticking 'Second guardian' reveals extra guardian fields",
+      "component": "checkbox",
+      "operation": "update",
+      "key": "second_guardian",
+      "evidence": [
+        "guardian2.png"
+      ]
+    },
+    {
+      "text": "Submitting with the second guardian section empty after ticking it showed a generic error",
+      "component": "form",
+      "operation": "submit",
+      "key": "empty_guardian",
+      "condition": "empty_data",
+      "evidence": [
+        "guardian2-error.png"
+      ]
+    },
+    {
+      "text": "Child name accepts apostrophes and hyphens",
+      "component": "text_input",
+      "operation": "update",
+      "key": "name_chars"
+    },
+    {
+      "text": "Guardian phone accepted 9 digits without an error message",
+      "component": "text_input",
+      "operation": "update",
+      "key": "phone_9",
+      "condition": "boundary_values",
+      "value": "9 digits"
+    },
+    {
+      "text": "Typing 4 weekly sessions shows no message until submit",
+      "component": "numeric_input",
+      "operation": "update",
+      "key": "sessions_4",
+      "condition": "boundary_values",
+      "value": "4"
+    }
+  ],
+  "relations": [
+    {
+      "kind": "business_constraint",
+      "between": [
+        "age_rule",
+        "age_5"
+      ],
+      "source": "requirement",
+      "text": "Lower age bound"
+    },
+    {
+      "kind": "dependent_attribute",
+      "between": [
+        "second_guardian",
+        "contact_rule",
+        "empty_guardian"
+      ],
+      "source": "inferred",
+      "text": "Extra guardian fields become required when ticked",
+      "confidence": "medium"
+    },
+    {
+      "kind": "business_constraint",
+      "between": [
+        "sessions_rule",
+        "sessions_4"
+      ],
+      "source": "requirement",
+      "text": "Sessions bounded 1-3"
+    },
+    {
+      "kind": "dependent_attribute",
+      "between": [
+        "contact_rule",
+        "phone_9"
+      ],
+      "source": "requirement",
+      "text": "Contact validity rule"
+    },
+    {
+      "kind": "state_dependent_operation",
+      "between": [
+        "second_guardian",
+        "empty_guardian"
+      ],
+      "source": "observed",
+      "text": "Submit validation depends on the checkbox state"
+    }
+  ]
+}

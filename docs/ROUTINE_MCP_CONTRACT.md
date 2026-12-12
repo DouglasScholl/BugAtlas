@@ -140,6 +140,15 @@ derives an idempotency key from the tool, the session and the payload.
   `authorization_ambiguous_target`, together with `valid_references`.
 - `saved.ids` maps each `key` to its observation ID.
 - Candidates are offered, not registered, and the revision does not change.
+- Candidates are ranked by the exploratory value model (ADR 0041).
+  - The order is the same one checkpoints use.
+  - Unsupported conditional candidates follow executable work.
+  - At most one basic catalog check appears in the first three while other work exists.
+- `deferred` counts candidates not shown:
+  - `more`: candidates beyond `limit`;
+  - `basic_checks`: basic checks among them;
+  - `unanchored`: candidates without one authorized surface;
+  - `excluded`: candidates the caller listed to exclude.
 - `{"detail": "<candidate id>"}` returns steps, oracle, authorization constraints and
   uncertainty.
 

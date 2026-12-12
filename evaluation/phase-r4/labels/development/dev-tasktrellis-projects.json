@@ -1,0 +1,41 @@
+{
+  "fixture": "dev-tasktrellis-projects",
+  "labeler": "independent-blind",
+  "labels": [
+    {
+      "id": "HYP-b29d960e9e365b2bbbae7375",
+      "grade": 3,
+      "basic": false,
+      "gate": false,
+      "rationale": "Deleting a task and checking project counts update immediately is a core parent-child roll-up check against a stated rule."
+    },
+    {
+      "id": "HYP-cc266d0ad9d7da2d89bae367",
+      "grade": 2,
+      "basic": false,
+      "gate": false,
+      "rationale": "Same delete-count relationship with a weaker exploratory oracle."
+    },
+    {
+      "id": "HYP-2361e79320426c50b23dd273",
+      "grade": 2,
+      "basic": true,
+      "gate": false,
+      "rationale": "Progress formula relation duplicates the stated-requirement recalculation check."
+    },
+    {
+      "id": "HYP-93058ab4b990d541e20a6ff6",
+      "grade": 1,
+      "basic": true,
+      "gate": false,
+      "rationale": "Null progress placement in sorting is marginal, though projects without tasks might expose it."
+    },
+    {
+      "id": "HYP-9117c2d6f38bdaa689d0eb9c",
+      "grade": 3,
+      "basic": true,
+      "gate": false,
+      "rationale": "Recalculating progress with round-down against the stated formula catches roll-up rounding defects."
+    }
+  ]
+}

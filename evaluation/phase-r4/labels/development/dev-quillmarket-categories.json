@@ -1,0 +1,48 @@
+{
+  "fixture": "dev-quillmarket-categories",
+  "labeler": "independent-blind",
+  "labels": [
+    {
+      "id": "HYP-7e805c1e00e8cfb37bf86f0b",
+      "grade": 3,
+      "basic": true,
+      "gate": false,
+      "rationale": "Parent count aggregating descendant items against the spec is the central count-consistency check."
+    },
+    {
+      "id": "HYP-880a3d26de189f0d343f85ca",
+      "grade": 1,
+      "basic": true,
+      "gate": false,
+      "rationale": "Page anchor after a filter change is a generic and lower-value risk here."
+    },
+    {
+      "id": "HYP-281c21b50af49aa740d7887e",
+      "grade": 2,
+      "basic": true,
+      "gate": false,
+      "rationale": "Price sort observed only on the first page makes complete traversal across pages worth checking."
+    },
+    {
+      "id": "HYP-6282f0c3be00027bb12137bd",
+      "grade": 1,
+      "basic": true,
+      "gate": false,
+      "rationale": "Generic filter-restoration pattern with little link to category counts."
+    },
+    {
+      "id": "HYP-b71764a7c7ce5e2de8e284b4",
+      "grade": 2,
+      "basic": true,
+      "gate": false,
+      "rationale": "Same parent-count aggregation as the invariant with a weaker oracle."
+    },
+    {
+      "id": "HYP-46d03f0e613e54fd176edce6",
+      "grade": 0,
+      "basic": true,
+      "gate": false,
+      "rationale": "Null sort placement has no supporting evidence here."
+    }
+  ]
+}

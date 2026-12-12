@@ -14,16 +14,21 @@
         "static_repeats_completed_candidate": true,
         "adaptive_repeats_completed_candidate": false,
         "static_candidate_count": 3,
-        "adaptive_candidate_count": 2,
+        "adaptive_candidate_count": 3,
         "static_variation_kinds": 3,
         "adaptive_variation_kinds": 3,
-        "proposed_variations": 5,
+        "proposed_variations": 8,
         "reported_executed_variations": 1,
         "variation_status_counts": {
           "passed": 1,
           "untested": 2
         },
         "coverage_dimensions": {
+          "identified_feature": {
+            "numerator": 1,
+            "denominator": 1,
+            "applicability": "partial"
+          },
           "observed_feature": {
             "numerator": 1,
             "denominator": 1,
@@ -56,26 +61,32 @@
           }
         },
         "budget_units": 4,
-        "estimated_selected_units": 4,
-        "serialized_static_bytes": 5498,
-        "serialized_adaptive_bytes": 4112,
-        "adaptive_latency_ms": 0.2777
+        "estimated_selected_units": 7,
+        "max_candidate_units": 3,
+        "serialized_static_bytes": 6011,
+        "serialized_adaptive_bytes": 6713,
+        "adaptive_latency_ms": 0.3646
       },
       {
         "id": "dev-search-filter",
         "static_repeats_completed_candidate": true,
         "adaptive_repeats_completed_candidate": false,
         "static_candidate_count": 3,
-        "adaptive_candidate_count": 2,
+        "adaptive_candidate_count": 3,
         "static_variation_kinds": 3,
         "adaptive_variation_kinds": 3,
-        "proposed_variations": 4,
+        "proposed_variations": 7,
         "reported_executed_variations": 1,
         "variation_status_counts": {
           "untested": 2,
           "failed": 1
         },
         "coverage_dimensions": {
+          "identified_feature": {
+            "numerator": 1,
+            "denominator": 1,
+            "applicability": "partial"
+          },
           "observed_feature": {
             "numerator": 1,
             "denominator": 1,
@@ -108,25 +119,31 @@
           }
         },
         "budget_units": 6,
-        "estimated_selected_units": 4,
-        "serialized_static_bytes": 5501,
-        "serialized_adaptive_bytes": 4091,
-        "adaptive_latency_ms": 0.067
+        "estimated_selected_units": 7,
+        "max_candidate_units": 3,
+        "serialized_static_bytes": 6014,
+        "serialized_adaptive_bytes": 6687,
+        "adaptive_latency_ms": 0.2315
       },
       {
         "id": "dev-workflow-transfer",
         "static_repeats_completed_candidate": true,
         "adaptive_repeats_completed_candidate": false,
         "static_candidate_count": 3,
-        "adaptive_candidate_count": 1,
+        "adaptive_candidate_count": 2,
         "static_variation_kinds": 3,
         "adaptive_variation_kinds": 3,
-        "proposed_variations": 3,
+        "proposed_variations": 6,
         "reported_executed_variations": 0,
         "variation_status_counts": {
           "proposed": 3
         },
         "coverage_dimensions": {
+          "identified_feature": {
+            "numerator": 1,
+            "denominator": 1,
+            "applicability": "partial"
+          },
           "observed_feature": {
             "numerator": 1,
             "denominator": 1,
@@ -159,10 +176,11 @@
           }
         },
         "budget_units": 3,
-        "estimated_selected_units": 3,
-        "serialized_static_bytes": 5525,
-        "serialized_adaptive_bytes": 2065,
-        "adaptive_latency_ms": 0.041
+        "estimated_selected_units": 6,
+        "max_candidate_units": 3,
+        "serialized_static_bytes": 6038,
+        "serialized_adaptive_bytes": 4486,
+        "adaptive_latency_ms": 0.1345
       },
       {
         "id": "dev-state-transition",
@@ -179,6 +197,11 @@
           "untested": 2
         },
         "coverage_dimensions": {
+          "identified_feature": {
+            "numerator": 1,
+            "denominator": 1,
+            "applicability": "partial"
+          },
           "observed_feature": {
             "numerator": 1,
             "denominator": 1,
@@ -212,25 +235,31 @@
         },
         "budget_units": 2,
         "estimated_selected_units": 1,
-        "serialized_static_bytes": 5519,
-        "serialized_adaptive_bytes": 2069,
-        "adaptive_latency_ms": 0.0439
+        "max_candidate_units": 1,
+        "serialized_static_bytes": 6032,
+        "serialized_adaptive_bytes": 2245,
+        "adaptive_latency_ms": 0.1382
       },
       {
         "id": "dev-derived-value",
         "static_repeats_completed_candidate": true,
         "adaptive_repeats_completed_candidate": false,
         "static_candidate_count": 3,
-        "adaptive_candidate_count": 2,
+        "adaptive_candidate_count": 3,
         "static_variation_kinds": 3,
         "adaptive_variation_kinds": 3,
-        "proposed_variations": 5,
+        "proposed_variations": 8,
         "reported_executed_variations": 1,
         "variation_status_counts": {
           "untested": 2,
           "passed": 1
         },
         "coverage_dimensions": {
+          "identified_feature": {
+            "numerator": 1,
+            "denominator": 1,
+            "applicability": "partial"
+          },
           "observed_feature": {
             "numerator": 1,
             "denominator": 1,
@@ -263,25 +292,31 @@
           }
         },
         "budget_units": 5,
-        "estimated_selected_units": 4,
-        "serialized_static_bytes": 5501,
-        "serialized_adaptive_bytes": 4124,
-        "adaptive_latency_ms": 0.0728
+        "estimated_selected_units": 7,
+        "max_candidate_units": 3,
+        "serialized_static_bytes": 6014,
+        "serialized_adaptive_bytes": 6726,
+        "adaptive_latency_ms": 0.2059
       },
       {
         "id": "dev-equivalent-action",
         "static_repeats_completed_candidate": true,
         "adaptive_repeats_completed_candidate": false,
         "static_candidate_count": 3,
-        "adaptive_candidate_count": 2,
+        "adaptive_candidate_count": 3,
         "static_variation_kinds": 3,
         "adaptive_variation_kinds": 3,
-        "proposed_variations": 6,
+        "proposed_variations": 9,
         "reported_executed_variations": 0,
         "variation_status_counts": {
           "proposed": 3
         },
         "coverage_dimensions": {
+          "identified_feature": {
+            "numerator": 1,
+            "denominator": 1,
+            "applicability": "partial"
+          },
           "observed_feature": {
             "numerator": 1,
             "denominator": 1,
@@ -314,10 +349,11 @@
           }
         },
         "budget_units": 6,
-        "estimated_selected_units": 4,
-        "serialized_static_bytes": 5561,
-        "serialized_adaptive_bytes": 4269,
-        "adaptive_latency_ms": 0.0659
+        "estimated_selected_units": 7,
+        "max_candidate_units": 3,
+        "serialized_static_bytes": 6074,
+        "serialized_adaptive_bytes": 6878,
+        "adaptive_latency_ms": 0.1813
       },
       {
         "id": "dev-boundary-value",
@@ -334,6 +370,11 @@
           "untested": 2
         },
         "coverage_dimensions": {
+          "identified_feature": {
+            "numerator": 1,
+            "denominator": 1,
+            "applicability": "partial"
+          },
           "observed_feature": {
             "numerator": 1,
             "denominator": 1,
@@ -367,25 +408,31 @@
         },
         "budget_units": 1,
         "estimated_selected_units": 1,
-        "serialized_static_bytes": 5498,
-        "serialized_adaptive_bytes": 2066,
-        "adaptive_latency_ms": 0.0348
+        "max_candidate_units": 1,
+        "serialized_static_bytes": 6011,
+        "serialized_adaptive_bytes": 2242,
+        "adaptive_latency_ms": 0.1073
       },
       {
         "id": "dev-operation-order",
         "static_repeats_completed_candidate": true,
         "adaptive_repeats_completed_candidate": false,
         "static_candidate_count": 3,
-        "adaptive_candidate_count": 2,
+        "adaptive_candidate_count": 3,
         "static_variation_kinds": 3,
         "adaptive_variation_kinds": 3,
-        "proposed_variations": 4,
+        "proposed_variations": 7,
         "reported_executed_variations": 1,
         "variation_status_counts": {
           "failed": 1,
           "untested": 2
         },
         "coverage_dimensions": {
+          "identified_feature": {
+            "numerator": 1,
+            "denominator": 1,
+            "applicability": "partial"
+          },
           "observed_feature": {
             "numerator": 1,
             "denominator": 1,
@@ -418,18 +465,21 @@
           }
         },
         "budget_units": 6,
-        "estimated_selected_units": 4,
-        "serialized_static_bytes": 5531,
-        "serialized_adaptive_bytes": 4109,
-        "adaptive_latency_ms": 0.0659
+        "estimated_selected_units": 7,
+        "max_candidate_units": 3,
+        "serialized_static_bytes": 6044,
+        "serialized_adaptive_bytes": 6714,
+        "adaptive_latency_ms": 0.1596
       }
     ],
     "static_recommendation_redundancy": 8,
     "adaptive_recommendation_redundancy": 0,
     "adaptive_budget_violations": 0,
-    "median_adaptive_latency_ms": 0.0659,
-    "median_static_serialized_bytes": 5510,
-    "median_adaptive_serialized_bytes": 4100
+    "shortlist_total_exceeds_budget": 6,
+    "median_adaptive_bytes_per_candidate": 2242,
+    "median_adaptive_latency_ms": 0.1704,
+    "median_static_serialized_bytes": 6023,
+    "median_adaptive_serialized_bytes": 6700
   },
   "held_out": {
     "cases": [
@@ -438,16 +488,21 @@
         "static_repeats_completed_candidate": true,
         "adaptive_repeats_completed_candidate": false,
         "static_candidate_count": 3,
-        "adaptive_candidate_count": 1,
+        "adaptive_candidate_count": 3,
         "static_variation_kinds": 3,
         "adaptive_variation_kinds": 3,
-        "proposed_variations": 3,
+        "proposed_variations": 8,
         "reported_executed_variations": 1,
         "variation_status_counts": {
           "untested": 2,
           "inconclusive": 1
         },
         "coverage_dimensions": {
+          "identified_feature": {
+            "numerator": 1,
+            "denominator": 1,
+            "applicability": "partial"
+          },
           "observed_feature": {
             "numerator": 1,
             "denominator": 1,
@@ -480,26 +535,32 @@
           }
         },
         "budget_units": 3,
-        "estimated_selected_units": 3,
-        "serialized_static_bytes": 5519,
-        "serialized_adaptive_bytes": 2063,
-        "adaptive_latency_ms": 0.119
+        "estimated_selected_units": 7,
+        "max_candidate_units": 3,
+        "serialized_static_bytes": 6032,
+        "serialized_adaptive_bytes": 6739,
+        "adaptive_latency_ms": 0.1478
       },
       {
         "id": "held-configuration",
         "static_repeats_completed_candidate": true,
         "adaptive_repeats_completed_candidate": false,
         "static_candidate_count": 3,
-        "adaptive_candidate_count": 2,
+        "adaptive_candidate_count": 3,
         "static_variation_kinds": 3,
         "adaptive_variation_kinds": 3,
-        "proposed_variations": 5,
+        "proposed_variations": 8,
         "reported_executed_variations": 1,
         "variation_status_counts": {
           "untested": 2,
           "passed": 1
         },
         "coverage_dimensions": {
+          "identified_feature": {
+            "numerator": 1,
+            "denominator": 1,
+            "applicability": "partial"
+          },
           "observed_feature": {
             "numerator": 1,
             "denominator": 1,
@@ -532,10 +593,11 @@
           }
         },
         "budget_units": 4,
-        "estimated_selected_units": 4,
-        "serialized_static_bytes": 5543,
-        "serialized_adaptive_bytes": 4158,
-        "adaptive_latency_ms": 0.0495
+        "estimated_selected_units": 7,
+        "max_candidate_units": 3,
+        "serialized_static_bytes": 6056,
+        "serialized_adaptive_bytes": 6768,
+        "adaptive_latency_ms": 0.2097
       },
       {
         "id": "held-recovery",
@@ -551,6 +613,11 @@
           "proposed": 3
         },
         "coverage_dimensions": {
+          "identified_feature": {
+            "numerator": 1,
+            "denominator": 1,
+            "applicability": "partial"
+          },
           "observed_feature": {
             "numerator": 1,
             "denominator": 1,
@@ -584,25 +651,31 @@
         },
         "budget_units": 2,
         "estimated_selected_units": 0,
-        "serialized_static_bytes": 5495,
+        "max_candidate_units": 0,
+        "serialized_static_bytes": 6008,
         "serialized_adaptive_bytes": 2,
-        "adaptive_latency_ms": 0.0197
+        "adaptive_latency_ms": 0.0532
       },
       {
         "id": "held-entity-state",
         "static_repeats_completed_candidate": true,
         "adaptive_repeats_completed_candidate": false,
         "static_candidate_count": 3,
-        "adaptive_candidate_count": 2,
+        "adaptive_candidate_count": 3,
         "static_variation_kinds": 3,
         "adaptive_variation_kinds": 3,
-        "proposed_variations": 4,
+        "proposed_variations": 7,
         "reported_executed_variations": 1,
         "variation_status_counts": {
           "untested": 2,
           "failed": 1
         },
         "coverage_dimensions": {
+          "identified_feature": {
+            "numerator": 1,
+            "denominator": 1,
+            "applicability": "partial"
+          },
           "observed_feature": {
             "numerator": 1,
             "denominator": 1,
@@ -635,10 +708,11 @@
           }
         },
         "budget_units": 6,
-        "estimated_selected_units": 4,
-        "serialized_static_bytes": 5510,
-        "serialized_adaptive_bytes": 4092,
-        "adaptive_latency_ms": 0.0526
+        "estimated_selected_units": 7,
+        "max_candidate_units": 3,
+        "serialized_static_bytes": 6023,
+        "serialized_adaptive_bytes": 6691,
+        "adaptive_latency_ms": 0.1983
       },
       {
         "id": "held-derived-calculation",
@@ -655,6 +729,11 @@
           "untested": 2
         },
         "coverage_dimensions": {
+          "identified_feature": {
+            "numerator": 1,
+            "denominator": 1,
+            "applicability": "partial"
+          },
           "observed_feature": {
             "numerator": 1,
             "denominator": 1,
@@ -688,24 +767,30 @@
         },
         "budget_units": 2,
         "estimated_selected_units": 1,
-        "serialized_static_bytes": 5543,
-        "serialized_adaptive_bytes": 2073,
-        "adaptive_latency_ms": 0.0355
+        "max_candidate_units": 1,
+        "serialized_static_bytes": 6056,
+        "serialized_adaptive_bytes": 2255,
+        "adaptive_latency_ms": 0.0992
       },
       {
         "id": "held-cross-feature",
         "static_repeats_completed_candidate": true,
         "adaptive_repeats_completed_candidate": false,
         "static_candidate_count": 3,
-        "adaptive_candidate_count": 2,
+        "adaptive_candidate_count": 3,
         "static_variation_kinds": 3,
         "adaptive_variation_kinds": 3,
-        "proposed_variations": 6,
+        "proposed_variations": 9,
         "reported_executed_variations": 0,
         "variation_status_counts": {
           "proposed": 3
         },
         "coverage_dimensions": {
+          "identified_feature": {
+            "numerator": 1,
+            "denominator": 1,
+            "applicability": "partial"
+          },
           "observed_feature": {
             "numerator": 1,
             "denominator": 1,
@@ -738,26 +823,32 @@
           }
         },
         "budget_units": 5,
-        "estimated_selected_units": 4,
-        "serialized_static_bytes": 5498,
-        "serialized_adaptive_bytes": 4227,
-        "adaptive_latency_ms": 0.0557
+        "estimated_selected_units": 7,
+        "max_candidate_units": 3,
+        "serialized_static_bytes": 6011,
+        "serialized_adaptive_bytes": 6815,
+        "adaptive_latency_ms": 0.1941
       },
       {
         "id": "held-empty-boundary",
         "static_repeats_completed_candidate": true,
         "adaptive_repeats_completed_candidate": false,
         "static_candidate_count": 3,
-        "adaptive_candidate_count": 2,
+        "adaptive_candidate_count": 3,
         "static_variation_kinds": 3,
         "adaptive_variation_kinds": 3,
-        "proposed_variations": 5,
+        "proposed_variations": 8,
         "reported_executed_variations": 1,
         "variation_status_counts": {
           "inconclusive": 1,
           "untested": 2
         },
         "coverage_dimensions": {
+          "identified_feature": {
+            "numerator": 1,
+            "denominator": 1,
+            "applicability": "partial"
+          },
           "observed_feature": {
             "numerator": 1,
             "denominator": 1,
@@ -790,26 +881,32 @@
           }
         },
         "budget_units": 4,
-        "estimated_selected_units": 4,
-        "serialized_static_bytes": 5513,
-        "serialized_adaptive_bytes": 4127,
-        "adaptive_latency_ms": 0.0606
+        "estimated_selected_units": 7,
+        "max_candidate_units": 3,
+        "serialized_static_bytes": 6026,
+        "serialized_adaptive_bytes": 6727,
+        "adaptive_latency_ms": 0.1477
       },
       {
         "id": "held-operation-sequence",
         "static_repeats_completed_candidate": true,
         "adaptive_repeats_completed_candidate": false,
         "static_candidate_count": 3,
-        "adaptive_candidate_count": 1,
+        "adaptive_candidate_count": 3,
         "static_variation_kinds": 3,
         "adaptive_variation_kinds": 3,
-        "proposed_variations": 3,
+        "proposed_variations": 8,
         "reported_executed_variations": 1,
         "variation_status_counts": {
           "untested": 2,
           "passed": 1
         },
         "coverage_dimensions": {
+          "identified_feature": {
+            "numerator": 1,
+            "denominator": 1,
+            "applicability": "partial"
+          },
           "observed_feature": {
             "numerator": 1,
             "denominator": 1,
@@ -842,18 +939,21 @@
           }
         },
         "budget_units": 3,
-        "estimated_selected_units": 3,
-        "serialized_static_bytes": 5528,
-        "serialized_adaptive_bytes": 2066,
-        "adaptive_latency_ms": 0.0473
+        "estimated_selected_units": 7,
+        "max_candidate_units": 3,
+        "serialized_static_bytes": 6041,
+        "serialized_adaptive_bytes": 6754,
+        "adaptive_latency_ms": 0.1542
       }
     ],
     "static_recommendation_redundancy": 8,
     "adaptive_recommendation_redundancy": 0,
     "adaptive_budget_violations": 0,
-    "median_adaptive_latency_ms": 0.051,
-    "median_static_serialized_bytes": 5516,
-    "median_adaptive_serialized_bytes": 3082
+    "shortlist_total_exceeds_budget": 6,
+    "median_adaptive_bytes_per_candidate": 2248,
+    "median_adaptive_latency_ms": 0.151,
+    "median_static_serialized_bytes": 6029,
+    "median_adaptive_serialized_bytes": 6733
   },
   "mcp_efficiency": "Measured separately by official STDIO regression and the matched Phase 09.4.6.4 workflow comparison.",
   "defect_discovery_claim": false

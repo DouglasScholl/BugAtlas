@@ -1,0 +1,171 @@
+{
+  "id": "res-cinderfleet-maintenance",
+  "split": "reserved",
+  "title": "Cinderfleet: maintenance dashboard and vehicle list (read access)",
+  "functional_context": "Cinderfleet is a fictional maintenance tracker for an invented municipal bus depot. The dashboard shows counts such as Overdue services and Due this week; the vehicle list can be searched and filtered by service status. Depot supervisors plan the day from the dashboard tiles.",
+  "objective": "Explore whether Cinderfleet dashboard counts agree with the vehicle list, and how vehicle search and filters behave, using read access.",
+  "scope": {
+    "statement": "You may read and refresh the Cinderfleet dashboard and search, filter and sort the vehicle list. Do not create, update or delete fleet or service records.",
+    "environment": "Cinderfleet demo depot",
+    "targets": [
+      {
+        "label": "Dashboard",
+        "allow": [
+          {
+            "component": "dashboard",
+            "operations": [
+              "read",
+              "refresh"
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Vehicle list",
+        "allow": [
+          {
+            "component": "search_field",
+            "operations": [
+              "search"
+            ]
+          },
+          {
+            "component": "data_table",
+            "operations": [
+              "read",
+              "filter",
+              "sort"
+            ]
+          }
+        ],
+        "discover_conditions": true
+      }
+    ],
+    "restrictions": [
+      {
+        "text": "Do not create, update or delete fleet or service records",
+        "excluded_operations": [
+          "create",
+          "update",
+          "delete"
+        ]
+      }
+    ]
+  },
+  "observations": [
+    {
+      "text": "Dashboard tile Overdue services shows 7",
+      "component": "dashboard",
+      "operation": "read",
+      "key": "overdue_tile",
+      "target": "Dashboard",
+      "evidence": [
+        "dashboard.png"
+      ],
+      "value": "7"
+    },
+    {
+      "text": "Dashboard tile Due this week shows 12",
+      "component": "dashboard",
+      "operation": "read",
+      "key": "due_tile",
+      "target": "Dashboard",
+      "evidence": [
+        "dashboard.png"
+      ],
+      "value": "12"
+    },
+    {
+      "text": "User guide: dashboard tiles count vehicles by the same service status shown in the vehicle list",
+      "component": "dashboard",
+      "operation": "read",
+      "key": "tile_doc",
+      "target": "Dashboard",
+      "source": "requirement"
+    },
+    {
+      "text": "Vehicle list has a Service status filter with Overdue, Due this week and OK",
+      "component": "data_table",
+      "operation": "filter",
+      "key": "status_filter",
+      "target": "Vehicle list",
+      "source": "inferred",
+      "confidence": "medium"
+    },
+    {
+      "text": "Searching fleet number 'B-214' returns one vehicle",
+      "component": "search_field",
+      "operation": "search",
+      "key": "fleet_search",
+      "target": "Vehicle list",
+      "evidence": [
+        "search.png"
+      ]
+    },
+    {
+      "text": "User guide: a service is overdue the day after its due date",
+      "component": "data_table",
+      "operation": "filter",
+      "key": "overdue_rule",
+      "target": "Vehicle list",
+      "source": "requirement"
+    },
+    {
+      "text": "User guide: vehicle search matches fleet number or registration plate, partial matches included",
+      "component": "search_field",
+      "operation": "search",
+      "key": "search_rule",
+      "target": "Vehicle list",
+      "source": "requirement"
+    },
+    {
+      "text": "Searching a partial fleet number 'B-2' returns 9 vehicles",
+      "component": "search_field",
+      "operation": "search",
+      "key": "partial_search",
+      "target": "Vehicle list",
+      "value": "9"
+    }
+  ],
+  "relations": [
+    {
+      "kind": "shared_data",
+      "between": [
+        "overdue_tile",
+        "status_filter"
+      ],
+      "source": "inferred",
+      "text": "Tile count should match the filtered list count",
+      "confidence": "medium"
+    },
+    {
+      "kind": "derived_calculation",
+      "between": [
+        "tile_doc",
+        "overdue_tile",
+        "due_tile"
+      ],
+      "source": "requirement",
+      "text": "Tiles count by service status"
+    },
+    {
+      "kind": "business_constraint",
+      "between": [
+        "overdue_rule",
+        "status_filter"
+      ],
+      "source": "requirement",
+      "text": "Overdue definition"
+    },
+    {
+      "kind": "dependent_attribute",
+      "between": [
+        "search_rule",
+        "fleet_search",
+        "partial_search"
+      ],
+      "source": "requirement",
+      "text": "Search matching rules"
+    }
+  ]
+}

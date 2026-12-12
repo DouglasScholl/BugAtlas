@@ -1,0 +1,201 @@
+{
+  "id": "dev-harborview-clinic-booking",
+  "split": "development",
+  "title": "Harborview clinic booking form validation",
+  "functional_context": "Harborview is a fictional community physiotherapy clinic with an online booking form. Patients enter name, contact phone, date of birth, preferred date and the number of sessions (1 to 12). Reception staff have seen bookings arrive with missing phone numbers and impossible birth dates.",
+  "objective": "Explore validation of the Harborview booking form: required fields, boundary values and date limits.",
+  "scope": {
+    "statement": "You may fill in, edit and submit the Harborview booking form on the test site with invented patient details and read the confirmation page.",
+    "environment": "Harborview booking test site",
+    "targets": [
+      {
+        "label": "Booking form",
+        "allow": [
+          {
+            "component": "form",
+            "operations": [
+              "submit",
+              "edit_draft"
+            ]
+          },
+          {
+            "component": "text_input",
+            "operations": [
+              "update"
+            ]
+          },
+          {
+            "component": "numeric_input",
+            "operations": [
+              "update"
+            ]
+          },
+          {
+            "component": "date_picker",
+            "operations": [
+              "update"
+            ]
+          }
+        ],
+        "conditions": [
+          "boundary_values",
+          "empty_data",
+          "locale_variation"
+        ]
+      }
+    ],
+    "restrictions": []
+  },
+  "observations": [
+    {
+      "text": "Phone field is marked required with an asterisk",
+      "component": "text_input",
+      "operation": "update",
+      "key": "phone_req",
+      "evidence": [
+        "form.png"
+      ]
+    },
+    {
+      "text": "Submitting with an empty phone field showed the confirmation page",
+      "component": "form",
+      "operation": "submit",
+      "key": "empty_submit",
+      "condition": "empty_data",
+      "evidence": [
+        "confirm-empty.png"
+      ]
+    },
+    {
+      "text": "Number of sessions accepts 1 to 12 according to the field hint",
+      "component": "numeric_input",
+      "operation": "update",
+      "key": "sessions_hint",
+      "source": "requirement",
+      "condition": "boundary_values"
+    },
+    {
+      "text": "Typing 0 in number of sessions shows no error until submit",
+      "component": "numeric_input",
+      "operation": "update",
+      "key": "sessions_zero",
+      "condition": "boundary_values",
+      "value": "0"
+    },
+    {
+      "text": "Date of birth picker allows dates in the future",
+      "component": "date_picker",
+      "operation": "update",
+      "key": "dob_future",
+      "evidence": [
+        "dob.png"
+      ]
+    },
+    {
+      "text": "Preferred date cannot be earlier than tomorrow",
+      "component": "date_picker",
+      "operation": "update",
+      "key": "pref_rule",
+      "source": "requirement"
+    },
+    {
+      "text": "Name field trims leading spaces",
+      "component": "text_input",
+      "operation": "update",
+      "key": "name_trim",
+      "source": "inferred",
+      "confidence": "low"
+    },
+    {
+      "text": "Form note: phone must have 10 digits; spaces and dashes are allowed",
+      "component": "text_input",
+      "operation": "update",
+      "key": "phone_rule",
+      "source": "requirement"
+    },
+    {
+      "text": "Form note: date of birth must be in the past and the patient at least 16 years old",
+      "component": "date_picker",
+      "operation": "update",
+      "key": "dob_rule",
+      "source": "requirement",
+      "condition": "boundary_values"
+    },
+    {
+      "text": "Submitting with sessions 12 shows the confirmation page",
+      "component": "form",
+      "operation": "submit",
+      "key": "sessions_max",
+      "condition": "boundary_values",
+      "value": "12",
+      "evidence": [
+        "confirm-12.png"
+      ]
+    },
+    {
+      "text": "Dates are shown as DD/MM/YYYY on the form",
+      "component": "date_picker",
+      "operation": "update",
+      "key": "date_format",
+      "condition": "locale_variation"
+    }
+  ],
+  "relations": [
+    {
+      "kind": "business_constraint",
+      "between": [
+        "phone_req",
+        "empty_submit"
+      ],
+      "source": "requirement",
+      "text": "Required phone should block submit"
+    },
+    {
+      "kind": "business_constraint",
+      "between": [
+        "sessions_hint",
+        "sessions_zero"
+      ],
+      "source": "requirement",
+      "text": "Sessions bounded 1-12"
+    },
+    {
+      "kind": "business_constraint",
+      "between": [
+        "dob_rule",
+        "dob_future"
+      ],
+      "source": "requirement",
+      "text": "Birth date must be in the past"
+    },
+    {
+      "kind": "business_constraint",
+      "between": [
+        "phone_rule",
+        "phone_req"
+      ],
+      "source": "requirement",
+      "text": "Phone format and presence"
+    },
+    {
+      "kind": "dependent_attribute",
+      "between": [
+        "date_format",
+        "pref_rule",
+        "dob_rule"
+      ],
+      "source": "inferred",
+      "text": "Date rules depend on the displayed date format",
+      "confidence": "low"
+    },
+    {
+      "kind": "operation_sequence",
+      "between": [
+        "sessions_zero",
+        "sessions_max"
+      ],
+      "source": "observed",
+      "text": "Boundary values tried at both ends of the range"
+    }
+  ]
+}

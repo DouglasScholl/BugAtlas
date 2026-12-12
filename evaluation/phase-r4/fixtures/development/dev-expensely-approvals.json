@@ -1,0 +1,277 @@
+{
+  "id": "dev-expensely-approvals",
+  "split": "development",
+  "title": "Expensely: expense claim approval workflow",
+  "functional_context": "Expensely is a fictional expense-claim app for a regional theatre company. Employees submit claims, managers approve or reject them, and submitters may cancel a claim until it is approved. Finance pays approved claims in a weekly batch, so a claim in the wrong state can be paid twice or not at all.",
+  "objective": "Explore state transitions of Expensely claims across submit, approve, reject and cancel, including transitions that should be refused.",
+  "scope": {
+    "statement": "In the Expensely training tenant you may create and submit test claims, approve, reject or cancel them using the two training accounts, and read the claims list. Do not export payment batches.",
+    "environment": "Expensely training tenant",
+    "targets": [
+      {
+        "label": "Claims",
+        "allow": [
+          {
+            "component": "form",
+            "operations": [
+              "create",
+              "submit"
+            ]
+          },
+          {
+            "component": "workflow",
+            "operations": [
+              "approve",
+              "reject",
+              "cancel"
+            ]
+          },
+          {
+            "component": "data_table",
+            "operations": [
+              "read",
+              "filter"
+            ]
+          }
+        ],
+        "conditions": [
+          "invalid_transition",
+          "identity_change",
+          "multiple_sessions"
+        ]
+      }
+    ],
+    "restrictions": [
+      {
+        "text": "Do not export payment batches",
+        "excluded_operations": [
+          "export"
+        ]
+      }
+    ]
+  },
+  "observations": [
+    {
+      "text": "A new claim starts in Draft and moves to Submitted on submit",
+      "component": "form",
+      "operation": "submit",
+      "key": "submit_ok",
+      "evidence": [
+        "claim-submit.png"
+      ],
+      "state": "Submitted"
+    },
+    {
+      "text": "Manager account sees Approve and Reject buttons on a Submitted claim",
+      "component": "workflow",
+      "operation": "approve",
+      "key": "approve_btn",
+      "evidence": [
+        "manager-view.png"
+      ],
+      "state": "Submitted"
+    },
+    {
+      "text": "Approving a claim sets status Approved and records the approver name",
+      "component": "workflow",
+      "operation": "approve",
+      "key": "approved",
+      "evidence": [
+        "approved.png"
+      ],
+      "state": "Approved"
+    },
+    {
+      "text": "Policy: an approved claim cannot be cancelled by the submitter",
+      "component": "workflow",
+      "operation": "cancel",
+      "key": "no_cancel_rule",
+      "source": "requirement",
+      "state": "Approved"
+    },
+    {
+      "text": "Policy: a rejected claim returns to Draft with the rejection reason visible",
+      "component": "workflow",
+      "operation": "reject",
+      "key": "reject_rule",
+      "source": "requirement"
+    },
+    {
+      "text": "Cancel button is still visible on an Approved claim for the submitter",
+      "component": "workflow",
+      "operation": "cancel",
+      "key": "cancel_visible",
+      "evidence": [
+        "submitter-approved.png"
+      ],
+      "state": "Approved"
+    },
+    {
+      "text": "Claims list filter by status Approved",
+      "component": "data_table",
+      "operation": "filter",
+      "key": "status_filter"
+    },
+    {
+      "text": "Two browser sessions can open the same claim",
+      "component": "workflow",
+      "operation": "approve",
+      "key": "two_sessions",
+      "condition": "multiple_sessions",
+      "source": "inferred",
+      "confidence": "low"
+    },
+    {
+      "text": "Policy: a submitter cannot approve their own claim",
+      "component": "workflow",
+      "operation": "approve",
+      "key": "self_approve_rule",
+      "source": "requirement",
+      "condition": "identity_change"
+    },
+    {
+      "text": "Policy: a submitted claim can be cancelled by its submitter before a decision",
+      "component": "workflow",
+      "operation": "cancel",
+      "key": "cancel_rule",
+      "source": "requirement",
+      "state": "Submitted"
+    },
+    {
+      "text": "Policy: a rejection requires a reason of at least 10 characters",
+      "component": "workflow",
+      "operation": "reject",
+      "key": "reason_rule",
+      "source": "requirement"
+    },
+    {
+      "text": "Rejecting a claim with a reason shows status Rejected in the list",
+      "component": "workflow",
+      "operation": "reject",
+      "key": "rejected",
+      "evidence": [
+        "rejected.png"
+      ],
+      "state": "Rejected"
+    },
+    {
+      "text": "Claim form requires amount and receipt date before submit",
+      "component": "form",
+      "operation": "submit",
+      "key": "claim_required",
+      "source": "requirement"
+    },
+    {
+      "text": "Submitter cancelled a Submitted claim and its status became Cancelled",
+      "component": "workflow",
+      "operation": "cancel",
+      "key": "cancelled_ok",
+      "evidence": [
+        "cancelled.png"
+      ],
+      "state": "Cancelled"
+    },
+    {
+      "text": "Help: the Pending decision filter lists Submitted claims",
+      "component": "data_table",
+      "operation": "filter",
+      "key": "pending_rule",
+      "source": "requirement"
+    }
+  ],
+  "relations": [
+    {
+      "kind": "operation_sequence",
+      "between": [
+        "submit_ok",
+        "approve_btn",
+        "approved"
+      ],
+      "source": "observed",
+      "text": "Submit then approve"
+    },
+    {
+      "kind": "state_dependent_operation",
+      "between": [
+        "approved",
+        "no_cancel_rule",
+        "cancel_visible"
+      ],
+      "source": "requirement",
+      "text": "Cancel must be refused after approval"
+    },
+    {
+      "kind": "state_dependent_operation",
+      "between": [
+        "reject_rule",
+        "submit_ok"
+      ],
+      "source": "requirement",
+      "text": "Rejected claims return to Draft and can be resubmitted"
+    },
+    {
+      "kind": "shared_data",
+      "between": [
+        "approved",
+        "status_filter"
+      ],
+      "source": "inferred",
+      "text": "Approved status appears in the filtered list",
+      "confidence": "high"
+    },
+    {
+      "kind": "state_dependent_operation",
+      "between": [
+        "rejected",
+        "reject_rule"
+      ],
+      "source": "observed",
+      "text": "Rejected should return to Draft, observed Rejected"
+    },
+    {
+      "kind": "business_constraint",
+      "between": [
+        "self_approve_rule",
+        "approve_btn"
+      ],
+      "source": "requirement",
+      "text": "Approver differs from submitter"
+    },
+    {
+      "kind": "state_dependent_operation",
+      "between": [
+        "cancel_rule",
+        "submit_ok"
+      ],
+      "source": "requirement",
+      "text": "Submitted claims can be cancelled before a decision"
+    },
+    {
+      "kind": "operation_sequence",
+      "between": [
+        "submit_ok",
+        "rejected"
+      ],
+      "source": "observed",
+      "text": "Submit then reject"
+    },
+    {
+      "kind": "state_dependent_operation",
+      "between": [
+        "cancel_rule",
+        "cancelled_ok"
+      ],
+      "source": "observed",
+      "text": "Cancel from Submitted behaved as stated"
+    },
+    {
+      "kind": "dependent_attribute",
+      "between": [
+        "pending_rule",
+        "status_filter"
+      ],
+      "source": "requirement",
+      "text": "Filter membership depends on claim status"
+    }
+  ]
+}

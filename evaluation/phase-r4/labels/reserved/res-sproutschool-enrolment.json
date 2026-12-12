@@ -1,0 +1,34 @@
+{
+  "fixture": "res-sproutschool-enrolment",
+  "labeler": "independent-blind",
+  "labels": [
+    {
+      "id": "HYP-8d5f6a980f195b3ea27c8f88",
+      "grade": 3,
+      "basic": false,
+      "gate": false,
+      "rationale": "Weekly sessions 0, 1, 3 and 4 checked against the stated 1-3 range, where 4 shows no inline message."
+    },
+    {
+      "id": "HYP-f725faa79dd12fad10c4e016",
+      "grade": 3,
+      "basic": false,
+      "gate": false,
+      "rationale": "Age limits on 1 September just inside and outside 5 and 11 checked against the stated rule."
+    },
+    {
+      "id": "HYP-d0241c070d51e68085d31ca9",
+      "grade": 2,
+      "basic": false,
+      "gate": false,
+      "rationale": "Same lower-age relationship with a weaker exploratory oracle."
+    },
+    {
+      "id": "HYP-58f871ecebec767cae6c4b65",
+      "grade": 2,
+      "basic": false,
+      "gate": false,
+      "rationale": "Same sessions-range relationship with a weaker exploratory oracle."
+    }
+  ]
+}

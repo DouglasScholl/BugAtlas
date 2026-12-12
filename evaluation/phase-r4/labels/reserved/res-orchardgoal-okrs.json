@@ -1,0 +1,41 @@
+{
+  "fixture": "res-orchardgoal-okrs",
+  "labeler": "independent-blind",
+  "labels": [
+    {
+      "id": "HYP-d8246a739797b012659d5105",
+      "grade": 1,
+      "basic": true,
+      "gate": false,
+      "rationale": "Repeats the objective-mean check with a weaker oracle."
+    },
+    {
+      "id": "HYP-42f1ad9070054134f8f8e78c",
+      "grade": 1,
+      "basic": true,
+      "gate": false,
+      "rationale": "Null score placement in sort is marginal, though zero-target results might produce undefined scores."
+    },
+    {
+      "id": "HYP-134ce8a5f55ae12a51eca018",
+      "grade": 2,
+      "basic": false,
+      "gate": false,
+      "rationale": "Key-result score relationship duplicates the stated-formula recalculation with a weaker oracle."
+    },
+    {
+      "id": "HYP-cce5f7f98653d03f4e6cec3f",
+      "grade": 3,
+      "basic": false,
+      "gate": false,
+      "rationale": "Recalculating key-result scores against current/target capped at 100% probes the cap and zero-target division risks."
+    },
+    {
+      "id": "HYP-07aea2ffa38a86a845c05eb0",
+      "grade": 2,
+      "basic": true,
+      "gate": false,
+      "rationale": "Objective mean recalculation is relevant to roll-up, but the observed 60% already agrees and archival exclusion is not covered."
+    }
+  ]
+}

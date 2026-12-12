@@ -15,7 +15,7 @@ from jsonschema import Draft202012Validator
 from mcp import ClientSession, StdioServerParameters
 from mcp.client.stdio import stdio_client
 
-from bugatlas import exploration_workflow
+from bugatlas import recommendation
 from bugatlas.context import slug
 from bugatlas.exploration_workflow import (
     ExploreNext,
@@ -2423,13 +2423,14 @@ def test_explore_next_partial_commit_reports_revision_and_recovers_without_dupli
             },
         }
     )
-    generate = exploration_workflow.generate_session_hypotheses
+    generate = recommendation.generate_session_hypotheses
 
     def fail_after_commit(*_args, **_kwargs):
         raise RuntimeError("injected planning failure")
 
+    # The single recommendation path (bugatlas.recommendation) is the seam.
     monkeypatch.setattr(
-        exploration_workflow, "generate_session_hypotheses", fail_after_commit
+        recommendation, "generate_session_hypotheses", fail_after_commit
     )
     with pytest.raises(ToolError, match="partial_exploration") as caught:
         app.tools["explore_next"](request)
@@ -2442,7 +2443,7 @@ def test_explore_next_partial_commit_reports_revision_and_recovers_without_dupli
     assert len(service.observation_snapshot(started.session_id).observations) == 1
 
     monkeypatch.setattr(
-        exploration_workflow,
+        recommendation,
         "generate_session_hypotheses",
         generate,
     )
@@ -2570,12 +2571,8 @@ def test_candidate_registration_limit_failure_reports_committed_candidate(
             truncated=False,
         )
 
-    monkeypatch.setattr(
-        exploration_workflow, "generate_session_hypotheses", synthetic_plan
-    )
-    monkeypatch.setattr(
-        exploration_workflow, "adapt_plan", lambda plan, *_a, **_k: plan
-    )
+    monkeypatch.setattr(recommendation, "generate_session_hypotheses", synthetic_plan)
+    monkeypatch.setattr(recommendation, "adapt_plan", lambda plan, *_a, **_k: plan)
 
     with pytest.raises(ToolError, match="partial_planning") as caught:
         app.tools["explore_next"](

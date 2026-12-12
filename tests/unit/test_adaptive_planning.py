@@ -432,22 +432,49 @@ def test_catalog_and_variation_candidates_get_source_specific_strategy_labels() 
     assert strategies[invariant_candidate.id] == "vary_conditions"
 
 
-def test_aggregate_budget_skips_candidate_after_first_selection() -> None:
+def test_budget_is_checked_per_candidate_not_cumulatively() -> None:
     affordable = candidate("16", effort="low").model_copy(
         update={"score": 80, "deduplication_context": "relationship-a"}
     )
     individually_affordable = candidate(
         "17", effort="high", source="catalog"
     ).model_copy(update={"score": 80, "deduplication_context": "catalog-b"})
+    too_expensive = candidate("20", effort="high").model_copy(
+        update={"score": 80, "deduplication_context": "relationship-c"}
+    )
+    arguments = {
+        "candidate_limit": 3,
+        "remaining_interactions": 6,
+    }
 
     result = adapt_plan(
+        plan(affordable, individually_affordable, too_expensive),
+        bundle(),
+        **arguments,
+    )
+    assert {item.id for item in result.candidates} == {
+        affordable.id,
+        individually_affordable.id,
+        too_expensive.id,
+    }
+    tight = adapt_plan(
+        plan(affordable, individually_affordable),
+        bundle(),
+        candidate_limit=2,
+        remaining_interactions=2,
+    )
+    assert [item.id for item in tight.candidates] == [affordable.id]
+    assert "budget_restrictions" in tight.diagnostics
+
+    # The preserved v1 baseline still filters cumulatively (rollback path).
+    baseline = adapt_plan(
         plan(affordable, individually_affordable),
         bundle(),
         candidate_limit=2,
         remaining_interactions=6,
+        ranking_model="v1",
     )
-
-    assert [item.id for item in result.candidates] == [affordable.id]
+    assert [item.id for item in baseline.candidates] == [affordable.id]
 
 
 def test_selecting_another_functional_area_discloses_the_strategy_switch() -> None:

@@ -27,15 +27,14 @@ from pydantic import (
 from pydantic.json_schema import JsonSchemaValue
 from pydantic_core import CoreSchema
 
-from .adaptive_planning import adapt_plan, recover_registered_followup
-from .context import Application, Query, clean, slug
+from . import recommendation
+from .context import clean, slug
 from .diagnostics import domain_diagnostic, tool_error_message, validation_diagnostic
 from .heuristic_engine import HeuristicEngine
-from .hypothesis_models import HypothesisID, HypothesisQuery
+from .hypothesis_models import HypothesisID
 from .hypothesis_planner import (
     HypothesisPlanner,
     InvestigationCandidate,
-    generate_session_hypotheses,
 )
 from .sessions.analysis import (
     budget_for,
@@ -1955,55 +1954,37 @@ def register_exploration_tools(
                     if request.response_profile == "compact"
                     else response
                 )
-            snapshot = sessions.observation_snapshot(request.session_id)
-            objective = request.focus or snapshot.charter
-            query = HypothesisQuery(
-                objective=objective[:400],
-                context=Query(
-                    application=Application(description=snapshot.context_summary or ""),
-                    text=request.focus or "",
-                    limit=50,
-                ),
-                limit=50,
-                max_candidates=200,
-                max_generated=100,
-                detail="detailed",
-            )
-            plan = generate_session_hypotheses(
+            planned = recommendation.candidate_plan(
                 hypothesis_planner,
                 sessions,
                 request.session_id,
-                query,
-                snapshot=snapshot,
-                budget=50,
-                exclude_candidate_ids=frozenset(request.known_candidate_ids)
-                - {request.detail_candidate_id},
+                focus=request.focus,
+                exclude=request.known_candidate_ids,
+                detail=request.detail_candidate_id,
             )
-            planning_bundle = sessions.snapshot(request.session_id)
+            snapshot, plan, planning_bundle = (
+                planned.snapshot,
+                planned.plan,
+                planned.bundle,
+            )
             execution_budget = budget_for(planning_bundle, sessions.clock())
-            if request.detail_candidate_id and not any(
-                item.id == request.detail_candidate_id for item in plan.candidates
-            ):
-                recovered = recover_registered_followup(
-                    plan, planning_bundle, request.detail_candidate_id
-                )
-                if recovered is not None:
-                    plan = plan.model_copy(update={"candidates": (recovered,)})
             if not (
                 request.detail_candidate_id
                 and any(
                     item.id == request.detail_candidate_id for item in plan.candidates
                 )
             ):
-                plan = adapt_plan(
+                plan = recommendation.rank(
                     plan,
                     planning_bundle,
-                    candidate_limit=request.remaining_budget,
+                    limit=request.remaining_budget,
                     remaining_interactions=(
                         None
                         if request.detail_candidate_id
                         else execution_budget.interactions.remaining
                     ),
+                    focus=request.focus,
+                    snapshot=snapshot,
                 )
             planning_revision = plan.session_revision or revision
             if snapshot.session_revision != planning_revision:

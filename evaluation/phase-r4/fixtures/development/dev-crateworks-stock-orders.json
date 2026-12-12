@@ -1,0 +1,250 @@
+{
+  "id": "dev-crateworks-stock-orders",
+  "split": "development",
+  "title": "Crateworks: stock levels versus sales orders",
+  "functional_context": "Crateworks is a fictional back-office app for a garden-supply wholesaler. Staff create sales orders that reserve stock, and the Stock screen shows on-hand, reserved and available quantities per item. Warehouse leads use the available quantity to decide whether to promise delivery dates.",
+  "objective": "Explore whether creating, submitting and cancelling sales orders keeps Crateworks stock quantities consistent.",
+  "scope": {
+    "statement": "Test Crateworks staging: on the Stock screen you may read, filter and sort items and adjust on-hand counts for test items; on Sales orders you may create, submit and cancel test orders and read the order list. Do not import files.",
+    "environment": "Crateworks staging (fictional wholesaler)",
+    "targets": [
+      {
+        "label": "Stock",
+        "allow": [
+          {
+            "component": "data_table",
+            "operations": [
+              "read",
+              "filter",
+              "sort"
+            ]
+          },
+          {
+            "component": "form",
+            "operations": [
+              "update"
+            ]
+          }
+        ],
+        "conditions": [
+          "boundary_values",
+          "dependent_values"
+        ]
+      },
+      {
+        "label": "Sales orders",
+        "allow": [
+          {
+            "component": "form",
+            "operations": [
+              "create",
+              "submit",
+              "cancel"
+            ]
+          },
+          {
+            "component": "data_table",
+            "operations": [
+              "read"
+            ]
+          }
+        ],
+        "discover_conditions": true
+      }
+    ],
+    "restrictions": [
+      {
+        "text": "Do not import files",
+        "excluded_operations": [
+          "import"
+        ]
+      }
+    ]
+  },
+  "observations": [
+    {
+      "text": "Stock table lists item code, on hand, reserved and available",
+      "component": "data_table",
+      "operation": "read",
+      "key": "stock_cols",
+      "target": "Stock",
+      "evidence": [
+        "stock-table.png"
+      ]
+    },
+    {
+      "text": "Available is shown as on hand minus reserved for item TRL-204 (40 - 12 = 28)",
+      "component": "data_table",
+      "operation": "read",
+      "key": "available_calc",
+      "target": "Stock",
+      "evidence": [
+        "stock-table.png"
+      ],
+      "value": "28"
+    },
+    {
+      "text": "Submitting an order for 5 x TRL-204 changes its status to Submitted",
+      "component": "form",
+      "operation": "submit",
+      "key": "order_submit",
+      "target": "Sales orders",
+      "evidence": [
+        "order-submit.png"
+      ]
+    },
+    {
+      "text": "After submitting, Stock shows reserved 17 for TRL-204",
+      "component": "data_table",
+      "operation": "read",
+      "key": "reserved_after",
+      "target": "Stock",
+      "evidence": [
+        "stock-after.png"
+      ],
+      "value": "17"
+    },
+    {
+      "text": "Order form warns when requested quantity exceeds available",
+      "component": "form",
+      "operation": "create",
+      "key": "oversell_warn",
+      "target": "Sales orders",
+      "source": "requirement"
+    },
+    {
+      "text": "Cancelling a submitted order should release its reservation",
+      "component": "form",
+      "operation": "cancel",
+      "key": "cancel_release",
+      "target": "Sales orders",
+      "source": "requirement"
+    },
+    {
+      "text": "Editing on-hand count for a test item saves a new value",
+      "component": "form",
+      "operation": "update",
+      "key": "onhand_edit",
+      "target": "Stock",
+      "evidence": [
+        "onhand-edit.png"
+      ]
+    },
+    {
+      "text": "Filter Low stock shows items with available below 10",
+      "component": "data_table",
+      "operation": "filter",
+      "key": "low_filter",
+      "target": "Stock"
+    },
+    {
+      "text": "Order list shows order number, status and item count",
+      "component": "data_table",
+      "operation": "read",
+      "key": "order_list",
+      "target": "Sales orders"
+    },
+    {
+      "text": "Help: available quantity never goes below zero; orders beyond it are blocked",
+      "component": "data_table",
+      "operation": "read",
+      "key": "nonneg_rule",
+      "target": "Stock",
+      "source": "requirement"
+    },
+    {
+      "text": "Help: lowering on-hand below reserved is refused with a message",
+      "component": "form",
+      "operation": "update",
+      "key": "onhand_rule",
+      "target": "Stock",
+      "source": "requirement",
+      "condition": "boundary_values"
+    },
+    {
+      "text": "Help: only Submitted orders can be cancelled; Shipped orders cannot",
+      "component": "form",
+      "operation": "cancel",
+      "key": "cancel_state_rule",
+      "target": "Sales orders",
+      "source": "requirement"
+    }
+  ],
+  "relations": [
+    {
+      "kind": "shared_data",
+      "between": [
+        "order_submit",
+        "reserved_after"
+      ],
+      "source": "observed",
+      "text": "Submitted orders increase reserved stock"
+    },
+    {
+      "kind": "derived_calculation",
+      "between": [
+        "stock_cols",
+        "available_calc"
+      ],
+      "source": "observed",
+      "text": "Available = on hand - reserved"
+    },
+    {
+      "kind": "business_constraint",
+      "between": [
+        "oversell_warn",
+        "available_calc"
+      ],
+      "source": "requirement",
+      "text": "Orders should not exceed available"
+    },
+    {
+      "kind": "state_dependent_operation",
+      "between": [
+        "cancel_release",
+        "reserved_after"
+      ],
+      "source": "requirement",
+      "text": "Cancel releases reserved quantity"
+    },
+    {
+      "kind": "dependent_attribute",
+      "between": [
+        "onhand_edit",
+        "available_calc",
+        "low_filter"
+      ],
+      "source": "inferred",
+      "text": "On-hand edits change available and low-stock membership",
+      "confidence": "medium"
+    },
+    {
+      "kind": "business_constraint",
+      "between": [
+        "onhand_rule",
+        "onhand_edit",
+        "reserved_after"
+      ],
+      "source": "requirement",
+      "text": "On hand cannot drop below reserved"
+    },
+    {
+      "kind": "state_dependent_operation",
+      "between": [
+        "cancel_state_rule",
+        "cancel_release"
+      ],
+      "source": "requirement",
+      "text": "Cancel allowed by order state"
+    },
+    {
+      "kind": "derived_calculation",
+      "between": [
+        "nonneg_rule",
+        "available_calc"
+      ],
+      "source": "requirement",
+      "text": "Available is floored at zero"
+    }
+  ]
+}

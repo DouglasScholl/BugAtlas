@@ -1,0 +1,188 @@
+{
+  "id": "res-orchardgoal-okrs",
+  "split": "reserved",
+  "title": "Orchardgoal: objectives, key results and roll-up",
+  "functional_context": "Orchardgoal is a fictional goal-tracking app for a community land trust. Each objective has key results with a current value and a target; the objective's score is the average of its key-result scores. Board members review the objective list monthly, and deleted or archived items must not distort scores.",
+  "objective": "Explore parent and child behaviour between Orchardgoal objectives and key results, including score roll-up, archiving and deletion.",
+  "scope": {
+    "statement": "In the Orchardgoal sandbox you may create, update and delete objectives and key results, read and sort the objectives table, and restore archived items.",
+    "environment": "Orchardgoal sandbox",
+    "targets": [
+      {
+        "label": "Goals",
+        "allow": [
+          {
+            "component": "form",
+            "operations": [
+              "create",
+              "update",
+              "delete",
+              "restore"
+            ]
+          },
+          {
+            "component": "numeric_input",
+            "operations": [
+              "update"
+            ]
+          },
+          {
+            "component": "data_table",
+            "operations": [
+              "read",
+              "sort"
+            ]
+          }
+        ],
+        "discover_conditions": true
+      }
+    ],
+    "restrictions": []
+  },
+  "observations": [
+    {
+      "text": "Objective 'Expand seed library' has key results 40% and 80% and shows score 60%",
+      "component": "data_table",
+      "operation": "read",
+      "key": "obj_score",
+      "evidence": [
+        "objectives.png"
+      ],
+      "value": "60%"
+    },
+    {
+      "text": "Help: objective score is the mean of its active key-result scores",
+      "component": "data_table",
+      "operation": "read",
+      "key": "score_rule",
+      "source": "requirement"
+    },
+    {
+      "text": "Key-result score is current divided by target, capped at 100%",
+      "component": "numeric_input",
+      "operation": "update",
+      "key": "kr_rule",
+      "source": "requirement"
+    },
+    {
+      "text": "Updating a key-result current value from 4 to 8 of 10 changes its score to 80%",
+      "component": "numeric_input",
+      "operation": "update",
+      "key": "kr_edit",
+      "evidence": [
+        "kr-edit.png"
+      ],
+      "value": "80%"
+    },
+    {
+      "text": "Archiving a key result hides it from the objective view",
+      "component": "form",
+      "operation": "update",
+      "key": "kr_archive",
+      "evidence": [
+        "kr-archive.png"
+      ]
+    },
+    {
+      "text": "Deleting an objective asks whether to delete its key results too",
+      "component": "form",
+      "operation": "delete",
+      "key": "obj_delete"
+    },
+    {
+      "text": "Restoring an archived key result returns it under its objective",
+      "component": "form",
+      "operation": "restore",
+      "key": "kr_restore",
+      "source": "inferred",
+      "confidence": "medium"
+    },
+    {
+      "text": "Objectives table sorts by score",
+      "component": "data_table",
+      "operation": "sort",
+      "key": "sort_score"
+    },
+    {
+      "text": "A key result with target 0 can be saved",
+      "component": "numeric_input",
+      "operation": "update",
+      "key": "zero_target",
+      "condition": "boundary_values",
+      "value": "0"
+    }
+  ],
+  "relations": [
+    {
+      "kind": "parent_child",
+      "between": [
+        "obj_score",
+        "kr_edit",
+        "kr_archive",
+        "obj_delete"
+      ],
+      "source": "observed",
+      "text": "Key results belong to an objective"
+    },
+    {
+      "kind": "derived_calculation",
+      "between": [
+        "kr_rule",
+        "kr_edit",
+        "score_rule",
+        "obj_score"
+      ],
+      "source": "requirement",
+      "text": "Objective score rolls up key results"
+    },
+    {
+      "kind": "state_dependent_operation",
+      "between": [
+        "kr_archive",
+        "kr_restore",
+        "score_rule"
+      ],
+      "source": "inferred",
+      "text": "Archive/restore changes which results count",
+      "confidence": "medium"
+    },
+    {
+      "kind": "derived_calculation",
+      "between": [
+        "zero_target",
+        "kr_rule"
+      ],
+      "source": "inferred",
+      "text": "Division by a zero target",
+      "confidence": "high"
+    },
+    {
+      "kind": "derived_calculation",
+      "between": [
+        "kr_rule",
+        "kr_edit"
+      ],
+      "source": "requirement",
+      "text": "Key-result score formula"
+    },
+    {
+      "kind": "derived_calculation",
+      "between": [
+        "score_rule",
+        "obj_score"
+      ],
+      "source": "requirement",
+      "text": "Objective score is the mean of key results"
+    },
+    {
+      "kind": "dependent_attribute",
+      "between": [
+        "obj_score",
+        "sort_score"
+      ],
+      "source": "inferred",
+      "text": "Sort order follows roll-up",
+      "confidence": "medium"
+    }
+  ]
+}

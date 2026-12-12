@@ -1,0 +1,62 @@
+{
+  "fixture": "dev-ledgerleaf-invoices",
+  "labeler": "independent-blind",
+  "labels": [
+    {
+      "id": "HYP-0cc9013292859d7fd5cec119",
+      "grade": 3,
+      "basic": false,
+      "gate": false,
+      "rationale": "Recomputing tax after coupon with half-up rounding against the stated rule targets the highest-risk money calculation."
+    },
+    {
+      "id": "HYP-0f676bdec6feb22186de850b",
+      "grade": 2,
+      "basic": false,
+      "gate": false,
+      "rationale": "Grand total recomputation is useful but downstream of the tax and subtotal checks."
+    },
+    {
+      "id": "HYP-caeb7b2493930e95fc6ed078",
+      "grade": 2,
+      "basic": false,
+      "gate": false,
+      "rationale": "Same tax derivation as the invariant but with a weaker exploratory oracle."
+    },
+    {
+      "id": "HYP-1d40424fd3d9d110eb41586b",
+      "grade": 0,
+      "basic": true,
+      "gate": false,
+      "rationale": "Null sort placement is irrelevant to calculating invoice totals."
+    },
+    {
+      "id": "HYP-249808ea82e9d3211c605908",
+      "grade": 0,
+      "basic": true,
+      "gate": false,
+      "rationale": "Filter restoration is irrelevant to calculating invoice totals."
+    },
+    {
+      "id": "HYP-33c396eaadbf69cf83862366",
+      "grade": 3,
+      "basic": false,
+      "gate": false,
+      "rationale": "Subtotal versus line totals across several line variations is executable now and catches rounding or stale-line defects."
+    },
+    {
+      "id": "HYP-5f57131c2873781c31dbb7bc",
+      "grade": 2,
+      "basic": false,
+      "gate": false,
+      "rationale": "Grand total relationship is executable but largely follows from subtotal and tax checks."
+    },
+    {
+      "id": "HYP-9b709206beea46b36149be81",
+      "grade": 2,
+      "basic": false,
+      "gate": false,
+      "rationale": "Subtotal recalculation duplicates the ready line-total roll-up candidate."
+    }
+  ]
+}

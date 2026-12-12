@@ -1,0 +1,202 @@
+{
+  "id": "res-permitpath-applications",
+  "split": "reserved",
+  "title": "Permitpath: building-permit application decisions",
+  "functional_context": "Permitpath is a fictional municipal portal used by the invented town of Wrenford to handle small building-permit applications. Applicants submit, clerks approve or reject, and applicants may withdraw (cancel) before a decision. A permit approved in error lets construction start, so state rules matter.",
+  "objective": "Explore the Permitpath application workflow: submit, approve, reject and cancel, including refused transitions.",
+  "scope": {
+    "statement": "On the Permitpath test portal you may submit test applications and approve, reject or cancel them with the clerk and applicant test accounts. Do not send notification emails.",
+    "environment": "Permitpath test portal",
+    "targets": [
+      {
+        "label": "Applications",
+        "allow": [
+          {
+            "component": "form",
+            "operations": [
+              "submit"
+            ]
+          },
+          {
+            "component": "workflow",
+            "operations": [
+              "approve",
+              "reject",
+              "cancel"
+            ]
+          }
+        ],
+        "conditions": [
+          "invalid_transition",
+          "repeated_interaction",
+          "identity_change"
+        ]
+      }
+    ],
+    "restrictions": [
+      {
+        "text": "Do not send notification emails",
+        "excluded_operations": [
+          "send"
+        ],
+        "excluded_targets": [
+          "notification emails"
+        ]
+      }
+    ]
+  },
+  "observations": [
+    {
+      "text": "Submitting an application sets status Under review",
+      "component": "form",
+      "operation": "submit",
+      "key": "submitted",
+      "evidence": [
+        "submitted.png"
+      ],
+      "state": "Under review"
+    },
+    {
+      "text": "Rule: approve and reject are available to clerks on Under review applications",
+      "component": "workflow",
+      "operation": "approve",
+      "key": "decide_rule",
+      "source": "requirement"
+    },
+    {
+      "text": "Rule: applicants may cancel while Under review; decided applications cannot be cancelled",
+      "component": "workflow",
+      "operation": "cancel",
+      "key": "cancel_rule",
+      "source": "requirement"
+    },
+    {
+      "text": "Rule: a rejected application can be resubmitted once with changes",
+      "component": "workflow",
+      "operation": "reject",
+      "key": "resubmit_rule",
+      "source": "requirement"
+    },
+    {
+      "text": "Clerk approved an application and status became Approved",
+      "component": "workflow",
+      "operation": "approve",
+      "key": "approved",
+      "evidence": [
+        "approved.png"
+      ],
+      "state": "Approved"
+    },
+    {
+      "text": "Double-clicking Approve produced two decision entries in the history",
+      "component": "workflow",
+      "operation": "approve",
+      "key": "double_approve",
+      "condition": "repeated_interaction",
+      "evidence": [
+        "history.png"
+      ]
+    },
+    {
+      "text": "Rule: each application has exactly one decision entry per review round",
+      "component": "workflow",
+      "operation": "approve",
+      "key": "one_decision_rule",
+      "source": "requirement"
+    },
+    {
+      "text": "Applicant account still shows a Withdraw (cancel) button on an Approved application",
+      "component": "workflow",
+      "operation": "cancel",
+      "key": "cancel_visible",
+      "evidence": [
+        "applicant-approved.png"
+      ],
+      "state": "Approved"
+    },
+    {
+      "text": "Clerk rejected an application with a reason; status became Rejected",
+      "component": "workflow",
+      "operation": "reject",
+      "key": "rejected",
+      "evidence": [
+        "rejected.png"
+      ],
+      "state": "Rejected"
+    }
+  ],
+  "relations": [
+    {
+      "kind": "operation_sequence",
+      "between": [
+        "submitted",
+        "approved"
+      ],
+      "source": "observed",
+      "text": "Submit then approve"
+    },
+    {
+      "kind": "state_dependent_operation",
+      "between": [
+        "cancel_rule",
+        "approved"
+      ],
+      "source": "requirement",
+      "text": "Cancel refused after approval"
+    },
+    {
+      "kind": "state_dependent_operation",
+      "between": [
+        "decide_rule",
+        "submitted"
+      ],
+      "source": "requirement",
+      "text": "Decisions depend on Under review state"
+    },
+    {
+      "kind": "state_dependent_operation",
+      "between": [
+        "resubmit_rule",
+        "submitted"
+      ],
+      "source": "requirement",
+      "text": "Resubmission after rejection"
+    },
+    {
+      "kind": "state_dependent_operation",
+      "between": [
+        "decide_rule",
+        "approved"
+      ],
+      "source": "requirement",
+      "text": "Approval from Under review"
+    },
+    {
+      "kind": "business_constraint",
+      "between": [
+        "one_decision_rule",
+        "double_approve"
+      ],
+      "source": "requirement",
+      "text": "One decision per round"
+    },
+    {
+      "kind": "state_dependent_operation",
+      "between": [
+        "cancel_rule",
+        "cancel_visible"
+      ],
+      "source": "requirement",
+      "text": "Withdraw should be unavailable after a decision"
+    },
+    {
+      "kind": "state_dependent_operation",
+      "between": [
+        "resubmit_rule",
+        "rejected"
+      ],
+      "source": "requirement",
+      "text": "Rejected applications may be resubmitted once"
+    }
+  ]
+}

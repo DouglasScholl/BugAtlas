@@ -1,0 +1,227 @@
+{
+  "id": "res-tallyhall-payroll-preview",
+  "split": "reserved",
+  "title": "Tallyhall payroll preview: gross, deductions and net pay",
+  "functional_context": "Tallyhall is a fictional payroll tool for a chain of three bakeries. A payroll clerk enters hours and overtime per employee and previews the payslip: gross pay, a pension deduction, income tax above a tax-free allowance, and net pay. Employees notice immediately when net pay is a few cents off.",
+  "objective": "Explore how Tallyhall computes gross pay, deductions and net pay in the payslip preview, and how payroll settings affect them.",
+  "scope": {
+    "statement": "In the Tallyhall demo company you may edit hours and overtime on draft payslips, read the payslip list, and read the payroll settings page. Do not submit the pay run.",
+    "environment": "Tallyhall demo company",
+    "targets": [
+      {
+        "label": "Payslips",
+        "allow": [
+          {
+            "component": "numeric_input",
+            "operations": [
+              "update"
+            ]
+          },
+          {
+            "component": "form",
+            "operations": [
+              "update",
+              "edit_draft"
+            ]
+          },
+          {
+            "component": "data_table",
+            "operations": [
+              "read",
+              "sort"
+            ]
+          }
+        ],
+        "conditions": [
+          "boundary_values",
+          "dependent_values"
+        ]
+      },
+      {
+        "label": "Payroll settings",
+        "allow": [
+          {
+            "component": "settings_page",
+            "operations": [
+              "read"
+            ]
+          }
+        ]
+      }
+    ],
+    "restrictions": [
+      {
+        "text": "Do not submit the pay run",
+        "excluded_operations": [
+          "submit"
+        ]
+      }
+    ]
+  },
+  "observations": [
+    {
+      "text": "Gross pay for 38 hours at 14.20 shows 539.60",
+      "component": "form",
+      "operation": "update",
+      "key": "gross",
+      "target": "Payslips",
+      "evidence": [
+        "payslip-preview.png"
+      ],
+      "value": "539.60"
+    },
+    {
+      "text": "Overtime hours are paid at 1.5 times the hourly rate",
+      "component": "numeric_input",
+      "operation": "update",
+      "key": "ot_rule",
+      "target": "Payslips",
+      "source": "requirement"
+    },
+    {
+      "text": "Entering 4 overtime hours raises gross to 624.80",
+      "component": "numeric_input",
+      "operation": "update",
+      "key": "ot_value",
+      "target": "Payslips",
+      "evidence": [
+        "overtime.png"
+      ],
+      "value": "624.80"
+    },
+    {
+      "text": "Pension deduction is 5% of gross",
+      "component": "form",
+      "operation": "update",
+      "key": "pension_rule",
+      "target": "Payslips",
+      "source": "requirement"
+    },
+    {
+      "text": "Income tax is 20% of gross above the weekly tax-free allowance",
+      "component": "form",
+      "operation": "update",
+      "key": "tax_rule",
+      "target": "Payslips",
+      "source": "requirement"
+    },
+    {
+      "text": "Net pay equals gross minus pension minus income tax",
+      "component": "form",
+      "operation": "update",
+      "key": "net_rule",
+      "target": "Payslips",
+      "source": "requirement"
+    },
+    {
+      "text": "Net pay shown for the 624.80 gross is 521.88",
+      "component": "form",
+      "operation": "update",
+      "key": "net_value",
+      "target": "Payslips",
+      "evidence": [
+        "overtime.png"
+      ],
+      "value": "521.88"
+    },
+    {
+      "text": "Settings page shows weekly tax-free allowance 240.00",
+      "component": "settings_page",
+      "operation": "read",
+      "key": "allowance",
+      "target": "Payroll settings",
+      "evidence": [
+        "settings.png"
+      ],
+      "value": "240.00"
+    },
+    {
+      "text": "Hours field accepts up to 80 per week",
+      "component": "numeric_input",
+      "operation": "update",
+      "key": "hours_cap",
+      "target": "Payslips",
+      "source": "requirement",
+      "condition": "boundary_values"
+    },
+    {
+      "text": "Payslip list shows employee, gross and net per row",
+      "component": "data_table",
+      "operation": "read",
+      "key": "slip_list",
+      "target": "Payslips"
+    }
+  ],
+  "relations": [
+    {
+      "kind": "derived_calculation",
+      "between": [
+        "gross",
+        "ot_rule",
+        "ot_value"
+      ],
+      "source": "requirement",
+      "text": "Overtime raises gross"
+    },
+    {
+      "kind": "derived_calculation",
+      "between": [
+        "ot_rule",
+        "ot_value"
+      ],
+      "source": "requirement",
+      "text": "Overtime premium of 1.5x"
+    },
+    {
+      "kind": "derived_calculation",
+      "between": [
+        "pension_rule",
+        "tax_rule",
+        "net_rule",
+        "net_value"
+      ],
+      "source": "requirement",
+      "text": "Net derives from gross and deductions"
+    },
+    {
+      "kind": "derived_calculation",
+      "between": [
+        "gross",
+        "net_value"
+      ],
+      "source": "observed",
+      "text": "Net shown alongside gross in the preview"
+    },
+    {
+      "kind": "configuration_dependent",
+      "between": [
+        "allowance",
+        "tax_rule"
+      ],
+      "source": "requirement",
+      "text": "Tax depends on the configured allowance"
+    },
+    {
+      "kind": "shared_data",
+      "between": [
+        "net_value",
+        "slip_list"
+      ],
+      "source": "inferred",
+      "text": "List shows the same net as the preview",
+      "confidence": "high"
+    },
+    {
+      "kind": "business_constraint",
+      "between": [
+        "hours_cap",
+        "ot_value"
+      ],
+      "source": "requirement",
+      "text": "Hours bounded"
+    }
+  ],
+  "effort": {
+    "investigations": 5
+  }
+}

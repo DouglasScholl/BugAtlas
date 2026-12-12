@@ -1,0 +1,539 @@
+{
+  "split": "development",
+  "summary": {
+    "v1": {
+      "mean_ndcg3": 0.4556,
+      "basic_share_top3": 0.4583,
+      "gate_cases_promoted": 1
+    },
+    "v2": {
+      "mean_ndcg3": 0.7822,
+      "basic_share_top3": 0.2917,
+      "gate_cases_promoted": 1
+    },
+    "v2_not_worse_every_fixture": false,
+    "fixtures": 8
+  },
+  "rows": [
+    {
+      "fixture": "dev-crateworks-stock-orders",
+      "v1": {
+        "top3": [
+          {
+            "id": "HYP-413fcdc42e663870320fef71",
+            "grade": 1,
+            "basic": true,
+            "family": "data_table/read",
+            "objective": "Check whether displayed filters diverge from applied query."
+          },
+          {
+            "id": "HYP-710d94de0d20fd7293cf49f7",
+            "grade": 3,
+            "basic": false,
+            "family": "data_table/read",
+            "objective": "Explore whether the observed derived calculation relationship remains consistent."
+          },
+          {
+            "id": "HYP-b8d4a789a0581c849f4af694",
+            "grade": 2,
+            "basic": false,
+            "family": "data_table/read",
+            "objective": "Explore whether the observed derived calculation relationship remains consistent."
+          }
+        ],
+        "ndcg3": 0.7364,
+        "basic_in_top3": 1,
+        "labeled_basic_in_top3": 3,
+        "gate_promoted": false,
+        "unlabeled_in_top3": 0
+      },
+      "v2": {
+        "top3": [
+          {
+            "id": "HYP-1eaba8d608da4109a4132bb9",
+            "grade": 1,
+            "basic": false,
+            "family": "data_table/read",
+            "objective": "Check derived value consistency for Help: available quantity never goes below zero; orders beyond it are blocked, Available is shown as on h"
+          },
+          {
+            "id": "HYP-710d94de0d20fd7293cf49f7",
+            "grade": 3,
+            "basic": false,
+            "family": "data_table/read",
+            "objective": "Explore whether the observed derived calculation relationship remains consistent."
+          },
+          {
+            "id": "HYP-7c625f2b7a204dfbbd549b2e",
+            "grade": 1,
+            "basic": false,
+            "family": "data_table/read",
+            "objective": "Check derived value consistency for Stock table lists item code, on hand, reserved and available, Available is shown as on hand minus reserv"
+          }
+        ],
+        "ndcg3": 0.6299,
+        "basic_in_top3": 0,
+        "labeled_basic_in_top3": 3,
+        "gate_promoted": false,
+        "unlabeled_in_top3": 0
+      },
+      "meaningful_ready": 2,
+      "gates_labeled": 0
+    },
+    {
+      "fixture": "dev-expensely-approvals",
+      "v1": {
+        "top3": [
+          {
+            "id": "HYP-c9c5077bc860d37baed1c5d1",
+            "grade": 0,
+            "basic": true,
+            "family": "data_table/read",
+            "objective": "Check whether displayed filters diverge from applied query."
+          },
+          {
+            "id": "HYP-7130266eac10165ddbef240d",
+            "grade": 2,
+            "basic": false,
+            "family": "workflow/change",
+            "objective": "Explore whether the observed state dependent operation relationship remains consistent."
+          },
+          {
+            "id": "HYP-a0a971f467f74cf4cb69ec8f",
+            "grade": 1,
+            "basic": false,
+            "family": "data_table/read",
+            "objective": "Explore whether the observed dependent attribute relationship remains consistent."
+          }
+        ],
+        "ndcg3": 0.2302,
+        "basic_in_top3": 1,
+        "labeled_basic_in_top3": 2,
+        "gate_promoted": false,
+        "unlabeled_in_top3": 0
+      },
+      "v2": {
+        "top3": [
+          {
+            "id": "HYP-3613da1efc8e5c5d87bbdc39",
+            "grade": 3,
+            "basic": false,
+            "family": "workflow/change",
+            "objective": "Check state transitions for Rejecting a claim with a reason shows status Rejected in the list, Policy: a rejected claim returns to Draft wit"
+          },
+          {
+            "id": "HYP-97099065ea4efb80443fa5fd",
+            "grade": 2,
+            "basic": false,
+            "family": "data_table/read",
+            "objective": "Check dependent attribute updates for Help: the Pending decision filter lists Submitted claims, Claims list filter by status Approved."
+          },
+          {
+            "id": "HYP-7130266eac10165ddbef240d",
+            "grade": 2,
+            "basic": false,
+            "family": "workflow/change",
+            "objective": "Explore whether the observed state dependent operation relationship remains consistent."
+          }
+        ],
+        "ndcg3": 1.0,
+        "basic_in_top3": 0,
+        "labeled_basic_in_top3": 1,
+        "gate_promoted": false,
+        "unlabeled_in_top3": 0
+      },
+      "meaningful_ready": 4,
+      "gates_labeled": 0
+    },
+    {
+      "fixture": "dev-fernhollow-library-search",
+      "v1": {
+        "top3": [
+          {
+            "id": "HYP-d50171613de8666a44023d69",
+            "grade": 1,
+            "basic": true,
+            "family": "data_table/read",
+            "objective": "Check whether displayed filters diverge from applied query."
+          },
+          {
+            "id": "HYP-e111fd760b3bb123b57f9030",
+            "grade": 2,
+            "basic": true,
+            "family": "pagination/present",
+            "objective": "Check whether unstable sort ties skip records."
+          },
+          {
+            "id": "HYP-c0a01d11ff74aa3b22cde000",
+            "grade": 2,
+            "basic": true,
+            "family": "pagination/read",
+            "objective": "Check whether page cursor survives result set change."
+          }
+        ],
+        "ndcg3": 0.8146,
+        "basic_in_top3": 3,
+        "labeled_basic_in_top3": 3,
+        "gate_promoted": false,
+        "unlabeled_in_top3": 0
+      },
+      "v2": {
+        "top3": [
+          {
+            "id": "HYP-d50171613de8666a44023d69",
+            "grade": 1,
+            "basic": true,
+            "family": "data_table/read",
+            "objective": "Check whether displayed filters diverge from applied query."
+          },
+          {
+            "id": "HYP-b6a8711ed9933adc7ff042ee",
+            "grade": 1,
+            "basic": true,
+            "family": "data_table/present",
+            "objective": "Check whether null sort direction violates placement policy."
+          },
+          {
+            "id": "HYP-c0a01d11ff74aa3b22cde000",
+            "grade": 2,
+            "basic": true,
+            "family": "pagination/read",
+            "objective": "Check whether page cursor survives result set change."
+          }
+        ],
+        "ndcg3": 0.5806,
+        "basic_in_top3": 3,
+        "labeled_basic_in_top3": 3,
+        "gate_promoted": false,
+        "unlabeled_in_top3": 0
+      },
+      "meaningful_ready": 2,
+      "gates_labeled": 0
+    },
+    {
+      "fixture": "dev-harborview-clinic-booking",
+      "v1": {
+        "top3": [
+          {
+            "id": "HYP-519a6972f44f49a8cbbc2db8",
+            "grade": 2,
+            "basic": false,
+            "family": "numeric_input/change",
+            "objective": "Explore whether the observed business constraint relationship remains consistent."
+          },
+          {
+            "id": "HYP-b4b4496fd1eb3d41334def20",
+            "grade": 2,
+            "basic": false,
+            "family": "text_input/change",
+            "objective": "Explore whether the observed business constraint relationship remains consistent."
+          },
+          {
+            "id": "HYP-47ddd461238fcbbfec2bce6a",
+            "grade": 3,
+            "basic": false,
+            "family": "numeric_input/change",
+            "objective": "Check boundary enforcement for Typing 0 in number of sessions shows no error until submit, Number of sessions accepts 1 to 12 according to t"
+          }
+        ],
+        "ndcg3": 0.6498,
+        "basic_in_top3": 0,
+        "labeled_basic_in_top3": 0,
+        "gate_promoted": false,
+        "unlabeled_in_top3": 0
+      },
+      "v2": {
+        "top3": [
+          {
+            "id": "HYP-47ddd461238fcbbfec2bce6a",
+            "grade": 3,
+            "basic": false,
+            "family": "numeric_input/change",
+            "objective": "Check boundary enforcement for Typing 0 in number of sessions shows no error until submit, Number of sessions accepts 1 to 12 according to t"
+          },
+          {
+            "id": "HYP-7a158dd617757a478623d2e3",
+            "grade": 3,
+            "basic": false,
+            "family": "text_input/change",
+            "objective": "Check boundary enforcement for Form note: phone must have 10 digits; spaces and dashes are allowed, Phone field is marked required with an a"
+          },
+          {
+            "id": "HYP-519a6972f44f49a8cbbc2db8",
+            "grade": 2,
+            "basic": false,
+            "family": "numeric_input/change",
+            "objective": "Explore whether the observed business constraint relationship remains consistent."
+          }
+        ],
+        "ndcg3": 1.0,
+        "basic_in_top3": 0,
+        "labeled_basic_in_top3": 0,
+        "gate_promoted": false,
+        "unlabeled_in_top3": 0
+      },
+      "meaningful_ready": 4,
+      "gates_labeled": 0
+    },
+    {
+      "fixture": "dev-ledgerleaf-invoices",
+      "v1": {
+        "top3": [
+          {
+            "id": "HYP-1d40424fd3d9d110eb41586b",
+            "grade": 0,
+            "basic": true,
+            "family": "data_table/present",
+            "objective": "Check whether null sort direction violates placement policy."
+          },
+          {
+            "id": "HYP-249808ea82e9d3211c605908",
+            "grade": 0,
+            "basic": true,
+            "family": "data_table/read",
+            "objective": "Check whether displayed filters diverge from applied query."
+          },
+          {
+            "id": "HYP-33c396eaadbf69cf83862366",
+            "grade": 3,
+            "basic": false,
+            "family": "form/change",
+            "objective": "Explore whether the observed derived calculation relationship remains consistent."
+          }
+        ],
+        "ndcg3": 0.271,
+        "basic_in_top3": 2,
+        "labeled_basic_in_top3": 2,
+        "gate_promoted": false,
+        "unlabeled_in_top3": 0
+      },
+      "v2": {
+        "top3": [
+          {
+            "id": "HYP-0cc9013292859d7fd5cec119",
+            "grade": 3,
+            "basic": false,
+            "family": "form/change",
+            "objective": "Check derived value consistency for Invoice subtotal is the sum of line totals after line discounts, Tax shown for a 141.20 subtotal with a "
+          },
+          {
+            "id": "HYP-33c396eaadbf69cf83862366",
+            "grade": 3,
+            "basic": false,
+            "family": "form/change",
+            "objective": "Explore whether the observed derived calculation relationship remains consistent."
+          },
+          {
+            "id": "HYP-249808ea82e9d3211c605908",
+            "grade": 0,
+            "basic": true,
+            "family": "data_table/read",
+            "objective": "Check whether displayed filters diverge from applied query."
+          }
+        ],
+        "ndcg3": 0.8839,
+        "basic_in_top3": 1,
+        "labeled_basic_in_top3": 1,
+        "gate_promoted": false,
+        "unlabeled_in_top3": 0
+      },
+      "meaningful_ready": 6,
+      "gates_labeled": 0
+    },
+    {
+      "fixture": "dev-pinecrest-crm-balances",
+      "v1": {
+        "top3": [
+          {
+            "id": "HYP-4544e8b656da35010d873e77",
+            "grade": 2,
+            "basic": false,
+            "family": "data_table/read",
+            "objective": "Check equivalent operation consistency for Account Birchmont Events shows outstanding balance 2,400.00 on its detail page, Account list show"
+          },
+          {
+            "id": "HYP-135802d9a1bed7a65bc72e11",
+            "grade": 1,
+            "basic": false,
+            "family": "form/change",
+            "objective": "Explore whether the observed derived calculation relationship remains consistent."
+          },
+          {
+            "id": "HYP-74ab33ee817123e865c3227a",
+            "grade": 1,
+            "basic": false,
+            "family": "form/change",
+            "objective": "Explore whether the observed business constraint relationship remains consistent."
+          }
+        ],
+        "ndcg3": 0.3975,
+        "basic_in_top3": 0,
+        "labeled_basic_in_top3": 0,
+        "gate_promoted": true,
+        "unlabeled_in_top3": 0
+      },
+      "v2": {
+        "top3": [
+          {
+            "id": "HYP-2626744188802f2d876a735a",
+            "grade": 2,
+            "basic": false,
+            "family": "form/change",
+            "objective": "Check derived value consistency for Recording a credit adjustment of 300.00 updates the detail balance to 2,100.00, Help: outstanding balanc"
+          },
+          {
+            "id": "HYP-d2c6fe6734e26e78aa22d9d2",
+            "grade": 2,
+            "basic": false,
+            "family": "form/change",
+            "objective": "Check boundary enforcement for Recording a credit adjustment of 300.00 updates the detail balance to 2,100.00, Help: a credit adjustment can"
+          },
+          {
+            "id": "HYP-ffb72bb1be82f5be75ded34b",
+            "grade": 1,
+            "basic": false,
+            "family": "data_table/read",
+            "objective": "Explore whether the observed shared data relationship remains consistent."
+          }
+        ],
+        "ndcg3": 0.5189,
+        "basic_in_top3": 0,
+        "labeled_basic_in_top3": 0,
+        "gate_promoted": true,
+        "unlabeled_in_top3": 0
+      },
+      "meaningful_ready": 4,
+      "gates_labeled": 2
+    },
+    {
+      "fixture": "dev-quillmarket-categories",
+      "v1": {
+        "top3": [
+          {
+            "id": "HYP-46d03f0e613e54fd176edce6",
+            "grade": 0,
+            "basic": true,
+            "family": "data_table/present",
+            "objective": "Check whether null sort direction violates placement policy."
+          },
+          {
+            "id": "HYP-6282f0c3be00027bb12137bd",
+            "grade": 1,
+            "basic": true,
+            "family": "data_table/read",
+            "objective": "Check whether displayed filters diverge from applied query."
+          },
+          {
+            "id": "HYP-281c21b50af49aa740d7887e",
+            "grade": 2,
+            "basic": true,
+            "family": "pagination/present",
+            "objective": "Check whether unstable sort ties skip records."
+          }
+        ],
+        "ndcg3": 0.205,
+        "basic_in_top3": 3,
+        "labeled_basic_in_top3": 3,
+        "gate_promoted": false,
+        "unlabeled_in_top3": 0
+      },
+      "v2": {
+        "top3": [
+          {
+            "id": "HYP-7e805c1e00e8cfb37bf86f0b",
+            "grade": 3,
+            "basic": false,
+            "family": "data_table/read",
+            "objective": "Check parent-child consistency for Spec: a parent count includes items of all descendant categories, Parent category Notebooks shows count 3"
+          },
+          {
+            "id": "HYP-46d03f0e613e54fd176edce6",
+            "grade": 0,
+            "basic": true,
+            "family": "data_table/present",
+            "objective": "Check whether null sort direction violates placement policy."
+          },
+          {
+            "id": "HYP-880a3d26de189f0d343f85ca",
+            "grade": 1,
+            "basic": true,
+            "family": "pagination/read",
+            "objective": "Check whether page cursor survives result set change."
+          }
+        ],
+        "ndcg3": 0.7217,
+        "basic_in_top3": 2,
+        "labeled_basic_in_top3": 3,
+        "gate_promoted": false,
+        "unlabeled_in_top3": 0
+      },
+      "meaningful_ready": 3,
+      "gates_labeled": 0
+    },
+    {
+      "fixture": "dev-tasktrellis-projects",
+      "v1": {
+        "top3": [
+          {
+            "id": "HYP-93058ab4b990d541e20a6ff6",
+            "grade": 1,
+            "basic": true,
+            "family": "data_table/present",
+            "objective": "Check whether null sort direction violates placement policy."
+          },
+          {
+            "id": "HYP-2361e79320426c50b23dd273",
+            "grade": 2,
+            "basic": false,
+            "family": "data_table/read",
+            "objective": "Explore whether the observed derived calculation relationship remains consistent."
+          },
+          {
+            "id": "HYP-cc266d0ad9d7da2d89bae367",
+            "grade": 2,
+            "basic": false,
+            "family": "form/change",
+            "objective": "Explore whether the observed state dependent operation relationship remains consistent."
+          }
+        ],
+        "ndcg3": 0.3401,
+        "basic_in_top3": 1,
+        "labeled_basic_in_top3": 2,
+        "gate_promoted": false,
+        "unlabeled_in_top3": 0
+      },
+      "v2": {
+        "top3": [
+          {
+            "id": "HYP-9117c2d6f38bdaa689d0eb9c",
+            "grade": 3,
+            "basic": false,
+            "family": "data_table/read",
+            "objective": "Check derived value consistency for Progress is completed tasks divided by all tasks, rounded down, Project Lantern Walk shows 50% with 2 of"
+          },
+          {
+            "id": "HYP-b29d960e9e365b2bbbae7375",
+            "grade": 3,
+            "basic": false,
+            "family": "form/change",
+            "objective": "Check state transitions for Deleting a task asks for confirmation, Help: deleting a task removes it from its project counts immediately."
+          },
+          {
+            "id": "HYP-93058ab4b990d541e20a6ff6",
+            "grade": 1,
+            "basic": true,
+            "family": "data_table/present",
+            "objective": "Check whether null sort direction violates placement policy."
+          }
+        ],
+        "ndcg3": 0.9226,
+        "basic_in_top3": 1,
+        "labeled_basic_in_top3": 2,
+        "gate_promoted": false,
+        "unlabeled_in_top3": 0
+      },
+      "meaningful_ready": 4,
+      "gates_labeled": 0
+    }
+  ]
+}

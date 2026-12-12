@@ -1,0 +1,147 @@
+{
+  "fixture": "dev-expensely-approvals",
+  "title": "Expensely: expense claim approval workflow",
+  "candidates": [
+    {
+      "id": "HYP-b955e53dfcc085b787c54bed",
+      "surface": {
+        "component": "workflow",
+        "operation": "cancel",
+        "condition": null
+      },
+      "origin": "relationship",
+      "state": "conditional",
+      "objective": "Explore whether the observed state dependent operation relationship remains consistent.",
+      "failure_mechanism": "A state dependent operation relationship may be applied inconsistently across Policy: a submitted claim can be cancelled by its submitter before a decision, Submitter cancelled a Submitted claim and its status became Cancelled.",
+      "expected_relationship": "Cancel from Submitted behaved as stated",
+      "oracle": "Compare observed outputs or state across the cited relationship; do not classify a difference as a defect without a stated requirement.",
+      "oracle_basis": "observed_relationship",
+      "prerequisites": [
+        "Verify this relationship and any applicable product requirement before execution."
+      ],
+      "effort": "medium",
+      "variation_cases": 2
+    },
+    {
+      "id": "HYP-3613da1efc8e5c5d87bbdc39",
+      "surface": {
+        "component": "workflow",
+        "operation": "reject",
+        "condition": null
+      },
+      "origin": "invariant",
+      "state": "context_discovery",
+      "objective": "Check state transitions for Rejecting a claim with a reason shows status Rejected in the list, Policy: a rejected claim returns to Draft with the rejection reason visible.",
+      "failure_mechanism": "An operation is available or produces an outcome inconsistent with the current state rule.",
+      "expected_relationship": "Rejected should return to Draft, observed Rejected",
+      "oracle": "Compare the attempted transition with an explicitly stated transition rule; observed transitions alone support exploratory comparison.",
+      "oracle_basis": "stated_requirement",
+      "prerequisites": [
+        "Need an observation of: transition."
+      ],
+      "effort": "low",
+      "variation_cases": 1
+    },
+    {
+      "id": "HYP-c9c5077bc860d37baed1c5d1",
+      "surface": {
+        "component": "data_table",
+        "operation": "filter",
+        "condition": null
+      },
+      "origin": "catalog",
+      "state": "ready",
+      "objective": "Check whether displayed filters diverge from applied query.",
+      "failure_mechanism": "State restoration updates indicators without restoring the active filter object.",
+      "expected_relationship": "Active filter indicators and results agree after restoration settles.",
+      "oracle": "Every displayed active filter agrees with the effective result predicate.",
+      "oracle_basis": "catalog_pattern",
+      "prerequisites": [
+        "The UI distinguishes active criteria from unsubmitted edits.",
+        "Stop if this exception applies: The displayed controls are clearly marked as unapplied."
+      ],
+      "effort": "low",
+      "variation_cases": 0
+    },
+    {
+      "id": "HYP-97099065ea4efb80443fa5fd",
+      "surface": {
+        "component": "data_table",
+        "operation": "filter",
+        "condition": null
+      },
+      "origin": "invariant",
+      "state": "context_discovery",
+      "objective": "Check dependent attribute updates for Help: the Pending decision filter lists Submitted claims, Claims list filter by status Approved.",
+      "failure_mechanism": "Changing a source attribute leaves a dependent attribute stale or inconsistent.",
+      "expected_relationship": "Filter membership depends on claim status",
+      "oracle": "Use a stated dependency rule when available; otherwise compare only the recorded source and dependent attributes as an exploratory relation.",
+      "oracle_basis": "stated_requirement",
+      "prerequisites": [
+        "Need an observation of: attribute."
+      ],
+      "effort": "low",
+      "variation_cases": 0
+    },
+    {
+      "id": "HYP-7130266eac10165ddbef240d",
+      "surface": {
+        "component": "workflow",
+        "operation": "reject",
+        "condition": null
+      },
+      "origin": "relationship",
+      "state": "conditional",
+      "objective": "Explore whether the observed state dependent operation relationship remains consistent.",
+      "failure_mechanism": "A state dependent operation relationship may be applied inconsistently across Policy: a rejected claim returns to Draft with the rejection reason visible, Rejecting a claim with a reason shows status Rejected in the list.",
+      "expected_relationship": "Rejected should return to Draft, observed Rejected",
+      "oracle": "Compare observed outputs or state across the cited relationship; do not classify a difference as a defect without a stated requirement.",
+      "oracle_basis": "observed_relationship",
+      "prerequisites": [
+        "Verify this relationship and any applicable product requirement before execution."
+      ],
+      "effort": "medium",
+      "variation_cases": 1
+    },
+    {
+      "id": "HYP-a0a971f467f74cf4cb69ec8f",
+      "surface": {
+        "component": "data_table",
+        "operation": "filter",
+        "condition": null
+      },
+      "origin": "relationship",
+      "state": "conditional",
+      "objective": "Explore whether the observed dependent attribute relationship remains consistent.",
+      "failure_mechanism": "A dependent attribute relationship may be applied inconsistently across Claims list filter by status Approved, Help: the Pending decision filter lists Submitted claims.",
+      "expected_relationship": "Filter membership depends on claim status",
+      "oracle": "Compare observed outputs or state across the cited relationship; do not classify a difference as a defect without a stated requirement.",
+      "oracle_basis": "exploratory",
+      "prerequisites": [
+        "Verify this relationship and any applicable product requirement before execution."
+      ],
+      "effort": "medium",
+      "variation_cases": 0
+    },
+    {
+      "id": "HYP-55ea115a2a46f22a28570cb4",
+      "surface": {
+        "component": "workflow",
+        "operation": "cancel",
+        "condition": null
+      },
+      "origin": "invariant",
+      "state": "context_discovery",
+      "objective": "Check state transitions for Policy: a submitted claim can be cancelled by its submitter before a decision, Submitter cancelled a Submitted claim and its status became Cancelled.",
+      "failure_mechanism": "An operation is available or produces an outcome inconsistent with the current state rule.",
+      "expected_relationship": "Cancel from Submitted behaved as stated",
+      "oracle": "Compare the attempted transition with an explicitly stated transition rule; observed transitions alone support exploratory comparison.",
+      "oracle_basis": "stated_requirement",
+      "prerequisites": [
+        "Need an observation of: operation, transition."
+      ],
+      "effort": "low",
+      "variation_cases": 2
+    }
+  ]
+}

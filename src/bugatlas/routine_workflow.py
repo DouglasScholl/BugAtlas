@@ -21,23 +21,20 @@ from mcp.server.fastmcp import FastMCP
 from mcp.server.fastmcp.exceptions import ToolError
 from pydantic import ValidationError
 
-from .adaptive_planning import _adapt_candidate, adapt_plan, recover_registered_followup
-from .context import Application, Query
+from . import recommendation
+from .adaptive_planning import _adapt_candidate
 from .diagnostics import rejection_class, routine_diagnostic, tool_error_message
 from .exploration_workflow import (
     WRITE,
     ObservationInput,
     WorkflowObservation,
-    _candidate_surface,
     _observations,
     _only_permitting_target,
 )
 from .heuristic_engine import HeuristicEngine
-from .hypothesis_models import HypothesisQuery
 from .hypothesis_planner import (
     HypothesisPlanner,
     InvestigationCandidate,
-    generate_session_hypotheses,
 )
 from .restrictions import AllowedScope, Declaration, assess, detect, fold
 from .routine_contract import (
@@ -110,6 +107,7 @@ from .sessions.references import (
 from .sessions.service import RoutineChange, SessionService, discovery_grounding
 from .sessions.store import SessionError
 from .telemetry import TelemetryStore
+from .value_model import is_basic
 
 TERMINAL = {"completed", "cancelled"}
 EVIDENCE_NOTE = (
@@ -748,61 +746,33 @@ def register_routine_tools(
         SessionExport,
         str | None,
     ]:
-        snapshot = sessions.observation_snapshot(session_id)
-        objective = focus or snapshot.charter
-        query = HypothesisQuery(
-            objective=objective[:400],
-            context=Query(
-                application=Application(description=snapshot.context_summary or ""),
-                text=focus or "",
-                limit=50,
-            ),
-            limit=50,
-            max_candidates=200,
-            max_generated=100,
-            detail="detailed",
-        )
-        plan = generate_session_hypotheses(
+        anchored, unanchored, planned = recommendation.shortlist(
             hypothesis_planner,
             sessions,
             session_id,
-            query,
-            snapshot=snapshot,
-            budget=50,
-            exclude_candidate_ids=frozenset(exclude) - ({detail} if detail else set()),
+            focus=focus,
+            exclude=exclude,
+            detail=detail,
+            remaining_interactions=budget_for(
+                sessions.snapshot(session_id), sessions.clock()
+            ).interactions.remaining,
         )
-        bundle = sessions.snapshot(session_id)
-        if detail and not any(item.id == detail for item in plan.candidates):
-            recovered = recover_registered_followup(plan, bundle, detail)
-            if recovered is not None:
-                plan = plan.model_copy(update={"candidates": (recovered,)})
-        if not detail:
-            plan = adapt_plan(
-                plan, bundle, candidate_limit=20, remaining_interactions=None
-            )
-        actionable = [
-            item
-            for item in plan.candidates
-            if item.state in {"ready", "conditional", "context_discovery"}
-            and (detail is None or item.id == detail)
-        ]
-        context_surfaces = bundle.contexts[-1].context.surfaces
-        anchored: list[tuple[InvestigationCandidate, Surface]] = []
-        unanchored = 0
-        for item in actionable:
-            surface = _candidate_surface(
-                item, snapshot, bundle.session.scope, context_surfaces
-            )
-            if surface is None:
-                unanchored += 1
-            else:
-                anchored.append((item, surface))
-        anchored.sort(key=lambda pair: (pair[0].state != "ready",))
+        bundle = planned.bundle
         deferred = {
             key: value
             for key, value in (
                 ("unanchored", unanchored),
                 ("more", max(0, len(anchored) - limit)),
+                (
+                    "basic_checks",
+                    sum(
+                        1
+                        for candidate, surface in anchored[limit:]
+                        if is_basic(candidate, surface)
+                    )
+                    if not detail
+                    else 0,
+                ),
                 ("excluded", len(exclude)),
             )
             if value

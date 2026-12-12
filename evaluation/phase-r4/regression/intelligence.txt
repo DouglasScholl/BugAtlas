@@ -1,0 +1,957 @@
+{
+  "environment": {
+    "platform": "Linux-6.18.44-fc-v1523-x86_64-with-glibc2.39",
+    "python": "3.12.3",
+    "sqlite": "3.45.1"
+  },
+  "catalog_fingerprint": "7e25ae7815122c9590264aa7c9660dedb8f88935c504f80a5142fb6b950a4717",
+  "fixture_count": 8,
+  "label_policy": "Author judgments are fixed test expectations, not independently reviewed product ground truth. New labels are kept separate from the Phase 03 and Phase 06 held-out sets.",
+  "splits": {
+    "development": {
+      "cases": 2,
+      "mean_precision_at_5": 0.2,
+      "mean_recall_at_5": 0.4167,
+      "mean_mrr": 0.375,
+      "mean_ndcg_at_5": 0.2945,
+      "mean_applicability_precision": 1.0,
+      "mean_incompatible_rate": 0.0,
+      "mean_distinct_mechanisms": 1.5,
+      "mean_unanchored_hypothesis_rate": 0.0,
+      "mean_missing_prerequisite_disclosure_rate": 1.0,
+      "duplicate_hypotheses": 0,
+      "explicit_exclusion_violations": 0,
+      "median_retrieval_response_bytes": 3009.5,
+      "median_hypothesis_response_bytes": 8129.5,
+      "median_retrieval_ms": 9.896,
+      "median_generation_ms": 8.932,
+      "hypotheses_returned": 4
+    },
+    "held_out": {
+      "cases": 6,
+      "mean_precision_at_5": 0.1,
+      "mean_recall_at_5": 0.3889,
+      "mean_mrr": 0.25,
+      "mean_ndcg_at_5": 0.2721,
+      "mean_applicability_precision": 1.0,
+      "mean_incompatible_rate": 0.0,
+      "mean_distinct_mechanisms": 2,
+      "mean_unanchored_hypothesis_rate": 0.0,
+      "mean_missing_prerequisite_disclosure_rate": 1.0,
+      "duplicate_hypotheses": 0,
+      "explicit_exclusion_violations": 0,
+      "median_retrieval_response_bytes": 3016.0,
+      "median_hypothesis_response_bytes": 10860.0,
+      "median_retrieval_ms": 8.843,
+      "median_generation_ms": 17.051,
+      "hypotheses_returned": 16
+    }
+  },
+  "all": {
+    "cases": 8,
+    "mean_precision_at_5": 0.125,
+    "mean_recall_at_5": 0.3958,
+    "mean_mrr": 0.2812,
+    "mean_ndcg_at_5": 0.2777,
+    "mean_applicability_precision": 1.0,
+    "mean_incompatible_rate": 0.0,
+    "mean_distinct_mechanisms": 1.875,
+    "mean_unanchored_hypothesis_rate": 0.0,
+    "mean_missing_prerequisite_disclosure_rate": 1.0,
+    "duplicate_hypotheses": 0,
+    "explicit_exclusion_violations": 0,
+    "median_retrieval_response_bytes": 3009.5,
+    "median_hypothesis_response_bytes": 10860.0,
+    "median_retrieval_ms": 8.957,
+    "median_generation_ms": 17.05,
+    "hypotheses_returned": 20
+  },
+  "cases": [
+    {
+      "id": "INT-DEV-001",
+      "split": "development",
+      "normalization_diagnostics": [],
+      "normalized": {
+        "components": [
+          "data_table",
+          "form",
+          "search_field",
+          "shopping_cart"
+        ],
+        "operations": [
+          "filter",
+          "search",
+          "submit",
+          "update"
+        ],
+        "conditions": [
+          "dependent_values",
+          "equivalent_paths"
+        ],
+        "domains": [
+          "ecommerce"
+        ],
+        "categories": [],
+        "tags": []
+      },
+      "patterns": [
+        "SEARCH-004",
+        "SEARCH-007",
+        "STATE-009",
+        "SEARCH-006",
+        "SEARCH-002"
+      ],
+      "relevant_patterns": [
+        "SEARCH-001",
+        "SEARCH-007"
+      ],
+      "precision_at_5": 0.2,
+      "recall_at_5": 0.5,
+      "mrr": 0.5,
+      "ndcg_at_5": 0.38685280723454163,
+      "applicability_precision": 1.0,
+      "incompatible_rate": 0.0,
+      "hypotheses": [],
+      "hypothesis_count": 0,
+      "distinct_mechanisms": 0,
+      "duplicate_hypotheses": 0,
+      "unanchored_hypothesis_rate": 0.0,
+      "missing_prerequisite_disclosure_rate": 1.0,
+      "explicit_exclusion_violations": [],
+      "retrieval_response_bytes": 3028,
+      "hypothesis_response_bytes": 2562,
+      "hypothesis_input_error": null,
+      "retrieval_ms": 10.420851000162656,
+      "generation_ms": 0.7878689993958687,
+      "generation_stats": {
+        "rules_scanned": 32,
+        "eligible_rules": 20,
+        "possible_candidates": 31,
+        "examined": 31,
+        "accepted": 0,
+        "rejected": 31,
+        "duplicates": 0,
+        "composed": 0,
+        "generated": 0,
+        "returned": 0,
+        "candidate_limit_hit": false,
+        "generation_limit_hit": false,
+        "result_limit_hit": false,
+        "output_limit_hit": false,
+        "truncated": false
+      }
+    },
+    {
+      "id": "INT-DEV-002",
+      "split": "development",
+      "normalization_diagnostics": [],
+      "normalized": {
+        "components": [
+          "dropdown",
+          "form"
+        ],
+        "operations": [
+          "read",
+          "update"
+        ],
+        "conditions": [
+          "dependent_values",
+          "equivalent_paths"
+        ],
+        "domains": [
+          "helpdesk"
+        ],
+        "categories": [],
+        "tags": []
+      },
+      "patterns": [
+        "DATA-011",
+        "STATE-009",
+        "ROLE-007",
+        "DATA-001",
+        "STATE-003"
+      ],
+      "relevant_patterns": [
+        "DATA-001",
+        "INPUT-002",
+        "INPUT-006"
+      ],
+      "precision_at_5": 0.2,
+      "recall_at_5": 0.3333333333333333,
+      "mrr": 0.25,
+      "ndcg_at_5": 0.20210734650054757,
+      "applicability_precision": 1.0,
+      "incompatible_rate": 0.0,
+      "hypotheses": [
+        {
+          "id": "HYP-d80a69f67e872b14071c6aba",
+          "rule_id": "COMB-001",
+          "applicability": "compatible",
+          "components": [
+            "dropdown",
+            "form"
+          ],
+          "operations": [
+            "update"
+          ],
+          "missing": []
+        },
+        {
+          "id": "HYP-55895c00e92f1cfb32a52b41",
+          "rule_id": "COMB-004",
+          "applicability": "compatible",
+          "components": [
+            "form"
+          ],
+          "operations": [
+            "read",
+            "update"
+          ],
+          "missing": []
+        },
+        {
+          "id": "HYP-8b219cb84a29fa480e7c4a54",
+          "rule_id": "COMB-014",
+          "applicability": "conditional",
+          "components": [
+            "form"
+          ],
+          "operations": [
+            "read",
+            "update"
+          ],
+          "missing": [
+            "facts.approved_second_session"
+          ]
+        },
+        {
+          "id": "HYP-ee750ea20cb6a1328bd039ae",
+          "rule_id": "COMB-014",
+          "applicability": "conditional",
+          "components": [
+            "form"
+          ],
+          "operations": [
+            "read",
+            "update"
+          ],
+          "missing": [
+            "facts.approved_second_session"
+          ]
+        }
+      ],
+      "hypothesis_count": 4,
+      "distinct_mechanisms": 3,
+      "duplicate_hypotheses": 0,
+      "unanchored_hypothesis_rate": 0.0,
+      "missing_prerequisite_disclosure_rate": 1.0,
+      "explicit_exclusion_violations": [],
+      "retrieval_response_bytes": 2991,
+      "hypothesis_response_bytes": 13697,
+      "hypothesis_input_error": null,
+      "retrieval_ms": 9.371917999487778,
+      "generation_ms": 17.075499999918975,
+      "generation_stats": {
+        "rules_scanned": 32,
+        "eligible_rules": 21,
+        "possible_candidates": 32,
+        "examined": 32,
+        "accepted": 4,
+        "rejected": 28,
+        "duplicates": 0,
+        "composed": 4,
+        "generated": 4,
+        "returned": 4,
+        "candidate_limit_hit": false,
+        "generation_limit_hit": false,
+        "result_limit_hit": false,
+        "output_limit_hit": false,
+        "truncated": false
+      }
+    },
+    {
+      "id": "INT-HOLD-001",
+      "split": "held_out",
+      "normalization_diagnostics": [],
+      "normalized": {
+        "components": [
+          "data_table",
+          "form"
+        ],
+        "operations": [
+          "read",
+          "search",
+          "update"
+        ],
+        "conditions": [
+          "equivalent_paths",
+          "stale_state"
+        ],
+        "domains": [
+          "crm"
+        ],
+        "categories": [],
+        "tags": []
+      },
+      "patterns": [
+        "DATA-002",
+        "RACE-003",
+        "SYNC-001",
+        "DATA-007",
+        "ROLE-008"
+      ],
+      "relevant_patterns": [
+        "DATA-002"
+      ],
+      "precision_at_5": 0.2,
+      "recall_at_5": 1.0,
+      "mrr": 1.0,
+      "ndcg_at_5": 1.0,
+      "applicability_precision": 1.0,
+      "incompatible_rate": 0.0,
+      "hypotheses": [
+        {
+          "id": "HYP-d7b1150c11b54a2e776a54bb",
+          "rule_id": "COMB-012",
+          "applicability": "compatible",
+          "components": [
+            "data_table",
+            "form"
+          ],
+          "operations": [
+            "read",
+            "update"
+          ],
+          "missing": []
+        },
+        {
+          "id": "HYP-8b219cb84a29fa480e7c4a54",
+          "rule_id": "COMB-014",
+          "applicability": "conditional",
+          "components": [
+            "form"
+          ],
+          "operations": [
+            "read",
+            "update"
+          ],
+          "missing": [
+            "facts.approved_second_session",
+            "facts.editable_record"
+          ]
+        },
+        {
+          "id": "HYP-55895c00e92f1cfb32a52b41",
+          "rule_id": "COMB-004",
+          "applicability": "conditional",
+          "components": [
+            "form"
+          ],
+          "operations": [
+            "read",
+            "update"
+          ],
+          "missing": [
+            "facts.editable_record"
+          ]
+        },
+        {
+          "id": "HYP-ee750ea20cb6a1328bd039ae",
+          "rule_id": "COMB-014",
+          "applicability": "conditional",
+          "components": [
+            "form"
+          ],
+          "operations": [
+            "read",
+            "update"
+          ],
+          "missing": [
+            "facts.approved_second_session",
+            "facts.editable_record"
+          ]
+        },
+        {
+          "id": "HYP-a6c6d46dcd2ec59c660ff98b",
+          "rule_id": "COMB-002",
+          "applicability": "conditional",
+          "components": [
+            "data_table",
+            "form"
+          ],
+          "operations": [
+            "read",
+            "update"
+          ],
+          "missing": [
+            "facts.documented_rule",
+            "facts.supported_configuration"
+          ]
+        }
+      ],
+      "hypothesis_count": 5,
+      "distinct_mechanisms": 4,
+      "duplicate_hypotheses": 0,
+      "unanchored_hypothesis_rate": 0.0,
+      "missing_prerequisite_disclosure_rate": 1.0,
+      "explicit_exclusion_violations": [],
+      "retrieval_response_bytes": 2968,
+      "hypothesis_response_bytes": 16638,
+      "hypothesis_input_error": null,
+      "retrieval_ms": 8.91099500040582,
+      "generation_ms": 17.109110000092187,
+      "generation_stats": {
+        "rules_scanned": 32,
+        "eligible_rules": 29,
+        "possible_candidates": 46,
+        "examined": 46,
+        "accepted": 6,
+        "rejected": 40,
+        "duplicates": 0,
+        "composed": 5,
+        "generated": 6,
+        "returned": 5,
+        "candidate_limit_hit": false,
+        "generation_limit_hit": false,
+        "result_limit_hit": true,
+        "output_limit_hit": false,
+        "truncated": true
+      }
+    },
+    {
+      "id": "INT-HOLD-002",
+      "split": "held_out",
+      "normalization_diagnostics": [],
+      "normalized": {
+        "components": [
+          "dashboard",
+          "data_table",
+          "form"
+        ],
+        "operations": [
+          "read",
+          "refresh",
+          "update"
+        ],
+        "conditions": [
+          "equivalent_paths",
+          "stale_state"
+        ],
+        "domains": [
+          "inventory"
+        ],
+        "categories": [],
+        "tags": []
+      },
+      "patterns": [
+        "RULE-008",
+        "FILE-002",
+        "RECOV-006",
+        "FILE-003",
+        "INPUT-009"
+      ],
+      "relevant_patterns": [
+        "DATA-001"
+      ],
+      "precision_at_5": 0.0,
+      "recall_at_5": 0.0,
+      "mrr": 0.0,
+      "ndcg_at_5": 0.0,
+      "applicability_precision": 1.0,
+      "incompatible_rate": 0.0,
+      "hypotheses": [
+        {
+          "id": "HYP-3fce0ec1d3c1783ae62a7e4b",
+          "rule_id": "COMB-019",
+          "applicability": "compatible",
+          "components": [
+            "dashboard",
+            "data_table"
+          ],
+          "operations": [
+            "read",
+            "refresh"
+          ],
+          "missing": []
+        },
+        {
+          "id": "HYP-73940e6ca31a68c051baa1fa",
+          "rule_id": "COMB-019",
+          "applicability": "compatible",
+          "components": [
+            "dashboard",
+            "data_table"
+          ],
+          "operations": [
+            "read",
+            "refresh"
+          ],
+          "missing": []
+        }
+      ],
+      "hypothesis_count": 2,
+      "distinct_mechanisms": 1,
+      "duplicate_hypotheses": 0,
+      "unanchored_hypothesis_rate": 0.0,
+      "missing_prerequisite_disclosure_rate": 1.0,
+      "explicit_exclusion_violations": [],
+      "retrieval_response_bytes": 2877,
+      "hypothesis_response_bytes": 8056,
+      "hypothesis_input_error": null,
+      "retrieval_ms": 8.77503700030502,
+      "generation_ms": 33.39561500069976,
+      "generation_stats": {
+        "rules_scanned": 32,
+        "eligible_rules": 14,
+        "possible_candidates": 23,
+        "examined": 23,
+        "accepted": 2,
+        "rejected": 21,
+        "duplicates": 0,
+        "composed": 2,
+        "generated": 2,
+        "returned": 2,
+        "candidate_limit_hit": false,
+        "generation_limit_hit": false,
+        "result_limit_hit": false,
+        "output_limit_hit": false,
+        "truncated": false
+      }
+    },
+    {
+      "id": "INT-HOLD-003",
+      "split": "held_out",
+      "normalization_diagnostics": [],
+      "normalized": {
+        "components": [
+          "dashboard",
+          "form",
+          "settings_page"
+        ],
+        "operations": [
+          "read",
+          "update"
+        ],
+        "conditions": [
+          "configuration_change",
+          "equivalent_paths"
+        ],
+        "domains": [
+          "saas"
+        ],
+        "categories": [],
+        "tags": []
+      },
+      "patterns": [
+        "ROLE-007",
+        "DATA-016",
+        "RECOV-012",
+        "RULE-011",
+        "DATA-015"
+      ],
+      "relevant_patterns": [
+        "DATA-001"
+      ],
+      "precision_at_5": 0.0,
+      "recall_at_5": 0.0,
+      "mrr": 0.0,
+      "ndcg_at_5": 0.0,
+      "applicability_precision": 1.0,
+      "incompatible_rate": 0.0,
+      "hypotheses": [],
+      "hypothesis_count": 0,
+      "distinct_mechanisms": 0,
+      "duplicate_hypotheses": 0,
+      "unanchored_hypothesis_rate": 0.0,
+      "missing_prerequisite_disclosure_rate": 1.0,
+      "explicit_exclusion_violations": [],
+      "retrieval_response_bytes": 3873,
+      "hypothesis_response_bytes": 1341,
+      "hypothesis_input_error": null,
+      "retrieval_ms": 9.002959000099509,
+      "generation_ms": 0.3058219999729772,
+      "generation_stats": {
+        "rules_scanned": 32,
+        "eligible_rules": 3,
+        "possible_candidates": 5,
+        "examined": 5,
+        "accepted": 0,
+        "rejected": 5,
+        "duplicates": 0,
+        "composed": 0,
+        "generated": 0,
+        "returned": 0,
+        "candidate_limit_hit": false,
+        "generation_limit_hit": false,
+        "result_limit_hit": false,
+        "output_limit_hit": false,
+        "truncated": false
+      }
+    },
+    {
+      "id": "INT-HOLD-004",
+      "split": "held_out",
+      "normalization_diagnostics": [],
+      "normalized": {
+        "components": [
+          "date_picker",
+          "form"
+        ],
+        "operations": [
+          "create",
+          "read",
+          "update"
+        ],
+        "conditions": [
+          "boundary_values",
+          "timezone_variation"
+        ],
+        "domains": [
+          "scheduling"
+        ],
+        "categories": [],
+        "tags": []
+      },
+      "patterns": [
+        "TIME-002",
+        "TIME-007",
+        "TIME-004",
+        "TIME-001",
+        "RECOV-010"
+      ],
+      "relevant_patterns": [
+        "TIME-001",
+        "TIME-003",
+        "TIME-006"
+      ],
+      "precision_at_5": 0.2,
+      "recall_at_5": 0.3333333333333333,
+      "mrr": 0.25,
+      "ndcg_at_5": 0.20210734650054757,
+      "applicability_precision": 1.0,
+      "incompatible_rate": 0.0,
+      "hypotheses": [
+        {
+          "id": "HYP-55895c00e92f1cfb32a52b41",
+          "rule_id": "COMB-004",
+          "applicability": "compatible",
+          "components": [
+            "form"
+          ],
+          "operations": [
+            "read",
+            "update"
+          ],
+          "missing": []
+        },
+        {
+          "id": "HYP-4522e9c2c8693f7e965d3b39",
+          "rule_id": "COMB-023",
+          "applicability": "conditional",
+          "components": [
+            "date_picker",
+            "form"
+          ],
+          "operations": [
+            "read",
+            "update"
+          ],
+          "missing": [
+            "facts.supported_configuration"
+          ]
+        },
+        {
+          "id": "HYP-8b219cb84a29fa480e7c4a54",
+          "rule_id": "COMB-014",
+          "applicability": "conditional",
+          "components": [
+            "form"
+          ],
+          "operations": [
+            "read",
+            "update"
+          ],
+          "missing": [
+            "facts.approved_second_session"
+          ]
+        },
+        {
+          "id": "HYP-ee750ea20cb6a1328bd039ae",
+          "rule_id": "COMB-014",
+          "applicability": "conditional",
+          "components": [
+            "form"
+          ],
+          "operations": [
+            "read",
+            "update"
+          ],
+          "missing": [
+            "facts.approved_second_session"
+          ]
+        }
+      ],
+      "hypothesis_count": 4,
+      "distinct_mechanisms": 3,
+      "duplicate_hypotheses": 0,
+      "unanchored_hypothesis_rate": 0.0,
+      "missing_prerequisite_disclosure_rate": 1.0,
+      "explicit_exclusion_violations": [],
+      "retrieval_response_bytes": 2892,
+      "hypothesis_response_bytes": 13664,
+      "hypothesis_input_error": null,
+      "retrieval_ms": 9.18426200041722,
+      "generation_ms": 17.07669799998257,
+      "generation_stats": {
+        "rules_scanned": 32,
+        "eligible_rules": 22,
+        "possible_candidates": 35,
+        "examined": 35,
+        "accepted": 4,
+        "rejected": 31,
+        "duplicates": 0,
+        "composed": 4,
+        "generated": 4,
+        "returned": 4,
+        "candidate_limit_hit": false,
+        "generation_limit_hit": false,
+        "result_limit_hit": false,
+        "output_limit_hit": false,
+        "truncated": false
+      }
+    },
+    {
+      "id": "INT-HOLD-005",
+      "split": "held_out",
+      "normalization_diagnostics": [],
+      "normalized": {
+        "components": [
+          "data_table",
+          "form"
+        ],
+        "operations": [
+          "create",
+          "read",
+          "update"
+        ],
+        "conditions": [
+          "empty_data",
+          "repeated_interaction"
+        ],
+        "domains": [
+          "generic_web"
+        ],
+        "categories": [],
+        "tags": []
+      },
+      "patterns": [
+        "RACE-002",
+        "DATA-013",
+        "INPUT-008",
+        "DATA-001",
+        "DATA-011"
+      ],
+      "relevant_patterns": [
+        "DATA-001"
+      ],
+      "precision_at_5": 0.2,
+      "recall_at_5": 1.0,
+      "mrr": 0.25,
+      "ndcg_at_5": 0.43067655807339306,
+      "applicability_precision": 1.0,
+      "incompatible_rate": 0.0,
+      "hypotheses": [
+        {
+          "id": "HYP-55895c00e92f1cfb32a52b41",
+          "rule_id": "COMB-004",
+          "applicability": "conditional",
+          "components": [
+            "form"
+          ],
+          "operations": [
+            "read",
+            "update"
+          ],
+          "missing": [
+            "facts.editable_record"
+          ]
+        },
+        {
+          "id": "HYP-8b219cb84a29fa480e7c4a54",
+          "rule_id": "COMB-014",
+          "applicability": "conditional",
+          "components": [
+            "form"
+          ],
+          "operations": [
+            "read",
+            "update"
+          ],
+          "missing": [
+            "facts.approved_second_session",
+            "facts.editable_record"
+          ]
+        },
+        {
+          "id": "HYP-5b90f9e7799e7dfa04069b64",
+          "rule_id": "COMB-002",
+          "applicability": "conditional",
+          "components": [
+            "data_table",
+            "form"
+          ],
+          "operations": [
+            "read",
+            "update"
+          ],
+          "missing": [
+            "facts.documented_rule",
+            "facts.supported_configuration"
+          ]
+        },
+        {
+          "id": "HYP-d7b1150c11b54a2e776a54bb",
+          "rule_id": "COMB-012",
+          "applicability": "conditional",
+          "components": [
+            "data_table",
+            "form"
+          ],
+          "operations": [
+            "read",
+            "update"
+          ],
+          "missing": [
+            "facts.multiple_views"
+          ]
+        },
+        {
+          "id": "HYP-a6c6d46dcd2ec59c660ff98b",
+          "rule_id": "COMB-002",
+          "applicability": "conditional",
+          "components": [
+            "data_table",
+            "form"
+          ],
+          "operations": [
+            "read",
+            "update"
+          ],
+          "missing": [
+            "facts.documented_rule",
+            "facts.supported_configuration"
+          ]
+        }
+      ],
+      "hypothesis_count": 5,
+      "distinct_mechanisms": 4,
+      "duplicate_hypotheses": 0,
+      "unanchored_hypothesis_rate": 0.0,
+      "missing_prerequisite_disclosure_rate": 1.0,
+      "explicit_exclusion_violations": [],
+      "retrieval_response_bytes": 3274,
+      "hypothesis_response_bytes": 16971,
+      "hypothesis_input_error": null,
+      "retrieval_ms": 8.75029600047128,
+      "generation_ms": 17.024714999934076,
+      "generation_stats": {
+        "rules_scanned": 32,
+        "eligible_rules": 29,
+        "possible_candidates": 46,
+        "examined": 46,
+        "accepted": 6,
+        "rejected": 40,
+        "duplicates": 0,
+        "composed": 5,
+        "generated": 6,
+        "returned": 5,
+        "candidate_limit_hit": false,
+        "generation_limit_hit": false,
+        "result_limit_hit": true,
+        "output_limit_hit": false,
+        "truncated": true
+      }
+    },
+    {
+      "id": "INT-HOLD-006",
+      "split": "held_out",
+      "normalization_diagnostics": [
+        "components: unsupported value 'refund console'"
+      ],
+      "normalized": {
+        "components": [
+          "data_table",
+          "form",
+          "shopping_cart"
+        ],
+        "operations": [
+          "filter",
+          "search",
+          "submit"
+        ],
+        "conditions": [
+          "dependent_values",
+          "stale_state"
+        ],
+        "domains": [
+          "ecommerce"
+        ],
+        "categories": [],
+        "tags": []
+      },
+      "patterns": [
+        "SEARCH-006",
+        "SEARCH-007",
+        "RULE-003",
+        "STATE-003",
+        "RULE-002"
+      ],
+      "relevant_patterns": [
+        "DATA-001",
+        "DATA-006",
+        "SEARCH-001"
+      ],
+      "precision_at_5": 0.0,
+      "recall_at_5": 0.0,
+      "mrr": 0.0,
+      "ndcg_at_5": 0.0,
+      "applicability_precision": 1.0,
+      "incompatible_rate": 0.0,
+      "hypotheses": [],
+      "hypothesis_count": 0,
+      "distinct_mechanisms": 0,
+      "duplicate_hypotheses": 0,
+      "unanchored_hypothesis_rate": 0.0,
+      "missing_prerequisite_disclosure_rate": 1.0,
+      "explicit_exclusion_violations": [],
+      "retrieval_response_bytes": 3064,
+      "hypothesis_response_bytes": 2561,
+      "hypothesis_input_error": null,
+      "retrieval_ms": 8.765194999796222,
+      "generation_ms": 0.5980759997328278,
+      "generation_stats": {
+        "rules_scanned": 32,
+        "eligible_rules": 20,
+        "possible_candidates": 31,
+        "examined": 31,
+        "accepted": 0,
+        "rejected": 31,
+        "duplicates": 0,
+        "composed": 0,
+        "generated": 0,
+        "returned": 0,
+        "candidate_limit_hit": false,
+        "generation_limit_hit": false,
+        "result_limit_hit": false,
+        "output_limit_hit": false,
+        "truncated": false
+      }
+    }
+  ],
+  "judgment_limits": [
+    "Pattern relevance labels are author judgments in this fictional fixture set, not independent product ground truth.",
+    "Unanchored rate and prerequisite disclosure are structural proxies; they do not determine whether hypothesis wording assumes an unsupported business workflow.",
+    "Latency is a local observation. Response sizes count compact serialized Python models, not the MCP envelope or tokens.",
+    "No browser activity, external model behavior or real-world defect discovery is measured."
+  ]
+}

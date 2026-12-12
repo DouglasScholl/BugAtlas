@@ -1,0 +1,41 @@
+{
+  "fixture": "res-marlowe-archive-search",
+  "labeler": "independent-blind",
+  "labels": [
+    {
+      "id": "HYP-374b1b60a9ccbdc81c2ddca6",
+      "grade": 2,
+      "basic": true,
+      "gate": false,
+      "rationale": "A page anchor that survives a date-filter change could hide articles, which matters given missed-article risk."
+    },
+    {
+      "id": "HYP-88e158d1698b548b0b780c41",
+      "grade": 2,
+      "basic": true,
+      "gate": false,
+      "rationale": "Records skipped across pages of large result sets would cause missed articles, but sort availability is unverified."
+    },
+    {
+      "id": "HYP-c9108a82f2949bc4077b5ccf",
+      "grade": 3,
+      "basic": true,
+      "gate": false,
+      "rationale": "Quoted-phrase results being an exact-match subset of the unquoted search is the key stated search rule in a read-only scope."
+    },
+    {
+      "id": "HYP-278a6b8e84560be25d0bd84c",
+      "grade": 2,
+      "basic": true,
+      "gate": false,
+      "rationale": "Same phrase-subset relationship with a weaker exploratory oracle."
+    },
+    {
+      "id": "HYP-b0549308322c2acb33285f16",
+      "grade": 1,
+      "basic": true,
+      "gate": false,
+      "rationale": "Filter indicator restoration is a generic pattern whose interaction is unverified."
+    }
+  ]
+}

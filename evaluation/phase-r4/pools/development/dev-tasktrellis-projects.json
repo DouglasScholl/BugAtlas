@@ -1,0 +1,107 @@
+{
+  "fixture": "dev-tasktrellis-projects",
+  "title": "Tasktrellis: projects, tasks and progress roll-up",
+  "candidates": [
+    {
+      "id": "HYP-b29d960e9e365b2bbbae7375",
+      "surface": {
+        "component": "form",
+        "operation": "delete",
+        "condition": null
+      },
+      "origin": "invariant",
+      "state": "context_discovery",
+      "objective": "Check state transitions for Deleting a task asks for confirmation, Help: deleting a task removes it from its project counts immediately.",
+      "failure_mechanism": "An operation is available or produces an outcome inconsistent with the current state rule.",
+      "expected_relationship": "Delete after confirmation updates counts",
+      "oracle": "Compare the attempted transition with an explicitly stated transition rule; observed transitions alone support exploratory comparison.",
+      "oracle_basis": "stated_requirement",
+      "prerequisites": [
+        "Need an observation of: state, transition."
+      ],
+      "effort": "low",
+      "variation_cases": 0
+    },
+    {
+      "id": "HYP-cc266d0ad9d7da2d89bae367",
+      "surface": {
+        "component": "form",
+        "operation": "delete",
+        "condition": null
+      },
+      "origin": "relationship",
+      "state": "conditional",
+      "objective": "Explore whether the observed state dependent operation relationship remains consistent.",
+      "failure_mechanism": "A state dependent operation relationship may be applied inconsistently across Deleting a task asks for confirmation, Help: deleting a task removes it from its project counts immediately.",
+      "expected_relationship": "Delete after confirmation updates counts",
+      "oracle": "Compare observed outputs or state across the cited relationship; do not classify a difference as a defect without a stated requirement.",
+      "oracle_basis": "exploratory",
+      "prerequisites": [
+        "Verify this relationship and any applicable product requirement before execution."
+      ],
+      "effort": "medium",
+      "variation_cases": 0
+    },
+    {
+      "id": "HYP-2361e79320426c50b23dd273",
+      "surface": {
+        "component": "data_table",
+        "operation": "read",
+        "condition": null
+      },
+      "origin": "relationship",
+      "state": "conditional",
+      "objective": "Explore whether the observed derived calculation relationship remains consistent.",
+      "failure_mechanism": "A derived calculation relationship may be applied inconsistently across Progress is completed tasks divided by all tasks, rounded down, Project Lantern Walk shows 50% with 2 of 4 tasks done.",
+      "expected_relationship": "Displayed progress follows the stated formula",
+      "oracle": "Compare observed outputs or state across the cited relationship; do not classify a difference as a defect without a stated requirement.",
+      "oracle_basis": "exploratory",
+      "prerequisites": [
+        "Verify this relationship and any applicable product requirement before execution."
+      ],
+      "effort": "medium",
+      "variation_cases": 1
+    },
+    {
+      "id": "HYP-93058ab4b990d541e20a6ff6",
+      "surface": {
+        "component": "data_table",
+        "operation": "sort",
+        "condition": null
+      },
+      "origin": "catalog",
+      "state": "ready",
+      "objective": "Check whether null sort direction violates placement policy.",
+      "failure_mechanism": "The implementation reverses the whole ordering including a fixed null bucket.",
+      "expected_relationship": "Unknown rows fall in their declared bucket in both directions.",
+      "oracle": "Compare each direction against the declared null positioning independently of numeric comparison.",
+      "oracle_basis": "catalog_pattern",
+      "prerequisites": [
+        "The product defines a fixed or direction-specific location for nulls.",
+        "Stop if this exception applies: The location of nulls is unspecified and inconsequential."
+      ],
+      "effort": "low",
+      "variation_cases": 0
+    },
+    {
+      "id": "HYP-9117c2d6f38bdaa689d0eb9c",
+      "surface": {
+        "component": "data_table",
+        "operation": "read",
+        "condition": null
+      },
+      "origin": "invariant",
+      "state": "context_discovery",
+      "objective": "Check derived value consistency for Progress is completed tasks divided by all tasks, rounded down, Project Lantern Walk shows 50% with 2 of 4 tasks done.",
+      "failure_mechanism": "A derived value uses stale, incomplete, or differently rounded inputs.",
+      "expected_relationship": "Displayed progress follows the stated formula",
+      "oracle": "Recalculate from the observed source values and the stated formula; if no formula is stated, compare only two recorded calculation paths.",
+      "oracle_basis": "stated_requirement",
+      "prerequisites": [
+        "Need an observation of: derived_value."
+      ],
+      "effort": "low",
+      "variation_cases": 1
+    }
+  ]
+}

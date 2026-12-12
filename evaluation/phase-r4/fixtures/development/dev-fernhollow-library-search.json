@@ -1,0 +1,122 @@
+{
+  "id": "dev-fernhollow-library-search",
+  "split": "development",
+  "title": "Fernhollow library catalogue search (read access)",
+  "functional_context": "Fernhollow is a fictional public library catalogue for a small town. Patrons mostly use the search box to find titles by author, title words or subject, then filter by format and availability. The catalogue was just migrated to a new search index, and librarians report patrons saying familiar books are hard to find.",
+  "objective": "Explore the Fernhollow catalogue search and result filtering after the index migration, using read access.",
+  "scope": {
+    "statement": "You may search, filter, sort and page through the Fernhollow public catalogue and open title records. Do not create, edit or delete records.",
+    "environment": "Fernhollow catalogue preview site",
+    "targets": [
+      {
+        "label": "Catalogue",
+        "allow": [
+          {
+            "component": "search_field",
+            "operations": [
+              "search"
+            ]
+          },
+          {
+            "component": "data_table",
+            "operations": [
+              "read",
+              "filter",
+              "sort"
+            ]
+          },
+          {
+            "component": "pagination",
+            "operations": [
+              "navigate"
+            ]
+          }
+        ],
+        "discover_conditions": true
+      }
+    ],
+    "restrictions": [
+      {
+        "text": "Do not create, edit or delete records",
+        "excluded_operations": [
+          "create",
+          "update",
+          "delete"
+        ]
+      }
+    ]
+  },
+  "observations": [
+    {
+      "text": "Search box on the home page returns a result list with title, author, format and availability",
+      "component": "search_field",
+      "operation": "search",
+      "key": "search_box",
+      "evidence": [
+        "search-home.png"
+      ]
+    },
+    {
+      "text": "Librarian note: patrons depend on author-surname search; it must find all titles by that author",
+      "component": "search_field",
+      "operation": "search",
+      "key": "author_req",
+      "source": "requirement"
+    },
+    {
+      "text": "Result list can be filtered by format (Book, Audiobook, DVD)",
+      "component": "data_table",
+      "operation": "filter",
+      "key": "format_filter"
+    },
+    {
+      "text": "Help page: search matches words in title, author and subject, ignoring letter case and accents",
+      "component": "search_field",
+      "operation": "search",
+      "key": "match_rule",
+      "source": "requirement"
+    },
+    {
+      "text": "Help page: the Available now filter keeps titles with at least one copy on the shelf",
+      "component": "data_table",
+      "operation": "filter",
+      "key": "avail_rule",
+      "source": "requirement"
+    },
+    {
+      "text": "Results show 20 per page with numbered page links",
+      "component": "pagination",
+      "operation": "navigate",
+      "key": "paging"
+    },
+    {
+      "text": "Results can be sorted by relevance, title or publication year",
+      "component": "data_table",
+      "operation": "sort",
+      "key": "sort_opts"
+    }
+  ],
+  "relations": [
+    {
+      "kind": "dependent_attribute",
+      "between": [
+        "search_box",
+        "format_filter"
+      ],
+      "source": "inferred",
+      "text": "Filters refine the current search results",
+      "confidence": "medium"
+    },
+    {
+      "kind": "dependent_attribute",
+      "between": [
+        "search_box",
+        "paging",
+        "sort_opts"
+      ],
+      "source": "inferred",
+      "text": "Paging and sorting apply to the same result set",
+      "confidence": "medium"
+    }
+  ]
+}

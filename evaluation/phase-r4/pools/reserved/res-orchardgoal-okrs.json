@@ -1,0 +1,107 @@
+{
+  "fixture": "res-orchardgoal-okrs",
+  "title": "Orchardgoal: objectives, key results and roll-up",
+  "candidates": [
+    {
+      "id": "HYP-d8246a739797b012659d5105",
+      "surface": {
+        "component": "data_table",
+        "operation": "read",
+        "condition": null
+      },
+      "origin": "relationship",
+      "state": "conditional",
+      "objective": "Explore whether the observed derived calculation relationship remains consistent.",
+      "failure_mechanism": "A derived calculation relationship may be applied inconsistently across Help: objective score is the mean of its active key-result scores, Objective 'Expand seed library' has key results 40% and 80% and shows score 60%.",
+      "expected_relationship": "Objective score is the mean of key results",
+      "oracle": "Compare observed outputs or state across the cited relationship; do not classify a difference as a defect without a stated requirement.",
+      "oracle_basis": "exploratory",
+      "prerequisites": [
+        "Verify this relationship and any applicable product requirement before execution."
+      ],
+      "effort": "medium",
+      "variation_cases": 1
+    },
+    {
+      "id": "HYP-42f1ad9070054134f8f8e78c",
+      "surface": {
+        "component": "data_table",
+        "operation": "sort",
+        "condition": null
+      },
+      "origin": "catalog",
+      "state": "ready",
+      "objective": "Check whether null sort direction violates placement policy.",
+      "failure_mechanism": "The implementation reverses the whole ordering including a fixed null bucket.",
+      "expected_relationship": "Unknown rows fall in their declared bucket in both directions.",
+      "oracle": "Compare each direction against the declared null positioning independently of numeric comparison.",
+      "oracle_basis": "catalog_pattern",
+      "prerequisites": [
+        "The product defines a fixed or direction-specific location for nulls.",
+        "Stop if this exception applies: The location of nulls is unspecified and inconsequential."
+      ],
+      "effort": "low",
+      "variation_cases": 0
+    },
+    {
+      "id": "HYP-134ce8a5f55ae12a51eca018",
+      "surface": {
+        "component": "numeric_input",
+        "operation": "update",
+        "condition": null
+      },
+      "origin": "relationship",
+      "state": "conditional",
+      "objective": "Explore whether the observed derived calculation relationship remains consistent.",
+      "failure_mechanism": "A derived calculation relationship may be applied inconsistently across Key-result score is current divided by target, capped at 100%, Updating a key-result current value from 4 to 8 of 10 changes its score to 80%.",
+      "expected_relationship": "Key-result score formula",
+      "oracle": "Compare observed outputs or state across the cited relationship; do not classify a difference as a defect without a stated requirement.",
+      "oracle_basis": "exploratory",
+      "prerequisites": [
+        "Verify this relationship and any applicable product requirement before execution."
+      ],
+      "effort": "medium",
+      "variation_cases": 1
+    },
+    {
+      "id": "HYP-cce5f7f98653d03f4e6cec3f",
+      "surface": {
+        "component": "numeric_input",
+        "operation": "update",
+        "condition": null
+      },
+      "origin": "invariant",
+      "state": "context_discovery",
+      "objective": "Check derived value consistency for Updating a key-result current value from 4 to 8 of 10 changes its score to 80%, Key-result score is current divided by target, capped at 100%.",
+      "failure_mechanism": "A derived value uses stale, incomplete, or differently rounded inputs.",
+      "expected_relationship": "Key-result score formula",
+      "oracle": "Recalculate from the observed source values and the stated formula; if no formula is stated, compare only two recorded calculation paths.",
+      "oracle_basis": "stated_requirement",
+      "prerequisites": [
+        "Need an observation of: derived_value."
+      ],
+      "effort": "low",
+      "variation_cases": 1
+    },
+    {
+      "id": "HYP-07aea2ffa38a86a845c05eb0",
+      "surface": {
+        "component": "data_table",
+        "operation": "read",
+        "condition": null
+      },
+      "origin": "invariant",
+      "state": "context_discovery",
+      "objective": "Check derived value consistency for Objective 'Expand seed library' has key results 40% and 80% and shows score 60%, Help: objective score is the mean of its active key-result scores.",
+      "failure_mechanism": "A derived value uses stale, incomplete, or differently rounded inputs.",
+      "expected_relationship": "Objective score is the mean of key results",
+      "oracle": "Recalculate from the observed source values and the stated formula; if no formula is stated, compare only two recorded calculation paths.",
+      "oracle_basis": "stated_requirement",
+      "prerequisites": [
+        "Need an observation of: derived_value."
+      ],
+      "effort": "low",
+      "variation_cases": 1
+    }
+  ]
+}

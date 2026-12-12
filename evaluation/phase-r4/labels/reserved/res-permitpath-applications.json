@@ -1,0 +1,48 @@
+{
+  "fixture": "res-permitpath-applications",
+  "labeler": "independent-blind",
+  "labels": [
+    {
+      "id": "HYP-f15d4e1ac29266463ab120ec",
+      "grade": 1,
+      "basic": false,
+      "gate": false,
+      "rationale": "Re-explores an approval transition already observed to behave as stated."
+    },
+    {
+      "id": "HYP-5fb163ee1a24b53fe8ea7724",
+      "grade": 2,
+      "basic": false,
+      "gate": false,
+      "rationale": "Resubmit-once after rejection is a stated refused-transition rule worth checking."
+    },
+    {
+      "id": "HYP-e5bfc6b6d1c093302b0687c4",
+      "grade": 1,
+      "basic": false,
+      "gate": false,
+      "rationale": "Duplicates the resubmission check with a weaker exploratory oracle."
+    },
+    {
+      "id": "HYP-0298d9538c55b00fd904166d",
+      "grade": 2,
+      "basic": false,
+      "gate": false,
+      "rationale": "Targets the visible Withdraw on Approved applications but with a weaker exploratory oracle."
+    },
+    {
+      "id": "HYP-b06a00530859081187ba0485",
+      "grade": 3,
+      "basic": false,
+      "gate": false,
+      "rationale": "Attempting to withdraw an Approved application tests a stated refused transition already hinted by the visible button."
+    },
+    {
+      "id": "HYP-62937f76103d8f3271bca7d1",
+      "grade": 2,
+      "basic": false,
+      "gate": false,
+      "rationale": "Approve/reject availability by state against the stated rule can expose decisions outside Under review."
+    }
+  ]
+}

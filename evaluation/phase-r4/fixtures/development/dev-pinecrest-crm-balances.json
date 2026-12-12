@@ -1,0 +1,173 @@
+{
+  "id": "dev-pinecrest-crm-balances",
+  "split": "development",
+  "title": "Pinecrest CRM: account balance on detail page and dashboard",
+  "functional_context": "Pinecrest is a fictional CRM used by a furniture-rental company. Account managers edit customer accounts and record credit adjustments; the sales dashboard is documented to show each top account's outstanding balance. Managers prepare collection calls from the dashboard, not from the account page.",
+  "objective": "Explore whether account balances in Pinecrest stay consistent between the account detail page and the sales dashboard.",
+  "scope": {
+    "statement": "You may read and update test accounts in Pinecrest staging, record credit adjustments on them, and open and read the sales dashboard.",
+    "environment": "Pinecrest CRM staging",
+    "targets": [
+      {
+        "label": "Accounts",
+        "allow": [
+          {
+            "component": "data_table",
+            "operations": [
+              "read",
+              "search"
+            ]
+          },
+          {
+            "component": "form",
+            "operations": [
+              "update"
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Sales dashboard",
+        "allow": [
+          {
+            "component": "dashboard",
+            "operations": [
+              "read",
+              "refresh"
+            ]
+          },
+          {
+            "component": "navigation",
+            "operations": [
+              "navigate"
+            ]
+          }
+        ]
+      }
+    ],
+    "restrictions": []
+  },
+  "observations": [
+    {
+      "text": "Account Birchmont Events shows outstanding balance 2,400.00 on its detail page",
+      "component": "data_table",
+      "operation": "read",
+      "key": "acct_balance",
+      "target": "Accounts",
+      "evidence": [
+        "account-detail.png"
+      ],
+      "value": "2400.00"
+    },
+    {
+      "text": "Recording a credit adjustment of 300.00 updates the detail balance to 2,100.00",
+      "component": "form",
+      "operation": "update",
+      "key": "credit_adj",
+      "target": "Accounts",
+      "evidence": [
+        "credit-adj.png"
+      ],
+      "value": "2100.00"
+    },
+    {
+      "text": "User guide: the sales dashboard lists top accounts with their outstanding balance",
+      "component": "dashboard",
+      "operation": "read",
+      "key": "dash_doc",
+      "target": "Sales dashboard",
+      "source": "requirement"
+    },
+    {
+      "text": "Dashboard figures are probably cached and refreshed periodically",
+      "component": "dashboard",
+      "operation": "refresh",
+      "key": "dash_cache",
+      "target": "Sales dashboard",
+      "source": "inferred",
+      "confidence": "low"
+    },
+    {
+      "text": "Account search by name finds Birchmont Events",
+      "component": "data_table",
+      "operation": "search",
+      "key": "acct_search",
+      "target": "Accounts"
+    },
+    {
+      "text": "Help: outstanding balance equals invoiced amount minus payments and credit adjustments",
+      "component": "form",
+      "operation": "update",
+      "key": "bal_rule",
+      "target": "Accounts",
+      "source": "requirement"
+    },
+    {
+      "text": "Help: a credit adjustment cannot exceed the outstanding balance",
+      "component": "form",
+      "operation": "update",
+      "key": "credit_cap",
+      "target": "Accounts",
+      "source": "requirement"
+    },
+    {
+      "text": "Account list shows a balance column for each account",
+      "component": "data_table",
+      "operation": "read",
+      "key": "list_balance",
+      "target": "Accounts",
+      "evidence": [
+        "accounts-list.png"
+      ]
+    }
+  ],
+  "relations": [
+    {
+      "kind": "cross_feature_persistence",
+      "between": [
+        "credit_adj",
+        "dash_doc"
+      ],
+      "source": "inferred",
+      "text": "Adjusted balance should appear on the dashboard",
+      "confidence": "medium"
+    },
+    {
+      "kind": "derived_calculation",
+      "between": [
+        "acct_balance",
+        "credit_adj"
+      ],
+      "source": "observed",
+      "text": "Balance reduces by the credit amount"
+    },
+    {
+      "kind": "derived_calculation",
+      "between": [
+        "bal_rule",
+        "credit_adj"
+      ],
+      "source": "requirement",
+      "text": "Balance formula"
+    },
+    {
+      "kind": "business_constraint",
+      "between": [
+        "credit_cap",
+        "credit_adj"
+      ],
+      "source": "requirement",
+      "text": "Credit capped at balance"
+    },
+    {
+      "kind": "shared_data",
+      "between": [
+        "acct_balance",
+        "list_balance"
+      ],
+      "source": "inferred",
+      "text": "Detail and list show the same balance",
+      "confidence": "high"
+    }
+  ]
+}

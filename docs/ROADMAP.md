@@ -186,8 +186,8 @@ pending.
 | Step | Scope | Status |
 | --- | --- | --- |
 | R2 | Architecture and contracts design (B+C direction, decisions D1–D13). | Approved with corrections. |
-| R3 | Routine MCP interface: `routine`/`full` profiles, flat v2 contracts, candidate offers, atomic outcomes, structured restrictions, derived idempotency, finish gaps. See [contract](ROUTINE_MCP_CONTRACT.md) and [TASK-051](agents/TASKS.md#task-051--r3-routine-mcp-interface). | `REVIEW` |
-| R4 | D10 (approved for R4). | Requires separate authorization. |
+| R3 | Routine MCP interface: `routine`/`full` profiles, flat v2 contracts, candidate offers, atomic outcomes, structured restrictions, derived idempotency, finish gaps. See [contract](ROUTINE_MCP_CONTRACT.md) and [TASK-051](agents/TASKS.md#task-051--r3-routine-mcp-interface). | `DONE` (PR #55, PR #56) |
+| R4 | Exploratory value model and a single recommendation path. See [ADR 0041](decisions/0041-exploratory-value-model-and-single-recommendation-path.md), [evaluation](../evaluation/phase-r4/README.md) and [TASK-052](agents/TASKS.md#task-052--r4-exploratory-intelligence-correction). | `REVIEW` |
 | R5 | D8; Skills consolidation for the routine contract; coordinate default-profile activation. | Not started. |
 | R6 | Integrated validation, including the default profile. | Not started. |
 | R7 | — | Not started. |

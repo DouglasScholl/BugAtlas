@@ -1,0 +1,90 @@
+{
+  "fixture": "dev-fernhollow-library-search",
+  "title": "Fernhollow library catalogue search (read access)",
+  "candidates": [
+    {
+      "id": "HYP-d50171613de8666a44023d69",
+      "surface": {
+        "component": "data_table",
+        "operation": "filter",
+        "condition": null
+      },
+      "origin": "catalog",
+      "state": "ready",
+      "objective": "Check whether displayed filters diverge from applied query.",
+      "failure_mechanism": "State restoration updates indicators without restoring the active filter object.",
+      "expected_relationship": "Active filter indicators and results agree after restoration settles.",
+      "oracle": "Every displayed active filter agrees with the effective result predicate.",
+      "oracle_basis": "catalog_pattern",
+      "prerequisites": [
+        "The UI distinguishes active criteria from unsubmitted edits.",
+        "Stop if this exception applies: The displayed controls are clearly marked as unapplied."
+      ],
+      "effort": "low",
+      "variation_cases": 0
+    },
+    {
+      "id": "HYP-b6a8711ed9933adc7ff042ee",
+      "surface": {
+        "component": "data_table",
+        "operation": "sort",
+        "condition": null
+      },
+      "origin": "catalog",
+      "state": "ready",
+      "objective": "Check whether null sort direction violates placement policy.",
+      "failure_mechanism": "The implementation reverses the whole ordering including a fixed null bucket.",
+      "expected_relationship": "Unknown rows fall in their declared bucket in both directions.",
+      "oracle": "Compare each direction against the declared null positioning independently of numeric comparison.",
+      "oracle_basis": "catalog_pattern",
+      "prerequisites": [
+        "The product defines a fixed or direction-specific location for nulls.",
+        "Stop if this exception applies: The location of nulls is unspecified and inconsequential."
+      ],
+      "effort": "low",
+      "variation_cases": 0
+    },
+    {
+      "id": "HYP-e111fd760b3bb123b57f9030",
+      "surface": {
+        "component": "pagination",
+        "operation": "navigate",
+        "condition": null
+      },
+      "origin": "catalog",
+      "state": "ready",
+      "objective": "Check whether unstable sort ties skip records.",
+      "failure_mechanism": "Adjacent page reads order tied values by different incidental positions.",
+      "expected_relationship": "Stable traversal preserves complete membership using a deterministic continuation rule.",
+      "oracle": "Every expected match appears once across a complete stable traversal.",
+      "oracle_basis": "catalog_pattern",
+      "prerequisites": [
+        "The product promises complete traversal of a stable ordered result set.",
+        "Stop if this exception applies: The view explicitly displays independently sampled pages."
+      ],
+      "effort": "medium",
+      "variation_cases": 0
+    },
+    {
+      "id": "HYP-c0a01d11ff74aa3b22cde000",
+      "surface": {
+        "component": "pagination",
+        "operation": "navigate",
+        "condition": null
+      },
+      "origin": "catalog",
+      "state": "ready",
+      "objective": "Check whether page cursor survives result set change.",
+      "failure_mechanism": "Pagination retains its anchor without recalculating its applicability.",
+      "expected_relationship": "The result set starts or anchors at a valid position under the new query.",
+      "oracle": "The narrowed view reaches its available matches through the promised navigation behavior.",
+      "oracle_basis": "catalog_pattern",
+      "prerequisites": [
+        "The filter change should reset or reposition the result view predictably.",
+        "Stop if this exception applies: The product deliberately maintains a valid anchor and explains its position."
+      ],
+      "effort": "medium",
+      "variation_cases": 0
+    }
+  ]
+}

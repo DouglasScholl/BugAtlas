@@ -1,0 +1,48 @@
+{
+  "fixture": "res-tallyhall-payroll-preview",
+  "labeler": "independent-blind",
+  "labels": [
+    {
+      "id": "HYP-d91debee9d3cfd8c5cfe52b0",
+      "grade": 1,
+      "basic": false,
+      "gate": false,
+      "rationale": "'Net shown alongside gross' is a weak relation with no computational oracle."
+    },
+    {
+      "id": "HYP-990ae830e2dc68a9349221bb",
+      "grade": 2,
+      "basic": false,
+      "gate": false,
+      "rationale": "Recomputing net from gross is valuable but relies on observed rather than stated rules."
+    },
+    {
+      "id": "HYP-61b24f061525d9e35b827e9c",
+      "grade": 1,
+      "basic": false,
+      "gate": false,
+      "rationale": "Overtime figure already reconciles, and this repeats it with a weaker oracle."
+    },
+    {
+      "id": "HYP-89a19d491820d522841a5faf",
+      "grade": 3,
+      "basic": false,
+      "gate": false,
+      "rationale": "Stated pension and tax rules give net 516.60 versus 521.88 shown, a likely net-pay defect."
+    },
+    {
+      "id": "HYP-a5340bd0d39e38860d1d50fc",
+      "grade": 2,
+      "basic": false,
+      "gate": false,
+      "rationale": "Overtime recalculation against the stated 1.5x rule is useful for variations, though the observed case reconciles."
+    },
+    {
+      "id": "HYP-d7f6fe01e731e29676bbe728",
+      "grade": 2,
+      "basic": false,
+      "gate": false,
+      "rationale": "Targets the same net-pay derivation with an exploratory oracle."
+    }
+  ]
+}

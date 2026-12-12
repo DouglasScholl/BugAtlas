@@ -51,7 +51,8 @@ Allocate sequential IDs such as `TASK-001` in coordination with task owners. Use
 | [TASK-046](#task-046--integrated-validation-and-practical-readiness) | Integrated validation and practical readiness (Phase 09.6.7) | High | `REVIEW` | Current session | `docs/TASK-046-phase-09-6-7` (PR #49 open) | 2026-12-10 |
 | [TASK-047](#task-047--effectiveness-and-usability-recovery) | Phase 09.7 effectiveness and usability recovery | High | `REVIEW` | Current session | `feat/phase-09-7-effectiveness` ([PR #50](https://github.com/DouglasScholl/BugAtlas/pull/50)) | 2026-12-10 |
 | [TASK-048](#task-048--frictionless-installation-and-updates) | Phase 09.7.6 — Frictionless Installation and Updates | High | `REVIEW` | Current session | `claude/funny-dirac-p44bhe` | 2026-12-11 |
-| [TASK-051](#task-051--r3-routine-mcp-interface) | Recovery R3 — Routine MCP interface | High | `REVIEW` | Current session | `claude/funny-dirac-p44bhe` | 2026-12-11 |
+| [TASK-051](#task-051--r3-routine-mcp-interface) | Recovery R3 — Routine MCP interface | High | `DONE` | Current session | PR #55 and PR #56 merged (`0b9cd0e`) | 2026-12-11 |
+| [TASK-052](#task-052--r4-exploratory-intelligence-correction) | Recovery R4 — Exploratory intelligence correction | High | `REVIEW` | Current session | `claude/funny-dirac-p44bhe` | 2026-12-11 |
 
 ## TASK-001 — Repository bootstrap
 
@@ -712,4 +713,42 @@ Markdown lacks atomic claiming. Coordinate claims through the Orchestrator. For 
 - Known residual (lexical detector, documented as incomplete):
   - A declared condition word used as a verb ("inspect") can cover an unknown verb beside a target.
   - Cross-language target synonyms are not recognized.
-- Status — `REVIEW` until the follow-up passes independent review and merges. Agent usability and token savings are not claimed; hosts other than the MCP Python SDK are untested.
+  - The same applies to a verb declared as an excluded target or condition ("browse").
+  - Fail-closed over-rejection: a word shared with another target's label ("payroll run" beside "Payroll settings"), or an undeclared qualifier beside a named target ("stock files"), is rejected.
+- Follow-up merge — [PR #56](https://github.com/DouglasScholl/BugAtlas/pull/56) merged as `0b9cd0e` (head `5ceac96`, 630 tests) after five independent review cycles; the last two found no material issue.
+- Status — `DONE`. Agent usability and token savings are not claimed; hosts other than the MCP Python SDK are untested.
+
+## TASK-052 — R4 exploratory intelligence correction
+
+- Objective — Recovery R4: correct session ranking per the R2 ValueModel, with one authoritative recommendation path. No Vault, contextual planning, catalog expansion, new MCP tools or Skills work; `legacy` stays the default profile.
+- Base — `main` at `0b9cd0e` (R3 merged); branch `claude/funny-dirac-p44bhe`.
+- Confirmed root causes:
+  - catalog direct scores (up to 92) outranked relational work;
+  - effort was counted three times on checkpoints;
+  - the shortlist budget filter was cumulative;
+  - routine, legacy and checkpoint ranking disagreed;
+  - novelty ignored executed investigations.
+- Changes:
+  - **Single path.** `recommendation.py` serves routine and legacy `explore_next` and checkpoint recommendations through one path.
+  - **Value model.** `value_model.py` adds the six-factor model with effort multipliers. Selection checks budget per candidate, decays novelty and limits repetition, defers basic checks and promotes gate checks, and orders work by support. `adapt_plan` dispatches to it; `adapt_plan_v1` is preserved behind `BUGATLAS_RANKING_MODEL=v1`.
+  - **Checkpoints.** Effort counts once, and feasibility replaces the short-budget penalty.
+  - **Routine.** `explore_next` reports `deferred.basic_checks`.
+- Evidence — [ADR 0041](../decisions/0041-exploratory-value-model-and-single-recommendation-path.md) and the [R4 evaluation](../../evaluation/phase-r4/README.md):
+  - nDCG@3, development: v1 0.456 → v2 0.782.
+  - nDCG@3, reserved: v1 0.506 → v2 0.880, never worse on any app. The first post-freeze run gave 0.829; the split was re-run once after the review correctness fixes, not tuned against.
+  - Checkpoint and routine order agree in 8 of 8 fixtures.
+  - Short budgets produce no violation.
+  - Intelligence and invariant evaluations match the baseline.
+  - R3 responses change by less than 1%.
+  - Tests: `tests/unit/test_value_model.py`, `tests/integration/test_recommendation_consistency.py`.
+- Limits:
+  - Fictional offline fixtures only; no real-agent productivity is claimed.
+  - Labels come from one independent model labeler.
+  - Gate promotion is labeled in one development fixture and does not discriminate v1 from v2.
+  - `dev-fernhollow-library-search` and `dev-crateworks-stock-orders` rank worse under v2: equal-significance basic checks favour low effort, and the stated-requirement oracle can lift a context-discovery invariant above a ready relationship check.
+  - The v1 rollback restores `explore_next` ranking only; checkpoints keep the single path.
+  - History families use the surface operation and candidate families use the highest operation class, so multi-operation candidates can escape novelty decay; lifecycle priorities (about 40–50) sit below value-model priorities (about 50–90).
+  - In routine and checkpoints, unanchored candidates are appended only while the 20-candidate limit has room, so `deferred.unanchored` can undercount on large pools. Planning `ValueError`s fall back silently to the catalog suggestions.
+- Review — first independent review (not mergeable) found: an unreadable index crashed checkpoints; generic "verify" prerequisites promoted any basic check; the basic-check cap ran before anchoring; checkpoints fell back to old suggestions on an empty shortlist; the budget filter dropped lifecycle advice. All fixed with regression tests. Codex P2s (promoted check ordering, empty shortlist) were fixed. The second review was mergeable and recommended keeping unanchored candidates in legacy ranking (the default profile lists them); fixed with `anchored_only` for routine and checkpoints only.
+- Status — `REVIEW`.
+
