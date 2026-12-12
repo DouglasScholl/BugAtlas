@@ -209,7 +209,7 @@ def test_profile_command_is_dispatched_by_the_cli(env, capsys) -> None:
     """`bugatlas profile ...` reaches the lifecycle (it once fell through to the catalog)."""
     from bugatlas.cli import main
 
-    root, skills, config = env
+    root, skills, _config = env
     assert main(["profile", "show", "--root", str(root)]) == 0
     assert "profile:" in capsys.readouterr().out
     assert main(["profile", "set", "routine", "--root", str(root), "--yes"]) == 0
