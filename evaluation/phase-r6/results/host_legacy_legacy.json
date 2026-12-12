@@ -1,0 +1,65 @@
+{
+  "host": "r6-probe/0.177.3 (Windows 10.0.26300; x86_64) xterm-256color (r6-probe; 0)",
+  "server_profile_requested": "legacy",
+  "skills_profile_installed": "legacy",
+  "skills_install_returncode": 0,
+  "skills_seen_by_host": {
+    "repo": [
+      "bug-discovery",
+      "bug-investigation",
+      "bug-reporting",
+      "context-analysis",
+      "edge-case-analysis",
+      "exploratory-testing"
+    ],
+    "user": [
+      "bug-discovery",
+      "bug-investigation",
+      "bug-reporting",
+      "context-analysis",
+      "edge-case-analysis",
+      "exploratory-testing"
+    ],
+    "system": [
+      "create-statusline",
+      "imagegen",
+      "openai-docs",
+      "review-agent",
+      "skill-creator",
+      "skill-installer"
+    ]
+  },
+  "mcp_tools_seen_by_host": [
+    "create_test_session",
+    "explain_test_hypothesis",
+    "explore_next",
+    "finish_exploration",
+    "generate_session_report",
+    "generate_test_hypotheses",
+    "get_bug_pattern",
+    "get_catalog_info",
+    "get_combination_rule",
+    "get_exploration_brief",
+    "get_exploration_coverage",
+    "get_heuristic",
+    "get_related_knowledge",
+    "get_session_checkpoint",
+    "get_taxonomy",
+    "get_test_session",
+    "manage_investigation",
+    "manage_session_status",
+    "record_finding",
+    "record_outcomes",
+    "record_test_result",
+    "search_bug_patterns",
+    "search_heuristics",
+    "start_exploration",
+    "suggest_next_investigation",
+    "update_session_context"
+  ],
+  "catalog_via_host": {
+    "source_revision": "da4390433f2b248c3b04ff65d980b5b16c1ed5c0",
+    "tool_profile": "legacy",
+    "contract": "legacy-1"
+  }
+}

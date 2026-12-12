@@ -1,0 +1,522 @@
+{
+  "python": "3.12.16",
+  "platform": "win32",
+  "profiles": {
+    "legacy": {
+      "server_name": "BugAtlas",
+      "tool_list_bytes": 278416,
+      "contract": "legacy-1",
+      "source_revision": "da4390433f2b248c3b04ff65d980b5b16c1ed5c0"
+    },
+    "full": {
+      "server_name": "BugAtlas",
+      "tool_list_bytes": 189517,
+      "contract": "routine-2",
+      "source_revision": "da4390433f2b248c3b04ff65d980b5b16c1ed5c0"
+    },
+    "routine": {
+      "server_name": "BugAtlas",
+      "tool_list_bytes": 16095,
+      "contract": "routine-2",
+      "source_revision": "da4390433f2b248c3b04ff65d980b5b16c1ed5c0"
+    }
+  },
+  "lifecycle": {
+    "session_id": "SES-ec14f013b92fb4e2896370ee6b626da8",
+    "tool_calls_after_start": 8,
+    "session_calls": 9
+  },
+  "skills": {
+    "backups": [
+      "1797087461069254300",
+      "1797087464664346600",
+      "1797087466528568800",
+      "1797087468285978700",
+      "1797087470118452100"
+    ]
+  },
+  "checks": [
+    {
+      "check": "profile/legacy/tool-count",
+      "ok": true,
+      "detail": 26
+    },
+    {
+      "check": "profile/legacy/source-revision",
+      "ok": true,
+      "detail": "da4390433f2b248c3b04ff65d980b5b16c1ed5c0"
+    },
+    {
+      "check": "profile/legacy/reports-its-profile",
+      "ok": true,
+      "detail": [
+        "legacy",
+        "legacy-1"
+      ]
+    },
+    {
+      "check": "profile/full/tool-count",
+      "ok": true,
+      "detail": 26
+    },
+    {
+      "check": "profile/full/source-revision",
+      "ok": true,
+      "detail": "da4390433f2b248c3b04ff65d980b5b16c1ed5c0"
+    },
+    {
+      "check": "profile/full/reports-its-profile",
+      "ok": true,
+      "detail": [
+        "full",
+        "routine-2"
+      ]
+    },
+    {
+      "check": "profile/routine/tool-count",
+      "ok": true,
+      "detail": 5
+    },
+    {
+      "check": "profile/routine/exact-five",
+      "ok": true,
+      "detail": [
+        "explore_next",
+        "finish_exploration",
+        "get_catalog_info",
+        "record_outcomes",
+        "start_exploration"
+      ]
+    },
+    {
+      "check": "profile/routine/source-revision",
+      "ok": true,
+      "detail": "da4390433f2b248c3b04ff65d980b5b16c1ed5c0"
+    },
+    {
+      "check": "profile/routine/reports-its-profile",
+      "ok": true,
+      "detail": [
+        "routine",
+        "routine-2"
+      ]
+    },
+    {
+      "check": "lifecycle/start",
+      "ok": true,
+      "detail": "SES-ec14f013b92fb4e2896370ee6b626da8"
+    },
+    {
+      "check": "lifecycle/offers-have-ids",
+      "ok": true,
+      "detail": [
+        "authorization",
+        "candidates",
+        "next",
+        "replayed",
+        "revision",
+        "session_id",
+        "status",
+        "targets"
+      ]
+    },
+    {
+      "check": "lifecycle/observe-offers-candidates",
+      "ok": true,
+      "detail": [
+        "budget",
+        "candidates",
+        "deferred",
+        "replayed",
+        "revision",
+        "saved"
+      ]
+    },
+    {
+      "check": "lifecycle/candidate-ids-are-HYP",
+      "ok": true,
+      "detail": "HYP-249808ea82e9d3211c605908"
+    },
+    {
+      "check": "lifecycle/detail-offer",
+      "ok": true,
+      "detail": [
+        "budget",
+        "candidates",
+        "deferred",
+        "detail",
+        "replayed",
+        "revision"
+      ]
+    },
+    {
+      "check": "authorization/excluded-operation-rejected",
+      "ok": true,
+      "detail": "{\"error\":\"invalid_arguments\",\"tool\":\"record_outcomes\",\"details\":[{\"code\":\"below_minimum_count\",\"field\":\"outcomes.0.discovery.observation_ids\",\"reason\":\"The collection has fewer items than allowed.\",\"expected\":\"array; minimum items 1; maximum items 12\",\"suggestion\":\"Add items to meet the minimum coun"
+    },
+    {
+      "check": "evidence/suspected-defect-without-evidence-is-flagged-missing",
+      "ok": true,
+      "detail": [
+        {
+          "candidate": "HYP-249808ea82e9d3211c605908",
+          "investigation": "INV-9f36564d508c4c79b7916bc5fdddb896",
+          "attempt": 1,
+          "outcome": "suspected_defect",
+          "evidence": "missing",
+          "follow_up": {
+            "id": "HYP-574e46fd82390d2550afeec3",
+            "title": "Reproduce: Check whether displayed filters diverge from applied query.",
+            "area": "data_table/filter",
+            "ready": true,
+            "effort": "low",
+            "oracle": "catalog_pattern",
+            "check": "Every displayed active filter agrees with the effective result predicate.",
+            "follows": "HYP-249808ea82e9d3211c605908"
+          }
+        }
+      ]
+    },
+    {
+      "check": "lifecycle/record-outcome",
+      "ok": true,
+      "detail": [
+        "note",
+        "over_budget",
+        "recorded",
+        "replayed",
+        "revision"
+      ]
+    },
+    {
+      "check": "lifecycle/replay-is-idempotent",
+      "ok": true,
+      "detail": [
+        true,
+        9,
+        9
+      ]
+    },
+    {
+      "check": "lifecycle/follow-up-recorded",
+      "ok": true,
+      "detail": [
+        "note",
+        "over_budget",
+        "recorded",
+        "replayed",
+        "revision"
+      ]
+    },
+    {
+      "check": "lifecycle/finish",
+      "ok": true,
+      "detail": [
+        "authorization_digest",
+        "blocked",
+        "evidence",
+        "executed",
+        "findings",
+        "gaps",
+        "investigations",
+        "report",
+        "revision",
+        "status"
+      ]
+    },
+    {
+      "check": "persistence/legacy-checkpoint-reads-routine-session",
+      "ok": true,
+      "detail": "{\n  \"session\": {\n    \"id\": \"SES-ec14f013b92fb4e2896370ee6b626da8\",\n    \"revision\": 13,\n    \"context_revision\": 1,\n    \"status\": \"completed\",\n    \"objective\": \"Explore invoice filtering and totals\",\n  "
+    },
+    {
+      "check": "authorization/legacy-pairs-exact-no-cross-product",
+      "ok": true,
+      "detail": [
+        [
+          "data_table",
+          "read"
+        ],
+        [
+          "data_table",
+          "filter"
+        ],
+        [
+          "form",
+          "create"
+        ],
+        [
+          "form",
+          "update"
+        ]
+      ]
+    },
+    {
+      "check": "authorization/legacy-unknown-session-rejected",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "check": "persistence/full-checkpoint-reads-routine-session",
+      "ok": true,
+      "detail": "{\"session\":{\"id\":\"SES-ec14f013b92fb4e2896370ee6b626da8\",\"revision\":13,\"context_revision\":1,\"status\":\"completed\",\"objective\":\"Explore invoice filtering and totals\",\"updated_at\":\"2026-12-12T14:56:32.927"
+    },
+    {
+      "check": "authorization/full-pairs-exact-no-cross-product",
+      "ok": true,
+      "detail": [
+        [
+          "data_table",
+          "read"
+        ],
+        [
+          "data_table",
+          "filter"
+        ],
+        [
+          "form",
+          "create"
+        ],
+        [
+          "form",
+          "update"
+        ]
+      ]
+    },
+    {
+      "check": "authorization/full-unknown-session-rejected",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "check": "telemetry/report-has-measured-summary",
+      "ok": true,
+      "detail": "measured"
+    },
+    {
+      "check": "telemetry/accepted-plus-rejected-equals-observed",
+      "ok": true,
+      "detail": [
+        10,
+        1,
+        11
+      ]
+    },
+    {
+      "check": "telemetry/rejections-include-the-refused-write",
+      "ok": true,
+      "detail": 1
+    },
+    {
+      "check": "telemetry/observed-matches-client-count",
+      "ok": true,
+      "detail": {
+        "server_observed": 11,
+        "client_calls_naming_session": 9
+      }
+    },
+    {
+      "check": "ranking/routine-offers-a-candidate",
+      "ok": true,
+      "detail": [
+        "HYP-249808ea82e9d3211c605908"
+      ]
+    },
+    {
+      "check": "ranking/full-checkpoint-top-equals-routine-top",
+      "ok": true,
+      "detail": [
+        "HYP-249808ea82e9d3211c605908",
+        [
+          "HYP-249808ea82e9d3211c605908"
+        ]
+      ]
+    },
+    {
+      "check": "ranking/legacy-checkpoint-top-equals-routine-top",
+      "ok": true,
+      "detail": [
+        "HYP-249808ea82e9d3211c605908",
+        [
+          "HYP-249808ea82e9d3211c605908"
+        ]
+      ]
+    },
+    {
+      "check": "ranking/suggest-next-equals-routine-top",
+      "ok": true,
+      "detail": [
+        "HYP-249808ea82e9d3211c605908",
+        [
+          "HYP-249808ea82e9d3211c605908"
+        ]
+      ]
+    },
+    {
+      "check": "ranking/identical-sessions-rank-identically",
+      "ok": true,
+      "detail": [
+        [
+          "HYP-249808ea82e9d3211c605908"
+        ],
+        [
+          "HYP-249808ea82e9d3211c605908"
+        ]
+      ]
+    },
+    {
+      "check": "ranking/legacy-explore-next-keeps-routine-order",
+      "ok": true,
+      "detail": {
+        "routine": [
+          "HYP-249808ea82e9d3211c605908"
+        ],
+        "legacy": [
+          "HYP-94ed9e56c7a5d2cdb5371db3",
+          "HYP-249808ea82e9d3211c605908",
+          "HYP-e9615ac858f2717b595bc948"
+        ]
+      }
+    },
+    {
+      "check": "migration/previous-binary-revision",
+      "ok": true,
+      "detail": "fe1e6b5a904d4023e076bb8d9378c49f2bfc3d5c"
+    },
+    {
+      "check": "migration/previous-release-wrote-session",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "check": "migration/new-full-reads-previous-session",
+      "ok": true,
+      "detail": "{\"session\":{\"id\":\"SES-ec14f013b92fb4e2896370ee6b626da8\",\"revision\":3,\"context_revision\":1,\"status\":\"active\",\"objective\":\"Explore invoice filtering and totals\",\"updated_at\":\"2026-12-12T14:57:19.856849Z"
+    },
+    {
+      "check": "migration/new-legacy-reads-previous-session",
+      "ok": true,
+      "detail": "{\n  \"session\": {\n    \"id\": \"SES-ec14f013b92fb4e2896370ee6b626da8\",\n    \"revision\": 3,\n    \"context_revision\": 1,\n    \"status\": \"active\",\n    \"objective\": \"Explore invoice filtering and totals\",\n    \"u"
+    },
+    {
+      "check": "migration/new-routine-continues-previous-session",
+      "ok": true,
+      "detail": "{\"revision\":3,\"candidates\":[{\"id\":\"HYP-249808ea82e9d3211c605908\",\"title\":\"Check whether displayed filters diverge from applied query.\",\"area\":\"data_table/filter\",\"ready\":true,\"effort\":\"low\",\"oracle\":\""
+    },
+    {
+      "check": "migration/new-release-records-on-previous-session",
+      "ok": true,
+      "detail": "{\"revision\":6,\"recorded\":[{\"candidate\":\"HYP-249808ea82e9d3211c605908\",\"investigation\":\"INV-dbfe4b970d704a358c885a66a8890e96\",\"attempt\":1,\"outcome\":\"passed\",\"evidence\":\"missing\"}]}"
+    },
+    {
+      "check": "rollback/previous-release-reads-upgraded-session",
+      "ok": true,
+      "detail": [
+        "budget",
+        "candidates",
+        "deferred",
+        "replayed",
+        "revision",
+        "stop"
+      ]
+    },
+    {
+      "check": "rollback/previous-release-finishes-upgraded-session",
+      "ok": true,
+      "detail": [
+        "authorization_digest",
+        "blocked",
+        "evidence",
+        "executed",
+        "findings",
+        "gaps",
+        "investigations",
+        "report",
+        "revision",
+        "status"
+      ]
+    },
+    {
+      "check": "skills/package-ships-eight",
+      "ok": true,
+      "detail": [
+        "bug-discovery",
+        "bug-investigation",
+        "bug-reporting",
+        "bugatlas-routine",
+        "context-analysis",
+        "edge-case-analysis",
+        "exploratory-testing",
+        "qa-exploration"
+      ]
+    },
+    {
+      "check": "skills/package-equals-source-skills",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "check": "skills/install-legacy",
+      "ok": true,
+      "detail": "3i2\\skills\\context-analysis\ninstall: <temp>\\bugatlas-r6-d4azq3i2\\skills\\edge-case-analysis\ninstall: <temp>\\bugatlas-r6-d4azq3i2\\skills\\exploratory-testing\nResolved skills destination: <temp>\\bugatlas-r6-d4azq3i2\\skills\n"
+    },
+    {
+      "check": "skills/legacy-installs-six",
+      "ok": true,
+      "detail": [
+        "bug-discovery",
+        "bug-investigation",
+        "bug-reporting",
+        "context-analysis",
+        "edge-case-analysis",
+        "exploratory-testing"
+      ]
+    },
+    {
+      "check": "skills/migrate-to-routine",
+      "ok": true,
+      "detail": "087461069254300\\context-analysis\nlegacy backup: <temp>\\bugatlas-r6-d4azq3i2\\skills.bugatlas-backups\\1797087461069254300\\edge-case-analysis\nlegacy backup: <temp>\\bugatlas-r6-d4azq3i2\\skills.bugatlas-backups\\1797087461069254300\\exploratory-testing\n"
+    },
+    {
+      "check": "skills/routine-set-exact",
+      "ok": true,
+      "detail": [
+        "bugatlas-routine",
+        "qa-exploration"
+      ]
+    },
+    {
+      "check": "skills/legacy-backed-up-before-retire",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "check": "skills/repeat-install-is-noop",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "check": "skills/rollback-to-legacy",
+      "ok": true,
+      "detail": [
+        "bug-discovery",
+        "bug-investigation",
+        "bug-reporting",
+        "context-analysis",
+        "edge-case-analysis",
+        "exploratory-testing"
+      ]
+    },
+    {
+      "check": "skills/locally-edited-skill-is-kept",
+      "ok": true,
+      "detail": "las-r6-d4azq3i2\\skills\\qa-exploration (not an unmodified BugAtlas-owned copy)\nResolved skills destination: <temp>\\bugatlas-r6-d4azq3i2\\skills\nlegacy backup: <temp>\\bugatlas-r6-d4azq3i2\\skills.bugatlas-backups\\1797087468285978700\\bugatlas-routine\n"
+    },
+    {
+      "check": "skills/unrelated-directory-untouched",
+      "ok": true,
+      "detail": null
+    }
+  ],
+  "failed": []
+}

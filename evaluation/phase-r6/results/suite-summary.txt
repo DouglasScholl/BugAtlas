@@ -1,0 +1,4 @@
+678 passed, 11 skipped in 533.41s (0:08:53)
+exit=0
+689 passed in 352.38s (0:05:52)
+exit=0

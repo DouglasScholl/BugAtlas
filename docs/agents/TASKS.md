@@ -53,7 +53,8 @@ Allocate sequential IDs such as `TASK-001` in coordination with task owners. Use
 | [TASK-048](#task-048--frictionless-installation-and-updates) | Phase 09.7.6 — Frictionless Installation and Updates | High | `REVIEW` | Current session | `claude/funny-dirac-p44bhe` | 2026-12-11 |
 | [TASK-051](#task-051--r3-routine-mcp-interface) | Recovery R3 — Routine MCP interface | High | `DONE` | Current session | PR #55 and PR #56 merged (`0b9cd0e`) | 2026-12-11 |
 | [TASK-052](#task-052--r4-exploratory-intelligence-correction) | Recovery R4 — Exploratory intelligence correction | High | `DONE` | Current session | PR #57 merged (`e69fbd8`) | 2026-12-12 |
-| [TASK-053](#task-053--r5-skills-consolidation-and-profile-migration) | Recovery R5 — Skills consolidation and profile migration | High | `REVIEW` | Current session | `orchestrator/r5-skills-migration/root` | 2026-12-12 |
+| [TASK-053](#task-053--r5-skills-consolidation-and-profile-migration) | Recovery R5 — Skills consolidation and profile migration | High | `DONE` | Current session | PR #58 merged (`fe1e6b5`) | 2026-12-12 |
+| [TASK-054](#task-054--r6-integrated-validation-and-windows-compatibility) | Recovery R6 — Integrated validation and Windows compatibility | High | `REVIEW` | Current session | `orchestrator/r6-validation/root` | 2026-12-12 |
 
 ## TASK-001 — Repository bootstrap
 
