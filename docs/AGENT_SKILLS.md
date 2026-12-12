@@ -131,3 +131,7 @@ The 11 references total 17,119 bytes with a median of 1,520 bytes. The four temp
 ## Verification boundaries
 
 The suite was author-reviewed for activation overlap, provenance, scope, tool fallbacks, durable evidence, stopping, duplicate symptoms and untrusted content. Automated checks verify structure and machine-readable contracts. Independent methodology review, live agent host trials and behavioral comparisons remain pending. The fixture dataset is illustrative and the report contains no reviewed model runs. [Evaluation rubric, scenarios and observed status](../evaluation/skills/README.md)
+
+## Routine profile Skills (R5)
+
+`qa-exploration` teaches the method without naming any tool: functional significance, relationships and invariants, purposeful variation, depth, oracles and evidence, honest outcomes and stopping. `bugatlas-routine` maps it to the five `routine-2` tools. The six Skills above remain the `legacy` profile, unchanged. Choose with `bugatlas skills install --profile`; see [ADR 0042](decisions/0042-methodology-skill-and-routine-adapter.md) and the [byte measurements](../evaluation/phase-r5/README.md).

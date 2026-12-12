@@ -655,3 +655,11 @@ Record the full SHA and branch availability. Describe staged and unstaged change
   - The fixtures are labeled. Reserved was evaluated after the model was frozen and re-run once after the review correctness fixes.
 - Resume — read [ADR 0041](../decisions/0041-exploratory-value-model-and-single-recommendation-path.md) and `evaluation/phase-r4/README.md`. To reproduce, rerun `evaluation/phase-r4/harness.py`. Do not retune against `labels/reserved`.
 
+## TASK-053 — R5 Skills consolidation and profile migration
+
+- Date — 2026-12-12.
+- Base — `main` at `e69fbd8`; branch `orchestrator/r5-skills-migration/root`.
+- State:
+  - Skills, migration, tests, measurements and docs are implemented.
+  - Default stays `legacy`.
+- Resume — read [ADR 0042](../decisions/0042-methodology-skill-and-routine-adapter.md) and `evaluation/phase-r5/README.md`. Reproduce with `evaluation/phase-r5/budgets.py`; limits and results are in [CONTEXT_BUDGETS](../CONTEXT_BUDGETS.md).

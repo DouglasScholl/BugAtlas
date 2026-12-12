@@ -11,6 +11,17 @@ The [catalog](../knowledge/README.md) holds patterns and heuristics. [Retrieval]
 | [bug-investigation](bug-investigation/SKILL.md) | A suspicious result needing validation | Reproduction, oracle, classification and evidence |
 | [bug-reporting](bug-reporting/SKILL.md) | Communicating outcomes or finalizing a session | Accurate batched outcomes, limitations and checkpoint |
 
+## Profiles
+
+The suite has two profiles, installed with `bugatlas skills install --profile legacy|routine` (default `legacy`):
+
+| Profile | Skills | Server contract |
+| --- | --- | --- |
+| `legacy` | the six skills above | 26 v1 tools (default profile) |
+| `routine` | [qa-exploration](qa-exploration/SKILL.md) (tool-free methodology) and [bugatlas-routine](bugatlas-routine/SKILL.md) (adapter for `routine-2`) | `--tool-profile routine` |
+
+Switching profiles backs up and retires the other profile's Skills only when BugAtlas ownership is verified and no file was edited; edited, extended, symlinked or unrelated directories stay. The default does not change until the R6 gate in [ADR 0042](../docs/decisions/0042-methodology-skill-and-routine-adapter.md).
+
 Only the matching skill needs to load at first. A full session normally uses `start_exploration`, `explore_next`, `record_outcomes`, and `finish_exploration`; companion skills and extra tools are optional when their specific work is needed. Supporting procedures and examples are progressive-disclosure references. The descriptions fit portable frontmatter and use no client-specific hooks, preapproved tools or required scripts.
 
 For shared or interrupted work, use the optional persistent session tools. The primary skill

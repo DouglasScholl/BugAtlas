@@ -559,6 +559,8 @@ def validation_diagnostic(
     envelope: str = "invalid_arguments",
     schema_lookup: Callable[[list[str]], str] | None = None,
     max_details: int = 12,
+    max_bytes: int | None = None,
+    example: Mapping[str, Any] | None = None,
 ) -> dict[str, Any]:
     issues = error.errors(include_input=False)
     # A model-level error can be a side effect of an invalid or missing child value.
@@ -679,7 +681,7 @@ def validation_diagnostic(
             }
         )
     _suggest_renames(details)
-    return {
+    result: dict[str, Any] = {
         "error": envelope,
         "tool": tool,
         "details": details,
@@ -687,6 +689,21 @@ def validation_diagnostic(
         "retryable": True,
         "state_changed": False,
     }
+    if example is not None:
+        result["example"] = example
+    if max_bytes is not None:
+        # Keep the response within the byte budget. The first diagnostic is always
+        # kept; the count of those left out stays visible.
+        while len(details) > 1 and _json_bytes(result) > max_bytes:
+            details.pop()
+            result["details_truncated"] = True
+        if len(details) < len(issues):
+            result["details_omitted"] = len(issues) - len(details)
+    return result
+
+
+def _json_bytes(value: object) -> int:
+    return len(json.dumps(value, separators=(",", ":"), ensure_ascii=False).encode())
 
 
 _FIELD_HINTS = {
@@ -885,6 +902,95 @@ def rejection_class(code: str) -> str:
     return "mechanical"
 
 
+ROUTINE_ERROR_BYTES = 950
+_SES = "SES-" + "0" * 32
+# A short synthetic corrected request per tool. They hold no caller input and are
+# checked against the published input schemas by the test suite.
+ROUTINE_ERROR_EXAMPLES: dict[str, dict[str, Any]] = {
+    "start_exploration": {
+        "objective": "Explore invoices",
+        "scope": {
+            "statement": "Test Invoices: read. Do not delete.",
+            "environment": "Staging",
+            "targets": [
+                {
+                    "label": "Invoices",
+                    "allow": [{"component": "data_table", "operations": ["read"]}],
+                }
+            ],
+            "restrictions": [
+                {"text": "Do not delete", "excluded_operations": ["delete"]}
+            ],
+        },
+    },
+    "explore_next": {
+        "session_id": _SES,
+        "observations": [
+            {
+                "text": "Filter shows Draft rows",
+                "component": "data_table",
+                "operation": "filter",
+            }
+        ],
+    },
+    "record_outcomes": {
+        "session_id": _SES,
+        "outcomes": [
+            {
+                "candidate": "HYP-" + "0" * 24,
+                "outcome": "passed",
+                "summary": "Matched the rows",
+            }
+        ],
+    },
+    "finish_exploration": {"session_id": _SES},
+}
+# Corrected fragments for specific, otherwise unexplained rejections.
+_SESSION_ID = re.compile(r"SES-[0-9a-f]{32}")
+
+
+def fragment_example(
+    error: SessionError, session_id: str | None
+) -> dict[str, Any] | None:
+    """How to obtain the real value for two rejections. Never a value to copy.
+
+    A fixed ID or target would be rejected again, so these name the field to set and the
+    call that returns the real value. The session ID is used only when the request carried
+    a well-formed one (the session was found, so it is the caller's own).
+    """
+    field = error.field or ""
+    if error.code == "authorization_ambiguous_target":
+        return {
+            "set": field,
+            "to": "the label from valid_references that this belongs to",
+        }
+    if error.code == "candidate_unknown":
+        sid = (
+            session_id
+            if session_id and _SESSION_ID.fullmatch(session_id)
+            else "<this session's session_id>"
+        )
+        return {
+            "set": field,
+            "to": "an id from candidates[].id",
+            "obtained_by": {"tool": "explore_next", "arguments": {"session_id": sid}},
+        }
+    return None
+
+
+def fit_error(result: dict[str, Any], limit: int) -> dict[str, Any]:
+    """Shrink free text, then references, until the error fits ``limit`` bytes."""
+    for key, cap in (("detail", 240), ("fix", 240), ("detail", 120), ("fix", 120)):
+        if _json_bytes(result) <= limit:
+            break
+        value = result.get(key)
+        if isinstance(value, str) and len(value) > cap:
+            result[key] = value[: cap - 1] + "…"
+    while _json_bytes(result) > limit and len(result.get("valid_references", ())) > 3:
+        result["valid_references"] = result["valid_references"][:-1]
+    return result
+
+
 _ROUTINE_FIX = {
     "partial_response": "The write is saved. Replay the identical request (same arguments) to read its result; do not change the payload, or the work is recorded twice.",
     "restriction_undeclared": 'Add the clause to scope.restrictions with the exclusions it implies, e.g. {"text": "Do not delete invoices", "excluded_operations": ["delete"]}. If it cannot be represented, ask the operator.',
@@ -892,8 +998,8 @@ _ROUTINE_FIX = {
     "restriction_unverifiable": "Ask the operator to restate the limit as allowed targets and operations, or as an excluded operation, target or condition.",
     "restriction_not_in_statement": "Copy restriction text verbatim from scope.statement.",
     "authorization_ambiguous": "Declare every restricting clause in scope.restrictions with its exclusions; ask the operator when one cannot be represented.",
-    "authorization_ambiguous_target": "Set target to one of valid_references.",
-    "candidate_unknown": "Use a candidate ID returned by this session; request a shortlist with explore_next.",
+    "authorization_ambiguous_target": "Set the field in example.set to the label in valid_references that matches this item; do not guess.",
+    "candidate_unknown": "Call example.obtained_by, then set the field to an id from its candidates; do not reuse an ID from another session.",
     "evidence_surface_mismatch": "Use a different evidence label for this surface, or attach the label to an observation on this surface.",
     "oracle_source_mismatch": "Omit oracle_source; the candidate's saved source is used.",
     "invalid_discovery_evidence": "Include an observed observation with target, component, operation and evidence in the item, or cite saved OBS- IDs.",
@@ -901,7 +1007,9 @@ _ROUTINE_FIX = {
 }
 
 
-def routine_diagnostic(error: SessionError, *, tool: str) -> dict[str, Any]:
+def routine_diagnostic(
+    error: SessionError, *, tool: str, session_id: str | None = None
+) -> dict[str, Any]:
     """Compact routine error: code, class, field, detail and one fix."""
     _, suggestion, retryable, operator = _DOMAIN_GUIDANCE.get(
         error.code,
@@ -932,4 +1040,9 @@ def routine_diagnostic(error: SessionError, *, tool: str) -> dict[str, Any]:
         result["valid_references"] = list(error.valid_references)[:12]
     if operator or result["class"] == "authorization":
         result["requires_operator"] = True
-    return result
+    corrected = fragment_example(error, session_id) or (
+        ROUTINE_ERROR_EXAMPLES.get(tool) if result["class"] == "mechanical" else None
+    )
+    if corrected is not None:
+        result["example"] = corrected
+    return fit_error(result, ROUTINE_ERROR_BYTES)

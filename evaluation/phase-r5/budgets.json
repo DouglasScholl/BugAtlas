@@ -1,0 +1,3032 @@
+{
+  "static": {
+    "tools": 5,
+    "inputs_and_descriptions_per_tool": {
+      "get_catalog_info": 117,
+      "start_exploration": 2757,
+      "explore_next": 2792,
+      "record_outcomes": 2782,
+      "finish_exploration": 471
+    },
+    "inputs_and_descriptions_total": 8919,
+    "output_schemas_per_tool": {
+      "get_catalog_info": 742,
+      "start_exploration": 1542,
+      "explore_next": 1605,
+      "record_outcomes": 1117,
+      "finish_exploration": 927
+    },
+    "output_schemas_total": 5933,
+    "server_instructions": 537,
+    "tools_list_json_bytes": 15755,
+    "tools_list_sha256": "fb5f262ccef1b4f0705eba4837580eae77e25e09c87740562e06e971813a9054"
+  },
+  "skills": {
+    "qa-exploration": {
+      "skill_md": 3813,
+      "references": {
+        "references/choosing-what-to-test.md": 1711,
+        "references/oracles-and-evidence.md": 2166,
+        "references/outcomes-and-stopping.md": 2338,
+        "references/relationships-and-invariants.md": 2199,
+        "references/variation-and-depth.md": 2522
+      }
+    },
+    "bugatlas-routine": {
+      "skill_md": 2595,
+      "references": {
+        "references/routine-contract.md": 5348
+      }
+    },
+    "combined_skill_md": 6408
+  },
+  "flows": {
+    "representative": {
+      "info": {
+        "session_id": "SES-ec14f013b92fb4e2896370ee6b626da8",
+        "executed_investigations": 3
+      },
+      "calls": [
+        {
+          "label": "catalog",
+          "tool": "get_catalog_info",
+          "error": false,
+          "request": 2,
+          "domain": 777,
+          "delivered": 777,
+          "content_array": 925,
+          "content_array_wire": 894,
+          "envelope": 1763
+        },
+        {
+          "label": "start",
+          "tool": "start_exploration",
+          "error": false,
+          "request": 502,
+          "domain": 650,
+          "delivered": 617,
+          "content_array": 731,
+          "content_array_wire": 700,
+          "envelope": 1442
+        },
+        {
+          "label": "explore_observe",
+          "tool": "explore_next",
+          "error": false,
+          "request": 450,
+          "domain": 539,
+          "delivered": 522,
+          "content_array": 640,
+          "content_array_wire": 609,
+          "envelope": 1240
+        },
+        {
+          "label": "explore_detail",
+          "tool": "explore_next",
+          "error": false,
+          "request": 93,
+          "domain": 1302,
+          "delivered": 1285,
+          "content_array": 1415,
+          "content_array_wire": 1384,
+          "envelope": 2778
+        },
+        {
+          "label": "record_two_with_follow_up",
+          "tool": "record_outcomes",
+          "error": false,
+          "request": 760,
+          "domain": 799,
+          "delivered": 656,
+          "content_array": 782,
+          "content_array_wire": 751,
+          "envelope": 1642
+        },
+        {
+          "label": "record_one",
+          "tool": "record_outcomes",
+          "error": false,
+          "request": 157,
+          "domain": 281,
+          "delivered": 179,
+          "content_array": 259,
+          "content_array_wire": 228,
+          "envelope": 601
+        },
+        {
+          "label": "finish",
+          "tool": "finish_exploration",
+          "error": false,
+          "request": 53,
+          "domain": 771,
+          "delivered": 771,
+          "content_array": 893,
+          "content_array_wire": 862,
+          "envelope": 1725
+        }
+      ]
+    },
+    "extreme": {
+      "info": {
+        "session_id": "SES-579d14fe2e42e2b68e427d18d66748ea",
+        "default_candidates": 3,
+        "limit5_candidates": 5,
+        "candidate_bytes": [
+          293,
+          316,
+          293,
+          316,
+          293
+        ],
+        "executed_investigations": 20
+      },
+      "calls": [
+        {
+          "label": "start_three_targets",
+          "tool": "start_exploration",
+          "error": false,
+          "request": 1078,
+          "domain": 1105,
+          "delivered": 1072,
+          "content_array": 1210,
+          "content_array_wire": 1179,
+          "envelope": 2376
+        },
+        {
+          "label": "explore_observe_12_limit5",
+          "tool": "explore_next",
+          "error": false,
+          "request": 2606,
+          "domain": 1163,
+          "delivered": 1146,
+          "content_array": 1320,
+          "content_array_wire": 1289,
+          "envelope": 2544
+        },
+        {
+          "label": "explore_default",
+          "tool": "explore_next",
+          "error": false,
+          "request": 53,
+          "domain": 1056,
+          "delivered": 1039,
+          "content_array": 1195,
+          "content_array_wire": 1164,
+          "envelope": 2312
+        },
+        {
+          "label": "explore_limit5",
+          "tool": "explore_next",
+          "error": false,
+          "request": 63,
+          "domain": 1667,
+          "delivered": 1650,
+          "content_array": 1858,
+          "content_array_wire": 1827,
+          "envelope": 3586
+        },
+        {
+          "label": "explore_detail",
+          "tool": "explore_next",
+          "error": false,
+          "request": 93,
+          "domain": 1468,
+          "delivered": 1451,
+          "content_array": 1581,
+          "content_array_wire": 1550,
+          "envelope": 3110
+        },
+        {
+          "label": "record_batch_1",
+          "tool": "record_outcomes",
+          "error": false,
+          "request": 431,
+          "domain": 247,
+          "delivered": 145,
+          "content_array": 221,
+          "content_array_wire": 190,
+          "envelope": 529
+        },
+        {
+          "label": "record_batch_3",
+          "tool": "record_outcomes",
+          "error": false,
+          "request": 1136,
+          "domain": 471,
+          "delivered": 369,
+          "content_array": 473,
+          "content_array_wire": 442,
+          "envelope": 1005
+        },
+        {
+          "label": "record_batch_5",
+          "tool": "record_outcomes",
+          "error": false,
+          "request": 1865,
+          "domain": 707,
+          "delivered": 605,
+          "content_array": 737,
+          "content_array_wire": 706,
+          "envelope": 1505
+        },
+        {
+          "label": "record_batch_10",
+          "tool": "record_outcomes",
+          "error": false,
+          "request": 3680,
+          "domain": 1278,
+          "delivered": 1196,
+          "content_array": 1400,
+          "content_array_wire": 1369,
+          "envelope": 2739
+        },
+        {
+          "label": "record_one_with_finding_and_follow_up",
+          "tool": "record_outcomes",
+          "error": false,
+          "request": 335,
+          "domain": 698,
+          "delivered": 575,
+          "content_array": 689,
+          "content_array_wire": 658,
+          "envelope": 1448
+        },
+        {
+          "label": "finish_with_gaps",
+          "tool": "finish_exploration",
+          "error": false,
+          "request": 53,
+          "domain": 1350,
+          "delivered": 1350,
+          "content_array": 1490,
+          "content_array_wire": 1459,
+          "envelope": 2901
+        }
+      ]
+    },
+    "advanced_sample": [
+      {
+        "label": "checkpoint",
+        "tool": "get_session_checkpoint",
+        "error": false,
+        "request": 53,
+        "domain": 7601,
+        "delivered": 7034,
+        "content_array": 7664,
+        "content_array_wire": 7633,
+        "envelope": 15326
+      },
+      {
+        "label": "report_compact_5_0",
+        "tool": "generate_session_report",
+        "error": false,
+        "request": 93,
+        "domain": 18625,
+        "delivered": 18625,
+        "content_array": 20579,
+        "content_array_wire": 20548,
+        "envelope": 39265
+      },
+      {
+        "label": "report_detailed_5_0",
+        "tool": "generate_session_report",
+        "error": false,
+        "request": 94,
+        "domain": 30709,
+        "delivered": 30709,
+        "content_array": 33833,
+        "content_array_wire": 33802,
+        "envelope": 64603
+      },
+      {
+        "label": "report_detailed_5_5",
+        "tool": "generate_session_report",
+        "error": false,
+        "request": 94,
+        "domain": 32153,
+        "delivered": 32153,
+        "content_array": 35431,
+        "content_array_wire": 35400,
+        "envelope": 67645
+      },
+      {
+        "label": "report_handoff_5_0",
+        "tool": "generate_session_report",
+        "error": false,
+        "request": 93,
+        "domain": 18625,
+        "delivered": 18625,
+        "content_array": 20579,
+        "content_array_wire": 20548,
+        "envelope": 39265
+      }
+    ],
+    "pairs_probe": {
+      "is_error": false,
+      "authorization_manifest": {
+        "schema_version": "1.0",
+        "digest": "24fc7b6c6ea85a3a460e9ddc8883d283efe74f7f79e482f0cb836d83032ec564",
+        "provenance": "request_recorded",
+        "narrative_status": "resolved_by_request"
+      },
+      "text": "{\"session\":{\"id\":\"SES-ec14f013b92fb4e2896370ee6b626da8\",\"revision\":2,\"context_revision\":1,\"status\":\"active\",\"objective\":\"Explore invoice filtering and totals\",\"updated_at\":\"2026-12-12T14:01:20.664833Z"
+    },
+    "checkpoint_sample": {
+      "calls": [
+        {
+          "label": "checkpoint_small",
+          "tool": "get_session_checkpoint",
+          "error": false,
+          "request": 53,
+          "domain": 6030,
+          "delivered": 5433,
+          "content_array": 5963,
+          "content_array_wire": 5932,
+          "envelope": 12054
+        },
+        {
+          "label": "report_small",
+          "tool": "generate_session_report",
+          "error": false,
+          "request": 93,
+          "domain": 9483,
+          "delivered": 9483,
+          "content_array": 10393,
+          "content_array_wire": 10362,
+          "envelope": 19937
+        }
+      ]
+    },
+    "errors": {
+      "info": {
+        "session_id": "SES-ec14f013b92fb4e2896370ee6b626da8"
+      },
+      "calls": [
+        {
+          "label": "start_for_errors",
+          "tool": "start_exploration",
+          "error": false,
+          "request": 502,
+          "domain": 650,
+          "delivered": 617,
+          "content_array": 731,
+          "content_array_wire": 700,
+          "envelope": 1442
+        },
+        {
+          "label": "error_10_invalid",
+          "tool": "record_outcomes",
+          "error": true,
+          "request": 406,
+          "domain": null,
+          "delivered": 814,
+          "content_array": 950,
+          "content_array_wire": 919,
+          "envelope": 1014
+        },
+        {
+          "label": "error_authorization",
+          "tool": "explore_next",
+          "error": true,
+          "request": 123,
+          "domain": null,
+          "delivered": 430,
+          "content_array": 518,
+          "content_array_wire": 487,
+          "envelope": 582
+        },
+        {
+          "label": "error_unknown_candidate",
+          "tool": "record_outcomes",
+          "error": true,
+          "request": 144,
+          "domain": null,
+          "delivered": 540,
+          "content_array": 648,
+          "content_array_wire": 617,
+          "envelope": 712
+        },
+        {
+          "label": "error_start_incomplete",
+          "tool": "start_exploration",
+          "error": true,
+          "request": 17,
+          "domain": null,
+          "delivered": 561,
+          "content_array": 689,
+          "content_array_wire": 658,
+          "envelope": 753
+        }
+      ]
+    },
+    "suspects": {
+      "info": {
+        "session_id": "SES-579d14fe2e42e2b68e427d18d66748ea",
+        "executed_investigations": 12,
+        "list_lengths": {
+          "active": 0,
+          "blocked": 0,
+          "suspected_unverified": 10,
+          "areas_untouched": 8
+        },
+        "findings_listed": 10,
+        "report": "Totals: 0 active, 0 blocked, 12 suspected, 8 untouched areas, 12 findings. Full report: generate_session_report (full profile) or `bugatlas session report SES-579d14fe2e42e2b68e427d18d66748ea --detail handoff`.",
+        "investigations": {
+          "suspected_defect": 12
+        }
+      },
+      "calls": [
+        {
+          "label": "start_suspects",
+          "tool": "start_exploration",
+          "error": false,
+          "request": 1078,
+          "domain": 1105,
+          "delivered": 1072,
+          "content_array": 1210,
+          "content_array_wire": 1179,
+          "envelope": 2376
+        },
+        {
+          "label": "explore_suspects",
+          "tool": "explore_next",
+          "error": false,
+          "request": 2409,
+          "domain": 1759,
+          "delivered": 1742,
+          "content_array": 1966,
+          "content_array_wire": 1935,
+          "envelope": 3786
+        },
+        {
+          "label": "record_six_suspected_0",
+          "tool": "record_outcomes",
+          "error": false,
+          "request": 2974,
+          "domain": 1155,
+          "delivered": 1053,
+          "content_array": 1223,
+          "content_array_wire": 1192,
+          "envelope": 2439
+        },
+        {
+          "label": "record_six_suspected_1",
+          "tool": "record_outcomes",
+          "error": false,
+          "request": 2982,
+          "domain": 1154,
+          "delivered": 1072,
+          "content_array": 1244,
+          "content_array_wire": 1213,
+          "envelope": 2459
+        },
+        {
+          "label": "finish_12_suspected",
+          "tool": "finish_exploration",
+          "error": false,
+          "request": 53,
+          "domain": 2697,
+          "delivered": 2697,
+          "content_array": 2977,
+          "content_array_wire": 2946,
+          "envelope": 5735
+        }
+      ]
+    },
+    "wide": {
+      "calls": [
+        {
+          "label": "start_8_identical",
+          "tool": "start_exploration",
+          "error": false,
+          "request": 1663,
+          "domain": 890,
+          "delivered": 873,
+          "content_array": 1005,
+          "content_array_wire": 974,
+          "envelope": 1956
+        },
+        {
+          "label": "start_8_exact_pairs",
+          "tool": "start_exploration",
+          "error": false,
+          "request": 2527,
+          "domain": 890,
+          "delivered": 873,
+          "content_array": 1005,
+          "content_array_wire": 974,
+          "envelope": 1956
+        },
+        {
+          "label": "start_8_long",
+          "tool": "start_exploration",
+          "error": false,
+          "request": 16663,
+          "domain": 1305,
+          "delivered": 1288,
+          "content_array": 1412,
+          "content_array_wire": 1381,
+          "envelope": 2778
+        },
+        {
+          "label": "scope_identical_0",
+          "tool": "explore_next",
+          "error": false,
+          "request": 70,
+          "domain": 2862,
+          "delivered": 2845,
+          "content_array": 3311,
+          "content_array_wire": 3280,
+          "envelope": 6234
+        },
+        {
+          "label": "scope_identical_1",
+          "tool": "explore_next",
+          "error": false,
+          "request": 71,
+          "domain": 878,
+          "delivered": 861,
+          "content_array": 1039,
+          "content_array_wire": 1008,
+          "envelope": 1978
+        },
+        {
+          "label": "scope_exact_pairs_0",
+          "tool": "explore_next",
+          "error": false,
+          "request": 70,
+          "domain": 2808,
+          "delivered": 2791,
+          "content_array": 3301,
+          "content_array_wire": 3270,
+          "envelope": 6170
+        },
+        {
+          "label": "scope_exact_pairs_1",
+          "tool": "explore_next",
+          "error": false,
+          "request": 71,
+          "domain": 2781,
+          "delivered": 2764,
+          "content_array": 3276,
+          "content_array_wire": 3245,
+          "envelope": 6118
+        },
+        {
+          "label": "scope_exact_pairs_2",
+          "tool": "explore_next",
+          "error": false,
+          "request": 71,
+          "domain": 251,
+          "delivered": 234,
+          "content_array": 318,
+          "content_array_wire": 287,
+          "envelope": 630
+        },
+        {
+          "label": "scope_long_0",
+          "tool": "explore_next",
+          "error": false,
+          "request": 70,
+          "domain": 2697,
+          "delivered": 2680,
+          "content_array": 3006,
+          "content_array_wire": 2975,
+          "envelope": 5764
+        },
+        {
+          "label": "scope_long_1",
+          "tool": "explore_next",
+          "error": false,
+          "request": 71,
+          "domain": 2720,
+          "delivered": 2703,
+          "content_array": 2983,
+          "content_array_wire": 2952,
+          "envelope": 5764
+        },
+        {
+          "label": "scope_long_2",
+          "tool": "explore_next",
+          "error": false,
+          "request": 71,
+          "domain": 3002,
+          "delivered": 2985,
+          "content_array": 3287,
+          "content_array_wire": 3256,
+          "envelope": 6350
+        },
+        {
+          "label": "scope_long_3",
+          "tool": "explore_next",
+          "error": false,
+          "request": 71,
+          "domain": 2930,
+          "delivered": 2913,
+          "content_array": 3293,
+          "content_array_wire": 3262,
+          "envelope": 6284
+        },
+        {
+          "label": "scope_long_4",
+          "tool": "explore_next",
+          "error": false,
+          "request": 71,
+          "domain": 2720,
+          "delivered": 2703,
+          "content_array": 2983,
+          "content_array_wire": 2952,
+          "envelope": 5764
+        },
+        {
+          "label": "scope_long_5",
+          "tool": "explore_next",
+          "error": false,
+          "request": 71,
+          "domain": 3002,
+          "delivered": 2985,
+          "content_array": 3287,
+          "content_array_wire": 3256,
+          "envelope": 6350
+        },
+        {
+          "label": "scope_long_6",
+          "tool": "explore_next",
+          "error": false,
+          "request": 71,
+          "domain": 809,
+          "delivered": 792,
+          "content_array": 980,
+          "content_array_wire": 949,
+          "envelope": 1850
+        },
+        {
+          "label": "observe_8_long",
+          "tool": "explore_next",
+          "error": false,
+          "request": 243,
+          "domain": 468,
+          "delivered": 451,
+          "content_array": 559,
+          "content_array_wire": 528,
+          "envelope": 1088
+        },
+        {
+          "label": "record_8_long",
+          "tool": "record_outcomes",
+          "error": false,
+          "request": 157,
+          "domain": 281,
+          "delivered": 179,
+          "content_array": 259,
+          "content_array_wire": 228,
+          "envelope": 601
+        },
+        {
+          "label": "finish_8_long",
+          "tool": "finish_exploration",
+          "error": false,
+          "request": 53,
+          "domain": 597,
+          "delivered": 597,
+          "content_array": 701,
+          "content_array_wire": 670,
+          "envelope": 1359
+        }
+      ],
+      "checkpoint_calls": [
+        {
+          "label": "checkpoint_8_identical",
+          "tool": "get_session_checkpoint",
+          "error": false,
+          "request": 53,
+          "domain": 7154,
+          "delivered": 6929,
+          "content_array": 7707,
+          "content_array_wire": 7676,
+          "envelope": 14922
+        },
+        {
+          "label": "report_8_identical",
+          "tool": "generate_session_report",
+          "error": false,
+          "request": 93,
+          "domain": 10272,
+          "delivered": 10272,
+          "content_array": 11292,
+          "content_array_wire": 11261,
+          "envelope": 21625
+        },
+        {
+          "label": "checkpoint_8_exact_pairs",
+          "tool": "get_session_checkpoint",
+          "error": false,
+          "request": 53,
+          "domain": 6529,
+          "delivered": 6385,
+          "content_array": 7265,
+          "content_array_wire": 7234,
+          "envelope": 13855
+        },
+        {
+          "label": "report_8_exact_pairs",
+          "tool": "generate_session_report",
+          "error": false,
+          "request": 93,
+          "domain": 13680,
+          "delivered": 13680,
+          "content_array": 15404,
+          "content_array_wire": 15373,
+          "envelope": 29145
+        },
+        {
+          "label": "checkpoint_8_long",
+          "tool": "get_session_checkpoint",
+          "error": false,
+          "request": 53,
+          "domain": 6321,
+          "delivered": 6205,
+          "content_array": 6743,
+          "content_array_wire": 6712,
+          "envelope": 13125
+        },
+        {
+          "label": "report_8_long",
+          "tool": "generate_session_report",
+          "error": false,
+          "request": 93,
+          "domain": 22168,
+          "delivered": 22168,
+          "content_array": 23958,
+          "content_array_wire": 23927,
+          "envelope": 46187
+        }
+      ],
+      "partial": {
+        "identical": true,
+        "exact_pairs": true,
+        "long": true
+      },
+      "rebuilt": {
+        "identical": true,
+        "exact_pairs": true,
+        "long": true
+      },
+      "pages": {
+        "identical": 2,
+        "exact_pairs": 3,
+        "long": 7
+      },
+      "optional_query_overhead": {
+        "optional_pages": {
+          "calls": 7,
+          "request": 496,
+          "delivered_text": 17761,
+          "content_array": 19819,
+          "structured": 17880,
+          "envelope": 38126
+        },
+        "isolated_reconstruction": {
+          "investigations": 0,
+          "per_investigation": null,
+          "note": "Zero executed investigations: the totals above are the cost; no average."
+        },
+        "with_one_investigation": {
+          "investigations": 1,
+          "variable_calls": 9,
+          "variable_request_plus_delivered": 19287,
+          "variable_request_plus_content_array": 21533,
+          "calls_per_investigation": 9.0,
+          "bytes_per_investigation_delivered": 19287.0,
+          "bytes_per_investigation_content_array": 21533.0,
+          "limit_calls": 1.5,
+          "limit_bytes": 3500,
+          "optional_pages_are_in_the_numerator": true
+        }
+      },
+      "long_checkpoint": {
+        "session": {
+          "id": "SES-8b010032190c560b13829961d08d6334",
+          "revision": 7,
+          "context_revision": 1,
+          "status": "completed",
+          "objective": "Explore a wide scope",
+          "updated_at": "2026-12-12T14:01:30.759048Z"
+        },
+        "charter": "Test every listed target in staging. Do not delete.",
+        "scope": {
+          "environment": "Fictional staging",
+          "targets": [
+            {
+              "id": "target_d7187c69d5ae",
+              "label": "Target 0 LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL",
+              "components": [
+                "data_table",
+                "form",
+                "dialog",
+                "menu"
+              ],
+              "operations": [
+                "read",
+                "filter",
+                "sort",
+                "search",
+                "create",
+                "update",
+                "export"
+              ],
+              "conditions": [
+                "cond00_ccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+                "cond01_ccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+                "cond02_ccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+                "cond03_ccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+                "cond04_ccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+                "cond05_ccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+                "cond06_ccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+                "cond07_ccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+                "cond08_ccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+                "cond09_ccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+                "cond10_ccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+                "cond11_ccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+                "cond12_ccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+                "cond13_ccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+                "cond14_ccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+                "cond15_ccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+              ],
+              "discover_components": false,
+              "discover_conditions": true,
+              "allowed_pairs": [
+                [
+                  "data_table",
+                  "read"
+                ],
+                [
+                  "data_table",
+                  "filter"
+                ],
+                [
+                  "data_table",
+                  "sort"
+                ],
+                [
+                  "data_table",
+                  "search"
+                ],
+                [
+                  "form",
+                  "filter"
+                ],
+                [
+                  "form",
+                  "sort"
+                ],
+                [
+                  "form",
+                  "search"
+                ],
+                [
+                  "form",
+                  "create"
+                ],
+                [
+                  "dialog",
+                  "sort"
+                ],
+                [
+                  "dialog",
+                  "search"
+                ],
+                [
+                  "dialog",
+                  "create"
+                ],
+                [
+                  "dialog",
+                  "update"
+                ],
+                [
+                  "menu",
+                  "search"
+                ],
+                [
+                  "menu",
+                  "create"
+                ],
+                [
+                  "menu",
+                  "update"
+                ],
+                [
+                  "menu",
+                  "export"
+                ]
+              ]
+            }
+          ],
+          "exclusions": [
+            "Do not delete"
+          ],
+          "excluded_targets": [],
+          "excluded_operations": [
+            "delete"
+          ],
+          "excluded_conditions": [],
+          "seeds": [],
+          "narrative_resolution": "represented_by_structured_scope"
+        },
+        "constraints": [],
+        "current_context": {
+          "revision": 1,
+          "session_revision": 1,
+          "context": {
+            "schema_version": "1.0",
+            "summary": "Context is incomplete; collect concrete observations before drawing conclusions.",
+            "surfaces": [],
+            "facts": {},
+            "questions": []
+          },
+          "created_at": "2026-12-12T14:01:29.899792Z"
+        },
+        "catalog_fingerprint": "7e25ae7815122c9590264aa7c9660dedb8f88935c504f80a5142fb6b950a4717",
+        "authorization_manifest": {
+          "schema_version": "1.0",
+          "digest": "e8267ec0f11900a06b8a7e5eea7b5d416be32d16733ffdf2fabbe61e714a4b69",
+          "provenance": "request_recorded",
+          "narrative_status": "resolved_by_request"
+        },
+        "completion_rationale": "Routine exploration finished; gaps are reported.",
+        "catalog_state": "matched",
+        "active": [],
+        "completed": [],
+        "findings": [],
+        "gaps": [],
+        "unresolved_questions": [],
+        "budget": {
+          "investigations": {
+            "limit": 4,
+            "used": 1,
+            "remaining": 3,
+            "source": "system"
+          },
+          "hypotheses": {
+            "limit": null,
+            "used": 1,
+            "remaining": null,
+            "source": "system"
+          },
+          "active_seconds": {
+            "limit": null,
+            "used": 0,
+            "remaining": null,
+            "source": "system"
+          },
+          "interactions": {
+            "limit": null,
+            "used": 0,
+            "remaining": null,
+            "source": "agent"
+          },
+          "exhausted": []
+        },
+        "lifecycle": {
+          "session_completed": true,
+          "session_terminated": true,
+          "registered_investigations": 1,
+          "resolved_investigations": 1,
+          "unresolved_investigations": 0,
+          "registered_opportunities": 1,
+          "actionable_registered_opportunities": 0,
+          "registered_opportunities_exhausted": true,
+          "functional_discovery": "incomplete",
+          "product_exploration_complete": false,
+          "termination_reason": "agent_selected",
+          "uncertainty": [
+            "The application may contain functionality that has not been observed or registered.",
+            "Registered opportunity coverage does not estimate total product coverage.",
+            "Unlisted components may be recorded only on targets with component discovery enabled; new targets and operations still require explicit authorization.",
+            "The configured agent-reported interaction limit is unknown; external browser calls are not observed."
+          ],
+          "known_gaps": []
+        },
+        "recommendations": [],
+        "stale": false,
+        "truncated": true,
+        "telemetry": {
+          "status": "measured",
+          "source": "server_observed",
+          "snapshot_semantics": "persisted_before_current_call",
+          "current_invocation": "in_flight_not_included",
+          "observed_calls": 11,
+          "accepted_calls": 11,
+          "rejected_calls": 0,
+          "validation_errors": 0,
+          "domain_errors": 0,
+          "unexpected_errors": 0,
+          "processing_duration_ms": 209.811,
+          "request_bytes": 17612,
+          "response_bytes": 43314,
+          "request_size_measured_calls": 11,
+          "request_size_unavailable_calls": 0,
+          "response_size_measured_calls": 11,
+          "response_size_unavailable_calls": 0,
+          "response_size_unavailable_reasons": {},
+          "unavailable_reason": null
+        },
+        "omitted": {
+          "completed": {
+            "count": 1,
+            "ids": [
+              "INV-2e5c972196854ca69e6c74a4e5358d43"
+            ]
+          },
+          "recommendations": {
+            "count": 1,
+            "ids": []
+          }
+        },
+        "more": "Omitted items are listed in `omitted`. generate_session_report (detail=detailed, limit, offset) pages investigations and findings; suggest_next_investigation ranks recommendations; get_exploration_coverage lists every opportunity.",
+        "scope_projection": {
+          "complete": false,
+          "targets_total": 8,
+          "targets_shown": 1,
+          "omitted_targets": [
+            {
+              "id": "target_3500c6605257",
+              "label": "Target 1 LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL"
+            },
+            {
+              "id": "target_34099b1870f3",
+              "label": "Target 2 LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL"
+            },
+            {
+              "id": "target_6ba1b5cc8ad8",
+              "label": "Target 3 LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL"
+            },
+            {
+              "id": "target_2ec381d62873",
+              "label": "Target 4 LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL"
+            },
+            {
+              "id": "target_81afbd94b602",
+              "label": "Target 5 LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL"
+            },
+            {
+              "id": "target_b1526dd85757",
+              "label": "Target 6 LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL"
+            },
+            {
+              "id": "target_e09e0f93e8ce",
+              "label": "Target 7 LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL"
+            }
+          ],
+          "note": "Omitted targets are neither allowed nor denied by this view. authorization_manifest.digest covers the full scope. Read it with generate_session_report (checkpoint.scope)."
+        }
+      },
+      "long_report_scope": {
+        "environment": "Fictional staging",
+        "targets": [
+          {
+            "id": "target_d7187c69d5ae",
+            "label": "Target 0 LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL",
+            "components": [
+              "data_table",
+              "form",
+              "dialog",
+              "menu"
+            ],
+            "operations": [
+              "read",
+              "filter",
+              "sort",
+              "search",
+              "create",
+              "update",
+              "export"
+            ],
+            "conditions": [
+              "cond00_ccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+              "cond01_ccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+              "cond02_ccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+              "cond03_ccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+              "cond04_ccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+              "cond05_ccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+              "cond06_ccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+              "cond07_ccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+              "cond08_ccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+              "cond09_ccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+              "cond10_ccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+              "cond11_ccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+              "cond12_ccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+              "cond13_ccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+              "cond14_ccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+              "cond15_ccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+            ],
+            "discover_components": false,
+            "discover_conditions": true,
+            "allowed_pairs": [
+              [
+                "data_table",
+                "read"
+              ],
+              [
+                "data_table",
+                "filter"
+              ],
+              [
+                "data_table",
+                "sort"
+              ],
+              [
+                "data_table",
+                "search"
+              ],
+              [
+                "form",
+                "filter"
+              ],
+              [
+                "form",
+                "sort"
+              ],
+              [
+                "form",
+                "search"
+              ],
+              [
+                "form",
+                "create"
+              ],
+              [
+                "dialog",
+                "sort"
+              ],
+              [
+                "dialog",
+                "search"
+              ],
+              [
+                "dialog",
+                "create"
+              ],
+              [
+                "dialog",
+                "update"
+              ],
+              [
+                "menu",
+                "search"
+              ],
+              [
+                "menu",
+                "create"
+              ],
+              [
+                "menu",
+                "update"
+              ],
+              [
+                "menu",
+                "export"
+              ]
+            ]
+          },
+          {
+            "id": "target_3500c6605257",
+            "label": "Target 1 LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL",
+            "components": [
+              "data_table",
+              "form",
+              "dialog",
+              "menu"
+            ],
+            "operations": [
+              "read",
+              "filter",
+              "sort",
+              "search",
+              "create",
+              "update",
+              "export"
+            ],
+            "conditions": [
+              "cond00_ccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+              "cond01_ccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+              "cond02_ccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+              "cond03_ccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+              "cond04_ccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+              "cond05_ccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+              "cond06_ccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+              "cond07_ccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+              "cond08_ccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+              "cond09_ccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+              "cond10_ccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+              "cond11_ccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+              "cond12_ccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+              "cond13_ccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+              "cond14_ccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+              "cond15_ccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+            ],
+            "discover_components": false,
+            "discover_conditions": true,
+            "allowed_pairs": [
+              [
+                "data_table",
+                "read"
+              ],
+              [
+                "data_table",
+                "filter"
+              ],
+              [
+                "data_table",
+                "sort"
+              ],
+              [
+                "data_table",
+                "search"
+              ],
+              [
+                "form",
+                "filter"
+              ],
+              [
+                "form",
+                "sort"
+              ],
+              [
+                "form",
+                "search"
+              ],
+              [
+                "form",
+                "create"
+              ],
+              [
+                "dialog",
+                "sort"
+              ],
+              [
+                "dialog",
+                "search"
+              ],
+              [
+                "dialog",
+                "create"
+              ],
+              [
+                "dialog",
+                "update"
+              ],
+              [
+                "menu",
+                "search"
+              ],
+              [
+                "menu",
+                "create"
+              ],
+              [
+                "menu",
+                "update"
+              ],
+              [
+                "menu",
+                "export"
+              ]
+            ]
+          },
+          {
+            "id": "target_34099b1870f3",
+            "label": "Target 2 LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL",
+            "components": [
+              "data_table",
+              "form",
+              "dialog",
+              "menu"
+            ],
+            "operations": [
+              "read",
+              "filter",
+              "sort",
+              "search",
+              "create",
+              "update",
+              "export"
+            ],
+            "conditions": [
+              "cond00_ccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+              "cond01_ccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+              "cond02_ccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+              "cond03_ccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+              "cond04_ccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+              "cond05_ccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+              "cond06_ccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+              "cond07_ccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+              "cond08_ccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+              "cond09_ccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+              "cond10_ccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+              "cond11_ccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+              "cond12_ccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+              "cond13_ccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+              "cond14_ccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+              "cond15_ccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+            ],
+            "discover_components": false,
+            "discover_conditions": true,
+            "allowed_pairs": [
+              [
+                "data_table",
+                "read"
+              ],
+              [
+                "data_table",
+                "filter"
+              ],
+              [
+                "data_table",
+                "sort"
+              ],
+              [
+                "data_table",
+                "search"
+              ],
+              [
+                "form",
+                "filter"
+              ],
+              [
+                "form",
+                "sort"
+              ],
+              [
+                "form",
+                "search"
+              ],
+              [
+                "form",
+                "create"
+              ],
+              [
+                "dialog",
+                "sort"
+              ],
+              [
+                "dialog",
+                "search"
+              ],
+              [
+                "dialog",
+                "create"
+              ],
+              [
+                "dialog",
+                "update"
+              ],
+              [
+                "menu",
+                "search"
+              ],
+              [
+                "menu",
+                "create"
+              ],
+              [
+                "menu",
+                "update"
+              ],
+              [
+                "menu",
+                "export"
+              ]
+            ]
+          },
+          {
+            "id": "target_6ba1b5cc8ad8",
+            "label": "Target 3 LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL",
+            "components": [
+              "data_table",
+              "form",
+              "dialog",
+              "menu"
+            ],
+            "operations": [
+              "read",
+              "filter",
+              "sort",
+              "search",
+              "create",
+              "update",
+              "export"
+            ],
+            "conditions": [
+              "cond00_ccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+              "cond01_ccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+              "cond02_ccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+              "cond03_ccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+              "cond04_ccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+              "cond05_ccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+              "cond06_ccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+              "cond07_ccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+              "cond08_ccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+              "cond09_ccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+              "cond10_ccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+              "cond11_ccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+              "cond12_ccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+              "cond13_ccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+              "cond14_ccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+              "cond15_ccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+            ],
+            "discover_components": false,
+            "discover_conditions": true,
+            "allowed_pairs": [
+              [
+                "data_table",
+                "read"
+              ],
+              [
+                "data_table",
+                "filter"
+              ],
+              [
+                "data_table",
+                "sort"
+              ],
+              [
+                "data_table",
+                "search"
+              ],
+              [
+                "form",
+                "filter"
+              ],
+              [
+                "form",
+                "sort"
+              ],
+              [
+                "form",
+                "search"
+              ],
+              [
+                "form",
+                "create"
+              ],
+              [
+                "dialog",
+                "sort"
+              ],
+              [
+                "dialog",
+                "search"
+              ],
+              [
+                "dialog",
+                "create"
+              ],
+              [
+                "dialog",
+                "update"
+              ],
+              [
+                "menu",
+                "search"
+              ],
+              [
+                "menu",
+                "create"
+              ],
+              [
+                "menu",
+                "update"
+              ],
+              [
+                "menu",
+                "export"
+              ]
+            ]
+          },
+          {
+            "id": "target_2ec381d62873",
+            "label": "Target 4 LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL",
+            "components": [
+              "data_table",
+              "form",
+              "dialog",
+              "menu"
+            ],
+            "operations": [
+              "read",
+              "filter",
+              "sort",
+              "search",
+              "create",
+              "update",
+              "export"
+            ],
+            "conditions": [
+              "cond00_ccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+              "cond01_ccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+              "cond02_ccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+              "cond03_ccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+              "cond04_ccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+              "cond05_ccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+              "cond06_ccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+              "cond07_ccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+              "cond08_ccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+              "cond09_ccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+              "cond10_ccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+              "cond11_ccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+              "cond12_ccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+              "cond13_ccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+              "cond14_ccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+              "cond15_ccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+            ],
+            "discover_components": false,
+            "discover_conditions": true,
+            "allowed_pairs": [
+              [
+                "data_table",
+                "read"
+              ],
+              [
+                "data_table",
+                "filter"
+              ],
+              [
+                "data_table",
+                "sort"
+              ],
+              [
+                "data_table",
+                "search"
+              ],
+              [
+                "form",
+                "filter"
+              ],
+              [
+                "form",
+                "sort"
+              ],
+              [
+                "form",
+                "search"
+              ],
+              [
+                "form",
+                "create"
+              ],
+              [
+                "dialog",
+                "sort"
+              ],
+              [
+                "dialog",
+                "search"
+              ],
+              [
+                "dialog",
+                "create"
+              ],
+              [
+                "dialog",
+                "update"
+              ],
+              [
+                "menu",
+                "search"
+              ],
+              [
+                "menu",
+                "create"
+              ],
+              [
+                "menu",
+                "update"
+              ],
+              [
+                "menu",
+                "export"
+              ]
+            ]
+          },
+          {
+            "id": "target_81afbd94b602",
+            "label": "Target 5 LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL",
+            "components": [
+              "data_table",
+              "form",
+              "dialog",
+              "menu"
+            ],
+            "operations": [
+              "read",
+              "filter",
+              "sort",
+              "search",
+              "create",
+              "update",
+              "export"
+            ],
+            "conditions": [
+              "cond00_ccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+              "cond01_ccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+              "cond02_ccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+              "cond03_ccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+              "cond04_ccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+              "cond05_ccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+              "cond06_ccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+              "cond07_ccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+              "cond08_ccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+              "cond09_ccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+              "cond10_ccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+              "cond11_ccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+              "cond12_ccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+              "cond13_ccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+              "cond14_ccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+              "cond15_ccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+            ],
+            "discover_components": false,
+            "discover_conditions": true,
+            "allowed_pairs": [
+              [
+                "data_table",
+                "read"
+              ],
+              [
+                "data_table",
+                "filter"
+              ],
+              [
+                "data_table",
+                "sort"
+              ],
+              [
+                "data_table",
+                "search"
+              ],
+              [
+                "form",
+                "filter"
+              ],
+              [
+                "form",
+                "sort"
+              ],
+              [
+                "form",
+                "search"
+              ],
+              [
+                "form",
+                "create"
+              ],
+              [
+                "dialog",
+                "sort"
+              ],
+              [
+                "dialog",
+                "search"
+              ],
+              [
+                "dialog",
+                "create"
+              ],
+              [
+                "dialog",
+                "update"
+              ],
+              [
+                "menu",
+                "search"
+              ],
+              [
+                "menu",
+                "create"
+              ],
+              [
+                "menu",
+                "update"
+              ],
+              [
+                "menu",
+                "export"
+              ]
+            ]
+          },
+          {
+            "id": "target_b1526dd85757",
+            "label": "Target 6 LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL",
+            "components": [
+              "data_table",
+              "form",
+              "dialog",
+              "menu"
+            ],
+            "operations": [
+              "read",
+              "filter",
+              "sort",
+              "search",
+              "create",
+              "update",
+              "export"
+            ],
+            "conditions": [
+              "cond00_ccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+              "cond01_ccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+              "cond02_ccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+              "cond03_ccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+              "cond04_ccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+              "cond05_ccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+              "cond06_ccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+              "cond07_ccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+              "cond08_ccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+              "cond09_ccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+              "cond10_ccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+              "cond11_ccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+              "cond12_ccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+              "cond13_ccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+              "cond14_ccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+              "cond15_ccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+            ],
+            "discover_components": false,
+            "discover_conditions": true,
+            "allowed_pairs": [
+              [
+                "data_table",
+                "read"
+              ],
+              [
+                "data_table",
+                "filter"
+              ],
+              [
+                "data_table",
+                "sort"
+              ],
+              [
+                "data_table",
+                "search"
+              ],
+              [
+                "form",
+                "filter"
+              ],
+              [
+                "form",
+                "sort"
+              ],
+              [
+                "form",
+                "search"
+              ],
+              [
+                "form",
+                "create"
+              ],
+              [
+                "dialog",
+                "sort"
+              ],
+              [
+                "dialog",
+                "search"
+              ],
+              [
+                "dialog",
+                "create"
+              ],
+              [
+                "dialog",
+                "update"
+              ],
+              [
+                "menu",
+                "search"
+              ],
+              [
+                "menu",
+                "create"
+              ],
+              [
+                "menu",
+                "update"
+              ],
+              [
+                "menu",
+                "export"
+              ]
+            ]
+          },
+          {
+            "id": "target_e09e0f93e8ce",
+            "label": "Target 7 LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL",
+            "components": [
+              "data_table",
+              "form",
+              "dialog",
+              "menu"
+            ],
+            "operations": [
+              "read",
+              "filter",
+              "sort",
+              "search",
+              "create",
+              "update",
+              "export"
+            ],
+            "conditions": [
+              "cond00_ccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+              "cond01_ccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+              "cond02_ccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+              "cond03_ccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+              "cond04_ccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+              "cond05_ccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+              "cond06_ccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+              "cond07_ccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+              "cond08_ccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+              "cond09_ccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+              "cond10_ccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+              "cond11_ccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+              "cond12_ccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+              "cond13_ccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+              "cond14_ccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+              "cond15_ccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+            ],
+            "discover_components": false,
+            "discover_conditions": true,
+            "allowed_pairs": [
+              [
+                "data_table",
+                "read"
+              ],
+              [
+                "data_table",
+                "filter"
+              ],
+              [
+                "data_table",
+                "sort"
+              ],
+              [
+                "data_table",
+                "search"
+              ],
+              [
+                "form",
+                "filter"
+              ],
+              [
+                "form",
+                "sort"
+              ],
+              [
+                "form",
+                "search"
+              ],
+              [
+                "form",
+                "create"
+              ],
+              [
+                "dialog",
+                "sort"
+              ],
+              [
+                "dialog",
+                "search"
+              ],
+              [
+                "dialog",
+                "create"
+              ],
+              [
+                "dialog",
+                "update"
+              ],
+              [
+                "menu",
+                "search"
+              ],
+              [
+                "menu",
+                "create"
+              ],
+              [
+                "menu",
+                "update"
+              ],
+              [
+                "menu",
+                "export"
+              ]
+            ]
+          }
+        ],
+        "exclusions": [
+          "Do not delete"
+        ],
+        "excluded_targets": [],
+        "excluded_operations": [
+          "delete"
+        ],
+        "excluded_conditions": [],
+        "seeds": [],
+        "narrative_resolution": "represented_by_structured_scope"
+      },
+      "long_report_digest": "e8267ec0f11900a06b8a7e5eea7b5d416be32d16733ffdf2fabbe61e714a4b69"
+    }
+  },
+  "checks": [
+    {
+      "check": "inputs+descriptions total",
+      "observed": 8919,
+      "limit": 9000,
+      "projection": "R3/R4 accounting",
+      "ok": true
+    },
+    {
+      "check": "inputs+description get_catalog_info",
+      "observed": 117,
+      "limit": 300,
+      "projection": "R3/R4 accounting",
+      "ok": true
+    },
+    {
+      "check": "inputs+description start_exploration",
+      "observed": 2757,
+      "limit": 2800,
+      "projection": "R3/R4 accounting",
+      "ok": true
+    },
+    {
+      "check": "inputs+description explore_next",
+      "observed": 2792,
+      "limit": 2800,
+      "projection": "R3/R4 accounting",
+      "ok": true
+    },
+    {
+      "check": "inputs+description record_outcomes",
+      "observed": 2782,
+      "limit": 2800,
+      "projection": "R3/R4 accounting",
+      "ok": true
+    },
+    {
+      "check": "inputs+description finish_exploration",
+      "observed": 471,
+      "limit": 2800,
+      "projection": "R3/R4 accounting",
+      "ok": true
+    },
+    {
+      "check": "output schemas total",
+      "observed": 5933,
+      "limit": 6000,
+      "projection": "compact JSON",
+      "ok": true
+    },
+    {
+      "check": "server instructions",
+      "observed": 537,
+      "limit": 600,
+      "projection": "UTF-8",
+      "ok": true
+    },
+    {
+      "check": "qa-exploration SKILL.md",
+      "observed": 3813,
+      "limit": 6000,
+      "projection": "repository bytes",
+      "ok": true
+    },
+    {
+      "check": "bugatlas-routine SKILL.md",
+      "observed": 2595,
+      "limit": 3000,
+      "projection": "repository bytes",
+      "ok": true
+    },
+    {
+      "check": "skills combined",
+      "observed": 6408,
+      "limit": 9000,
+      "projection": "repository bytes",
+      "ok": true
+    },
+    {
+      "check": "reference qa-exploration/references/choosing-what-to-test.md",
+      "observed": 1711,
+      "limit": 8000,
+      "projection": "repository bytes",
+      "ok": true
+    },
+    {
+      "check": "reference qa-exploration/references/oracles-and-evidence.md",
+      "observed": 2166,
+      "limit": 8000,
+      "projection": "repository bytes",
+      "ok": true
+    },
+    {
+      "check": "reference qa-exploration/references/outcomes-and-stopping.md",
+      "observed": 2338,
+      "limit": 8000,
+      "projection": "repository bytes",
+      "ok": true
+    },
+    {
+      "check": "reference qa-exploration/references/relationships-and-invariants.md",
+      "observed": 2199,
+      "limit": 8000,
+      "projection": "repository bytes",
+      "ok": true
+    },
+    {
+      "check": "reference qa-exploration/references/variation-and-depth.md",
+      "observed": 2522,
+      "limit": 8000,
+      "projection": "repository bytes",
+      "ok": true
+    },
+    {
+      "check": "reference bugatlas-routine/references/routine-contract.md",
+      "observed": 5348,
+      "limit": 8000,
+      "projection": "repository bytes",
+      "ok": true
+    },
+    {
+      "check": "success representative/catalog",
+      "observed": 0,
+      "limit": 0,
+      "projection": "error flag",
+      "ok": true
+    },
+    {
+      "check": "success representative/start",
+      "observed": 0,
+      "limit": 0,
+      "projection": "error flag",
+      "ok": true
+    },
+    {
+      "check": "success representative/explore_observe",
+      "observed": 0,
+      "limit": 0,
+      "projection": "error flag",
+      "ok": true
+    },
+    {
+      "check": "success representative/explore_detail",
+      "observed": 0,
+      "limit": 0,
+      "projection": "error flag",
+      "ok": true
+    },
+    {
+      "check": "success representative/record_two_with_follow_up",
+      "observed": 0,
+      "limit": 0,
+      "projection": "error flag",
+      "ok": true
+    },
+    {
+      "check": "success representative/record_one",
+      "observed": 0,
+      "limit": 0,
+      "projection": "error flag",
+      "ok": true
+    },
+    {
+      "check": "success representative/finish",
+      "observed": 0,
+      "limit": 0,
+      "projection": "error flag",
+      "ok": true
+    },
+    {
+      "check": "success extreme/start_three_targets",
+      "observed": 0,
+      "limit": 0,
+      "projection": "error flag",
+      "ok": true
+    },
+    {
+      "check": "success extreme/explore_observe_12_limit5",
+      "observed": 0,
+      "limit": 0,
+      "projection": "error flag",
+      "ok": true
+    },
+    {
+      "check": "success extreme/explore_default",
+      "observed": 0,
+      "limit": 0,
+      "projection": "error flag",
+      "ok": true
+    },
+    {
+      "check": "success extreme/explore_limit5",
+      "observed": 0,
+      "limit": 0,
+      "projection": "error flag",
+      "ok": true
+    },
+    {
+      "check": "success extreme/explore_detail",
+      "observed": 0,
+      "limit": 0,
+      "projection": "error flag",
+      "ok": true
+    },
+    {
+      "check": "success extreme/record_batch_1",
+      "observed": 0,
+      "limit": 0,
+      "projection": "error flag",
+      "ok": true
+    },
+    {
+      "check": "success extreme/record_batch_3",
+      "observed": 0,
+      "limit": 0,
+      "projection": "error flag",
+      "ok": true
+    },
+    {
+      "check": "success extreme/record_batch_5",
+      "observed": 0,
+      "limit": 0,
+      "projection": "error flag",
+      "ok": true
+    },
+    {
+      "check": "success extreme/record_batch_10",
+      "observed": 0,
+      "limit": 0,
+      "projection": "error flag",
+      "ok": true
+    },
+    {
+      "check": "success extreme/record_one_with_finding_and_follow_up",
+      "observed": 0,
+      "limit": 0,
+      "projection": "error flag",
+      "ok": true
+    },
+    {
+      "check": "success extreme/finish_with_gaps",
+      "observed": 0,
+      "limit": 0,
+      "projection": "error flag",
+      "ok": true
+    },
+    {
+      "check": "success suspects/start_suspects",
+      "observed": 0,
+      "limit": 0,
+      "projection": "error flag",
+      "ok": true
+    },
+    {
+      "check": "success suspects/explore_suspects",
+      "observed": 0,
+      "limit": 0,
+      "projection": "error flag",
+      "ok": true
+    },
+    {
+      "check": "success suspects/record_six_suspected_0",
+      "observed": 0,
+      "limit": 0,
+      "projection": "error flag",
+      "ok": true
+    },
+    {
+      "check": "success suspects/record_six_suspected_1",
+      "observed": 0,
+      "limit": 0,
+      "projection": "error flag",
+      "ok": true
+    },
+    {
+      "check": "success suspects/finish_12_suspected",
+      "observed": 0,
+      "limit": 0,
+      "projection": "error flag",
+      "ok": true
+    },
+    {
+      "check": "success advanced/checkpoint",
+      "observed": 0,
+      "limit": 0,
+      "projection": "error flag",
+      "ok": true
+    },
+    {
+      "check": "success advanced/report_compact_5_0",
+      "observed": 0,
+      "limit": 0,
+      "projection": "error flag",
+      "ok": true
+    },
+    {
+      "check": "success advanced/report_detailed_5_0",
+      "observed": 0,
+      "limit": 0,
+      "projection": "error flag",
+      "ok": true
+    },
+    {
+      "check": "success advanced/report_detailed_5_5",
+      "observed": 0,
+      "limit": 0,
+      "projection": "error flag",
+      "ok": true
+    },
+    {
+      "check": "success advanced/report_handoff_5_0",
+      "observed": 0,
+      "limit": 0,
+      "projection": "error flag",
+      "ok": true
+    },
+    {
+      "check": "shortlist default (3) [delivered text]",
+      "observed": 1039,
+      "limit": 2500,
+      "projection": "delivered",
+      "ok": true
+    },
+    {
+      "check": "shortlist default (3) [content array]",
+      "observed": 1195,
+      "limit": 2500,
+      "projection": "content_array",
+      "ok": true
+    },
+    {
+      "check": "shortlist limit 5 [delivered text]",
+      "observed": 1650,
+      "limit": 2500,
+      "projection": "delivered",
+      "ok": true
+    },
+    {
+      "check": "shortlist limit 5 [content array]",
+      "observed": 1858,
+      "limit": 2500,
+      "projection": "content_array",
+      "ok": true
+    },
+    {
+      "check": "explore with 12 observations saved [delivered text]",
+      "observed": 1146,
+      "limit": 2500,
+      "projection": "delivered",
+      "ok": true
+    },
+    {
+      "check": "explore with 12 observations saved [content array]",
+      "observed": 1320,
+      "limit": 2500,
+      "projection": "content_array",
+      "ok": true
+    },
+    {
+      "check": "default shortlist size",
+      "observed": 3,
+      "limit": 3,
+      "projection": "candidates",
+      "ok": true
+    },
+    {
+      "check": "max shortlist size",
+      "observed": 5,
+      "limit": 5,
+      "projection": "candidates",
+      "ok": true
+    },
+    {
+      "check": "candidate 0",
+      "observed": 293,
+      "limit": 450,
+      "projection": "domain",
+      "ok": true
+    },
+    {
+      "check": "candidate 1",
+      "observed": 316,
+      "limit": 450,
+      "projection": "domain",
+      "ok": true
+    },
+    {
+      "check": "candidate 2",
+      "observed": 293,
+      "limit": 450,
+      "projection": "domain",
+      "ok": true
+    },
+    {
+      "check": "candidate 3",
+      "observed": 316,
+      "limit": 450,
+      "projection": "domain",
+      "ok": true
+    },
+    {
+      "check": "candidate 4",
+      "observed": 293,
+      "limit": 450,
+      "projection": "domain",
+      "ok": true
+    },
+    {
+      "check": "detail (extreme) [delivered text]",
+      "observed": 1451,
+      "limit": 3500,
+      "projection": "delivered",
+      "ok": true
+    },
+    {
+      "check": "detail (extreme) [content array]",
+      "observed": 1581,
+      "limit": 3500,
+      "projection": "content_array",
+      "ok": true
+    },
+    {
+      "check": "detail (representative) [delivered text]",
+      "observed": 1285,
+      "limit": 3500,
+      "projection": "delivered",
+      "ok": true
+    },
+    {
+      "check": "detail (representative) [content array]",
+      "observed": 1415,
+      "limit": 3500,
+      "projection": "content_array",
+      "ok": true
+    },
+    {
+      "check": "start (1 target) [delivered text]",
+      "observed": 617,
+      "limit": 1500,
+      "projection": "delivered",
+      "ok": true
+    },
+    {
+      "check": "start (1 target) [content array]",
+      "observed": 731,
+      "limit": 1500,
+      "projection": "content_array",
+      "ok": true
+    },
+    {
+      "check": "start (3 targets) [delivered text]",
+      "observed": 1072,
+      "limit": 1500,
+      "projection": "delivered",
+      "ok": true
+    },
+    {
+      "check": "start (3 targets) [content array]",
+      "observed": 1210,
+      "limit": 1500,
+      "projection": "content_array",
+      "ok": true
+    },
+    {
+      "check": "start (8 targets, identical) [delivered text]",
+      "observed": 873,
+      "limit": 1500,
+      "projection": "delivered",
+      "ok": true
+    },
+    {
+      "check": "start (8 targets, identical) [content array]",
+      "observed": 1005,
+      "limit": 1500,
+      "projection": "content_array",
+      "ok": true
+    },
+    {
+      "check": "start (8 targets, exact_pairs) [delivered text]",
+      "observed": 873,
+      "limit": 1500,
+      "projection": "delivered",
+      "ok": true
+    },
+    {
+      "check": "start (8 targets, exact_pairs) [content array]",
+      "observed": 1005,
+      "limit": 1500,
+      "projection": "content_array",
+      "ok": true
+    },
+    {
+      "check": "start (8 targets, long) [delivered text]",
+      "observed": 1288,
+      "limit": 1500,
+      "projection": "delivered",
+      "ok": true
+    },
+    {
+      "check": "start (8 targets, long) [content array]",
+      "observed": 1412,
+      "limit": 1500,
+      "projection": "content_array",
+      "ok": true
+    },
+    {
+      "check": "scope page scope_identical_0 [delivered text]",
+      "observed": 2845,
+      "limit": 3500,
+      "projection": "delivered",
+      "ok": true
+    },
+    {
+      "check": "scope page scope_identical_0 [content array]",
+      "observed": 3311,
+      "limit": 3500,
+      "projection": "content_array",
+      "ok": true
+    },
+    {
+      "check": "scope page scope_identical_1 [delivered text]",
+      "observed": 861,
+      "limit": 3500,
+      "projection": "delivered",
+      "ok": true
+    },
+    {
+      "check": "scope page scope_identical_1 [content array]",
+      "observed": 1039,
+      "limit": 3500,
+      "projection": "content_array",
+      "ok": true
+    },
+    {
+      "check": "scope page scope_exact_pairs_0 [delivered text]",
+      "observed": 2791,
+      "limit": 3500,
+      "projection": "delivered",
+      "ok": true
+    },
+    {
+      "check": "scope page scope_exact_pairs_0 [content array]",
+      "observed": 3301,
+      "limit": 3500,
+      "projection": "content_array",
+      "ok": true
+    },
+    {
+      "check": "scope page scope_exact_pairs_1 [delivered text]",
+      "observed": 2764,
+      "limit": 3500,
+      "projection": "delivered",
+      "ok": true
+    },
+    {
+      "check": "scope page scope_exact_pairs_1 [content array]",
+      "observed": 3276,
+      "limit": 3500,
+      "projection": "content_array",
+      "ok": true
+    },
+    {
+      "check": "scope page scope_exact_pairs_2 [delivered text]",
+      "observed": 234,
+      "limit": 3500,
+      "projection": "delivered",
+      "ok": true
+    },
+    {
+      "check": "scope page scope_exact_pairs_2 [content array]",
+      "observed": 318,
+      "limit": 3500,
+      "projection": "content_array",
+      "ok": true
+    },
+    {
+      "check": "scope page scope_long_0 [delivered text]",
+      "observed": 2680,
+      "limit": 3500,
+      "projection": "delivered",
+      "ok": true
+    },
+    {
+      "check": "scope page scope_long_0 [content array]",
+      "observed": 3006,
+      "limit": 3500,
+      "projection": "content_array",
+      "ok": true
+    },
+    {
+      "check": "scope page scope_long_1 [delivered text]",
+      "observed": 2703,
+      "limit": 3500,
+      "projection": "delivered",
+      "ok": true
+    },
+    {
+      "check": "scope page scope_long_1 [content array]",
+      "observed": 2983,
+      "limit": 3500,
+      "projection": "content_array",
+      "ok": true
+    },
+    {
+      "check": "scope page scope_long_2 [delivered text]",
+      "observed": 2985,
+      "limit": 3500,
+      "projection": "delivered",
+      "ok": true
+    },
+    {
+      "check": "scope page scope_long_2 [content array]",
+      "observed": 3287,
+      "limit": 3500,
+      "projection": "content_array",
+      "ok": true
+    },
+    {
+      "check": "scope page scope_long_3 [delivered text]",
+      "observed": 2913,
+      "limit": 3500,
+      "projection": "delivered",
+      "ok": true
+    },
+    {
+      "check": "scope page scope_long_3 [content array]",
+      "observed": 3293,
+      "limit": 3500,
+      "projection": "content_array",
+      "ok": true
+    },
+    {
+      "check": "scope page scope_long_4 [delivered text]",
+      "observed": 2703,
+      "limit": 3500,
+      "projection": "delivered",
+      "ok": true
+    },
+    {
+      "check": "scope page scope_long_4 [content array]",
+      "observed": 2983,
+      "limit": 3500,
+      "projection": "content_array",
+      "ok": true
+    },
+    {
+      "check": "scope page scope_long_5 [delivered text]",
+      "observed": 2985,
+      "limit": 3500,
+      "projection": "delivered",
+      "ok": true
+    },
+    {
+      "check": "scope page scope_long_5 [content array]",
+      "observed": 3287,
+      "limit": 3500,
+      "projection": "content_array",
+      "ok": true
+    },
+    {
+      "check": "scope page scope_long_6 [delivered text]",
+      "observed": 792,
+      "limit": 3500,
+      "projection": "delivered",
+      "ok": true
+    },
+    {
+      "check": "scope page scope_long_6 [content array]",
+      "observed": 980,
+      "limit": 3500,
+      "projection": "content_array",
+      "ok": true
+    },
+    {
+      "check": "scope rebuilt exactly (identical)",
+      "observed": 0,
+      "limit": 0,
+      "projection": "reconstruction",
+      "ok": true
+    },
+    {
+      "check": "scope rebuilt exactly (exact_pairs)",
+      "observed": 0,
+      "limit": 0,
+      "projection": "reconstruction",
+      "ok": true
+    },
+    {
+      "check": "scope rebuilt exactly (long)",
+      "observed": 0,
+      "limit": 0,
+      "projection": "reconstruction",
+      "ok": true
+    },
+    {
+      "check": "start 8 targets (identical) partial flag is explicit",
+      "observed": 0,
+      "limit": 0,
+      "projection": "partial",
+      "ok": true
+    },
+    {
+      "check": "start 8 targets (exact_pairs) partial flag is explicit",
+      "observed": 0,
+      "limit": 0,
+      "projection": "partial",
+      "ok": true
+    },
+    {
+      "check": "start 8 targets (long) partial flag is explicit",
+      "observed": 0,
+      "limit": 0,
+      "projection": "partial",
+      "ok": true
+    },
+    {
+      "check": "advanced checkpoint_8_identical [delivered text]",
+      "observed": 6929,
+      "limit": 8000,
+      "projection": "delivered",
+      "ok": true
+    },
+    {
+      "check": "advanced checkpoint_8_identical [content array]",
+      "observed": 7707,
+      "limit": 8000,
+      "projection": "content_array",
+      "ok": true
+    },
+    {
+      "check": "advanced checkpoint_8_exact_pairs [delivered text]",
+      "observed": 6385,
+      "limit": 8000,
+      "projection": "delivered",
+      "ok": true
+    },
+    {
+      "check": "advanced checkpoint_8_exact_pairs [content array]",
+      "observed": 7265,
+      "limit": 8000,
+      "projection": "content_array",
+      "ok": true
+    },
+    {
+      "check": "advanced checkpoint_8_long [delivered text]",
+      "observed": 6205,
+      "limit": 8000,
+      "projection": "delivered",
+      "ok": true
+    },
+    {
+      "check": "advanced checkpoint_8_long [content array]",
+      "observed": 6743,
+      "limit": 8000,
+      "projection": "content_array",
+      "ok": true
+    },
+    {
+      "check": "record record_batch_1 [delivered text]",
+      "observed": 145,
+      "limit": 700,
+      "projection": "delivered",
+      "ok": true
+    },
+    {
+      "check": "record record_batch_1 [content array]",
+      "observed": 221,
+      "limit": 700,
+      "projection": "content_array",
+      "ok": true
+    },
+    {
+      "check": "record record_batch_3 [delivered text]",
+      "observed": 369,
+      "limit": 1200,
+      "projection": "delivered",
+      "ok": true
+    },
+    {
+      "check": "record record_batch_3 [content array]",
+      "observed": 473,
+      "limit": 1200,
+      "projection": "content_array",
+      "ok": true
+    },
+    {
+      "check": "record record_batch_5 [delivered text]",
+      "observed": 605,
+      "limit": 1700,
+      "projection": "delivered",
+      "ok": true
+    },
+    {
+      "check": "record record_batch_5 [content array]",
+      "observed": 737,
+      "limit": 1700,
+      "projection": "content_array",
+      "ok": true
+    },
+    {
+      "check": "record record_batch_10 [delivered text]",
+      "observed": 1196,
+      "limit": 2950,
+      "projection": "delivered",
+      "ok": true
+    },
+    {
+      "check": "record record_batch_10 [content array]",
+      "observed": 1400,
+      "limit": 2950,
+      "projection": "content_array",
+      "ok": true
+    },
+    {
+      "check": "record record_one_with_finding_and_follow_up [delivered text]",
+      "observed": 575,
+      "limit": 700,
+      "projection": "delivered",
+      "ok": true
+    },
+    {
+      "check": "record record_one_with_finding_and_follow_up [content array]",
+      "observed": 689,
+      "limit": 700,
+      "projection": "content_array",
+      "ok": true
+    },
+    {
+      "check": "record record_two_with_follow_up [delivered text]",
+      "observed": 656,
+      "limit": 950,
+      "projection": "delivered",
+      "ok": true
+    },
+    {
+      "check": "record record_two_with_follow_up [content array]",
+      "observed": 782,
+      "limit": 950,
+      "projection": "content_array",
+      "ok": true
+    },
+    {
+      "check": "record record_one [delivered text]",
+      "observed": 179,
+      "limit": 700,
+      "projection": "delivered",
+      "ok": true
+    },
+    {
+      "check": "record record_one [content array]",
+      "observed": 259,
+      "limit": 700,
+      "projection": "content_array",
+      "ok": true
+    },
+    {
+      "check": "finish (representative) [delivered text]",
+      "observed": 771,
+      "limit": 4000,
+      "projection": "delivered",
+      "ok": true
+    },
+    {
+      "check": "finish (representative) [content array]",
+      "observed": 893,
+      "limit": 4000,
+      "projection": "content_array",
+      "ok": true
+    },
+    {
+      "check": "finish with gaps (extreme) [delivered text]",
+      "observed": 1350,
+      "limit": 4000,
+      "projection": "delivered",
+      "ok": true
+    },
+    {
+      "check": "finish with gaps (extreme) [content array]",
+      "observed": 1490,
+      "limit": 4000,
+      "projection": "content_array",
+      "ok": true
+    },
+    {
+      "check": "finish 12 suspected [delivered text]",
+      "observed": 2697,
+      "limit": 4000,
+      "projection": "delivered",
+      "ok": true
+    },
+    {
+      "check": "finish 12 suspected [content array]",
+      "observed": 2977,
+      "limit": 4000,
+      "projection": "content_array",
+      "ok": true
+    },
+    {
+      "check": "finish list active",
+      "observed": 0,
+      "limit": 10,
+      "projection": "items",
+      "ok": true
+    },
+    {
+      "check": "finish list blocked",
+      "observed": 0,
+      "limit": 10,
+      "projection": "items",
+      "ok": true
+    },
+    {
+      "check": "finish list suspected_unverified",
+      "observed": 10,
+      "limit": 10,
+      "projection": "items",
+      "ok": true
+    },
+    {
+      "check": "finish list areas_untouched",
+      "observed": 8,
+      "limit": 10,
+      "projection": "items",
+      "ok": true
+    },
+    {
+      "check": "finish findings listed",
+      "observed": 10,
+      "limit": 10,
+      "projection": "items",
+      "ok": true
+    },
+    {
+      "check": "finish totals preserved (12 suspected, 12 findings)",
+      "observed": 0,
+      "limit": 0,
+      "projection": "report text",
+      "ok": true
+    },
+    {
+      "check": "error error_10_invalid [delivered text]",
+      "observed": 814,
+      "limit": 1200,
+      "projection": "delivered",
+      "ok": true
+    },
+    {
+      "check": "error error_10_invalid [content array]",
+      "observed": 950,
+      "limit": 1200,
+      "projection": "content_array",
+      "ok": true
+    },
+    {
+      "check": "error error_authorization [delivered text]",
+      "observed": 430,
+      "limit": 1200,
+      "projection": "delivered",
+      "ok": true
+    },
+    {
+      "check": "error error_authorization [content array]",
+      "observed": 518,
+      "limit": 1200,
+      "projection": "content_array",
+      "ok": true
+    },
+    {
+      "check": "error error_unknown_candidate [delivered text]",
+      "observed": 540,
+      "limit": 1200,
+      "projection": "delivered",
+      "ok": true
+    },
+    {
+      "check": "error error_unknown_candidate [content array]",
+      "observed": 648,
+      "limit": 1200,
+      "projection": "content_array",
+      "ok": true
+    },
+    {
+      "check": "error error_start_incomplete [delivered text]",
+      "observed": 561,
+      "limit": 1200,
+      "projection": "delivered",
+      "ok": true
+    },
+    {
+      "check": "error error_start_incomplete [content array]",
+      "observed": 689,
+      "limit": 1200,
+      "projection": "content_array",
+      "ok": true
+    },
+    {
+      "check": "advanced checkpoint (small Cartesian session) [delivered text]",
+      "observed": 5433,
+      "limit": 8000,
+      "projection": "delivered",
+      "ok": true
+    },
+    {
+      "check": "advanced checkpoint (small Cartesian session) [content array]",
+      "observed": 5963,
+      "limit": 8000,
+      "projection": "content_array",
+      "ok": true
+    },
+    {
+      "check": "advanced checkpoint (extreme session) [delivered text]",
+      "observed": 7034,
+      "limit": 8000,
+      "projection": "delivered",
+      "ok": true
+    },
+    {
+      "check": "advanced checkpoint (extreme session) [content array]",
+      "observed": 7664,
+      "limit": 8000,
+      "projection": "content_array",
+      "ok": true
+    },
+    {
+      "check": "fixed overhead calls",
+      "observed": 3,
+      "limit": 3,
+      "projection": "calls",
+      "ok": true
+    },
+    {
+      "check": "fixed overhead bytes [request+delivered]",
+      "observed": 2722,
+      "limit": 8000,
+      "projection": "request+delivered",
+      "ok": true
+    },
+    {
+      "check": "fixed overhead bytes [request+content array]",
+      "observed": 3106,
+      "limit": 8000,
+      "projection": "request+content_array",
+      "ok": true
+    },
+    {
+      "check": "variable calls per investigation (representative)",
+      "observed": 1.3333333333333333,
+      "limit": 1.5,
+      "projection": "calls",
+      "ok": true
+    },
+    {
+      "check": "variable bytes per investigation (representative) [request+delivered]",
+      "observed": 1367.3333333333333,
+      "limit": 3500,
+      "projection": "request+delivered",
+      "ok": true
+    },
+    {
+      "check": "variable bytes per investigation (representative) [request+content array]",
+      "observed": 1518.6666666666667,
+      "limit": 3500,
+      "projection": "request+content_array",
+      "ok": true
+    },
+    {
+      "check": "variable calls per investigation (extreme)",
+      "observed": 0.45,
+      "limit": 1.5,
+      "projection": "calls",
+      "ok": true
+    },
+    {
+      "check": "variable bytes per investigation (extreme) [request+delivered]",
+      "observed": 921.9,
+      "limit": 3500,
+      "projection": "request+delivered",
+      "ok": true
+    },
+    {
+      "check": "variable bytes per investigation (extreme) [request+content array]",
+      "observed": 986.8,
+      "limit": 3500,
+      "projection": "request+content_array",
+      "ok": true
+    }
+  ],
+  "violations": [],
+  "tokens": "not observed"
+}

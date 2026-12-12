@@ -10,7 +10,7 @@ BugAtlas. It has five tools. Decisions are recorded in
 | Profile | Tools | Use |
 | --- | --- | --- |
 | `legacy` (default) | 26 v1 tools | Installed Skills (v1). Unchanged. |
-| `routine` | 5 | New contract. Default activation is deferred until R5 Skills and R6 validation. |
+| `routine` | 5 | New contract. Default activation is deferred until the R6 installation gate (R5 Skills are shipped). |
 | `full` | 26: routine 5 + 21 advanced session/catalog tools | Advanced clients, detailed reports and administration. |
 
 ```bash
@@ -139,7 +139,7 @@ derives an idempotency key from the tool, the session and the payload.
   targets, the observation must name one; otherwise it is rejected with
   `authorization_ambiguous_target`, together with `valid_references`.
 - `saved.ids` maps each `key` to its observation ID.
-- Candidates are offered, not registered, and the revision does not change.
+- Candidate IDs are `HYP-…`. Candidates are offered, not registered, and the revision does not change.
 - Candidates are ranked by the exploratory value model (ADR 0041).
   - The order is the same one checkpoints use.
   - Unsupported conditional candidates follow executable work.
@@ -157,7 +157,7 @@ derives an idempotency key from the tool, the session and the payload.
 ```json
 {"session_id": "SES-…",
  "outcomes": [
-   {"candidate": "CAND-…", "outcome": "suspected_defect",
+   {"candidate": "HYP-…", "outcome": "suspected_defect",
     "summary": "Filtro Rascunho mostrou uma fatura Emitida na página 2",
     "variations": ["página 2"], "confidence": "medium",
     "evidence": [{"ref": "lista-filtro.png", "shows": "fatura Emitida na lista filtrada"}],
@@ -264,8 +264,14 @@ A later passing retry of the same candidate does not resolve the suspicion.
     longer statement, with
     `invalid_session_data` (fail-closed). Downgrade only after finishing or exporting such
     sessions with an R3 binary.
-- **Skills.** Installed Skills use v1 tools. Keep `legacy` for them, or use `full` for
-  mixed clients.
+- **Skills (R5).** The packaged `legacy` Skill set uses v1 tools; keep `legacy` for it, or
+  use `full` for mixed clients. The `routine` Skill set is `qa-exploration` (methodology)
+  plus `bugatlas-routine` (adapter, requires `contract: routine-2`). Install it with
+  `bugatlas skills install --client <client> --profile routine`; return with
+  `--profile legacy`. Owned, unmodified Skills of the other profile are backed up and
+  retired; edited or unrelated ones are kept. Mismatched Skill and server profiles are
+  unsupported. The default server profile stays `legacy` until the R6 gate in
+  [ADR 0042](decisions/0042-methodology-skill-and-routine-adapter.md).
 - **Untested hosts.** The compact output schemas were validated with the MCP Python SDK
   1.30 client only. Codex, Claude Code, Cursor and other hosts are untested.
 - **Explicit null and defaults.** Optional fields are advertised without null branches
@@ -279,6 +285,26 @@ A later passing retry of the same candidate does not resolve the suspicion.
   ID. If that ID was offered again with different content, the earlier versions are kept,
   but the outcome is attached to the latest one.
 
+## Delivered text and context budgets (R5)
+
+For the routine tools in the `routine` and `full` profiles the text block is compact JSON, and
+it leaves out null members, false `replayed`/`over_budget`, `note` and a redundant follow-up
+`follows`. `structuredContent` is complete and unchanged. Validation errors keep the first
+diagnostic and report `details_omitted`. The server instructions state that evidence status is
+label association only. The limits, the response columns and the results are in
+[CONTEXT_BUDGETS.md](CONTEXT_BUDGETS.md). `legacy` text is unchanged. Structured payloads of the routine tools also omit `null` members.
+`start_exploration` returns the complete authorization when it fits 1,500 B (3,500 B with a
+shortlist); otherwise `authorization.partial` is true with the digest and `counts`, and
+`allowed`, the excluded lists, `discovery` and `restrictions` are absent: unlisted is neither
+permitted nor denied. `explore_next` with `scope_offset` (only `session_id` besides it) pages the
+saved `{charter, scope}` document read-only; see [CONTEXT_BUDGETS](CONTEXT_BUDGETS.md) for the
+item format, the digest it hashes to and the measurements. Validation errors carry a brief synthetic corrected `example` (never an echo of the input). In
+`full`, `get_session_checkpoint` is bounded to 8,000 B: lists are cut and declared in `omitted`
+(count and up to 12 IDs), `more` and `truncated`; authorization data is never cut. If the scope
+alone does not fit, fewer targets are shown with `scope_projection` (counts, omitted target IDs and
+labels, no authorization implied); `generate_session_report` returns the full scope. Its
+output schema declares `allowed_pairs`, so exact-pair sessions can be read.
+
 ## Measurements (R3)
 
 These are scripted measurements over the official SDK with STDIO and fictional fixtures.
@@ -291,7 +317,8 @@ They are bytes, not tokens, and they say nothing about agent usability. Sources 
 | --- | --- | --- | --- | --- |
 | Legacy, 5 routine-named v1 tools | 5 | 41,299 B | 62,466 B | — |
 | Legacy, whole profile | 26 | 90,138 B | 181,257 B | 755 B |
-| Routine | 5 | 8,821 B | 5,569 B | 368 B |
+| Routine (R3) | 5 | 8,821 B | 5,569 B | 368 B |
+| Routine (R5, with `scope_offset`) | 5 | 8,919 B | 5,933 B | 537 B |
 
 **Scenario**
 

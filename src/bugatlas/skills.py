@@ -10,6 +10,17 @@ from markdown_it import MarkdownIt
 from .knowledge.parsing import ParseError, parse_yaml_bytes
 
 MAX_INSTRUCTION_LINES = 500
+LEGACY_SKILLS = (
+    "bug-discovery",
+    "bug-investigation",
+    "bug-reporting",
+    "context-analysis",
+    "edge-case-analysis",
+    "exploratory-testing",
+)
+ROUTINE_SKILLS = ("bugatlas-routine", "qa-exploration")
+PROFILES = {"legacy": LEGACY_SKILLS, "routine": ROUTINE_SKILLS}
+DEFAULT_PROFILE = "legacy"
 REQUIRED_FILES = {
     "exploratory-testing": (
         "references/methodology.md",
@@ -36,6 +47,14 @@ REQUIRED_FILES = {
         "references/evidence-standards.md",
     ),
     "bug-reporting": ("assets/bug-report.md", "assets/bug-report.schema.json"),
+    "qa-exploration": (
+        "references/relationships-and-invariants.md",
+        "references/choosing-what-to-test.md",
+        "references/variation-and-depth.md",
+        "references/oracles-and-evidence.md",
+        "references/outcomes-and-stopping.md",
+    ),
+    "bugatlas-routine": ("references/routine-contract.md",),
 }
 SKILL_NAME = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
 ALLOWED_FIELDS = {

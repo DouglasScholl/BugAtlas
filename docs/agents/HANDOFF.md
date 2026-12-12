@@ -625,3 +625,13 @@ Use the [handoff template](../../templates/HANDOFF.md) to record a transfer. Kee
 - Integration — one focused PR ([#57](https://github.com/DouglasScholl/BugAtlas/pull/57)) from `claude/funny-dirac-p44bhe`. The first independent review was not mergeable (index crash, gate fallback, cap before anchoring, checkpoint fallback, lifecycle advice filtered); the fixes and regression tests are on the branch and re-review follows.
 - Next action — finish the R4 review cycle and merge if the gates hold. R5 (Skills for `routine-2`, default-profile work) remains a separate phase.
 
+## TASK-053 — R5 Skills consolidation and profile migration
+
+- Changes:
+  - `qa-exploration` methodology Skill and `bugatlas-routine` adapter, plus references;
+  - `skills install --profile legacy|routine` with ownership-verified retirement, backups and rollback;
+  - TASK-052 reconciled as merged (PR #57, `e69fbd8`).
+
+  See [ADR 0042](../decisions/0042-methodology-skill-and-routine-adapter.md).
+- Evidence — `evaluation/phase-r5/` (README, `budgets.py`, `budgets.json`), [CONTEXT_BUDGETS](../CONTEXT_BUDGETS.md), the three new test modules, and the PR for full-suite and quality results. Open for the gate: the `legacy` checkpoint still fails on exact-pair sessions (pre-existing at `e69fbd8`, left unchanged); the `full` checkpoint is bounded to 8,000 B and reads them, but an oversized scope is shown as an explicit projection. `start_exploration` with eight accepted targets is a partial summary with optional paged scope reads (approved decision). In the stress case of seven optional scope pages plus one executed investigation, 9 calls and 19,287 B (request plus delivered text; 21,533 B by content array) exceed the average limits of 1.5 calls and 3,500 B; the optional flow and its telemetry are kept, not excluded.
+- Next action — independent review of the R5 PR. R6 must satisfy the installation gate in ADR 0042 before `routine` becomes the default server profile; do not start it until R5 is merged.
