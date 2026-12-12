@@ -1343,6 +1343,19 @@ def set_profile(options: Options, profile: str) -> int:
     plan.show(out)
     confirm(options, "Switch profile?")
     with Lock(root, out):
+        # The plan was made before waiting for the lock; an update or rollback that finished
+        # meanwhile would make it describe a different installation. Never act on stale state.
+        latest = read_state(root)
+        if (
+            latest is None
+            or latest["slot"] != state["slot"]
+            or latest["source_commit"] != state["source_commit"]
+            or latest.get("tool_profile") != state.get("tool_profile")
+        ):
+            raise LifecycleError(
+                "The installation changed while waiting for the lock; nothing was changed. "
+                "Run the command again."
+            )
         target = Target(
             state["slot"],
             active,

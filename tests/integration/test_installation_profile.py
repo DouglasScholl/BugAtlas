@@ -214,3 +214,27 @@ def test_profile_command_is_dispatched_by_the_cli(env, capsys) -> None:
     assert "profile:" in capsys.readouterr().out
     assert main(["profile", "set", "routine", "--root", str(root), "--yes"]) == 0
     assert names(skills) == set(PROFILES["routine"])
+
+
+def test_switch_refuses_state_that_changed_while_waiting_for_the_lock(
+    env, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Another update/rollback finishing after the plan must not be overwritten."""
+    root, skills, config = env
+    before = (tree(skills), config.read_bytes())
+    original_lock = lifecycle.Lock
+
+    class Racing(original_lock):  # type: ignore[misc, valid-type]
+        def __enter__(self):
+            result = super().__enter__()
+            # While this command waited, another operation switched the active slot.
+            state = lifecycle.read_state(root)
+            state["slot"] = "2.0-new"
+            lifecycle.write_state(root, state)
+            return result
+
+    monkeypatch.setattr(lifecycle, "Lock", Racing)
+    with pytest.raises(lifecycle.LifecycleError, match="changed while waiting"):
+        lifecycle.set_profile(options(root), "routine")
+    assert (tree(skills), config.read_bytes()) == before
+    assert lifecycle.read_state(root)["slot"] == "2.0-new"
