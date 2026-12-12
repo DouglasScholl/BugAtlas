@@ -1,7 +1,7 @@
 # ADR 0043 — R6 validation outcome and holding the default profile
 
 - Date — 2026-12-12.
-- Status — `ACCEPTED`, pending review.
+- Status — `ACCEPTED` (merged by PR #59 at `069ed10`).
 
 ## Context
 

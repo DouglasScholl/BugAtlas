@@ -54,7 +54,7 @@ Allocate sequential IDs such as `TASK-001` in coordination with task owners. Use
 | [TASK-051](#task-051--r3-routine-mcp-interface) | Recovery R3 — Routine MCP interface | High | `DONE` | Current session | PR #55 and PR #56 merged (`0b9cd0e`) | 2026-12-11 |
 | [TASK-052](#task-052--r4-exploratory-intelligence-correction) | Recovery R4 — Exploratory intelligence correction | High | `DONE` | Current session | PR #57 merged (`e69fbd8`) | 2026-12-12 |
 | [TASK-053](#task-053--r5-skills-consolidation-and-profile-migration) | Recovery R5 — Skills consolidation and profile migration | High | `DONE` | Current session | PR #58 merged (`fe1e6b5`) | 2026-12-12 |
-| [TASK-054](#task-054--r6-integrated-validation-and-windows-compatibility) | Recovery R6 — Integrated validation and Windows compatibility | High | `REVIEW` | Current session | `orchestrator/r6-validation/root` | 2026-12-12 |
+| [TASK-054](#task-054--r6-integrated-validation-and-windows-compatibility) | Recovery R6 — Integrated validation and Windows compatibility | High | `DONE` | Current session | PR #59 merged (`069ed10`) | 2026-12-12 |
 
 ## TASK-001 — Repository bootstrap
 
@@ -640,7 +640,22 @@ Markdown lacks atomic claiming. Coordinate claims through the Orchestrator. For 
 - Base — verified `main` at `543ea7105dcb3edeae27570f1aa8a43e34c69fd1`; branch `claude/funny-dirac-p44bhe`.
 - Changes — `bugatlas.installation` engine and `install|update|repair|uninstall|version` commands; `doctor` installation/Skill/Codex/MCP STDIO checks; self-contained bundle, `BugAtlas-Setup.exe`, `bugatlas-install.sh`; `Installers` workflow; release preparation extended with manifest, checksums and gated private publication; end-user docs and [advanced installation](../ADVANCED_INSTALLATION.md). Replaces `scripts/install-bugatlas.py`. No exploratory engine, catalog or Skill content changed.
 - Evidence — [Phase 09.7.6 report](../PHASE_09_7_6_INSTALLATION.md), [ADR 0036](../decisions/0036-frictionless-installation.md).
-- Status — `REVIEW`. GitHub Actions is disabled, so there is no hosted CI evidence. Windows `Setup.exe` validation and actual Codex Desktop interaction are still pending. They require a local run on Windows with [the manual release procedure](../RELEASING_INSTALLERS.md). The first private release needs maintainer approval. Pilot 05 and formal benchmark gates are unchanged.
+- Integration — [PR #59](https://github.com/DouglasScholl/BugAtlas/pull/59) merged as `069ed10de6821717c491bdaf04bebb7c72a42c1b`; final head `eabf976b903bb61c7789130e272a4a5dca10b1e6`, approved by the internal Luna review run `24f780b8-08f4-4424-8ec0-8eba4510ba07` (not a GitHub approval; there is no formal GitHub review). Earlier runs: `6f4d9eda` failed to publish (reviewer usage limit), `7d96adf7` approved `4f76810`, `2401580c` requested changes on `ada9054` (stale state before the lock, fixed in `ca77b81`), `e2554772` approved `ca77b81`.
+- Validation by exact revision —
+
+  | Check | Revision | Result |
+  | --- | --- | --- |
+  | Full suite, Windows 11 / CPython 3.12.0 | `cc342f8` | 687 passed, 11 skipped (environmental), 0 failed |
+  | Full suite, WSL Ubuntu / CPython 3.14.4 | `cc342f8` | 698 passed |
+  | Ruff, format, strict mypy | `ada9054`, `ca77b81` | pass |
+  | `validate_r6.py` on the wheel built by SHA, Windows and Linux | `ada9054` | 56/56 each |
+  | Codex app-server host probe, four profile/Skill pairs | `ada9054` | discovered |
+  | Real installer + bundle + Codex host, isolated home | `ca77b81` | 19/19 |
+  | Installation tests after the review fix | `ca77b81` | 25 passed |
+
+  Full suites and the package validator were not repeated after `ada9054`/`ca77b81`; `eabf976` is documentation and evidence only. The Linux installer end to end was not run.
+- Evidence access — `evaluation/phase-r6/README.md` (method, reproduction, limits) and `evaluation/phase-r6/results/` (JSON reports and suite summary); scripts `validate_r6.py`, `host_probe_codex.py`, `installer_profile_e2e.py`.
+- Status — `DONE` for the technical integration only. The default stays `legacy`; ADR 0042 gate item 4 (acceptance with a real agent session on the installed `routine` build) is still open and not claimed. No agent turn ran. The Recovery is not complete. GitHub Actions is disabled, so there is no hosted CI evidence. Windows `Setup.exe` validation and actual Codex Desktop interaction are still pending. They require a local run on Windows with [the manual release procedure](../RELEASING_INSTALLERS.md). The first private release needs maintainer approval. Pilot 05 and formal benchmark gates are unchanged.
 
 ## TASK-049 — Contract usability and target resolution
 
@@ -773,7 +788,7 @@ Markdown lacks atomic claiming. Coordinate claims through the Orchestrator. For 
 ## TASK-054 — R6 integrated validation and Windows compatibility
 
 - Objective — validate the integrated routine/full/legacy product on the installed package and fix the confirmed Windows defects. No R7, no default change, no Vault, contextual planning or catalog work.
-- Base — `main` at `fe1e6b5`; branch `orchestrator/r6-validation/root`; draft PR, not merged.
+- Base — `main` at `fe1e6b5`; branch `orchestrator/r6-validation/root`.
 - Changes:
   - six Windows baseline defects (proxy exit status, installer slot name, localized OS error, POSIX modes, mypy ignore);
   - `legacy` output schemas declare `allowed_pairs` (legacy checkpoint reads exact-pair sessions; enforcement unchanged);
@@ -781,6 +796,6 @@ Markdown lacks atomic claiming. Coordinate claims through the Orchestrator. For 
   - owner-only ACL and DACL assertion for the benchmark collection store on Windows;
   - `evaluation/phase-r6/` validator, host probe, installer end-to-end script and results; [ADR 0043](../decisions/0043-r6-validation-and-default-profile-hold.md).
 - Evidence — Windows 687 passed, 11 skipped; Linux (WSL, CPython 3.14.4) 698 passed; Ruff, format and strict mypy pass on both; `validate_r6.py` 56/56 on both against the wheel built from `ada9054`; Codex app-server host probe for four profile/Skill pairs. See [evaluation/phase-r6](../../evaluation/phase-r6/README.md).
-- Limits — no model turn ran, so agent usability and token savings are unproven; Claude Code and the Codex Desktop GUI were not exercised; the user's real installation is a stale checkout (`24df8dd`, `legacy`).
+- Limits — no model turn ran, so agent usability and token savings are unproven; Claude Code and the Codex Desktop GUI were not exercised; the user's real installation is a stale checkout (`24df8dd`, `legacy`); the host also loads the real user-scope Skills (the Windows home cannot be redirected), which an isolated `CODEX_HOME` configuration can disable (`[[skills.config]]`, `enabled = false`; observed, not committed); the context-budget stress case (seven optional `scope_offset` pages plus one investigation: 9 calls, 19,287 B; 21,533 B by content array) still exceeds the 1.5-call / 3,500 B averages; Windows runtime stores rely on inherited per-user ACLs.
 - Decision — the default stays `legacy`: ADR 0042 gate items 1, 2, 3 and 5 hold (real installer and host, isolated), item 4 (real-agent acceptance) does not. Context-budget limitations are unchanged and listed in the R6 README.
 - Status — `REVIEW`.

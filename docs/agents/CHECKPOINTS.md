@@ -668,5 +668,5 @@ Record the full SHA and branch availability. Describe staged and unstaged change
 
 - Date — 2026-12-12.
 - Base — `main` at `fe1e6b5`; branch `orchestrator/r6-validation/root`.
-- State — Windows fixes, legacy checkpoint fix, validator, host probe, results and docs done; default stays `legacy`.
+- State — integrated by PR #59 (`069ed10`); default stays `legacy`; real-agent acceptance open.
 - Resume — read [ADR 0043](../decisions/0043-r6-validation-and-default-profile-hold.md) and `evaluation/phase-r6/README.md`; rerun `validate_r6.py` and `host_probe_codex.py` as described there.
