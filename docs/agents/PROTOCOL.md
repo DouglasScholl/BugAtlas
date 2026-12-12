@@ -19,7 +19,7 @@ The maintainer approves the roadmap once. Within an approved roadmap the supervi
 Stop and ask the maintainer only for:
 
 - a pending authorization the agent cannot grant itself: enabling Actions, approving a host or account tool, changing a protection, workflow, permission or security setting, or publishing a release;
-- a material change outside the approved scope, roadmap or an accepted ADR (a technical choice inside the authorized architecture is ordinary);
+- a material change outside the approved scope, roadmap or an accepted ADR, or a technology change (stack, runtime or a new dependency that [AGENTS.md](../../AGENTS.md) requires authorization for). A technical choice inside the authorized architecture and technology is ordinary;
 - a sensitive decision (security, credentials, permissions, data, cost, publication, destructive action);
 - exhausted quotas or credits that block the work;
 - a persistent blocker that repeated, different attempts did not remove, reported with what was tried;
