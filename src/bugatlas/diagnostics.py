@@ -946,10 +946,36 @@ ROUTINE_ERROR_EXAMPLES: dict[str, dict[str, Any]] = {
     "finish_exploration": {"session_id": _SES},
 }
 # Corrected fragments for specific, otherwise unexplained rejections.
-ROUTINE_FRAGMENT_EXAMPLES: dict[str, dict[str, Any]] = {
-    "authorization_ambiguous_target": {"target": "Invoices"},
-    "candidate_unknown": {"candidate": "HYP-" + "0" * 24},
-}
+_SESSION_ID = re.compile(r"SES-[0-9a-f]{32}")
+
+
+def fragment_example(
+    error: SessionError, session_id: str | None
+) -> dict[str, Any] | None:
+    """How to obtain the real value for two rejections. Never a value to copy.
+
+    A fixed ID or target would be rejected again, so these name the field to set and the
+    call that returns the real value. The session ID is used only when the request carried
+    a well-formed one (the session was found, so it is the caller's own).
+    """
+    field = error.field or ""
+    if error.code == "authorization_ambiguous_target":
+        return {
+            "set": field,
+            "to": "the label from valid_references that this belongs to",
+        }
+    if error.code == "candidate_unknown":
+        sid = (
+            session_id
+            if session_id and _SESSION_ID.fullmatch(session_id)
+            else "<this session's session_id>"
+        )
+        return {
+            "set": field,
+            "to": "an id from candidates[].id",
+            "obtained_by": {"tool": "explore_next", "arguments": {"session_id": sid}},
+        }
+    return None
 
 
 def fit_error(result: dict[str, Any], limit: int) -> dict[str, Any]:
@@ -972,8 +998,8 @@ _ROUTINE_FIX = {
     "restriction_unverifiable": "Ask the operator to restate the limit as allowed targets and operations, or as an excluded operation, target or condition.",
     "restriction_not_in_statement": "Copy restriction text verbatim from scope.statement.",
     "authorization_ambiguous": "Declare every restricting clause in scope.restrictions with its exclusions; ask the operator when one cannot be represented.",
-    "authorization_ambiguous_target": "Set target to one of valid_references.",
-    "candidate_unknown": "Use a candidate ID returned by this session; request a shortlist with explore_next.",
+    "authorization_ambiguous_target": "Set the field in example.set to the label in valid_references that matches this item; do not guess.",
+    "candidate_unknown": "Call example.obtained_by, then set the field to an id from its candidates; do not reuse an ID from another session.",
     "evidence_surface_mismatch": "Use a different evidence label for this surface, or attach the label to an observation on this surface.",
     "oracle_source_mismatch": "Omit oracle_source; the candidate's saved source is used.",
     "invalid_discovery_evidence": "Include an observed observation with target, component, operation and evidence in the item, or cite saved OBS- IDs.",
@@ -981,7 +1007,9 @@ _ROUTINE_FIX = {
 }
 
 
-def routine_diagnostic(error: SessionError, *, tool: str) -> dict[str, Any]:
+def routine_diagnostic(
+    error: SessionError, *, tool: str, session_id: str | None = None
+) -> dict[str, Any]:
     """Compact routine error: code, class, field, detail and one fix."""
     _, suggestion, retryable, operator = _DOMAIN_GUIDANCE.get(
         error.code,
@@ -1012,7 +1040,7 @@ def routine_diagnostic(error: SessionError, *, tool: str) -> dict[str, Any]:
         result["valid_references"] = list(error.valid_references)[:12]
     if operator or result["class"] == "authorization":
         result["requires_operator"] = True
-    corrected = ROUTINE_FRAGMENT_EXAMPLES.get(error.code) or (
+    corrected = fragment_example(error, session_id) or (
         ROUTINE_ERROR_EXAMPLES.get(tool) if result["class"] == "mechanical" else None
     )
     if corrected is not None:

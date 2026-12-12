@@ -112,4 +112,43 @@ def bound_checkpoint(
         entry["ids"] = (
             entry["ids"] + [i for i in map(_identifier, dropped) if i is not None]
         )[:12]
-    return _candidate(bounded, omitted)
+    result = _candidate(bounded, omitted)
+    if effective_bytes(result) > max_bytes:
+        result = _project_scope(result, max_bytes)
+    return result
+
+
+def _project_scope(payload: dict[str, Any], max_bytes: int) -> dict[str, Any]:
+    """Show fewer targets when the mandatory scope alone exceeds the ceiling.
+
+    Every shown target is complete (its pairs, conditions and restrictions). Restrictions,
+    exclusions and the environment are kept for the whole scope. At least one target is
+    kept. Omitted targets are named, never described as allowed or denied, and the full
+    scope stays readable through generate_session_report (its ``checkpoint.scope`` is not
+    bounded). The authorization manifest and its digest are untouched.
+    """
+    scope = payload.get("scope")
+    targets = scope.get("targets") if isinstance(scope, dict) else None
+    if not isinstance(scope, dict) or not isinstance(targets, list) or len(targets) < 2:
+        return payload
+    for shown in range(len(targets) - 1, 0, -1):
+        dropped = targets[shown:]
+        candidate = {
+            **payload,
+            "scope": {**scope, "targets": targets[:shown]},
+            "scope_projection": {
+                "complete": False,
+                "targets_total": len(targets),
+                "targets_shown": shown,
+                "omitted_targets": [
+                    {"id": t.get("id"), "label": t.get("label")} for t in dropped
+                ],
+                "note": "Omitted targets are neither allowed nor denied by this view. "
+                "authorization_manifest.digest covers the full scope. Read it with "
+                "generate_session_report (checkpoint.scope).",
+            },
+            "truncated": True,
+        }
+        if effective_bytes(candidate) <= max_bytes or shown == 1:
+            return candidate
+    return payload

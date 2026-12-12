@@ -595,6 +595,104 @@ async def wide_session(data: Path, tricky: bool = True) -> str:
         return str(sid)
 
 
+_OPS = ["read", "filter", "sort", "search", "create", "update", "export", "print"]
+_COMPONENTS = [
+    "data_table",
+    "form",
+    "dialog",
+    "menu",
+    "tabs",
+    "chart",
+    "wizard",
+    "upload",
+]
+
+
+def wide_scope(kind: str, targets: int = 8) -> dict[str, Any]:
+    """A scope the start tool accepts, with ``targets`` targets (8 is the contract maximum).
+
+    identical: every target has the same grant (two components, two operations each).
+    exact_pairs: every target has four components with different operation sets.
+    long: one grant of 4x4 plus long labels and 16 conditions of 100 characters each.
+    """
+    out = []
+    for i in range(targets):
+        if kind == "identical":
+            allow = [
+                {"component": c, "operations": ["read", "filter"]}
+                for c in _COMPONENTS[:2]
+            ]
+            target: dict[str, Any] = {"label": f"Target number {i}", "allow": allow}
+        elif kind == "exact_pairs":
+            allow = [
+                {"component": _COMPONENTS[k], "operations": _OPS[k : k + 2]}
+                for k in range(4)
+            ]
+            target = {"label": f"Target number {i}", "allow": allow}
+        else:
+            allow = [
+                {"component": _COMPONENTS[k], "operations": _OPS[k : k + 4]}
+                for k in range(4)
+            ]
+            target = {
+                "label": f"Target {i} " + "L" * 88,
+                "allow": allow,
+                "conditions": [f"cond{j:02d} " + "c" * 90 for j in range(16)],
+            }
+        target["discover_conditions"] = True
+        out.append(target)
+    return {
+        "objective": "Explore a wide scope",
+        "scope": {
+            "statement": "Test every listed target in staging. Do not delete.",
+            "environment": "Fictional staging",
+            "targets": out,
+            "restrictions": [
+                {"text": "Do not delete", "excluded_operations": ["delete"]}
+            ],
+        },
+        "effort": {"investigations": 4},
+    }
+
+
+async def wide_flow(data: Path) -> dict[str, Any]:
+    """Eight accepted targets: start responses, then the full-profile checkpoint and report."""
+    sessions: dict[str, str] = {}
+    async with create_connected_server_and_client_session(
+        create_server(config(data))
+    ) as client:
+        rec = Recorder(client)
+        for kind in ("identical", "exact_pairs", "long"):
+            started = await rec.call(
+                "start_exploration", wide_scope(kind), f"start_8_{kind}"
+            )
+            sessions[kind] = started["session_id"]
+        calls = rec.calls
+    async with create_connected_server_and_client_session(
+        create_server(config(data, "full"))
+    ) as client:
+        rec2 = Recorder(client)
+        report = None
+        for kind, sid in sessions.items():
+            checkpoint = await rec2.call(
+                "get_session_checkpoint", {"session_id": sid}, f"checkpoint_8_{kind}"
+            )
+            if kind == "long":
+                report = await rec2.call(
+                    "generate_session_report",
+                    {"session_id": sid, "detail": "compact", "limit": 5, "offset": 0},
+                    "report_8_long",
+                )
+                long_checkpoint = checkpoint
+    return {
+        "calls": calls,
+        "checkpoint_calls": rec2.calls,
+        "long_checkpoint": long_checkpoint,
+        "long_report_scope": report["checkpoint"]["scope"],
+        "long_report_digest": report["checkpoint"]["authorization_manifest"]["digest"],
+    }
+
+
 async def pairs_probe(data: Path) -> dict[str, Any]:
     """Exact-pair sessions cannot be read by the full-profile checkpoint (pre-existing R3)."""
     async with create_connected_server_and_client_session(
@@ -678,6 +776,10 @@ async def advanced_flow(data: Path, session: str) -> list[dict[str, Any]]:
         return rec.calls
 
 
+def run_scenarios_wide() -> dict[str, Any]:
+    return asyncio.run(wide_flow(Path(tempfile.mkdtemp())))
+
+
 def run_scenarios() -> dict[str, Any]:
     async def run() -> dict[str, Any]:
         out: dict[str, Any] = {}
@@ -701,6 +803,7 @@ def run_scenarios() -> dict[str, Any]:
                 out["advanced_sample"] = await advanced_flow(data, info["session_id"])
                 out["pairs_probe"] = await pairs_probe(data)
                 out["checkpoint_sample"] = await checkpoint_sample(data)
+        out["wide"] = await wide_flow(Path(tempfile.mkdtemp()))
         return out
 
     return asyncio.run(run())
@@ -825,6 +928,16 @@ def evaluate(
     )
     response("start (1 target)", rep["start"], LIMITS["start_response"])
     response("start (3 targets)", ext["start_three_targets"], LIMITS["start_response"])
+    wide = {c["label"]: c for c in flows["wide"]["calls"]}
+    for kind in ("identical", "exact_pairs", "long"):
+        response(
+            f"start (8 targets, {kind})",
+            wide[f"start_8_{kind}"],
+            LIMITS["start_response"],
+        )
+    for call in flows["wide"]["checkpoint_calls"]:
+        if call["tool"] == "get_session_checkpoint":
+            response(f"advanced {call['label']}", call, LIMITS["checkpoint_response"])
     records = [
         (ext, label, items)
         for label, items in (

@@ -111,7 +111,7 @@ from .value_model import is_basic
 
 TERMINAL = {"completed", "cancelled"}
 FOLLOW_UP_PREFIX = "Reproduce and validate the suspected behavior: "
-EVIDENCE_NOTE = "Label association only; BugAtlas did not open or inspect artifacts."
+EVIDENCE_NOTE = "Label only; BugAtlas did not open or inspect artifacts."
 _SOURCE = {
     "observed": "observed",
     "requirement": "stated_requirement",
@@ -694,12 +694,16 @@ def register_routine_tools(
     hypothesis_planner = HypothesisPlanner(engine)
 
     @contextmanager
-    def configured(tool: str) -> Iterator[SessionService]:
+    def configured(
+        tool: str, session_id: str | None = None
+    ) -> Iterator[SessionService]:
         try:
             yield service()
         except SessionError as error:
             raise ToolError(
-                tool_error_message(routine_diagnostic(error, tool=tool))
+                tool_error_message(
+                    routine_diagnostic(error, tool=tool, session_id=session_id)
+                )
             ) from None
         except ValidationError as error:
             issues = error.errors()
@@ -1030,7 +1034,7 @@ def register_routine_tools(
 
         detail returns one candidate's full procedure and oracle_source; it does not combine with observations.
         """
-        with configured("explore_next") as sessions:
+        with configured("explore_next", session_id) as sessions:
             if not 1 <= limit <= 5:
                 raise SessionError("invalid_limit", "limit is 1 to 5.", field="limit")
             if len(exclude) > 30:
@@ -1102,7 +1106,7 @@ def register_routine_tools(
         request_id: RequestKey | None = None,
     ) -> RecordResult:
         """Record executed work atomically. Candidates are registered and closed here; discoveries cite saved observations."""
-        with configured("record_outcomes") as sessions:
+        with configured("record_outcomes", session_id) as sessions:
             sessions.show(session_id)
             offers: dict[int, dict[str, Any]] = {}
             for index, item in enumerate(outcomes):

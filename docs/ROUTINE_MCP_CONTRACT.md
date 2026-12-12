@@ -295,7 +295,9 @@ label association only. The limits, the response columns and the results are in
 [CONTEXT_BUDGETS.md](CONTEXT_BUDGETS.md). `legacy` text is unchanged. Structured payloads of the routine tools also omit `null` members.
 Validation errors carry a brief synthetic corrected `example` (never an echo of the input). In
 `full`, `get_session_checkpoint` is bounded to 8,000 B: lists are cut and declared in `omitted`
-(count and up to 12 IDs), `more` and `truncated`; scope and authorization are never cut. Its
+(count and up to 12 IDs), `more` and `truncated`; authorization data is never cut. If the scope
+alone does not fit, fewer targets are shown with `scope_projection` (counts, omitted target IDs and
+labels, no authorization implied); `generate_session_report` returns the full scope. Its
 output schema declares `allowed_pairs`, so exact-pair sessions can be read.
 
 ## Measurements (R3)

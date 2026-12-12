@@ -87,8 +87,10 @@ Its text was 1,258 B and its domain payload 997 B. Their ceiling is 950 B. The t
 indented JSON (the SDK default) and repeated a constant evidence note and a 47-character
 follow-up title prefix. After R5 the same fixture is 910 / 656 / 782 B, so every agent-facing
 surface is below 950 B; the envelope (1,753 B) is not a budget surface. A single outcome with a
-finding and a follow-up is 710 / 575 / 689 B (domain / text / content array; the domain payload was
-760 B before the structured payload also dropped its `null` members) against 700.
+finding and a follow-up is 698 / 575 / 689 B (domain / text / content array) against 700. The
+domain payload was 760 B, then 710 B after the structured payload dropped its `null` members, and
+698 B after the constant evidence note became "Label only; BugAtlas did not open or inspect
+artifacts." (the server instructions keep the full statement). The margin is 2 B.
 
 Other measured cases (delivered text / content array): `explore_next` that saves 15 keyed
 observations (with a one-item shortlist) 1,146 / 1,320, default shortlist (3) 1,039 / 1,195 and
@@ -98,7 +100,7 @@ batches of 1, 3, 5 and 10 outcomes 145 / 221, 369 / 473, 605 / 737 and 1,196 / 1
 700, 1,200, 1,700 and 2,950); `finish_exploration` after 12 suspected defects 2,697 / 2,977 with
 10 listed items and the totals ("12 suspected", "12 findings") in `report`; validation error with
 10 invalid items 814 / 950, authorization error 430 / 518, unknown candidate 384 / 476 and
-incomplete start 561 / 689 (limit 1,200; each carries a corrected `example`); advanced checkpoint
+incomplete start 561 / 689 (limit 1,200; each carries a corrected `example`; for `candidate_unknown` and `authorization_ambiguous_target` it names the field to set and how to obtain the real value, never an ID or label to copy); advanced checkpoint
 on the three-target, 20-investigation session 7,034 / 7,664 (limit 8,000; 5,433 / 5,963 on the
 small one). Fixed overhead is 3 calls and 2,722 B
 (3,106 B by content array). Variable overhead is 1.33 calls and 1,367 B (1,519 B) per
@@ -123,12 +125,18 @@ to `generate_session_report` (`detail`, `limit`, `offset` paginate investigation
 `suggest_next_investigation` (recommendations) and `get_exploration_coverage` (every opportunity;
 not paginated). The delivered text carries `omitted`, `more` and `truncated` too.
 
-Limit: the fields that must stay (`session`, `charter`, `scope`, `authorization_manifest`, counts)
-are never dropped to meet the ceiling. If they alone exceed 8,000 B (a scope with very many or very
-long targets), the lists are emptied, `truncated` is set, and the result stays over the ceiling.
-That case is covered by a test and is reported honestly; this is not a universal limit. A
-compatible option, which needs a contract decision, is to page `scope` through a new tool or
-parameter.
+Scope projection: eight accepted targets with long labels and 16 conditions each make `scope`
+alone 14,088 B, so the checkpoint was 16,978 B even with every list emptied. When the lists are
+exhausted and it still does not fit, the checkpoint shows fewer targets (at least one), each
+complete (its pairs, conditions and restrictions), keeps the scope-level exclusions, restrictions
+and environment, and adds `scope_projection` (`complete: false`, `targets_total`,
+`targets_shown`, `omitted_targets` with ID and label, and a note that omitted targets are neither
+allowed nor denied by that view). `authorization_manifest.digest` is untouched and covers the full
+scope. The full scope is read with `generate_session_report` (`checkpoint.scope`), which is not
+bounded; a test reads it through the SDK and checks that shown and omitted targets partition the
+real ones. Result on the three eight-target sessions: 6,930 / 6,384 / 6,112 B of delivered text
+and 7,708 / 7,264 / 6,640 B of content array. If one target alone exceeds the ceiling the result
+stays over it and says so; this is not a universal limit.
 
 Exact-pair sessions (R3 defect, also at `e69fbd8`): the `full` output schema now declares
 `allowed_pairs`, so `get_session_checkpoint` succeeds. Authorization checks were not changed, and
@@ -141,6 +149,17 @@ changed in R5 and the failure is recorded here as a pre-existing defect for the 
 
 ## Not met and not measured
 
+- **`start_exploration` with eight accepted targets (not met)**: the response echoes the complete
+  grants, the label-to-ID map and the discovery list of every target. Delivered text / content
+  array: 1,635 / 1,833 B with identical grants, 2,003 / 2,233 B with exact pairs, 3,155 / 3,385 B
+  with long labels and 16 conditions, against 1,500 (three targets: 1,072 / 1,210, met). Grouping
+  identical grants would help only the first case; the third cannot fit by arithmetic (the labels
+  alone). Meeting the limit therefore means summarizing grants, which hides what was authorized,
+  and the routine profile has no tool that returns the full scope. The options are a decision for
+  the gate: (a) accept the limit for up to 3 targets and document it; (b) add a read tool or a
+  `scope` mode to the routine profile (changes the 5-tool contract and the static budgets);
+  (c) return a digest and counts at start and the full grants only on request. The harness and
+  `KNOWN_VIOLATIONS` in the test keep it visible; the test fails if it stops being violated.
 - **Advanced report**: paginated with `limit`, `offset` and `has_more`, verified over three pages
   with no repeated investigation. Each page repeats the checkpoint, so a page is 17–31 KB at limit
   5. R2 gives no number for it.

@@ -83,7 +83,9 @@ publish).
   large session, decided on the final representation including its omission metadata and on
   every surface). `legacy` is unchanged. Omission is explicit (`truncated`, `omitted` with
   counts and IDs, `more`) and authorization data is never dropped; if the mandatory fields alone
-  exceed the ceiling the result stays over it and says so. The `full` output schema now declares
+  exceed the ceiling the result shows fewer complete targets with an explicit `scope_projection`
+  (the full scope stays readable through the report); `start_exploration` with eight accepted
+  targets exceeds 1,500 B and is left for the gate (see CONTEXT_BUDGETS). The `full` output schema now declares
   `allowed_pairs`, which fixes the R3 exact-pair defect there without changing authorization.
   The `legacy` checkpoint still fails on exact-pair sessions (pre-existing, unchanged, for the
   gate). Validation errors carry a brief synthetic corrected `example`. See

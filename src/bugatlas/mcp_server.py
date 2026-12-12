@@ -426,6 +426,7 @@ def _full_output_schema(schema: dict[str, Any], tool: str) -> dict[str, Any]:
             **patched["properties"],
             "omitted": {"type": "object"},
             "more": {"type": "string"},
+            "scope_projection": {"type": "object"},
         }
     return patched
 
