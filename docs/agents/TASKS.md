@@ -807,7 +807,7 @@ Markdown lacks atomic claiming. Coordinate claims through the Orchestrator. For 
 - Objective — remove conflicting or obsolete governance instructions and link one canonical source for each rule. Documentation only: no runtime, workflow, branch rule, sandbox, credential, service, credit or security-configuration change; no new system.
 - Base — `main` at `32d2bc6742b19055fe99c70520c8a31467bb379f`; branch `orchestrator/governance-docs/root`. Draft [PR #60](https://github.com/DouglasScholl/BugAtlas/pull/60) is paused and untouched.
 - Conflicts resolved —
-  - Human approval for every critical change versus supervisor integration: the [merge policy](../../CONTRIBUTING.md#merge-policy) is canonical; human approval stays for workflow, security, permission and critical changes ([escalation](PROTOCOL.md#autonomy-and-escalation)).
+  - Human approval for every critical change versus supervisor integration: the [merge policy](../../CONTRIBUTING.md#merge-policy) is canonical; maintainer approval stays only for the listed cases ([escalation](PROTOCOL.md#autonomy-and-escalation)).
   - "Follow CI and required checks" in AGENTS, CONTRIBUTING and TESTING versus Actions disabled: [evidence without hosted checks](../../CONTRIBUTING.md#evidence-without-hosted-checks) added; local evidence never equals a required check and never permits a bypass.
   - "Review a Git SHA" versus "review of the exact final head, documentation included": one rule in the merge policy.
   - A maintenance PR for every `DONE` record versus no standalone PR for routine work: [recording the merge](../../CONTRIBUTING.md#recording-the-merge).

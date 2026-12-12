@@ -41,7 +41,7 @@ This section is the canonical rule for review and integration. Other documents l
 
 ### Evidence without hosted checks
 
-GitHub Actions is disabled for this repository, so no hosted check runs and `statusCheckRollup` is empty. State this in the PR; do not describe the missing checks as passed or as "not applicable".
+GitHub Actions is disabled for this repository, so no Actions check runs. Read the PR instead of predicting: `statusCheckRollup` may still list checks from other providers. State in the PR which checks it shows and that none comes from Actions; do not describe missing checks as passed or as "not applicable".
 
 - Local evidence is mandatory, is recorded in the PR and states: the exact head SHA, the commands, the environment (OS, interpreter and tool versions) and the observed results, including failures and skipped checks.
 - Local evidence supports the review. It does not equal a required hosted check, does not satisfy a protection that requires one, and does not permit a bypass. If a required check cannot run, integration waits for the maintainer.
@@ -68,7 +68,7 @@ After integration, verify that the worktree is clean before `git worktree remove
 This section describes the safeguards the project intends to have. It is not a record of what is configured: verify the live settings before relying on any of them, and report a missing one instead of assuming it.
 
 - Confirm private visibility, `main`, Issues and read/write access for the authorized actors. Keep the repository private until the project owner authorizes publication.
-- Protect `main` with required PRs, independent approval, dismissal of stale approvals, conversation resolution, blocked force pushes and protections that apply to administrators. Assign an authorized human reviewer for critical changes.
-- GitHub Actions is currently disabled. The retained workflows (**Estrutura do template**, **Evidências da pull request**, **Python 3.12**, **Python 3.13**, **Python 3.14** and the distribution and installer workflows) do not run, so they cannot be required checks. Enabling Actions, or changing a workflow or protection, needs the maintainer's explicit authorization. Until then follow [Evidence without hosted checks](#evidence-without-hosted-checks). When Actions is enabled, configure those checks as required.
+- Protect `main` with required PRs, independent approval, dismissal of stale approvals, conversation resolution, blocked force pushes and protections that apply to administrators. Assign an authorized human reviewer for the changes that need maintainer approval ([criteria](docs/agents/PROTOCOL.md#autonomy-and-escalation)).
+- GitHub Actions is currently disabled. The retained workflows (**Estrutura do template**, **Evidências da pull request**, **Python 3.12**, **Python 3.13**, **Python 3.14** and the distribution and installer workflows) do not run, so they cannot be required checks. Enabling Actions, or changing a workflow or protection, needs the maintainer's explicit authorization. Until then follow [Evidence without hosted checks](#evidence-without-hosted-checks). Enabling Actions and configuring any check as required are separate maintainer-authorized changes; this document does not do either.
 - Enable squash merging and auto-merge only where the repository and protections support them. Keep automatic integration disabled when the safeguards or authorized review cannot be established.
 - The template copies files. Configure governance in the derived repository. Workflows use read-only contents access and require no extra secrets.

@@ -4,9 +4,9 @@
 2. **Claim.** Choose a `READY` task with satisfied dependencies. Verify ownership, reserve it in the official board, announce the worktree and coordinate changes to shared files. [Task board](TASKS.md)
 3. **Plan.** Link acceptance criteria to checks, identify affected files and interfaces, and write a checkpoint. A session may perform multiple roles. [Agent roles](ROLES.md)
 4. **Implement.** Work on the task branch. Use separate worktrees for concurrent work. Record checkpoints at meaningful transitions and make atomic commits after review and validation.
-5. **Validate and integrate.** Record observed outcomes, push the branch and open or reuse a PR. Record local evidence and follow independent review of the exact head. Critical changes require human approval. The [merge policy](../../CONTRIBUTING.md#merge-policy) and [evidence without hosted checks](../../CONTRIBUTING.md#evidence-without-hosted-checks) are canonical: workers never approve or merge their own work, and the supervisor integrates.
+5. **Validate and integrate.** Record observed outcomes, push the branch and open or reuse a PR. Record local evidence and follow independent review of the exact head. Maintainer approval is needed only in the cases listed in [autonomy and escalation](#autonomy-and-escalation). The [merge policy](../../CONTRIBUTING.md#merge-policy) and [evidence without hosted checks](../../CONTRIBUTING.md#evidence-without-hosted-checks) are canonical: workers never approve or merge their own work, and the supervisor integrates.
 6. **Transfer.** Preserve context in Git or the official tracker. Record a recoverable commit, worktree state and a concrete next action. Confirm the reference and ownership transfer with the successor. [Handoffs](HANDOFF.md)
-7. **Resolve conflicts.** Pause edits to conflicting files, compare their bases and diffs, coordinate with the owners and rerun checks after resolution. Escalate disagreements about scope or architecture to the maintainer.
+7. **Resolve conflicts.** Pause edits to conflicting files, compare their bases and diffs, coordinate with the owners and rerun checks after resolution. Decide ordinary technical choices inside the authorized architecture with the owners. Escalate only a disagreement that would change the approved scope, the roadmap or an accepted ADR ([criteria](#autonomy-and-escalation)).
 8. **Recover.** Verify branch, worktree, HEAD and pending changes. Compare them with the last checkpoint, identify the last reliable state and record discrepancies. If local changes are inaccessible, coordinate with the owner before recreating them.
 9. **Close.** Update the relevant task, state, ADR and handoff. After confirmed merge, synchronize `main`, record the integrated SHA, mark the task `DONE` and record the next priority. Fold these records into the next task's PR ([recording the merge](../../CONTRIBUTING.md#recording-the-merge)); do not open a standalone PR for a routine merge.
 
@@ -18,14 +18,18 @@ The maintainer approves the roadmap once. Within an approved roadmap the supervi
 
 Stop and ask the maintainer only for:
 
-- a pending authorization (for example enabling Actions, approving a host tool, changing a protection, a first release);
-- a material change outside the approved scope, roadmap or an accepted ADR;
+- a pending authorization the agent cannot grant itself: enabling Actions, approving a host or account tool, changing a protection, workflow, permission or security setting, or publishing a release;
+- a material change outside the approved scope, roadmap or an accepted ADR (a technical choice inside the authorized architecture is ordinary);
 - a sensitive decision (security, credentials, permissions, data, cost, publication, destructive action);
 - exhausted quotas or credits that block the work;
 - a persistent blocker that repeated, different attempts did not remove, reported with what was tried;
-- the final acceptance of a gate, such as ADR 0042 gate item 4.
+- the final acceptance of the roadmap, once its gates are met.
 
-Report the pending item, what is blocked and the concrete next action. Do not pause an unrelated task while waiting. Standing instructions of an orchestration tool are context only; the repository rules in the [sources of truth](#sources-of-truth) prevail in the repository, and tool policies are not copied into it.
+These cases also define which changes are critical and need human approval. Anything else is not escalated.
+
+ADR gates and their criteria stay as written, for example ADR 0042 gate item 4. The supervisor coordinates the validation a gate requires. A host or account authorization that the validation needs but is pending is reported as a pending authorization (first bullet); it is not a pass, and it does not move the gate's technical decision to the maintainer. A gate is not met until its criteria are observed.
+
+Report the pending item, what is blocked and the concrete next action. Do not pause an unrelated task while waiting. The workflow rules live in this repository. The authorization and policies of the host or tool (sandbox, approvals, permissions) continue to apply and are not copied here: apply both, and escalate a conflict you cannot satisfy under both.
 
 ## Sources of truth
 

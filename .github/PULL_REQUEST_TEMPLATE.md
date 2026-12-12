@@ -12,7 +12,7 @@
 
 ## Verification
 
-<!-- Give the head SHA, commands, environment and observed results, including failures and skipped checks. State that hosted checks do not exist while GitHub Actions is disabled; local evidence is not a required check. Explain pending checks. -->
+<!-- Give the head SHA, commands, environment and observed results, including failures and skipped checks. List the checks the PR shows and note that none comes from Actions while it is disabled; local evidence is not a required check. Explain pending checks. -->
 
 ## Risks and context
 

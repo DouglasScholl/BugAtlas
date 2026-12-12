@@ -20,7 +20,7 @@
 
 1. Review the diff, authorship and scope. Run relevant checks and record outcomes, limitations and any pending validation.
 2. Update the task and relevant project state and ADRs. Record a handoff with changes, evidence and a concrete next action.
-3. Commit each validated functional stage on the task branch. Push the branch, open or reuse the PR, record local evidence for the head SHA and follow independent review of that exact head. Workflow, security and permission changes require human approval. You never approve or merge your own work, and local evidence never replaces a required protection. See the [merge policy](CONTRIBUTING.md#merge-policy).
+3. Commit each validated functional stage on the task branch. Push the branch, open or reuse the PR, record local evidence for the head SHA and follow independent review of that exact head. Workflow, security and permission changes need maintainer approval ([escalation](docs/agents/PROTOCOL.md#autonomy-and-escalation)). You never approve or merge your own work, and local evidence never replaces a required protection. See the [merge policy](CONTRIBUTING.md#merge-policy).
 4. After integration, the supervisor synchronizes `main`, records the integrated SHA and marks the task `DONE` ([recording the merge](CONTRIBUTING.md#recording-the-merge)). In the handoff, describe implementation, validation and integration status. Resolve ordinary failures yourself and escalate only the cases in [autonomy and escalation](docs/agents/PROTOCOL.md#autonomy-and-escalation).
 
 Use the [sources of truth](docs/agents/PROTOCOL.md#sources-of-truth) to choose where to record changes.
