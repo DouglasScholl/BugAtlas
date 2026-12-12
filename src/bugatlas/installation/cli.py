@@ -35,6 +35,11 @@ def add_lifecycle_commands(
     )
     install.add_argument("--skills-dir", type=Path, help="Agent Skills directory")
     install.add_argument(
+        "--tool-profile",
+        choices=("legacy", "routine"),
+        help="Server tool profile and matching Skills, applied together (default: legacy)",
+    )
+    install.add_argument(
         "--keep-previous",
         action="store_true",
         help="Keep a previous uv tool or guided installation",
@@ -71,6 +76,13 @@ def add_lifecycle_commands(
         help="Reinstall from an approved bundle file",
     )
 
+    profile = modules.add_parser(
+        "profile", help="Show or switch the server profile and Skills together"
+    )
+    common(profile)
+    profile.add_argument("action", choices=("show", "set"))
+    profile.add_argument("name", nargs="?", choices=("legacy", "routine"))
+
     uninstall = modules.add_parser(
         "uninstall", help="Remove BugAtlas (keeps session history)"
     )
@@ -92,6 +104,7 @@ def run_lifecycle(args: argparse.Namespace) -> int:
         codex=getattr(args, "codex", "auto"),
         skills_dir=getattr(args, "skills_dir", None),
         keep_previous=getattr(args, "keep_previous", False),
+        tool_profile=getattr(args, "tool_profile", None),
     )
     out = options.out
     code = 1
@@ -104,6 +117,8 @@ def run_lifecycle(args: argparse.Namespace) -> int:
                 code = lifecycle.rollback(options)
             else:
                 code = lifecycle.update(options, args.source, args.check)
+        elif args.module == "profile":
+            code = _profile(options, args)
         elif args.module == "repair":
             code = lifecycle.repair(options, args.source)
         else:
@@ -140,6 +155,20 @@ def run_lifecycle(args: argparse.Namespace) -> int:
         except EOFError:
             pass
     return code
+
+
+def _profile(options: lifecycle.Options, args: argparse.Namespace) -> int:
+    if args.action == "show":
+        state = lifecycle.read_state(options.root)
+        if state is None:
+            raise lifecycle.LifecycleError(
+                "BugAtlas is not installed with the installer."
+            )
+        options.out.say(f"profile: {state.get('tool_profile') or 'legacy (default)'}")
+        return 0
+    if args.name is None:
+        raise lifecycle.LifecycleError("Name the profile: legacy or routine.")
+    return lifecycle.set_profile(options, args.name)
 
 
 def _check_platform() -> None:

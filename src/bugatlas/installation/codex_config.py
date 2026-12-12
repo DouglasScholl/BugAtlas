@@ -157,10 +157,42 @@ def assess(source: str) -> Assessment:
     return Assessment("managed" if marked else "unmanaged", entry, launch, others)
 
 
+def strip_tool_profile(args: list[str]) -> list[str]:
+    """Remove every ``--tool-profile`` setting from server arguments."""
+    kept: list[str] = []
+    skip = False
+    for item in args:
+        if skip:
+            skip = False
+        elif item == "--tool-profile":
+            skip = True
+        elif not item.startswith("--tool-profile="):
+            kept.append(item)
+    return kept
+
+
+def tool_profile_of(args: list[str]) -> str | None:
+    """The ``--tool-profile`` value in server arguments, if any."""
+    for index, item in enumerate(args):
+        if item == "--tool-profile" and index + 1 < len(args):
+            return args[index + 1]
+        if item.startswith("--tool-profile="):
+            return item.split("=", 1)[1]
+    return None
+
+
 def desired_entry(
-    python: Path, current: dict[str, Any] | None, launch: Launch | None
+    python: Path,
+    current: dict[str, Any] | None,
+    launch: Launch | None,
+    tool_profile: str | None = None,
 ) -> dict[str, Any]:
-    """Build the managed entry, preserving settings and explicit overrides."""
+    """Build the managed entry, preserving settings and explicit overrides.
+
+    ``tool_profile`` is ``None`` to keep whatever the server arguments already say.
+    ``"routine"`` writes ``--tool-profile routine``; ``"legacy"`` removes the setting
+    (``legacy`` is the server default), which is also how the change is undone.
+    """
     preserved: dict[str, Any] = {}
     if current is not None:
         for key, value in current.items():
@@ -174,6 +206,10 @@ def desired_entry(
                 continue
             preserved[key] = value
     extra = list(launch.server_args) if launch is not None else []
+    if tool_profile is not None:
+        extra = strip_tool_profile(extra)
+        if tool_profile != "legacy":
+            extra += ["--tool-profile", tool_profile]
     return {
         "command": python.as_posix(),
         "args": [*MODULE_ARGS, *extra],

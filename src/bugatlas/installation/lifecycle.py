@@ -31,6 +31,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any, Self
 
+from ..skills import DEFAULT_PROFILE, PROFILES
 from . import artifacts, codex_config, system
 from .verify import VerificationError, identity, verify_runtime
 
@@ -79,6 +80,7 @@ class Options:
     codex: str = "auto"  # auto | yes | no
     skills_dir: Path | None = None
     keep_previous: bool = False
+    tool_profile: str | None = None  # None: keep the recorded profile (default legacy)
     out: Reporter = field(default_factory=Reporter)
 
 
@@ -99,6 +101,46 @@ def confirm(options: Options, question: str) -> None:
 
 # ---------------------------------------------------------------------------
 # State
+
+
+def _read_exact(path: Path) -> str:
+    """Read a configuration file without translating line endings (byte-faithful restore)."""
+    with path.open(encoding="utf-8", newline="") as stream:
+        return stream.read()
+
+
+def profile_choice(options: Options, state: dict[str, Any] | None) -> str | None:
+    """The profile to enforce, or ``None`` to leave server arguments and Skills as they are.
+
+    An installation that never chose a profile behaves exactly as before (legacy Skills,
+    server arguments untouched). Once a profile is chosen it is recorded and kept.
+    """
+    chosen = options.tool_profile or (state or {}).get("tool_profile")
+    if chosen is None:
+        return None
+    if chosen not in PROFILES:
+        raise LifecycleError(
+            f"Unknown profile {chosen!r}; choose one of {sorted(PROFILES)}."
+        )
+    return str(chosen)
+
+
+def runtime_supports_profiles(python: Path) -> bool:
+    """Whether the runtime at ``python`` knows ``--tool-profile`` and ``skills --profile``."""
+    for args, needle in (
+        (["skills", "install", "--help"], "--profile"),
+        (["mcp", "serve", "--help"], "routine"),
+    ):
+        result = subprocess.run(
+            [str(python), "-I", "-m", "bugatlas", *args],
+            capture_output=True,
+            text=True,
+            timeout=120,
+            check=False,
+        )
+        if result.returncode != 0 or needle not in result.stdout:
+            return False
+    return True
 
 
 def read_state(root: Path) -> dict[str, Any] | None:
@@ -329,7 +371,11 @@ def codex_wanted(options: Options, state: dict[str, Any] | None) -> bool:
 
 
 def plan_codex(
-    plan: Plan, options: Options, state: dict[str, Any] | None, python: Path
+    plan: Plan,
+    options: Options,
+    state: dict[str, Any] | None,
+    python: Path,
+    profile: str | None = None,
 ) -> codex_config.Assessment | None:
     path = (
         Path(state["codex_config"])
@@ -337,7 +383,7 @@ def plan_codex(
         else (system.codex_config_path())
     )
     try:
-        source = path.read_text(encoding="utf-8") if path.exists() else ""
+        source = _read_exact(path) if path.exists() else ""
     except (OSError, UnicodeDecodeError) as error:
         raise LifecycleError(
             f"Cannot read the Codex configuration {path}: {error}"
@@ -353,6 +399,12 @@ def plan_codex(
             "to install without configuring Codex."
         ) from None
     if not codex_wanted(options, state):
+        if profile == "routine":
+            raise LifecycleError(
+                "The routine profile needs the Codex entry managed by BugAtlas so the "
+                "server and the Skills stay paired; nothing was changed. Configure Codex "
+                "(--codex yes) or keep the legacy profile."
+            )
         plan.lines.append("Codex: not configured (Codex not detected or --codex no)")
         return assessment
     if assessment.state == "foreign":
@@ -361,7 +413,9 @@ def plan_codex(
             f"it. Rename or remove the entry in {path}, or run again with --codex no."
         )
     try:
-        entry = codex_config.desired_entry(python, assessment.entry, assessment.launch)
+        entry = codex_config.desired_entry(
+            python, assessment.entry, assessment.launch, profile
+        )
         after = codex_config.apply(source, entry)
     except codex_config.AmbiguousConfig as error:
         raise LifecycleError(
@@ -389,11 +443,22 @@ def plan_codex(
     for name in assessment.other_entries:
         plan.notes.append(
             f"Codex entry '{name}' also starts BugAtlas; it is left unchanged."
+            + (
+                " It keeps its own profile, so its tools may not match the Skills."
+                if profile
+                else ""
+            )
         )
     return assessment
 
 
-def plan_skills(plan: Plan, options: Options, python: Path, destination: Path) -> None:
+def plan_skills(
+    plan: Plan,
+    options: Options,
+    python: Path,
+    destination: Path,
+    profile: str | None = None,
+) -> None:
     result = subprocess.run(
         [
             str(python),
@@ -408,6 +473,7 @@ def plan_skills(plan: Plan, options: Options, python: Path, destination: Path) -
             str(destination),
             "--migrate-legacy",
             "--dry-run",
+            *(["--profile", profile] if profile else []),
         ],
         capture_output=True,
         text=True,
@@ -420,12 +486,17 @@ def plan_skills(plan: Plan, options: Options, python: Path, destination: Path) -
     actions = [
         line.split(":", 1)[0]
         for line in result.stdout.splitlines()
-        if re.match(r"^(install|update|current|migrate): ", line)
+        if re.match(r"^(install|update|current|migrate|retire): ", line)
     ]
     plan.skills_python, plan.skills_actions = python, actions
     counts = {name: actions.count(name) for name in dict.fromkeys(actions)}
     summary = ", ".join(f"{count} {name}" for name, count in counts.items())
     plan.lines.append(f"Agent Skills in {destination}: {summary or 'none'}")
+    if "retire" in counts:
+        plan.lines.append(
+            "Skills of the other profile are retired only when unmodified BugAtlas copies; "
+            "each is backed up first, and edited ones are kept"
+        )
     if "migrate" in counts:
         plan.lines.append(
             "Older unmanaged BugAtlas Skills are backed up before replacement; "
@@ -480,7 +551,9 @@ class Target:
     staged: bool  # created by this operation (remove it on failure)
 
 
-def _skills(python: Path, action: str, destination: Path) -> None:
+def _skills(
+    python: Path, action: str, destination: Path, profile: str | None = None
+) -> None:
     command = [
         str(python),
         "-I",
@@ -495,6 +568,8 @@ def _skills(python: Path, action: str, destination: Path) -> None:
     ]
     if action == "install":
         command.append("--migrate-legacy")
+        if profile:
+            command += ["--profile", profile]
     result = subprocess.run(
         command, capture_output=True, text=True, timeout=300, check=False
     )
@@ -526,7 +601,11 @@ def _bundled_skill_names(python: Path) -> list[str]:
 
 def _snapshot_skills(root: Path, python: Path, destination: Path) -> Callable[[], None]:
     """Copy the BugAtlas Skill directories so a failed activation restores them exactly."""
-    names = _bundled_skill_names(python)
+    # Every Skill of every profile, so a profile change restores what it retired.
+    names = sorted(
+        set(_bundled_skill_names(python))
+        | {name for members in PROFILES.values() for name in members}
+    )
     backup = Path(tempfile.mkdtemp(prefix=".skills-backup-", dir=root))
     existed = []
     for name in names:
@@ -554,8 +633,101 @@ def _backup(root: Path, path: Path, data: str) -> Path:
     backups.mkdir(parents=True, exist_ok=True)
     stamp = datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ")
     target = backups / f"codex-config-{stamp}-{os.getpid()}.toml"
-    target.write_text(data, encoding="utf-8")
+    target.write_bytes(data.encode("utf-8"))
     return target
+
+
+_SERVER_PROBE = """
+import sys, tempfile
+from pathlib import Path
+from bugatlas.mcp_server import ServerConfig, create_server
+profile = sys.argv[1]
+with tempfile.TemporaryDirectory() as raw:
+    base = Path(raw)
+    app = create_server(ServerConfig(
+        index=base / "k.db", session_store=base / "s.db", offer_store=base / "o.db",
+        telemetry_store=base / "t.db", tool_profile=profile))
+    print(" ".join(sorted(tool.name for tool in app._tool_manager.list_tools())))
+"""
+
+
+def verify_profile_pair(
+    python: Path,
+    profile: str,
+    destination: Path,
+    codex_path: Path | None,
+    skills_python: Path,
+) -> None:
+    """Prove that the server, its Codex arguments and the Skills agree on ``profile``."""
+    probe = subprocess.run(
+        [str(python), "-I", "-c", _SERVER_PROBE, profile],
+        capture_output=True,
+        text=True,
+        timeout=180,
+        check=False,
+    )
+    tools = set(probe.stdout.split())
+    expected_tools = 5 if profile == "routine" else 26
+    if probe.returncode != 0 or len(tools) != expected_tools:
+        raise VerificationError(
+            f"the server does not publish the {profile} tools "
+            f"({len(tools)} found, {expected_tools} expected)"
+        )
+    if profile == "routine" and "explore_next" not in tools:
+        raise VerificationError("the routine server lacks its exploration tools")
+    check = subprocess.run(
+        [
+            str(skills_python),
+            "-I",
+            "-m",
+            "bugatlas",
+            "skills",
+            "install",
+            "--client",
+            "codex",
+            "--destination",
+            str(destination),
+            "--migrate-legacy",
+            "--dry-run",
+            "--profile",
+            profile,
+        ],
+        capture_output=True,
+        text=True,
+        timeout=120,
+        check=False,
+    )
+    pending = [
+        line
+        for line in check.stdout.splitlines()
+        if re.match(r"^(install|update|migrate|retire|remove): ", line)
+    ]
+    kept = [line for line in check.stdout.splitlines() if line.startswith("kept: ")]
+    if check.returncode != 0 or pending:
+        raise VerificationError(f"the Skills do not match the {profile} profile")
+    own = set(PROFILES[profile])
+    present = {path.name for path in destination.iterdir() if path.is_dir()}
+    if not own <= present:
+        raise VerificationError(f"the {profile} Skills are not all installed")
+    other_leftovers = sorted(
+        name
+        for key, members in PROFILES.items()
+        if key != profile
+        for name in members
+        if name in present
+    )
+    if other_leftovers and not kept:
+        raise VerificationError(
+            f"Skills of another profile remain without being kept as edited: {other_leftovers}"
+        )
+    if codex_path is not None:
+        assessment = codex_config.assess(_read_exact(codex_path))
+        args = assessment.launch.server_args if assessment.launch else []
+        configured = codex_config.tool_profile_of(args) or DEFAULT_PROFILE
+        if configured != profile:
+            raise VerificationError(
+                f"the Codex entry starts the {configured} profile, not {profile}"
+            )
 
 
 def activate(
@@ -563,8 +735,16 @@ def activate(
     plan: Plan,
     target: Target,
     state: dict[str, Any] | None,
+    profile: str | None = None,
+    skills_python: Path | None = None,
 ) -> dict[str, Any]:
-    """Make ``target`` active. Every step is undone if a later step fails."""
+    """Make ``target`` active. Every step is undone if a later step fails.
+
+    With ``profile`` the Skills, the Codex server arguments and the installation record
+    change together and are verified as a pair; any failure restores all three.
+    ``skills_python`` selects the runtime that manages the Skills (a rollback to a runtime
+    that predates profiles uses the current one to retire the routine Skills).
+    """
     root, out = options.root, options.out
     undo: list[tuple[str, Callable[[], None]]] = []
     destination = (
@@ -577,7 +757,10 @@ def activate(
     try:
         restore_skills = _snapshot_skills(root, new_python, destination)
         undo.append(("restore the previous Agent Skills", restore_skills))
-        _skills(new_python, "install", destination)
+        if profile is None:
+            _skills(skills_python or new_python, "install", destination)
+        else:
+            _skills(skills_python or new_python, "install", destination, profile)
         out.say(f"Agent Skills updated in {destination}")
 
         previous_state = (
@@ -603,6 +786,9 @@ def activate(
                 else (state or {}).get("previous_version")
             ),
             "skills_dir": str(destination),
+            "tool_profile": profile
+            if profile is not None
+            else (state or {}).get("tool_profile"),
             "codex_config": str(plan.codex_path)
             if plan.codex_after is not None
             else ((state or {}).get("codex_config")),
@@ -630,11 +816,7 @@ def activate(
 
         if plan.codex_changes:
             assert plan.codex_path is not None and plan.codex_after is not None
-            current = (
-                plan.codex_path.read_text(encoding="utf-8")
-                if plan.codex_path.exists()
-                else ""
-            )
+            current = _read_exact(plan.codex_path) if plan.codex_path.exists() else ""
             if current != (plan.codex_before or ""):
                 raise LifecycleError(
                     f"{plan.codex_path} changed while BugAtlas was installing. Retry."
@@ -644,14 +826,14 @@ def activate(
             before, path = plan.codex_before or "", plan.codex_path
 
             def restore_codex() -> None:
-                if path.read_text(encoding="utf-8") == plan.codex_after:
+                if _read_exact(path) == plan.codex_after:
                     if before:
                         system.write_atomic(path, before.encode("utf-8"))
                     else:
                         path.unlink()
 
             undo.append(("restore the Codex configuration", restore_codex))
-            if path.read_text(encoding="utf-8") != plan.codex_after:
+            if _read_exact(path) != plan.codex_after:
                 raise LifecycleError("The Codex configuration did not save correctly.")
             out.say(
                 f"Codex configuration updated: {path}"
@@ -661,6 +843,15 @@ def activate(
         found = identity(new_python)
         if found.get("source_commit") != target.source_commit:
             raise VerificationError("the active runtime reports a different revision")
+        if profile is not None:
+            verify_profile_pair(
+                new_python,
+                profile,
+                destination,
+                plan.codex_path if plan.codex_after is not None else None,
+                skills_python or new_python,
+            )
+            out.say(f"Profile verified: server and Skills are paired ({profile})")
         if _launcher_identity(root) != target.source_commit:
             raise VerificationError(
                 "the command-line launcher does not start this version"
@@ -860,7 +1051,22 @@ def deploy(
     """Install or update from a verified bundle (the installers call this)."""
     root, out = options.root, options.out
     state = read_state(root)
-    if state and state["source_commit"] == bundle.source_commit and not force:
+    profile = profile_choice(options, state)
+    if profile is not None and not runtime_supports_profiles(bundle.python_executable):
+        raise LifecycleError(
+            f"This release does not support the {profile} profile; nothing was changed."
+        )
+    profile_changed = bool(
+        state
+        and options.tool_profile
+        and options.tool_profile != state.get("tool_profile", DEFAULT_PROFILE)
+    )
+    if (
+        state
+        and state["source_commit"] == bundle.source_commit
+        and not force
+        and not profile_changed
+    ):
         active = slot_dir(root, state["slot"])
         try:
             verify_runtime(
@@ -888,13 +1094,17 @@ def deploy(
             "it stays available for `bugatlas update --rollback`"
         )
     plan.lines.append(f"Install location: {root}")
-    assessment = plan_codex(plan, options, state, system.slot_python(future))
+    assessment = plan_codex(plan, options, state, system.slot_python(future), profile)
     destination = (
         Path(state["skills_dir"])
         if state
         else (options.skills_dir or system.default_skills_dir())
     )
-    plan_skills(plan, options, bundle.python_executable, destination)
+    plan_skills(plan, options, bundle.python_executable, destination, profile)
+    if profile is not None:
+        plan.lines.append(
+            f"Profile: {profile} (server arguments and Skills change together)"
+        )
     if not state:
         plan.previous = detect_previous(root, assessment)
         for previous in plan.previous:
@@ -937,9 +1147,10 @@ def deploy(
                 system.slot_python(target.path),
                 assessment.entry if assessment else None,
                 assessment.launch if assessment else None,
+                profile,
             )
             plan.codex_after = codex_config.apply(plan.codex_before or "", entry)
-        new_state = activate(options, plan, target, state)
+        new_state = activate(options, plan, target, state, profile)
         remove_previous(options, plan)
         link_launcher(options, new_state)
         write_state(root, new_state)
@@ -1094,6 +1305,58 @@ def _database_schema(path: str) -> int | None:
         return None
 
 
+def set_profile(options: Options, profile: str) -> int:
+    """Switch the installed server profile and Skills together, or leave both unchanged."""
+    root, out = options.root, options.out
+    state = read_state(root)
+    if state is None:
+        raise LifecycleError(
+            "BugAtlas is not installed with the BugAtlas installer; there is nothing to switch."
+        )
+    if profile not in PROFILES:
+        raise LifecycleError(
+            f"Unknown profile {profile!r}; choose one of {sorted(PROFILES)}."
+        )
+    options.tool_profile = profile
+    active = slot_dir(root, state["slot"])
+    python = system.slot_python(active)
+    if profile != DEFAULT_PROFILE and not runtime_supports_profiles(python):
+        raise LifecycleError(
+            f"The installed version does not support the {profile} profile. Update first."
+        )
+    try:
+        found = identity(python)
+        if found.get("source_commit") != state["source_commit"]:
+            raise VerificationError("unexpected revision")
+    except VerificationError as error:
+        raise LifecycleError(
+            f"The active version is damaged ({error}); run `bugatlas repair` first."
+        ) from None
+    current = state.get("tool_profile", DEFAULT_PROFILE)
+    plan = Plan(f"Switch the BugAtlas profile {current} -> {profile}")
+    plan_codex(plan, options, state, python, profile)
+    plan_skills(plan, options, python, Path(state["skills_dir"]), profile)
+    plan.lines.append(
+        "Rollback: `bugatlas profile set legacy` restores the server arguments and the "
+        "Skills together; a failed switch restores them automatically"
+    )
+    plan.show(out)
+    confirm(options, "Switch profile?")
+    with Lock(root, out):
+        target = Target(
+            state["slot"],
+            active,
+            str(found["version"]),
+            str(found["source_commit"]),
+            state.get("repository", ""),
+            False,
+        )
+        new_state = activate(options, plan, target, state, profile)
+        write_state(root, new_state)
+    out.say(f"Profile is now {profile}. Restart Codex (quit it completely) to load it.")
+    return 0
+
+
 def rollback(options: Options) -> int:
     root, out = options.root, options.out
     state = read_state(root)
@@ -1111,8 +1374,22 @@ def rollback(options: Options) -> int:
         f"Roll back BugAtlas {state['version']} -> {found.get('version')} "
         f"(revision {str(found.get('source_commit'))[:12]})"
     )
-    assessment = plan_codex(plan, options, state, python)
-    plan_skills(plan, options, python, Path(state["skills_dir"]))
+    profile = profile_choice(options, state)
+    skills_python: Path | None = None
+    if profile is not None and not runtime_supports_profiles(python):
+        # The previous release predates profiles. Return the server arguments and the
+        # Skills to legacy together (using the current runtime for the Skills) so an
+        # unsupported pair is never left behind.
+        plan.notes.append(
+            f"The previous version does not support the {profile} profile; the server "
+            "and the Skills return to legacy together."
+        )
+        profile = "legacy"
+        skills_python = system.slot_python(slot_dir(root, state["slot"]))
+    assessment = plan_codex(plan, options, state, python, profile)
+    plan_skills(
+        plan, options, skills_python or python, Path(state["skills_dir"]), profile
+    )
     store = session_store(python, assessment.entry if assessment else None)
     database, supported = _database_schema(store), _schema_of(python)
     if database is not None and supported is not None and database > supported:
@@ -1133,7 +1410,7 @@ def rollback(options: Options) -> int:
             state.get("repository", ""),
             False,
         )
-        new_state = activate(options, plan, target, state)
+        new_state = activate(options, plan, target, state, profile, skills_python)
         write_state(root, new_state)
     out.say(f"Rolled back to BugAtlas {target.version}. Restart Codex to use it.")
     return 0
@@ -1198,19 +1475,23 @@ def repair(options: Options, source: Path | None = None) -> int:
         if state != before:
             repaired.append("launcher on PATH")
         plan = Plan("Repair")
+        profile = profile_choice(options, state)
         try:
-            plan_skills(plan, options, python, Path(state["skills_dir"]))
+            plan_skills(plan, options, python, Path(state["skills_dir"]), profile)
             if any(
-                action in {"install", "update", "migrate"}
+                action in {"install", "update", "migrate", "retire"}
                 for action in plan.skills_actions
             ):
-                _skills(python, "install", Path(state["skills_dir"]))
+                if profile is None:
+                    _skills(python, "install", Path(state["skills_dir"]))
+                else:
+                    _skills(python, "install", Path(state["skills_dir"]), profile)
                 repaired.append("Agent Skills")
         except LifecycleError as error:
             manual.append(str(error))
         if state.get("codex_config"):
             try:
-                plan_codex(plan, options, state, python)
+                plan_codex(plan, options, state, python, profile)
                 if plan.codex_changes:
                     assert plan.codex_path and plan.codex_after is not None
                     plan.show(out)
@@ -1219,9 +1500,7 @@ def repair(options: Options, source: Path | None = None) -> int:
                         "Restore the BugAtlas entry in the Codex configuration?",
                     )
                     current = (
-                        plan.codex_path.read_text(encoding="utf-8")
-                        if plan.codex_path.exists()
-                        else ""
+                        _read_exact(plan.codex_path) if plan.codex_path.exists() else ""
                     )
                     if current:
                         _backup(root, plan.codex_path, current)
@@ -1278,7 +1557,7 @@ def uninstall(options: Options, from_windows_uninstaller: bool = False) -> int:
     python = system.slot_python(slot_dir(root, state["slot"])) if state else None
     if state and state.get("codex_config"):
         path = Path(state["codex_config"])
-        source = path.read_text(encoding="utf-8") if path.exists() else ""
+        source = _read_exact(path) if path.exists() else ""
         try:
             assessment = codex_config.assess(source)
             if assessment.state == "managed":

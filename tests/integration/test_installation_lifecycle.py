@@ -77,7 +77,7 @@ def test_failed_activation_restores_skills_state_and_codex(
     (skills / "unrelated").mkdir()
     (skills / "unrelated" / "SKILL.md").write_text("mine")
     before = (
-        config.read_text(),
+        lifecycle._read_exact(config),
         (root / "installation.json").read_bytes(),
         (root / "active").read_bytes(),
     )
@@ -101,7 +101,7 @@ def test_failed_activation_restores_skills_state_and_codex(
         lifecycle.activate(options, plan, target, state)
 
     assert (
-        config.read_text(),
+        lifecycle._read_exact(config),
         (root / "installation.json").read_bytes(),
         (root / "active").read_bytes(),
     ) == before
@@ -267,7 +267,7 @@ def test_partial_state_write_is_rolled_back(installed, monkeypatch) -> None:
     root, _skills, config, state, _calls = installed
     monkeypatch.setattr(lifecycle, "_bundled_skill_names", lambda _python: [])
     before = (
-        config.read_text(),
+        lifecycle._read_exact(config),
         (root / "installation.json").read_bytes(),
         (root / "active").read_bytes(),
     )
@@ -290,7 +290,7 @@ def test_partial_state_write_is_rolled_back(installed, monkeypatch) -> None:
         lifecycle.activate(lifecycle.Options(root=root, yes=True), plan, target, state)
 
     assert (
-        config.read_text(),
+        lifecycle._read_exact(config),
         (root / "installation.json").read_bytes(),
         (root / "active").read_bytes(),
     ) == before

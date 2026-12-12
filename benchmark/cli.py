@@ -8,6 +8,7 @@ import hashlib
 import json
 import os
 import shutil
+import subprocess
 import sys
 import tempfile
 from pathlib import Path
@@ -28,6 +29,35 @@ from .evaluator import (
 )
 from .schedule import generate_schedule
 from .validate import validate_bundle, validate_contract
+
+
+def restrict_to_owner(directory: Path) -> None:
+    """Make ``directory`` and everything created inside it private to the current user.
+
+    POSIX relies on the 0o700/0o600 modes. Windows ignores those modes, so the directory
+    gets a protected (non-inherited) ACL that grants only the current user, inherited by
+    new children. It fails closed: if the ACL cannot be applied the store is not created.
+    """
+    if os.name != "nt":
+        directory.chmod(0o700)
+        return
+    who = subprocess.run(
+        ["whoami", "/user", "/fo", "csv", "/nh"],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    sid = who.stdout.strip().split(",")[-1].strip().strip('"')
+    if who.returncode != 0 or not sid.startswith("S-1-"):
+        raise OSError("cannot determine the current user to restrict the store")
+    done = subprocess.run(
+        ["icacls", str(directory), "/inheritance:r", "/grant:r", f"*{sid}:(OI)(CI)F"],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    if done.returncode != 0:
+        raise OSError("cannot restrict the collection store to the current user")
 
 
 def _read(path: Path) -> dict[str, Any]:
@@ -159,6 +189,7 @@ def collect(
         tempfile.mkdtemp(prefix=f".{target.name}.staging-", dir=target.parent)
     )
     try:
+        restrict_to_owner(staging)
         _collect_into(bundle, staging, reviews)
         if target.exists():
             raise FileExistsError(f"collection store already exists: {target}")
