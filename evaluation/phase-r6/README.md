@@ -1,22 +1,23 @@
 # R6 — integrated validation (fictional data, local)
 
-Code under test: `da4390433f2b248c3b04ff65d980b5b16c1ed5c0` (base `fe1e6b5`, R5 merged by #58). Later
-commits on the R6 branch change only the validator script's result handling, documentation and
-the evidence files here. Windows 11 / CPython 3.12.0 and WSL2 Ubuntu / CPython 3.14.4. No agent
+Code under test: `ada905405426bef241df7ccf9440fe5ffbaed5e5` (base `fe1e6b5`, R5 merged by #58). Later
+commits change only documentation and evidence files. The full suites ran on `cc342f8` (identical code; `ada9054`
+renames an unused test variable and its test, Ruff, format and mypy were re-run). The Linux installer end to end was not run (no
+Linux bundle: building one needs uv inside WSL). Windows 11 / CPython 3.12.0 and WSL2 Ubuntu / CPython 3.14.4. No agent
 turn ran; no account, credential, credit, global install or user configuration was used or changed.
 
 ## What was run
 
 | Check | Windows | Linux (WSL) |
 | --- | --- | --- |
-| Full suite | 678 passed, 11 skipped, 0 failed (533 s) | 689 passed, 0 skipped (352 s) |
+| Full suite | 687 passed, 11 skipped, 0 failed (643 s) | 698 passed, 0 skipped (418 s) |
 | Ruff check / format / mypy strict | pass / pass / pass | pass / pass / pass |
 | Catalog, Skill (8), package-resource, case-collision, R5 budget validators | pass | suite covers them |
 | `validate_r6.py` against the wheel built **by SHA** and installed in a clean venv | 56/56 | 56/56 |
 | Real Codex host (`codex app-server` 0.177.3) | 4 profile/Skill combinations | not available |
 
 The 11 Windows skips are environmental and unchanged: symlinks need a privilege (4), a POSIX fake
-`gh` script (7). They run on Linux (689 total). Windows `validate-template.py` reports CRLF working
+`gh` script (7). They run on Linux (698 total). Windows `validate-template.py` reports CRLF working
 copy files (autocrlf), not repository content; it was not used as evidence.
 
 ## Windows defects fixed (all six baseline failures)
@@ -58,7 +59,7 @@ this release reads, continues and records, and the previous release reads and fi
 | full | routine | 2 | 26 | `full` / `routine-2` |
 | full | legacy | 6 | 26 | `full` / `routine-2` |
 
-All report `source_revision = da43904…`. Limits: no model turn, so activation by an agent and
+All report `source_revision = ada9054…`. Limits: no model turn, so activation by an agent and
 usability are unproven; the host also loads the real user-scope `~/.agents/skills`, which cannot
 be redirected on Windows (listed as `user` scope and untouched); Claude Code and Codex Desktop GUI
 were not exercised.

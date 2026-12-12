@@ -1,4 +1,3 @@
-678 passed, 11 skipped in 533.41s (0:08:53)
-exit=0
-689 passed in 352.38s (0:05:52)
-exit=0
+Windows (HEAD cc342f8): 687 passed, 11 skipped, exit 0 (643 s)
+Linux WSL py3.14.4 (HEAD cc342f8): 698 passed, exit 0 (418 s)
+Later commit ada9054 changed only an unused variable name in one test (that test, ruff, format and mypy re-run).

@@ -6,19 +6,19 @@
       "server_name": "BugAtlas",
       "tool_list_bytes": 278256,
       "contract": "legacy-1",
-      "source_revision": "da4390433f2b248c3b04ff65d980b5b16c1ed5c0"
+      "source_revision": "ada905405426bef241df7ccf9440fe5ffbaed5e5"
     },
     "full": {
       "server_name": "BugAtlas",
       "tool_list_bytes": 189453,
       "contract": "routine-2",
-      "source_revision": "da4390433f2b248c3b04ff65d980b5b16c1ed5c0"
+      "source_revision": "ada905405426bef241df7ccf9440fe5ffbaed5e5"
     },
     "routine": {
       "server_name": "BugAtlas",
       "tool_list_bytes": 16095,
       "contract": "routine-2",
-      "source_revision": "da4390433f2b248c3b04ff65d980b5b16c1ed5c0"
+      "source_revision": "ada905405426bef241df7ccf9440fe5ffbaed5e5"
     }
   },
   "lifecycle": {
@@ -28,11 +28,11 @@
   },
   "skills": {
     "backups": [
-      "1797088101736922403",
-      "1797088103794046284",
-      "1797088104740434169",
-      "1797088105694119823",
-      "1797088106636885655"
+      "1797098100638207655",
+      "1797098102377873065",
+      "1797098103249812219",
+      "1797098104127196505",
+      "1797098104998043143"
     ]
   },
   "checks": [
@@ -44,7 +44,7 @@
     {
       "check": "profile/legacy/source-revision",
       "ok": true,
-      "detail": "da4390433f2b248c3b04ff65d980b5b16c1ed5c0"
+      "detail": "ada905405426bef241df7ccf9440fe5ffbaed5e5"
     },
     {
       "check": "profile/legacy/reports-its-profile",
@@ -62,7 +62,7 @@
     {
       "check": "profile/full/source-revision",
       "ok": true,
-      "detail": "da4390433f2b248c3b04ff65d980b5b16c1ed5c0"
+      "detail": "ada905405426bef241df7ccf9440fe5ffbaed5e5"
     },
     {
       "check": "profile/full/reports-its-profile",
@@ -91,7 +91,7 @@
     {
       "check": "profile/routine/source-revision",
       "ok": true,
-      "detail": "da4390433f2b248c3b04ff65d980b5b16c1ed5c0"
+      "detail": "ada905405426bef241df7ccf9440fe5ffbaed5e5"
     },
     {
       "check": "profile/routine/reports-its-profile",
@@ -160,7 +160,7 @@
       "detail": [
         {
           "candidate": "HYP-249808ea82e9d3211c605908",
-          "investigation": "INV-dd22a2d1ba60478293724411760319ac",
+          "investigation": "INV-3170409d7d244c43bb32392f82243bb6",
           "attempt": 1,
           "outcome": "suspected_defect",
           "evidence": "missing",
@@ -259,7 +259,7 @@
     {
       "check": "persistence/full-checkpoint-reads-routine-session",
       "ok": true,
-      "detail": "{\"session\":{\"id\":\"SES-ec14f013b92fb4e2896370ee6b626da8\",\"revision\":13,\"context_revision\":1,\"status\":\"completed\",\"objective\":\"Explore invoice filtering and totals\",\"updated_at\":\"2026-12-12T15:07:39.333"
+      "detail": "{\"session\":{\"id\":\"SES-ec14f013b92fb4e2896370ee6b626da8\",\"revision\":13,\"context_revision\":1,\"status\":\"completed\",\"objective\":\"Explore invoice filtering and totals\",\"updated_at\":\"2026-12-12T17:54:20.257"
     },
     {
       "check": "authorization/full-pairs-exact-no-cross-product",
@@ -391,7 +391,7 @@
     {
       "check": "migration/new-full-reads-previous-session",
       "ok": true,
-      "detail": "{\"session\":{\"id\":\"SES-ec14f013b92fb4e2896370ee6b626da8\",\"revision\":3,\"context_revision\":1,\"status\":\"active\",\"objective\":\"Explore invoice filtering and totals\",\"updated_at\":\"2026-12-12T15:08:08.910819Z"
+      "detail": "{\"session\":{\"id\":\"SES-ec14f013b92fb4e2896370ee6b626da8\",\"revision\":3,\"context_revision\":1,\"status\":\"active\",\"objective\":\"Explore invoice filtering and totals\",\"updated_at\":\"2026-12-12T17:54:48.478325Z"
     },
     {
       "check": "migration/new-legacy-reads-previous-session",
@@ -406,7 +406,7 @@
     {
       "check": "migration/new-release-records-on-previous-session",
       "ok": true,
-      "detail": "{\"revision\":6,\"recorded\":[{\"candidate\":\"HYP-249808ea82e9d3211c605908\",\"investigation\":\"INV-31a9a8786d6f42fd8f28040775604014\",\"attempt\":1,\"outcome\":\"passed\",\"evidence\":\"missing\"}]}"
+      "detail": "{\"revision\":6,\"recorded\":[{\"candidate\":\"HYP-249808ea82e9d3211c605908\",\"investigation\":\"INV-6926c9db597a407b832edbc7ed27f68e\",\"attempt\":1,\"outcome\":\"passed\",\"evidence\":\"missing\"}]}"
     },
     {
       "check": "rollback/previous-release-reads-upgraded-session",
@@ -458,7 +458,7 @@
     {
       "check": "skills/install-legacy",
       "ok": true,
-      "detail": "install: /tmp/bugatlas-r6-n0gy6opz/skills/bug-reporting\ninstall: /tmp/bugatlas-r6-n0gy6opz/skills/context-analysis\ninstall: /tmp/bugatlas-r6-n0gy6opz/skills/edge-case-analysis\ninstall: /tmp/bugatlas-r6-n0gy6opz/skills/exploratory-testing\nResolved skills destination: /tmp/bugatlas-r6-n0gy6opz/skills\n"
+      "detail": "install: /tmp/bugatlas-r6-yzgknnwb/skills/bug-reporting\ninstall: /tmp/bugatlas-r6-yzgknnwb/skills/context-analysis\ninstall: /tmp/bugatlas-r6-yzgknnwb/skills/edge-case-analysis\ninstall: /tmp/bugatlas-r6-yzgknnwb/skills/exploratory-testing\nResolved skills destination: /tmp/bugatlas-r6-yzgknnwb/skills\n"
     },
     {
       "check": "skills/legacy-installs-six",
@@ -475,7 +475,7 @@
     {
       "check": "skills/migrate-to-routine",
       "ok": true,
-      "detail": "up: /tmp/bugatlas-r6-n0gy6opz/skills.bugatlas-backups/1797088101736922403/context-analysis\nlegacy backup: /tmp/bugatlas-r6-n0gy6opz/skills.bugatlas-backups/1797088101736922403/edge-case-analysis\nlegacy backup: /tmp/bugatlas-r6-n0gy6opz/skills.bugatlas-backups/1797088101736922403/exploratory-testing\n"
+      "detail": "up: /tmp/bugatlas-r6-yzgknnwb/skills.bugatlas-backups/1797098100638207655/context-analysis\nlegacy backup: /tmp/bugatlas-r6-yzgknnwb/skills.bugatlas-backups/1797098100638207655/edge-case-analysis\nlegacy backup: /tmp/bugatlas-r6-yzgknnwb/skills.bugatlas-backups/1797098100638207655/exploratory-testing\n"
     },
     {
       "check": "skills/routine-set-exact",
@@ -510,7 +510,7 @@
     {
       "check": "skills/locally-edited-skill-is-kept",
       "ok": true,
-      "detail": "ups/1797088105694119823/bugatlas-routine)\nkept: /tmp/bugatlas-r6-n0gy6opz/skills/qa-exploration (not an unmodified BugAtlas-owned copy)\nResolved skills destination: /tmp/bugatlas-r6-n0gy6opz/skills\nlegacy backup: /tmp/bugatlas-r6-n0gy6opz/skills.bugatlas-backups/1797088105694119823/bugatlas-routine\n"
+      "detail": "ups/1797098104127196505/bugatlas-routine)\nkept: /tmp/bugatlas-r6-yzgknnwb/skills/qa-exploration (not an unmodified BugAtlas-owned copy)\nResolved skills destination: /tmp/bugatlas-r6-yzgknnwb/skills\nlegacy backup: /tmp/bugatlas-r6-yzgknnwb/skills.bugatlas-backups/1797098104127196505/bugatlas-routine\n"
     },
     {
       "check": "skills/unrelated-directory-untouched",

@@ -58,7 +58,7 @@
     "update_session_context"
   ],
   "catalog_via_host": {
-    "source_revision": "da4390433f2b248c3b04ff65d980b5b16c1ed5c0",
+    "source_revision": "ada905405426bef241df7ccf9440fe5ffbaed5e5",
     "tool_profile": "legacy",
     "contract": "legacy-1"
   }
