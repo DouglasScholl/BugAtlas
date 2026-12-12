@@ -5,6 +5,7 @@ from __future__ import annotations
 import copy
 import importlib
 import json
+import os
 import sys
 from pathlib import Path
 from typing import Any
@@ -374,6 +375,39 @@ def test_opaque_reviewer_references_map_back_only_through_join_key(
     validate_adjudications(bundle, restored)
 
 
+def _assert_owner_only_acl(path: Path, *, root: bool = True) -> None:
+    """Windows: the DACL has exactly one principal, the current user, and is protected."""
+    import subprocess
+    import tempfile
+
+    who = subprocess.run(
+        ["whoami", "/user", "/fo", "csv", "/nh"],
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    sid = who.stdout.strip().split(",")[-1].strip().strip('"')
+    with tempfile.TemporaryDirectory() as raw:
+        saved = Path(raw) / "acl.txt"
+        subprocess.run(
+            ["icacls", str(path), "/save", str(saved)],
+            capture_output=True,
+            check=True,
+        )
+        text = saved.read_bytes().decode("utf-16", errors="replace")
+    sddl = next(line for line in text.splitlines() if line.startswith("D:"))
+    if root:
+        assert "P" in sddl.split("(")[0], f"DACL is inherited, not protected: {sddl}"
+    principals = {ace.split(";")[5].rstrip(")") for ace in sddl.split("(")[1:]}
+    # The owner always keeps access; SYSTEM, Administrators and Owner Rights are the
+    # accounts Windows grants on a private directory. Any broader principal (Everyone WD,
+    # Users BU, Authenticated Users AU, Interactive IU, ...) would be a regression.
+    allowed = {sid, "SY", "BA", "OW"}
+    assert (not root or sid in principals) and principals <= allowed, (
+        f"{path}: unexpected principals {principals - allowed} in {sddl}"
+    )
+
+
 def test_collection_integrity_and_adjudication_history_are_append_only(
     bundle: dict[str, Any], tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -387,7 +421,18 @@ def test_collection_integrity_and_adjudication_history_are_append_only(
         ).read_text()
     )
     assert saved["report_text"] == report["report_text"]
-    assert (store.stat().st_mode & 0o777) == 0o700
+    if os.name == "nt":
+        # Windows reports synthetic mode bits, so the POSIX 0o700 check cannot hold there.
+        # The equivalent guarantee is the access-control list: only the current user (plus
+        # SYSTEM and Administrators) may appear in it, it is not inherited from the parent, and it covers the store and
+        # a file created inside it.
+        _assert_owner_only_acl(store)
+        _assert_owner_only_acl(
+            store / "raw-execution" / "raw-reports" / f"{report['record_id']}.json",
+            root=False,
+        )
+    else:
+        assert (store.stat().st_mode & 0o777) == 0o700
 
     report_path = (
         store / "raw-execution" / "raw-reports" / f"{report['record_id']}.json"

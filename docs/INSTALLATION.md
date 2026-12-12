@@ -76,6 +76,28 @@ version you had before the last update, run `bugatlas update --rollback`. Rollba
 refused if your session database was already upgraded beyond what the older version can
 read, so no sessions are lost.
 
+## Choosing the server profile and Skills
+
+The installed server and Skills are a pair: the `legacy` Skills call the 26-tool server, and the
+`routine` Skills (`qa-exploration`, `bugatlas-routine`) call the five-tool `routine-2` server.
+Mixed pairs are unsupported. `legacy` stays the default.
+
+```text
+bugatlas install --bundle <file> --tool-profile routine   # new install, routine pair
+bugatlas profile show
+bugatlas profile set routine                              # switch an existing installation
+bugatlas profile set legacy                               # rollback
+```
+
+A switch changes the Codex server arguments (`--tool-profile routine`), the Skills and the
+installation record together, then verifies that the server publishes the profile's tools, the
+Skills match and the Codex entry agrees. Any failure restores all three. Retired Skills are copied to
+`<skills>.bugatlas-backups/`; edited, extended, symlinked or unrelated Skill directories are kept.
+`routine` requires the Codex entry to be managed by the installer; other clients that start BugAtlas
+keep their own arguments and must be pointed at the same profile by you. `bugatlas update --rollback`
+to a release that predates profiles returns the server and the Skills to `legacy` together.
+Restart Codex afterwards.
+
 ## Repairing and checking
 
 ```sh

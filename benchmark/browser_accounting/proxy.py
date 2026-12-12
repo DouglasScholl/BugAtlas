@@ -46,6 +46,10 @@ SAFE_TOOLS = frozenset(
 )
 
 
+# Time a child that closed its pipes is given to exit on its own before termination.
+CHILD_EXIT_GRACE_SECONDS = 5.0
+
+
 def _safe_tool(value: object) -> str:
     if isinstance(value, str) and value in SAFE_TOOLS:
         return value
@@ -345,7 +349,16 @@ class Proxy:
             upstream.cancel()
         await asyncio.gather(upstream, downstream, return_exceptions=True)
         if self.child.returncode is None:
-            self.child.terminate()
+            # Both pipes can close before the event loop has observed the exit
+            # (notably on Windows). Give a child that is already finishing time to
+            # report its real status; terminating it would replace that status
+            # with the platform's termination code.
+            try:
+                await asyncio.wait_for(
+                    self.child.wait(), timeout=CHILD_EXIT_GRACE_SECONDS
+                )
+            except TimeoutError:
+                self.child.terminate()
         await self.child.wait()
         return 2 if self.log.failed else int(self.child.returncode or 0)
 

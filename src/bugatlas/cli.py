@@ -87,7 +87,7 @@ def main(argv: list[str] | None = None) -> int:
     add_lifecycle_commands(modules)
     args = parser.parse_args(argv)
 
-    if args.module in {"install", "update", "repair", "uninstall"}:
+    if args.module in {"install", "update", "repair", "uninstall", "profile"}:
         return run_lifecycle(args)
     if args.module == "version":
         return run_version(args)

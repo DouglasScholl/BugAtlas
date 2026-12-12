@@ -1,0 +1,153 @@
+{
+  "platform": "win32",
+  "checks": [
+    {
+      "check": "install/routine-exit-0",
+      "ok": true,
+      "detail": "as-r6-e2e-ajm4h45d\\home\\.codex\\config.toml (backup first)\n  - Agent Skills in <temp>\\bugatlas-r6-e2e-ajm4h45d\\home\\project\\.agents\\skills: 2 install\n  - Profile: routine (server arguments and Skills change together)\n  - Command: <temp>\\bugatlas-r6-e2e-ajm4h45d\\home\\AppData\\Local\\Programs\\BugAtlas\\bin\\bugatlas.cmd\n  - Session history is preserved: <temp>\\bugatlas-r6-e2e-ajm4h45d\\home\\AppData\\Local\\BugAtlas\\sessions.sqlite3\nProceed? yes (--yes)\nPreparing the new version...\nVerifying the new version (temporary storage; your sessions are not opened)...\nVerified: 0.1.0.dev0 at ca77b8187246; doctor passed; MCP STDIO listed 26 tools\nAgent Skills updated in <temp>\\bugatlas-r6-e2e-ajm4h45d\\home\\project\\.agents\\skills\nCodex configuration updated: <temp>\\bugatlas-r6-e2e-ajm4h45d\\home\\.codex\\config.toml (backup: <temp>\\bugatlas-r6-e2e-ajm4h45d\\home\\AppData\\Local\\Programs\\BugAtlas\\backups\\codex-config-20261212T180332Z-20612.toml)\nProfile verified: server and Skills are paired (routine)\nAdded <temp>\\bugatlas-r6-e2e-ajm4h45d\\home\\AppData\\Local\\Programs\\BugAtlas\\bin to your user PATH (open a new terminal to use it).\n\nBugAtlas 0.1.0.dev0 is ready (revision ca77b8187246, 27 s).\nRestart Codex (quit it completely and open it again) to load this version.\nCheck the installation at any time with: bugatlas doctor\n"
+    },
+    {
+      "check": "install/codex-args-carry-routine",
+      "ok": true,
+      "detail": [
+        "-I",
+        "-m",
+        "bugatlas",
+        "mcp",
+        "serve",
+        "--tool-profile",
+        "routine"
+      ]
+    },
+    {
+      "check": "install/skills-are-the-routine-pair",
+      "ok": true,
+      "detail": [
+        "bugatlas-routine",
+        "qa-exploration"
+      ]
+    },
+    {
+      "check": "install/state-records-profile",
+      "ok": true,
+      "detail": "routine"
+    },
+    {
+      "check": "install/unrelated-intact",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "check": "install/doctor-mcp-probe-passes",
+      "ok": true,
+      "detail": "passed"
+    },
+    {
+      "check": "host/routine-skills-discovered",
+      "ok": true,
+      "detail": [
+        "bugatlas-routine",
+        "qa-exploration"
+      ]
+    },
+    {
+      "check": "host/five-routine-tools",
+      "ok": true,
+      "detail": [
+        "explore_next",
+        "finish_exploration",
+        "get_catalog_info",
+        "record_outcomes",
+        "start_exploration"
+      ]
+    },
+    {
+      "check": "host/catalog-reports-routine-2-and-revision",
+      "ok": true,
+      "detail": {
+        "source_revision": "ca77b8187246f8524069593f002449bcb37a3f22",
+        "tool_profile": "routine",
+        "contract": "routine-2"
+      }
+    },
+    {
+      "check": "rollback/profile-set-legacy-exit-0",
+      "ok": true,
+      "detail": "Switch the BugAtlas profile routine -> legacy\n  - Codex: point the BugAtlas entry in <temp>\\bugatlas-r6-e2e-ajm4h45d\\home\\.codex\\config.toml to this version\n  - Agent Skills in <temp>\\bugatlas-r6-e2e-ajm4h45d\\home\\project\\.agents\\skills: 6 install, 2 retire\n  - Skills of the other profile are retired only when unmodified BugAtlas copies; each is backed up first, and edited ones are kept\n  - Rollback: `bugatlas profile set legacy` restores the server arguments and the Skills together; a failed switch restores them automatically\nSwitch profile? yes (--yes)\nAgent Skills updated in <temp>\\bugatlas-r6-e2e-ajm4h45d\\home\\project\\.agents\\skills\nCodex configuration updated: <temp>\\bugatlas-r6-e2e-ajm4h45d\\home\\.codex\\config.toml (backup: <temp>\\bugatlas-r6-e2e-ajm4h45d\\home\\AppData\\Local\\Programs\\BugAtlas\\backups\\codex-config-20261212T180404Z-11772.toml)\nProfile verified: server and Skills are paired (legacy)\nProfile is now legacy. Restart Codex (quit it completely) to load it.\n"
+    },
+    {
+      "check": "rollback/profile-argument-removed",
+      "ok": true,
+      "detail": [
+        "-I",
+        "-m",
+        "bugatlas",
+        "mcp",
+        "serve"
+      ]
+    },
+    {
+      "check": "rollback/six-legacy-skills",
+      "ok": true,
+      "detail": [
+        "bug-discovery",
+        "bug-investigation",
+        "bug-reporting",
+        "context-analysis",
+        "edge-case-analysis",
+        "exploratory-testing"
+      ]
+    },
+    {
+      "check": "rollback/unrelated-intact",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "check": "host/legacy-pair-after-rollback",
+      "ok": true,
+      "detail": [
+        [
+          "bug-discovery",
+          "bug-investigation",
+          "bug-reporting",
+          "context-analysis",
+          "edge-case-analysis",
+          "exploratory-testing"
+        ],
+        {
+          "source_revision": "ca77b8187246f8524069593f002449bcb37a3f22",
+          "tool_profile": "legacy",
+          "contract": "legacy-1"
+        },
+        26
+      ]
+    },
+    {
+      "check": "migration/switch-keeps-edited-skill",
+      "ok": true,
+      "detail": "ls of the other profile are retired only when unmodified BugAtlas copies; each is backed up first, and edited ones are kept\n  - Rollback: `bugatlas profile set legacy` restores the server arguments and the Skills together; a failed switch restores them automatically\nSwitch profile? yes (--yes)\nAgent Skills updated in <temp>\\bugatlas-r6-e2e-ajm4h45d\\home\\project\\.agents\\skills\nCodex configuration updated: <temp>\\bugatlas-r6-e2e-ajm4h45d\\home\\.codex\\config.toml (backup: <temp>\\bugatlas-r6-e2e-ajm4h45d\\home\\AppData\\Local\\Programs\\BugAtlas\\backups\\codex-config-20261212T180431Z-2912.toml)\nProfile verified: server and Skills are paired (routine)\nProfile is now routine. Restart Codex (quit it completely) to load it.\n"
+    },
+    {
+      "check": "migration/unrelated-intact",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "check": "migration/profile-show",
+      "ok": true,
+      "detail": "profile: routine\n"
+    },
+    {
+      "check": "migration/legacy-skills-backed-up",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "check": "refusal/unknown-profile-changes-nothing",
+      "ok": true,
+      "detail": null
+    }
+  ],
+  "failed": []
+}

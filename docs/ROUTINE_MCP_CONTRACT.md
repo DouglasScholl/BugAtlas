@@ -303,7 +303,9 @@ item format, the digest it hashes to and the measurements. Validation errors car
 (count and up to 12 IDs), `more` and `truncated`; authorization data is never cut. If the scope
 alone does not fit, fewer targets are shown with `scope_projection` (counts, omitted target IDs and
 labels, no authorization implied); `generate_session_report` returns the full scope. Its
-output schema declares `allowed_pairs`, so exact-pair sessions can be read.
+output schema declares `allowed_pairs`, so exact-pair sessions can be read. R6 declares the same
+member in the `legacy` output schemas (output description only; scope and enforcement unchanged),
+so the `legacy` checkpoint reads exact-pair sessions too.
 
 ## Measurements (R3)
 

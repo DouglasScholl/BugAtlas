@@ -11,8 +11,8 @@ Update (final runtime changes): the static ceilings and the per-response ceiling
 pass on the tested cases, on both the delivered text and the content array, and the ordinary-flow
 averages pass, including the `full` advanced checkpoint (7,034 / 7,664 B on
 the extreme session, with explicit omission metadata counted), error corrected examples, and five
-candidates at `limit` 5. The exact-pair checkpoint defect is fixed in `full` only; the `legacy`
-checkpoint still fails on exact-pair sessions. In the stress case of seven optional scope pages plus one executed investigation, 9 calls and 19,287 B (request plus delivered text; 21,533 B by content array) exceed the average limits of 1.5 calls and 3,500 B; the optional flow and its telemetry are kept, not excluded. The older tables below are historical.
+candidates at `limit` 5. The exact-pair checkpoint defect was fixed in `full` only at R5; R6 fixed the `legacy`
+checkpoint too (see `evaluation/phase-r6`). In the stress case of seven optional scope pages plus one executed investigation, 9 calls and 19,287 B (request plus delivered text; 21,533 B by content array) exceed the average limits of 1.5 calls and 3,500 B; the optional flow and its telemetry are kept, not excluded. The older tables below are historical.
 
 Every number is UTF-8 bytes. Tokens were not observed and none is reported. The three
 channels are independent; do not add them to a single "context cost".

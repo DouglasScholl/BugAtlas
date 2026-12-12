@@ -402,7 +402,9 @@ _PAIR_SCHEMA = {
 }
 
 
-def _full_output_schema(schema: dict[str, Any], tool: str) -> dict[str, Any]:
+def _full_output_schema(
+    schema: dict[str, Any], tool: str, *, bounded_checkpoint: bool = True
+) -> dict[str, Any]:
     """Describe what the ``full`` profile really returns.
 
     ``allowed_pairs`` is hidden from published input schemas but serialized for exact-pair
@@ -423,7 +425,7 @@ def _full_output_schema(schema: dict[str, Any], tool: str) -> dict[str, Any]:
         return node
 
     patched: dict[str, Any] = walk(schema)
-    if tool == "get_session_checkpoint":
+    if bounded_checkpoint and tool == "get_session_checkpoint":
         patched["properties"] = {
             **patched["properties"],
             "omitted": {"type": "object"},
@@ -905,11 +907,15 @@ def create_server(config: ServerConfig) -> FastMCP:
     if config.tool_profile != "legacy":
         app.compact_text = True
         app.compact_text_tools = frozenset(ROUTINE_TOOLS)
-    if config.tool_profile == "full":
-        for tool in app._tool_manager.list_tools():
-            output = tool.fn_metadata.output_schema
-            if output is not None and tool.name not in ROUTINE_TOOLS:
-                tool.fn_metadata.output_schema = _full_output_schema(output, tool.name)
+    # Exact-pair scopes serialize ``allowed_pairs``; the closed output schemas rejected it
+    # in every profile (the legacy checkpoint failed on such sessions). Only the output
+    # description grows. ``legacy`` keeps its tools and bounded behavior otherwise.
+    for tool in app._tool_manager.list_tools():
+        output = tool.fn_metadata.output_schema
+        if output is not None and tool.name not in ROUTINE_TOOLS:
+            tool.fn_metadata.output_schema = _full_output_schema(
+                output, tool.name, bounded_checkpoint=config.tool_profile == "full"
+            )
     for tool in app._tool_manager.list_tools():
         tool.parameters = inline_schema(tool.parameters)
         routine = config.tool_profile != "legacy" and tool.name in ROUTINE_TOOLS

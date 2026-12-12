@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- R6: fix the six Windows baseline defects, let the `legacy` checkpoint read exact-pair sessions, and add installed-package validation and a Codex host probe (`evaluation/phase-r6`). Add `bugatlas install --tool-profile` and `bugatlas profile show|set` to change the server profile and Skills together with joint rollback, and an owner-only ACL for the benchmark collection store on Windows. The default profile stays `legacy`.
+
 - Add the `qa-exploration` methodology Skill and the `bugatlas-routine` adapter, and `bugatlas skills install --profile legacy|routine` with ownership-verified, backed-up migration. The default stays `legacy`.
 - Stabilize the MCP contract: self-contained tool schemas, actionable diagnostics, observation enrichment without duplicates, derived discovery evidence and rejection of evidence attached only to another target.
 - Package the full knowledge catalog and Agent Skills with the runtime wheel and source archive.
