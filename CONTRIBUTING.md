@@ -28,6 +28,14 @@ Use the [behavioral evaluation rubric](evaluation/skills/README.md) for claims a
 5. Confirm the current head SHA, reviews and checks with `gh pr view <pr> --json headRefOid,mergeStateStatus,reviewDecision,statusCheckRollup`. With safeguards in place, queue the approved PR using `gh pr merge <pr> --auto --squash --match-head-commit <reviewed-sha>` when enabled. If the SHA changes or a check fails, review and validate again. Keep integration pending if required protection, checks or approvals are unavailable.
 6. Confirm `MERGED` and record the integrated SHA with `gh pr view <pr> --json state,mergeCommit`. Synchronize the `main` worktree with `git pull --ff-only`. Mark the task `DONE` in the official tracker or integrate a short maintenance PR for the Markdown board and handoff. Apply the same review and validation to that PR. Clean up the integrated branch and worktree when safe.
 
+### Merge policy
+
+- A PR is integrated only after an independent review of the exact head SHA that will be merged. The review must be traceable (reviewer, run or review id, SHA) and cover the diff, documentation, pending items and tests. A new head requires a new review.
+- Repository protections and required checks stay in force and are never bypassed. When GitHub does not provide a formal approval, record the internal review as such: it is not a GitHub approval.
+- An HTTP 401 from the GitHub review API does not block integration by itself. Record it, keep the other protections and integrate through the permitted route.
+- A worker never approves or merges its own work. The orchestrator integrates reviewed work, records the merge SHA and moves on.
+- If a mandatory acceptance gate (for example an ADR gate) is still open, say so in the PR and the task record. Integration does not close the gate.
+
 ## Git Worktrees
 
 ```sh
