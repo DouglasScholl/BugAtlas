@@ -103,6 +103,40 @@ LEGACY_NAMES = (
 )
 
 
+def acceptance(events: list[dict[str, Any]]) -> dict[str, bool]:
+    """Gate item 4 criteria derived only from what the host actually executed."""
+    commands = [
+        e["item"]
+        for e in events
+        if e.get("type") == "item.completed"
+        and (e.get("item") or {}).get("type") == "command_execution"
+    ]
+    ok_commands = [
+        c for c in commands if c.get("status") == "completed" and c.get("exit_code") == 0
+    ]
+    calls = [
+        e["item"]
+        for e in events
+        if e.get("type") == "item.completed"
+        and (e.get("item") or {}).get("type") == "mcp_tool_call"
+    ]
+
+    def succeeded(tool: str) -> bool:
+        return any(
+            c.get("tool") == tool
+            and not c.get("error")
+            and '"error"' not in json.dumps(c.get("result") or {})[:400]
+            for c in calls
+        )
+
+    return {
+        "skill_file_read": any("SKILL.md" in str(c.get("command")) for c in ok_commands),
+        "program_observed": any("SKILL.md" not in str(c.get("command")) for c in ok_commands),
+        "outcome_recorded": succeeded("record_outcomes"),
+        "session_finished": succeeded("finish_exploration"),
+    }
+
+
 def toml_str(value: str) -> str:
     return "'" + value + "'"  # literal TOML string (Windows paths contain backslashes)
 
@@ -355,6 +389,7 @@ def main() -> int:
             "project_skills": installed,
             "event_count": len(events),
             "blocked_by": blocked.group(0) if blocked else None,
+            "acceptance": acceptance(events),
             "sessions_list": sessions.stdout[:2000],
             "stderr_tail": redact(run.stderr[-1500:], work),
             "events": [json.loads(redact(json.dumps(e), work)) for e in events],
@@ -363,10 +398,12 @@ def main() -> int:
             args.report.write_text(
                 json.dumps(report, indent=2, ensure_ascii=False), encoding="utf-8"
             )
+        passed = run.returncode == 0 and all(report["acceptance"].values())
         print(
             f"exit={run.returncode} events={len(events)} blocked_by={report['blocked_by']}"
+            f" acceptance={report['acceptance']} gate={'PASSED' if passed else 'NOT PASSED'}"
         )
-        return 3 if blocked and not events else 0
+        return 0 if passed else 3
     finally:
         shutil.rmtree(work, ignore_errors=True)
 

@@ -21,7 +21,13 @@
       "host_commands_failed": 3,
       "investigations": 0,
       "cause": "exec_command Rejected(approval request failed): approval policy unset, non-interactive exec cannot answer",
-      "auth": "chatgpt subscription, no API key"
+      "auth": "chatgpt subscription, no API key",
+      "acceptance": {
+        "skill_file_read": false,
+        "program_observed": false,
+        "outcome_recorded": false,
+        "session_finished": true
+      }
     },
     {
       "n": 2,
@@ -38,9 +44,17 @@
       "host_commands_failed": 0,
       "investigations": 0,
       "cause": "exec_command Rejected(blocked by policy) with approval_policy=never and -s read-only",
-      "auth": "chatgpt subscription, no API key"
+      "auth": "chatgpt subscription, no API key",
+      "acceptance": {
+        "skill_file_read": false,
+        "program_observed": false,
+        "outcome_recorded": true,
+        "session_finished": true
+      },
+      "note_outcome_recorded": "record_outcomes call returned without error but carried no real observation (no command ever ran); it does not count as evidence"
     }
   ],
   "preflight_without_model": "codex sandbox -P :read-only reads the fixture README (green)",
-  "note": "Gate stays pending: Skills activation and a real observation/outcome were not achieved. No synthetic results were supplied."
+  "note": "Gate stays pending: Skills activation and a real observation/outcome were not achieved. No synthetic results were supplied.",
+  "acceptance_criteria": "skill_file_read, program_observed (a successful host command), outcome_recorded, session_finished; all must hold, derived from host events by real_agent_gate.py acceptance()"
 }
