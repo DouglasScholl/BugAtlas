@@ -428,6 +428,13 @@ def adapt_plan_v2(
                 )
                 eligible = [item for item in eligible if item not in held] or eligible
         chosen = min(eligible, key=lambda item: (-adjusted(item), item.id))
+        prerequisite = next(
+            (item for item in pool if promoted.get(item.id) == chosen.id), None
+        )
+        if prerequisite is not None:
+            # A promoted check is the prerequisite-discovery step: it always
+            # comes before the conditional candidate it establishes.
+            chosen = prerequisite
         pool.remove(chosen)
         adjusted_scores[chosen.id] = adjusted(chosen)
         selected.append(chosen)

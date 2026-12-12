@@ -137,6 +137,26 @@ def test_basic_check_that_establishes_a_prerequisite_is_promoted() -> None:
     )
 
 
+def test_promoted_check_precedes_a_supported_conditional_candidate() -> None:
+    # The conditional id sorts before the check's, so only explicit precedence
+    # keeps the prerequisite first when both share the executable tier.
+    conditional = relational(
+        "10",
+        state="conditional",
+        oracle_provenance="observed_relationship",
+        prerequisites=("Read the stored total in the editor before execution.",),
+    )
+    gate = basic("90")
+    for limit in (1, 3):
+        result = adapt_plan(
+            plan(conditional, gate),
+            bundle(),
+            candidate_limit=limit,
+            remaining_interactions=None,
+        )
+        assert ids(result)[0] == gate.id
+
+
 def test_generic_prerequisite_wording_does_not_promote_basic_checks() -> None:
     conditional = relational(
         "40",
