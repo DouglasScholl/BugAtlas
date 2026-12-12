@@ -635,3 +635,13 @@ Use the [handoff template](../../templates/HANDOFF.md) to record a transfer. Kee
   See [ADR 0042](../decisions/0042-methodology-skill-and-routine-adapter.md).
 - Evidence — `evaluation/phase-r5/` (README, `budgets.py`, `budgets.json`), [CONTEXT_BUDGETS](../CONTEXT_BUDGETS.md), the three new test modules, and the PR for full-suite and quality results. Open for the gate: the `legacy` checkpoint still fails on exact-pair sessions (pre-existing at `e69fbd8`, left unchanged); the `full` checkpoint is bounded to 8,000 B and reads them, but an oversized scope is shown as an explicit projection. `start_exploration` with eight accepted targets is a partial summary with optional paged scope reads (approved decision). In the stress case of seven optional scope pages plus one executed investigation, 9 calls and 19,287 B (request plus delivered text; 21,533 B by content array) exceed the average limits of 1.5 calls and 3,500 B; the optional flow and its telemetry are kept, not excluded.
 - Next action — independent review of the R5 PR. R6 must satisfy the installation gate in ADR 0042 before `routine` becomes the default server profile; do not start it until R5 is merged.
+
+## TASK-054 — R6 integrated validation and Windows compatibility
+
+- Changes:
+  - Windows defects fixed with root causes (proxy waits for a finishing child; portable helper and assertions; mypy ignore valid on both platforms);
+  - `legacy` output schemas declare `allowed_pairs`;
+  - validator, host probe, results and [ADR 0043](../decisions/0043-r6-validation-and-default-profile-hold.md).
+- Evidence — [evaluation/phase-r6](../../evaluation/phase-r6/README.md): Windows 678 passed/11 skipped, Linux 689 passed, 56/56 installed checks on both, four host combinations. Code SHA `da4390433f2b248c3b04ff65d980b5b16c1ed5c0`.
+- Limits — no agent turn; Claude Code and Codex Desktop GUI untested; WSL used Python 3.14 only; the real user installation is a stale checkout and was not modified.
+- Next action — independent review. Before any default change: build the coordinated installer (profile + Skills, joint rollback) and run a real agent session on the installed build. R7 is not started.

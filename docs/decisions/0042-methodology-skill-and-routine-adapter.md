@@ -1,7 +1,7 @@
 # ADR 0042 — Methodology Skill, routine adapter and profile-aware Skill migration
 
 - Date — 2026-12-12.
-- Status — `ACCEPTED` for R5, pending review.
+- Status — `ACCEPTED` for R5 (merged by PR #58). The R6 outcome on the gate is in [ADR 0043](0043-r6-validation-and-default-profile-hold.md).
 
 ## Context
 
@@ -91,8 +91,7 @@ publish).
   exact charter and scope the digest covers, with enforcement unchanged and fail-closed. Not every
   budget passes in every flow: In the stress case of seven optional scope pages plus one executed investigation, 9 calls and 19,287 B (request plus delivered text; 21,533 B by content array) exceed the average limits of 1.5 calls and 3,500 B; the optional flow and its telemetry are kept, not excluded. The `full` output schema now declares
   `allowed_pairs`, which fixes the R3 exact-pair defect there without changing authorization.
-  The `legacy` checkpoint still fails on exact-pair sessions (pre-existing, unchanged, for the
-  gate). Validation errors carry a brief synthetic corrected `example`. See
+  The `legacy` checkpoint failed on exact-pair sessions (pre-existing); fixed in R6. Validation errors carry a brief synthetic corrected `example`. See
   [CONTEXT_BUDGETS](../CONTEXT_BUDGETS.md).
 
 ## References
