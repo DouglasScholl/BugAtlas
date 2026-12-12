@@ -18,7 +18,9 @@ Run from the repository root with Python 3.12 or newer and uv installed.
 | `uv run mypy src` | Check source types using Python 3.12 compatibility settings. |
 | `python3 -I scripts/validate-template.py` | Check template files, documentation structure and local links. |
 
-The Python workflow runs on PRs and pushes to `main`, with Python 3.12, 3.13 and 3.14. Each matrix job validates the complete catalog, skill distribution and behavioral evaluation fixtures before running tests. The retained template workflow validates structure and reviews the PR title and evidence. Its PR jobs use the validator from the base commit.
+GitHub Actions is currently disabled, so the workflows below do not run and produce no Actions results. Check what the PR actually shows; other providers may report checks. Run the commands above locally and record the head SHA, commands, environment and observed results in the PR ([evidence without hosted checks](../CONTRIBUTING.md#evidence-without-hosted-checks)). Local results do not replace required hosted checks. They do not authorize a bypass.
+
+If Actions is enabled with the maintainer's authorization, the Python workflow runs on PRs and pushes to `main`, with Python 3.12, 3.13 and 3.14. Each matrix job validates the complete catalog, skill distribution and behavioral evaluation fixtures before running tests. The retained template workflow validates structure and reviews the PR title and evidence. Its PR jobs use the validator from the base commit.
 
 The private distribution workflow runs on Windows, Linux and macOS. It builds wheel and
 source archives, validates resource/archive contents, then installs and exercises each

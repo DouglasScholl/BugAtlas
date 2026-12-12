@@ -1,5 +1,7 @@
 # GitHub repository settings for Phase 09.2
 
+> **Historical record (Phase 09.2).** The settings and the statement about PR #11 below are a snapshot, not the current state, and the checks named here do not run while GitHub Actions is disabled. The review, integration and evidence rules are in the [merge policy](../CONTRIBUTING.md#merge-policy); verify live settings before relying on this page.
+
 The repository was confirmed `PRIVATE` on 2026-12-04. Do not change its visibility.
 
 The connected GitHub integration returned HTTP 403 (`Resource not accessible by integration`) for the repository metadata update. Description and topics remain unchanged until a repository owner applies them in GitHub settings.

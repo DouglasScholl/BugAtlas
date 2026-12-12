@@ -24,18 +24,32 @@ Use the [behavioral evaluation rubric](evaluation/skills/README.md) for claims a
 1. For each completed stage, review the diff, run checks, and update documentation, task records and checkpoints. Use `git add -- <paths>` and inspect `git diff --cached` for scope and sensitive content. Use a separate worktree or coordinate with the owner if staging contains another task's work.
 2. Commit the authorized changes using scoped Conventional Commits and the configured Git identity. Preserve authorship and signatures. Omit co-authorship trailers and promotional signatures. See the [commit standard](docs/STANDARDS.md#commits).
 3. Push the branch with `git push -u origin <branch>` and use `gh pr view` to check for an existing PR. If needed, fill in the [PR template](.github/PULL_REQUEST_TEMPLATE.md), reference the task and use `gh pr create --base main --head <branch> --title '<scoped title>' --body-file <file>`.
-4. Send the PR and head SHA for authorized independent review. If an authorized reviewer is configured, request review with `gh pr edit <pr> --add-reviewer <login>`. Follow `gh pr checks <pr> --watch` and check the configured required checks. The template validates structure and submission evidence. Reviewers check the diff, criteria, validation, architecture, security and regressions. Workflow, security, permission changes and destructive or out-of-scope changes require human approval. Formal GitHub approval requires a distinct authorized identity.
-5. Confirm the current head SHA, reviews and checks with `gh pr view <pr> --json headRefOid,mergeStateStatus,reviewDecision,statusCheckRollup`. With safeguards in place, queue the approved PR using `gh pr merge <pr> --auto --squash --match-head-commit <reviewed-sha>` when enabled. If the SHA changes or a check fails, review and validate again. Keep integration pending if required protection, checks or approvals are unavailable.
-6. Confirm `MERGED` and record the integrated SHA with `gh pr view <pr> --json state,mergeCommit`. Synchronize the `main` worktree with `git pull --ff-only`. Mark the task `DONE` in the official tracker or integrate a short maintenance PR for the Markdown board and handoff. Apply the same review and validation to that PR. Clean up the integrated branch and worktree when safe.
+4. Send the PR and its head SHA to an independent reviewer (see the [merge policy](#merge-policy)). A formal GitHub review needs a distinct authorized identity and is requested with `gh pr edit <pr> --add-reviewer <login>` when one is configured. Record the evidence required by [Evidence without hosted checks](#evidence-without-hosted-checks). Reviewers check the diff, documentation, criteria, validation, architecture, security and regressions at that head.
+5. Confirm the head SHA, reviews and checks with `gh pr view <pr> --json headRefOid,mergeStateStatus,reviewDecision,statusCheckRollup`. The supervisor integrates, with `gh pr merge <pr> --squash --match-head-commit <reviewed-sha>` (or `--auto` when auto-merge is enabled and protections exist). If the head changes, review and validate again. Keep integration pending if a required protection, check or approval is unavailable. Never work around one.
+6. Confirm `MERGED` and record the integrated SHA with `gh pr view <pr> --json state,mergeCommit`. Synchronize the `main` worktree with `git pull --ff-only`. The supervisor marks the task `DONE`; the SHA goes into the board and handoff in the next task's PR. A routine merge does not justify a standalone bookkeeping PR (see [Recording the merge](#recording-the-merge)). Clean up the integrated branch and worktree when safe.
 
 ### Merge policy
 
-- A PR is integrated only after an independent review of the exact head SHA that will be merged. The review must be traceable (reviewer, run or review id, SHA) and cover the diff, documentation, pending items and tests. A new head requires a new review.
-- Repository protections and required checks stay in force and are never bypassed. When GitHub does not provide a formal approval, record the internal review as such: it is not a GitHub approval.
-- An HTTP 401 from the GitHub review API does not block integration by itself. Record it, keep the other protections and integrate through the permitted route.
-- A worker never approves or merges its own work. The orchestrator integrates reviewed work, records the merge SHA and moves on.
-- A PR with an applicable mandatory acceptance criterion (for example an ADR gate) still pending must not be integrated. Say so in the PR and the task record. The sequence of PR #59 (integrated before ADR 0042 gate item 4 was declared mandatory) is a historical record and not a precedent.
-- The orchestrator holds standing authorization to merge a technically approved PR without routine confirmation, within the rules above.
+This section is the canonical rule for review and integration. Other documents link here instead of restating it.
+
+- **Roles.** A worker owns one coherent task, implements and validates it, and requests review. The independent reviewer is a distinct session or identity that did not author the change. The supervisor (orchestrator) integrates. A worker never approves or merges its own work.
+- **Exact head.** A PR is integrated only after an independent review of the exact head SHA that will be merged. The review is traceable (reviewer, run or review id, SHA) and covers the diff, the documentation, pending items and tests. Documentation-only changes get the same review of the final head. A new head requires a new review.
+- **Protections stay in force.** Repository protections and required checks apply as configured and are never bypassed: no admin override, no force push, no disabling of protections or workflows to obtain a merge. Where a protection is not configured or a hosted check does not exist, say so; do not treat the policy in this section as if it were enforced by GitHub.
+- **Internal review is not GitHub approval.** An internal review run (for example Luna in Orchestrator) is recorded as an internal review. It does not satisfy required reviews or branch protection and never authorizes a merge on its own. An HTTP 401 from the GitHub review API does not block integration by itself: record it, keep the other protections and integrate through the permitted route.
+- **Pending mandatory criteria.** A PR with an applicable mandatory acceptance criterion (for example an ADR gate) still pending must not be integrated. Say so in the PR and the task record. The sequence of PR #59 (integrated before ADR 0042 gate item 4 was declared mandatory) is a historical record and not a precedent.
+- **Standing authorization.** The supervisor may merge a technically approved PR without routine confirmation, within the rules above. Escalation cases are listed in [Autonomy and escalation](docs/agents/PROTOCOL.md#autonomy-and-escalation).
+
+### Evidence without hosted checks
+
+GitHub Actions is disabled for this repository, so no Actions check runs. Read the PR instead of predicting: `statusCheckRollup` may still list checks from other providers. State in the PR which checks it shows and that none comes from Actions; do not describe missing checks as passed or as "not applicable".
+
+- Local evidence is mandatory, is recorded in the PR and states: the exact head SHA, the commands, the environment (OS, interpreter and tool versions) and the observed results, including failures and skipped checks.
+- Local evidence supports the review. It does not equal a required hosted check, does not satisfy a protection that requires one, and does not permit a bypass. If a required check cannot run, integration waits for the maintainer.
+- Re-run the relevant checks when the head changes. Evidence recorded for an earlier SHA stays labeled with that SHA.
+
+### Recording the merge
+
+Record the integrated SHA, the reviewed head and the review reference in the task entry of [TASKS.md](docs/agents/TASKS.md) and the handoff. Fold this into the next task's PR, or into the PR that already touches those records. Open a dedicated PR only when no further PR is planned or the maintainer asks for it.
 
 ## Git Worktrees
 
@@ -51,8 +65,10 @@ After integration, verify that the worktree is clean before `git worktree remove
 
 ## GitHub configuration
 
-- Confirm private visibility, `main`, Issues, Actions and read/write access for the authorized actors. Keep the repository private until the project owner authorizes publication.
-- Protect `main` with required PRs, independent approval, dismissal of stale approvals, conversation resolution, blocked force pushes and protections that apply to administrators. Assign an authorized human reviewer for critical changes.
-- After the first run, configure the inherited **Estrutura do template** and **Evidências da pull request** checks and the **Python 3.12**, **Python 3.13** and **Python 3.14** checks. Use a private repository plan that supports the required safeguards.
-- Enable squash merging and auto-merge where supported by the repository and protections. Keep automatic integration disabled when the safeguards or authorized review cannot be established.
+This section describes the safeguards the project intends to have. It is not a record of what is configured: verify the live settings before relying on any of them, and report a missing one instead of assuming it.
+
+- Confirm private visibility, `main`, Issues and read/write access for the authorized actors. Keep the repository private until the project owner authorizes publication.
+- Protect `main` with required PRs, independent approval, dismissal of stale approvals, conversation resolution, blocked force pushes and protections that apply to administrators. Assign an authorized human reviewer for the changes that need maintainer approval ([criteria](docs/agents/PROTOCOL.md#autonomy-and-escalation)).
+- GitHub Actions is currently disabled. The retained workflows (**Estrutura do template**, **Evidências da pull request**, **Python 3.12**, **Python 3.13**, **Python 3.14** and the distribution and installer workflows) do not run, so they cannot be required checks. Enabling Actions, or changing a workflow or protection, needs the maintainer's explicit authorization. Until then follow [Evidence without hosted checks](#evidence-without-hosted-checks). Enabling Actions and configuring any check as required are separate maintainer-authorized changes; this document does not do either.
+- Enable squash merging and auto-merge only where the repository and protections support them. Keep automatic integration disabled when the safeguards or authorized review cannot be established.
 - The template copies files. Configure governance in the derived repository. Workflows use read-only contents access and require no extra secrets.
