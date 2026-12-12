@@ -315,6 +315,38 @@ def test_full_profile_checkpoint_reads_exact_pair_sessions() -> None:
     asyncio.run(run())
 
 
+def test_legacy_checkpoint_reads_exact_pair_sessions_without_widening_scope() -> None:
+    """R6: the legacy checkpoint failed output validation on exact-pair sessions."""
+
+    async def run() -> None:
+        data = Path(tempfile.mkdtemp())
+        async with _client(data, "routine") as client:
+            started = (
+                await client.call_tool("start_exploration", b.FACTURAS)
+            ).structuredContent
+        async with _client(data, "legacy") as client:
+            result = await client.call_tool(
+                "get_session_checkpoint", {"session_id": started["session_id"]}
+            )
+            assert not result.isError
+            (target,) = result.structuredContent["scope"]["targets"]
+            assert target["allowed_pairs"] == [
+                ["data_table", "read"],
+                ["data_table", "filter"],
+                ["form", "create"],
+                ["form", "update"],
+            ]
+            text = result.content[0].text
+            assert '["form","read"]' not in text.replace(" ", "")
+            assert '["data_table","create"]' not in text.replace(" ", "")
+            denied = await client.call_tool(
+                "get_session_checkpoint", {"session_id": "SES-" + "0" * 32}
+            )
+            assert denied.isError
+
+    asyncio.run(run())
+
+
 def test_checkpoint_is_bounded_on_every_surface_with_escapable_text() -> None:
     async def run() -> None:
         data = Path(tempfile.mkdtemp())
