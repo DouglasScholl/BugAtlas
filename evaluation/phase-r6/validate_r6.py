@@ -619,6 +619,14 @@ async def _observed_session(env: Env) -> tuple[str, list[str]]:
     return sid, [c["id"] for c in observed.get("candidates", [])]
 
 
+def _first(value: dict[str, Any]) -> dict[str, Any]:
+    """suggest_next_investigation wraps its recommendation list in ``result``."""
+    result = value.get("result", value)
+    if isinstance(result, list):
+        return dict(result[0]) if result else {}
+    return dict(result)
+
+
 async def section_ranking(env: Env) -> None:
     """One recommendation path: routine, legacy, checkpoint and suggest agree on the top."""
     sid, routine = await _observed_session(env)
@@ -649,9 +657,8 @@ async def section_ranking(env: Env) -> None:
     )
     check(
         "ranking/suggest-next-equals-routine-top",
-        bool(routine)
-        and (suggest.get("result") or suggest).get("hypothesis_id") == routine[0],
-        [(suggest.get("result") or suggest).get("hypothesis_id"), routine[:1]],
+        bool(routine) and _first(suggest).get("hypothesis_id") == routine[0],
+        [_first(suggest).get("hypothesis_id"), routine[:1]],
     )
     # Legacy explore_next also lists unanchored candidates (kept by design); the anchored
     # candidates keep the routine relative order. It registers investigations, so it runs
