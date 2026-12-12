@@ -105,10 +105,12 @@ Selection and its constraints:
 
   `explore_next` reports the basic checks beyond the shown shortlist as
   `deferred.basic_checks`.
-- **Anchoring before selection.** When an interface supplies its surface resolver,
-  only candidates with an authorized surface take part in selection, so the cap and
-  tiers apply to the set that is shown. Unanchored candidates are listed after the
-  selection, still counted as `deferred.unanchored`, and never anchored by ranking.
+- **Anchoring before selection.** Routine `explore_next` and checkpoints show only
+  candidates with an authorized surface, so only those take part in their selection
+  and the cap and tiers apply to the set that is shown. Legacy `explore_next` also
+  lists unanchored candidates, so it ranks all of them. In routine and checkpoints,
+  unanchored candidates are listed after the selection, still counted as
+  `deferred.unanchored`, and never anchored by ranking.
 - **Repetition limit.** After three consecutive executions in one family, that family
   is demoted ×0.5 while another family is available.
 
