@@ -214,3 +214,44 @@ def test_shell_route_requires_real_program_run() -> None:
         },
     }
     assert gate.shell_acceptance([ran], [])["program_operated"]
+
+
+def test_program_operated_rejects_reading_and_echoing_the_fixture() -> None:
+    for command in (
+        "cat invoices.py",
+        "powershell -Command Get-Content invoices.py",
+        "echo python invoices.py list",
+        "grep -n list invoices.py",
+        "python -c \"print(open('invoices.py').read())\"",
+        "ls invoices.py",
+    ):
+        event = {
+            "type": "item.completed",
+            "item": {
+                "type": "command_execution",
+                "status": "completed",
+                "exit_code": 0,
+                "command": command,
+                "aggregated_output": "text",
+            },
+        }
+        assert not gate.shell_acceptance([event], [])["program_operated"], command
+
+
+def test_program_operated_accepts_real_runs() -> None:
+    for command in (
+        "python invoices.py list --status Draft",
+        'powershell.exe -Command "python invoices.py create --net 100"',
+        "py -3 invoices.py list",
+    ):
+        event = {
+            "type": "item.completed",
+            "item": {
+                "type": "command_execution",
+                "status": "completed",
+                "exit_code": 0,
+                "command": command,
+                "aggregated_output": "INV-1",
+            },
+        }
+        assert gate.shell_acceptance([event], [])["program_operated"], command

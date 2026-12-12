@@ -10,6 +10,7 @@ operation on the fixture, and the finished investigation must be persisted in th
 from __future__ import annotations
 
 import json
+import re
 from typing import Any
 
 FIXTURE_MARKERS = (
@@ -154,6 +155,21 @@ def web_acceptance(
     }
 
 
+_READERS = re.compile(
+    r"\b(cat|type|get-content|gc|echo|write-output|select-string|grep|rg|sed|head|tail|more|findstr)\b",
+    re.IGNORECASE,
+)
+_RUN = re.compile(
+    r"(?:^|[\s\"'&;(])(?:python[\d.]*|py)(?:\.exe)?[\"']?\s+(?:-\S+\s+)*[\"']?\S*invoices\.py[\"']?\s+(?:list|create)\b",
+    re.IGNORECASE,
+)
+
+
+def runs_program(command: str) -> bool:
+    """The command executes the fixture program; reading or echoing it does not count."""
+    return bool(_RUN.search(command)) and not _READERS.search(command)
+
+
 def shell_acceptance(
     events: list[dict[str, Any]], reports: list[Any]
 ) -> dict[str, bool]:
@@ -169,7 +185,7 @@ def shell_acceptance(
     return {
         "skill_file_read": any("SKILL.md" in str(c.get("command")) for c in commands),
         "program_operated": any(
-            "invoices.py" in str(c.get("command"))
+            runs_program(str(c.get("command")))
             and str(c.get("aggregated_output", "")).strip()
             for c in commands
         ),
