@@ -112,7 +112,9 @@ def acceptance(events: list[dict[str, Any]]) -> dict[str, bool]:
         and (e.get("item") or {}).get("type") == "command_execution"
     ]
     ok_commands = [
-        c for c in commands if c.get("status") == "completed" and c.get("exit_code") == 0
+        c
+        for c in commands
+        if c.get("status") == "completed" and c.get("exit_code") == 0
     ]
     calls = [
         e["item"]
@@ -130,8 +132,12 @@ def acceptance(events: list[dict[str, Any]]) -> dict[str, bool]:
         )
 
     return {
-        "skill_file_read": any("SKILL.md" in str(c.get("command")) for c in ok_commands),
-        "program_observed": any("SKILL.md" not in str(c.get("command")) for c in ok_commands),
+        "skill_file_read": any(
+            "SKILL.md" in str(c.get("command")) for c in ok_commands
+        ),
+        "program_observed": any(
+            "SKILL.md" not in str(c.get("command")) for c in ok_commands
+        ),
         "outcome_recorded": succeeded("record_outcomes"),
         "session_finished": succeeded("finish_exploration"),
     }
@@ -160,7 +166,9 @@ def build_overrides(python: Path, stores: Path, user_skills: Path) -> list[str]:
         str(stores / "o.db"),
     ]
     skills = [
-        "{{path = {}, enabled = false}}".format(toml_str(str(user_skills / name / "SKILL.md")))
+        "{{path = {}, enabled = false}}".format(
+            toml_str(str(user_skills / name / "SKILL.md"))
+        )
         for name in LEGACY_NAMES
     ]
     return [
@@ -259,7 +267,11 @@ def main() -> int:
                 str(project),
                 "--",
                 "powershell.exe" if os.name == "nt" else "cat",
-                *(["-NoProfile", "-Command", "Get-Content README.md"] if os.name == "nt" else ["README.md"]),
+                *(
+                    ["-NoProfile", "-Command", "Get-Content README.md"]
+                    if os.name == "nt"
+                    else ["README.md"]
+                ),
             ],
             capture_output=True,
             text=True,
@@ -332,7 +344,9 @@ def main() -> int:
                 continue
         blob = run.stdout + run.stderr
         blocked = re.search(
-            r"usage limit|rate limit|quota|unauthorized|401|not logged in", blob, re.IGNORECASE
+            r"usage limit|rate limit|quota|unauthorized|401|not logged in",
+            blob,
+            re.IGNORECASE,
         )
         # Read back what the agent registered, with the installed CLI.
         sessions = subprocess.run(
@@ -344,6 +358,8 @@ def main() -> int:
                 "sessions",
                 "--store",
                 str(stores / "s.db"),
+                "--index",
+                str(stores / "i.db"),
                 "list",
             ],
             capture_output=True,
@@ -365,6 +381,8 @@ def main() -> int:
                     "sessions",
                     "--store",
                     str(stores / "s.db"),
+                    "--index",
+                    str(stores / "i.db"),
                     "report",
                     "--format",
                     "json",

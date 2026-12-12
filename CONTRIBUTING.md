@@ -34,7 +34,8 @@ Use the [behavioral evaluation rubric](evaluation/skills/README.md) for claims a
 - Repository protections and required checks stay in force and are never bypassed. When GitHub does not provide a formal approval, record the internal review as such: it is not a GitHub approval.
 - An HTTP 401 from the GitHub review API does not block integration by itself. Record it, keep the other protections and integrate through the permitted route.
 - A worker never approves or merges its own work. The orchestrator integrates reviewed work, records the merge SHA and moves on.
-- If a mandatory acceptance gate (for example an ADR gate) is still open, say so in the PR and the task record. Integration does not close the gate.
+- A PR with an applicable mandatory acceptance criterion (for example an ADR gate) still pending must not be integrated. Say so in the PR and the task record. The sequence of PR #59 (integrated before ADR 0042 gate item 4 was declared mandatory) is a historical record and not a precedent.
+- The orchestrator holds standing authorization to merge a technically approved PR without routine confirmation, within the rules above.
 
 ## Git Worktrees
 

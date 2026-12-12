@@ -640,23 +640,7 @@ Markdown lacks atomic claiming. Coordinate claims through the Orchestrator. For 
 - Base — verified `main` at `543ea7105dcb3edeae27570f1aa8a43e34c69fd1`; branch `claude/funny-dirac-p44bhe`.
 - Changes — `bugatlas.installation` engine and `install|update|repair|uninstall|version` commands; `doctor` installation/Skill/Codex/MCP STDIO checks; self-contained bundle, `BugAtlas-Setup.exe`, `bugatlas-install.sh`; `Installers` workflow; release preparation extended with manifest, checksums and gated private publication; end-user docs and [advanced installation](../ADVANCED_INSTALLATION.md). Replaces `scripts/install-bugatlas.py`. No exploratory engine, catalog or Skill content changed.
 - Evidence — [Phase 09.7.6 report](../PHASE_09_7_6_INSTALLATION.md), [ADR 0036](../decisions/0036-frictionless-installation.md).
-- Integration — [PR #59](https://github.com/DouglasScholl/BugAtlas/pull/59) merged as `069ed10de6821717c491bdaf04bebb7c72a42c1b`; final head `eabf976b903bb61c7789130e272a4a5dca10b1e6`, approved by the internal Luna review run `24f780b8-08f4-4424-8ec0-8eba4510ba07` (not a GitHub approval; there is no formal GitHub review). Earlier runs: `6f4d9eda` failed to publish (reviewer usage limit), `7d96adf7` approved `4f76810`, `2401580c` requested changes on `ada9054` (stale state before the lock, fixed in `ca77b81`), `e2554772` approved `ca77b81`.
-- Validation by exact revision —
-
-  | Check | Revision | Result |
-  | --- | --- | --- |
-  | Full suite, Windows 11 / CPython 3.12.0 | `cc342f8` | 687 passed, 11 skipped (environmental), 0 failed |
-  | Full suite, WSL Ubuntu / CPython 3.14.4 | `cc342f8` | 698 passed |
-  | Ruff, format, strict mypy | `ada9054`, `ca77b81` | pass |
-  | `validate_r6.py` on the wheel built by SHA, Windows and Linux | `ada9054` | 56/56 each |
-  | Codex app-server host probe, four profile/Skill pairs | `ada9054` | discovered |
-  | Real installer + bundle + Codex host, isolated home | `ca77b81` | 19/19 |
-  | Installation tests after the review fix | `ca77b81` | 25 passed |
-
-  Full suites and the package validator were not repeated after `ada9054`/`ca77b81`; `eabf976` is documentation and evidence only. The Linux installer end to end was not run.
-- Evidence access — `evaluation/phase-r6/README.md` (method, reproduction, limits) and `evaluation/phase-r6/results/` (JSON reports and suite summary); scripts `validate_r6.py`, `host_probe_codex.py`, `installer_profile_e2e.py`.
-- Sequence — PR #59 was integrated (`069ed10`) before the clarification that ADR 0042 gate item 4 is mandatory before R7; the merge is not reverted and `legacy` stays the default. Item 4 attempts (Codex Luna Medium, routine-2, exact wheel `eabf976`, two R5 Skills, fictional fixture, existing subscription, read-only sandbox): attempt 1 made 5 BugAtlas calls and the host command runner rejected every shell command (`approval request failed`); attempt 2, after a green model-free sandbox preflight and with `approval_policy=never`, made 8 calls and every shell command was rejected (`blocked by policy`). Neither attempt read a Skill file, observed the program or recorded a real outcome, so item 4 is **not passed**. See [`results/real_agent_gate_summary.json`](../../evaluation/phase-r6/results/real_agent_gate_summary.json). Sandbox was not loosened and no results were supplied synthetically.
-- Status — `DONE` for the technical integration only. The default stays `legacy`; ADR 0042 gate item 4 (acceptance with a real agent session on the installed `routine` build) is still open and not claimed. No agent turn ran. The Recovery is not complete. GitHub Actions is disabled, so there is no hosted CI evidence. Windows `Setup.exe` validation and actual Codex Desktop interaction are still pending. They require a local run on Windows with [the manual release procedure](../RELEASING_INSTALLERS.md). The first private release needs maintainer approval. Pilot 05 and formal benchmark gates are unchanged.
+- Status — `REVIEW`. GitHub Actions is disabled, so there is no hosted CI evidence. Windows `Setup.exe` validation and actual Codex Desktop interaction are still pending. They require a local run on Windows with [the manual release procedure](../RELEASING_INSTALLERS.md). The first private release needs maintainer approval. Pilot 05 and formal benchmark gates are unchanged.
 
 ## TASK-049 — Contract usability and target resolution
 
@@ -799,4 +783,21 @@ Markdown lacks atomic claiming. Coordinate claims through the Orchestrator. For 
 - Evidence — Windows 687 passed, 11 skipped; Linux (WSL, CPython 3.14.4) 698 passed; Ruff, format and strict mypy pass on both; `validate_r6.py` 56/56 on both against the wheel built from `ada9054`; Codex app-server host probe for four profile/Skill pairs. See [evaluation/phase-r6](../../evaluation/phase-r6/README.md).
 - Limits — no model turn ran, so agent usability and token savings are unproven; Claude Code and the Codex Desktop GUI were not exercised; the user's real installation is a stale checkout (`24df8dd`, `legacy`); the host also loads the real user-scope Skills (the Windows home cannot be redirected), which an isolated `CODEX_HOME` configuration can disable (`[[skills.config]]`, `enabled = false`; observed, not committed); the context-budget stress case (seven optional `scope_offset` pages plus one investigation: 9 calls, 19,287 B; 21,533 B by content array) still exceeds the 1.5-call / 3,500 B averages; Windows runtime stores rely on inherited per-user ACLs.
 - Decision — the default stays `legacy`: ADR 0042 gate items 1, 2, 3 and 5 hold (real installer and host, isolated), item 4 (real-agent acceptance) does not. Context-budget limitations are unchanged and listed in the R6 README.
-- Status — `REVIEW`.
+- Integration — [PR #59](https://github.com/DouglasScholl/BugAtlas/pull/59) merged as `069ed10de6821717c491bdaf04bebb7c72a42c1b`; final head `eabf976b903bb61c7789130e272a4a5dca10b1e6`, approved by the internal Luna review run `24f780b8-08f4-4424-8ec0-8eba4510ba07` (not a GitHub approval; there is no formal GitHub review). Earlier runs: `6f4d9eda` failed to publish (reviewer usage limit), `7d96adf7` approved `4f76810`, `2401580c` requested changes on `ada9054` (stale state before the lock, fixed in `ca77b81`), `e2554772` approved `ca77b81`.
+- Validation by exact revision —
+
+  | Check | Revision | Result |
+  | --- | --- | --- |
+  | Full suite, Windows 11 / CPython 3.12.0 | `cc342f8` | 687 passed, 11 skipped (environmental), 0 failed |
+  | Full suite, WSL Ubuntu / CPython 3.14.4 | `cc342f8` | 698 passed |
+  | Ruff, format, strict mypy | `ada9054`, `ca77b81` | pass |
+  | `validate_r6.py` on the wheel built by SHA, Windows and Linux | `ada9054` | 56/56 each |
+  | Codex app-server host probe, four profile/Skill pairs | `ada9054` | discovered |
+  | Real installer + bundle + Codex host, isolated home | `ca77b81` | 19/19 |
+  | Installation tests after the review fix | `ca77b81` | 25 passed |
+
+  Full suites and the package validator were not repeated after `ada9054`/`ca77b81`; `eabf976` is documentation and evidence only. The Linux installer end to end was not run.
+- Evidence access — `evaluation/phase-r6/README.md` (method, reproduction, limits) and `evaluation/phase-r6/results/` (JSON reports and suite summary); scripts `validate_r6.py`, `host_probe_codex.py`, `installer_profile_e2e.py`.
+- Sequence — PR #59 was integrated (`069ed10`) before the clarification that ADR 0042 gate item 4 is mandatory before R7; the merge is not reverted and `legacy` stays the default. Item 4 attempts (Codex Luna Medium, routine-2, exact wheel `eabf976`, two R5 Skills, fictional fixture, existing subscription, read-only sandbox): attempt 1 made 5 BugAtlas calls and the host command runner rejected every shell command (`approval request failed`); attempt 2, after a green model-free sandbox preflight and with `approval_policy=never`, made 8 calls and every shell command was rejected (`blocked by policy`). Neither attempt read a Skill file, observed the program or recorded a real outcome, so item 4 is **not passed**. See [`results/real_agent_gate_summary.json`](../../evaluation/phase-r6/results/real_agent_gate_summary.json). Sandbox was not loosened and no results were supplied synthetically.
+- Status — `DONE` for the technical integration only. The default stays `legacy`; ADR 0042 gate item 4 (acceptance with a real agent session on the installed `routine` build) is still open and not claimed. Two real agent turns were attempted and blocked at the host command runner (see Sequence). The Recovery is not complete. GitHub Actions is disabled, so there is no hosted CI evidence. Windows `Setup.exe` validation and actual Codex Desktop interaction are still pending. They require a local run on Windows with [the manual release procedure](../RELEASING_INSTALLERS.md). The first private release needs maintainer approval. Pilot 05 and formal benchmark gates are unchanged.
+

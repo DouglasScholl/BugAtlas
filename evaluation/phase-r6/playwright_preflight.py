@@ -52,30 +52,114 @@ def main() -> int:
     home.mkdir()
     codex_home.mkdir()
     (root / ".git").mkdir()
-    env = {k: v for k, v in os.environ.items() if not k.startswith(("BUGATLAS_", "CODEX_", "OPENAI_"))}
-    env.update(CODEX_HOME=str(codex_home), BUGATLAS_DATA_DIR=str(root / "data"), BUGATLAS_CONFIG_DIR=str(root / "cfg"))
-    legacy = ("bug-discovery", "bug-investigation", "bug-reporting", "context-analysis", "edge-case-analysis", "exploratory-testing")
+    env = {
+        k: v
+        for k, v in os.environ.items()
+        if not k.startswith(("BUGATLAS_", "CODEX_", "OPENAI_"))
+    }
+    env.update(
+        CODEX_HOME=str(codex_home),
+        BUGATLAS_DATA_DIR=str(root / "data"),
+        BUGATLAS_CONFIG_DIR=str(root / "cfg"),
+    )
+    legacy = (
+        "bug-discovery",
+        "bug-investigation",
+        "bug-reporting",
+        "context-analysis",
+        "edge-case-analysis",
+        "exploratory-testing",
+    )
     user_skills = Path.home() / ".agents" / "skills"
-    serve = ["-I", "-m", "bugatlas", "mcp", "serve", "--tool-profile", "routine", "--session-store", str(root / "s.db"), "--telemetry-store", str(root / "t.db"), "--index", str(root / "i.db"), "--offer-store", str(root / "o.db")]
-    pw = ["--no-install", "@playwright/mcp", "--isolated", "--headless", "--allowed-origins", origin, "--executable-path", args.chrome]
+    serve = [
+        "-I",
+        "-m",
+        "bugatlas",
+        "mcp",
+        "serve",
+        "--tool-profile",
+        "routine",
+        "--session-store",
+        str(root / "s.db"),
+        "--telemetry-store",
+        str(root / "t.db"),
+        "--index",
+        str(root / "i.db"),
+        "--offer-store",
+        str(root / "o.db"),
+    ]
+    ALLOWED = [
+        "browser_navigate",
+        "browser_snapshot",
+        "browser_click",
+        "browser_select_option",
+        "browser_type",
+        "browser_fill_form",
+        "browser_wait_for",
+        "browser_navigate_back",
+        "browser_press_key",
+    ]
+    pw = [
+        "--no-install",
+        "@playwright/mcp",
+        "--isolated",
+        "--headless",
+        "--allowed-origins",
+        origin,
+        "--executable-path",
+        args.chrome,
+    ]
     config = (
         f"[mcp_servers.bugatlas]\ncommand = {json.dumps(str(python))}\nargs = {json.dumps(serve)}\n"
-        f"[mcp_servers.playwright]\ncommand = \"npx\"\nargs = {json.dumps(pw)}\n"
+        f'[mcp_servers.playwright]\ncommand = "npx"\nargs = {json.dumps(pw)}\nenabled_tools = {json.dumps(ALLOWED)}\n'
         "[features]\nshell_tool = false\nunified_exec = false\n"
     )
     for name in legacy:
         config += f"[[skills.config]]\npath = '{user_skills / name / 'SKILL.md'}'\nenabled = false\n"
     (codex_home / "config.toml").write_text(config, encoding="utf-8")
-    install = subprocess.run([str(python), "-I", "-m", "bugatlas", "skills", "install", "--client", "codex", "--destination", str(root / ".agents" / "skills"), "--profile", "routine"], env=env, capture_output=True, text=True, cwd=root, check=False)
-    proc = subprocess.Popen([args.codex, "app-server"], stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, env=env, cwd=root, text=True, encoding="utf-8")
+    install = subprocess.run(
+        [
+            str(python),
+            "-I",
+            "-m",
+            "bugatlas",
+            "skills",
+            "install",
+            "--client",
+            "codex",
+            "--destination",
+            str(root / ".agents" / "skills"),
+            "--profile",
+            "routine",
+        ],
+        env=env,
+        capture_output=True,
+        text=True,
+        cwd=root,
+        check=False,
+    )
+    proc = subprocess.Popen(
+        [args.codex, "app-server"],
+        stdin=subprocess.PIPE,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.DEVNULL,
+        env=env,
+        cwd=root,
+        text=True,
+        encoding="utf-8",
+    )
     lines: queue.Queue[str] = queue.Queue()
-    threading.Thread(target=lambda: [lines.put(x) for x in proc.stdout], daemon=True).start()  # type: ignore[union-attr]
+    threading.Thread(
+        target=lambda: [lines.put(x) for x in proc.stdout], daemon=True
+    ).start()  # type: ignore[union-attr]
 
     def send(m: dict[str, Any]) -> None:
         proc.stdin.write(json.dumps(m) + "\n")  # type: ignore[union-attr]
         proc.stdin.flush()  # type: ignore[union-attr]
 
-    def rpc(i: int, method: str, params: dict[str, Any], wait: int = 120) -> dict[str, Any]:
+    def rpc(
+        i: int, method: str, params: dict[str, Any], wait: int = 120
+    ) -> dict[str, Any]:
         send({"jsonrpc": "2.0", "id": i, "method": method, "params": params})
         end = time.time() + wait
         while time.time() < end:
@@ -87,7 +171,10 @@ def main() -> int:
                 return msg  # type: ignore[no-any-return]
         return {"timeout": True}
 
-    report: dict[str, Any] = {"origin_pattern": "127.0.0.1 (random port)", "skills_install_rc": install.returncode}
+    report: dict[str, Any] = {
+        "origin_pattern": "127.0.0.1 (random port)",
+        "skills_install_rc": install.returncode,
+    }
     try:
         rpc(1, "initialize", {"clientInfo": {"name": "pw-preflight", "version": "0"}})
         send({"jsonrpc": "2.0", "method": "initialized"})
@@ -98,20 +185,38 @@ def main() -> int:
                 skills.setdefault(s["scope"], []).append((s["name"], s.get("enabled")))
         report["skills"] = skills
         status = rpc(3, "mcpServerStatus/list", {"detail": "toolsAndAuthOnly"})
-        report["mcp_tools"] = {s["name"]: sorted(s.get("tools", {})) for s in (status.get("result") or {}).get("data", [])}
+        report["mcp_tools"] = {
+            s["name"]: sorted(s.get("tools", {}))
+            for s in (status.get("result") or {}).get("data", [])
+        }
         thread = rpc(4, "thread/start", {"cwd": str(root)})
         tid = ((thread.get("result") or {}).get("thread") or {}).get("id")
         report["thread"] = bool(tid)
 
         def call(i: int, tool: str, arguments: dict[str, Any]) -> str:
-            r = rpc(i, "mcpServer/tool/call", {"server": "playwright", "threadId": tid, "tool": tool, "arguments": arguments})
+            r = rpc(
+                i,
+                "mcpServer/tool/call",
+                {
+                    "server": "playwright",
+                    "threadId": tid,
+                    "tool": tool,
+                    "arguments": arguments,
+                },
+            )
             return json.dumps(r)[:1500]
 
         if tid:
-            report["navigate"] = call(5, "browser_navigate", {"url": origin + "/index.html"})
+            report["navigate"] = call(
+                5, "browser_navigate", {"url": origin + "/index.html"}
+            )
             report["snapshot_before"] = call(6, "browser_snapshot", {})
-            report["navigate_other_origin"] = call(7, "browser_navigate", {"url": other_origin + "/index.html"})
-            report["navigate_back"] = call(8, "browser_navigate", {"url": origin + "/index.html"})
+            report["navigate_other_origin"] = call(
+                7, "browser_navigate", {"url": other_origin + "/index.html"}
+            )
+            report["navigate_back"] = call(
+                8, "browser_navigate", {"url": origin + "/index.html"}
+            )
             snap = report["snapshot_before"]
             report["has_button"] = "Filter Draft" in snap
             report["shell_tool_disabled_in_config"] = True
@@ -120,7 +225,16 @@ def main() -> int:
         server.shutdown()
         other.shutdown()
     args.report.write_text(json.dumps(report, indent=2), encoding="utf-8")
-    print(json.dumps({k: report[k] for k in ("skills", "mcp_tools", "has_button") if k in report}, indent=1)[:1500])
+    print(
+        json.dumps(
+            {
+                k: report[k]
+                for k in ("skills", "mcp_tools", "has_button")
+                if k in report
+            },
+            indent=1,
+        )[:1500]
+    )
     return 0
 
 
