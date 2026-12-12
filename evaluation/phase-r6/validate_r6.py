@@ -18,11 +18,9 @@ import asyncio
 import hashlib
 import json
 import os
-import shutil
 import subprocess
 import sys
 import tempfile
-from collections.abc import Awaitable, Callable
 from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Any
@@ -136,15 +134,18 @@ class Env:
             capture_output=True,
             text=True,
             timeout=300,
+            check=False,
         )
 
 
 @asynccontextmanager
 async def server(env: Env, profile: str):  # type: ignore[no-untyped-def]
-    async with stdio_client(env.params(profile)) as (read, write):
-        async with ClientSession(read, write) as session:
-            init = await session.initialize()
-            yield session, init
+    async with (
+        stdio_client(env.params(profile)) as (read, write),
+        ClientSession(read, write) as session,
+    ):
+        init = await session.initialize()
+        yield session, init
 
 
 async def call(
@@ -278,7 +279,7 @@ async def section_routine_lifecycle(env: Env) -> dict[str, Any]:
     check("lifecycle/detail-offer", not err, sorted(detail))
 
     # Authorization: an excluded operation is refused, with nothing registered.
-    err, denied, text = await run(
+    err, _denied, text = await run(
         "record_outcomes",
         {
             "session_id": sid,
@@ -404,7 +405,7 @@ async def section_cross_profile(env: Env, sid: str, session_calls: int) -> None:
             ],
             pairs,
         )
-        err, denied, _ = await call(
+        err, _denied, _ = await call(
             env, profile, "get_session_checkpoint", {"session_id": "SES-" + "0" * 32}
         )
         check(f"authorization/{profile}-unknown-session-rejected", err)
@@ -696,10 +697,9 @@ async def section_previous_binary(
             args=[a if a != "routine" else profile for a in old_params.args],
             env=old_params.env,
         )
-        async with stdio_client(p) as (r, w):
-            async with ClientSession(r, w) as session:
-                await session.initialize()
-                res = await session.call_tool(tool, args)
+        async with stdio_client(p) as (r, w), ClientSession(r, w) as session:
+            await session.initialize()
+            res = await session.call_tool(tool, args)
         return bool(res.isError), dict(res.structuredContent or {})
 
     err, info = await old_call("routine", "get_catalog_info", {})
@@ -723,7 +723,7 @@ async def section_previous_binary(
     )
     # 2. This release reads and continues it, in every profile.
     for profile in ("routine", "full", "legacy"):
-        err, cp, text = (
+        err, _cp, text = (
             await call(old_env, profile, "get_session_checkpoint", {"session_id": sid})
             if profile != "routine"
             else (False, {}, "")
@@ -749,7 +749,7 @@ async def section_previous_binary(
             ),
             None,
         )
-    err, rec, text = await call(
+    err, _rec, text = await call(
         old_env,
         "routine",
         "record_outcomes",
