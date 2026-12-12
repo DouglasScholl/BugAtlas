@@ -14,28 +14,14 @@ import budgets as b
 
 from bugatlas.mcp_server import create_server
 
-# Still violated, by design of the response (not hidden, not weakened). The start response
-# echoes the complete grants and the label-to-ID map of every accepted target. With the
-# contract maximum of 8 targets it exceeds 1,500 B even when all grants are identical, and
-# the long-label case cannot fit by arithmetic (the labels alone). Shortening it would hide
-# grants or labels, or need a new retrieval tool in the routine profile: a contract decision
-# recorded in docs/CONTEXT_BUDGETS.md. The test fails if one stops being violated.
-KNOWN_VIOLATIONS = {
-    f"start (8 targets, {kind}) [{surface}]"
-    for kind in ("identical", "exact_pairs", "long")
-    for surface in ("delivered text", "content array")
-}
 
-
-def test_every_context_budget_holds_except_the_documented_start_with_eight_targets() -> (
-    None
-):
+def test_every_context_budget_holds() -> None:
     static = b.static_measurements()
     skills = b.skill_measurements()
     flows = b.run_scenarios()
     rows = b.evaluate(static, skills, flows)
     violated = {row["check"] for row in rows if not row["ok"]}
-    assert violated == KNOWN_VIOLATIONS
+    assert violated == set()
     # The structured payload (domain) of the worst single-outcome response also fits 700 B.
     single = next(
         c
@@ -579,5 +565,308 @@ def test_unknown_candidate_and_ambiguous_target_errors_say_how_to_get_the_value(
                 },
             )
             assert not fixed.isError
+
+    asyncio.run(run())
+
+
+# --- optional read-only scope pages (explore_next scope_offset) -------------------------
+
+TRICKY = 'é"\\ ação—ü'
+
+
+def _text(result) -> str:
+    return result.content[0].text
+
+
+def _array_bytes(result) -> int:
+    return len(
+        json.dumps(
+            [c.model_dump(mode="json") for c in result.content],
+            separators=(",", ":"),
+            ensure_ascii=False,
+        ).encode()
+    )
+
+
+def _escaped_scope() -> dict:
+    """Eight targets whose every single value is as long and as awkward as the contract allows."""
+    request = b.wide_scope("long")
+    for index, target in enumerate(request["scope"]["targets"]):
+        target["label"] = f"T{index} " + (TRICKY * 20)[:90]
+        target["conditions"] = [
+            f"c{index}{j:02d} " + (TRICKY * 20)[:90] for j in range(16)
+        ]
+    request["scope"]["statement"] = (
+        "Test every listed target in staging. Do not delete. " + (TRICKY * 400)
+    )[:1990]
+    return request
+
+
+async def _read_all(client, sid: str) -> tuple[list, list]:
+    parts, results, offset = [], [], 0
+    while offset is not None:
+        result = await client.call_tool(
+            "explore_next", {"session_id": sid, "scope_offset": offset}
+        )
+        assert not result.isError, _text(result)
+        view = result.structuredContent["scope_view"]
+        assert view["at"] == offset
+        parts.extend(view["items"])
+        results.append(result)
+        offset = view.get("next")
+    return parts, results
+
+
+def _stored_document(data: Path, sid: str) -> tuple[dict, str]:
+    from bugatlas.sessions.store import SessionStore, load_session
+
+    store = SessionStore(data / "s.db")
+    with store.transaction() as db:
+        held = load_session(db, sid).session
+    return (
+        {"charter": held.charter, "scope": held.scope.model_dump(mode="json")},
+        held.authorization_manifest.digest,
+    )
+
+
+def _digest_of(document: dict) -> str:
+    import hashlib
+
+    scope = json.loads(json.dumps(document["scope"]))
+    for target in scope["targets"]:
+        if not target.get("discover_conditions", False):
+            target.pop("discover_conditions", None)
+    canonical = json.dumps(
+        {"charter": document["charter"], "scope": scope},
+        ensure_ascii=False,
+        sort_keys=True,
+        separators=(",", ":"),
+    )
+    return hashlib.sha256(canonical.encode()).hexdigest()
+
+
+def test_scope_pages_rebuild_the_persisted_document_and_its_digest() -> None:
+    from bugatlas.scope_view import rebuild
+
+    async def run() -> None:
+        data = Path(tempfile.mkdtemp())
+        requests = {
+            "small": b.FACTURAS,
+            "identical": b.wide_scope("identical"),
+            "exact_pairs": b.wide_scope("exact_pairs"),
+            "long": b.wide_scope("long"),
+            "escaped": _escaped_scope(),
+        }
+        async with _client(data, "routine") as client:
+            for name, request in requests.items():
+                started = await client.call_tool("start_exploration", request)
+                assert not started.isError, _text(started)
+                sid = started.structuredContent["session_id"]
+                parts, results = await _read_all(client, sid)
+                document, digest = _stored_document(data, sid)
+                # Field by field against the persisted source, not against a derived view.
+                assert rebuild(parts) == document, name
+                assert _digest_of(rebuild(parts)) == digest, name
+                for result in results:
+                    assert result.structuredContent["scope_view"]["digest"] == digest
+                    assert len(_text(result).encode()) <= 3500, name
+                    assert _array_bytes(result) <= 3500, name
+                # Replay: the scope is fixed for the session, so a repeat is identical.
+                again, _ = await _read_all(client, sid)
+                assert again == parts, name
+
+    asyncio.run(run())
+
+
+def test_scope_page_fits_for_single_long_escaped_values() -> None:
+    from bugatlas.scope_view import items, page, rebuild
+
+    value = (TRICKY * 120)[:500]
+    document = {
+        "charter": (TRICKY * 400)[:2000],
+        "scope": {
+            "targets": [
+                {
+                    "id": f"t{i}",
+                    "label": value[:100],
+                    "conditions": [value[:100]] * 16,
+                    "allowed_pairs": [["data_table", "read"]] * 40,
+                }
+                for i in range(8)
+            ],
+            "exclusions": [value] * 8,
+        },
+    }
+    offset, seen = 0, []
+    while offset is not None:
+        shown = page(document, "d" * 64, offset, 7)
+        assert shown is not None
+        from bugatlas.response_budget import surface_bytes
+
+        framed = {"revision": 7, "deferred": {}, "scope_view": shown}
+        assert surface_bytes(framed) <= 3500
+        seen.extend(shown["items"])
+        offset = shown.get("next")
+    assert seen == items(document)
+    assert rebuild(seen) == document
+    assert page(document, "d" * 64, len(seen), 7) is None
+
+
+def test_scope_read_is_read_only_deterministic_and_fail_closed() -> None:
+    def state(data: Path) -> dict[str, bytes]:
+        import hashlib
+
+        return {
+            f.name: hashlib.sha256(f.read_bytes()).digest()
+            for f in sorted(data.iterdir())
+            if f.name.startswith(("s.db", "o.db"))
+        }
+
+    async def run() -> None:
+        data = Path(tempfile.mkdtemp())
+        async with _client(data, "routine") as client:
+            sid = (
+                await client.call_tool("start_exploration", b.wide_scope("long"))
+            ).structuredContent["session_id"]
+            await client.call_tool(
+                "explore_next",
+                {
+                    "session_id": sid,
+                    "observations": [
+                        {
+                            "text": "Filter",
+                            "target": "Target 0 " + "L" * 88,
+                            "component": "data_table",
+                            "operation": "filter",
+                        }
+                    ],
+                },
+            )
+            before = state(data)
+            first = await client.call_tool(
+                "explore_next", {"session_id": sid, "scope_offset": 0}
+            )
+            same = await client.call_tool(
+                "explore_next", {"session_id": sid, "scope_offset": 0}
+            )
+            assert first.structuredContent == same.structuredContent
+            assert (
+                state(data) == before
+            )  # no session or offer write, not even a revision
+            revision = first.structuredContent["revision"]
+
+            rejected = {
+                "past the end": {"session_id": sid, "scope_offset": 10_000},
+                "with observations": {
+                    "session_id": sid,
+                    "scope_offset": 0,
+                    "observations": ["x"],
+                },
+                "with detail": {
+                    "session_id": sid,
+                    "scope_offset": 0,
+                    "detail": "HYP-" + "0" * 24,
+                },
+                "with limit": {"session_id": sid, "scope_offset": 0, "limit": 5},
+                "with revision": {"session_id": sid, "scope_offset": 0, "revision": 1},
+                "negative": {"session_id": sid, "scope_offset": -1},
+                "unknown session": {"session_id": "SES-" + "0" * 32, "scope_offset": 0},
+                "malformed session": {"session_id": "nope", "scope_offset": 0},
+            }
+            for name, arguments in rejected.items():
+                result = await client.call_tool("explore_next", arguments)
+                assert result.isError, name
+                assert len(_text(result).encode()) <= 1200, name
+                assert state(data) == before, name  # a rejection changes nothing
+            codes = {
+                json.loads(_text(await client.call_tool("explore_next", rejected[k])))[
+                    "error"
+                ]
+                for k in ("past the end", "with observations", "with limit")
+            }
+            assert codes == {"scope_offset_out_of_range", "scope_read_exclusive"}
+
+            # Reading is optional: the ordinary flow neither needs it nor is changed by it.
+            shortlist = await client.call_tool("explore_next", {"session_id": sid})
+            assert not shortlist.isError and shortlist.structuredContent["candidates"]
+            assert shortlist.structuredContent["revision"] == revision
+
+    asyncio.run(run())
+
+
+def test_partial_start_summary_is_explicit_and_authorization_stays_enforced() -> None:
+    async def run() -> None:
+        data = Path(tempfile.mkdtemp())
+        async with _client(data, "routine") as client:
+            started = await client.call_tool("start_exploration", b.wide_scope("long"))
+            payload = started.structuredContent
+            auth = payload["authorization"]
+            assert auth["partial"] is True and auth["digest"]
+            # A summary must not read as "nothing allowed" or "nothing excluded".
+            for name in (
+                "allowed",
+                "excluded_operations",
+                "excluded_targets",
+                "excluded_conditions",
+                "discovery",
+                "restrictions",
+            ):
+                assert name not in auth, name
+            assert auth["counts"]["targets"] == 8 and "listed" in auth["counts"]
+            assert "neither permitted nor denied" in auth["read"]
+            assert len(_text(started).encode()) <= 1500
+            assert _array_bytes(started) <= 1500
+            sid = payload["session_id"]
+            label = "Target 0 " + "L" * 88
+            # Fail closed, independent of what the summary lists.
+            denied = await client.call_tool(
+                "explore_next",
+                {
+                    "session_id": sid,
+                    "observations": [
+                        {
+                            "text": "Remove",
+                            "target": label,
+                            "component": "data_table",
+                            "operation": "delete",
+                        }
+                    ],
+                },
+            )
+            assert denied.isError
+            assert json.loads(_text(denied))["class"] == "authorization"
+            allowed = await client.call_tool(
+                "explore_next",
+                {
+                    "session_id": sid,
+                    "observations": [
+                        {
+                            "text": "Filter",
+                            "target": label,
+                            "component": "data_table",
+                            "operation": "read",
+                        }
+                    ],
+                },
+            )
+            assert not allowed.isError, _text(allowed)
+            # Resuming returns the same summary and digest.
+            resumed = await client.call_tool("start_exploration", {"session_id": sid})
+            assert (
+                resumed.structuredContent["authorization"]["digest"] == auth["digest"]
+            )
+            assert resumed.structuredContent["authorization"]["partial"] is True
+
+    asyncio.run(run())
+
+
+def test_a_start_that_fits_keeps_the_complete_authorization() -> None:
+    async def run() -> None:
+        async with _client(Path(tempfile.mkdtemp()), "routine") as client:
+            started = await client.call_tool("start_exploration", b.FACTURAS)
+            auth = started.structuredContent["authorization"]
+            assert auth["partial"] is False and auth["allowed"]
+            assert "partial" not in _text(started)  # false flags stay out of the text
+            assert auth["excluded_operations"] == ["delete"]
 
     asyncio.run(run())

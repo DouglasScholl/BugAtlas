@@ -30,6 +30,7 @@ from typing import Any
 from mcp.shared.memory import create_connected_server_and_client_session
 
 from bugatlas.mcp_server import ServerConfig, create_server
+from bugatlas.scope_view import rebuild
 
 ROOT = Path(__file__).resolve().parents[2]
 SKILLS = ROOT / "skills"
@@ -47,6 +48,7 @@ LIMITS: dict[str, int] = {
     "shortlist_response": 2500,
     "candidate": 450,
     "detail_response": 3500,
+    "scope_page": 3500,
     "start_response": 1500,
     "start_response_with_shortlist": 3500,
     "record_base_response": 700,
@@ -656,8 +658,10 @@ def wide_scope(kind: str, targets: int = 8) -> dict[str, Any]:
 
 
 async def wide_flow(data: Path) -> dict[str, Any]:
-    """Eight accepted targets: start responses, then the full-profile checkpoint and report."""
+    """Eight accepted targets: starts, optional scope reads, checkpoint and complete report."""
     sessions: dict[str, str] = {}
+    partial: dict[str, bool] = {}
+    parts: dict[str, list[dict[str, Any]]] = {}
     async with create_connected_server_and_client_session(
         create_server(config(data))
     ) as client:
@@ -667,26 +671,131 @@ async def wide_flow(data: Path) -> dict[str, Any]:
                 "start_exploration", wide_scope(kind), f"start_8_{kind}"
             )
             sessions[kind] = started["session_id"]
+            partial[kind] = bool(started["authorization"].get("partial"))
+        for kind, sid in sessions.items():
+            parts[kind] = []
+            offset: int | None = 0
+            index = 0
+            while offset is not None:
+                view = await rec.call(
+                    "explore_next",
+                    {"session_id": sid, "scope_offset": offset},
+                    f"scope_{kind}_{index}",
+                )
+                parts[kind].extend(view["scope_view"]["items"])
+                offset = view["scope_view"].get("next")
+                index += 1
+        # The same wide session then executes one investigation, so the optional pages are
+        # also counted against a real denominator.
+        sid = sessions["long"]
+        observed = await rec.call(
+            "explore_next",
+            {
+                "session_id": sid,
+                "observations": [
+                    {
+                        "text": "Filter",
+                        "target": wide_scope("long")["scope"]["targets"][0]["label"],
+                        "component": "data_table",
+                        "operation": "filter",
+                    }
+                ],
+            },
+            "observe_8_long",
+        )
+        await rec.call(
+            "record_outcomes",
+            {
+                "session_id": sid,
+                "outcomes": [
+                    {
+                        "candidate": observed["candidates"][0]["id"],
+                        "outcome": "passed",
+                        "summary": "Filter matched",
+                    }
+                ],
+            },
+            "record_8_long",
+        )
+        await rec.call("finish_exploration", {"session_id": sid}, "finish_8_long")
         calls = rec.calls
     async with create_connected_server_and_client_session(
         create_server(config(data, "full"))
     ) as client:
         rec2 = Recorder(client)
-        report = None
+        rebuilt: dict[str, bool] = {}
         for kind, sid in sessions.items():
             checkpoint = await rec2.call(
                 "get_session_checkpoint", {"session_id": sid}, f"checkpoint_8_{kind}"
             )
+            full = await rec2.call(
+                "generate_session_report",
+                {"session_id": sid, "detail": "compact", "limit": 1, "offset": 0},
+                f"report_8_{kind}",
+            )
+            rebuilt[kind] = rebuild(parts[kind]) == {
+                "charter": full["checkpoint"]["charter"],
+                "scope": full["checkpoint"]["scope"],
+            }
             if kind == "long":
-                report = await rec2.call(
-                    "generate_session_report",
-                    {"session_id": sid, "detail": "compact", "limit": 5, "offset": 0},
-                    "report_8_long",
-                )
+                report = full
                 long_checkpoint = checkpoint
+
+    pages = [c for c in calls if c["label"].startswith("scope_long_")]
+
+    def total(rows: list[dict[str, Any]], key: str) -> int:
+        return sum(int(c[key] or 0) for c in rows)
+
+    flow = [c for c in calls if c["label"].endswith("_8_long") or c in pages]
+    # Fixed overhead is start and finish; everything else is variable overhead.
+    variable = [c for c in flow if not c["label"].startswith(("start_", "finish_"))]
+    investigations = 1
+    overhead = {
+        "optional_pages": {
+            "calls": len(pages),
+            "request": total(pages, "request"),
+            "delivered_text": total(pages, "delivered"),
+            "content_array": total(pages, "content_array"),
+            "structured": total(pages, "domain"),
+            "envelope": total(pages, "envelope"),
+        },
+        "isolated_reconstruction": {
+            "investigations": 0,
+            "per_investigation": None,
+            "note": "Zero executed investigations: the totals above are the cost; no average.",
+        },
+        "with_one_investigation": {
+            "investigations": investigations,
+            "variable_calls": len(variable),
+            "variable_request_plus_delivered": total(variable, "request")
+            + total(variable, "delivered"),
+            "variable_request_plus_content_array": total(variable, "request")
+            + total(variable, "content_array"),
+            "calls_per_investigation": len(variable) / investigations,
+            "bytes_per_investigation_delivered": (
+                total(variable, "request") + total(variable, "delivered")
+            )
+            / investigations,
+            "bytes_per_investigation_content_array": (
+                total(variable, "request") + total(variable, "content_array")
+            )
+            / investigations,
+            "limit_calls": LIMITS["variable_calls_per_investigation"],
+            "limit_bytes": LIMITS["variable_bytes_per_investigation"],
+            "optional_pages_are_in_the_numerator": True,
+        },
+    }
+
     return {
         "calls": calls,
         "checkpoint_calls": rec2.calls,
+        "partial": partial,
+        "rebuilt": rebuilt,
+        "pages": {
+            k: len([c for c in calls if c["label"].startswith(f"scope_{k}_")])
+            for k in sessions
+        },
+        "optional_query_overhead": overhead,
         "long_checkpoint": long_checkpoint,
         "long_report_scope": report["checkpoint"]["scope"],
         "long_report_digest": report["checkpoint"]["authorization_manifest"]["digest"],
@@ -934,6 +1043,18 @@ def evaluate(
             f"start (8 targets, {kind})",
             wide[f"start_8_{kind}"],
             LIMITS["start_response"],
+        )
+    for call in flows["wide"]["calls"]:
+        if call["label"].startswith("scope_"):
+            response(f"scope page {call['label']}", call, LIMITS["scope_page"])
+    for kind, ok in flows["wide"]["rebuilt"].items():
+        check(f"scope rebuilt exactly ({kind})", int(not ok), 0, "reconstruction")
+    for kind, flag in flows["wide"]["partial"].items():
+        check(
+            f"start 8 targets ({kind}) partial flag is explicit",
+            int(not flag),
+            0,
+            "partial",
         )
     for call in flows["wide"]["checkpoint_calls"]:
         if call["tool"] == "get_session_checkpoint":

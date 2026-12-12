@@ -300,13 +300,19 @@ class Restrictions(Contract):
 
 
 class Authorization(Contract):
+    """The saved authorization. ``partial`` marks a summary: what is not listed is neither
+    permitted nor denied by it; ``explore_next`` with ``scope_offset`` pages the exact scope."""
+
     digest: str
-    allowed: dict[str, tuple[str, ...]]
-    excluded_operations: tuple[str, ...] = ()
-    excluded_targets: tuple[str, ...] = ()
-    excluded_conditions: tuple[str, ...] = ()
-    discovery: tuple[str, ...] = ()
-    restrictions: Restrictions
+    allowed: dict[str, tuple[str, ...]] | None = None
+    excluded_operations: tuple[str, ...] | None = ()
+    excluded_targets: tuple[str, ...] | None = ()
+    excluded_conditions: tuple[str, ...] | None = ()
+    discovery: tuple[str, ...] | None = ()
+    restrictions: Restrictions | None = None
+    partial: bool = False
+    counts: dict[str, int] | None = None
+    read: str | None = None
 
 
 class StartResult(Contract):
@@ -330,6 +336,7 @@ class ExploreResult(Contract):
     deferred: dict[str, int] = Field(default_factory=dict)
     budget: Budget | None = None
     stop: str | None = None
+    scope_view: dict[str, Any] | None = None
 
 
 class Recorded(Contract):

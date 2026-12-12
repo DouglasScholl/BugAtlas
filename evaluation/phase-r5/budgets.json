@@ -4,22 +4,22 @@
     "inputs_and_descriptions_per_tool": {
       "get_catalog_info": 117,
       "start_exploration": 2757,
-      "explore_next": 2694,
+      "explore_next": 2792,
       "record_outcomes": 2782,
       "finish_exploration": 471
     },
-    "inputs_and_descriptions_total": 8821,
+    "inputs_and_descriptions_total": 8919,
     "output_schemas_per_tool": {
       "get_catalog_info": 742,
-      "start_exploration": 1237,
-      "explore_next": 1546,
+      "start_exploration": 1542,
+      "explore_next": 1605,
       "record_outcomes": 1117,
       "finish_exploration": 927
     },
-    "output_schemas_total": 5569,
-    "server_instructions": 450,
-    "tools_list_json_bytes": 15293,
-    "tools_list_sha256": "bb9c6e04745d8a84445fb8c93f2b20d1c2c46c40dd1a764d1c235cad4c5b6920"
+    "output_schemas_total": 5933,
+    "server_instructions": 537,
+    "tools_list_json_bytes": 15755,
+    "tools_list_sha256": "fb5f262ccef1b4f0705eba4837580eae77e25e09c87740562e06e971813a9054"
   },
   "skills": {
     "qa-exploration": {
@@ -33,12 +33,12 @@
       }
     },
     "bugatlas-routine": {
-      "skill_md": 2429,
+      "skill_md": 2595,
       "references": {
-        "references/routine-contract.md": 4588
+        "references/routine-contract.md": 5330
       }
     },
-    "combined_skill_md": 6242
+    "combined_skill_md": 6408
   },
   "flows": {
     "representative": {
@@ -63,11 +63,11 @@
           "tool": "start_exploration",
           "error": false,
           "request": 502,
-          "domain": 634,
+          "domain": 650,
           "delivered": 617,
           "content_array": 731,
           "content_array_wire": 700,
-          "envelope": 1426
+          "envelope": 1442
         },
         {
           "label": "explore_observe",
@@ -146,11 +146,11 @@
           "tool": "start_exploration",
           "error": false,
           "request": 1078,
-          "domain": 1089,
+          "domain": 1105,
           "delivered": 1072,
           "content_array": 1210,
           "content_array_wire": 1179,
-          "envelope": 2360
+          "envelope": 2376
         },
         {
           "label": "explore_observe_12_limit5",
@@ -270,11 +270,11 @@
         "tool": "get_session_checkpoint",
         "error": false,
         "request": 53,
-        "domain": 7600,
-        "delivered": 7033,
-        "content_array": 7663,
-        "content_array_wire": 7632,
-        "envelope": 15324
+        "domain": 7601,
+        "delivered": 7034,
+        "content_array": 7664,
+        "content_array_wire": 7633,
+        "envelope": 15326
       },
       {
         "label": "report_compact_5_0",
@@ -303,11 +303,11 @@
         "tool": "generate_session_report",
         "error": false,
         "request": 94,
-        "domain": 32153,
-        "delivered": 32153,
-        "content_array": 35431,
-        "content_array_wire": 35400,
-        "envelope": 67645
+        "domain": 32152,
+        "delivered": 32152,
+        "content_array": 35430,
+        "content_array_wire": 35399,
+        "envelope": 67643
       },
       {
         "label": "report_handoff_5_0",
@@ -329,7 +329,7 @@
         "provenance": "request_recorded",
         "narrative_status": "resolved_by_request"
       },
-      "text": "{\"session\":{\"id\":\"SES-ec14f013b92fb4e2896370ee6b626da8\",\"revision\":2,\"context_revision\":1,\"status\":\"active\",\"objective\":\"Explore invoice filtering and totals\",\"updated_at\":\"2026-12-12T13:22:46.806155Z"
+      "text": "{\"session\":{\"id\":\"SES-ec14f013b92fb4e2896370ee6b626da8\",\"revision\":2,\"context_revision\":1,\"status\":\"active\",\"objective\":\"Explore invoice filtering and totals\",\"updated_at\":\"2026-12-12T13:52:40.715026Z"
     },
     "checkpoint_sample": {
       "calls": [
@@ -367,11 +367,11 @@
           "tool": "start_exploration",
           "error": false,
           "request": 502,
-          "domain": 634,
+          "domain": 650,
           "delivered": 617,
           "content_array": 731,
           "content_array_wire": 700,
-          "envelope": 1426
+          "envelope": 1442
         },
         {
           "label": "error_10_invalid",
@@ -441,11 +441,11 @@
           "tool": "start_exploration",
           "error": false,
           "request": 1078,
-          "domain": 1089,
+          "domain": 1105,
           "delivered": 1072,
           "content_array": 1210,
           "content_array_wire": 1179,
-          "envelope": 2360
+          "envelope": 2376
         },
         {
           "label": "explore_suspects",
@@ -500,33 +500,198 @@
           "tool": "start_exploration",
           "error": false,
           "request": 1663,
-          "domain": 1652,
-          "delivered": 1635,
-          "content_array": 1833,
-          "content_array_wire": 1802,
-          "envelope": 3546
+          "domain": 890,
+          "delivered": 873,
+          "content_array": 1005,
+          "content_array_wire": 974,
+          "envelope": 1956
         },
         {
           "label": "start_8_exact_pairs",
           "tool": "start_exploration",
           "error": false,
           "request": 2527,
-          "domain": 2020,
-          "delivered": 2003,
-          "content_array": 2233,
-          "content_array_wire": 2202,
-          "envelope": 4314
+          "domain": 890,
+          "delivered": 873,
+          "content_array": 1005,
+          "content_array_wire": 974,
+          "envelope": 1956
         },
         {
           "label": "start_8_long",
           "tool": "start_exploration",
           "error": false,
           "request": 16663,
-          "domain": 3172,
-          "delivered": 3155,
-          "content_array": 3385,
-          "content_array_wire": 3354,
-          "envelope": 6618
+          "domain": 1305,
+          "delivered": 1288,
+          "content_array": 1412,
+          "content_array_wire": 1381,
+          "envelope": 2778
+        },
+        {
+          "label": "scope_identical_0",
+          "tool": "explore_next",
+          "error": false,
+          "request": 70,
+          "domain": 2862,
+          "delivered": 2845,
+          "content_array": 3311,
+          "content_array_wire": 3280,
+          "envelope": 6234
+        },
+        {
+          "label": "scope_identical_1",
+          "tool": "explore_next",
+          "error": false,
+          "request": 71,
+          "domain": 878,
+          "delivered": 861,
+          "content_array": 1039,
+          "content_array_wire": 1008,
+          "envelope": 1978
+        },
+        {
+          "label": "scope_exact_pairs_0",
+          "tool": "explore_next",
+          "error": false,
+          "request": 70,
+          "domain": 2808,
+          "delivered": 2791,
+          "content_array": 3301,
+          "content_array_wire": 3270,
+          "envelope": 6170
+        },
+        {
+          "label": "scope_exact_pairs_1",
+          "tool": "explore_next",
+          "error": false,
+          "request": 71,
+          "domain": 2781,
+          "delivered": 2764,
+          "content_array": 3276,
+          "content_array_wire": 3245,
+          "envelope": 6118
+        },
+        {
+          "label": "scope_exact_pairs_2",
+          "tool": "explore_next",
+          "error": false,
+          "request": 71,
+          "domain": 251,
+          "delivered": 234,
+          "content_array": 318,
+          "content_array_wire": 287,
+          "envelope": 630
+        },
+        {
+          "label": "scope_long_0",
+          "tool": "explore_next",
+          "error": false,
+          "request": 70,
+          "domain": 2697,
+          "delivered": 2680,
+          "content_array": 3006,
+          "content_array_wire": 2975,
+          "envelope": 5764
+        },
+        {
+          "label": "scope_long_1",
+          "tool": "explore_next",
+          "error": false,
+          "request": 71,
+          "domain": 2720,
+          "delivered": 2703,
+          "content_array": 2983,
+          "content_array_wire": 2952,
+          "envelope": 5764
+        },
+        {
+          "label": "scope_long_2",
+          "tool": "explore_next",
+          "error": false,
+          "request": 71,
+          "domain": 3002,
+          "delivered": 2985,
+          "content_array": 3287,
+          "content_array_wire": 3256,
+          "envelope": 6350
+        },
+        {
+          "label": "scope_long_3",
+          "tool": "explore_next",
+          "error": false,
+          "request": 71,
+          "domain": 2930,
+          "delivered": 2913,
+          "content_array": 3293,
+          "content_array_wire": 3262,
+          "envelope": 6284
+        },
+        {
+          "label": "scope_long_4",
+          "tool": "explore_next",
+          "error": false,
+          "request": 71,
+          "domain": 2720,
+          "delivered": 2703,
+          "content_array": 2983,
+          "content_array_wire": 2952,
+          "envelope": 5764
+        },
+        {
+          "label": "scope_long_5",
+          "tool": "explore_next",
+          "error": false,
+          "request": 71,
+          "domain": 3002,
+          "delivered": 2985,
+          "content_array": 3287,
+          "content_array_wire": 3256,
+          "envelope": 6350
+        },
+        {
+          "label": "scope_long_6",
+          "tool": "explore_next",
+          "error": false,
+          "request": 71,
+          "domain": 809,
+          "delivered": 792,
+          "content_array": 980,
+          "content_array_wire": 949,
+          "envelope": 1850
+        },
+        {
+          "label": "observe_8_long",
+          "tool": "explore_next",
+          "error": false,
+          "request": 243,
+          "domain": 468,
+          "delivered": 451,
+          "content_array": 559,
+          "content_array_wire": 528,
+          "envelope": 1088
+        },
+        {
+          "label": "record_8_long",
+          "tool": "record_outcomes",
+          "error": false,
+          "request": 157,
+          "domain": 281,
+          "delivered": 179,
+          "content_array": 259,
+          "content_array_wire": 228,
+          "envelope": 601
+        },
+        {
+          "label": "finish_8_long",
+          "tool": "finish_exploration",
+          "error": false,
+          "request": 53,
+          "domain": 597,
+          "delivered": 597,
+          "content_array": 701,
+          "content_array_wire": 670,
+          "envelope": 1359
         }
       ],
       "checkpoint_calls": [
@@ -542,47 +707,111 @@
           "envelope": 14924
         },
         {
+          "label": "report_8_identical",
+          "tool": "generate_session_report",
+          "error": false,
+          "request": 93,
+          "domain": 10272,
+          "delivered": 10272,
+          "content_array": 11292,
+          "content_array_wire": 11261,
+          "envelope": 21625
+        },
+        {
           "label": "checkpoint_8_exact_pairs",
           "tool": "get_session_checkpoint",
           "error": false,
           "request": 53,
-          "domain": 6528,
-          "delivered": 6384,
-          "content_array": 7264,
-          "content_array_wire": 7233,
-          "envelope": 13853
+          "domain": 6529,
+          "delivered": 6385,
+          "content_array": 7265,
+          "content_array_wire": 7234,
+          "envelope": 13855
+        },
+        {
+          "label": "report_8_exact_pairs",
+          "tool": "generate_session_report",
+          "error": false,
+          "request": 93,
+          "domain": 13680,
+          "delivered": 13680,
+          "content_array": 15404,
+          "content_array_wire": 15373,
+          "envelope": 29145
         },
         {
           "label": "checkpoint_8_long",
           "tool": "get_session_checkpoint",
           "error": false,
           "request": 53,
-          "domain": 6256,
-          "delivered": 6112,
-          "content_array": 6640,
-          "content_array_wire": 6609,
-          "envelope": 12957
+          "domain": 6321,
+          "delivered": 6205,
+          "content_array": 6743,
+          "content_array_wire": 6712,
+          "envelope": 13125
         },
         {
           "label": "report_8_long",
           "tool": "generate_session_report",
           "error": false,
           "request": 93,
-          "domain": 35601,
-          "delivered": 35601,
-          "content_array": 38413,
-          "content_array_wire": 38382,
-          "envelope": 74075
+          "domain": 22168,
+          "delivered": 22168,
+          "content_array": 23958,
+          "content_array_wire": 23927,
+          "envelope": 46187
         }
       ],
+      "partial": {
+        "identical": true,
+        "exact_pairs": true,
+        "long": true
+      },
+      "rebuilt": {
+        "identical": true,
+        "exact_pairs": true,
+        "long": true
+      },
+      "pages": {
+        "identical": 2,
+        "exact_pairs": 3,
+        "long": 7
+      },
+      "optional_query_overhead": {
+        "optional_pages": {
+          "calls": 7,
+          "request": 496,
+          "delivered_text": 17761,
+          "content_array": 19819,
+          "structured": 17880,
+          "envelope": 38126
+        },
+        "isolated_reconstruction": {
+          "investigations": 0,
+          "per_investigation": null,
+          "note": "Zero executed investigations: the totals above are the cost; no average."
+        },
+        "with_one_investigation": {
+          "investigations": 1,
+          "variable_calls": 9,
+          "variable_request_plus_delivered": 19287,
+          "variable_request_plus_content_array": 21533,
+          "calls_per_investigation": 9.0,
+          "bytes_per_investigation_delivered": 19287.0,
+          "bytes_per_investigation_content_array": 21533.0,
+          "limit_calls": 1.5,
+          "limit_bytes": 3500,
+          "optional_pages_are_in_the_numerator": true
+        }
+      },
       "long_checkpoint": {
         "session": {
           "id": "SES-8b010032190c560b13829961d08d6334",
-          "revision": 2,
+          "revision": 7,
           "context_revision": 1,
-          "status": "active",
+          "status": "completed",
           "objective": "Explore a wide scope",
-          "updated_at": "2026-12-12T13:22:55.267138Z"
+          "updated_at": "2026-12-12T13:52:50.955043Z"
         },
         "charter": "Test every listed target in staging. Do not delete.",
         "scope": {
@@ -716,7 +945,7 @@
             "facts": {},
             "questions": []
           },
-          "created_at": "2026-12-12T13:22:55.244069Z"
+          "created_at": "2026-12-12T13:52:50.089295Z"
         },
         "catalog_fingerprint": "7e25ae7815122c9590264aa7c9660dedb8f88935c504f80a5142fb6b950a4717",
         "authorization_manifest": {
@@ -725,7 +954,7 @@
           "provenance": "request_recorded",
           "narrative_status": "resolved_by_request"
         },
-        "completion_rationale": null,
+        "completion_rationale": "Routine exploration finished; gaps are reported.",
         "catalog_state": "matched",
         "active": [],
         "completed": [],
@@ -735,19 +964,19 @@
         "budget": {
           "investigations": {
             "limit": 4,
-            "used": 0,
-            "remaining": 4,
+            "used": 1,
+            "remaining": 3,
             "source": "system"
           },
           "hypotheses": {
             "limit": null,
-            "used": 0,
+            "used": 1,
             "remaining": null,
             "source": "system"
           },
           "active_seconds": {
             "limit": null,
-            "used": 1,
+            "used": 0,
             "remaining": null,
             "source": "system"
           },
@@ -760,26 +989,24 @@
           "exhausted": []
         },
         "lifecycle": {
-          "session_completed": false,
-          "session_terminated": false,
-          "registered_investigations": 0,
-          "resolved_investigations": 0,
+          "session_completed": true,
+          "session_terminated": true,
+          "registered_investigations": 1,
+          "resolved_investigations": 1,
           "unresolved_investigations": 0,
-          "registered_opportunities": 0,
+          "registered_opportunities": 1,
           "actionable_registered_opportunities": 0,
           "registered_opportunities_exhausted": true,
           "functional_discovery": "incomplete",
           "product_exploration_complete": false,
-          "termination_reason": "further_authorized_discovery",
+          "termination_reason": "agent_selected",
           "uncertainty": [
             "The application may contain functionality that has not been observed or registered.",
             "Registered opportunity coverage does not estimate total product coverage.",
             "Unlisted components may be recorded only on targets with component discovery enabled; new targets and operations still require explicit authorization.",
             "The configured agent-reported interaction limit is unknown; external browser calls are not observed."
           ],
-          "known_gaps": [
-            "No functional opportunities are registered."
-          ]
+          "known_gaps": []
         },
         "recommendations": [],
         "stale": false,
@@ -789,23 +1016,29 @@
           "source": "server_observed",
           "snapshot_semantics": "persisted_before_current_call",
           "current_invocation": "in_flight_not_included",
-          "observed_calls": 1,
-          "accepted_calls": 1,
+          "observed_calls": 11,
+          "accepted_calls": 11,
           "rejected_calls": 0,
           "validation_errors": 0,
           "domain_errors": 0,
           "unexpected_errors": 0,
-          "processing_duration_ms": 42.655,
-          "request_bytes": 16663,
-          "response_bytes": 6560,
-          "request_size_measured_calls": 1,
+          "processing_duration_ms": 218.746,
+          "request_bytes": 17612,
+          "response_bytes": 43314,
+          "request_size_measured_calls": 11,
           "request_size_unavailable_calls": 0,
-          "response_size_measured_calls": 1,
+          "response_size_measured_calls": 11,
           "response_size_unavailable_calls": 0,
           "response_size_unavailable_reasons": {},
           "unavailable_reason": null
         },
         "omitted": {
+          "completed": {
+            "count": 1,
+            "ids": [
+              "INV-b8432a92a8cf4cde9023f84402ee2596"
+            ]
+          },
           "recommendations": {
             "count": 1,
             "ids": []
@@ -1710,7 +1943,7 @@
   "checks": [
     {
       "check": "inputs+descriptions total",
-      "observed": 8821,
+      "observed": 8919,
       "limit": 9000,
       "projection": "R3/R4 accounting",
       "ok": true
@@ -1731,7 +1964,7 @@
     },
     {
       "check": "inputs+description explore_next",
-      "observed": 2694,
+      "observed": 2792,
       "limit": 2800,
       "projection": "R3/R4 accounting",
       "ok": true
@@ -1752,14 +1985,14 @@
     },
     {
       "check": "output schemas total",
-      "observed": 5569,
+      "observed": 5933,
       "limit": 6000,
       "projection": "compact JSON",
       "ok": true
     },
     {
       "check": "server instructions",
-      "observed": 450,
+      "observed": 537,
       "limit": 600,
       "projection": "UTF-8",
       "ok": true
@@ -1773,14 +2006,14 @@
     },
     {
       "check": "bugatlas-routine SKILL.md",
-      "observed": 2429,
+      "observed": 2595,
       "limit": 3000,
       "projection": "repository bytes",
       "ok": true
     },
     {
       "check": "skills combined",
-      "observed": 6242,
+      "observed": 6408,
       "limit": 9000,
       "projection": "repository bytes",
       "ok": true
@@ -1822,7 +2055,7 @@
     },
     {
       "check": "reference bugatlas-routine/references/routine-contract.md",
-      "observed": 4588,
+      "observed": 5330,
       "limit": 8000,
       "projection": "repository bytes",
       "ok": true
@@ -2172,45 +2405,255 @@
     },
     {
       "check": "start (8 targets, identical) [delivered text]",
-      "observed": 1635,
+      "observed": 873,
       "limit": 1500,
       "projection": "delivered",
-      "ok": false
+      "ok": true
     },
     {
       "check": "start (8 targets, identical) [content array]",
-      "observed": 1833,
+      "observed": 1005,
       "limit": 1500,
       "projection": "content_array",
-      "ok": false
+      "ok": true
     },
     {
       "check": "start (8 targets, exact_pairs) [delivered text]",
-      "observed": 2003,
+      "observed": 873,
       "limit": 1500,
       "projection": "delivered",
-      "ok": false
+      "ok": true
     },
     {
       "check": "start (8 targets, exact_pairs) [content array]",
-      "observed": 2233,
+      "observed": 1005,
       "limit": 1500,
       "projection": "content_array",
-      "ok": false
+      "ok": true
     },
     {
       "check": "start (8 targets, long) [delivered text]",
-      "observed": 3155,
+      "observed": 1288,
       "limit": 1500,
       "projection": "delivered",
-      "ok": false
+      "ok": true
     },
     {
       "check": "start (8 targets, long) [content array]",
-      "observed": 3385,
+      "observed": 1412,
       "limit": 1500,
       "projection": "content_array",
-      "ok": false
+      "ok": true
+    },
+    {
+      "check": "scope page scope_identical_0 [delivered text]",
+      "observed": 2845,
+      "limit": 3500,
+      "projection": "delivered",
+      "ok": true
+    },
+    {
+      "check": "scope page scope_identical_0 [content array]",
+      "observed": 3311,
+      "limit": 3500,
+      "projection": "content_array",
+      "ok": true
+    },
+    {
+      "check": "scope page scope_identical_1 [delivered text]",
+      "observed": 861,
+      "limit": 3500,
+      "projection": "delivered",
+      "ok": true
+    },
+    {
+      "check": "scope page scope_identical_1 [content array]",
+      "observed": 1039,
+      "limit": 3500,
+      "projection": "content_array",
+      "ok": true
+    },
+    {
+      "check": "scope page scope_exact_pairs_0 [delivered text]",
+      "observed": 2791,
+      "limit": 3500,
+      "projection": "delivered",
+      "ok": true
+    },
+    {
+      "check": "scope page scope_exact_pairs_0 [content array]",
+      "observed": 3301,
+      "limit": 3500,
+      "projection": "content_array",
+      "ok": true
+    },
+    {
+      "check": "scope page scope_exact_pairs_1 [delivered text]",
+      "observed": 2764,
+      "limit": 3500,
+      "projection": "delivered",
+      "ok": true
+    },
+    {
+      "check": "scope page scope_exact_pairs_1 [content array]",
+      "observed": 3276,
+      "limit": 3500,
+      "projection": "content_array",
+      "ok": true
+    },
+    {
+      "check": "scope page scope_exact_pairs_2 [delivered text]",
+      "observed": 234,
+      "limit": 3500,
+      "projection": "delivered",
+      "ok": true
+    },
+    {
+      "check": "scope page scope_exact_pairs_2 [content array]",
+      "observed": 318,
+      "limit": 3500,
+      "projection": "content_array",
+      "ok": true
+    },
+    {
+      "check": "scope page scope_long_0 [delivered text]",
+      "observed": 2680,
+      "limit": 3500,
+      "projection": "delivered",
+      "ok": true
+    },
+    {
+      "check": "scope page scope_long_0 [content array]",
+      "observed": 3006,
+      "limit": 3500,
+      "projection": "content_array",
+      "ok": true
+    },
+    {
+      "check": "scope page scope_long_1 [delivered text]",
+      "observed": 2703,
+      "limit": 3500,
+      "projection": "delivered",
+      "ok": true
+    },
+    {
+      "check": "scope page scope_long_1 [content array]",
+      "observed": 2983,
+      "limit": 3500,
+      "projection": "content_array",
+      "ok": true
+    },
+    {
+      "check": "scope page scope_long_2 [delivered text]",
+      "observed": 2985,
+      "limit": 3500,
+      "projection": "delivered",
+      "ok": true
+    },
+    {
+      "check": "scope page scope_long_2 [content array]",
+      "observed": 3287,
+      "limit": 3500,
+      "projection": "content_array",
+      "ok": true
+    },
+    {
+      "check": "scope page scope_long_3 [delivered text]",
+      "observed": 2913,
+      "limit": 3500,
+      "projection": "delivered",
+      "ok": true
+    },
+    {
+      "check": "scope page scope_long_3 [content array]",
+      "observed": 3293,
+      "limit": 3500,
+      "projection": "content_array",
+      "ok": true
+    },
+    {
+      "check": "scope page scope_long_4 [delivered text]",
+      "observed": 2703,
+      "limit": 3500,
+      "projection": "delivered",
+      "ok": true
+    },
+    {
+      "check": "scope page scope_long_4 [content array]",
+      "observed": 2983,
+      "limit": 3500,
+      "projection": "content_array",
+      "ok": true
+    },
+    {
+      "check": "scope page scope_long_5 [delivered text]",
+      "observed": 2985,
+      "limit": 3500,
+      "projection": "delivered",
+      "ok": true
+    },
+    {
+      "check": "scope page scope_long_5 [content array]",
+      "observed": 3287,
+      "limit": 3500,
+      "projection": "content_array",
+      "ok": true
+    },
+    {
+      "check": "scope page scope_long_6 [delivered text]",
+      "observed": 792,
+      "limit": 3500,
+      "projection": "delivered",
+      "ok": true
+    },
+    {
+      "check": "scope page scope_long_6 [content array]",
+      "observed": 980,
+      "limit": 3500,
+      "projection": "content_array",
+      "ok": true
+    },
+    {
+      "check": "scope rebuilt exactly (identical)",
+      "observed": 0,
+      "limit": 0,
+      "projection": "reconstruction",
+      "ok": true
+    },
+    {
+      "check": "scope rebuilt exactly (exact_pairs)",
+      "observed": 0,
+      "limit": 0,
+      "projection": "reconstruction",
+      "ok": true
+    },
+    {
+      "check": "scope rebuilt exactly (long)",
+      "observed": 0,
+      "limit": 0,
+      "projection": "reconstruction",
+      "ok": true
+    },
+    {
+      "check": "start 8 targets (identical) partial flag is explicit",
+      "observed": 0,
+      "limit": 0,
+      "projection": "partial",
+      "ok": true
+    },
+    {
+      "check": "start 8 targets (exact_pairs) partial flag is explicit",
+      "observed": 0,
+      "limit": 0,
+      "projection": "partial",
+      "ok": true
+    },
+    {
+      "check": "start 8 targets (long) partial flag is explicit",
+      "observed": 0,
+      "limit": 0,
+      "projection": "partial",
+      "ok": true
     },
     {
       "check": "advanced checkpoint_8_identical [delivered text]",
@@ -2228,28 +2671,28 @@
     },
     {
       "check": "advanced checkpoint_8_exact_pairs [delivered text]",
-      "observed": 6384,
+      "observed": 6385,
       "limit": 8000,
       "projection": "delivered",
       "ok": true
     },
     {
       "check": "advanced checkpoint_8_exact_pairs [content array]",
-      "observed": 7264,
+      "observed": 7265,
       "limit": 8000,
       "projection": "content_array",
       "ok": true
     },
     {
       "check": "advanced checkpoint_8_long [delivered text]",
-      "observed": 6112,
+      "observed": 6205,
       "limit": 8000,
       "projection": "delivered",
       "ok": true
     },
     {
       "check": "advanced checkpoint_8_long [content array]",
-      "observed": 6640,
+      "observed": 6743,
       "limit": 8000,
       "projection": "content_array",
       "ok": true
@@ -2508,14 +2951,14 @@
     },
     {
       "check": "advanced checkpoint (extreme session) [delivered text]",
-      "observed": 7033,
+      "observed": 7034,
       "limit": 8000,
       "projection": "delivered",
       "ok": true
     },
     {
       "check": "advanced checkpoint (extreme session) [content array]",
-      "observed": 7663,
+      "observed": 7664,
       "limit": 8000,
       "projection": "content_array",
       "ok": true
@@ -2584,49 +3027,6 @@
       "ok": true
     }
   ],
-  "violations": [
-    {
-      "check": "start (8 targets, identical) [delivered text]",
-      "observed": 1635,
-      "limit": 1500,
-      "projection": "delivered",
-      "ok": false
-    },
-    {
-      "check": "start (8 targets, identical) [content array]",
-      "observed": 1833,
-      "limit": 1500,
-      "projection": "content_array",
-      "ok": false
-    },
-    {
-      "check": "start (8 targets, exact_pairs) [delivered text]",
-      "observed": 2003,
-      "limit": 1500,
-      "projection": "delivered",
-      "ok": false
-    },
-    {
-      "check": "start (8 targets, exact_pairs) [content array]",
-      "observed": 2233,
-      "limit": 1500,
-      "projection": "content_array",
-      "ok": false
-    },
-    {
-      "check": "start (8 targets, long) [delivered text]",
-      "observed": 3155,
-      "limit": 1500,
-      "projection": "delivered",
-      "ok": false
-    },
-    {
-      "check": "start (8 targets, long) [content array]",
-      "observed": 3385,
-      "limit": 1500,
-      "projection": "content_array",
-      "ok": false
-    }
-  ],
+  "violations": [],
   "tokens": "not observed"
 }

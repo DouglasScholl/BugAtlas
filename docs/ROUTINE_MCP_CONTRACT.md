@@ -293,7 +293,12 @@ it leaves out null members, false `replayed`/`over_budget`, `note` and a redunda
 diagnostic and report `details_omitted`. The server instructions state that evidence status is
 label association only. The limits, the response columns and the results are in
 [CONTEXT_BUDGETS.md](CONTEXT_BUDGETS.md). `legacy` text is unchanged. Structured payloads of the routine tools also omit `null` members.
-Validation errors carry a brief synthetic corrected `example` (never an echo of the input). In
+`start_exploration` returns the complete authorization when it fits 1,500 B (3,500 B with a
+shortlist); otherwise `authorization.partial` is true with the digest and `counts`, and
+`allowed`, the excluded lists, `discovery` and `restrictions` are absent: unlisted is neither
+permitted nor denied. `explore_next` with `scope_offset` (only `session_id` besides it) pages the
+saved `{charter, scope}` document read-only; see [CONTEXT_BUDGETS](CONTEXT_BUDGETS.md) for the
+item format, the digest it hashes to and the measurements. Validation errors carry a brief synthetic corrected `example` (never an echo of the input). In
 `full`, `get_session_checkpoint` is bounded to 8,000 B: lists are cut and declared in `omitted`
 (count and up to 12 IDs), `more` and `truncated`; authorization data is never cut. If the scope
 alone does not fit, fewer targets are shown with `scope_projection` (counts, omitted target IDs and
@@ -312,7 +317,8 @@ They are bytes, not tokens, and they say nothing about agent usability. Sources 
 | --- | --- | --- | --- | --- |
 | Legacy, 5 routine-named v1 tools | 5 | 41,299 B | 62,466 B | — |
 | Legacy, whole profile | 26 | 90,138 B | 181,257 B | 755 B |
-| Routine | 5 | 8,821 B | 5,569 B | 368 B |
+| Routine (R3) | 5 | 8,821 B | 5,569 B | 368 B |
+| Routine (R5, with `scope_offset`) | 5 | 8,919 B | 5,933 B | 537 B |
 
 **Scenario**
 

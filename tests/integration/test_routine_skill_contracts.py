@@ -138,7 +138,7 @@ def _examples() -> list[tuple[str, dict]]:
         for token in tokens
         if token.type == "fence" and token.info.startswith("json ")
     ]
-    assert len(found) == 5
+    assert len(found) == 6
     return found
 
 
@@ -208,6 +208,13 @@ def test_documented_flow_runs_against_the_real_server(tmp_path: Path) -> None:
                 _swap(explore[1], {placeholder: sid, "HYP-" + "0" * 24: ids[0]}),
             )
             assert detail
+            scope_page = await call(
+                client, "explore_next", _swap(explore[2], {placeholder: sid})
+            )
+            assert scope_page["scope_view"]["items"]
+            assert (
+                scope_page["scope_view"]["digest"] == started["authorization"]["digest"]
+            )
             obs = [v for v in explored["saved"]["ids"].values()]
             mapping = {
                 placeholder: sid,

@@ -33,8 +33,9 @@ All limits are UTF-8 bytes of compact JSON unless stated. Tokens are not a unit 
 | Variable overhead | on average ≤ 1.5 calls and ≤ 3,500 B of requests plus responses per executed investigation |
 
 Accounting: schema size is the compact JSON of each `inputSchema` plus the raw UTF-8 description
-(R3/R4). The whole `tools/list` JSON is a separate figure (15,293 B, SHA-256
-`bb9c6e04…b6920`, identical to `e69fbd8`).
+(R3/R4). The whole `tools/list` JSON is a separate figure (15,755 B, SHA-256
+`fb5f262c…a9054`; it was 15,293 B at `e69fbd8` and grew by the optional `scope_offset` argument
+and the optional output fields).
 
 ## Response dimensions
 
@@ -105,9 +106,10 @@ on the three-target, 20-investigation session 7,034 / 7,664 (limit 8,000; 5,433 
 small one). Fixed overhead is 3 calls and 2,722 B
 (3,106 B by content array). Variable overhead is 1.33 calls and 1,367 B (1,519 B) per
 investigation in the representative flow and 0.45 calls and 922 B (987 B) in the extreme flow.
-Static: inputs plus descriptions 8,821 B (`start_exploration` 2,757, `explore_next` 2,694,
-`record_outcomes` 2,782, `finish_exploration` 471, `get_catalog_info` 117), output schemas 5,569 B,
-instructions 450 B, `SKILL.md` 3,813 + 2,429 = 6,242 B, largest reference 4,199 B.
+Static: inputs plus descriptions 8,919 B of 9,000 (`start_exploration` 2,757, `explore_next` 2,792
+of 2,800, `record_outcomes` 2,782, `finish_exploration` 471, `get_catalog_info` 117; it was 8,821 B
+before `scope_offset`), output schemas 5,933 B of 6,000 (5,569 B before), instructions 537 B of
+600, `SKILL.md` 3,813 + 2,595 = 6,408 B, largest reference 5,330 B of 8,000.
 
 ## Advanced checkpoint (`full` profile only)
 
@@ -147,19 +149,61 @@ discovery, which are not the grant. The `legacy` profile still fails on the same
 (`Additional properties are not allowed ('allowed_pairs' was unexpected)`). That contract was not
 changed in R5 and the failure is recorded here as a pre-existing defect for the gate decision.
 
+## Optional read-only scope pages (`explore_next` with `scope_offset`)
+
+This is a statement of what was verified: the static ceilings and the per-response ceilings pass on
+the tested cases and the ordinary-flow averages pass; the optional-query stress case below exceeds
+the average limits and is reported as observed.
+
+The complete start authorization is returned when it fits (1,500 B, or 3,500 B with a
+shortlist) on the structured payload, the delivered text and the content array. Otherwise
+`authorization` is an explicitly partial summary: `partial: true`, the digest, `counts`
+(`targets`, `listed`, `pairs`, `conditions`, `exclusions`) and a short guide, with `allowed`,
+the excluded lists, `discovery` and `restrictions` absent (an empty list would read as "none"),
+and `targets` listing as many label-to-ID references as fit. What is not listed is neither
+permitted nor denied. The saved scope is untouched and every authorization check is unchanged.
+
+`explore_next` with `scope_offset` (and only `session_id`) pages the exact saved document, the
+one the authorization digest covers: `{"charter": ..., "scope": ...}`, hashed as sha256 of its
+canonical JSON (sorted keys, no spaces, a `false` `discover_conditions` left out; see
+`sessions.models.authorization_digest`). It is read-only (no revision, offer, investigation,
+ranking or budget change; telemetry may record the call), optional, never needed to continue, and
+fixed for the session (no operation changes the charter or scope, so a repeat returns the same
+items, digest and `at`/`of`). A page has `digest`, `at`, `of`, `items` and `next` (absent on the
+last page). An item is `{"p": path, "v": value}`: a scalar sets `p`; a list or a string is
+appended to what `p` holds; lists are split in chunks of at most 500 B and long strings in pieces,
+so one long label, condition or statement fits a page. Pages stay under 3,500 B on delivered text
+and content array. Invalid or incompatible requests are rejected without any state change
+(`scope_read_exclusive`, `scope_offset_out_of_range`, schema errors).
+
+Measured (`evaluation/phase-r5/budgets.py`), delivered text / content array:
+
+| Eight accepted targets | full start | start now | pages | page max |
+| --- | --- | --- | --- | --- |
+| identical grants | 1,635 / 1,833 | 873 / 1,005 (partial) | 2 | 2,759 / 3,265 |
+| exact pairs | 2,003 / 2,233 | 873 / 1,005 (partial) | 2 | 2,742 / 3,288 |
+| long labels, 16 conditions each | 3,155 / 3,385 | 1,288 / 1,412 (partial) | 7 | 2,901 / 3,203 |
+
+Every case is rebuilt from its pages and compared field by field with the persisted document, and
+the rebuilt document hashes to the stored digest (also for a scope of 100-character labels and
+conditions and a 1,990-character statement full of accents, quotes and backslashes).
+
+Optional-query overhead, long-label session (all seven pages counted, nothing hidden):
+
+| | calls | request | delivered text | content array | structured | envelope |
+| --- | --- | --- | --- | --- | --- | --- |
+| all pages | 7 | 496 | 17,761 | 19,819 | 17,880 | 38,126 |
+
+- Isolated reconstruction executes zero investigations, so there is no per-investigation
+  average (denominator zero); the totals above are the cost.
+- The same session then executes one investigation (observe, record). All seven pages are in
+  the numerator: 9 variable calls and 19,287 B (request plus text; 21,533 B by content array) for
+  one investigation, against 1.5 calls and 3,500 B. That exceeds the average. It is the worst
+  case, reported as observed; the pages are optional and the ordinary flows stay at 1.33 calls
+  and 1,367 B (representative) and 0.45 calls and 922 B (extreme), and 3 fixed calls.
+
 ## Not met and not measured
 
-- **`start_exploration` with eight accepted targets (not met)**: the response echoes the complete
-  grants, the label-to-ID map and the discovery list of every target. Delivered text / content
-  array: 1,635 / 1,833 B with identical grants, 2,003 / 2,233 B with exact pairs, 3,155 / 3,385 B
-  with long labels and 16 conditions, against 1,500 (three targets: 1,072 / 1,210, met). Grouping
-  identical grants would help only the first case; the third cannot fit by arithmetic (the labels
-  alone). Meeting the limit therefore means summarizing grants, which hides what was authorized,
-  and the routine profile has no tool that returns the full scope. The options are a decision for
-  the gate: (a) accept the limit for up to 3 targets and document it; (b) add a read tool or a
-  `scope` mode to the routine profile (changes the 5-tool contract and the static budgets);
-  (c) return a digest and counts at start and the full grants only on request. The harness and
-  `KNOWN_VIOLATIONS` in the test keep it visible; the test fails if it stops being violated.
 - **Advanced report**: paginated with `limit`, `offset` and `has_more`, verified over three pages
   with no repeated investigation. Each page repeats the checkpoint, so a page is 17–31 KB at limit
   5. R2 gives no number for it.

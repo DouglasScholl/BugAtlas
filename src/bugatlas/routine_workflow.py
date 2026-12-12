@@ -15,11 +15,11 @@ from collections.abc import Callable, Iterator
 from contextlib import contextmanager, nullcontext
 from datetime import datetime
 from functools import cache
-from typing import Any
+from typing import Annotated, Any
 
 from mcp.server.fastmcp import FastMCP
 from mcp.server.fastmcp.exceptions import ToolError
-from pydantic import ValidationError
+from pydantic import Field, ValidationError
 
 from . import recommendation
 from .adaptive_planning import _adapt_candidate
@@ -36,6 +36,7 @@ from .hypothesis_planner import (
     HypothesisPlanner,
     InvestigationCandidate,
 )
+from .response_budget import surface_bytes
 from .restrictions import AllowedScope, Declaration, assess, detect, fold
 from .routine_contract import (
     Authorization,
@@ -64,6 +65,7 @@ from .routine_contract import (
     Short,
     StartResult,
 )
+from .scope_view import page as scope_page
 from .sessions.analysis import budget_for, coverage_for, lifecycle_for, opportunity_id
 from .sessions.models import (
     Budget as SessionBudget,
@@ -552,6 +554,63 @@ def authorization_view(
     )
 
 
+START_BYTES = 1500
+START_BYTES_WITH_SHORTLIST = 3500
+SCOPE_READ = (
+    "Summary only: what is not listed is neither permitted nor denied. "
+    "explore_next with scope_offset=0 pages the exact grants, restrictions and conditions."
+)
+
+
+def fit_start(result: StartResult, scope: SessionScope) -> StartResult:
+    """Keep the complete authorization when the response fits its ceiling on every surface.
+
+    Otherwise answer with an explicitly partial summary (digest, counts, a short guide and as
+    many target references as fit). The saved scope is untouched; nothing is inferred.
+    """
+    limit = (
+        START_BYTES_WITH_SHORTLIST if result.saved or result.candidates else START_BYTES
+    )
+    if surface_bytes(result.model_dump(mode="json")) <= limit:
+        return result
+    pairs = sum(
+        len(t.allowed_pairs) or len(t.components) * len(t.operations)
+        for t in scope.targets
+    )
+    counts = {
+        "targets": len(scope.targets),
+        "pairs": pairs,
+        "conditions": sum(len(t.conditions) for t in scope.targets),
+        "exclusions": len(scope.exclusions)
+        + len(scope.excluded_targets)
+        + len(scope.excluded_operations)
+        + len(scope.excluded_conditions),
+    }
+    listed = list(result.targets.items())
+    trial = result
+    for shown in range(len(listed), -1, -1):
+        trial = result.model_copy(
+            update={
+                "targets": dict(listed[:shown]),
+                "authorization": Authorization(
+                    digest=result.authorization.digest,
+                    allowed=None,
+                    excluded_operations=None,
+                    excluded_targets=None,
+                    excluded_conditions=None,
+                    discovery=None,
+                    restrictions=None,
+                    partial=True,
+                    counts={**counts, "listed": shown},
+                    read=SCOPE_READ,
+                ),
+            }
+        )
+        if surface_bytes(trial.model_dump(mode="json")) <= limit:
+            break
+    return trial
+
+
 # ------------------------------------------------------------------ planning
 
 
@@ -925,18 +984,21 @@ def register_routine_tools(
                         "authorization_provenance_altered",
                         "The saved authorization digest differs; resolve it before resuming.",
                     )
-                return StartResult(
-                    session_id=bundle.session.id,
-                    revision=bundle.session.revision,
-                    status=bundle.session.status,
-                    targets={t.label: t.id for t in bundle.session.scope.targets},
-                    authorization=authorization_view(
-                        bundle.session.scope,
-                        manifest.digest,
-                        len(bundle.session.scope.exclusions),
-                        tuple(p.text for p in detect(bundle.session.charter)),
+                return fit_start(
+                    StartResult(
+                        session_id=bundle.session.id,
+                        revision=bundle.session.revision,
+                        status=bundle.session.status,
+                        targets={t.label: t.id for t in bundle.session.scope.targets},
+                        authorization=authorization_view(
+                            bundle.session.scope,
+                            manifest.digest,
+                            len(bundle.session.scope.exclusions),
+                            tuple(p.text for p in detect(bundle.session.charter)),
+                        ),
+                        next="Continue within the saved scope with explore_next.",
                     ),
-                    next="Continue within the saved scope with explore_next.",
+                    bundle.session.scope,
                 )
             if objective is None or scope is None:
                 raise SessionError(
@@ -1003,19 +1065,22 @@ def register_routine_tools(
                     )
                 bundle = sessions.snapshot(receipt.session_id)
                 manifest = bundle.session.authorization_manifest
-                return StartResult(
-                    session_id=receipt.session_id,
-                    revision=bundle.session.revision,
-                    status=bundle.session.status,
-                    replayed=replayed,
-                    targets={t.label: t.id for t in bundle.session.scope.targets},
-                    authorization=authorization_view(
-                        bundle.session.scope,
-                        manifest.digest if manifest else None,
-                        len(scope.restrictions),
-                        detected,
+                return fit_start(
+                    StartResult(
+                        session_id=receipt.session_id,
+                        revision=bundle.session.revision,
+                        status=bundle.session.status,
+                        replayed=replayed,
+                        targets={t.label: t.id for t in bundle.session.scope.targets},
+                        authorization=authorization_view(
+                            bundle.session.scope,
+                            manifest.digest if manifest else None,
+                            len(scope.restrictions),
+                            detected,
+                        ),
+                        next="Observe the authorized targets, then send observations to explore_next for candidates.",
                     ),
-                    next="Observe the authorized targets, then send observations to explore_next for candidates.",
+                    bundle.session.scope,
                 )
 
     @app.tool(annotations=WRITE)
@@ -1029,12 +1094,49 @@ def register_routine_tools(
         detail: CandidateID | None = None,
         revision: Revision | None = None,
         request_id: RequestKey | None = None,
+        scope_offset: Annotated[int, Field(ge=0)] | None = None,
     ) -> ExploreResult:
         """Add observations (optional) and get a ranked shortlist. Planning never registers work.
 
         detail returns one candidate's full procedure and oracle_source; it does not combine with observations.
+        scope_offset alone pages the saved scope read-only.
         """
         with configured("explore_next", session_id) as sessions:
+            if scope_offset is not None:
+                if (
+                    observations
+                    or relations
+                    or focus is not None
+                    or limit != 3
+                    or exclude
+                    or detail is not None
+                    or revision is not None
+                    or request_id is not None
+                ):
+                    raise SessionError(
+                        "scope_read_exclusive",
+                        "scope_offset reads the saved scope and takes only session_id.",
+                        field="scope_offset",
+                    )
+                held = sessions.snapshot(session_id).session
+                manifest = held.authorization_manifest
+                shown = scope_page(
+                    {
+                        "charter": held.charter,
+                        "scope": held.scope.model_dump(mode="json"),
+                    },
+                    manifest.digest if manifest else "missing",
+                    scope_offset,
+                    held.revision,
+                )
+                if shown is None:
+                    raise SessionError(
+                        "scope_offset_out_of_range",
+                        "scope_offset is past the end of the saved scope; "
+                        "start at 0 and follow next.",
+                        field="scope_offset",
+                    )
+                return ExploreResult(revision=held.revision, scope_view=shown)
             if not 1 <= limit <= 5:
                 raise SessionError("invalid_limit", "limit is 1 to 5.", field="limit")
             if len(exclude) > 30:

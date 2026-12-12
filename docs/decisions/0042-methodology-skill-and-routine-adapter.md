@@ -17,7 +17,7 @@ small adapter for the five tools. `legacy` stays the default server profile in R
     `SKILL.md` is 3,813 B (ceiling 6,000 UTF-8 bytes) and five on-demand references carry
     the depth: relationships and invariants, choosing what to test, variation and depth,
     oracles and evidence, outcomes and stopping.
-  - `bugatlas-routine` is the adapter, 2,429 B (ceiling 3,000 UTF-8 bytes), with one
+  - `bugatlas-routine` is the adapter, 2,595 B (ceiling 3,000 UTF-8 bytes), with one
     on-demand reference holding exact request shapes. It requires `contract: routine-2`.
 - **The six existing Skills are not edited.** They remain the `legacy` profile, so their
   methodology is preserved byte for byte and installed legacy users are unaffected. Their
@@ -84,8 +84,12 @@ publish).
   every surface). `legacy` is unchanged. Omission is explicit (`truncated`, `omitted` with
   counts and IDs, `more`) and authorization data is never dropped; if the mandatory fields alone
   exceed the ceiling the result shows fewer complete targets with an explicit `scope_projection`
-  (the full scope stays readable through the report); `start_exploration` with eight accepted
-  targets exceeds 1,500 B and is left for the gate (see CONTEXT_BUDGETS). The `full` output schema now declares
+  (the full scope stays readable through the report). The maintainer approved an optional,
+  read-only, paginated mode of the existing `explore_next` (`scope_offset`) instead of a sixth
+  tool or a higher ceiling: `start_exploration` returns the complete authorization when it fits
+  and an explicitly partial summary (digest, counts, guide) otherwise, and the pages return the
+  exact charter and scope the digest covers, with enforcement unchanged and fail-closed. Not every
+  budget passes in every flow: In the stress case of seven optional scope pages plus one executed investigation, 9 calls and 19,287 B (request plus delivered text; 21,533 B by content array) exceed the average limits of 1.5 calls and 3,500 B; the optional flow and its telemetry are kept, not excluded. The `full` output schema now declares
   `allowed_pairs`, which fixes the R3 exact-pair defect there without changing authorization.
   The `legacy` checkpoint still fails on exact-pair sessions (pre-existing, unchanged, for the
   gate). Validation errors carry a brief synthetic corrected `example`. See

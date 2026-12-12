@@ -19,7 +19,7 @@ Method lives in `qa-exploration`. This skill maps it to five tools. Check `get_c
 
 - Candidate IDs are `HYP-…`; observation IDs are `OBS-…`. Copy them from responses; never invent them.
 - Omit `revision` and `request_id` unless you want concurrency control. To retry after a lost response, resend the identical request.
-- Omit optional fields instead of sending null.
+- Omit optional fields instead of sending null. If `authorization.partial` is true, the start response is a summary: omitted is not permitted or denied; read the exact scope with `explore_next` and `scope_offset`.
 - `blocked` needs `blocked_reason`. `confirmed_defect` needs evidence and a finding with `reproducibility`. Use `suspected_defect` or `inconclusive` when unsure.
 - Evidence labels are short names like `lista-filtro.png`; no paths. Status `associated` is bookkeeping, not inspection.
 - A rejection names a class and a fix. Correct a mechanical error once. Never rework a scope or authorization rejection; ask the operator.

@@ -21,7 +21,7 @@ Tools: `get_catalog_info` (no arguments), `start_exploration`, `explore_next`, `
 
 - `restrictions` is required; each `text` is copied from `statement`.
 - Exact pairs are all that is allowed. `discover_components` and `discover_conditions` add no operations.
-- The response gives `session_id`, `targets` (label to ID) and the authorization digest.
+- The response gives `session_id`, `targets` (label to ID) and the authorization digest. When the full authorization does not fit, `authorization.partial` is true with `counts` and the digest, and `targets` may list only some labels. What it omits is neither permitted nor denied: page the exact scope with `scope_offset` (see `explore_next`).
 
 ## explore_next
 
@@ -42,6 +42,11 @@ Tools: `get_catalog_info` (no arguments), `start_exploration`, `explore_next`, `
  "detail": "HYP-000000000000000000000000"}
 ```
 
+```json explore_next
+{"session_id": "SES-00000000000000000000000000000000", "scope_offset": 0}
+```
+
+- `scope_offset` alone reads the saved scope, read-only: it takes no other argument and changes nothing. The page has `digest`, `at`, `of`, `items` and `next` (absent on the last page; call again with `scope_offset` set to it). Each item is `{"p": path, "v": value}`: a scalar sets `p`; a list or string is appended to what `p` holds. It is optional and never required to continue.
 - A plain string is a note with unknown provenance.
 - With several targets each observation must name its `target`.
 - `inferred` needs `confidence`; `absent: true` records something looked for and not found.

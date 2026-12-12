@@ -7,11 +7,12 @@ labelled in each row.
 
 Reproduce: `uv run python evaluation/phase-r5/budgets.py evaluation/phase-r5/budgets.json`.
 
-Update (final runtime changes): every R2 section 7 check in `budgets.py` now passes on both the
-delivered text and the content array, including the `full` advanced checkpoint (7,034 / 7,664 B on
+Update (final runtime changes): the static ceilings and the per-response ceilings in `budgets.py`
+pass on the tested cases, on both the delivered text and the content array, and the ordinary-flow
+averages pass, including the `full` advanced checkpoint (7,034 / 7,664 B on
 the extreme session, with explicit omission metadata counted), error corrected examples, and five
 candidates at `limit` 5. The exact-pair checkpoint defect is fixed in `full` only; the `legacy`
-checkpoint still fails on exact-pair sessions. The older tables below are historical.
+checkpoint still fails on exact-pair sessions. In the stress case of seven optional scope pages plus one executed investigation, 9 calls and 19,287 B (request plus delivered text; 21,533 B by content array) exceed the average limits of 1.5 calls and 3,500 B; the optional flow and its telemetry are kept, not excluded. The older tables below are historical.
 
 Every number is UTF-8 bytes. Tokens were not observed and none is reported. The three
 channels are independent; do not add them to a single "context cost".
@@ -19,11 +20,11 @@ channels are independent; do not add them to a single "context cost".
 | Channel | Measured | Ceiling |
 | --- | --- | --- |
 | `qa-exploration/SKILL.md` | 3,813 B | 6,000 B |
-| `bugatlas-routine/SKILL.md` | 2,429 B | 3,000 B |
-| On-demand references | qa-exploration 10,936 B (five files); adapter 4,199 B (one file) | none stated |
-| Routine input schemas + descriptions, R3/R4 accounting (compact JSON of each `inputSchema` plus raw UTF-8 description) | 8,821 B | R3/R4 baseline 8,821 B (equal) |
+| `bugatlas-routine/SKILL.md` | 2,595 B | 3,000 B |
+| On-demand references | qa-exploration 10,936 B (five files); adapter 5,330 B (one file) | none stated |
+| Routine input schemas + descriptions, R3/R4 accounting (compact JSON of each `inputSchema` plus raw UTF-8 description) | 8,919 B | R3/R4 baseline 8,821 B (+98 B for the optional `scope_offset`); limit 9,000 B |
 | Routine `tools/list` entries, R5 accounting (compact JSON of `{name, description, inputSchema}`) | 9,114 B | not comparable to the R3/R4 figure |
-| Routine output schemas | 5,569 B | R3/R4 baseline 5,569 B (equal) |
+| Routine output schemas | 5,933 B | R3/R4 baseline 5,569 B (+364 B for the optional partial authorization and scope pages); limit 6,000 B |
 | Documented R5 flow, actual responses (6 calls) | 7,582 B, largest 1,770 B | none; the R3 scenario is a different flow (largest 1,812 B) and is not compared |
 
 Schemas: the two schema figures use different accounting and both are kept with their own

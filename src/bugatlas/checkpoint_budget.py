@@ -13,6 +13,8 @@ from __future__ import annotations
 import json
 from typing import Any
 
+from .response_budget import without_nulls
+
 # R2 section 7 ceiling, checked on the largest surface (see ``effective_bytes``).
 CHECKPOINT_BYTES = 8000
 # What is cut first, and the smallest number of items left in each list.
@@ -40,14 +42,6 @@ MORE = (
 
 def _size(value: object) -> int:
     return len(json.dumps(value, separators=(",", ":"), ensure_ascii=False).encode())
-
-
-def without_nulls(value: Any) -> Any:
-    if isinstance(value, dict):
-        return {k: without_nulls(v) for k, v in value.items() if v is not None}
-    if isinstance(value, list):
-        return [without_nulls(item) for item in value]
-    return value
 
 
 def _identifier(item: Any) -> str | None:
