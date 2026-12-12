@@ -1121,6 +1121,7 @@ def test_cli_aggregate_compare_and_all_portable_exports(
         == 0
     )
     assert csv_path.read_text(encoding="utf-8").startswith("data_label,table,")
+    aggregate_before = aggregate_path.read_bytes()
     assert (
         benchmark_main(
             [
@@ -1135,4 +1136,8 @@ def test_cli_aggregate_compare_and_all_portable_exports(
         )
         == 2
     )
-    assert "File exists" in capsys.readouterr().err
+    # The OS error text is localized and differs by platform (POSIX "File exists",
+    # Windows WinError 183), so assert the refusal itself: the existing output is named
+    # in the diagnostic and was not overwritten.
+    assert aggregate_path.name in capsys.readouterr().err
+    assert aggregate_path.read_bytes() == aggregate_before

@@ -68,7 +68,7 @@ def pid_alive(pid: int) -> bool:
     if WINDOWS:
         import ctypes
 
-        kernel32 = ctypes.windll.kernel32  # type: ignore[attr-defined]
+        kernel32 = ctypes.windll.kernel32  # type: ignore[attr-defined,unused-ignore]
         handle = kernel32.OpenProcess(0x1000, False, pid)
         if not handle:
             return bool(kernel32.GetLastError() == 5)  # access denied: it exists

@@ -47,7 +47,16 @@ def installed(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
     calls: list[tuple[str, str]] = []
 
     def fake_skills(python: Path, action: str, destination: Path) -> None:
-        calls.append((python.parts[-3] if "slots" in python.parts else "?", action))
+        # The slot is the path component after "slots", whatever the platform layout
+        # (<slot>/bin/python3 on POSIX, <slot>/python.exe on Windows).
+        calls.append(
+            (
+                python.parts[python.parts.index("slots") + 1]
+                if "slots" in python.parts
+                else "?",
+                action,
+            )
+        )
         skill = destination / "bugatlas-explore"
         skill.mkdir(exist_ok=True)
         (skill / "SKILL.md").write_text(str(python), encoding="utf-8")

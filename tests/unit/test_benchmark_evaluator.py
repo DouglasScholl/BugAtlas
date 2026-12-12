@@ -5,6 +5,7 @@ from __future__ import annotations
 import copy
 import importlib
 import json
+import os
 import sys
 from pathlib import Path
 from typing import Any
@@ -387,7 +388,12 @@ def test_collection_integrity_and_adjudication_history_are_append_only(
         ).read_text()
     )
     assert saved["report_text"] == report["report_text"]
-    assert (store.stat().st_mode & 0o777) == 0o700
+    if os.name == "nt":
+        # Windows reports synthetic mode bits (0o777 for directories) that carry no
+        # access-control information, so the POSIX 0o700 check cannot hold there.
+        assert store.is_dir() and os.access(store, os.W_OK)
+    else:
+        assert (store.stat().st_mode & 0o777) == 0o700
 
     report_path = (
         store / "raw-execution" / "raw-reports" / f"{report['record_id']}.json"
