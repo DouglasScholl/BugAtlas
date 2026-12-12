@@ -1,0 +1,46 @@
+{
+  "gate": "ADR 0042 item 4",
+  "status": "NOT PASSED (two attempts, both blocked at the host command runner)",
+  "revision": "eabf976b903bb61c7789130e272a4a5dca10b1e6",
+  "model": "gpt-6-luna medium",
+  "profile": "routine-2",
+  "skills": [
+    "bugatlas-routine",
+    "qa-exploration"
+  ],
+  "attempts": [
+    {
+      "n": 1,
+      "bugatlas_calls": [
+        "start_exploration",
+        "start_exploration",
+        "explore_next",
+        "explore_next",
+        "finish_exploration"
+      ],
+      "host_commands_failed": 3,
+      "investigations": 0,
+      "cause": "exec_command Rejected(approval request failed): approval policy unset, non-interactive exec cannot answer",
+      "auth": "chatgpt subscription, no API key"
+    },
+    {
+      "n": 2,
+      "bugatlas_calls": [
+        "start_exploration",
+        "start_exploration",
+        "start_exploration",
+        "explore_next",
+        "explore_next",
+        "explore_next",
+        "record_outcomes",
+        "finish_exploration"
+      ],
+      "host_commands_failed": 0,
+      "investigations": 0,
+      "cause": "exec_command Rejected(blocked by policy) with approval_policy=never and -s read-only",
+      "auth": "chatgpt subscription, no API key"
+    }
+  ],
+  "preflight_without_model": "codex sandbox -P :read-only reads the fixture README (green)",
+  "note": "Gate stays pending: Skills activation and a real observation/outcome were not achieved. No synthetic results were supplied."
+}
