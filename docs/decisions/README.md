@@ -52,3 +52,4 @@ Keep historical ADRs. Link old and new records when replacing a decision and upd
 - [ADR 0039 — Routine MCP profile and flat v2 contracts](0039-routine-mcp-profile-and-flat-contracts.md)
 - [ADR 0040 — Candidate offers and atomic outcome registration](0040-candidate-offer-lifecycle.md)
 - [ADR 0041 — Exploratory value model and a single recommendation path](0041-exploratory-value-model-and-single-recommendation-path.md)
+- [ADR 0042 — Methodology Skill, routine adapter and profile-aware Skill migration](0042-methodology-skill-and-routine-adapter.md)

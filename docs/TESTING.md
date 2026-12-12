@@ -7,7 +7,7 @@ Run from the repository root with Python 3.12 or newer and uv installed.
 | Command | Purpose |
 | --- | --- |
 | `uv sync --locked` | Install the package and development tools using the committed resolution. |
-| `uv run bugatlas skills validate` | Validate frontmatter, portable local references and required files for all six skills. |
+| `uv run bugatlas skills validate` | Validate frontmatter, portable local references and required files for all eight skills (six legacy, two routine profile). |
 | `uv run bugatlas skills validate-evaluation` | Validate Phase 05 behavioral scenarios and scoring anchors. |
 | `uv run bugatlas knowledge rules validate` | Validate combination rules and their references. |
 | `uv run --locked python scripts/evaluate-hypotheses.py --smoke` | Validate all hypothesis fixtures and compare representative cases without model or browser services. |

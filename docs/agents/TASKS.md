@@ -52,7 +52,8 @@ Allocate sequential IDs such as `TASK-001` in coordination with task owners. Use
 | [TASK-047](#task-047--effectiveness-and-usability-recovery) | Phase 09.7 effectiveness and usability recovery | High | `REVIEW` | Current session | `feat/phase-09-7-effectiveness` ([PR #50](https://github.com/DouglasScholl/BugAtlas/pull/50)) | 2026-12-10 |
 | [TASK-048](#task-048--frictionless-installation-and-updates) | Phase 09.7.6 — Frictionless Installation and Updates | High | `REVIEW` | Current session | `claude/funny-dirac-p44bhe` | 2026-12-11 |
 | [TASK-051](#task-051--r3-routine-mcp-interface) | Recovery R3 — Routine MCP interface | High | `DONE` | Current session | PR #55 and PR #56 merged (`0b9cd0e`) | 2026-12-11 |
-| [TASK-052](#task-052--r4-exploratory-intelligence-correction) | Recovery R4 — Exploratory intelligence correction | High | `REVIEW` | Current session | `claude/funny-dirac-p44bhe` | 2026-12-11 |
+| [TASK-052](#task-052--r4-exploratory-intelligence-correction) | Recovery R4 — Exploratory intelligence correction | High | `DONE` | Current session | PR #57 merged (`e69fbd8`) | 2026-12-12 |
+| [TASK-053](#task-053--r5-skills-consolidation-and-profile-migration) | Recovery R5 — Skills consolidation and profile migration | High | `REVIEW` | Current session | `orchestrator/r5-skills-migration/root` | 2026-12-12 |
 
 ## TASK-001 — Repository bootstrap
 
@@ -750,5 +751,18 @@ Markdown lacks atomic claiming. Coordinate claims through the Orchestrator. For 
   - History families use the surface operation and candidate families use the highest operation class, so multi-operation candidates can escape novelty decay; lifecycle priorities (about 40–50) sit below value-model priorities (about 50–90).
   - In routine and checkpoints, unanchored candidates are appended only while the 20-candidate limit has room, so `deferred.unanchored` can undercount on large pools. Planning `ValueError`s fall back silently to the catalog suggestions.
 - Review — first independent review (not mergeable) found: an unreadable index crashed checkpoints; generic "verify" prerequisites promoted any basic check; the basic-check cap ran before anchoring; checkpoints fell back to old suggestions on an empty shortlist; the budget filter dropped lifecycle advice. All fixed with regression tests. Codex P2s (promoted check ordering, empty shortlist) were fixed. The second review was mergeable and recommended keeping unanchored candidates in legacy ranking (the default profile lists them); fixed with `anchored_only` for routine and checkpoints only.
-- Status — `REVIEW`.
+- Merge — [PR #57](https://github.com/DouglasScholl/BugAtlas/pull/57) merged as `e69fbd8` (final head `9aa9f3b`) after two independent review cycles; the review fixes and the second review's findings are recorded above.
+- Status — `DONE`. Reconciled in R5 (TASK-053).
 
+## TASK-053 — R5 Skills consolidation and profile migration
+
+- Objective — Recovery R5 (D8): ship tool-free methodology plus a routine-2 adapter, and a safe profile-aware Skill migration. `legacy` stays the default server and Skill profile. No Vault, contextual planning, catalog expansion, new tools, Actions or release.
+- Base — `main` at `e69fbd8` (R4 merged by PR #57); branch `orchestrator/r5-skills-migration/root`.
+- Changes:
+  - **Skills.** `qa-exploration` (3,813 B of 6,000 B; no BugAtlas, MCP or tool names; five on-demand references) and `bugatlas-routine` (2,429 B of 3,000 B; one reference with five validated examples). The six legacy Skills are unchanged.
+  - **Migration.** `bugatlas skills install --profile legacy|routine` (default `legacy`). The other profile's Skills are retired only when an ownership manifest matches every file; backup first, restore on failure, repeatable. Modified, extended, symlinked, unmanaged or unrelated directories are kept. `list` reports profiles.
+  - **Validation.** `REQUIRED_FILES` covers the two new Skills (suite of eight).
+  - **Docs.** [ADR 0042](../decisions/0042-methodology-skill-and-routine-adapter.md) with the R6 installation gate; contract doc corrected (`HYP-…` candidate IDs, found by running the examples); TASK-052 reconciled as merged.
+- Evidence — `tests/unit/test_skill_profiles.py`, `tests/integration/test_routine_skill_contracts.py`, and `evaluation/phase-r5/` (schema, Skill and response bytes kept as independent channels; the routine `tools/list` is identical to the one at `e69fbd8`).
+- Limits — the R2 design document and budgets are not in the repository; only the two stated ceilings were applied. No agent ran the Skills, so usability and token savings are unproven. Host discovery of the new Skills is untested.
+- Status — `REVIEW`.

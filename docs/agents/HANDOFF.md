@@ -625,3 +625,13 @@ Use the [handoff template](../../templates/HANDOFF.md) to record a transfer. Kee
 - Integration — one focused PR ([#57](https://github.com/DouglasScholl/BugAtlas/pull/57)) from `claude/funny-dirac-p44bhe`. The first independent review was not mergeable (index crash, gate fallback, cap before anchoring, checkpoint fallback, lifecycle advice filtered); the fixes and regression tests are on the branch and re-review follows.
 - Next action — finish the R4 review cycle and merge if the gates hold. R5 (Skills for `routine-2`, default-profile work) remains a separate phase.
 
+## TASK-053 — R5 Skills consolidation and profile migration
+
+- Changes:
+  - `qa-exploration` methodology Skill and `bugatlas-routine` adapter, plus references;
+  - `skills install --profile legacy|routine` with ownership-verified retirement, backups and rollback;
+  - TASK-052 reconciled as merged (PR #57, `e69fbd8`).
+
+  See [ADR 0042](../decisions/0042-methodology-skill-and-routine-adapter.md).
+- Evidence — `evaluation/phase-r5/` (README, `measure_r5.py`, `measurements.json`), the two new test modules, and the PR for full-suite and quality results.
+- Next action — independent review of the R5 PR. R6 must satisfy the installation gate in ADR 0042 before `routine` becomes the default server profile; do not start it until R5 is merged.

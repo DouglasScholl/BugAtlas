@@ -1,0 +1,73 @@
+{
+  "schemas": {
+    "tools": 5,
+    "r5_name_description_input_json": 9114,
+    "r3_comparable_input_plus_descriptions": 8821,
+    "output_schemas": 5569,
+    "listing_sha256": "bb9c6e04745d8a84445fb8c93f2b20d1c2c46c40dd1a764d1c235cad4c5b6920"
+  },
+  "skills": {
+    "qa-exploration": {
+      "files": {
+        "references/choosing-what-to-test.md": 1711,
+        "references/oracles-and-evidence.md": 2166,
+        "references/outcomes-and-stopping.md": 2338,
+        "references/relationships-and-invariants.md": 2199,
+        "references/variation-and-depth.md": 2522,
+        "SKILL.md": 3813
+      },
+      "skill_md": 3813,
+      "references": 10936
+    },
+    "bugatlas-routine": {
+      "files": {
+        "references/routine-contract.md": 4199,
+        "SKILL.md": 2429
+      },
+      "skill_md": 2429,
+      "references": 4199
+    },
+    "always_loaded": 6242,
+    "ceilings": {
+      "qa-exploration/SKILL.md": 6000,
+      "bugatlas-routine/SKILL.md": 3000
+    }
+  },
+  "responses": {
+    "calls": [
+      {
+        "tool": "get_catalog_info",
+        "request_bytes": 2,
+        "response_bytes": 1157
+      },
+      {
+        "tool": "start_exploration",
+        "request_bytes": 502,
+        "response_bytes": 989
+      },
+      {
+        "tool": "explore_next",
+        "request_bytes": 460,
+        "response_bytes": 969
+      },
+      {
+        "tool": "explore_next",
+        "request_bytes": 93,
+        "response_bytes": 1770
+      },
+      {
+        "tool": "record_outcomes",
+        "request_bytes": 760,
+        "response_bytes": 1445
+      },
+      {
+        "tool": "finish_exploration",
+        "request_bytes": 106,
+        "response_bytes": 1252
+      }
+    ],
+    "total_response_bytes": 7582,
+    "largest_response_bytes": 1770
+  },
+  "tokens": "not observed"
+}

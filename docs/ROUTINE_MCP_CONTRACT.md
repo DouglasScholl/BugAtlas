@@ -10,7 +10,7 @@ BugAtlas. It has five tools. Decisions are recorded in
 | Profile | Tools | Use |
 | --- | --- | --- |
 | `legacy` (default) | 26 v1 tools | Installed Skills (v1). Unchanged. |
-| `routine` | 5 | New contract. Default activation is deferred until R5 Skills and R6 validation. |
+| `routine` | 5 | New contract. Default activation is deferred until the R6 installation gate (R5 Skills are shipped). |
 | `full` | 26: routine 5 + 21 advanced session/catalog tools | Advanced clients, detailed reports and administration. |
 
 ```bash
@@ -139,7 +139,7 @@ derives an idempotency key from the tool, the session and the payload.
   targets, the observation must name one; otherwise it is rejected with
   `authorization_ambiguous_target`, together with `valid_references`.
 - `saved.ids` maps each `key` to its observation ID.
-- Candidates are offered, not registered, and the revision does not change.
+- Candidate IDs are `HYP-…`. Candidates are offered, not registered, and the revision does not change.
 - Candidates are ranked by the exploratory value model (ADR 0041).
   - The order is the same one checkpoints use.
   - Unsupported conditional candidates follow executable work.
@@ -157,7 +157,7 @@ derives an idempotency key from the tool, the session and the payload.
 ```json
 {"session_id": "SES-…",
  "outcomes": [
-   {"candidate": "CAND-…", "outcome": "suspected_defect",
+   {"candidate": "HYP-…", "outcome": "suspected_defect",
     "summary": "Filtro Rascunho mostrou uma fatura Emitida na página 2",
     "variations": ["página 2"], "confidence": "medium",
     "evidence": [{"ref": "lista-filtro.png", "shows": "fatura Emitida na lista filtrada"}],
@@ -264,8 +264,14 @@ A later passing retry of the same candidate does not resolve the suspicion.
     longer statement, with
     `invalid_session_data` (fail-closed). Downgrade only after finishing or exporting such
     sessions with an R3 binary.
-- **Skills.** Installed Skills use v1 tools. Keep `legacy` for them, or use `full` for
-  mixed clients.
+- **Skills (R5).** The packaged `legacy` Skill set uses v1 tools; keep `legacy` for it, or
+  use `full` for mixed clients. The `routine` Skill set is `qa-exploration` (methodology)
+  plus `bugatlas-routine` (adapter, requires `contract: routine-2`). Install it with
+  `bugatlas skills install --client <client> --profile routine`; return with
+  `--profile legacy`. Owned, unmodified Skills of the other profile are backed up and
+  retired; edited or unrelated ones are kept. Mismatched Skill and server profiles are
+  unsupported. The default server profile stays `legacy` until the R6 gate in
+  [ADR 0042](decisions/0042-methodology-skill-and-routine-adapter.md).
 - **Untested hosts.** The compact output schemas were validated with the MCP Python SDK
   1.30 client only. Codex, Claude Code, Cursor and other hosts are untested.
 - **Explicit null and defaults.** Optional fields are advertised without null branches

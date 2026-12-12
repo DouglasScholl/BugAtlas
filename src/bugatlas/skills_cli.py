@@ -17,7 +17,7 @@ from pydantic import ValidationError
 
 from .paths import skills_dir, skills_evaluation_fixtures
 from .skill_evaluation import ReviewBatch, evaluation_report, load_evaluation
-from .skills import validate_skills
+from .skills import DEFAULT_PROFILE, PROFILES, validate_skills
 
 
 def add_skill_commands(
@@ -41,6 +41,14 @@ def add_skill_commands(
         command.add_argument("--destination", type=Path)
         command.add_argument("--dry-run", action="store_true")
         if action == "install":
+            command.add_argument(
+                "--profile",
+                choices=sorted(PROFILES),
+                default=DEFAULT_PROFILE,
+                help="Skill set to install: legacy (v1 tools, default) or routine "
+                "(methodology plus routine-2 adapter). Owned, unmodified Skills of "
+                "the other profile are backed up and retired.",
+            )
             command.add_argument(
                 "--migrate-legacy",
                 action="store_true",
@@ -80,7 +88,15 @@ def run_skills(args: argparse.Namespace) -> int:
             root = skills_dir()
             names = sorted(path.name for path in root.iterdir() if path.is_dir())
             print(
-                json.dumps({"version": _package_version(), "skills": names}, indent=2)
+                json.dumps(
+                    {
+                        "version": _package_version(),
+                        "skills": names,
+                        "profiles": {k: list(v) for k, v in PROFILES.items()},
+                        "default_profile": DEFAULT_PROFILE,
+                    },
+                    indent=2,
+                )
             )
             return 0
         if args.action in {"install", "uninstall"}:
@@ -168,7 +184,16 @@ def _manage_skills(args: argparse.Namespace) -> int:
             )
         requested_destination = Path.home() / ".agents" / "skills"
     destination = requested_destination.expanduser().resolve()
-    names = sorted(path.name for path in source.iterdir() if path.is_dir())
+    available = {path.name for path in source.iterdir() if path.is_dir()}
+    profile = getattr(args, "profile", DEFAULT_PROFILE)
+    if args.action == "install":
+        names = sorted(available & set(PROFILES[profile]))
+        other = sorted(
+            available & {n for k, v in PROFILES.items() if k != profile for n in v}
+        )
+    else:
+        names = sorted(available)
+        other = []
     version_text = _package_version()
     migrate_legacy = bool(getattr(args, "migrate_legacy", False))
     operations: list[tuple[str, Path]] = []
@@ -215,16 +240,33 @@ def _manage_skills(args: argparse.Namespace) -> int:
                 operations.append(("update" if managed else "install", target))
         elif managed:
             operations.append(("remove", target))
-    migration_targets = [target for action, target in operations if action == "migrate"]
+    kept: list[str] = []
+    for name in other:
+        target = destination / name
+        if not (target.exists() or target.is_symlink()):
+            continue
+        if target.is_symlink():
+            kept.append(f"{target} (symlink)")
+        elif _unmodified_managed(target, name) or (
+            migrate_legacy and _is_recognized_legacy_skill(source / name, target)
+        ):
+            operations.append(("retire", target))
+        else:
+            kept.append(f"{target} (not an unmodified BugAtlas-owned copy)")
+    migration_targets = [
+        target for action, target in operations if action in {"migrate", "retire"}
+    ]
     backup_root = destination.with_name(destination.name + ".bugatlas-backups")
     backup_run = backup_root / str(time.time_ns()) if migration_targets else None
     for action, target in operations:
         suffix = (
-            f" (legacy copy will be backed up to {backup_run / target.name})"
-            if action == "migrate" and backup_run is not None
+            f" (copy will be backed up to {backup_run / target.name})"
+            if action in {"migrate", "retire"} and backup_run is not None
             else ""
         )
         print(f"{action}: {target}{suffix}")
+    for path in kept:
+        print(f"kept: {path}")
     print(f"Resolved skills destination: {destination}")
     if args.dry_run:
         return 0
@@ -290,7 +332,7 @@ def _manage_skills(args: argparse.Namespace) -> int:
     new_targets = [target for action, target in operations if action == "install"]
     try:
         for action, target in operations:
-            if action == "migrate":
+            if action in {"migrate", "retire"}:
                 shutil.rmtree(target)
         _install_skill_operations(
             source, destination, operations, version_text, args.client
@@ -350,7 +392,7 @@ def _install_skill_operations(
     client: str,
 ) -> None:
     for action, target in operations:
-        if action in {"current"}:
+        if action in {"current", "retire"}:
             continue
         source_skill = source / target.name
         target.mkdir(parents=True, exist_ok=True)
@@ -458,6 +500,32 @@ def _is_recognized_legacy_skill(source: Path, target: Path) -> bool:
             if _file_hash(path) == _file_hash(source_file):
                 matched_signature = True
     return matched_signature
+
+
+def _unmodified_managed(skill: Path, name: str) -> bool:
+    """True only for a BugAtlas-owned skill whose every file matches its manifest."""
+    marker = skill / ".bugatlas-managed.json"
+    try:
+        if not skill.is_dir() or marker.is_symlink() or not marker.is_file():
+            return False
+        metadata = json.loads(marker.read_text(encoding="utf-8"))
+        files = metadata.get("files") if isinstance(metadata, dict) else None
+        if (
+            metadata.get("managed_by") != "bugatlas"
+            or metadata.get("skill") != name
+            or not isinstance(files, dict)
+            or not files
+        ):
+            return False
+        present: dict[str, str | None] = {}
+        for path in skill.rglob("*"):
+            if path.is_symlink():
+                return False
+            if path.is_file() and path != marker:
+                present[path.relative_to(skill).as_posix()] = _file_hash(path)
+        return present == files
+    except (OSError, TypeError, ValueError, AttributeError):
+        return False
 
 
 def _file_hash(path: Path) -> str | None:

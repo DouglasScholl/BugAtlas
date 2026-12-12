@@ -20,7 +20,7 @@ def skill(tmp_path: Path) -> Path:
 
 def test_discover_and_validate_independent_distributions(tmp_path: Path) -> None:
     suite = validate_skills(ROOT)
-    assert suite.count == len(REQUIRED_FILES) == 6
+    assert suite.count == len(REQUIRED_FILES) == 8
     assert not suite.issues
     for name in REQUIRED_FILES:
         installed = tmp_path / name
@@ -184,7 +184,7 @@ def test_reject_symlink_to_external_asset(skill: Path) -> None:
 
 def test_skills_cli(skill: Path, capsys: pytest.CaptureFixture[str]) -> None:
     assert main(["skills", "validate", "--root", str(ROOT)]) == 0
-    assert capsys.readouterr().out == "Skill validation: passed (6 skills)\n"
+    assert capsys.readouterr().out == "Skill validation: passed (8 skills)\n"
     assert main(["skills", "validate", "--skill", str(skill)]) == 0
     assert capsys.readouterr().out == "Skill validation: passed (1 skill)\n"
     assert main(["skills", "validate", "--skill", str(skill / "missing")]) == 1

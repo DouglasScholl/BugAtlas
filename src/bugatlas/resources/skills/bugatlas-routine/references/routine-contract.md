@@ -1,0 +1,82 @@
+# Routine contract (routine-2) quick reference
+
+Load this only when you need exact shapes. Every example below is validated against the live tool input schemas by the test suite. IDs are format examples; use the IDs the server returns.
+
+Tools: `get_catalog_info` (no arguments), `start_exploration`, `explore_next`, `record_outcomes`, `finish_exploration`.
+
+## start_exploration
+
+```json start_exploration
+{"objective": "Explore invoice filtering and totals",
+ "scope": {
+   "statement": "You may test Invoices in staging: list, filter, create and edit drafts. Do not delete invoices.",
+   "environment": "Fictional staging",
+   "targets": [{"label": "Invoices",
+     "allow": [{"component": "data_table", "operations": ["read", "filter"]},
+               {"component": "form", "operations": ["create", "update"]}],
+     "discover_conditions": true}],
+   "restrictions": [{"text": "Do not delete invoices", "excluded_operations": ["delete"]}]},
+ "effort": {"investigations": 4}}
+```
+
+- `restrictions` is required; each `text` is copied from `statement`.
+- Exact pairs are all that is allowed. `discover_components` and `discover_conditions` add no operations.
+- The response gives `session_id`, `targets` (label to ID) and the authorization digest.
+
+## explore_next
+
+```json explore_next
+{"session_id": "SES-00000000000000000000000000000000",
+ "observations": [
+   "The list shows 20 invoices per page",
+   {"text": "Status filter Draft", "component": "data_table", "operation": "filter",
+    "key": "filter", "evidence": ["list-filter.png"]},
+   {"text": "Tax is 12% of the discounted amount", "component": "form",
+    "operation": "update", "source": "requirement", "key": "rule"}],
+ "relations": [{"kind": "derived_calculation", "between": ["filter", "rule"], "source": "requirement"}],
+ "limit": 3}
+```
+
+```json explore_next
+{"session_id": "SES-00000000000000000000000000000000",
+ "detail": "HYP-000000000000000000000000"}
+```
+
+- A plain string is a note with unknown provenance.
+- With several targets each observation must name its `target`.
+- `inferred` needs `confidence`; `absent: true` records something looked for and not found.
+- `deferred` in the response counts candidates not shown.
+
+## record_outcomes
+
+```json record_outcomes
+{"session_id": "SES-00000000000000000000000000000000",
+ "outcomes": [
+   {"candidate": "HYP-000000000000000000000000", "outcome": "suspected_defect",
+    "summary": "Filter Draft showed an Issued invoice on page 2",
+    "variations": ["page 2"], "confidence": "medium",
+    "evidence": [{"ref": "list-filter.png", "shows": "Issued invoice in filtered list"}],
+    "finding": {"title": "Filter includes another status", "steps": ["Filter by Draft", "Open page 2"],
+                "confidence_rationale": "One occurrence"}},
+   {"discovery": {"component": "data_table", "operation": "filter", "title": "Counter differs from rows",
+                  "expected": "Counter reflects rows", "expected_source": "Counter label",
+                  "observation_ids": ["OBS-000000000000000000000000"]},
+    "outcome": "inconclusive", "summary": "Once in three tries", "variations": ["Draft"]}]}
+```
+
+- At most 10 outcomes per call, each candidate at most once per call; the batch is all-or-nothing.
+- A blocked item is `{"candidate": "HYP-…", "outcome": "blocked", "summary": "…", "blocked_reason": "…"}`.
+- `confirmed_defect` needs `evidence` and a `finding` with `reproducibility`.
+- Each result returns the investigation, evidence status and, for a suspicion, a `follow_up` candidate.
+
+## finish_exploration
+
+```json finish_exploration
+{"session_id": "SES-00000000000000000000000000000000", "summary": "Filter and totals explored; edit blocked"}
+```
+
+Status is `completed`, `completed_with_gaps` or `active_work_pending`. `acknowledge_active: true` completes anyway and keeps active work listed as a gap.
+
+## Rejections
+
+Errors have a class (`authorization`, `integrity`, `mechanical`), a `fix` and `valid_references`. A rejected request changes nothing (`state_changed: false`). A `partial_response` means a write committed: resend the identical request to read the result.
