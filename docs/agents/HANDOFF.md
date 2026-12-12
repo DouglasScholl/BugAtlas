@@ -644,4 +644,5 @@ Use the [handoff template](../../templates/HANDOFF.md) to record a transfer. Kee
   - validator, host probe, results and [ADR 0043](../decisions/0043-r6-validation-and-default-profile-hold.md).
 - Evidence — [evaluation/phase-r6](../../evaluation/phase-r6/README.md): Windows 678 passed/11 skipped, Linux 689 passed, 56/56 installed checks on both, four host combinations. Code SHA `da4390433f2b248c3b04ff65d980b5b16c1ed5c0`.
 - Limits — no agent turn; Claude Code and Codex Desktop GUI untested; WSL used Python 3.14 only; the real user installation is a stale checkout and was not modified.
-- Next action — independent review. Before any default change: build the coordinated installer (profile + Skills, joint rollback) and run a real agent session on the installed build. R7 is not started.
+- Installer gate — `--tool-profile` and `bugatlas profile show|set` implemented and run end to end with a real bundle and the real Codex host (19/19, isolated home; global PATH untouched).
+- Next action — independent review. Before any default change: a real agent session on the installed `routine` build (needs an authorized account). R7 is not started.

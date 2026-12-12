@@ -69,13 +69,52 @@ The user's Codex config runs a source checkout at `24df8dd` (83 commits behind `
 no `_build.json`, so `source_revision` is `unavailable`), profile `legacy`, with the six legacy
 Skills at user scope. It is not an R5/R6 installation.
 
+## Coordinated installer gate (added after the first review)
+
+`bugatlas install --tool-profile routine` and `bugatlas profile set routine|legacy|show` change the
+Codex server arguments, the Skills and the installation record together (`installation/lifecycle.py`),
+verify the pair (`verify_profile_pair`: server tools, Skills dry-run, Codex entry) and restore all three on
+any failure. The Codex configuration is now read and restored byte for byte (a CRLF file used to come
+back as LF). Tests: `tests/integration/test_installation_profile.py` (switch and back, injected failure at
+verification and after the Skills changed, edited Skill kept, routine without a managed entry refused,
+rollback to a runtime without profiles, CLI dispatch).
+
+Real installer end to end (`installer_profile_e2e.py`, Windows, real bundle built from the SHA, isolated
+home, real Codex app-server, 19/19): fresh `--tool-profile routine` install, host sees the two Skills,
+five tools and `routine-2` with the bundle revision; `profile set legacy` leaves six Skills, no profile
+argument and the host sees `legacy-1`/26 tools; switching again keeps a locally edited Skill; unrelated Codex
+settings and Skills are intact at every step. The Windows user PATH (global registry) was not written: the
+install step replaces only the two PATH functions.
+
+## Permission assertions on Windows
+
+Replacing `0o700` by "is writable" would have removed a guarantee, so it was not kept. The collection
+store now gets a protected owner-only ACL on Windows (`restrict_to_owner`, fail-closed), inherited by
+everything created inside it, and the test reads the DACL (`icacls /save`): protected, owner present, no
+principal beyond the owner, SYSTEM, Administrators and Owner Rights. A negative control (restriction
+disabled) fails the test in this environment, where the temp directory grants Everyone full control.
+Not covered: the runtime session, telemetry and offer stores also pass POSIX modes that Windows ignores;
+under `%LOCALAPPDATA%` they inherit the per-user ACL, but a store placed under a permissive directory is
+not restricted. That is recorded as a known limitation, not fixed here.
+
+## Context-budget limitations that remain (not waived)
+
+- Stress case, seven optional `scope_offset` pages plus one executed investigation: 9 calls and 19,287 B
+  (request plus delivered text; 21,533 B by content array) exceed the average limits of 1.5 calls and 3,500 B. The
+  optional flow and its telemetry are kept, not excluded.
+- Static and per-response ceilings pass on the tested cases and the ordinary-flow averages pass; the
+  `full` checkpoint is bounded at 8,000 B (7,664 B on the large session) with explicit omission, and if the
+  scope alone exceeds it fewer complete targets show with `scope_projection`.
+- Tokens were not observed; usability and savings from the Skills are unproven (no agent turn).
+- R5 budget script re-run in R6: all 155 measured rows ok on the tested cases.
+
 ## Default profile: not changed
 
-ADR 0042 gate: (1) coordinated installer writing server profile and Skills together with joint
-rollback — not implemented; (2) host discovery — shown here for an isolated config only; (3)
-migration with an edited Skill and failure — shown for the Skills CLI, not for the installer; (4)
-real-agent acceptance — not available; (5) rollback documented/tested — Skills rollback tested,
-installer rollback of the profile not. The default stays `legacy`; see ADR 0043.
+ADR 0042 gate: (1) coordinated installer — done, tested and run end to end; (2) host discovery — shown for
+the installer-written config with the real host; (3) migration with an edited Skill and a failed install —
+done; (5) documented and tested rollback — done. (4) Real-agent acceptance — NOT met: no agent turn ran
+(no credits or account use were authorized), and the user's actual agent-facing installation is a stale
+checkout, so it was neither upgraded nor switched. The default stays `legacy`; see ADR 0043.
 
 ## Reproduce
 

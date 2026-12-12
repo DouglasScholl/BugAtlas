@@ -1,7 +1,7 @@
 # ADR 0042 — Methodology Skill, routine adapter and profile-aware Skill migration
 
 - Date — 2026-12-12.
-- Status — `ACCEPTED` for R5 (merged by PR #58). The R6 outcome on the gate is in [ADR 0043](0043-r6-validation-and-default-profile-hold.md).
+- Status — `ACCEPTED` for R5 (merged by PR #58). R6 implemented gate items 1, 2, 3 and 5; item 4 is open. The outcome is in [ADR 0043](0043-r6-validation-and-default-profile-hold.md).
 
 ## Context
 

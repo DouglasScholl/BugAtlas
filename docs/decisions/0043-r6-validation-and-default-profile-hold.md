@@ -12,9 +12,11 @@ change. R6 validated the integrated product and had to decide whether they hold.
 
 - Keep `legacy` as the default server and Skill profile. Evidence is in
   [evaluation/phase-r6](../../evaluation/phase-r6/README.md).
-- Condition 1 (installer writes profile and Skills together and rolls both back) does not exist, and
-  condition 4 (real-agent acceptance) could not be run. Conditions 2, 3 and 5 are shown only for an
-  isolated host config and the Skills CLI.
+- The coordinated installer now exists (`--tool-profile`, `bugatlas profile set|show`): the server
+  arguments, the Skills and the installation record change together, are verified as a pair and are
+  restored together on failure; a rollback to a release without profiles returns both to `legacy`.
+  Conditions 1, 2, 3 and 5 hold, shown with the real installer, a real bundle and the real Codex host.
+  Condition 4 (real-agent acceptance) is not met: no agent turn ran.
 - The real user installation is a stale source checkout (`24df8dd`, `legacy`, six user-scope legacy
   Skills). Changing a default without a coordinated installer would leave routine Skills beside legacy
   ones, an unsupported pair. No global setting was changed.
@@ -25,8 +27,11 @@ change. R6 validated the integrated product and had to decide whether they hold.
 
 ## Consequences
 
-- Next step for a default change: implement the coordinated installer change (profile + Skills, joint
-  rollback), then run a real agent session with the installed build. Not started (R7 not begun).
+- Next step for a default change: a real agent session on the installed `routine` build (needs an
+  authorized account), then change the default in one change with the installer. Not done.
+- The benchmark collection store gets an owner-only ACL on Windows; the old mode assertion was replaced
+  by a DACL assertion, not by a weaker one. Runtime stores still rely on inherited per-user ACLs on Windows.
+- Context-budget limitations are unchanged and listed in `evaluation/phase-r6/README.md`.
 - `legacy` checkpoints now return `allowed_pairs`; clients that validated the old closed schema see an
   additive optional member.
 

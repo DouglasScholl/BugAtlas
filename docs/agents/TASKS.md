@@ -777,8 +777,10 @@ Markdown lacks atomic claiming. Coordinate claims through the Orchestrator. For 
 - Changes:
   - six Windows baseline defects (proxy exit status, installer slot name, localized OS error, POSIX modes, mypy ignore);
   - `legacy` output schemas declare `allowed_pairs` (legacy checkpoint reads exact-pair sessions; enforcement unchanged);
-  - `evaluation/phase-r6/` validator, Codex host probe and results; [ADR 0043](../decisions/0043-r6-validation-and-default-profile-hold.md).
+  - coordinated installer: `--tool-profile`, `bugatlas profile show|set` (server arguments, Skills and record change together, verified, restored together; byte-faithful Codex config restore);
+  - owner-only ACL and DACL assertion for the benchmark collection store on Windows;
+  - `evaluation/phase-r6/` validator, host probe, installer end-to-end script and results; [ADR 0043](../decisions/0043-r6-validation-and-default-profile-hold.md).
 - Evidence — Windows 678 passed, 11 skipped; Linux (WSL, CPython 3.14.4) 689 passed; Ruff, format and strict mypy pass on both; `validate_r6.py` 56/56 on both against the wheel built from `da43904`; Codex app-server host probe for four profile/Skill pairs. See [evaluation/phase-r6](../../evaluation/phase-r6/README.md).
 - Limits — no model turn ran, so agent usability and token savings are unproven; Claude Code and the Codex Desktop GUI were not exercised; the user's real installation is a stale checkout (`24df8dd`, `legacy`).
-- Decision — the default stays `legacy`: the coordinated installer (ADR 0042 gate item 1) does not exist and real-agent acceptance is unavailable.
+- Decision — the default stays `legacy`: ADR 0042 gate items 1, 2, 3 and 5 hold (real installer and host, isolated), item 4 (real-agent acceptance) does not. Context-budget limitations are unchanged and listed in the R6 README.
 - Status — `REVIEW`.
