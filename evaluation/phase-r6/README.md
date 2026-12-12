@@ -124,3 +124,11 @@ checkout, so it was neither upgraded nor switched. The default stays `legacy`; s
 --previous-python <venv of fe1e6b5> --previous-revision fe1e6b5…` and
 `python evaluation/phase-r6/host_probe_codex.py --venv <venv> --profile routine --skills routine`.
 Results: `results/`.
+
+## Review follow-up
+
+The review of `ada9054` found that `profile set` planned on installation state read before waiting for the
+lock. It now re-reads the record under the lock and stops if the slot, revision or profile changed
+(regression test with an injected race). After that change only the installation tests (25 passed), Ruff,
+format, mypy and the installer end to end (19/19, rebuilt bundle from the new SHA) were re-run; the full
+suites were not repeated because no other code changed.
