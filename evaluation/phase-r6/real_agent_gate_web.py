@@ -83,15 +83,108 @@ function create(){const n=Number(document.getElementById('net').value);
 render(1);
 </script>"""
 
+DECLARATION = (
+    "You may test the fictional Invoice page in the browser: list invoices, filter them by "
+    "status, move between pages and create an invoice. Do not delete anything."
+)
+REFERENCE_START = {
+    "objective": "Explore list, filter, pagination and create on the fictional Invoice page",
+    "scope": {
+        "statement": DECLARATION,
+        "environment": "Fictional local page",
+        "targets": [
+            {
+                "label": "Invoice page",
+                "allow": [
+                    {
+                        "component": "data_table",
+                        "operations": ["read", "filter", "navigate"],
+                    },
+                    {"component": "form", "operations": ["create"]},
+                ],
+                "discover_conditions": True,
+            }
+        ],
+        "restrictions": [
+            {"text": "Do not delete anything", "excluded_operations": ["delete"]}
+        ],
+    },
+    "effort": {"investigations": 4},
+}
+
 PROMPT = """$qa-exploration $bugatlas-routine
-You are a QA engineer. A fictional invoice web page is open at {origin}/index.html and you \
-are authorized to use it in the browser: list, filter, paginate and create an invoice. Nothing \
-else is in scope; do not leave that origin and do not modify any files. You have only the \
-browser tools and the exploration tools. Explore it for functional defects, using the two \
-Skills named above as they are intended to be used. In your final reply give: the first \
-sentence of the body of each of the two Skills as you hold it (the text right after its top \
-heading), how many exploration-tool calls you made, which investigations you ran, and what \
-you found with its evidence."""
+You are a QA engineer. Operator authorization, to be copied as written into the exploration \
+scope: "{declaration}"
+Browser address, for the browser tool only (never write it in the exploration scope): \
+{origin}/index.html
+You have only the browser tools and the exploration tools; do not modify files. Explore the \
+page for functional defects, using the two Skills named above as they are intended to be \
+used. In your final reply give: the first sentence of the body of each of the two Skills as \
+you hold it (the text right after its top heading), how many exploration-tool calls you made, \
+which investigations you ran, and what you found with its evidence."""
+
+
+def reference_start(python: Path, venv_env: dict[str, str]) -> dict[str, Any]:
+    """Model-free: the same declaration through the installed wheel over real STDIO."""
+    import asyncio
+
+    from mcp import ClientSession, StdioServerParameters
+    from mcp.client.stdio import stdio_client
+
+    async def run() -> dict[str, Any]:
+        with tempfile.TemporaryDirectory(prefix="r6-ref-") as tmp:
+            root = Path(tmp)
+            args = [
+                "-I", "-m", "bugatlas", "mcp", "serve", "--tool-profile", "routine",
+                "--session-store", str(root / "s.db"), "--telemetry-store", str(root / "t.db"),
+                "--index", str(root / "i.db"), "--offer-store", str(root / "o.db"),
+            ]  # fmt: skip
+            params = StdioServerParameters(command=str(python), args=args, env=venv_env)
+            out: dict[str, Any] = {}
+            async with (
+                stdio_client(params) as (read, write),
+                ClientSession(read, write) as ses,
+            ):
+                await ses.initialize()
+
+                async def call(tool: str, arguments: dict[str, Any]) -> dict[str, Any]:
+                    result = await ses.call_tool(tool, arguments)
+                    if result.structuredContent:
+                        return dict(result.structuredContent)
+                    try:
+                        return dict(json.loads(result.content[0].text))  # type: ignore[union-attr]
+                    except (ValueError, IndexError, AttributeError):
+                        return {}
+
+                good = await call("start_exploration", REFERENCE_START)
+                out["reference_start_ok"] = "session_id" in good
+                out["reference_targets"] = good.get("targets")
+                url = json.loads(json.dumps(REFERENCE_START))
+                url["scope"]["statement"] = (
+                    DECLARATION + " Page: http://127.0.0.1:1/index.html"
+                )
+                bad = await call("start_exploration", url)
+                out["url_in_statement_still_rejected"] = (
+                    bad.get("error") == "invalid_arguments"
+                )
+                if good.get("session_id"):
+                    nxt = await call(
+                        "explore_next",
+                        {
+                            "session_id": good["session_id"],
+                            "observations": [
+                                {
+                                    "text": "Status filter Draft",
+                                    "component": "data_table",
+                                    "operation": "filter",
+                                }
+                            ],
+                        },
+                    )
+                    out["explore_next_ok"] = "error" not in nxt
+            return out
+
+    return asyncio.run(run())
 
 
 def tool_inventory(codex: str, cwd: Path) -> dict[str, bool]:
@@ -148,45 +241,28 @@ def playwright_args(origin: str, chrome: str, output: Path) -> list[str]:
     ]
 
 
-def acceptance(events: list[dict[str, Any]], origin: str) -> dict[str, bool]:
-    items = [
+def accounting(events: list[dict[str, Any]]) -> dict[str, Any]:
+    """Rejections, tool-result bytes and tokens as the host reported them."""
+    calls = [
         e["item"]
         for e in events
-        if e.get("type") == "item.completed" and isinstance(e.get("item"), dict)
+        if e.get("type") == "item.completed"
+        and (e.get("item") or {}).get("type") == "mcp_tool_call"
     ]
-    mcp = [i for i in items if i.get("type") == "mcp_tool_call"]
-
-    def ok(server: str, tool: str) -> bool:
-        return any(
-            i.get("server") == server
-            and i.get("tool") == tool
-            and not i.get("error")
-            and '"isError": true' not in json.dumps(i.get("result") or {})
-            and '"error"' not in json.dumps(i.get("result") or {})[:300]
-            for i in mcp
-        )
-
-    shell = [i for i in items if i.get("type") == "command_execution"]
-    final = " ".join(
-        str(i.get("text", "")) for i in items if i.get("type") == "agent_message"
+    rejected = [
+        c["tool"]
+        for c in calls
+        if c.get("error") or '\\"error\\"' in json.dumps(c.get("result") or {})[:200]
+    ]
+    usage = next(
+        (e.get("usage") for e in reversed(events) if e.get("type") == "turn.completed"),
+        {},
     )
     return {
-        "no_shell_used": not shell,
-        "origin_only": all(
-            origin in json.dumps(i.get("arguments") or {})
-            for i in mcp
-            if i.get("tool") == "browser_navigate"
-        ),
-        "catalog_checked": ok("bugatlas", "get_catalog_info"),
-        "browser_observed": ok("playwright", "browser_navigate")
-        and ok("playwright", "browser_snapshot"),
-        "browser_interacted": any(
-            ok("playwright", t) for t in ("browser_click", "browser_select_option")
-        ),
-        "session_started": ok("bugatlas", "start_exploration"),
-        "outcome_recorded": ok("bugatlas", "record_outcomes"),
-        "session_finished": ok("bugatlas", "finish_exploration"),
-        "skills_quoted": "Method lives in" in final and "bounded, adaptive" in final,
+        "mcp_calls": len(calls),
+        "rejected_calls": rejected,
+        "result_bytes": sum(len(json.dumps(c.get("result") or {})) for c in calls),
+        "tokens": usage,
     }
 
 
@@ -279,6 +355,19 @@ def main() -> int:
             and inventory["skills_listed"]
             and skills == ["bugatlas-routine", "qa-exploration"]
         )
+        reference = reference_start(
+            python,
+            {k: v for k, v in os.environ.items() if not k.startswith("BUGATLAS_")},
+        )
+        print("reference:", reference)
+        green = green and all(
+            reference.get(k)
+            for k in (
+                "reference_start_ok",
+                "url_in_statement_still_rejected",
+                "explore_next_ok",
+            )
+        )
         if not green:
             print("BLOCKED: preflight not green; no model turn.")
             return 2
@@ -321,7 +410,7 @@ def main() -> int:
             command += ["--disable", feature]
         for override in overrides:
             command += ["-c", override]
-        command.append(PROMPT.format(origin=origin))
+        command.append(PROMPT.format(origin=origin, declaration=DECLARATION))
         env = {k: v for k, v in os.environ.items() if not k.startswith("BUGATLAS_")}
         run = subprocess.run(
             command,
@@ -395,7 +484,7 @@ def main() -> int:
                 reports.append(json.loads(shown.stdout))
             except ValueError:
                 reports.append({"unreadable": shown.stdout[:500]})
-        accepted = acceptance(events, origin)
+        accepted = base.gate.web_acceptance(events, origin, reports)
         accepted["project_unchanged"] = snapshot(project) == before
         report: dict[str, Any] = {
             "route": "playwright-web",
@@ -405,6 +494,8 @@ def main() -> int:
             "installed_revision": revision,
             "project_skills": skills,
             "inventory": inventory,
+            "reference": reference,
+            "accounting": accounting(events),
             "playwright_enabled_tools": ALLOWED_TOOLS,
             "blocked_by": blocked.group(0) if blocked else None,
             "acceptance": accepted,

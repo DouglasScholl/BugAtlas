@@ -132,3 +132,15 @@ lock. It now re-reads the record under the lock and stops if the slot, revision 
 (regression test with an injected race). After that change only the installation tests (25 passed), Ruff,
 format, mypy and the installer end to end (19/19, rebuilt bundle from the new SHA) were re-run; the full
 suites were not repeated because no other code changed.
+
+## Real-agent gate (ADR 0042 item 4): BLOCKED, not passed
+
+R6 is technically integrated (PR #59). Item 4 requires a real agent session on the installed `routine` build with a real operation, an executed outcome with evidence and a persisted finish. Four sessions were attempted on the exact wheel `eabf976` (Codex `gpt-6-luna`, medium effort, existing subscription, routine-2, the two R5 Skills, fictional fixtures, sandbox never loosened). None reached an executed investigation:
+
+1. Shell route, approval policy unset: host `approval request failed` for every command.
+2. Shell route, `approval_policy=never`: host `blocked by policy` for every command.
+3. Browser route (loopback Playwright, no shell): `start_exploration` rejected (`prohibited_url`, then `restriction_conflict`) because of the scenario wording; the Skills were active.
+4. Browser route, corrected declaration (verified before the turn through the installed SDK): `start_exploration` accepted; `browser_navigate` refused by the host (`MCP tool call requires approval, but approval policy is never`); the agent then sent an out-of-scope operation (`authorization_operation`, correctly refused). 4 BugAtlas calls and 1 Playwright call, 5,278 result bytes, 126,067 input tokens (114,944 cached), 1,261 output tokens, zero investigations.
+
+Granting the host approval for the local browser tool is a maintainer decision and was not taken. Evidence: `results/real_agent_gate_summary.json` and the per-attempt logs; scripts `real_agent_gate.py` (shell route), `real_agent_gate_web.py` (browser route), `playwright_preflight.py` (model-free) and `gate_acceptance.py` (deterministic verifier, tested by `tests/unit/test_r6_gate_acceptance.py`). Passing requires a real browser or program operation, an executed (not `blocked`) outcome with evidence recorded after it, and a finished investigation with observation and evidence in the persisted report. Text written by the agent is never proof.
+

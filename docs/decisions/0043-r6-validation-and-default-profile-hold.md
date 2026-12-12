@@ -16,7 +16,7 @@ change. R6 validated the integrated product and had to decide whether they hold.
   arguments, the Skills and the installation record change together, are verified as a pair and are
   restored together on failure; a rollback to a release without profiles returns both to `legacy`.
   Conditions 1, 2, 3 and 5 hold, shown with the real installer, a real bundle and the real Codex host.
-  Condition 4 (real-agent acceptance) is not met: no agent turn ran.
+  Condition 4 (real-agent acceptance) is not met: four real agent sessions were attempted and blocked before any executed investigation, so item 4 is blocked, not passed.
 - The real user installation is a stale source checkout (`24df8dd`, `legacy`, six user-scope legacy
   Skills). Changing a default without a coordinated installer would leave routine Skills beside legacy
   ones, an unsupported pair. No global setting was changed.

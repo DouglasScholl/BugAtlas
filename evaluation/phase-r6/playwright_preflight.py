@@ -10,6 +10,7 @@ discovers (Skills, MCP tools) and whether the browser interaction works.
 from __future__ import annotations
 
 import argparse
+import importlib.util as _iu
 import json
 import os
 import queue
@@ -22,10 +23,54 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any
 
-PAGE = """<!doctype html><title>Fictional invoices</title>
-<h1>Fictional invoices</h1>
-<button id="f" onclick="document.getElementById('o').textContent='Showing 3 Draft invoices'">Filter Draft</button>
-<p id="o">Showing 30 invoices</p>"""
+_spec = _iu.spec_from_file_location(
+    "gw", Path(__file__).with_name("real_agent_gate_web.py")
+)
+_gw = _iu.module_from_spec(_spec)  # type: ignore[arg-type]
+_spec.loader.exec_module(_gw)  # type: ignore[union-attr]
+PAGE = _gw.PAGE
+
+
+def page_flow(call: Any) -> dict[str, Any]:
+    """Drive the real fixture: select a status, apply, go to page 2, read the text."""
+    import re
+
+    def snap(i: int) -> str:
+        return call(i, "browser_snapshot", {}).replace("\\n", "\n")
+
+    def ref(text: str, label: str) -> str | None:
+        m = re.search(label + r"[^\n]*?\[ref=(e\d+)\]", text)
+        return m.group(1) if m else None
+
+    text = snap(20)
+    out: dict[str, Any] = {
+        "controls": {
+            k: ref(text, k) for k in ("Status", "Apply filter", "Next page", "Create")
+        }
+    }
+    if all(out["controls"].values()):
+        call(
+            21,
+            "browser_select_option",
+            {
+                "element": "Status",
+                "target": out["controls"]["Status"],
+                "values": ["Draft"],
+            },
+        )
+        call(
+            22,
+            "browser_click",
+            {"element": "Apply filter", "target": out["controls"]["Apply filter"]},
+        )
+        out["after_filter"] = "filter Draft" in snap(23)
+        call(
+            24,
+            "browser_click",
+            {"element": "Next page", "target": out["controls"]["Next page"]},
+        )
+        out["after_next"] = "Page 2, filter Draft, 10 rows" in snap(25)
+    return out
 
 
 def main() -> int:
@@ -204,13 +249,14 @@ def main() -> int:
                     "arguments": arguments,
                 },
             )
-            return json.dumps(r)[:1500]
+            return json.dumps(r)[:4000]
 
         if tid:
             report["navigate"] = call(
                 5, "browser_navigate", {"url": origin + "/index.html"}
             )
             report["snapshot_before"] = call(6, "browser_snapshot", {})
+            report["page_flow"] = page_flow(call)
             report["navigate_other_origin"] = call(
                 7, "browser_navigate", {"url": other_origin + "/index.html"}
             )
@@ -218,7 +264,7 @@ def main() -> int:
                 8, "browser_navigate", {"url": origin + "/index.html"}
             )
             snap = report["snapshot_before"]
-            report["has_button"] = "Filter Draft" in snap
+            report["has_button"] = "Apply filter" in snap
             report["shell_tool_disabled_in_config"] = True
     finally:
         proc.terminate()

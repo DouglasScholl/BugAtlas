@@ -1,6 +1,6 @@
 {
   "gate": "ADR 0042 item 4",
-  "status": "NOT PASSED (three attempts; two blocked at the host command runner, one stopped at authorization validation)",
+  "status": "NOT PASSED (four attempts, none reached a browser operation or an executed investigation). R6 technical integration stands; ADR 0042 gate item 4 is BLOCKED, not passed.",
   "revision": "eabf976b903bb61c7789130e272a4a5dca10b1e6",
   "model": "gpt-6-luna medium",
   "profile": "routine-2",
@@ -100,9 +100,76 @@
       "cause": "start_exploration rejected twice: (1) prohibited_url (scope.statement may not contain a URL; the scenario prompt gave one), (2) restriction_conflict, requires_operator, because the prompt sentence 'Nothing else is in scope' was copied as a restriction that excludes the allowed component. The agent stopped without reworking scope, as the Skill requires. No page was opened.",
       "attribution": "scenario prompt wording plus authorization strictness; not a quota, auth, sandbox or tool-allowlist block. Product finding: a web target needs a way to name its origin without a URL in the statement.",
       "auth": "chatgpt subscription, no API key"
+    },
+    {
+      "n": 4,
+      "route": "playwright-web, corrected operator declaration (real_agent_gate_web.py)",
+      "reference_before_turn": {
+        "start_with_same_declaration_ok": true,
+        "url_in_statement_still_rejected": true,
+        "explore_next_ok": true,
+        "fixture_driven_through_real_host_and_playwright": "select Draft, apply, next page observable (page 2 still shows 10 rows with filter Draft)"
+      },
+      "calls": {
+        "bugatlas": [
+          "get_catalog_info",
+          "start_exploration",
+          "explore_next",
+          "finish_exploration"
+        ],
+        "playwright": [
+          "browser_navigate"
+        ],
+        "host_commands": 0
+      },
+      "rejections": [
+        {
+          "tool": "browser_navigate",
+          "class": "host approval gate",
+          "message": "MCP tool call requires approval, but approval policy is never",
+          "error_code": null,
+          "cause": "the host asks for approval of this MCP tool and the unattended exec policy denies it; not an origin, quota, auth or sandbox block"
+        },
+        {
+          "tool": "explore_next",
+          "class": "authorization (fail-closed, agent-caused)",
+          "error": "authorization_operation",
+          "cause": "the agent submitted the operation 'open in browser', which is not in the saved scope; correctly refused, not retried"
+        }
+      ],
+      "start_exploration": "accepted with the operator declaration, URL kept out of the scope",
+      "investigations": 0,
+      "executed": 0,
+      "observations_of_the_page": 0,
+      "accounting": {
+        "mcp_calls": 5,
+        "result_bytes": 5278,
+        "tokens": {
+          "input_tokens": 126067,
+          "cached_input_tokens": 114944,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 1261,
+          "reasoning_output_tokens": 230
+        }
+      },
+      "acceptance": {
+        "no_shell_used": true,
+        "origin_only": true,
+        "catalog_checked": true,
+        "session_started": true,
+        "browser_observed": false,
+        "browser_operation": false,
+        "outcome_executed_with_evidence": false,
+        "observation_submitted": false,
+        "finish_persisted": false,
+        "project_unchanged": true
+      },
+      "needs_human": "yes: approval of the local MCP tool call is a host policy decision of the maintainer; nothing was changed to obtain it",
+      "auth": "chatgpt subscription, no API key"
     }
   ],
   "preflight_without_model": "codex sandbox -P :read-only reads the fixture README (green)",
   "note": "Gate stays pending: Skills activation and a real observation/outcome were not achieved. No synthetic results were supplied.",
-  "acceptance_criteria": "skill_file_read, program_observed (a successful host command), outcome_recorded, session_finished; all must hold, derived from host events by real_agent_gate.py acceptance()"
+  "acceptance_criteria": "skill_file_read, program_observed (a successful host command), outcome_recorded, session_finished; all must hold, derived from host events by real_agent_gate.py acceptance()",
+  "verifier": "evaluation/phase-r6/gate_acceptance.py (deterministic; tests/unit/test_r6_gate_acceptance.py). Attempts 1-3 were scored with the earlier verifier; re-scoring them with the final one is negative as well."
 }
