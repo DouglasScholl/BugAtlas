@@ -258,6 +258,7 @@ def test_unanchored_candidates_do_not_consume_the_basic_check_cap() -> None:
         candidate_limit=20,
         remaining_interactions=None,
         surface_of=lambda item: surfaces.get(item.id),
+        anchored_only=True,
     )
     visible = [item for item in result.candidates if item.id in surfaces]
     assert sum(value_model.is_basic(item) for item in visible[: value_model.TOP]) <= 1
@@ -333,3 +334,32 @@ def test_ranking_model_switch_defaults_to_v2(monkeypatch) -> None:
     assert recommendation.ranking_model() == "v1"
     monkeypatch.setenv(recommendation.RANKING_ENV, "unknown")
     assert recommendation.ranking_model() == "v2"
+
+
+def test_legacy_ranking_keeps_unanchored_supported_work_in_competition() -> None:
+    from bugatlas.sessions.models import Surface
+
+    discovery = relational(
+        "40", state="context_discovery", oracle_provenance="stated_requirement"
+    )
+    check = basic("30")
+    surfaces = {
+        check.id: Surface(target="target_one", component="editor", operation="read")
+    }
+    common = {
+        "candidate_limit": 1,
+        "remaining_interactions": None,
+        "surface_of": lambda item: surfaces.get(item.id),
+    }
+    legacy = adapt_plan(plan(discovery, check), bundle(), **common)
+    unresolved = adapt_plan(
+        plan(discovery, check),
+        bundle(),
+        candidate_limit=1,
+        remaining_interactions=None,
+    )
+    assert ids(legacy) == ids(unresolved) == [discovery.id]
+    anchored = adapt_plan(
+        plan(discovery, check), bundle(), **common, anchored_only=True
+    )
+    assert ids(anchored) == [check.id]

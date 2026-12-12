@@ -209,6 +209,7 @@ def adapt_plan(
     ranking_model: str | None = None,
     focus: str | None = None,
     surface_of: Callable[[InvestigationCandidate], Surface | None] | None = None,
+    anchored_only: bool = False,
 ) -> HypothesisPlan:
     """Use persisted outcomes and budgets to rank a bounded, diverse shortlist."""
     if resolve_ranking_model(ranking_model) == "v1":
@@ -225,6 +226,7 @@ def adapt_plan(
         remaining_interactions=remaining_interactions,
         focus=focus,
         surface_of=surface_of,
+        anchored_only=anchored_only,
     )
 
 
@@ -303,6 +305,7 @@ def adapt_plan_v2(
     remaining_interactions: int | None,
     focus: str | None = None,
     surface_of: Callable[[InvestigationCandidate], Surface | None] | None = None,
+    anchored_only: bool = False,
 ) -> HypothesisPlan:
     """Exploratory value model ranking (R2 section 5.2).
 
@@ -338,7 +341,8 @@ def adapt_plan_v2(
             diagnostics.add("budget_restrictions")
             continue
         if (
-            surface_of is not None
+            anchored_only
+            and surface_of is not None
             and candidate.state in _ANCHORABLE_STATES
             and surface_of(candidate) is None
         ):

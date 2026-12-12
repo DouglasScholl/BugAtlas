@@ -120,8 +120,14 @@ def rank(
     focus: str | None = None,
     model: str | None = None,
     snapshot: ObservationSnapshot | None = None,
+    anchored_only: bool = False,
 ) -> HypothesisPlan:
-    """Rank with session history; the only place ranking policy is applied."""
+    """Rank with session history; the only place ranking policy is applied.
+
+    ``anchored_only`` restricts selection to candidates with one authorized
+    surface, for interfaces that show only those (routine and checkpoints).
+    Legacy ``explore_next`` lists unanchored candidates too, so it ranks all.
+    """
     return adapt_plan(
         plan,
         bundle,
@@ -130,6 +136,7 @@ def rank(
         ranking_model=ranking_model(model),
         focus=focus,
         surface_of=surface_resolver(snapshot, bundle) if snapshot else None,
+        anchored_only=anchored_only and snapshot is not None,
     )
 
 
@@ -207,6 +214,7 @@ def shortlist(
             focus=focus,
             model=model,
             snapshot=planned.snapshot,
+            anchored_only=True,
         )
     pairs, unanchored = anchored(
         plan, planned.snapshot, planned.bundle, detail=detail, model=model
