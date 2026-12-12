@@ -643,6 +643,7 @@ Use the [handoff template](../../templates/HANDOFF.md) to record a transfer. Kee
   - `legacy` output schemas declare `allowed_pairs`;
   - validator, host probe, results and [ADR 0043](../decisions/0043-r6-validation-and-default-profile-hold.md).
 - Evidence — [evaluation/phase-r6](../../evaluation/phase-r6/README.md): Windows 687 passed/11 skipped, Linux 698 passed, 56/56 installed checks on both, four host combinations. Code SHA `ada905405426bef241df7ccf9440fe5ffbaed5e5`.
-- Limits — no agent turn; Claude Code and Codex Desktop GUI untested; WSL used Python 3.14 only; the real user installation is a stale checkout and was not modified.
+- Limits — four real agent sessions attempted, none reached an executed investigation (see TASK-054 and the draft [PR #60](https://github.com/DouglasScholl/BugAtlas/pull/60)); next action is a maintainer decision on approving the local browser tool, with no R7 until item 4 passes; Claude Code and Codex Desktop GUI untested; WSL used Python 3.14 only; the real user installation is a stale checkout and was not modified.
 - Installer gate — `--tool-profile` and `bugatlas profile show|set` implemented and run end to end with a real bundle and the real Codex host (19/19, isolated home; global PATH untouched).
-- Next action — independent review. Before any default change: a real agent session on the installed `routine` build (needs an authorized account). R7 is not started.
+- Integration — PR #59 merged as `069ed10` (head `eabf976`, Luna run `24f780b8`, internal only). Validation by revision is in TASK-054; evidence in `evaluation/phase-r6/`.
+- Next action — before any default change: a real agent session on the installed `routine` build (needs an authorized account and an isolated host configuration that disables the user-scope Skills). The R7 status is recorded separately.
