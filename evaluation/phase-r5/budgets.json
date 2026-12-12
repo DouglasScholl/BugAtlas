@@ -1,0 +1,1292 @@
+{
+  "static": {
+    "tools": 5,
+    "inputs_and_descriptions_per_tool": {
+      "get_catalog_info": 117,
+      "start_exploration": 2757,
+      "explore_next": 2694,
+      "record_outcomes": 2782,
+      "finish_exploration": 471
+    },
+    "inputs_and_descriptions_total": 8821,
+    "output_schemas_per_tool": {
+      "get_catalog_info": 742,
+      "start_exploration": 1237,
+      "explore_next": 1546,
+      "record_outcomes": 1117,
+      "finish_exploration": 927
+    },
+    "output_schemas_total": 5569,
+    "server_instructions": 450,
+    "tools_list_json_bytes": 15293,
+    "tools_list_sha256": "bb9c6e04745d8a84445fb8c93f2b20d1c2c46c40dd1a764d1c235cad4c5b6920"
+  },
+  "skills": {
+    "qa-exploration": {
+      "skill_md": 3813,
+      "references": {
+        "references/choosing-what-to-test.md": 1711,
+        "references/oracles-and-evidence.md": 2166,
+        "references/outcomes-and-stopping.md": 2338,
+        "references/relationships-and-invariants.md": 2199,
+        "references/variation-and-depth.md": 2522
+      }
+    },
+    "bugatlas-routine": {
+      "skill_md": 2429,
+      "references": {
+        "references/routine-contract.md": 4588
+      }
+    },
+    "combined_skill_md": 6242
+  },
+  "flows": {
+    "representative": {
+      "info": {
+        "session_id": "SES-ec14f013b92fb4e2896370ee6b626da8",
+        "executed_investigations": 3
+      },
+      "calls": [
+        {
+          "label": "catalog",
+          "tool": "get_catalog_info",
+          "error": false,
+          "request": 2,
+          "domain": 777,
+          "delivered": 777,
+          "content_array": 925,
+          "content_array_wire": 894,
+          "envelope": 1763
+        },
+        {
+          "label": "start",
+          "tool": "start_exploration",
+          "error": false,
+          "request": 502,
+          "domain": 634,
+          "delivered": 617,
+          "content_array": 731,
+          "content_array_wire": 700,
+          "envelope": 1426
+        },
+        {
+          "label": "explore_observe",
+          "tool": "explore_next",
+          "error": false,
+          "request": 450,
+          "domain": 539,
+          "delivered": 522,
+          "content_array": 640,
+          "content_array_wire": 609,
+          "envelope": 1240
+        },
+        {
+          "label": "explore_detail",
+          "tool": "explore_next",
+          "error": false,
+          "request": 93,
+          "domain": 1302,
+          "delivered": 1285,
+          "content_array": 1415,
+          "content_array_wire": 1384,
+          "envelope": 2778
+        },
+        {
+          "label": "record_two_with_follow_up",
+          "tool": "record_outcomes",
+          "error": false,
+          "request": 760,
+          "domain": 811,
+          "delivered": 656,
+          "content_array": 782,
+          "content_array_wire": 751,
+          "envelope": 1654
+        },
+        {
+          "label": "record_one",
+          "tool": "record_outcomes",
+          "error": false,
+          "request": 157,
+          "domain": 293,
+          "delivered": 179,
+          "content_array": 259,
+          "content_array_wire": 228,
+          "envelope": 613
+        },
+        {
+          "label": "finish",
+          "tool": "finish_exploration",
+          "error": false,
+          "request": 53,
+          "domain": 771,
+          "delivered": 771,
+          "content_array": 893,
+          "content_array_wire": 862,
+          "envelope": 1725
+        }
+      ]
+    },
+    "extreme": {
+      "info": {
+        "session_id": "SES-579d14fe2e42e2b68e427d18d66748ea",
+        "default_candidates": 3,
+        "limit5_candidates": 5,
+        "candidate_bytes": [
+          293,
+          316,
+          293,
+          316,
+          293
+        ],
+        "executed_investigations": 20
+      },
+      "calls": [
+        {
+          "label": "start_three_targets",
+          "tool": "start_exploration",
+          "error": false,
+          "request": 1078,
+          "domain": 1089,
+          "delivered": 1072,
+          "content_array": 1210,
+          "content_array_wire": 1179,
+          "envelope": 2360
+        },
+        {
+          "label": "explore_observe_12_limit5",
+          "tool": "explore_next",
+          "error": false,
+          "request": 2606,
+          "domain": 1163,
+          "delivered": 1146,
+          "content_array": 1320,
+          "content_array_wire": 1289,
+          "envelope": 2544
+        },
+        {
+          "label": "explore_default",
+          "tool": "explore_next",
+          "error": false,
+          "request": 53,
+          "domain": 1056,
+          "delivered": 1039,
+          "content_array": 1195,
+          "content_array_wire": 1164,
+          "envelope": 2312
+        },
+        {
+          "label": "explore_limit5",
+          "tool": "explore_next",
+          "error": false,
+          "request": 63,
+          "domain": 1667,
+          "delivered": 1650,
+          "content_array": 1858,
+          "content_array_wire": 1827,
+          "envelope": 3586
+        },
+        {
+          "label": "explore_detail",
+          "tool": "explore_next",
+          "error": false,
+          "request": 93,
+          "domain": 1468,
+          "delivered": 1451,
+          "content_array": 1581,
+          "content_array_wire": 1550,
+          "envelope": 3110
+        },
+        {
+          "label": "record_batch_1",
+          "tool": "record_outcomes",
+          "error": false,
+          "request": 431,
+          "domain": 259,
+          "delivered": 145,
+          "content_array": 221,
+          "content_array_wire": 190,
+          "envelope": 541
+        },
+        {
+          "label": "record_batch_3",
+          "tool": "record_outcomes",
+          "error": false,
+          "request": 1136,
+          "domain": 483,
+          "delivered": 369,
+          "content_array": 473,
+          "content_array_wire": 442,
+          "envelope": 1017
+        },
+        {
+          "label": "record_batch_5",
+          "tool": "record_outcomes",
+          "error": false,
+          "request": 1865,
+          "domain": 719,
+          "delivered": 605,
+          "content_array": 737,
+          "content_array_wire": 706,
+          "envelope": 1517
+        },
+        {
+          "label": "record_batch_10",
+          "tool": "record_outcomes",
+          "error": false,
+          "request": 3680,
+          "domain": 1290,
+          "delivered": 1196,
+          "content_array": 1400,
+          "content_array_wire": 1369,
+          "envelope": 2751
+        },
+        {
+          "label": "record_one_with_finding_and_follow_up",
+          "tool": "record_outcomes",
+          "error": false,
+          "request": 335,
+          "domain": 710,
+          "delivered": 575,
+          "content_array": 689,
+          "content_array_wire": 658,
+          "envelope": 1460
+        },
+        {
+          "label": "finish_with_gaps",
+          "tool": "finish_exploration",
+          "error": false,
+          "request": 53,
+          "domain": 1350,
+          "delivered": 1350,
+          "content_array": 1490,
+          "content_array_wire": 1459,
+          "envelope": 2901
+        }
+      ]
+    },
+    "advanced_sample": [
+      {
+        "label": "checkpoint",
+        "tool": "get_session_checkpoint",
+        "error": false,
+        "request": 53,
+        "domain": 7600,
+        "delivered": 7033,
+        "content_array": 7663,
+        "content_array_wire": 7632,
+        "envelope": 15324
+      },
+      {
+        "label": "report_compact_5_0",
+        "tool": "generate_session_report",
+        "error": false,
+        "request": 93,
+        "domain": 18626,
+        "delivered": 18626,
+        "content_array": 20580,
+        "content_array_wire": 20549,
+        "envelope": 39267
+      },
+      {
+        "label": "report_detailed_5_0",
+        "tool": "generate_session_report",
+        "error": false,
+        "request": 94,
+        "domain": 30710,
+        "delivered": 30710,
+        "content_array": 33834,
+        "content_array_wire": 33803,
+        "envelope": 64605
+      },
+      {
+        "label": "report_detailed_5_5",
+        "tool": "generate_session_report",
+        "error": false,
+        "request": 94,
+        "domain": 32154,
+        "delivered": 32154,
+        "content_array": 35432,
+        "content_array_wire": 35401,
+        "envelope": 67647
+      },
+      {
+        "label": "report_handoff_5_0",
+        "tool": "generate_session_report",
+        "error": false,
+        "request": 93,
+        "domain": 18627,
+        "delivered": 18627,
+        "content_array": 20581,
+        "content_array_wire": 20550,
+        "envelope": 39269
+      }
+    ],
+    "pairs_probe": {
+      "is_error": false,
+      "authorization_manifest": {
+        "schema_version": "1.0",
+        "digest": "24fc7b6c6ea85a3a460e9ddc8883d283efe74f7f79e482f0cb836d83032ec564",
+        "provenance": "request_recorded",
+        "narrative_status": "resolved_by_request"
+      },
+      "text": "{\"session\":{\"id\":\"SES-ec14f013b92fb4e2896370ee6b626da8\",\"revision\":2,\"context_revision\":1,\"status\":\"active\",\"objective\":\"Explore invoice filtering and totals\",\"updated_at\":\"2026-12-12T13:14:38.494483Z"
+    },
+    "checkpoint_sample": {
+      "calls": [
+        {
+          "label": "checkpoint_small",
+          "tool": "get_session_checkpoint",
+          "error": false,
+          "request": 53,
+          "domain": 6030,
+          "delivered": 5433,
+          "content_array": 5963,
+          "content_array_wire": 5932,
+          "envelope": 12054
+        },
+        {
+          "label": "report_small",
+          "tool": "generate_session_report",
+          "error": false,
+          "request": 93,
+          "domain": 9483,
+          "delivered": 9483,
+          "content_array": 10393,
+          "content_array_wire": 10362,
+          "envelope": 19937
+        }
+      ]
+    },
+    "errors": {
+      "info": {
+        "session_id": "SES-ec14f013b92fb4e2896370ee6b626da8"
+      },
+      "calls": [
+        {
+          "label": "start_for_errors",
+          "tool": "start_exploration",
+          "error": false,
+          "request": 502,
+          "domain": 634,
+          "delivered": 617,
+          "content_array": 731,
+          "content_array_wire": 700,
+          "envelope": 1426
+        },
+        {
+          "label": "error_10_invalid",
+          "tool": "record_outcomes",
+          "error": true,
+          "request": 406,
+          "domain": null,
+          "delivered": 814,
+          "content_array": 950,
+          "content_array_wire": 919,
+          "envelope": 1014
+        },
+        {
+          "label": "error_authorization",
+          "tool": "explore_next",
+          "error": true,
+          "request": 123,
+          "domain": null,
+          "delivered": 430,
+          "content_array": 518,
+          "content_array_wire": 487,
+          "envelope": 582
+        },
+        {
+          "label": "error_unknown_candidate",
+          "tool": "record_outcomes",
+          "error": true,
+          "request": 144,
+          "domain": null,
+          "delivered": 384,
+          "content_array": 476,
+          "content_array_wire": 445,
+          "envelope": 540
+        },
+        {
+          "label": "error_start_incomplete",
+          "tool": "start_exploration",
+          "error": true,
+          "request": 17,
+          "domain": null,
+          "delivered": 561,
+          "content_array": 689,
+          "content_array_wire": 658,
+          "envelope": 753
+        }
+      ]
+    },
+    "suspects": {
+      "info": {
+        "session_id": "SES-579d14fe2e42e2b68e427d18d66748ea",
+        "executed_investigations": 12,
+        "list_lengths": {
+          "active": 0,
+          "blocked": 0,
+          "suspected_unverified": 10,
+          "areas_untouched": 8
+        },
+        "findings_listed": 10,
+        "report": "Totals: 0 active, 0 blocked, 12 suspected, 8 untouched areas, 12 findings. Full report: generate_session_report (full profile) or `bugatlas session report SES-579d14fe2e42e2b68e427d18d66748ea --detail handoff`.",
+        "investigations": {
+          "suspected_defect": 12
+        }
+      },
+      "calls": [
+        {
+          "label": "start_suspects",
+          "tool": "start_exploration",
+          "error": false,
+          "request": 1078,
+          "domain": 1089,
+          "delivered": 1072,
+          "content_array": 1210,
+          "content_array_wire": 1179,
+          "envelope": 2360
+        },
+        {
+          "label": "explore_suspects",
+          "tool": "explore_next",
+          "error": false,
+          "request": 2409,
+          "domain": 1759,
+          "delivered": 1742,
+          "content_array": 1966,
+          "content_array_wire": 1935,
+          "envelope": 3786
+        },
+        {
+          "label": "record_six_suspected_0",
+          "tool": "record_outcomes",
+          "error": false,
+          "request": 2974,
+          "domain": 1167,
+          "delivered": 1053,
+          "content_array": 1223,
+          "content_array_wire": 1192,
+          "envelope": 2451
+        },
+        {
+          "label": "record_six_suspected_1",
+          "tool": "record_outcomes",
+          "error": false,
+          "request": 2982,
+          "domain": 1166,
+          "delivered": 1072,
+          "content_array": 1244,
+          "content_array_wire": 1213,
+          "envelope": 2471
+        },
+        {
+          "label": "finish_12_suspected",
+          "tool": "finish_exploration",
+          "error": false,
+          "request": 53,
+          "domain": 2697,
+          "delivered": 2697,
+          "content_array": 2977,
+          "content_array_wire": 2946,
+          "envelope": 5735
+        }
+      ]
+    }
+  },
+  "checks": [
+    {
+      "check": "inputs+descriptions total",
+      "observed": 8821,
+      "limit": 9000,
+      "projection": "R3/R4 accounting",
+      "ok": true
+    },
+    {
+      "check": "inputs+description get_catalog_info",
+      "observed": 117,
+      "limit": 300,
+      "projection": "R3/R4 accounting",
+      "ok": true
+    },
+    {
+      "check": "inputs+description start_exploration",
+      "observed": 2757,
+      "limit": 2800,
+      "projection": "R3/R4 accounting",
+      "ok": true
+    },
+    {
+      "check": "inputs+description explore_next",
+      "observed": 2694,
+      "limit": 2800,
+      "projection": "R3/R4 accounting",
+      "ok": true
+    },
+    {
+      "check": "inputs+description record_outcomes",
+      "observed": 2782,
+      "limit": 2800,
+      "projection": "R3/R4 accounting",
+      "ok": true
+    },
+    {
+      "check": "inputs+description finish_exploration",
+      "observed": 471,
+      "limit": 2800,
+      "projection": "R3/R4 accounting",
+      "ok": true
+    },
+    {
+      "check": "output schemas total",
+      "observed": 5569,
+      "limit": 6000,
+      "projection": "compact JSON",
+      "ok": true
+    },
+    {
+      "check": "server instructions",
+      "observed": 450,
+      "limit": 600,
+      "projection": "UTF-8",
+      "ok": true
+    },
+    {
+      "check": "qa-exploration SKILL.md",
+      "observed": 3813,
+      "limit": 6000,
+      "projection": "repository bytes",
+      "ok": true
+    },
+    {
+      "check": "bugatlas-routine SKILL.md",
+      "observed": 2429,
+      "limit": 3000,
+      "projection": "repository bytes",
+      "ok": true
+    },
+    {
+      "check": "skills combined",
+      "observed": 6242,
+      "limit": 9000,
+      "projection": "repository bytes",
+      "ok": true
+    },
+    {
+      "check": "reference qa-exploration/references/choosing-what-to-test.md",
+      "observed": 1711,
+      "limit": 8000,
+      "projection": "repository bytes",
+      "ok": true
+    },
+    {
+      "check": "reference qa-exploration/references/oracles-and-evidence.md",
+      "observed": 2166,
+      "limit": 8000,
+      "projection": "repository bytes",
+      "ok": true
+    },
+    {
+      "check": "reference qa-exploration/references/outcomes-and-stopping.md",
+      "observed": 2338,
+      "limit": 8000,
+      "projection": "repository bytes",
+      "ok": true
+    },
+    {
+      "check": "reference qa-exploration/references/relationships-and-invariants.md",
+      "observed": 2199,
+      "limit": 8000,
+      "projection": "repository bytes",
+      "ok": true
+    },
+    {
+      "check": "reference qa-exploration/references/variation-and-depth.md",
+      "observed": 2522,
+      "limit": 8000,
+      "projection": "repository bytes",
+      "ok": true
+    },
+    {
+      "check": "reference bugatlas-routine/references/routine-contract.md",
+      "observed": 4588,
+      "limit": 8000,
+      "projection": "repository bytes",
+      "ok": true
+    },
+    {
+      "check": "success representative/catalog",
+      "observed": 0,
+      "limit": 0,
+      "projection": "error flag",
+      "ok": true
+    },
+    {
+      "check": "success representative/start",
+      "observed": 0,
+      "limit": 0,
+      "projection": "error flag",
+      "ok": true
+    },
+    {
+      "check": "success representative/explore_observe",
+      "observed": 0,
+      "limit": 0,
+      "projection": "error flag",
+      "ok": true
+    },
+    {
+      "check": "success representative/explore_detail",
+      "observed": 0,
+      "limit": 0,
+      "projection": "error flag",
+      "ok": true
+    },
+    {
+      "check": "success representative/record_two_with_follow_up",
+      "observed": 0,
+      "limit": 0,
+      "projection": "error flag",
+      "ok": true
+    },
+    {
+      "check": "success representative/record_one",
+      "observed": 0,
+      "limit": 0,
+      "projection": "error flag",
+      "ok": true
+    },
+    {
+      "check": "success representative/finish",
+      "observed": 0,
+      "limit": 0,
+      "projection": "error flag",
+      "ok": true
+    },
+    {
+      "check": "success extreme/start_three_targets",
+      "observed": 0,
+      "limit": 0,
+      "projection": "error flag",
+      "ok": true
+    },
+    {
+      "check": "success extreme/explore_observe_12_limit5",
+      "observed": 0,
+      "limit": 0,
+      "projection": "error flag",
+      "ok": true
+    },
+    {
+      "check": "success extreme/explore_default",
+      "observed": 0,
+      "limit": 0,
+      "projection": "error flag",
+      "ok": true
+    },
+    {
+      "check": "success extreme/explore_limit5",
+      "observed": 0,
+      "limit": 0,
+      "projection": "error flag",
+      "ok": true
+    },
+    {
+      "check": "success extreme/explore_detail",
+      "observed": 0,
+      "limit": 0,
+      "projection": "error flag",
+      "ok": true
+    },
+    {
+      "check": "success extreme/record_batch_1",
+      "observed": 0,
+      "limit": 0,
+      "projection": "error flag",
+      "ok": true
+    },
+    {
+      "check": "success extreme/record_batch_3",
+      "observed": 0,
+      "limit": 0,
+      "projection": "error flag",
+      "ok": true
+    },
+    {
+      "check": "success extreme/record_batch_5",
+      "observed": 0,
+      "limit": 0,
+      "projection": "error flag",
+      "ok": true
+    },
+    {
+      "check": "success extreme/record_batch_10",
+      "observed": 0,
+      "limit": 0,
+      "projection": "error flag",
+      "ok": true
+    },
+    {
+      "check": "success extreme/record_one_with_finding_and_follow_up",
+      "observed": 0,
+      "limit": 0,
+      "projection": "error flag",
+      "ok": true
+    },
+    {
+      "check": "success extreme/finish_with_gaps",
+      "observed": 0,
+      "limit": 0,
+      "projection": "error flag",
+      "ok": true
+    },
+    {
+      "check": "success suspects/start_suspects",
+      "observed": 0,
+      "limit": 0,
+      "projection": "error flag",
+      "ok": true
+    },
+    {
+      "check": "success suspects/explore_suspects",
+      "observed": 0,
+      "limit": 0,
+      "projection": "error flag",
+      "ok": true
+    },
+    {
+      "check": "success suspects/record_six_suspected_0",
+      "observed": 0,
+      "limit": 0,
+      "projection": "error flag",
+      "ok": true
+    },
+    {
+      "check": "success suspects/record_six_suspected_1",
+      "observed": 0,
+      "limit": 0,
+      "projection": "error flag",
+      "ok": true
+    },
+    {
+      "check": "success suspects/finish_12_suspected",
+      "observed": 0,
+      "limit": 0,
+      "projection": "error flag",
+      "ok": true
+    },
+    {
+      "check": "success advanced/checkpoint",
+      "observed": 0,
+      "limit": 0,
+      "projection": "error flag",
+      "ok": true
+    },
+    {
+      "check": "success advanced/report_compact_5_0",
+      "observed": 0,
+      "limit": 0,
+      "projection": "error flag",
+      "ok": true
+    },
+    {
+      "check": "success advanced/report_detailed_5_0",
+      "observed": 0,
+      "limit": 0,
+      "projection": "error flag",
+      "ok": true
+    },
+    {
+      "check": "success advanced/report_detailed_5_5",
+      "observed": 0,
+      "limit": 0,
+      "projection": "error flag",
+      "ok": true
+    },
+    {
+      "check": "success advanced/report_handoff_5_0",
+      "observed": 0,
+      "limit": 0,
+      "projection": "error flag",
+      "ok": true
+    },
+    {
+      "check": "shortlist default (3) [delivered text]",
+      "observed": 1039,
+      "limit": 2500,
+      "projection": "delivered",
+      "ok": true
+    },
+    {
+      "check": "shortlist default (3) [content array]",
+      "observed": 1195,
+      "limit": 2500,
+      "projection": "content_array",
+      "ok": true
+    },
+    {
+      "check": "shortlist limit 5 [delivered text]",
+      "observed": 1650,
+      "limit": 2500,
+      "projection": "delivered",
+      "ok": true
+    },
+    {
+      "check": "shortlist limit 5 [content array]",
+      "observed": 1858,
+      "limit": 2500,
+      "projection": "content_array",
+      "ok": true
+    },
+    {
+      "check": "explore with 12 observations saved [delivered text]",
+      "observed": 1146,
+      "limit": 2500,
+      "projection": "delivered",
+      "ok": true
+    },
+    {
+      "check": "explore with 12 observations saved [content array]",
+      "observed": 1320,
+      "limit": 2500,
+      "projection": "content_array",
+      "ok": true
+    },
+    {
+      "check": "default shortlist size",
+      "observed": 3,
+      "limit": 3,
+      "projection": "candidates",
+      "ok": true
+    },
+    {
+      "check": "max shortlist size",
+      "observed": 5,
+      "limit": 5,
+      "projection": "candidates",
+      "ok": true
+    },
+    {
+      "check": "candidate 0",
+      "observed": 293,
+      "limit": 450,
+      "projection": "domain",
+      "ok": true
+    },
+    {
+      "check": "candidate 1",
+      "observed": 316,
+      "limit": 450,
+      "projection": "domain",
+      "ok": true
+    },
+    {
+      "check": "candidate 2",
+      "observed": 293,
+      "limit": 450,
+      "projection": "domain",
+      "ok": true
+    },
+    {
+      "check": "candidate 3",
+      "observed": 316,
+      "limit": 450,
+      "projection": "domain",
+      "ok": true
+    },
+    {
+      "check": "candidate 4",
+      "observed": 293,
+      "limit": 450,
+      "projection": "domain",
+      "ok": true
+    },
+    {
+      "check": "detail (extreme) [delivered text]",
+      "observed": 1451,
+      "limit": 3500,
+      "projection": "delivered",
+      "ok": true
+    },
+    {
+      "check": "detail (extreme) [content array]",
+      "observed": 1581,
+      "limit": 3500,
+      "projection": "content_array",
+      "ok": true
+    },
+    {
+      "check": "detail (representative) [delivered text]",
+      "observed": 1285,
+      "limit": 3500,
+      "projection": "delivered",
+      "ok": true
+    },
+    {
+      "check": "detail (representative) [content array]",
+      "observed": 1415,
+      "limit": 3500,
+      "projection": "content_array",
+      "ok": true
+    },
+    {
+      "check": "start (1 target) [delivered text]",
+      "observed": 617,
+      "limit": 1500,
+      "projection": "delivered",
+      "ok": true
+    },
+    {
+      "check": "start (1 target) [content array]",
+      "observed": 731,
+      "limit": 1500,
+      "projection": "content_array",
+      "ok": true
+    },
+    {
+      "check": "start (3 targets) [delivered text]",
+      "observed": 1072,
+      "limit": 1500,
+      "projection": "delivered",
+      "ok": true
+    },
+    {
+      "check": "start (3 targets) [content array]",
+      "observed": 1210,
+      "limit": 1500,
+      "projection": "content_array",
+      "ok": true
+    },
+    {
+      "check": "record record_batch_1 [delivered text]",
+      "observed": 145,
+      "limit": 700,
+      "projection": "delivered",
+      "ok": true
+    },
+    {
+      "check": "record record_batch_1 [content array]",
+      "observed": 221,
+      "limit": 700,
+      "projection": "content_array",
+      "ok": true
+    },
+    {
+      "check": "record record_batch_3 [delivered text]",
+      "observed": 369,
+      "limit": 1200,
+      "projection": "delivered",
+      "ok": true
+    },
+    {
+      "check": "record record_batch_3 [content array]",
+      "observed": 473,
+      "limit": 1200,
+      "projection": "content_array",
+      "ok": true
+    },
+    {
+      "check": "record record_batch_5 [delivered text]",
+      "observed": 605,
+      "limit": 1700,
+      "projection": "delivered",
+      "ok": true
+    },
+    {
+      "check": "record record_batch_5 [content array]",
+      "observed": 737,
+      "limit": 1700,
+      "projection": "content_array",
+      "ok": true
+    },
+    {
+      "check": "record record_batch_10 [delivered text]",
+      "observed": 1196,
+      "limit": 2950,
+      "projection": "delivered",
+      "ok": true
+    },
+    {
+      "check": "record record_batch_10 [content array]",
+      "observed": 1400,
+      "limit": 2950,
+      "projection": "content_array",
+      "ok": true
+    },
+    {
+      "check": "record record_one_with_finding_and_follow_up [delivered text]",
+      "observed": 575,
+      "limit": 700,
+      "projection": "delivered",
+      "ok": true
+    },
+    {
+      "check": "record record_one_with_finding_and_follow_up [content array]",
+      "observed": 689,
+      "limit": 700,
+      "projection": "content_array",
+      "ok": true
+    },
+    {
+      "check": "record record_two_with_follow_up [delivered text]",
+      "observed": 656,
+      "limit": 950,
+      "projection": "delivered",
+      "ok": true
+    },
+    {
+      "check": "record record_two_with_follow_up [content array]",
+      "observed": 782,
+      "limit": 950,
+      "projection": "content_array",
+      "ok": true
+    },
+    {
+      "check": "record record_one [delivered text]",
+      "observed": 179,
+      "limit": 700,
+      "projection": "delivered",
+      "ok": true
+    },
+    {
+      "check": "record record_one [content array]",
+      "observed": 259,
+      "limit": 700,
+      "projection": "content_array",
+      "ok": true
+    },
+    {
+      "check": "finish (representative) [delivered text]",
+      "observed": 771,
+      "limit": 4000,
+      "projection": "delivered",
+      "ok": true
+    },
+    {
+      "check": "finish (representative) [content array]",
+      "observed": 893,
+      "limit": 4000,
+      "projection": "content_array",
+      "ok": true
+    },
+    {
+      "check": "finish with gaps (extreme) [delivered text]",
+      "observed": 1350,
+      "limit": 4000,
+      "projection": "delivered",
+      "ok": true
+    },
+    {
+      "check": "finish with gaps (extreme) [content array]",
+      "observed": 1490,
+      "limit": 4000,
+      "projection": "content_array",
+      "ok": true
+    },
+    {
+      "check": "finish 12 suspected [delivered text]",
+      "observed": 2697,
+      "limit": 4000,
+      "projection": "delivered",
+      "ok": true
+    },
+    {
+      "check": "finish 12 suspected [content array]",
+      "observed": 2977,
+      "limit": 4000,
+      "projection": "content_array",
+      "ok": true
+    },
+    {
+      "check": "finish list active",
+      "observed": 0,
+      "limit": 10,
+      "projection": "items",
+      "ok": true
+    },
+    {
+      "check": "finish list blocked",
+      "observed": 0,
+      "limit": 10,
+      "projection": "items",
+      "ok": true
+    },
+    {
+      "check": "finish list suspected_unverified",
+      "observed": 10,
+      "limit": 10,
+      "projection": "items",
+      "ok": true
+    },
+    {
+      "check": "finish list areas_untouched",
+      "observed": 8,
+      "limit": 10,
+      "projection": "items",
+      "ok": true
+    },
+    {
+      "check": "finish findings listed",
+      "observed": 10,
+      "limit": 10,
+      "projection": "items",
+      "ok": true
+    },
+    {
+      "check": "finish totals preserved (12 suspected, 12 findings)",
+      "observed": 0,
+      "limit": 0,
+      "projection": "report text",
+      "ok": true
+    },
+    {
+      "check": "error error_10_invalid [delivered text]",
+      "observed": 814,
+      "limit": 1200,
+      "projection": "delivered",
+      "ok": true
+    },
+    {
+      "check": "error error_10_invalid [content array]",
+      "observed": 950,
+      "limit": 1200,
+      "projection": "content_array",
+      "ok": true
+    },
+    {
+      "check": "error error_authorization [delivered text]",
+      "observed": 430,
+      "limit": 1200,
+      "projection": "delivered",
+      "ok": true
+    },
+    {
+      "check": "error error_authorization [content array]",
+      "observed": 518,
+      "limit": 1200,
+      "projection": "content_array",
+      "ok": true
+    },
+    {
+      "check": "error error_unknown_candidate [delivered text]",
+      "observed": 384,
+      "limit": 1200,
+      "projection": "delivered",
+      "ok": true
+    },
+    {
+      "check": "error error_unknown_candidate [content array]",
+      "observed": 476,
+      "limit": 1200,
+      "projection": "content_array",
+      "ok": true
+    },
+    {
+      "check": "error error_start_incomplete [delivered text]",
+      "observed": 561,
+      "limit": 1200,
+      "projection": "delivered",
+      "ok": true
+    },
+    {
+      "check": "error error_start_incomplete [content array]",
+      "observed": 689,
+      "limit": 1200,
+      "projection": "content_array",
+      "ok": true
+    },
+    {
+      "check": "advanced checkpoint (small Cartesian session) [delivered text]",
+      "observed": 5433,
+      "limit": 8000,
+      "projection": "delivered",
+      "ok": true
+    },
+    {
+      "check": "advanced checkpoint (small Cartesian session) [content array]",
+      "observed": 5963,
+      "limit": 8000,
+      "projection": "content_array",
+      "ok": true
+    },
+    {
+      "check": "advanced checkpoint (extreme session) [delivered text]",
+      "observed": 7033,
+      "limit": 8000,
+      "projection": "delivered",
+      "ok": true
+    },
+    {
+      "check": "advanced checkpoint (extreme session) [content array]",
+      "observed": 7663,
+      "limit": 8000,
+      "projection": "content_array",
+      "ok": true
+    },
+    {
+      "check": "fixed overhead calls",
+      "observed": 3,
+      "limit": 3,
+      "projection": "calls",
+      "ok": true
+    },
+    {
+      "check": "fixed overhead bytes [request+delivered]",
+      "observed": 2722,
+      "limit": 8000,
+      "projection": "request+delivered",
+      "ok": true
+    },
+    {
+      "check": "fixed overhead bytes [request+content array]",
+      "observed": 3106,
+      "limit": 8000,
+      "projection": "request+content_array",
+      "ok": true
+    },
+    {
+      "check": "variable calls per investigation (representative)",
+      "observed": 1.3333333333333333,
+      "limit": 1.5,
+      "projection": "calls",
+      "ok": true
+    },
+    {
+      "check": "variable bytes per investigation (representative) [request+delivered]",
+      "observed": 1367.3333333333333,
+      "limit": 3500,
+      "projection": "request+delivered",
+      "ok": true
+    },
+    {
+      "check": "variable bytes per investigation (representative) [request+content array]",
+      "observed": 1518.6666666666667,
+      "limit": 3500,
+      "projection": "request+content_array",
+      "ok": true
+    },
+    {
+      "check": "variable calls per investigation (extreme)",
+      "observed": 0.45,
+      "limit": 1.5,
+      "projection": "calls",
+      "ok": true
+    },
+    {
+      "check": "variable bytes per investigation (extreme) [request+delivered]",
+      "observed": 921.9,
+      "limit": 3500,
+      "projection": "request+delivered",
+      "ok": true
+    },
+    {
+      "check": "variable bytes per investigation (extreme) [request+content array]",
+      "observed": 986.8,
+      "limit": 3500,
+      "projection": "request+content_array",
+      "ok": true
+    }
+  ],
+  "violations": [],
+  "tokens": "not observed"
+}

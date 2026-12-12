@@ -1,6 +1,17 @@
 # R5 evaluation: Skill context and contract checks
 
-Reproduce: `uv run python evaluation/phase-r5/measure_r5.py evaluation/phase-r5/measurements.json`.
+The R2 section 7 limits, the response columns, the before/after table and the open items are in
+[docs/CONTEXT_BUDGETS.md](../../docs/CONTEXT_BUDGETS.md). The harness is `budgets.py`
+(output `budgets.json`); the tables below predate it and use the R3/R4 and R5 accounting
+labelled in each row.
+
+Reproduce: `uv run python evaluation/phase-r5/budgets.py evaluation/phase-r5/budgets.json`.
+
+Update (final runtime changes): every R2 section 7 check in `budgets.py` now passes on both the
+delivered text and the content array, including the `full` advanced checkpoint (7,034 / 7,664 B on
+the extreme session, with explicit omission metadata counted), error corrected examples, and five
+candidates at `limit` 5. The exact-pair checkpoint defect is fixed in `full` only; the `legacy`
+checkpoint still fails on exact-pair sessions. The older tables below are historical.
 
 Every number is UTF-8 bytes. Tokens were not observed and none is reported. The three
 channels are independent; do not add them to a single "context cost".

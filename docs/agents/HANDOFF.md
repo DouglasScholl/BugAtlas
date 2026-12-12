@@ -633,5 +633,5 @@ Use the [handoff template](../../templates/HANDOFF.md) to record a transfer. Kee
   - TASK-052 reconciled as merged (PR #57, `e69fbd8`).
 
   See [ADR 0042](../decisions/0042-methodology-skill-and-routine-adapter.md).
-- Evidence — `evaluation/phase-r5/` (README, `measure_r5.py`, `measurements.json`), the two new test modules, and the PR for full-suite and quality results.
+- Evidence — `evaluation/phase-r5/` (README, `budgets.py`, `budgets.json`), [CONTEXT_BUDGETS](../CONTEXT_BUDGETS.md), the three new test modules, and the PR for full-suite and quality results. Open for the gate: the `legacy` checkpoint still fails on exact-pair sessions (pre-existing at `e69fbd8`, left unchanged); the `full` checkpoint is bounded to 8,000 B and reads them, but mandatory authorization fields alone could exceed the ceiling (reported, not hidden).
 - Next action — independent review of the R5 PR. R6 must satisfy the installation gate in ADR 0042 before `routine` becomes the default server profile; do not start it until R5 is merged.

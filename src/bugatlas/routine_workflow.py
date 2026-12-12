@@ -110,10 +110,8 @@ from .telemetry import TelemetryStore
 from .value_model import is_basic
 
 TERMINAL = {"completed", "cancelled"}
-EVIDENCE_NOTE = (
-    "Evidence status reports label association with saved observations only; "
-    "BugAtlas did not open or inspect any artifact."
-)
+FOLLOW_UP_PREFIX = "Reproduce and validate the suspected behavior: "
+EVIDENCE_NOTE = "Label association only; BugAtlas did not open or inspect artifacts."
 _SOURCE = {
     "observed": "observed",
     "requirement": "stated_requirement",
@@ -1355,6 +1353,20 @@ def register_routine_tools(
                             follow = brief(
                                 adapted, surface, len(bundle.session.scope.targets) > 1
                             )
+                            if adapted.objective.startswith(FOLLOW_UP_PREFIX):
+                                # Short label for the compact response; the stored
+                                # candidate keeps the full objective.
+                                follow = follow.model_copy(
+                                    update={
+                                        "title": shorten(
+                                            "Reproduce: "
+                                            + adapted.objective[
+                                                len(FOLLOW_UP_PREFIX) :
+                                            ],
+                                            120,
+                                        )
+                                    }
+                                )
                     handles = tuple(note.reference for note in record.evidence)
                     cited = (
                         record.spec.spontaneous_discovery.observation_ids

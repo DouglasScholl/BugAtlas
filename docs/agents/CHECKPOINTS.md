@@ -662,4 +662,4 @@ Record the full SHA and branch availability. Describe staged and unstaged change
 - State:
   - Skills, migration, tests, measurements and docs are implemented.
   - Default stays `legacy`.
-- Resume — read [ADR 0042](../decisions/0042-methodology-skill-and-routine-adapter.md) and `evaluation/phase-r5/README.md`. Reproduce with `evaluation/phase-r5/measure_r5.py`.
+- Resume — read [ADR 0042](../decisions/0042-methodology-skill-and-routine-adapter.md) and `evaluation/phase-r5/README.md`. Reproduce with `evaluation/phase-r5/budgets.py`; limits and results are in [CONTEXT_BUDGETS](../CONTEXT_BUDGETS.md).

@@ -37,8 +37,19 @@ small adapter for the five tools. `legacy` stays the default server profile in R
   - The installer lifecycle still calls install without `--profile`, so it keeps `legacy`.
 - **Examples are tested.** The five JSON examples are checked against the live `routine`
   input schemas and executed in order against a real in-process server.
-- **Context is measured per channel.** Schema bytes, Skill bytes and serialized response
-  bytes are reported separately in `evaluation/phase-r5/`. Tokens were not observed.
+- **Context is measured per channel and per surface.** The R2 section 7 limits are persisted
+  in [CONTEXT_BUDGETS](../CONTEXT_BUDGETS.md). Schemas (R3/R4 accounting), Skill files and
+  responses are separate; a response is reported as domain, delivered text, content array and
+  envelope, and the limits are enforced on delivered text and content array separately by
+  `tests/integration/test_routine_budgets.py`. Tokens were not observed.
+- **Compact delivered text.** Measurements showed the SDK text was indented JSON, so the
+  two-item `record_outcomes` fixture was 1,258 B as text and 1,445 B as a content array
+  against 950 B. For the routine tools in `routine` and `full`, the text block is now
+  compact JSON that omits null members, false `replayed`/`over_budget`, the constant evidence
+  `note` (moved to the server instructions) and a redundant follow-up `follows`;
+  `structuredContent` and the output schemas are unchanged. The fixture is 910 / 656 / 782 B.
+  Validation errors cap their diagnostics by bytes and report `details_omitted`. `legacy` is
+  untouched.
 
 ## R6 installation gate (coordinated default activation)
 
@@ -68,8 +79,15 @@ publish).
 
 - Adding two required Skill directories raises the suite from six to eight.
 - No agent was run with these Skills. Usability and token savings are not claimed.
-- The R2 design document and its numeric budgets are not in the repository; only the two
-  stated ceilings were applied. See `evaluation/phase-r5/README.md`.
+- The advanced checkpoint is bounded to 8,000 B in the `full` profile only (7,664 B on the
+  large session, decided on the final representation including its omission metadata and on
+  every surface). `legacy` is unchanged. Omission is explicit (`truncated`, `omitted` with
+  counts and IDs, `more`) and authorization data is never dropped; if the mandatory fields alone
+  exceed the ceiling the result stays over it and says so. The `full` output schema now declares
+  `allowed_pairs`, which fixes the R3 exact-pair defect there without changing authorization.
+  The `legacy` checkpoint still fails on exact-pair sessions (pre-existing, unchanged, for the
+  gate). Validation errors carry a brief synthetic corrected `example`. See
+  [CONTEXT_BUDGETS](../CONTEXT_BUDGETS.md).
 
 ## References
 

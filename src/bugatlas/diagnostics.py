@@ -559,6 +559,8 @@ def validation_diagnostic(
     envelope: str = "invalid_arguments",
     schema_lookup: Callable[[list[str]], str] | None = None,
     max_details: int = 12,
+    max_bytes: int | None = None,
+    example: Mapping[str, Any] | None = None,
 ) -> dict[str, Any]:
     issues = error.errors(include_input=False)
     # A model-level error can be a side effect of an invalid or missing child value.
@@ -679,7 +681,7 @@ def validation_diagnostic(
             }
         )
     _suggest_renames(details)
-    return {
+    result: dict[str, Any] = {
         "error": envelope,
         "tool": tool,
         "details": details,
@@ -687,6 +689,21 @@ def validation_diagnostic(
         "retryable": True,
         "state_changed": False,
     }
+    if example is not None:
+        result["example"] = example
+    if max_bytes is not None:
+        # Keep the response within the byte budget. The first diagnostic is always
+        # kept; the count of those left out stays visible.
+        while len(details) > 1 and _json_bytes(result) > max_bytes:
+            details.pop()
+            result["details_truncated"] = True
+        if len(details) < len(issues):
+            result["details_omitted"] = len(issues) - len(details)
+    return result
+
+
+def _json_bytes(value: object) -> int:
+    return len(json.dumps(value, separators=(",", ":"), ensure_ascii=False).encode())
 
 
 _FIELD_HINTS = {
@@ -885,6 +902,69 @@ def rejection_class(code: str) -> str:
     return "mechanical"
 
 
+ROUTINE_ERROR_BYTES = 950
+_SES = "SES-" + "0" * 32
+# A short synthetic corrected request per tool. They hold no caller input and are
+# checked against the published input schemas by the test suite.
+ROUTINE_ERROR_EXAMPLES: dict[str, dict[str, Any]] = {
+    "start_exploration": {
+        "objective": "Explore invoices",
+        "scope": {
+            "statement": "Test Invoices: read. Do not delete.",
+            "environment": "Staging",
+            "targets": [
+                {
+                    "label": "Invoices",
+                    "allow": [{"component": "data_table", "operations": ["read"]}],
+                }
+            ],
+            "restrictions": [
+                {"text": "Do not delete", "excluded_operations": ["delete"]}
+            ],
+        },
+    },
+    "explore_next": {
+        "session_id": _SES,
+        "observations": [
+            {
+                "text": "Filter shows Draft rows",
+                "component": "data_table",
+                "operation": "filter",
+            }
+        ],
+    },
+    "record_outcomes": {
+        "session_id": _SES,
+        "outcomes": [
+            {
+                "candidate": "HYP-" + "0" * 24,
+                "outcome": "passed",
+                "summary": "Matched the rows",
+            }
+        ],
+    },
+    "finish_exploration": {"session_id": _SES},
+}
+# Corrected fragments for specific, otherwise unexplained rejections.
+ROUTINE_FRAGMENT_EXAMPLES: dict[str, dict[str, Any]] = {
+    "authorization_ambiguous_target": {"target": "Invoices"},
+    "candidate_unknown": {"candidate": "HYP-" + "0" * 24},
+}
+
+
+def fit_error(result: dict[str, Any], limit: int) -> dict[str, Any]:
+    """Shrink free text, then references, until the error fits ``limit`` bytes."""
+    for key, cap in (("detail", 240), ("fix", 240), ("detail", 120), ("fix", 120)):
+        if _json_bytes(result) <= limit:
+            break
+        value = result.get(key)
+        if isinstance(value, str) and len(value) > cap:
+            result[key] = value[: cap - 1] + "…"
+    while _json_bytes(result) > limit and len(result.get("valid_references", ())) > 3:
+        result["valid_references"] = result["valid_references"][:-1]
+    return result
+
+
 _ROUTINE_FIX = {
     "partial_response": "The write is saved. Replay the identical request (same arguments) to read its result; do not change the payload, or the work is recorded twice.",
     "restriction_undeclared": 'Add the clause to scope.restrictions with the exclusions it implies, e.g. {"text": "Do not delete invoices", "excluded_operations": ["delete"]}. If it cannot be represented, ask the operator.',
@@ -932,4 +1012,9 @@ def routine_diagnostic(error: SessionError, *, tool: str) -> dict[str, Any]:
         result["valid_references"] = list(error.valid_references)[:12]
     if operator or result["class"] == "authorization":
         result["requires_operator"] = True
-    return result
+    corrected = ROUTINE_FRAGMENT_EXAMPLES.get(error.code) or (
+        ROUTINE_ERROR_EXAMPLES.get(tool) if result["class"] == "mechanical" else None
+    )
+    if corrected is not None:
+        result["example"] = corrected
+    return fit_error(result, ROUTINE_ERROR_BYTES)

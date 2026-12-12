@@ -188,7 +188,7 @@ pending.
 | R2 | Architecture and contracts design (B+C direction, decisions D1–D13). | Approved with corrections. |
 | R3 | Routine MCP interface: `routine`/`full` profiles, flat v2 contracts, candidate offers, atomic outcomes, structured restrictions, derived idempotency, finish gaps. See [contract](ROUTINE_MCP_CONTRACT.md) and [TASK-051](agents/TASKS.md#task-051--r3-routine-mcp-interface). | `DONE` (PR #55, PR #56) |
 | R4 | Exploratory value model and a single recommendation path. See [ADR 0041](decisions/0041-exploratory-value-model-and-single-recommendation-path.md), [evaluation](../evaluation/phase-r4/README.md) and [TASK-052](agents/TASKS.md#task-052--r4-exploratory-intelligence-correction). | `DONE` (PR #57, `e69fbd8`) |
-| R5 | D8; Skills consolidation for the routine contract; coordinate default-profile activation. `qa-exploration` + `bugatlas-routine`, `skills install --profile`; default stays `legacy`. See [ADR 0042](decisions/0042-methodology-skill-and-routine-adapter.md) and [TASK-053](agents/TASKS.md#task-053--r5-skills-consolidation-and-profile-migration). | `REVIEW` |
+| R5 | D8; Skills consolidation for the routine contract; coordinate default-profile activation. `qa-exploration` + `bugatlas-routine`, `skills install --profile`; default stays `legacy`. See [ADR 0042](decisions/0042-methodology-skill-and-routine-adapter.md), [context budgets](CONTEXT_BUDGETS.md) and [TASK-053](agents/TASKS.md#task-053--r5-skills-consolidation-and-profile-migration). | `REVIEW` |
 | R6 | Integrated validation, including the default profile. | Not started. |
 | R7 | — | Not started. |
 

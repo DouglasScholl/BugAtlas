@@ -77,6 +77,13 @@ Tools: `get_catalog_info` (no arguments), `start_exploration`, `explore_next`, `
 
 Status is `completed`, `completed_with_gaps` or `active_work_pending`. `acknowledge_active: true` completes anyway and keeps active work listed as a gap.
 
+## Fallback text
+
+The text block leaves out null members, `replayed`/`over_budget` when false, `note` and a
+follow-up's `follows` (it equals the outcome's `candidate`). A missing member means null or
+false. `structuredContent` always has everything. Evidence status is label association only.
+A validation error keeps its first diagnostic and gives `details_omitted` for the rest.
+
 ## Rejections
 
 Errors have a class (`authorization`, `integrity`, `mechanical`), a `fix` and `valid_references`. A rejected request changes nothing (`state_changed: false`). A `partial_response` means a write committed: resend the identical request to read the result.

@@ -285,6 +285,19 @@ A later passing retry of the same candidate does not resolve the suspicion.
   ID. If that ID was offered again with different content, the earlier versions are kept,
   but the outcome is attached to the latest one.
 
+## Delivered text and context budgets (R5)
+
+For the routine tools in the `routine` and `full` profiles the text block is compact JSON, and
+it leaves out null members, false `replayed`/`over_budget`, `note` and a redundant follow-up
+`follows`. `structuredContent` is complete and unchanged. Validation errors keep the first
+diagnostic and report `details_omitted`. The server instructions state that evidence status is
+label association only. The limits, the response columns and the results are in
+[CONTEXT_BUDGETS.md](CONTEXT_BUDGETS.md). `legacy` text is unchanged. Structured payloads of the routine tools also omit `null` members.
+Validation errors carry a brief synthetic corrected `example` (never an echo of the input). In
+`full`, `get_session_checkpoint` is bounded to 8,000 B: lists are cut and declared in `omitted`
+(count and up to 12 IDs), `more` and `truncated`; scope and authorization are never cut. Its
+output schema declares `allowed_pairs`, so exact-pair sessions can be read.
+
 ## Measurements (R3)
 
 These are scripted measurements over the official SDK with STDIO and fictional fixtures.
