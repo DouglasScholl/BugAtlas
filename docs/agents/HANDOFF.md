@@ -647,3 +647,10 @@ Use the [handoff template](../../templates/HANDOFF.md) to record a transfer. Kee
 - Installer gate — `--tool-profile` and `bugatlas profile show|set` implemented and run end to end with a real bundle and the real Codex host (19/19, isolated home; global PATH untouched).
 - Integration — PR #59 merged as `069ed10` (head `eabf976`, Luna run `24f780b8`, internal only). Validation by revision is in TASK-054; evidence in `evaluation/phase-r6/`.
 - Next action — before any default change: a real agent session on the installed `routine` build (needs an authorized account and an isolated host configuration that disables the user-scope Skills). The R7 status is recorded separately.
+
+## TASK-055 — Governance consolidation
+
+- Changes — documentation only: [merge policy](../../CONTRIBUTING.md#merge-policy), [evidence without hosted checks](../../CONTRIBUTING.md#evidence-without-hosted-checks), [recording the merge](../../CONTRIBUTING.md#recording-the-merge), [autonomy and escalation](PROTOCOL.md#autonomy-and-escalation), roles, PR template hints, and labels on historical or intent-only settings. Conflict map in the task record and the PR.
+- Git reference — branch `orchestrator/governance-docs/root` from `32d2bc6742b19055fe99c70520c8a31467bb379f`; the PR head SHA is in the PR.
+- Limits — no hosted checks exist; branch protection was not verified as configured. PR #60 untouched; ADR 0042 item 4 and R7 unchanged.
+- Next action — independent review of the exact head, then supervisor integration. Record the merge SHA in the next task's PR.
