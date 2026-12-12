@@ -1,6 +1,6 @@
 {
   "gate": "ADR 0042 item 4",
-  "status": "NOT PASSED (two attempts, both blocked at the host command runner)",
+  "status": "NOT PASSED (three attempts; two blocked at the host command runner, one stopped at authorization validation)",
   "revision": "eabf976b903bb61c7789130e272a4a5dca10b1e6",
   "model": "gpt-6-luna medium",
   "profile": "routine-2",
@@ -52,6 +52,54 @@
         "session_finished": true
       },
       "note_outcome_recorded": "record_outcomes call returned without error but carried no real observation (no command ever ran); it does not count as evidence"
+    },
+    {
+      "n": 3,
+      "route": "playwright-web (real_agent_gate_web.py)",
+      "bugatlas_calls": [
+        "get_catalog_info",
+        "start_exploration",
+        "start_exploration"
+      ],
+      "playwright_calls": [],
+      "host_commands": 0,
+      "investigations": 0,
+      "controls_confirmed": {
+        "shell_declared": false,
+        "write_stdin_declared": false,
+        "apply_patch_declared": true,
+        "apply_patch_note": "cannot be removed in this host version; bounded by read-only sandbox, approvals never, project files unchanged after the run",
+        "playwright_tools": [
+          "browser_navigate",
+          "browser_snapshot",
+          "browser_click",
+          "browser_select_option",
+          "browser_type",
+          "browser_fill_form",
+          "browser_wait_for",
+          "browser_navigate_back",
+          "browser_press_key"
+        ],
+        "origin": "127.0.0.1 only",
+        "external_connectors": "none",
+        "sandbox": "read-only, approval never"
+      },
+      "skills_activation": "evidenced: with no shell the agent quoted the first sentence of both Skills (qa-exploration, bugatlas-routine) after explicit $skill mentions, called get_catalog_info as bugatlas-routine requires, and stopped after an authorization rejection as qa-exploration requires",
+      "acceptance": {
+        "no_shell_used": true,
+        "origin_only": true,
+        "catalog_checked": true,
+        "browser_observed": false,
+        "browser_interacted": false,
+        "session_started": true,
+        "outcome_recorded": false,
+        "session_finished": false,
+        "skills_quoted": true,
+        "project_unchanged": true
+      },
+      "cause": "start_exploration rejected twice: (1) prohibited_url (scope.statement may not contain a URL; the scenario prompt gave one), (2) restriction_conflict, requires_operator, because the prompt sentence 'Nothing else is in scope' was copied as a restriction that excludes the allowed component. The agent stopped without reworking scope, as the Skill requires. No page was opened.",
+      "attribution": "scenario prompt wording plus authorization strictness; not a quota, auth, sandbox or tool-allowlist block. Product finding: a web target needs a way to name its origin without a URL in the statement.",
+      "auth": "chatgpt subscription, no API key"
     }
   ],
   "preflight_without_model": "codex sandbox -P :read-only reads the fixture README (green)",
