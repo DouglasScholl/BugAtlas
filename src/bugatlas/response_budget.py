@@ -1,5 +1,9 @@
 """What an agent receives from a routine tool, and how many bytes each surface takes.
 
+Null members are left out of structured payloads and texts, except the ``v`` of a scope-page
+item: ``{"p": "scope.narrative_resolution", "v": null}`` keeps its null on both channels,
+so a rebuilt scope is exact.
+
 ``without_nulls`` and ``text_view`` define the delivered text of a routine payload; the
 server uses them to build it, and the workflow uses ``surface_bytes`` to decide, before
 answering, whether a response fits its R2 ceiling on every surface (structured payload,
@@ -14,9 +18,18 @@ from typing import Any
 _FALSE_FLAGS = frozenset({"replayed", "over_budget", "partial"})
 
 
+def _is_value(key: str, holder: dict[str, Any]) -> bool:
+    """``v`` of a scope-page item (``{"p": path, "v": value}``): null is a real value there."""
+    return key == "v" and "p" in holder
+
+
 def without_nulls(value: Any) -> Any:
     if isinstance(value, dict):
-        return {k: without_nulls(v) for k, v in value.items() if v is not None}
+        return {
+            k: without_nulls(v)
+            for k, v in value.items()
+            if v is not None or _is_value(k, value)
+        }
     if isinstance(value, list):
         return [without_nulls(item) for item in value]
     return value
@@ -37,7 +50,9 @@ def text_view(payload: dict[str, Any]) -> dict[str, Any]:
             parent = value["candidate"]
         out: dict[str, Any] = {}
         for name, item in value.items():
-            if item is None or (name in _FALSE_FLAGS and item is False):
+            if (item is None and not _is_value(name, value)) or (
+                name in _FALSE_FLAGS and item is False
+            ):
                 continue
             if name == "note" and "recorded" in value:
                 continue

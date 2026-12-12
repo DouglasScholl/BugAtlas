@@ -870,3 +870,61 @@ def test_a_start_that_fits_keeps_the_complete_authorization() -> None:
             assert auth["excluded_operations"] == ["delete"]
 
     asyncio.run(run())
+
+
+def test_null_values_survive_both_channels_and_rebuild_the_document_and_digest() -> (
+    None
+):
+    from bugatlas.scope_view import rebuild
+
+    async def run() -> None:
+        data = Path(tempfile.mkdtemp())
+        request = {
+            "objective": "Explore invoices",
+            "scope": {
+                "statement": "You may test Invoices in staging: list and filter.",
+                "environment": "Staging",
+                "targets": [
+                    {
+                        "label": "Invoices",
+                        "allow": [
+                            {
+                                "component": "data_table",
+                                "operations": ["read", "filter"],
+                            }
+                        ],
+                    }
+                ],
+                "restrictions": [],  # no restriction: narrative_resolution is null
+            },
+        }
+        async with _client(data, "routine") as client:
+            started = await client.call_tool("start_exploration", request)
+            assert not started.isError, _text(started)
+            sid = started.structuredContent["session_id"]
+            document, digest = _stored_document(data, sid)
+            assert document["scope"]["narrative_resolution"] is None  # the case at hand
+            via_structured, via_text = [], []
+            offset = 0
+            while offset is not None:
+                result = await client.call_tool(
+                    "explore_next", {"session_id": sid, "scope_offset": offset}
+                )
+                view = result.structuredContent["scope_view"]
+                via_structured.extend(view["items"])
+                via_text.extend(json.loads(_text(result))["scope_view"]["items"])
+                assert (
+                    len(_text(result).encode()) <= 3500 and _array_bytes(result) <= 3500
+                )
+                offset = view.get("next")
+            null_item = {"p": "scope.narrative_resolution", "v": None}
+            assert null_item in via_structured and null_item in via_text
+            assert '"p":"scope.narrative_resolution","v":null' in _text(result) or any(
+                null_item == item for item in via_text
+            )
+            for name, parts in (("structured", via_structured), ("text", via_text)):
+                assert rebuild(parts) == document, name
+                assert _digest_of(rebuild(parts)) == digest, name
+            assert via_structured == via_text
+
+    asyncio.run(run())

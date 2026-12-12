@@ -171,7 +171,8 @@ ranking or budget change; telemetry may record the call), optional, never needed
 fixed for the session (no operation changes the charter or scope, so a repeat returns the same
 items, digest and `at`/`of`). A page has `digest`, `at`, `of`, `items` and `next` (absent on the
 last page). An item is `{"p": path, "v": value}`: a scalar sets `p`; a list or a string is
-appended to what `p` holds; lists are split in chunks of at most 500 B and long strings in pieces,
+appended to what `p` holds, and `"v": null` is kept on both channels (the only place where a
+null member is not left out); lists are split in chunks of at most 500 B and long strings in pieces,
 so one long label, condition or statement fits a page. Pages stay under 3,500 B on delivered text
 and content array. Invalid or incompatible requests are rejected without any state change
 (`scope_read_exclusive`, `scope_offset_out_of_range`, schema errors).
@@ -180,9 +181,9 @@ Measured (`evaluation/phase-r5/budgets.py`), delivered text / content array:
 
 | Eight accepted targets | full start | start now | pages | page max |
 | --- | --- | --- | --- | --- |
-| identical grants | 1,635 / 1,833 | 873 / 1,005 (partial) | 2 | 2,759 / 3,265 |
-| exact pairs | 2,003 / 2,233 | 873 / 1,005 (partial) | 2 | 2,742 / 3,288 |
-| long labels, 16 conditions each | 3,155 / 3,385 | 1,288 / 1,412 (partial) | 7 | 2,901 / 3,203 |
+| identical grants | 1,635 / 1,833 | 873 / 1,005 (partial) | 2 | 2,845 / 3,311 |
+| exact pairs | 2,003 / 2,233 | 873 / 1,005 (partial) | 3 | 2,791 / 3,301 |
+| long labels, 16 conditions each | 3,155 / 3,385 | 1,288 / 1,412 (partial) | 7 | 2,985 / 3,293 |
 
 Every case is rebuilt from its pages and compared field by field with the persisted document, and
 the rebuilt document hashes to the stored digest (also for a scope of 100-character labels and

@@ -46,7 +46,7 @@ Tools: `get_catalog_info` (no arguments), `start_exploration`, `explore_next`, `
 {"session_id": "SES-00000000000000000000000000000000", "scope_offset": 0}
 ```
 
-- `scope_offset` alone reads the saved scope, read-only: it takes no other argument and changes nothing. The page has `digest`, `at`, `of`, `items` and `next` (absent on the last page; call again with `scope_offset` set to it). Each item is `{"p": path, "v": value}`: a scalar sets `p`; a list or string is appended to what `p` holds. It is optional and never required to continue.
+- `scope_offset` alone reads the saved scope, read-only: it takes no other argument and changes nothing. The page has `digest`, `at`, `of`, `items` and `next` (absent on the last page; call again with `scope_offset` set to it). Each item is `{"p": path, "v": value}`: a scalar (`v` may be null) sets `p`; a list or string is appended to what `p` holds. It is optional and never required to continue.
 - A plain string is a note with unknown provenance.
 - With several targets each observation must name its `target`.
 - `inferred` needs `confidence`; `absent: true` records something looked for and not found.

@@ -35,7 +35,7 @@
     "bugatlas-routine": {
       "skill_md": 2595,
       "references": {
-        "references/routine-contract.md": 5330
+        "references/routine-contract.md": 5348
       }
     },
     "combined_skill_md": 6408
@@ -303,22 +303,22 @@
         "tool": "generate_session_report",
         "error": false,
         "request": 94,
-        "domain": 32152,
-        "delivered": 32152,
-        "content_array": 35430,
-        "content_array_wire": 35399,
-        "envelope": 67643
+        "domain": 32153,
+        "delivered": 32153,
+        "content_array": 35431,
+        "content_array_wire": 35400,
+        "envelope": 67645
       },
       {
         "label": "report_handoff_5_0",
         "tool": "generate_session_report",
         "error": false,
         "request": 93,
-        "domain": 18626,
-        "delivered": 18626,
-        "content_array": 20580,
-        "content_array_wire": 20549,
-        "envelope": 39267
+        "domain": 18625,
+        "delivered": 18625,
+        "content_array": 20579,
+        "content_array_wire": 20548,
+        "envelope": 39265
       }
     ],
     "pairs_probe": {
@@ -329,7 +329,7 @@
         "provenance": "request_recorded",
         "narrative_status": "resolved_by_request"
       },
-      "text": "{\"session\":{\"id\":\"SES-ec14f013b92fb4e2896370ee6b626da8\",\"revision\":2,\"context_revision\":1,\"status\":\"active\",\"objective\":\"Explore invoice filtering and totals\",\"updated_at\":\"2026-12-12T13:52:40.715026Z"
+      "text": "{\"session\":{\"id\":\"SES-ec14f013b92fb4e2896370ee6b626da8\",\"revision\":2,\"context_revision\":1,\"status\":\"active\",\"objective\":\"Explore invoice filtering and totals\",\"updated_at\":\"2026-12-12T14:01:20.664833Z"
     },
     "checkpoint_sample": {
       "calls": [
@@ -338,11 +338,11 @@
           "tool": "get_session_checkpoint",
           "error": false,
           "request": 53,
-          "domain": 6028,
-          "delivered": 5431,
-          "content_array": 5961,
-          "content_array_wire": 5930,
-          "envelope": 12050
+          "domain": 6030,
+          "delivered": 5433,
+          "content_array": 5963,
+          "content_array_wire": 5932,
+          "envelope": 12054
         },
         {
           "label": "report_small",
@@ -700,11 +700,11 @@
           "tool": "get_session_checkpoint",
           "error": false,
           "request": 53,
-          "domain": 7155,
-          "delivered": 6930,
-          "content_array": 7708,
-          "content_array_wire": 7677,
-          "envelope": 14924
+          "domain": 7154,
+          "delivered": 6929,
+          "content_array": 7707,
+          "content_array_wire": 7676,
+          "envelope": 14922
         },
         {
           "label": "report_8_identical",
@@ -811,7 +811,7 @@
           "context_revision": 1,
           "status": "completed",
           "objective": "Explore a wide scope",
-          "updated_at": "2026-12-12T13:52:50.955043Z"
+          "updated_at": "2026-12-12T14:01:30.759048Z"
         },
         "charter": "Test every listed target in staging. Do not delete.",
         "scope": {
@@ -945,7 +945,7 @@
             "facts": {},
             "questions": []
           },
-          "created_at": "2026-12-12T13:52:50.089295Z"
+          "created_at": "2026-12-12T14:01:29.899792Z"
         },
         "catalog_fingerprint": "7e25ae7815122c9590264aa7c9660dedb8f88935c504f80a5142fb6b950a4717",
         "authorization_manifest": {
@@ -1022,7 +1022,7 @@
           "validation_errors": 0,
           "domain_errors": 0,
           "unexpected_errors": 0,
-          "processing_duration_ms": 218.746,
+          "processing_duration_ms": 209.811,
           "request_bytes": 17612,
           "response_bytes": 43314,
           "request_size_measured_calls": 11,
@@ -1036,7 +1036,7 @@
           "completed": {
             "count": 1,
             "ids": [
-              "INV-b8432a92a8cf4cde9023f84402ee2596"
+              "INV-2e5c972196854ca69e6c74a4e5358d43"
             ]
           },
           "recommendations": {
@@ -2055,7 +2055,7 @@
     },
     {
       "check": "reference bugatlas-routine/references/routine-contract.md",
-      "observed": 5330,
+      "observed": 5348,
       "limit": 8000,
       "projection": "repository bytes",
       "ok": true
@@ -2657,14 +2657,14 @@
     },
     {
       "check": "advanced checkpoint_8_identical [delivered text]",
-      "observed": 6930,
+      "observed": 6929,
       "limit": 8000,
       "projection": "delivered",
       "ok": true
     },
     {
       "check": "advanced checkpoint_8_identical [content array]",
-      "observed": 7708,
+      "observed": 7707,
       "limit": 8000,
       "projection": "content_array",
       "ok": true
@@ -2937,14 +2937,14 @@
     },
     {
       "check": "advanced checkpoint (small Cartesian session) [delivered text]",
-      "observed": 5431,
+      "observed": 5433,
       "limit": 8000,
       "projection": "delivered",
       "ok": true
     },
     {
       "check": "advanced checkpoint (small Cartesian session) [content array]",
-      "observed": 5961,
+      "observed": 5963,
       "limit": 8000,
       "projection": "content_array",
       "ok": true

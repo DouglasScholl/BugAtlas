@@ -89,7 +89,7 @@ def rebuild(parts: list[dict[str, Any]]) -> Any:
         for key in keys[:-1]:
             node = node.setdefault(key, {})
         last = keys[-1]
-        value = part["v"]
+        value = part["v"]  # present on both channels, null included
         if isinstance(value, (list, str)) and last in node and value != []:
             node[last] = node[last] + value
         else:
