@@ -71,7 +71,7 @@ CHECKS: list[dict[str, Any]] = []
 
 def check(name: str, ok: bool, detail: object = None) -> bool:
     CHECKS.append({"check": name, "ok": bool(ok), "detail": detail})
-    print(("PASS " if ok else "FAIL ") + name, flush=True)
+    print(("PASS " if ok else "FAIL ") + name + ("" if ok else f" :: {detail}"), flush=True)
     return bool(ok)
 
 
@@ -93,7 +93,6 @@ class Env:
             if not key.startswith("BUGATLAS_")
         }
         env.update(
-            BUGATLAS_SKILLS_DIR=str(self.skills),
             BUGATLAS_CONFIG_DIR=str(self.config),
             BUGATLAS_DATA_DIR=str(self.data),
             BUGATLAS_CACHE_DIR=str(self.root / "cache"),
@@ -283,7 +282,7 @@ async def section_routine_lifecycle(env: Env) -> dict[str, Any]:
     )
     check("authorization/excluded-operation-rejected", err, text[:300])
 
-    # Evidence: a suspected defect needs a finding and evidence; the incomplete form is refused.
+    # Evidence: a suspected defect without evidence is accepted but flagged, never upgraded.
     err, bare, text = await run(
         "record_outcomes",
         {
@@ -297,7 +296,12 @@ async def section_routine_lifecycle(env: Env) -> dict[str, Any]:
             ],
         },
     )
-    check("evidence/suspected-defect-without-finding-rejected", err, text[:300])
+    bare_rows = bare.get("recorded") or []
+    check(
+        "evidence/suspected-defect-without-evidence-is-flagged-missing",
+        not err and bool(bare_rows) and bare_rows[0].get("evidence") == "missing",
+        bare_rows[:1],
+    )
 
     outcome = {
         "candidate": cid,
@@ -325,8 +329,10 @@ async def section_routine_lifecycle(env: Env) -> dict[str, Any]:
     )
     check(
         "lifecycle/replay-is-idempotent",
-        not err2 and all(r.get("replayed") for r in again.get("recorded", [])),
-        again.get("recorded"),
+        not err2
+        and again.get("replayed") is True
+        and again.get("revision") == recorded.get("revision"),
+        [again.get("replayed"), again.get("revision"), recorded.get("revision")],
     )
     follow = (rows[0].get("follow_up") or {}).get("id") if rows else None
     if follow:
@@ -385,8 +391,8 @@ async def section_cross_profile(env: Env, sid: str, session_calls: int) -> None:
         [telemetry.get("accepted_calls"), telemetry.get("rejected_calls"), observed],
     )
     check(
-        "telemetry/rejections-include-the-two-refused-writes",
-        telemetry.get("rejected_calls", 0) >= 2,
+        "telemetry/rejections-include-the-refused-write",
+        telemetry.get("rejected_calls", 0) >= 1,
         telemetry.get("rejected_calls"),
     )
     check(
@@ -399,35 +405,35 @@ async def section_cross_profile(env: Env, sid: str, session_calls: int) -> None:
 def section_skills(env: Env) -> dict[str, Any]:
     """Install/migrate/rollback of the Skill profiles in an isolated directory."""
     out: dict[str, Any] = {}
-    res = env.cli("skills", "install", "--profile", "legacy")
+    res = env.cli("skills", "install", "--profile", "legacy", "--client", "generic", "--destination", str(env.skills))
     check("skills/install-legacy", res.returncode == 0, (res.stdout + res.stderr)[-300:])
     legacy = sorted(p.name for p in env.skills.iterdir() if p.is_dir())
     check("skills/legacy-installs-six", len(legacy) == 6, legacy)
-    res = env.cli("skills", "install", "--profile", "routine")
+    res = env.cli("skills", "install", "--profile", "routine", "--client", "generic", "--destination", str(env.skills))
     check("skills/migrate-to-routine", res.returncode == 0, (res.stdout + res.stderr)[-300:])
     routine = sorted(p.name for p in env.skills.iterdir() if p.is_dir())
     check("skills/routine-set-exact", set(routine) == ROUTINE_SKILLS, routine)
     backups = env.skills.parent / (env.skills.name + ".bugatlas-backups")
     check("skills/legacy-backed-up-before-retire", backups.is_dir() and any(backups.iterdir()))
-    again = env.cli("skills", "install", "--profile", "routine")
+    again = env.cli("skills", "install", "--profile", "routine", "--client", "generic", "--destination", str(env.skills))
     before = tree_hashes(env.skills)
     check("skills/repeat-install-is-noop", again.returncode == 0 and tree_hashes(env.skills) == before)
     # Rollback: back to legacy.
-    res = env.cli("skills", "install", "--profile", "legacy")
+    res = env.cli("skills", "install", "--profile", "legacy", "--client", "generic", "--destination", str(env.skills))
     after = sorted(p.name for p in env.skills.iterdir() if p.is_dir())
     check("skills/rollback-to-legacy", res.returncode == 0 and set(after) == set(legacy), after)
     # A locally edited Skill is never retired.
-    env.cli("skills", "install", "--profile", "routine")
+    env.cli("skills", "install", "--profile", "routine", "--client", "generic", "--destination", str(env.skills))
     mine = env.skills / "qa-exploration" / "SKILL.md"
     mine.write_text(mine.read_text(encoding="utf-8") + "\nlocal note\n", encoding="utf-8")
-    res = env.cli("skills", "install", "--profile", "legacy")
+    res = env.cli("skills", "install", "--profile", "legacy", "--client", "generic", "--destination", str(env.skills))
     kept = (env.skills / "qa-exploration").is_dir() and "local note" in mine.read_text(encoding="utf-8")
     check("skills/locally-edited-skill-is-kept", kept, (res.stdout + res.stderr)[-300:])
     # Unrelated directories are untouched.
     other = env.skills / "unrelated"
     other.mkdir()
     (other / "SKILL.md").write_text("mine", encoding="utf-8")
-    env.cli("skills", "install", "--profile", "routine")
+    env.cli("skills", "install", "--profile", "routine", "--client", "generic", "--destination", str(env.skills))
     check("skills/unrelated-directory-untouched", (other / "SKILL.md").read_text() == "mine")
     out["backups"] = sorted(p.name for p in backups.iterdir()) if backups.exists() else []
     return out
@@ -450,6 +456,153 @@ def section_skill_resources(repo_skills: Path | None) -> None:
     check("skills/package-equals-source-skills", not mismatch, mismatch)
 
 
+OBSERVATIONS: dict[str, Any] = {
+    "observations": [
+        "The list shows 20 invoices per page",
+        {
+            "text": "Status filter Draft",
+            "component": "data_table",
+            "operation": "filter",
+            "key": "filter",
+            "evidence": ["list-filter.png"],
+        },
+        {
+            "text": "Tax is 12% of the discounted amount",
+            "component": "form",
+            "operation": "update",
+            "source": "requirement",
+            "key": "rule",
+        },
+    ],
+    "relations": [
+        {
+            "kind": "derived_calculation",
+            "between": ["filter", "rule"],
+            "source": "requirement",
+        }
+    ],
+}
+
+
+async def _observed_session(env: Env) -> tuple[str, list[str]]:
+    _, started, _ = await call(env, "routine", "start_exploration", FACTURAS)
+    sid = started["session_id"]
+    _, observed, _ = await call(
+        env, "routine", "explore_next", {"session_id": sid, **OBSERVATIONS}
+    )
+    return sid, [c["id"] for c in observed.get("candidates", [])]
+
+
+async def section_ranking(env: Env) -> None:
+    """One recommendation path: routine, legacy, checkpoint and suggest agree on the top."""
+    sid, routine = await _observed_session(env)
+    check("ranking/routine-offers-a-candidate", bool(routine), routine)
+    _, cp_full, _ = await call(env, "full", "get_session_checkpoint", {"session_id": sid})
+    _, cp_legacy, _ = await call(env, "legacy", "get_session_checkpoint", {"session_id": sid})
+    _, suggest, _ = await call(env, "legacy", "suggest_next_investigation", {"session_id": sid})
+
+    def top(cp: dict[str, Any]) -> str | None:
+        rows = [r for r in cp.get("recommendations", []) if r.get("hypothesis_id")]
+        return rows[0]["hypothesis_id"] if rows else None
+
+    check(
+        "ranking/full-checkpoint-top-equals-routine-top",
+        bool(routine) and top(cp_full) == routine[0],
+        [top(cp_full), routine[:1]],
+    )
+    check(
+        "ranking/legacy-checkpoint-top-equals-routine-top",
+        bool(routine) and top(cp_legacy) == routine[0],
+        [top(cp_legacy), routine[:1]],
+    )
+    check(
+        "ranking/suggest-next-equals-routine-top",
+        bool(routine) and suggest.get("hypothesis_id") == routine[0],
+        [suggest.get("hypothesis_id"), routine[:1]],
+    )
+    # Legacy explore_next also lists unanchored candidates (kept by design); the anchored
+    # candidates keep the routine relative order. It registers investigations, so it runs
+    # on its own session.
+    sid2, routine2 = await _observed_session(env)
+    # sid2 is a different session with identical content, so the routine offers match.
+    check("ranking/identical-sessions-rank-identically", routine2 == routine, [routine2, routine])
+    err, legacy, _ = await call(env, "legacy", "explore_next", {"request": {"session_id": sid2}})
+    legacy_ids = [c.get("id") for c in legacy.get("candidates", [])]
+    present = [i for i in routine if i in legacy_ids]
+    check(
+        "ranking/legacy-explore-next-keeps-routine-order",
+        not err and present == [i for i in legacy_ids if i in routine] and bool(present),
+        {"routine": routine, "legacy": legacy_ids},
+    )
+
+
+async def section_previous_binary(
+    env: Env, previous: Path | None, previous_revision: str | None
+) -> None:
+    """Sessions written by the previous release stay valid in this one, and back (rollback)."""
+    if previous is None:
+        check("migration/previous-binary-available", False, "pass --previous-python")
+        return
+    old_env = Env(env.root / "previous")
+    old_env.root.mkdir()
+    params = old_env.params("routine")
+    old_params = StdioServerParameters(
+        command=str(previous), args=params.args, env=params.env
+    )
+
+    async def old_call(profile: str, tool: str, args: dict[str, Any]):
+        p = StdioServerParameters(
+            command=str(previous),
+            args=[a if a != "routine" else profile for a in old_params.args],
+            env=old_params.env,
+        )
+        async with stdio_client(p) as (r, w):
+            async with ClientSession(r, w) as session:
+                await session.initialize()
+                res = await session.call_tool(tool, args)
+        return bool(res.isError), dict(res.structuredContent or {})
+
+    err, info = await old_call("routine", "get_catalog_info", {})
+    check(
+        "migration/previous-binary-revision",
+        not err and (previous_revision is None or info.get("source_revision") == previous_revision),
+        info.get("source_revision"),
+    )
+    # 1. The previous release writes a session.
+    err, started = await old_call("routine", "start_exploration", FACTURAS)
+    sid = started.get("session_id", "")
+    err2, _ = await old_call(
+        "routine", "explore_next", {"session_id": sid, **OBSERVATIONS}
+    )
+    check("migration/previous-release-wrote-session", not err and not err2 and bool(sid))
+    # 2. This release reads and continues it, in every profile.
+    for profile in ("routine", "full", "legacy"):
+        err, cp, text = await call(old_env, profile, "get_session_checkpoint", {"session_id": sid}) if profile != "routine" else (False, {}, "")
+        if profile != "routine":
+            check(f"migration/new-{profile}-reads-previous-session", not err, text[:200])
+    err, again, text = await call(old_env, "routine", "explore_next", {"session_id": sid})
+    check("migration/new-routine-continues-previous-session", not err, text[:200])
+    cid = ((again.get("candidates") or [{}])[0]).get("id")
+    if cid is None:
+        _, detail, _ = await call(old_env, "full", "get_session_checkpoint", {"session_id": sid})
+        cid = next((r["hypothesis_id"] for r in detail.get("recommendations", []) if r.get("hypothesis_id")), None)
+    err, rec, text = await call(
+        old_env,
+        "routine",
+        "record_outcomes",
+        {
+            "session_id": sid,
+            "outcomes": [{"candidate": cid, "outcome": "passed", "summary": "Checked after upgrade"}],
+        },
+    )
+    check("migration/new-release-records-on-previous-session", not err, text[:200])
+    # 3. Rollback: the previous release reads what this release wrote.
+    err, back = await old_call("routine", "explore_next", {"session_id": sid})
+    check("rollback/previous-release-reads-upgraded-session", not err, sorted(back))
+    err, fin = await old_call("routine", "finish_exploration", {"session_id": sid})
+    check("rollback/previous-release-finishes-upgraded-session", not err, sorted(fin))
+
+
 async def main_async(args: argparse.Namespace) -> int:
     with tempfile.TemporaryDirectory(prefix="bugatlas-r6-") as raw:
         env = Env(Path(raw))
@@ -459,6 +612,8 @@ async def main_async(args: argparse.Namespace) -> int:
         life = await section_routine_lifecycle(env)
         report["lifecycle"] = life
         await section_cross_profile(env, life["session_id"], life["session_calls"])
+        await section_ranking(env)
+        await section_previous_binary(env, args.previous_python, args.previous_revision)
         section_skill_resources(args.skills_source)
         report["skills"] = section_skills(env)
     report["checks"] = CHECKS
@@ -473,6 +628,8 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--expected-revision", required=True)
     parser.add_argument("--skills-source", type=Path, help="source skills/ directory to compare")
+    parser.add_argument("--previous-python", type=Path, help="interpreter of the previous release install")
+    parser.add_argument("--previous-revision")
     parser.add_argument("--report", type=Path)
     return asyncio.run(main_async(parser.parse_args()))
 
