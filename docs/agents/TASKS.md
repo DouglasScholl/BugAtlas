@@ -56,6 +56,7 @@ Allocate sequential IDs such as `TASK-001` in coordination with task owners. Use
 | [TASK-053](#task-053--r5-skills-consolidation-and-profile-migration) | Recovery R5 — Skills consolidation and profile migration | High | `DONE` | Current session | PR #58 merged (`fe1e6b5`) | 2026-12-12 |
 | [TASK-054](#task-054--r6-integrated-validation-and-windows-compatibility) | Recovery R6 — Integrated validation and Windows compatibility | High | `DONE` | Current session | PR #59 merged (`069ed10`) | 2026-12-12 |
 | [TASK-055](#task-055--governance-consolidation) | Governance consolidation (documentation only) | High | `REVIEW` | Current session | `orchestrator/governance-docs/root` | 2026-12-12 |
+| [TASK-056](#task-056--routine-catalog-restriction) | Routine catalog restriction and start diagnostics | High | `REVIEW` | Current session | `orchestrator/bugatlas-catalog/qualified-catalog` | 2026-12-13 |
 
 ## TASK-001 — Repository bootstrap
 
@@ -816,3 +817,11 @@ Markdown lacks atomic claiming. Coordinate claims through the Orchestrator. For 
 - Preserved — ADR 0042 gate item 4 stays blocked, not passed; `legacy` stays the default; R7 stays suspended. No ADR was edited. No acceptance turn or pilot was run.
 - Evidence — recorded in the PR (head SHA, commands, environment, results). GitHub Actions is disabled, so there are no hosted checks. `main` reported no branch protection at the time of writing; the policy does not assume it.
 - Status — `REVIEW`. Next action — independent review of the exact head; the supervisor integrates and records the SHA in the next task's PR.
+
+## TASK-056 — Routine catalog restriction
+
+- Objective — fix the false conflict that treats a prohibition of the known-defects catalog as a prohibition of the allowed product catalog, and make URL and environment-length rejections name the field and the 100-character limit. Do not loosen authorization, URL rejection, the environment length, the five routine tools or the context budgets.
+- Evidence — the isolated pilot store at `bugatlas-r6-pilot-bugatlas-8` has telemetry only. On 2026-12-13 13:27–13:36 (America/Sao_Paulo) it recorded one accepted `get_catalog_info` and four rejected `start_exploration` calls (two `validation_error`, two `tool_error`). `sessions.db` is empty. The Codex home has no transcript: the app-server failed with `path must be shorter than SUN_LEN`, and the user Codex sessions do not contain those tool results. Request bodies and diagnostic text were not recovered. The conflict was reproduced with a fictional fixture: "Nao consulte o catalogo de defeitos conhecidos" against component "catalogo de produtos" returned `restriction_conflict` naming `catalogo_de_produtos`.
+- Cause — runtime matcher in `restrictions.py` treated one shared stem as the whole component. `consulta` still denotes `read` and still conflicts when read is allowed. URL rejection and the 100-character `environment` limit are the published contract; the URL diagnostic told the agent to replace any URL with an environment label, and the length diagnostic did not state 100. The routine Skill did not state that limit. The published schema already has `maxLength` 100; a field description was not added because it exceeded the 2,800-byte tool schema budget.
+- Review — the first internal review approved `c03ef7f9` and also left a P1: a second object in the same clause ("catalogs or invoices") was treated as a qualifier, so an unqualified catalog prohibition no longer conflicted. Coordinated objects are now checked separately. Distinct qualified catalogs still do not conflict.
+- Status — `REVIEW`. Next action — independent review of the corrected head. Do not merge. Leave PR #60 untouched.

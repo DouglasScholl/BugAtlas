@@ -94,7 +94,7 @@ _SANITIZED_DIAGNOSTICS: dict[str, tuple[str, str, str]] = {
     "url": (
         "prohibited_url",
         "URL content is not allowed in this sanitized text field.",
-        "Replace the URL with a short, non-sensitive environment label or note.",
+        "Remove the URL. Do not move the address into environment or any other text field.",
     ),
     "credential": (
         "prohibited_credential_like_content",
@@ -592,6 +592,11 @@ def validation_diagnostic(
         )
         if isinstance(sanitized_error, SanitizedTextError):
             code, reason, suggestion = _SANITIZED_DIAGNOSTICS[sanitized_error.category]
+            if sanitized_error.category == "url" and _leaf(location) == "environment":
+                suggestion = (
+                    "scope.environment is a label of at most 100 characters and cannot contain a URL. "
+                    "Remove the address; do not paste it into another text field."
+                )
             expected = (
                 "single-line text without URLs, credentials, or control characters"
             )
@@ -706,7 +711,15 @@ def _json_bytes(value: object) -> int:
     return len(json.dumps(value, separators=(",", ":"), ensure_ascii=False).encode())
 
 
+def _leaf(location: list[str]) -> str:
+    return next((part for part in reversed(location) if not part.isdigit()), "")
+
+
 _FIELD_HINTS = {
+    (
+        "string_too_long",
+        "environment",
+    ): "scope.environment accepts at most 100 characters and no URL. Use a short label; keep the longer authorization in scope.statement.",
     (
         "string_too_long",
         "subject",

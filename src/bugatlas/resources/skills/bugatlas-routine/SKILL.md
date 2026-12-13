@@ -23,6 +23,7 @@ Method lives in `qa-exploration`. This skill maps it to five tools. Check `get_c
 - `blocked` needs `blocked_reason`. `confirmed_defect` needs evidence and a finding with `reproducibility`. Use `suspected_defect` or `inconclusive` when unsure.
 - Evidence labels are short names like `lista-filtro.png`; no paths. Status `associated` is bookkeeping, not inspection.
 - A rejection names a class and a fix. Correct a mechanical error once. Never rework a scope or authorization rejection; ask the operator.
+- `environment` is a label of at most 100 characters. No URL, path or secret in any text field; do not move a rejected address into another field.
 - `over_budget` is advice, not permission to exceed scope.
 - `finish_exploration` may return `active_work_pending` or gaps. Report them as they are. Set `acknowledge_active` only deliberately.
 - Report in the final answer: executed, blocked, suspected and untouched work, with limits.

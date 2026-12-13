@@ -432,7 +432,7 @@ class Declaration:
     excluded_conditions: tuple[str, ...]
 
 
-@dataclass(frozen=True)
+@dataclass
 class AllowedScope:
     """Canonical terms of the requested structured scope."""
 
@@ -441,6 +441,10 @@ class AllowedScope:
     targets: frozenset[str]
     components: frozenset[str] = frozenset()
     conditions: frozenset[str] = frozenset()
+    # Original component and condition labels, before alias canonicalization.
+    # "product catalog" becomes data_table; the words used in the request stay
+    # here so a prohibition can still be compared with what the operator named.
+    surface_labels: frozenset[str] = frozenset()
 
 
 # Verbs and nouns too generic to identify what a restriction prohibits.
@@ -625,6 +629,23 @@ def _check_limiting(
 
 # Stop words that are verbs: inside a clause naming a target they may prohibit more.
 _STOP_VERBS = frozenset({"use", "usar", "faca", "fazer", "test", "teste", "testar"})
+# Access verbs that do not name a catalog operation. "consulta" stays in the
+# operation lexicon as read; these forms do not, so they must not count as a
+# second object ("não consulte o catálogo de defeitos").
+_ACCESS_STEMS = frozenset(
+    stem(word)
+    for word in (
+        "consult",
+        "consults",
+        "consulted",
+        "consulting",
+        "consultar",
+        "consulte",
+        "consultem",
+        "consultou",
+        "consultando",
+    )
+)
 # Auxiliary words that never carry what a restriction prohibits.
 _FILLER = frozenset(
     {
@@ -693,6 +714,69 @@ def _declared_words(
         )
         for word in fold(term.replace("_", " ")).split()
     }
+
+
+def _content_stems(term: str) -> set[str]:
+    """Identifying stems of a surface label, without generic nouns."""
+    generic = {stem(word) for word in _GENERIC}
+    return {
+        stemmed
+        for word in fold(term.replace("_", " ")).split()
+        if len(word) > 2 and (stemmed := stem(word)) not in generic
+    }
+
+
+# A second object is not a qualifier of the first. "catalogs or invoices" and
+# "catalogs, invoices" each prohibit catalogs; "invoices" does not distinguish
+# that catalog from an allowed "inventory catalog".
+_OBJECT_SPLIT = re.compile(r"[,;]|\s+(?:and|or|nor|ou|e|nem)\s+", re.IGNORECASE)
+
+
+def _object_subjects(text: str) -> list[tuple[str, set[str]]]:
+    """Each coordinated object in a prohibition, with its identifying stems."""
+    generic = {stem(word) for word in _GENERIC}
+    found: list[tuple[str, set[str]]] = []
+    for raw in _OBJECT_SPLIT.split(text):
+        piece = raw.strip()
+        if not piece:
+            continue
+        subject = {
+            stemmed
+            for word in content_words(piece)
+            if (stemmed := stem(word)) not in generic
+        }
+        if subject:
+            found.append((piece, subject))
+    return found
+
+
+def _names_qualified_surface(text: str, term: str, subject: set[str]) -> bool:
+    """Whether a prohibition names this surface, not a different qualified object.
+
+    The full label always matches. A shared head noun does not: "catálogo de
+    defeitos" is not "catálogo de produtos". A shorter name with no qualifier
+    of its own still matches ("o catálogo" against "catálogo de produtos").
+    """
+    if names(text, term):
+        return True
+    words = _content_stems(term)
+    if not words & subject:
+        return False
+    missing = words - subject
+    extra = (subject - words) - _ACCESS_STEMS
+    return not (missing and extra)
+
+
+def _matched_surfaces(text: str, scope: AllowedScope, subject: set[str]) -> list[str]:
+    matched: list[str] = []
+    seen: set[str] = set()
+    for term in (*scope.components, *scope.conditions, *scope.surface_labels):
+        key = fold(term.replace("_", " "))
+        if not key or key in seen or not _names_qualified_surface(text, term, subject):
+            continue
+        seen.add(key)
+        matched.append(term)
+    return sorted(matched)
 
 
 def _check_prohibitive(
@@ -782,12 +866,17 @@ def _check_prohibitive(
         added |= named - declared_operations
         return None
     subject = {stem(word) for word in content_words(phrase.text)} - generic
-    allowed_surfaces = sorted(
-        term
-        for term in (*scope.components, *scope.conditions)
-        if names(phrase.text, term)
-        or {stem(w) for w in fold(term.replace("_", " ")).split()} - generic & subject
-    )
+    pieces = _object_subjects(phrase.text) or [(phrase.text, subject)]
+    allowed: list[str] = []
+    seen_surfaces: set[str] = set()
+    for piece, piece_subject in pieces:
+        for term in _matched_surfaces(piece, scope, piece_subject):
+            key = fold(term.replace("_", " "))
+            if key in seen_surfaces:
+                continue
+            seen_surfaces.add(key)
+            allowed.append(term)
+    allowed_surfaces = sorted(allowed)
     if allowed_surfaces:
         return (
             "restriction_conflict",
@@ -807,8 +896,10 @@ def _check_prohibitive(
                 )
     declared = _declared_words(declarations, scope.operations if mentioned else None)
     # Every identifying word of the prohibition must be represented; one shared
-    # word ("touch", "run") never proves the whole restriction.
-    if subject and subject <= declared:
+    # word ("touch", "run") never proves the whole restriction. Consultar and
+    # consulte name the act, not a second object, and are not the read operation.
+    object_words = subject - _ACCESS_STEMS
+    if object_words and object_words <= declared or (subject and subject <= declared):
         return None
     return (
         "restriction_unverifiable",
