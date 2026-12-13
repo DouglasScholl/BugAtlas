@@ -822,7 +822,12 @@ def mechanical_diagnostic(
     tool: str,
     max_bytes: int | None = None,
 ) -> dict[str, Any]:
-    """A shape error that Pydantic never saw, such as a field FastMCP ignores."""
+    """A shape error that Pydantic never saw, such as a field FastMCP ignores.
+
+    Extra unknown fields stay a rejection. Only as many details as fit in
+    ``max_bytes`` are returned; the rest are counted in ``details_omitted``.
+    """
+    total = len(details)
     result: dict[str, Any] = {
         "error": "invalid_arguments",
         "tool": tool,
@@ -833,14 +838,27 @@ def mechanical_diagnostic(
     }
     if max_bytes is None:
         return result
+
+    def note_omitted() -> None:
+        omitted = total - len(details)
+        if omitted:
+            result["details_omitted"] = omitted
+            result["details_truncated"] = True
+        else:
+            result.pop("details_omitted", None)
+            result["details_truncated"] = False
+
     for cap in (160, 80):
         if _json_bytes(result) <= max_bytes:
-            break
+            return result
         for item in details:
             for key in ("suggestion", "reason", "expected"):
                 value = item.get(key, "")
                 if len(value) > cap:
                     item[key] = value[: cap - 1] + "…"
+    while len(details) > 1 and _json_bytes(result) > max_bytes:
+        details.pop()
+        note_omitted()
     return result
 
 

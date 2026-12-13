@@ -204,6 +204,34 @@ def test_long_unknown_field_name_stays_inside_the_error_budget(tmp_path: Path) -
     asyncio.run(run())
 
 
+def test_many_unknown_fields_stay_inside_the_error_budget(tmp_path: Path) -> None:
+    """Enough extra top-level keys are omitted instead of exceeding the error budget."""
+    extra = {f"extra_{index:02d}": "ignored" for index in range(40)}
+    arguments = {
+        "objective": "Explore invoices",
+        "scope": NORMAL["scope"],
+        **extra,
+    }
+
+    async def run() -> None:
+        async with create_connected_server_and_client_session(
+            create_server(_config(tmp_path))
+        ) as client:
+            body = _body(await client.call_tool("start_exploration", arguments))
+
+        encoded = json.dumps(body, separators=(",", ":")).encode()
+        unknown = [
+            item for item in body["details"] if item["code"] == "unknown_field"
+        ]
+        assert unknown
+        assert body["details_omitted"] >= 1
+        assert len(unknown) + body["details_omitted"] == len(extra)
+        assert len(encoded) <= ROUTINE_ERROR_BYTES
+        assert body["state_changed"] is False
+
+    asyncio.run(run())
+
+
 def test_missing_clauses_are_put_back_not_deleted(tmp_path: Path) -> None:
     """Payload C: a permission-only line and six restrictions that are not in it."""
     clauses = [
