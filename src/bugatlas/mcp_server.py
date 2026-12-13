@@ -367,10 +367,13 @@ class BugAtlasMCP(FastMCP):
         """Top-level fields FastMCP would ignore. They stay a mechanical error.
 
         A sibling ``statement`` is not moved into ``scope``. The payload is rejected.
+        The displayed name is shortened so one long key cannot fill field, reason
+        and suggestion past the routine error budget.
         """
         accepted = ", ".join(known)
         details: list[dict[str, str]] = []
         for field in unknown:
+            shown = _bounded_argument_name(field)
             if name == "start_exploration" and field == "statement":
                 suggestion = (
                     "statement belongs in scope.statement. "
@@ -378,13 +381,13 @@ class BugAtlasMCP(FastMCP):
                 )
                 expected = "scope.statement"
             else:
-                suggestion = f"Remove `{field}`. Accepted fields: {accepted}."
+                suggestion = f"Remove `{shown}`. Accepted fields: {accepted}."
                 expected = f"one of {accepted}" if accepted else "the published fields"
             details.append(
                 {
                     "code": "unknown_field",
-                    "field": field,
-                    "reason": f"`{field}` is not a field of {name}.",
+                    "field": shown,
+                    "reason": f"`{shown}` is not a field of {name}.",
                     "expected": expected,
                     "suggestion": suggestion,
                 }
@@ -454,6 +457,28 @@ class BugAtlasMCP(FastMCP):
             raise ToolError(
                 "tool_failed: Check the tool name and input schema."
             ) from None
+
+
+# JSON-escaped bytes for one displayed unknown-field name. The name is copied
+# into field, reason and suggestion; 80 bytes leaves one top-level unknown field
+# inside ROUTINE_ERROR_BYTES after the fixed envelope.
+_UNKNOWN_NAME_ESCAPED_BYTES = 80
+
+
+def _bounded_argument_name(field: str) -> str:
+    """Shorten a caller-supplied field name for an error payload."""
+
+    def escaped_len(value: str) -> int:
+        rendered = json.dumps(value, ensure_ascii=True)
+        return len(rendered.encode()) - 2
+
+    if escaped_len(field) <= _UNKNOWN_NAME_ESCAPED_BYTES:
+        return field
+    mark = "..."
+    end = len(field)
+    while end > 0 and escaped_len(field[:end] + mark) > _UNKNOWN_NAME_ESCAPED_BYTES:
+        end -= 1
+    return field[:end] + mark if end else mark
 
 
 _PAIR_SCHEMA = {

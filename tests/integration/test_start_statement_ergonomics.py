@@ -175,6 +175,35 @@ def test_multiline_keeps_clauses_and_url_stays_visible(tmp_path: Path) -> None:
     asyncio.run(run())
 
 
+def test_long_unknown_field_name_stays_inside_the_error_budget(tmp_path: Path) -> None:
+    """A top-level name longer than the error budget is still rejected as unknown_field."""
+    name = "n" * (ROUTINE_ERROR_BYTES + 1)
+    arguments = {
+        "objective": "Explore invoices",
+        "scope": NORMAL["scope"],
+        name: "ignored",
+    }
+
+    async def run() -> None:
+        async with create_connected_server_and_client_session(
+            create_server(_config(tmp_path))
+        ) as client:
+            body = _body(await client.call_tool("start_exploration", arguments))
+
+        encoded = json.dumps(body, separators=(",", ":")).encode()
+        assert len(encoded) <= ROUTINE_ERROR_BYTES
+        assert name not in encoded.decode()
+        unknown = [
+            item for item in body["details"] if item["code"] == "unknown_field"
+        ]
+        assert unknown
+        assert unknown[0]["field"].startswith("nnn")
+        assert unknown[0]["field"].endswith("...")
+        assert body["state_changed"] is False
+
+    asyncio.run(run())
+
+
 def test_missing_clauses_are_put_back_not_deleted(tmp_path: Path) -> None:
     """Payload C: a permission-only line and six restrictions that are not in it."""
     clauses = [
