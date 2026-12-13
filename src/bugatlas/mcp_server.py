@@ -25,6 +25,7 @@ from .context import ALIASES, Query, SearchInputError, normalize
 from .diagnostics import (
     ROUTINE_ERROR_BYTES,
     ROUTINE_ERROR_EXAMPLES,
+    mechanical_diagnostic,
     tool_error_message,
     validation_diagnostic,
 )
@@ -97,8 +98,9 @@ ROUTINE_TOOLS = (
     "finish_exploration",
 )
 ROUTINE_INSTRUCTIONS = (
-    "BugAtlas guides authorized exploratory QA. start_exploration with the operator's "
-    "statement verbatim and every restriction declared; explore_next for candidates "
+    "BugAtlas guides authorized exploratory QA. start_exploration puts the operator "
+    "authorization in one scope.statement line with every permission and prohibition "
+    "kept and no URL; explore_next for candidates "
     "(planning registers nothing); record_outcomes after executing work in the browser; "
     "finish_exploration for gaps. Candidates are possibilities, not defects; verify each "
     "oracle. Evidence status is label association: BugAtlas never opens or inspects "
@@ -359,9 +361,72 @@ class BugAtlasMCP(FastMCP):
         expected = " or ".join(type_names) if type_names else "the declared type"
         return "; ".join((expected, *constraints))
 
+    def _unknown_argument_details(
+        self, name: str, unknown: list[str], known: list[str]
+    ) -> list[dict[str, str]]:
+        """Top-level fields FastMCP would ignore. They stay a mechanical error.
+
+        A sibling ``statement`` is not moved into ``scope``. The payload is rejected.
+        """
+        accepted = ", ".join(known)
+        details: list[dict[str, str]] = []
+        for field in unknown:
+            if name == "start_exploration" and field == "statement":
+                suggestion = (
+                    "statement belongs in scope.statement. "
+                    "Join the authorization into that one line and keep every permission and prohibition."
+                )
+                expected = "scope.statement"
+            else:
+                suggestion = f"Remove `{field}`. Accepted fields: {accepted}."
+                expected = f"one of {accepted}" if accepted else "the published fields"
+            details.append(
+                {
+                    "code": "unknown_field",
+                    "field": field,
+                    "reason": f"`{field}` is not a field of {name}.",
+                    "expected": expected,
+                    "suggestion": suggestion,
+                }
+            )
+        return details
+
     async def _call_tool_with_safe_errors(
         self, name: str, arguments: dict[str, object]
     ) -> Sequence[ContentBlock] | dict[str, object]:
+        tool = self._tool_manager.get_tool(name)
+        known = list((tool.parameters.get("properties") or {}) if tool else ())
+        unknown = [key for key in arguments if key not in set(known)] if tool else []
+        if unknown and tool is not None:
+            known_args = {
+                key: value for key, value in arguments.items() if key in set(known)
+            }
+            try:
+                tool.fn_metadata.arg_model.model_validate(known_args)
+            except ValidationError as error:
+                diagnostic = validation_diagnostic(
+                    error,
+                    tool=name,
+                    schema_lookup=lambda location: self._expected_input(name, location),
+                    max_bytes=(
+                        ROUTINE_ERROR_BYTES if name in self.compact_text_tools else None
+                    ),
+                    example=(
+                        ROUTINE_ERROR_EXAMPLES.get(name)
+                        if name in self.compact_text_tools
+                        else None
+                    ),
+                    leading=self._unknown_argument_details(name, unknown, known),
+                )
+            else:
+                diagnostic = mechanical_diagnostic(
+                    self._unknown_argument_details(name, unknown, known),
+                    tool=name,
+                    max_bytes=(
+                        ROUTINE_ERROR_BYTES if name in self.compact_text_tools else None
+                    ),
+                )
+            raise ToolError(tool_error_message(diagnostic)) from None
         try:
             compacted = self._compact_text(
                 name, await super().call_tool(name, arguments)
