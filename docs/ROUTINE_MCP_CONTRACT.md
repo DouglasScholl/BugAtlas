@@ -77,7 +77,11 @@ derives an idempotency key from the tool, the session and the payload.
     - a compound key, such as `edit_draft` for "edit" or `delete_user` for "delete";
     - the leading verb of a key, such as `purge_records` for "purge".
   - A prohibition that names an allowed component, condition or target is also a
-    conflict.
+    conflict. A shared head noun is not enough when each side has its own qualifier:
+    prohibiting the known-defects catalog does not prohibit the product catalog.
+    A shorter name with no qualifier of its own still conflicts ("the catalog"
+    against "product catalog"). `consultar` and `consulte` do not name an operation;
+    `consulta` still means `read`.
   - A prohibition that names an operation may name at most one allowed target, as
     the operation's object ("Do not delete invoices") or the clause's subject
     ("Invoices must not be deleted"). A target reached by another verb ("Never delete

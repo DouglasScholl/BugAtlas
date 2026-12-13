@@ -757,6 +757,164 @@ def test_post_merge_restriction_regressions(statement, targets, restriction, cod
     assert error.value.code == code
 
 
+def test_distinct_catalog_prohibition_is_not_the_allowed_catalog():
+    """A known-defects catalog is not the product catalog that shares that noun."""
+    result, _ = build_scope(
+        scope(
+            "Voce pode consultar o catalogo de produtos na busca. "
+            "Nao consulte o catalogo de defeitos conhecidos.",
+            [
+                {
+                    "label": "Storefront",
+                    "allow": [
+                        {
+                            "component": "catalogo de produtos",
+                            "operations": ["read", "search"],
+                        }
+                    ],
+                }
+            ],
+            [
+                {
+                    "text": "Nao consulte o catalogo de defeitos conhecidos",
+                    "excluded_targets": ["catalogo de defeitos conhecidos"],
+                }
+            ],
+        )
+    )
+    assert result.targets[0].components == ("catalogo_de_produtos",)
+    assert "read" in result.targets[0].operations
+    assert result.excluded_targets
+
+
+def test_unqualified_catalog_still_conflicts_with_the_product_catalog():
+    with pytest.raises(SessionError) as error:
+        build_scope(
+            scope(
+                "Voce pode ler o catalogo de produtos. Nao consulte o catalogo.",
+                [
+                    {
+                        "label": "Storefront",
+                        "allow": [
+                            {
+                                "component": "catalogo de produtos",
+                                "operations": ["read"],
+                            }
+                        ],
+                    }
+                ],
+                [
+                    {
+                        "text": "Nao consulte o catalogo",
+                        "excluded_targets": ["catalogo"],
+                    }
+                ],
+            )
+        )
+    assert error.value.code == "restriction_conflict"
+    assert "catalogo_de_produtos" in str(error.value)
+
+
+def test_prohibiting_the_allowed_catalog_still_conflicts():
+    with pytest.raises(SessionError) as error:
+        build_scope(
+            scope(
+                "Voce pode ler o catalogo de produtos. "
+                "Nao consulte o catalogo de produtos.",
+                [
+                    {
+                        "label": "Storefront",
+                        "allow": [
+                            {
+                                "component": "catalogo de produtos",
+                                "operations": ["read"],
+                            }
+                        ],
+                    }
+                ],
+                [
+                    {
+                        "text": "Nao consulte o catalogo de produtos",
+                        "excluded_targets": ["catalogo de produtos"],
+                    }
+                ],
+            )
+        )
+    assert error.value.code == "restriction_conflict"
+
+
+def test_consulta_still_conflicts_with_an_allowed_read():
+    with pytest.raises(SessionError) as error:
+        build_scope(
+            scope(
+                "Pode ler o catalogo de produtos. "
+                "Nao faca consulta ao catalogo de defeitos conhecidos.",
+                [
+                    {
+                        "label": "Storefront",
+                        "allow": [
+                            {
+                                "component": "catalogo de produtos",
+                                "operations": ["read"],
+                            }
+                        ],
+                    }
+                ],
+                [
+                    {
+                        "text": "Nao faca consulta ao catalogo de defeitos conhecidos",
+                        "excluded_targets": ["catalogo de defeitos conhecidos"],
+                    }
+                ],
+            )
+        )
+    assert error.value.code == "restriction_conflict"
+    assert "read" in str(error.value)
+
+
+def test_aliased_product_catalog_keeps_distinct_and_ambiguous_catalogs():
+    distinct, _ = build_scope(
+        scope(
+            "You may read the product catalog. "
+            "Do not consult the known defects catalog.",
+            [
+                {
+                    "label": "Storefront",
+                    "allow": [{"component": "product catalog", "operations": ["read"]}],
+                }
+            ],
+            [
+                {
+                    "text": "Do not consult the known defects catalog",
+                    "excluded_targets": ["known defects catalog"],
+                }
+            ],
+        )
+    )
+    assert distinct.targets[0].components == ("data_table",)
+    with pytest.raises(SessionError) as error:
+        build_scope(
+            scope(
+                "You may read the product catalog. Do not consult the catalog.",
+                [
+                    {
+                        "label": "Storefront",
+                        "allow": [
+                            {"component": "product catalog", "operations": ["read"]}
+                        ],
+                    }
+                ],
+                [
+                    {
+                        "text": "Do not consult the catalog",
+                        "excluded_targets": ["catalog"],
+                    }
+                ],
+            )
+        )
+    assert error.value.code == "restriction_conflict"
+
+
 def test_clause_initial_no_is_a_cue_in_mixed_statements():
     with pytest.raises(SessionError) as error:
         build_scope(scope("Test Casa de Papel drafts. No admin area.", [INVOICES]))

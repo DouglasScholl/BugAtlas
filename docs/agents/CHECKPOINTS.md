@@ -1,5 +1,13 @@
 # Checkpoints
 
+## TASK-056 — Routine catalog restriction
+
+- Base — `origin/main` at `4a9ac657493bffad7a0072dfb5f9b289f9713580`.
+- Branch — `orchestrator/bugatlas-catalog/qualified-catalog`.
+- Cause — shared stem `catalogo` made a known-defects prohibition conflict with the allowed product catalog. URL and environment-length rules were already enforced; the diagnostic and Skill did not state the field and the 100-character limit.
+- Validation — fictional fixtures; unit, diagnostic, skill-budget and routine STDIO checks. Original pilot payloads were not stored.
+- Next — independent review of the exact head. Do not merge. Leave PR #60 untouched.
+
 ## TASK-047 — Effectiveness and usability recovery
 
 - Base — verified current `origin/main` at `a404bcdb13cb3b28bd5866abf5a4981e7c596757`.

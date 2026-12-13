@@ -466,6 +466,14 @@ def build_scope(scope: Scope) -> tuple[SessionScope, tuple[str, ...]]:
         targets=frozenset(target.id for target in targets),
         components=frozenset(c for target in targets for c in target.components),
         conditions=frozenset(c for target in targets for c in target.conditions),
+        surface_labels=frozenset(
+            text
+            for item in scope.targets
+            for text in (
+                *(allow.component for allow in item.allow),
+                *item.conditions,
+            )
+        ),
     )
     result = assess(scope.statement, declarations, allowed, operation_map)
     if result.problem is not None:

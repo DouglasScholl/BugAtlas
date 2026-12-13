@@ -41,6 +41,7 @@ Use the [handoff template](../../templates/HANDOFF.md) to record a transfer. Kee
 | TASK-040 | [Telemetry consistency and measurement integrity](#task-040--telemetry-consistency-and-measurement-integrity) | `feat/imp-040-telemetry-consistency` | 2026-12-09 |
 | TASK-047 | [Effectiveness and usability recovery](#task-047--effectiveness-and-usability-recovery) | `feat/phase-09-7-effectiveness` ([PR #50](https://github.com/DouglasScholl/BugAtlas/pull/50)) | 2026-12-10 |
 | TASK-048 | [Frictionless installation and updates](#task-048--frictionless-installation-and-updates) | `claude/funny-dirac-p44bhe` | 2026-12-11 |
+| TASK-056 | [Routine catalog restriction](#task-056--routine-catalog-restriction) | `orchestrator/bugatlas-catalog/qualified-catalog` | 2026-12-13 |
 
 ## TASK-001 — Repository bootstrap
 
@@ -654,3 +655,10 @@ Use the [handoff template](../../templates/HANDOFF.md) to record a transfer. Kee
 - Git reference — branch `orchestrator/governance-docs/root` from `32d2bc6742b19055fe99c70520c8a31467bb379f`; the PR head SHA is in the PR.
 - Limits — no hosted checks exist; branch protection was not verified as configured. PR #60 untouched; ADR 0042 item 4 and R7 unchanged.
 - Next action — independent review of the exact head, then supervisor integration. Record the merge SHA in the next task's PR.
+
+## TASK-056 — Routine catalog restriction
+
+- Changes — a qualified catalog prohibition is no longer a conflict with a different catalog that shares the noun. An unqualified catalog name, a prohibition of the allowed catalog, and `consulta` (read) still conflict. URL diagnostics no longer tell the agent to move the address into `environment`. The environment length diagnostic states the 100-character maximum. The routine Skill states the same limit. Five tools and schema byte ceilings are unchanged.
+- Evidence — original request bodies were not in the pilot store or the Codex transcripts. Fictional fixtures cover the conflict, the negative cases, a URL in `environment` and in `statement`, and an over-long environment. Local checks are in the PR.
+- Limits — URL rejection and the 100-character environment limit stay. No pilot was run. PR #60 was not changed.
+- Next action — independent review of the exact head. Do not merge.
