@@ -915,6 +915,86 @@ def test_aliased_product_catalog_keeps_distinct_and_ambiguous_catalogs():
     assert error.value.code == "restriction_conflict"
 
 
+def test_coordinated_catalog_prohibition_still_conflicts():
+    """A second object does not turn an unqualified catalog into a different one."""
+    with pytest.raises(SessionError) as error:
+        build_scope(
+            scope(
+                "You may read the inventory catalog. Never touch catalogs or invoices.",
+                [
+                    {
+                        "label": "Storefront",
+                        "allow": [
+                            {
+                                "component": "inventory catalog",
+                                "operations": ["read"],
+                            }
+                        ],
+                    }
+                ],
+                [
+                    {
+                        "text": "Never touch catalogs or invoices",
+                        "excluded_targets": ["catalogs", "invoices"],
+                    }
+                ],
+            )
+        )
+    assert error.value.code == "restriction_conflict"
+    assert "inventory" in str(error.value)
+
+
+def test_comma_separated_catalog_prohibition_still_conflicts():
+    with pytest.raises(SessionError) as error:
+        build_scope(
+            scope(
+                "Pode ler o catalogo de produtos. Nao consulte catalogos, faturas.",
+                [
+                    {
+                        "label": "Storefront",
+                        "allow": [
+                            {
+                                "component": "catalogo de produtos",
+                                "operations": ["read"],
+                            }
+                        ],
+                    }
+                ],
+                [
+                    {
+                        "text": "Nao consulte catalogos, faturas",
+                        "excluded_targets": ["catalogos", "faturas"],
+                    }
+                ],
+            )
+        )
+    assert error.value.code == "restriction_conflict"
+    assert "catalogo_de_produtos" in str(error.value)
+
+
+def test_coordinated_distinct_objects_do_not_name_the_allowed_catalog():
+    result, _ = build_scope(
+        scope(
+            "You may read the product catalog. "
+            "Do not consult the known defects catalog or the invoice archive.",
+            [
+                {
+                    "label": "Storefront",
+                    "allow": [{"component": "product catalog", "operations": ["read"]}],
+                }
+            ],
+            [
+                {
+                    "text": "Do not consult the known defects catalog or the invoice archive",
+                    "excluded_targets": ["known defects catalog", "invoice archive"],
+                }
+            ],
+        )
+    )
+    assert result.targets[0].components == ("data_table",)
+    assert "read" in result.targets[0].operations
+
+
 def test_clause_initial_no_is_a_cue_in_mixed_statements():
     with pytest.raises(SessionError) as error:
         build_scope(scope("Test Casa de Papel drafts. No admin area.", [INVOICES]))

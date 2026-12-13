@@ -6,7 +6,8 @@
 - Branch — `orchestrator/bugatlas-catalog/qualified-catalog`.
 - Cause — shared stem `catalogo` made a known-defects prohibition conflict with the allowed product catalog. URL and environment-length rules were already enforced; the diagnostic and Skill did not state the field and the 100-character limit.
 - Validation — fictional fixtures; unit, diagnostic, skill-budget and routine STDIO checks. Original pilot payloads were not stored.
-- Next — independent review of the exact head. Do not merge. Leave PR #60 untouched.
+- Review — `c03ef7f9` was approved and a P1 remained: "catalogs or invoices" passed because the second object counted as a qualifier. Coordinated objects are matched separately.
+- Next — independent review of the corrected head. Do not merge. Leave PR #60 untouched.
 
 ## TASK-047 — Effectiveness and usability recovery
 

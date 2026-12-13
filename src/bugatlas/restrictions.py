@@ -726,6 +726,30 @@ def _content_stems(term: str) -> set[str]:
     }
 
 
+# A second object is not a qualifier of the first. "catalogs or invoices" and
+# "catalogs, invoices" each prohibit catalogs; "invoices" does not distinguish
+# that catalog from an allowed "inventory catalog".
+_OBJECT_SPLIT = re.compile(r"[,;]|\s+(?:and|or|nor|ou|e|nem)\s+", re.IGNORECASE)
+
+
+def _object_subjects(text: str) -> list[tuple[str, set[str]]]:
+    """Each coordinated object in a prohibition, with its identifying stems."""
+    generic = {stem(word) for word in _GENERIC}
+    found: list[tuple[str, set[str]]] = []
+    for raw in _OBJECT_SPLIT.split(text):
+        piece = raw.strip()
+        if not piece:
+            continue
+        subject = {
+            stemmed
+            for word in content_words(piece)
+            if (stemmed := stem(word)) not in generic
+        }
+        if subject:
+            found.append((piece, subject))
+    return found
+
+
 def _names_qualified_surface(text: str, term: str, subject: set[str]) -> bool:
     """Whether a prohibition names this surface, not a different qualified object.
 
@@ -842,7 +866,17 @@ def _check_prohibitive(
         added |= named - declared_operations
         return None
     subject = {stem(word) for word in content_words(phrase.text)} - generic
-    allowed_surfaces = _matched_surfaces(phrase.text, scope, subject)
+    pieces = _object_subjects(phrase.text) or [(phrase.text, subject)]
+    allowed: list[str] = []
+    seen_surfaces: set[str] = set()
+    for piece, piece_subject in pieces:
+        for term in _matched_surfaces(piece, scope, piece_subject):
+            key = fold(term.replace("_", " "))
+            if key in seen_surfaces:
+                continue
+            seen_surfaces.add(key)
+            allowed.append(term)
+    allowed_surfaces = sorted(allowed)
     if allowed_surfaces:
         return (
             "restriction_conflict",

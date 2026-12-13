@@ -80,7 +80,9 @@ derives an idempotency key from the tool, the session and the payload.
     conflict. A shared head noun is not enough when each side has its own qualifier:
     prohibiting the known-defects catalog does not prohibit the product catalog.
     A shorter name with no qualifier of its own still conflicts ("the catalog"
-    against "product catalog"). `consultar` and `consulte` do not name an operation;
+    against "product catalog"). Another object in the same clause is not a
+    qualifier: "catalogs or invoices" still conflicts with an allowed inventory
+    catalog. `consultar` and `consulte` do not name an operation;
     `consulta` still means `read`.
   - A prohibition that names an operation may name at most one allowed target, as
     the operation's object ("Do not delete invoices") or the clause's subject
