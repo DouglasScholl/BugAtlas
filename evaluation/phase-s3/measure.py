@@ -35,7 +35,7 @@ class Arm(b.Recorder):
         return result
 
 
-async def run(data, version):
+async def run(data, version, recorder=Arm):
     app = create_server(b.config(data, "routine" if version == 2 else "routine-3"))
     async with create_connected_server_and_client_session(app) as client:
         tools = (await client.list_tools()).tools
@@ -43,7 +43,7 @@ async def run(data, version):
             t.name: b.size(t.inputSchema) + len(t.description.encode()) for t in tools
         }
         assert set(inputs) == set(b.ROUTINE_TOOLS) and len(tools) == 5
-        rec = Arm(client, version)
+        rec = recorder(client, version)
         info = await rec.call("get_catalog_info", {})
         assert info["contract"] == f"routine-{version}"
         await b.representative_flow(rec)
@@ -53,7 +53,7 @@ async def run(data, version):
             for r in representative
             if r["tool"] in ("explore_next", "record_outcomes")
         ]
-        stress = Arm(client, version)
+        stress = recorder(client, version)
         large = wide()
         opened = await stress.call("start_exploration", large)
         sid = opened["session_id"]
@@ -90,7 +90,7 @@ async def run(data, version):
         )
         rows = []
         for start, _ in cases():
-            rec = Arm(client, version)
+            rec = recorder(client, version)
             await rec.call("get_catalog_info", {})
             opened = await rec.call("start_exploration", start)
             sid = opened["session_id"]

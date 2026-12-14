@@ -105,3 +105,14 @@ At the base SHA the in-memory MCP SDK with temporary stores and [R5 accounting](
 Use compact JSON with no whitespace and unescaped Unicode. Freeze fixtures, catalog, host, model, Skills, budgets and seeds across both arms except the contract adapter. Count retries, detail, pages and failed calls. Report paired successes separately from failures and runs blocked before MCP. Record calls and bytes to first offer and first outcome, static schemas, instructions, loaded references, domain payload, delivered text, escaped content array and envelope separately. Report provider tokens only if observed. Keep all [context ceilings](../CONTEXT_BUDGETS.md), including ordinary variable averages ≤1.5 calls and ≤3,500 B per executed investigation. Repeat the R5 seven-page stress case (9 calls, 19,287 B request plus text) and report any miss explicitly. Track executed investigations, evidence, coverage and ranked quality on the same fixtures so a shorter empty run cannot win.
 
 R6 remains blocked on real-agent acceptance. R7 remains suspended. Preserve #60 as a separate draft with its original attempts.
+
+## S4 runtime decision · TASK-062
+
+Explicit opt-in continues. Use `also_targets` for identical plans on named
+targets. Expanding the one template before canonical validation avoids a
+second permission model. Reject mixed templates. A focused read reuses
+`scope_offset` with `focus` and retains all global vetoes. Only the full
+document hashes to the manifest digest. Keep the full page reader for
+verification. The compact handshake identifies the contract, catalog and
+loaded source without claiming a checkout revision. See [S4 results](../../evaluation/phase-s4/README.md).
+No migration, default change or pilot is implied.

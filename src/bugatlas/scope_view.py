@@ -1,5 +1,7 @@
 """Read the saved, authoritative scope in small exact pages (``explore_next scope_offset``).
 
+A focused v3 read returns only one target and global limits. Its full_digest
+identifies the complete document and cannot be recomputed from the projection.
 The document contains charter, scope and (v3 only) planning_contract. The digest
 is the SHA-256 of its canonical JSON (omitting false ``discover_conditions``, see
 ``sessions.models.authorization_digest``). It is fixed for the session: there is no operation
@@ -106,9 +108,19 @@ def _lists(node: Any) -> Any:
 
 
 def page(
-    document: dict[str, Any], digest: str, offset: int, revision: int
+    document: dict[str, Any],
+    digest: str,
+    offset: int,
+    revision: int,
+    *,
+    target_id: str | None = None,
 ) -> dict[str, Any] | None:
     """The items from ``offset`` that fit one page, or ``None`` when offset is past the end."""
+    identity = (
+        {"full_digest": digest, "target_id": target_id}
+        if target_id
+        else {"digest": digest}
+    )
     every = items(document)
     total = len(every)
     if offset >= total:
@@ -116,7 +128,7 @@ def page(
     chosen: list[dict[str, Any]] = []
     for index in range(offset, total):
         trial = {
-            "digest": digest,
+            **identity,
             "at": offset,
             "of": total,
             "next": index + 1 if index + 1 < total else None,
@@ -128,7 +140,7 @@ def page(
         chosen.append(every[index])
     end = offset + len(chosen)
     return {
-        "digest": digest,
+        **identity,
         "at": offset,
         "of": total,
         "next": end if end < total else None,

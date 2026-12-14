@@ -41,6 +41,7 @@ from .hypothesis_models import (
 from .knowledge import CatalogValidationError
 from .knowledge.models import CombinationRule, DefectPattern, Heuristic, RuleID
 from .paths import installed_source_revision, knowledge_dir, writable_dir
+from .provenance import package_source
 from .response_budget import text_view, without_nulls
 from .retrieval import EntryNotFoundError, Match, Relation, Retrieval
 from .retrieval_index import IndexError, fingerprint
@@ -134,6 +135,17 @@ class ServerConfig(BaseModel):
         description="legacy: the v1 tools; routine: five v2 tools; full: v2 plus advanced tools; routine-3: isolated planning contract.",
     )
     offer_store: Path | None = None
+
+
+class PlanningCatalog(BaseModel):
+    version: str
+    tool_profile: str
+    contract: str
+    fingerprint: str
+    patterns: int
+    heuristics: int
+    source_revision: str
+    provenance: str
 
 
 class CatalogInfo(BaseModel):
@@ -435,7 +447,7 @@ class BugAtlasMCP(FastMCP):
                     or (
                         isinstance(value, str)
                         and (
-                            key in {"effort", "exclude", "plan"}
+                            key in {"effort", "exclude", "plan", "also_targets"}
                             or value.strip() == "null"
                             or any(ord(c) < 32 for c in value)
                         )
@@ -941,7 +953,23 @@ def create_server(config: ServerConfig) -> FastMCP:
                 reminder="Confirm applicability and use an appropriate oracle and reproducible evidence.",
             )
 
-    app.tool(annotations=READ_ONLY)(get_catalog_info)
+    def planning_catalog() -> PlanningCatalog:
+        """Check profile, contract, build and catalog before planning."""
+        origin, revision = package_source()
+        return PlanningCatalog(
+            version=release,
+            tool_profile=config.tool_profile,
+            contract="routine-3",
+            fingerprint=catalog_fingerprint,
+            patterns=len(engine.patterns),
+            heuristics=len(engine.heuristics),
+            source_revision=revision or "unavailable",
+            provenance=origin,
+        )
+
+    app.tool(name="get_catalog_info", annotations=READ_ONLY)(
+        planning_catalog if flat else get_catalog_info
+    )
 
     def require_planner() -> HeuristicEngine:
         if planner is None:
@@ -1069,6 +1097,12 @@ def create_server(config: ServerConfig) -> FastMCP:
             tool.description = f"{tool.description or ''}\n\n{TEXT_RULE}".strip()
         if routine:
             text = " ".join((tool.description or "").split())
+            if flat and tool.name == "explore_next":
+                text = (
+                    "Save observations and relations for ranked offers. Read detail separately. "
+                    "scope_offset pages scope read-only. Add focus for one target and global limits. "
+                    "full_digest identifies the whole scope."
+                )
             tool.description = (
                 text
                 if tool.name == "get_catalog_info"

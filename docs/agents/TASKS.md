@@ -61,7 +61,8 @@ Allocate sequential IDs such as `TASK-001` in coordination with task owners. Use
 | [TASK-058](#task-058--simplification-s1) | Simplification S1 | High | `DONE` | Codex | `docs/TASK-058-simplification-s1` | 2026-12-14 |
 | [TASK-059](#task-059--context-version) | S2a context version | High | `DONE` | Codex | `fix/s2a-context-version` | 2026-12-14 |
 | [TASK-060](#task-060--registration-capacity) | S2b registration capacity | High | `DONE` | Codex | `fix/s2b-registration-capacity` | 2026-12-14 |
-| [TASK-061](#task-061--routine-3) | S3 opt-in routine-3 | High | `REVIEW` | Codex | `feat/s3-routine-3` | 2026-12-14 |
+| [TASK-061](#task-061--routine-3) | S3 opt-in routine-3 | High | `DONE` | Codex | `feat/s3-routine-3` | 2026-12-14 |
+| [TASK-062](#task-062--progressive-discovery) | S4 server and measurements | High | `REVIEW` | Codex | `feat/s4-progressive` | 2026-12-14 |
 
 ## TASK-001 — Repository bootstrap
 
@@ -872,3 +873,14 @@ S2b · 2026-12-14 · Codex · `fix/s2b-registration-capacity` · REVIEW. Share p
 S3 · 2026-12-14 · Codex · `feat/s3-routine-3`. Opt-in five-tool planning adapter, isolated storage, paired fictional evidence and regression checks against #70. Preserve legacy default and routine-2. No pilot or default migration.
 
 - REVIEW · [Contract](../ROUTINE_MCP_CONTRACT.md#start-with-routine-3-opt-in) and [paired evidence](../../evaluation/phase-s3/README.md). Baseline 735 tests. Five tools, six required keys, depth two, 1,724 / 7,886 B. Thirty equivalent scopes and thirty negative server controls. Record integration and exact review reference in the next task after merge.
+
+TASK-061 integrated in [#71](https://github.com/DouglasScholl/BugAtlas/pull/71) at `971a4d1cd1812218794e3395d88a80a519ffd09e`. Reviewed head `abea01deb864a92a2d94ad845582ff37c15f6222` ([internal /root/review_s3](https://github.com/DouglasScholl/BugAtlas/pull/71#issuecomment-7707218245)). 746 tests passed.
+
+## TASK-062 — Progressive discovery
+
+2026-12-14 · Codex · `feat/s4-progressive` · S4 server in review. See
+[measurements](../../evaluation/phase-s4/README.md) and
+[contract](../ROUTINE_MCP_CONTRACT.md#start-with-routine-3-opt-in).
+Next, pair the optional adapter and managed profile, validate edited Skills,
+restart, mismatches and rollback, then run the full suite. Legacy remains
+default. R6 blocked, R7 suspended. Keep #60 draft and preserve its evidence.
