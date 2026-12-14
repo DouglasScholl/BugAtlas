@@ -249,17 +249,14 @@ def accounting(events: list[dict[str, Any]]) -> dict[str, Any]:
         if e.get("type") == "item.completed"
         and (e.get("item") or {}).get("type") == "mcp_tool_call"
     ]
-    rejected = [
-        c["tool"]
-        for c in calls
-        if c.get("error") or '\\"error\\"' in json.dumps(c.get("result") or {})[:200]
-    ]
+    rejected = [c["tool"] for c in calls if not base.gate.mcp_ok(c)]
     usage = next(
         (e.get("usage") for e in reversed(events) if e.get("type") == "turn.completed"),
         {},
     )
     return {
         "mcp_calls": len(calls),
+        "playwright_calls": base.gate.playwright_calls(events),
         "rejected_calls": rejected,
         "result_bytes": sum(len(json.dumps(c.get("result") or {})) for c in calls),
         "tokens": usage,
@@ -419,7 +416,7 @@ def main() -> int:
             text=True,
             encoding="utf-8",
             errors="replace",
-            timeout=args.timeout,
+            timeout=min(args.timeout, 600),
             cwd=project,
             env=env,
             stdin=subprocess.DEVNULL,

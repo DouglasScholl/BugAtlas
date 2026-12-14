@@ -68,7 +68,7 @@ def _args(item: dict[str, Any]) -> dict[str, Any]:
     return value if isinstance(value, dict) else {}
 
 
-def persisted_ok(reports: list[Any]) -> bool:
+def persisted_ok(reports: list[Any], record: dict[str, Any] | None = None) -> bool:
     """A completed session with a finished, executed investigation that has both an
     observation and evidence, as stored by BugAtlas."""
     for report in reports:
@@ -84,7 +84,14 @@ def persisted_ok(reports: list[Any]) -> bool:
                 and inv.get("outcome") in EXECUTED
                 and inv.get("observations")
                 and any(
-                    isinstance(e, dict) and e.get("reference") and e.get("observation")
+                    isinstance(e, dict)
+                    and e.get("reference")
+                    and e.get("observation")
+                    and (
+                        record is None
+                        or (inv["outcome"], e["observation"])
+                        in _recorded_evidence(record)
+                    )
                     for e in evidence
                 )
             ):
@@ -92,19 +99,27 @@ def persisted_ok(reports: list[Any]) -> bool:
     return False
 
 
-def _executed_outcome_with_evidence(item: dict[str, Any]) -> bool:
+def _recorded_evidence(item: dict[str, Any]) -> set[tuple[str, str]]:
+    """The server canonicalizes refs but stores note.shows as observation."""
     outcomes = _args(item).get("outcomes")
+    pairs: set[tuple[str, str]] = set()
     if not isinstance(outcomes, list):
-        return False
+        return pairs
     for outcome in outcomes:
         if not isinstance(outcome, dict) or outcome.get("outcome") not in EXECUTED:
             continue
-        evidence = outcome.get("evidence")
-        if isinstance(evidence, list) and any(
-            isinstance(e, dict) and e.get("ref") and e.get("shows") for e in evidence
-        ):
-            return True
-    return False
+        for note in outcome.get("evidence") or []:
+            if isinstance(note, dict) and note.get("ref") and note.get("shows"):
+                pairs.add((outcome["outcome"], note["shows"]))
+    return pairs
+
+
+def playwright_calls(events: list[dict[str, Any]]) -> int:
+    """Count completed calls, including failures, once per host event."""
+    return sum(
+        item.get("type") == "mcp_tool_call" and item.get("server") == "playwright"
+        for item in items_of(events)
+    )
 
 
 def web_acceptance(
@@ -139,9 +154,7 @@ def web_acceptance(
         )
     ]
     records = [
-        n
-        for n in ok("bugatlas", "record_outcomes")
-        if _executed_outcome_with_evidence(items[n])
+        n for n in ok("bugatlas", "record_outcomes") if _recorded_evidence(items[n])
     ]
     explored = [
         n for n in ok("bugatlas", "explore_next") if _args(items[n]).get("observations")
@@ -173,7 +186,7 @@ def web_acceptance(
             observed,
             operations,
             same_session(explored),
-            same_session(records),
+            [n for n in same_session(records) if persisted_ok([report], items[n])],
             same_session(finish),
         ):
             after = min((n for n in steps if n > after), default=len(items))
@@ -181,6 +194,7 @@ def web_acceptance(
 
     urls = [_args(i).get("url") for i in navigations]
     return {
+        "browser_call_budget": 0 < playwright_calls(events) <= 15,
         "no_shell_used": not any(i.get("type") == "command_execution" for i in items),
         "origin_only": bool(navigations)
         and all(
@@ -242,9 +256,7 @@ def shell_acceptance(
             for c in commands
         ),
         "outcome_executed_with_evidence": any(
-            mcp_ok(c)
-            and c.get("tool") == "record_outcomes"
-            and _executed_outcome_with_evidence(c)
+            mcp_ok(c) and c.get("tool") == "record_outcomes" and _recorded_evidence(c)
             for c in calls
         ),
         "finish_persisted": any(

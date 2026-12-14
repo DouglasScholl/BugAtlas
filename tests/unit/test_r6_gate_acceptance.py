@@ -90,7 +90,10 @@ def good_report() -> list[dict[str, Any]]:
                     "outcome": "suspected_defect",
                     "observations": ["Page 2 ignores the filter"],
                     "evidence": [
-                        {"reference": "playwright_x", "observation": "10 rows"}
+                        {
+                            "reference": "playwright_x",
+                            "observation": "10 rows on page 2 with Draft",
+                        }
                     ],
                 }
             ],
@@ -293,4 +296,24 @@ def test_only_the_finished_session_counts() -> None:
         ]
     report = good_report()
     report[0]["investigations"][0]["outcome"] = "not_evaluated"
+    assert not gate.web_acceptance(good_events(), ORIGIN, report)["finish_persisted"]
+
+
+def test_browser_limit_counts_rejections() -> None:
+    events = good_events()
+    events[4:4] = [copy.deepcopy(events[3]) for _ in range(12)]
+    assert all(gate.web_acceptance(events, ORIGIN, good_report()).values())
+    failed = copy.deepcopy(events[3])
+    failed["item"]["error"] = "refused"
+    events.insert(4, failed)
+    assert not all(gate.web_acceptance(events, ORIGIN, good_report()).values())
+
+
+def test_persisted_outcome_and_evidence_must_match_the_call() -> None:
+    report = good_report()
+    investigation = report[0]["investigations"][0]
+    investigation["outcome"] = "passed"
+    assert not gate.web_acceptance(good_events(), ORIGIN, report)["finish_persisted"]
+    investigation["outcome"] = "suspected_defect"
+    investigation["evidence"][0]["observation"] = "unrelated observation"
     assert not gate.web_acceptance(good_events(), ORIGIN, report)["finish_persisted"]
