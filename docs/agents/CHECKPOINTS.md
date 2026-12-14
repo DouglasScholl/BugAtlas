@@ -734,3 +734,10 @@ GitHub review on `b155bc5` identified inaccessible v3 CLI report/export.
 Reproduced `invalid_store` with an explicit store, enabled those two existing
 readers for that case and corrected v3 finish guidance. Eleven targeted tests
 passed including refusal of CLI import. Updated the measured finish response.
+
+## TASK-062 · S4 runtime
+
+Reproduced S3 JSON on 971a4d1. The v3 compact repeat replays the expanded
+plan. Focused reads retain global vetoes. The 30 scripted journeys reached
+1,953.5 B median. The seven-page stress remains outside average budgets.
+[Evidence and remaining work](../../evaluation/phase-s4/README.md).

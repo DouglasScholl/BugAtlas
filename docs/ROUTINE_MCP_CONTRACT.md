@@ -63,6 +63,10 @@ from the plan. Keep v2 where the original statement or lexical checks are requir
 - Supply one row per target and component, up to eight targets and sixteen
   components each. Use catalog keys or explicit aliases. List only the
   operations allowed on that component. Omit a pair to deny it locally.
+- For identical limits only, add `"also_targets":["Orders","Bookings"]` to
+  a one-target create. This repeats **every** pair, condition and discovery
+  flag on each named target. Global vetoes apply everywhere. Supply explicit
+  rows instead when any limit differs. Never infer common grants.
 - Repeat the same optional `conditions`, `discover_components` and
   `discover_conditions` for every row of a target. Discovery defaults off.
   Newly observed components gain no operations. A condition veto still applies
@@ -80,6 +84,20 @@ from the plan. Keep v2 where the original statement or lexical checks are requir
 - Save observations and relations with `explore_next`. Its `exclude` filters
   candidate IDs only. Outcomes, revisions, offer history and finish use the
   same engine as v2. See the shared sections below.
+
+For a large partial start, expect one example target at most. Never infer
+permission from a summary. Keep the exact plan and digest together. For a
+specific target, send `session_id`, `scope_offset: 0` and `focus` with the
+label or ID. Repeat the same focus with each returned offset until no next
+page remains. This read returns that target, its seeds and all global limits.
+Check `target_id` and `full_digest` on every page. Only the unfocused read
+reconstructs the whole document and can verify its digest. If the saved plan
+or provenance is uncertain, recover the full scope before proceeding.
+
+The v3 catalog returns profile, contract, version, counts, fingerprint,
+`provenance` and `source_revision`. Only a verified packaged installation
+reports a SHA. Editable, modified or unknown sources report `unavailable`.
+See [scope and limits of the check](../evaluation/phase-s4/README.md#provenance).
 
 The default data directory has a separate `routine-3/sessions.sqlite3` and
 adjacent `offers-routine-3.sqlite3`. If overriding `--session-store` or
@@ -365,7 +383,7 @@ label association only. The limits, the response columns and the results are in
 shortlist); otherwise `authorization.partial` is true with the digest and `counts`, and
 `allowed`, the excluded lists, `discovery` and `restrictions` are absent: unlisted is neither
 permitted nor denied. `explore_next` with `scope_offset` (only `session_id` besides it) pages the
-saved `{charter, scope}` document read-only; see [CONTEXT_BUDGETS](CONTEXT_BUDGETS.md) for the
+saved document read-only (charter, scope and v3 planning marker when present); see [CONTEXT_BUDGETS](CONTEXT_BUDGETS.md) for the
 item format, the digest it hashes to and the measurements. Validation errors may include a synthetic corrected `example` when space permits. Under the 950-byte diagnostic limit, distinct codes and field paths take priority over repeated causes and explanatory prose. In
 `full`, `get_session_checkpoint` is bounded to 8,000 B: lists are cut and declared in `omitted`
 (count and up to 12 IDs), `more` and `truncated`; authorization data is never cut. If the scope
