@@ -14,7 +14,8 @@ from typing import Literal
 from .context import ALIASES, Facets, Kind
 from .knowledge import Catalog
 from .knowledge.models import DefectPattern, Heuristic
-from .sessions.store import is_session_database
+from .sessions import offers
+from .sessions.store import has_database_id, is_session_database
 
 FORMAT = "1"
 Entry = DefectPattern | Heuristic
@@ -148,13 +149,21 @@ def inspect_index(path: Path, catalog: Catalog) -> IndexStatus:
         )
 
 
+def _guard_index_path(path: Path) -> None:
+    if is_session_database(path):
+        raise IndexError(
+            "Choose a knowledge index path separate from the session database."
+        )
+    if has_database_id(path, offers.APPLICATION_ID, offers.ROUTINE3_ID):
+        raise IndexError(
+            "Choose a knowledge index path separate from the offer database."
+        )
+
+
 def make_index(path: Path, catalog: Catalog) -> IndexStatus:
     temp: Path | None = None
     try:
-        if is_session_database(path):
-            raise IndexError(
-                "Choose a knowledge index path separate from the session database."
-            )
+        _guard_index_path(path)
         path.parent.mkdir(parents=True, exist_ok=True)
         with tempfile.NamedTemporaryFile(dir=path.parent, delete=False) as stream:
             temp = Path(stream.name)
@@ -226,10 +235,7 @@ def make_index(path: Path, catalog: Catalog) -> IndexStatus:
         status = inspect_index(temp, catalog)
         if status.state != "valid":
             raise IndexError(status.reason)
-        if is_session_database(path):
-            raise IndexError(
-                "Choose a knowledge index path separate from the session database."
-            )
+        _guard_index_path(path)
         os.replace(temp, path)
         return IndexStatus("valid", path, status.reason, status.entry_count)
     except (sqlite3.Error, OSError) as error:

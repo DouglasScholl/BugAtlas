@@ -96,7 +96,7 @@ def test_paired_scopes_and_rejections(tmp_path):
                         )
                     scope = SessionScope.model_validate(header["scope"])
                     assert started["authorization"]["digest"] == authorization_digest(
-                        header["charter"], scope
+                        header["charter"], scope, header.get("planning_contract")
                     )
                     snapshots.append(
                         scope.model_dump(exclude={"narrative_resolution", "exclusions"})
@@ -117,6 +117,14 @@ def test_paired_scopes_and_rejections(tmp_path):
                 diagnostic = await rejected(v3, **invalid)
                 assert "scope.statement" not in json.dumps(diagnostic)
                 assert "restrictions" not in diagnostic.get("example", {})
+            for typo in ("read-", "read_"):
+                await rejected(
+                    v3,
+                    **{
+                        **MINIMAL,
+                        "plan": [{**MINIMAL["plan"][0], "operations": [typo]}],
+                    },
+                )
             await rejected(v3, **original)
             await rejected(v2, **flat)
             assert before == state(new.session_store)
@@ -322,6 +330,10 @@ def test_store_identity_and_manifest(tmp_path):
     old = SessionService(tmp_path / "v2.db", "a" * 64)
     with pytest.raises(SessionError):
         old.import_bundle(original)
+    stripped = json.loads(original)
+    del stripped["session"]["planning_contract"]
+    with pytest.raises(SessionError):
+        old.import_bundle(json.dumps(stripped).encode())
     assert (
         svc.report(sid).checkpoint.authorization_manifest.digest
         == created["authorization"]["digest"]
@@ -337,3 +349,14 @@ def test_store_identity_and_manifest(tmp_path):
         db.execute("UPDATE sessions SET document=?", (json.dumps(doc),))
     with pytest.raises(SessionError):
         svc.snapshot(sid)
+
+
+@pytest.mark.parametrize("routine3", [False, True])
+def test_index_cannot_replace_offer_history(tmp_path, routine3):
+    c = config(tmp_path)
+    history = tmp_path / "history.sqlite3"
+    OfferStore(history, routine3=routine3)
+    before = history.read_bytes()
+    with pytest.raises(RuntimeError, match="offer"):
+        create_server(c.model_copy(update={"index": history}))
+    assert history.read_bytes() == before

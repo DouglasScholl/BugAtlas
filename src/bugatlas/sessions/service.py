@@ -626,7 +626,9 @@ class SessionService:
                 return previous
             now = self.clock()
             manifest = AuthorizationManifest(
-                digest=authorization_digest(data.charter, data.scope),
+                digest=authorization_digest(
+                    data.charter, data.scope, "routine-3" if self.routine3 else None
+                ),
                 narrative_status=(
                     "resolved_by_request"
                     if data.scope.narrative_resolution is not None

@@ -123,15 +123,20 @@ class SessionError(ValueError):
 
 
 def is_session_database(path: Path) -> bool:
+    return has_database_id(path, APPLICATION_ID, ROUTINE3_ID)
+
+
+def has_database_id(path: Path, *ids: int) -> bool:
     """Identify the durable store without executing SQL or modifying the file."""
     try:
         with path.open("rb") as stream:
             header = stream.read(72)
     except FileNotFoundError:
         return False
-    return header.startswith(b"SQLite format 3\0") and int.from_bytes(
-        header[68:72], "big"
-    ) in {APPLICATION_ID, ROUTINE3_ID}
+    return (
+        header.startswith(b"SQLite format 3\0")
+        and int.from_bytes(header[68:72], "big") in ids
+    )
 
 
 def default_store() -> Path:

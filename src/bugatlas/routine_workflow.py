@@ -10,7 +10,6 @@ from __future__ import annotations
 
 import hashlib
 import json
-import re
 import sqlite3
 from collections.abc import Callable, Iterator
 from contextlib import contextmanager, nullcontext
@@ -24,7 +23,7 @@ from pydantic import Field, ValidationError
 
 from . import recommendation
 from .adaptive_planning import _adapt_candidate
-from .context import slug
+from .context import ALIASES, slug
 from .diagnostics import rejection_class, routine_diagnostic, tool_error_message
 from .exploration_workflow import (
     WRITE,
@@ -92,6 +91,7 @@ from .sessions.models import (
     StatusChange,
     Surface,
     Target,
+    authorization_document,
     canonical_evidence_handle,
     scope_authorization_conflicts,
 )
@@ -469,11 +469,9 @@ def planning_scope(
     def term(
         raw: str, vocabulary: dict[str, str], dimension: str, *, veto: bool = False
     ) -> str:
-        key = canonical_term(raw, dimension)
-        if (
-            not re.fullmatch(r"[a-z][a-z0-9_]{0,63}", slug(raw))
-            or key not in vocabulary
-        ):
+        name = slug(raw)
+        key = ALIASES.get(dimension, {}).get(name, name)
+        if key not in vocabulary:
             raise SessionError(
                 "invalid_scope",
                 f"Use a known {dimension} key or explicit alias.",
@@ -1364,10 +1362,9 @@ def register_routine_tools(
                 held = sessions.snapshot(session_id).session
                 manifest = held.authorization_manifest
                 shown = scope_page(
-                    {
-                        "charter": held.charter,
-                        "scope": held.scope.model_dump(mode="json"),
-                    },
+                    authorization_document(
+                        held.charter, held.scope, held.planning_contract
+                    ),
                     manifest.digest if manifest else "missing",
                     scope_offset,
                     held.revision,
