@@ -389,3 +389,76 @@ def test_explicit_cli_report_and_export_preserve_v3_store(tmp_path, capsys):
     assert main([*command, "import", "--file", str(output)]) == 1
     assert "invalid_store" in capsys.readouterr().err
     assert state(c.session_store) == before
+
+
+def test_explicit_repetition_and_focused_read(tmp_path):
+    from bugatlas.scope_view import rebuild
+
+    async def exercise():
+        c = config(tmp_path)
+        async with create_connected_server_and_client_session(
+            create_server(c)
+        ) as client:
+            info = await invoke(client, "get_catalog_info")
+            assert info["contract"] == info["tool_profile"] == "routine-3"
+            assert info["provenance"] in {"packaged", "editable", "modified", "unknown"}
+            original = pair(wide())[1]
+            labels = [r["target"] for r in original["plan"][::10]]
+            compact = {
+                **original,
+                "plan": original["plan"][:10],
+                "also_targets": labels[1:],
+            }
+            full = await invoke(client, "start_exploration", **original)
+            small = await invoke(client, "start_exploration", **compact)
+            assert (
+                small["replayed"]
+                and full["authorization"]["digest"] == small["authorization"]["digest"]
+            )
+            sid = small["session_id"]
+            assert sid == full["session_id"]
+            before = state(c.session_store), state(c.offer_store)
+            args = {"session_id": sid, "scope_offset": 0, "focus": labels[-1]}
+            parts = []
+            while args["scope_offset"] is not None:
+                result = await invoke(client, "explore_next", **args)
+                view = result["scope_view"]
+                assert view["full_digest"] == full["authorization"]["digest"]
+                assert "digest" not in view
+                parts.extend(view["items"])
+                args["scope_offset"] = view.get("next")
+            saved = (
+                SessionService(c.session_store, "a" * 64, routine3=True)
+                .snapshot(sid)
+                .session.scope.model_dump(mode="json")
+            )
+            saved["targets"] = saved["targets"][-1:]
+            assert rebuild(parts)["scope"] == saved
+            assert saved["excluded_operations"] == ["delete"]
+            for bad in (
+                [],
+                ["*"],
+                [labels[0]],
+                [labels[0].upper()],
+                labels,
+                ["X", "X"],
+                '["Extra"]',
+            ):
+                await rejected(client, **{**compact, "also_targets": bad})
+            await rejected(client, **{**original, "also_targets": ["Extra"]})
+            await rejected(client, **{**compact, "exclude": {"targets": [labels[-1]]}})
+            await rejected(client, session_id=sid, also_targets=["Extra"])
+            await rejected(
+                client, "explore_next", session_id=sid, scope_offset=0, focus="Missing"
+            )
+            await rejected(
+                client,
+                "explore_next",
+                session_id=sid,
+                scope_offset=0,
+                focus=labels[0],
+                observations=["Note"],
+            )
+            assert before == (state(c.session_store), state(c.offer_store))
+
+    asyncio.run(exercise())
