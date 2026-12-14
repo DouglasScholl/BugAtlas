@@ -101,7 +101,8 @@ Both routine profiles require a managed Codex entry. Restart the host after
 each switch. Other clients need matching server arguments. A locally edited
 adapter can prevent verified v3 activation. Keep edits and reconcile them
 before retrying. Managed v3 switches refuse custom session, offer or profile
-environment overrides and explicit store arguments. For manual setups follow
+environment overrides and explicit store arguments. Spell out profile flags.
+Choose the profile explicitly if the existing entry already enables a routine server. For manual setups follow
 the [separate path procedure](ROUTINE_MCP_CONTRACT.md#start-with-routine-3-opt-in).
 
 Before downgrading, finish or export v3 work with its matching CLI. Switch

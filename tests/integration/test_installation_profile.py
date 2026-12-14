@@ -386,3 +386,34 @@ def test_probe_rejects_wrong_handshake(monkeypatch, tmp_path):
     tools["start_exploration"].parameters = {"properties": {"plan": {}}}
     with pytest.raises(SystemExit, match="incompatible start"):
         runpy.run_path(str(script))
+
+
+def test_unpaired_profile_and_abbreviated_overrides_are_rejected(tmp_path, monkeypatch):
+    config = tmp_path / "fixture.toml"
+    monkeypatch.setattr(system, "codex_config_path", lambda: config)
+    python = Path(sys.executable)
+    for profile, args in (
+        ("routine-3", ["--session-st", "v2.db"]),
+        ("routine-3", ["--offer-st=v2.db"]),
+        ("legacy", ["--tool-prof=routine-3"]),
+        (None, ["--tool-profile=routine-3"]),
+        (None, ["--tool-profile=legacy", "--tool-profile=routine-3"]),
+    ):
+        entry = codex_config.desired_entry(python, None, None)
+        entry["args"].extend(args)
+        source = codex_config.apply(OTHER, entry)
+        config.write_text(source)
+        with pytest.raises(lifecycle.LifecycleError):
+            lifecycle.plan_codex(
+                lifecycle.Plan("test"), options(tmp_path), None, python, profile
+            )
+        assert config.read_text() == source
+    config.write_text("invalid [")
+    with pytest.raises(lifecycle.LifecycleError, match="paired"):
+        lifecycle.plan_codex(
+            lifecycle.Plan("test"),
+            lifecycle.Options(root=tmp_path, codex="no"),
+            None,
+            python,
+            "routine-3",
+        )
