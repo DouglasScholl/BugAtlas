@@ -462,3 +462,97 @@ def test_explicit_repetition_and_focused_read(tmp_path):
             assert before == (state(c.session_store), state(c.offer_store))
 
     asyncio.run(exercise())
+
+
+def test_skill_example_and_default_store_rollback(tmp_path, monkeypatch):
+    """Restart each profile on its own data. A refused action remains blocked."""
+    from markdown_it import MarkdownIt
+
+    from bugatlas.sessions.models import canonical_evidence_handle
+
+    monkeypatch.setenv("BUGATLAS_DATA_DIR", str(tmp_path))
+    monkeypatch.delenv("BUGATLAS_SESSION_STORE", raising=False)
+    body = (ROOT / "skills/bugatlas-routine/SKILL.md").read_text()
+    (example,) = [
+        json.loads(t.content)
+        for t in MarkdownIt().parse(body)
+        if t.info == "json start_exploration"
+    ]
+    assert example == {
+        **MINIMAL,
+        "objective": "Check draft filtering",
+        "exclude": {"operations": ["delete"]},
+    }
+
+    def server(profile):
+        return create_connected_server_and_client_session(
+            create_server(
+                ServerConfig(
+                    root=ROOT / "knowledge",
+                    index=tmp_path / "index.db",
+                    telemetry_store=tmp_path / "t.db",
+                    tool_profile=profile,
+                )
+            )
+        )
+
+    async def exercise():
+        async with server("routine") as v2:
+            old = await invoke(v2, "start_exploration", **next(cases())[0])
+        prior = state(tmp_path / "sessions.sqlite3")
+        async with server("routine-3") as client:
+            tools = {t.name: t for t in (await client.list_tools()).tools}
+            Draft202012Validator(tools["start_exploration"].inputSchema).validate(
+                example
+            )
+            start = await invoke(client, "start_exploration", **example)
+            sid = start["session_id"]
+            offered = await invoke(
+                client,
+                "explore_next",
+                session_id=sid,
+                observations=[observation("Invoices")],
+            )
+            candidate = offered["candidates"][0]["id"]
+        assert prior == state(tmp_path / "sessions.sqlite3")
+        v3 = tmp_path / "routine-3"
+        saved = state(v3 / "sessions.sqlite3"), state(v3 / "offers-routine-3.sqlite3")
+        async with server("routine") as v2:
+            await rejected(v2, session_id=sid)
+            assert (
+                await invoke(v2, "start_exploration", session_id=old["session_id"])
+            )["revision"] == old["revision"]
+        assert saved == (
+            state(v3 / "sessions.sqlite3"),
+            state(v3 / "offers-routine-3.sqlite3"),
+        )
+        async with server("routine-3") as client:
+            await invoke(
+                client,
+                "start_exploration",
+                session_id=sid,
+                authorization_digest=start["authorization"]["digest"],
+            )
+            blocked = {
+                "candidate": candidate,
+                "outcome": "blocked",
+                "summary": "No action executed",
+                "blocked_reason": "Fictional host refused interaction",
+            }
+            await invoke(client, "record_outcomes", session_id=sid, outcomes=[blocked])
+            done = await invoke(client, "finish_exploration", session_id=sid)
+            assert (
+                done["blocked"] == 1
+                and done["executed"] == 0
+                and done["gaps"]["blocked"]
+            )
+        async with server("routine-3") as client:
+            again = await invoke(client, "finish_exploration", session_id=sid)
+            assert again["gaps"] == done["gaps"]
+            assert again["evidence"] == done["evidence"]
+            svc = SessionService(v3 / "sessions.sqlite3", "a" * 64, routine3=True)
+            assert canonical_evidence_handle(sid, "draft.png").encode() in svc.export(
+                sid
+            )
+
+    asyncio.run(exercise())

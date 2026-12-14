@@ -19,7 +19,11 @@ LEGACY_SKILLS = (
     "exploratory-testing",
 )
 ROUTINE_SKILLS = ("bugatlas-routine", "qa-exploration")
-PROFILES = {"legacy": LEGACY_SKILLS, "routine": ROUTINE_SKILLS}
+PROFILES = {
+    "legacy": LEGACY_SKILLS,
+    "routine": ROUTINE_SKILLS,
+    "routine-3": ROUTINE_SKILLS,
+}
 DEFAULT_PROFILE = "legacy"
 REQUIRED_FILES = {
     "exploratory-testing": (

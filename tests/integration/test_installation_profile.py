@@ -297,3 +297,92 @@ def test_skill_plan_distinguishes_repair_from_preserved_edits(env) -> None:
     lifecycle.plan_skills(plan, options(root), python, skills, "legacy")
     assert plan.skills_actions.count("preserve") == 1
     assert plan.skills_actions.count("current") == len(PROFILES["legacy"]) - 1
+
+
+def test_v3_switch_and_coordinated_rollback(env, monkeypatch):
+    import argparse
+
+    from bugatlas.installation.cli import add_lifecycle_commands
+
+    root, skills, config = env
+    data = root / "lab-data"
+    monkeypatch.setenv("BUGATLAS_DATA_DIR", str(data))
+    parser = argparse.ArgumentParser()
+    add_lifecycle_commands(parser.add_subparsers())
+    assert (
+        parser.parse_args(
+            ["install", "--bundle", "lab", "--tool-profile", "routine-3"]
+        ).tool_profile
+        == "routine-3"
+    )
+    selected = parser.parse_args(["profile", "set", "routine-3"]).name
+    assert lifecycle.set_profile(options(root), "routine") == 0
+    assert lifecycle.set_profile(options(root), selected) == 0
+    assert names(skills) == set(PROFILES[selected])
+    assert entry_args(config)[-2:] == ["--tool-profile", selected]
+    assert lifecycle.read_state(root)["tool_profile"] == selected
+    assert "also_targets" in (skills / "bugatlas-routine/SKILL.md").read_text()
+    assert lifecycle.session_store(
+        Path(sys.executable), {"args": entry_args(config)}
+    ) == str(data / "routine-3/sessions.sqlite3")
+    note = skills / "qa-exploration" / "SKILL.md"
+    note.write_text(note.read_text() + "\nFictional local note\n")
+    assert lifecycle.set_profile(options(root), "routine") == 0
+    assert entry_args(config)[-2:] == ["--tool-profile", "routine"]
+    assert lifecycle.session_store(
+        Path(sys.executable), {"args": entry_args(config)}
+    ) == str(data / "sessions.sqlite3")
+    assert "Fictional local note" in note.read_text()
+    assert lifecycle.set_profile(options(root), "legacy") == 0
+    assert "--tool-profile" not in entry_args(config)
+    assert "Fictional local note" in note.read_text()
+    assert set(PROFILES["legacy"]) <= names(skills)
+
+
+def test_v3_refuses_mixed_store_or_edited_adapter(env, monkeypatch):
+    root, skills, config = env
+    assert lifecycle.set_profile(options(root), "routine") == 0
+    adapter = skills / "bugatlas-routine" / "SKILL.md"
+    adapter.write_text("Fictional local adapter")
+
+    def snapshot():
+        return tree(skills), config.read_bytes(), (root / lifecycle.STATE).read_bytes()
+
+    before = snapshot()
+    with monkeypatch.context() as patch:
+        patch.setenv("BUGATLAS_OFFER_STORE", str(root / "v2.db"))
+        with pytest.raises(lifecycle.LifecycleError, match="overrides"):
+            lifecycle.set_profile(options(root), "routine-3")
+    assert snapshot() == before
+    with pytest.raises(VerificationError, match="Edited routine adapter"):
+        lifecycle.set_profile(options(root), "routine-3")
+    assert snapshot() == before
+
+
+def test_probe_rejects_wrong_handshake(monkeypatch, tmp_path):
+    from types import SimpleNamespace
+
+    from bugatlas import mcp_server
+
+    tools = {name: SimpleNamespace(name=name) for name in mcp_server.ROUTINE_TOOLS}
+    tools["get_catalog_info"].fn = lambda: SimpleNamespace(
+        tool_profile="routine-3", contract="routine-2"
+    )
+    tools["start_exploration"].parameters = {"properties": {"also_targets": {}}}
+    manager = SimpleNamespace(list_tools=lambda: tools.values())
+    monkeypatch.setattr(
+        mcp_server,
+        "create_server",
+        lambda config: SimpleNamespace(_tool_manager=manager),
+    )
+    script = tmp_path / "probe.py"
+    script.write_text(lifecycle._SERVER_PROBE)
+    monkeypatch.setattr(sys, "argv", ["probe", "routine-3"])
+    with pytest.raises(SystemExit, match="handshake"):
+        runpy.run_path(str(script))
+    tools["get_catalog_info"].fn = lambda: SimpleNamespace(
+        tool_profile="routine-3", contract="routine-3"
+    )
+    tools["start_exploration"].parameters = {"properties": {"plan": {}}}
+    with pytest.raises(SystemExit, match="incompatible start"):
+        runpy.run_path(str(script))
