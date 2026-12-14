@@ -277,3 +277,23 @@ def test_pre_profile_probe_uses_only_legacy_fields(
     monkeypatch.setattr(sys, "argv", ["probe", "routine"])
     with pytest.raises(SystemExit, match="only legacy"):
         runpy.run_path(str(script))
+
+
+def test_skill_plan_distinguishes_repair_from_preserved_edits(env) -> None:
+    root, skills, _config = env
+    edited = skills / "bug-reporting" / "SKILL.md"
+    edited.write_text("Fictional local change", encoding="utf-8")
+    asset = skills / "bug-reporting" / "assets" / "bug-report.md"
+    original = asset.read_bytes()
+    asset.unlink()
+    python = Path(sys.executable)
+    plan = lifecycle.Plan("Check incomplete Skill")
+    lifecycle.plan_skills(plan, options(root), python, skills, "legacy")
+    assert plan.skills_actions.count("update") == 1
+    assert not asset.exists()
+    lifecycle._skills(python, "install", skills, "legacy")
+    assert asset.read_bytes() == original
+    assert edited.read_text(encoding="utf-8") == "Fictional local change"
+    lifecycle.plan_skills(plan, options(root), python, skills, "legacy")
+    assert plan.skills_actions.count("preserve") == 1
+    assert plan.skills_actions.count("current") == len(PROFILES["legacy"]) - 1

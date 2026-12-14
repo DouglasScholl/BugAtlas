@@ -204,8 +204,11 @@ def _manage_skills(args: argparse.Namespace) -> int:
                 f"No changes were applied. Refusing to install through a skill-directory symlink: {target}"
             )
         marker = target / ".bugatlas-managed.json"
+        if marker.is_symlink():
+            raise ValueError(f"Refusing a symlinked ownership manifest: {marker}")
         managed = False
         installed_version = None
+        managed_files: object = None
         if marker.is_file():
             try:
                 metadata = json.loads(marker.read_text(encoding="utf-8"))
@@ -215,6 +218,7 @@ def _manage_skills(args: argparse.Namespace) -> int:
                         and metadata.get("skill") == name
                     )
                     installed_version = metadata.get("version")
+                    managed_files = metadata.get("files")
             except (OSError, ValueError):
                 managed = False
         if args.action == "install":
@@ -230,14 +234,10 @@ def _manage_skills(args: argparse.Namespace) -> int:
                 raise ValueError(
                     f"No changes were applied. Refusing to overwrite unrelated or uncertain skill directory: {target}. Leave it in place or move it yourself, then retry."
                 )
-            if (
-                managed
-                and installed_version == version_text
-                and _same_skill(source / name, marker)
-            ):
-                operations.append(("current", target))
-            else:
-                operations.append(("update" if managed else "install", target))
+            action = "update" if managed else "install"
+            if managed and installed_version == version_text:
+                action = _installed_action(source / name, target, managed_files)
+            operations.append((action, target))
         elif managed:
             operations.append(("remove", target))
     kept: list[str] = []
@@ -392,7 +392,7 @@ def _install_skill_operations(
     client: str,
 ) -> None:
     for action, target in operations:
-        if action in {"current", "retire"}:
+        if action in {"current", "retire", "preserve"}:
             continue
         source_skill = source / target.name
         target.mkdir(parents=True, exist_ok=True)
@@ -429,6 +429,8 @@ def _install_skill_operations(
                     f"Refusing to write through a symlinked skill path: {output}"
                 )
             current_hash = _file_hash(output) if output.is_file() else None
+            if output.exists() and current_hash is None:
+                raise ValueError(f"Cannot verify existing skill file: {output}")
             if output.exists() and relative not in prior and action == "install":
                 raise ValueError(f"Refusing to overwrite unrelated file: {output}")
             if (
@@ -440,6 +442,8 @@ def _install_skill_operations(
                 continue
             if current_hash is not None and relative not in prior:
                 print(f"preserved unrelated file: {output}", file=sys.stderr)
+                continue
+            if current_hash is not None and current_hash == _file_hash(source_file):
                 continue
             output.parent.mkdir(parents=True, exist_ok=True)
             output.write_bytes(source_file.read_bytes())
@@ -535,20 +539,31 @@ def _file_hash(path: Path) -> str | None:
         return None
 
 
-def _same_skill(source: Path, marker: Path) -> bool:
-    try:
-        metadata = json.loads(marker.read_text(encoding="utf-8"))
-        managed = metadata.get("files", {})
-        if not isinstance(managed, dict):
-            return False
-        current = {
-            path.relative_to(source).as_posix(): _file_hash(path)
-            for path in source.rglob("*")
-            if path.is_file()
-        }
-        return bool(managed == current)
-    except (OSError, TypeError, ValueError):
-        return False
+def _installed_action(source: Path, target: Path, managed: object) -> str:
+    """Compare the bundle, ownership hashes and actual installed files."""
+    if not isinstance(managed, dict):
+        return "update"
+    bundled = {
+        path.relative_to(source).as_posix(): _file_hash(path)
+        for path in source.rglob("*")
+        if path.is_file()
+    }
+    if managed != bundled:
+        return "update"
+    edited = False
+    for relative, expected in bundled.items():
+        path = target
+        for part in Path(relative).parts:
+            path = path / part
+            if path.is_symlink():
+                raise ValueError(f"Refusing a symlinked skill path: {path}")
+        if not path.exists():
+            return "update"
+        if not path.is_file() or (actual := _file_hash(path)) is None:
+            raise ValueError(f"Cannot verify managed skill file: {path}")
+        if actual != expected:
+            edited = True
+    return "preserve" if edited else "current"
 
 
 def _remove_managed(skill: Path) -> None:
