@@ -203,7 +203,7 @@ def test_synthetic_validation_diagnostics_are_specific_redacted_and_bounded(
                         }
                     },
                     "unknown_field",
-                    "request.scope.unrecognized_scope_marker",
+                    "request.scope.<invalid-key>",
                 ),
                 (
                     "missing start fields",
@@ -228,6 +228,7 @@ def test_synthetic_validation_diagnostics_are_specific_redacted_and_bounded(
             for label, arguments, expected_code, expected_field in cases:
                 response = await client.call_tool("start_exploration", arguments)
                 diagnostic = _diagnostic(response)
+                assert "unrecognized_scope_marker" not in str(response)
                 serialized_diagnostic_sizes.append(
                     len(json.dumps(diagnostic, separators=(",", ":")).encode("utf-8"))
                 )

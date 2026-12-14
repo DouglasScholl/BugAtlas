@@ -112,6 +112,11 @@ finishes interrupted runs, restores missing Skills, the command and the Codex en
 first), and removes old versions that are no longer in use. It lists anything that needs
 you, for example an entry you edited by hand.
 
+A Skills installation dry run reports `current` only when the managed files match
+the bundle and manifest. `update` restores missing managed files and keeps local
+edits. `preserve` means files are complete but locally edited. Unrelated files
+remain outside BugAtlas ownership. Resolve symlinks before repairing managed paths.
+
 ## Uninstalling
 
 - **Windows:** *Settings → Apps → Installed apps → BugAtlas → Uninstall*, or run

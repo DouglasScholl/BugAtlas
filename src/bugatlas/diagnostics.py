@@ -13,8 +13,6 @@ from pydantic import ValidationError
 from .sessions.models import SanitizedTextError
 from .sessions.store import SessionError
 
-_SAFE_PATH_PART = re.compile(r"[A-Za-z0-9_-]{1,64}")
-
 _VALIDATION_GUIDANCE: dict[str, tuple[str, str, bool]] = {
     "missing": ("Required field is missing.", "Supply this required field.", True),
     "extra_forbidden": (
@@ -328,12 +326,42 @@ _DOMAIN_GUIDANCE: dict[str, tuple[str, str, bool | None, bool]] = {
 }
 
 
-def _path(location: object) -> str:
-    parts = location if isinstance(location, (tuple, list)) else ()
-    safe = [
-        str(part) if _SAFE_PATH_PART.fullmatch(str(part)) else "<invalid-key>"
-        for part in parts
+def schema_branch(node: dict[str, Any], part: str) -> dict[str, Any]:
+    """Pick the union option that can contain ``part`` (an index or a field)."""
+    options: list[dict[str, Any]] = [
+        node,
+        *node.get("anyOf", ()),
+        *node.get("oneOf", ()),
     ]
+    for option in options:
+        if (
+            ("items" in option)
+            if part.isdigit()
+            else (part in option.get("properties", {}))
+        ):
+            return option
+    return next((item for item in options if "properties" in item), node)
+
+
+def _path(location: tuple[str | int, ...], schema: dict[str, Any] | None) -> str:
+    """Render only declared properties and actual sequence indices.
+
+    Pydantic locations also contain client-supplied dictionary keys, extra
+    fields and union labels. Stop at the first untrusted segment.
+    """
+    node = schema or {}
+    safe: list[str] = []
+    for part in location:
+        parent = schema_branch(node, str(part))
+        if isinstance(part, int) and part >= 0 and "items" in parent:
+            safe.append(str(part))
+            node = parent["items"]
+        elif isinstance(part, str) and part in parent.get("properties", {}):
+            safe.append(part)
+            node = parent["properties"][part]
+        else:
+            safe.append("<invalid-key>")
+            break
     return ".".join(safe) or "arguments"
 
 
@@ -575,6 +603,7 @@ def validation_diagnostic(
     *,
     tool: str,
     envelope: str = "invalid_arguments",
+    input_schema: dict[str, Any] | None = None,
     schema_lookup: Callable[[list[str]], str] | None = None,
     max_details: int = 12,
     max_bytes: int | None = None,
@@ -602,7 +631,7 @@ def validation_diagnostic(
     from_issues = [False] * len(details)
     for issue in issues[:max_details]:
         location = [str(part) for part in issue.get("loc", ())]
-        field = _path(location)
+        field = _path(issue["loc"], input_schema)
         kind = str(issue.get("type", "invalid"))
         cross = _cross_field(issue, tool) if kind == "value_error" else None
         sanitized_error = (
@@ -716,7 +745,7 @@ def validation_diagnostic(
         if not isinstance(raw, str) or "://" not in raw:
             continue
         location = [str(part) for part in issue.get("loc", ())]
-        field = _path(location)
+        field = _path(issue["loc"], input_schema)
         if field in url_fields:
             continue
         code, reason, suggestion = _SANITIZED_DIAGNOSTICS["url"]

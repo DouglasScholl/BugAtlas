@@ -26,6 +26,7 @@ from .diagnostics import (
     ROUTINE_ERROR_BYTES,
     ROUTINE_ERROR_EXAMPLES,
     mechanical_diagnostic,
+    schema_branch,
     tool_error_message,
     validation_diagnostic,
 )
@@ -324,7 +325,7 @@ class BugAtlasMCP(FastMCP):
             return "the declared type and constraints"
         node: dict[str, Any] = tool.parameters
         for part in location:
-            parent = _branch(node, part)
+            parent = schema_branch(node, part)
             if part.isdigit():
                 node = parent.get("items", {})
                 continue
@@ -367,29 +368,31 @@ class BugAtlasMCP(FastMCP):
         """Top-level fields FastMCP would ignore. They stay a mechanical error.
 
         A sibling ``statement`` is not moved into ``scope``. The payload is rejected.
-        The displayed name is shortened so one long key cannot fill field, reason
-        and suggestion past the routine error budget.
+        Only the documented misplaced statement has a known name.
         """
         accepted = ", ".join(known)
         details: list[dict[str, str]] = []
         if name == "start_exploration":
             unknown = sorted(unknown, key=lambda field: field != "statement")
         for field in unknown:
-            shown = _bounded_argument_name(field)
+            shown = "<invalid-key>"
             if name == "start_exploration" and field == "statement":
+                shown = "statement"
                 suggestion = (
                     "statement belongs in scope.statement. "
                     "Join the authorization into that one line and keep every permission and prohibition."
                 )
                 expected = "scope.statement"
             else:
-                suggestion = f"Remove `{shown}`. Accepted fields: {accepted}."
+                suggestion = (
+                    f"Remove the unknown argument. Accepted fields: {accepted}."
+                )
                 expected = f"one of {accepted}" if accepted else "the published fields"
             details.append(
                 {
                     "code": "unknown_field",
                     "field": shown,
-                    "reason": f"`{shown}` is not a field of {name}.",
+                    "reason": f"Unexpected argument for {name}.",
                     "expected": expected,
                     "suggestion": suggestion,
                 }
@@ -417,6 +420,7 @@ class BugAtlasMCP(FastMCP):
                 diagnostic = validation_diagnostic(
                     error,
                     tool=name,
+                    input_schema=tool.parameters if tool else None,
                     schema_lookup=lambda location: self._expected_input(name, location),
                     max_bytes=(
                         ROUTINE_ERROR_BYTES if name in self.compact_text_tools else None
@@ -448,6 +452,7 @@ class BugAtlasMCP(FastMCP):
                 diagnostic = validation_diagnostic(
                     cause,
                     tool=name,
+                    input_schema=tool.parameters if tool else None,
                     schema_lookup=lambda location: self._expected_input(name, location),
                     max_bytes=(
                         ROUTINE_ERROR_BYTES if name in self.compact_text_tools else None
@@ -464,28 +469,6 @@ class BugAtlasMCP(FastMCP):
             raise ToolError(
                 "tool_failed: Check the tool name and input schema."
             ) from None
-
-
-# JSON-escaped bytes for one displayed unknown-field name. The name is copied
-# into field, reason and suggestion; 80 bytes leaves one top-level unknown field
-# inside ROUTINE_ERROR_BYTES after the fixed envelope.
-_UNKNOWN_NAME_ESCAPED_BYTES = 80
-
-
-def _bounded_argument_name(field: str) -> str:
-    """Shorten a caller-supplied field name for an error payload."""
-
-    def escaped_len(value: str) -> int:
-        rendered = json.dumps(value, ensure_ascii=True)
-        return len(rendered.encode()) - 2
-
-    if escaped_len(field) <= _UNKNOWN_NAME_ESCAPED_BYTES:
-        return field
-    mark = "..."
-    end = min(len(field), _UNKNOWN_NAME_ESCAPED_BYTES)
-    while end > 0 and escaped_len(field[:end] + mark) > _UNKNOWN_NAME_ESCAPED_BYTES:
-        end -= 1
-    return field[:end] + mark if end else mark
 
 
 _PAIR_SCHEMA = {
@@ -530,23 +513,6 @@ def _full_output_schema(
             "scope_projection": {"type": "object"},
         }
     return patched
-
-
-def _branch(node: dict[str, Any], part: str) -> dict[str, Any]:
-    """Pick the union option that can contain ``part`` (an index or a field)."""
-    options: list[dict[str, Any]] = [
-        node,
-        *node.get("anyOf", ()),
-        *node.get("oneOf", ()),
-    ]
-    for option in options:
-        if (
-            ("items" in option)
-            if part.isdigit()
-            else (part in option.get("properties", {}))
-        ):
-            return option
-    return next((item for item in options if "properties" in item), node)
 
 
 TEXT_RULE = (

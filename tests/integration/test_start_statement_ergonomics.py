@@ -206,8 +206,8 @@ def test_long_unknown_field_name_stays_inside_the_error_budget(tmp_path: Path) -
         assert name not in encoded.decode()
         unknown = [item for item in body["details"] if item["code"] == "unknown_field"]
         assert unknown
-        assert unknown[0]["field"].startswith("nnn")
-        assert unknown[0]["field"].endswith("...")
+        assert unknown[0]["field"] == "<invalid-key>"
+        assert "nnn" not in encoded.decode()
         assert body["state_changed"] is False
 
     asyncio.run(run())
@@ -409,6 +409,11 @@ def test_escaped_unknown_names_fit_both_mcp_limits(tmp_path: Path) -> None:
         async with create_connected_server_and_client_session(
             create_server(_config(tmp_path))
         ) as client:
+            marker = "fictional_private_13"
+            for args in ({**NORMAL, marker: 1}, {marker: 1}):
+                body = _body(await client.call_tool("start_exploration", args))
+                assert marker not in json.dumps(body)
+                assert any(d["field"] == "<invalid-key>" for d in body["details"])
             for count in (14, 24, 27, 28):
                 extra = {'"' * count: 0, '"' * (count - 1) + "a": 1}
                 body = _body(

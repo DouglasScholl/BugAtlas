@@ -489,6 +489,7 @@ Use the [handoff template](../../templates/HANDOFF.md) to record a transfer. Kee
 
 ## TASK-039 — Actionable and safe MCP diagnostics
 
+- 2026-12-14 follow-up in review — [P1](https://github.com/DouglasScholl/BugAtlas/pull/13#discussion_r4811382120), `fix/redact-diagnostic-keys` from `2626ba3`, correction `fc45cb3`. See [TASK-039](TASKS.md) and the PR for evidence. Supervisor integration pending.
 - Task — [TASK-039](TASKS.md#task-039--actionable-and-safe-mcp-diagnostics), Phase 09.4.10.6 / IMP-039.
 - Base — confirmed PR #41 merge `ae78438cfe7226f6ee228bd9e22410664ee53c95`.
 - Status — implementation and local validation are complete on `feat/imp-039-actionable-diagnostics`; final suite and package results are in the [checkpoint](CHECKPOINTS.md#task-039--actionable-and-safe-mcp-diagnostics-checkpoint). The exact historical rejected arguments are unavailable; no historical database was accessed. See [diagnostic contract](../MCP_DIAGNOSTICS.md) and [ADR 0030](../decisions/0030-actionable-safe-mcp-diagnostics.md).
@@ -629,6 +630,7 @@ Use the [handoff template](../../templates/HANDOFF.md) to record a transfer. Kee
 
 ## TASK-053 — R5 Skills consolidation and profile migration
 
+- 2026-12-14 follow-up in review — [P1](https://github.com/DouglasScholl/BugAtlas/pull/12#discussion_r4799663469), `fix/skills-installed-files` from `2626ba3`, correction `4444206`. See [TASK-053](TASKS.md) and the PR for evidence. Supervisor integration pending.
 - Changes:
   - `qa-exploration` methodology Skill and `bugatlas-routine` adapter, plus references;
   - `skills install --profile legacy|routine` with ownership-verified retirement, backups and rollback;

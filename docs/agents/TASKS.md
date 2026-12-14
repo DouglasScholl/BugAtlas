@@ -519,6 +519,7 @@ Markdown lacks atomic claiming. Coordinate claims through the Orchestrator. For 
 
 ## TASK-039 — Actionable and safe MCP diagnostics
 
+- 2026-12-14 follow-up in review — [P1](https://github.com/DouglasScholl/BugAtlas/pull/13#discussion_r4811382120), `fix/redact-diagnostic-keys` from `2626ba3`, correction `fc45cb3`. Fictional context keys appeared in diagnostic paths. Only schema properties and array indices are displayed. Tests exercise dictionary keys, extra fields, top-level arguments, state and response budgets. See the PR for validation and review. Supervisor integration pending.
 - Objective — implement Phase 09.4.10.6 / IMP-039 only. Make validation, sanitization and session-domain failures actionable across the four high-level MCP tools and session services. Preserve authorization, validation and mutation semantics. No IMP-040 telemetry measurement, IMP-041 successful-response optimization, pilot execution, target app, pilot database, seeded defect, ground truth, new public tool, planner redesign, UI, Context Engine or Vault work.
 - Base/branch — confirmed PR #41 merge `ae78438cfe7226f6ee228bd9e22410664ee53c95`; `feat/imp-039-actionable-diagnostics`. IMP-035, IMP-036, IMP-038 and IMP-037 plus fixes from PRs #39, #40 and #41 are present in the base.
 - Audit — Pilot 04's 11 rejected events have no retained response bodies/arguments; the retrospective does not attribute an individual call to a specific contract class. Documented contract deficiencies and newly constructed synthetic failures are tracked separately. No historical session/telemetry database or Almost Works assets were accessed.
@@ -760,6 +761,7 @@ Markdown lacks atomic claiming. Coordinate claims through the Orchestrator. For 
 
 ## TASK-053 — R5 Skills consolidation and profile migration
 
+- 2026-12-14 follow-up in review — [P1](https://github.com/DouglasScholl/BugAtlas/pull/12#discussion_r4799663469), `fix/skills-installed-files` from `2626ba3`, correction `4444206`. Reinstalling a routine Skill reported current after SKILL.md was deleted. Compare actual files with the manifest and bundle, restore missing files and preserve local changes and unrelated files. Tests cover both profiles, the installer plan and symlink refusal. See the PR for validation and review. Supervisor integration pending.
 - Objective — Recovery R5 (D8): ship tool-free methodology plus a routine-2 adapter, and a safe profile-aware Skill migration. `legacy` stays the default server and Skill profile. No Vault, contextual planning, catalog expansion, new tools, Actions or release.
 - Base — `main` at `e69fbd8` (R4 merged by PR #57); branch `orchestrator/r5-skills-migration/root`.
 - Changes:

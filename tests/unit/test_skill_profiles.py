@@ -167,3 +167,70 @@ def test_symlinked_legacy_directory_is_kept(tmp_path: Path) -> None:
         pytest.skip("symlinks unavailable")
     assert run(dest, "--profile", "routine") == 0
     assert real.exists() and (dest / "bug-discovery").is_symlink()
+
+
+@pytest.mark.parametrize(
+    ("profile", "name"), [("legacy", "bug-reporting"), ("routine", "bugatlas-routine")]
+)
+def test_repair_managed_files_without_claiming_local_files(
+    tmp_path: Path, capsys, profile, name
+) -> None:
+    dest = tmp_path / "skills"
+    args = ("--profile", profile)
+    assert run(dest, *args) == 0
+    target = dest / name
+    marker = target / MARKER
+    before = json.loads(marker.read_text())
+    document = target / "SKILL.md"
+    reference = next((target / "references").glob("*.md"))
+    original = document.read_bytes()
+    local = target / "fictional-user-note.txt"
+    local.write_bytes(b"fictional")
+    document.unlink()
+    capsys.readouterr()
+    assert run(dest, *args, "--dry-run") == 0
+    assert f"update: {target}" in capsys.readouterr().out
+    assert not document.exists()
+    assert run(dest, *args) == 0
+    assert document.read_bytes() == original
+    assert run(dest, *args, "--dry-run") == 0
+    assert f"current: {target}" in capsys.readouterr().out
+    document.write_bytes(b"fictional local edit")
+    reference.unlink()
+    assert run(dest, *args) == 0
+    assert f"update: {target}" in capsys.readouterr().out
+    assert (
+        reference.read_bytes()
+        == (skills_dir() / name / "references" / reference.name).read_bytes()
+    )
+    assert run(dest, *args) == 0
+    assert f"preserve: {target}" in capsys.readouterr().out
+    assert document.read_bytes() == b"fictional local edit"
+    assert local.read_bytes() == b"fictional"
+    assert json.loads(marker.read_text()) == before
+
+
+@pytest.mark.parametrize("relative", ["SKILL.md", "references", MARKER])
+def test_repair_refuses_symlinked_files_and_parents(
+    tmp_path: Path, relative: str
+) -> None:
+    dest = tmp_path / "skills"
+    assert run(dest, "--profile", "routine") == 0
+    path = dest / "bugatlas-routine" / relative
+    external = tmp_path / "fictional-external"
+    path.rename(external)
+    try:
+        path.symlink_to(external, target_is_directory=external.is_dir())
+    except OSError:
+        pytest.skip("symlinks unavailable")
+    if external.is_dir():
+        next(external.glob("*.md")).unlink()
+        before = list(external.iterdir())
+    else:
+        data = external.read_bytes()
+    assert run(dest, "--profile", "routine") != 0
+    assert path.is_symlink()
+    if external.is_dir():
+        assert list(external.iterdir()) == before
+    else:
+        assert external.read_bytes() == data
