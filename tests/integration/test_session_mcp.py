@@ -225,6 +225,31 @@ def test_session_tool_contracts_and_safe_errors(tmp_path: Path) -> None:
                 result = await client.call_tool(name, args)
                 assert result.isError and code in str(result.content)
                 assert "private-marker" not in str(result.content)
+            for marker in (
+                "fictional-key-13",
+                "FICTIONAL_KEY",
+                "987654321",
+                "fictício-🌐",
+            ):
+                diagnostic = await invalid(
+                    "update_session_context",
+                    {
+                        "session_id": key,
+                        "change": {
+                            "expected_revision": 8,
+                            "request_id": "fictional-key-test",
+                            "context": {
+                                "facts": {marker: "fictional-invalid-origin"},
+                                marker: False,
+                            },
+                        },
+                    },
+                )
+                assert marker not in json.dumps(diagnostic, ensure_ascii=False)
+                assert {d["field"] for d in diagnostic["details"]} == {
+                    "change.context.facts.<invalid-key>",
+                    "change.context.<invalid-key>",
+                }
             missing = await invalid("create_test_session", {})
             assert {item["field"] for item in missing["details"]} == {
                 "session",

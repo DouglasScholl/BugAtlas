@@ -546,6 +546,7 @@ Record the full SHA and branch availability. Describe staged and unstaged change
 
 ## TASK-039 — Actionable and safe MCP diagnostics checkpoint
 
+- 2026-12-14 follow-up in review — [P1](https://github.com/DouglasScholl/BugAtlas/pull/13#discussion_r4811382120), `fix/redact-diagnostic-keys` from `2626ba3`, correction `fc45cb3`. See [TASK-039](TASKS.md) and the PR for evidence. Supervisor integration pending.
 - Date/base — 2026-12-09; branch `feat/imp-039-actionable-diagnostics`, based on PR #41 merge `ae78438cfe7226f6ee228bd9e22410664ee53c95`.
 - Scope — Phase 09.4.10.6 / IMP-039 only. No historical pilot DB, Almost Works, target app, seeded defect, ground truth, browser, telemetry measurement (IMP-040), success payload optimization (IMP-041), new public MCP tool or planner redesign.
 - Confirmed deficiency — sanitized URL in `scope.environment` was rejected but exposed only generic contract/type guidance. Validation and service domain failures also crossed separate adapter translations. Pilot 04 retained no rejected arguments, so exact causes for its 11 rejections remain unknown.

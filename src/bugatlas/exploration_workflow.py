@@ -1589,8 +1589,13 @@ def register_exploration_tools(
                 raise partial_failure(
                     committed, "later response construction failed"
                 ) from None
+            registered = app._tool_manager.get_tool(tool)
             diagnostic = validation_diagnostic(
-                error, tool=tool, envelope="invalid_exploration", max_details=8
+                error,
+                tool=tool,
+                input_schema=registered.parameters if registered else None,
+                envelope="invalid_exploration",
+                max_details=8,
             )
             raise ToolError(tool_error_message(diagnostic)) from None
         except Exception as error:

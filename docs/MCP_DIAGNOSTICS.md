@@ -80,9 +80,10 @@ caller.
 
 ## Redaction and state guarantees
 
-Messages and suggestions are selected from fixed safe mappings. Pydantic errors are read
-with `include_input=False`; only trusted field paths, error kinds, numeric bounds and
-declared schema constraints are used. Sanitizer exceptions carry a fixed category, not the
+Messages and suggestions are selected from fixed safe mappings. The translator walks the published input schema to retain declared fields and array indices.
+An unknown field or dictionary key ends the displayed path at `<invalid-key>`, including
+numeric string keys. A misplaced top-level `statement` has fixed guidance for `scope.statement`.
+The translator inspects overlong text for URL detection without returning the input. Sanitizer exceptions carry a fixed category, not the
 rejected text. Arbitrary exception messages are not returned by the shared translator.
 Known validation/domain handlers do not log rejected input or exception text; dispatch
 telemetry stores only bounded metadata and byte counts, not requests or diagnostics.
