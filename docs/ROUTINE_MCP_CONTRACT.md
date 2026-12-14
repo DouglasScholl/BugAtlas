@@ -89,6 +89,17 @@ cross-profile reuse. To roll back, stop the server and restore the previous
 profile, client and original paths. Keep v3 data for resumption under v3.
 There is no automatic conversion or retry against another profile.
 
+Use the matching CLI for detailed reports or export. Replace `V3_DB` with
+the v3 session database path and `SESSION_ID` with the returned ID. Use
+`--offset` to continue a paginated report. The explicit store selection
+enables these two readers only. Writes remain isolated. The full MCP profile
+cannot open a v3 store.
+
+```bash
+bugatlas sessions --store V3_DB report SESSION_ID --detail detailed
+bugatlas sessions --store V3_DB export SESSION_ID --file lab-export.json
+```
+
 ### Start with routine-2 (routine and full)
 
 ```json

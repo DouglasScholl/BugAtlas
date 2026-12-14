@@ -33,7 +33,7 @@ from .sessions.models import (
 )
 from .sessions.observations import ObservationBatch
 from .sessions.service import MAX_EXPORT_BYTES, SessionService
-from .sessions.store import SessionError, default_store
+from .sessions.store import ROUTINE3_ID, SessionError, default_store, has_database_id
 
 NO_CREATION_FINGERPRINT = "0" * 64
 
@@ -144,7 +144,15 @@ def _engine(args: argparse.Namespace) -> SessionService:
                 raise
             retrieval = None
             planner = None
-    return SessionService(path, digest, retrieval=retrieval, planner=planner)
+    # Only these two readers may follow an explicitly selected v3 database.
+    routine3 = (
+        args.action in {"report", "export"}
+        and args.store is not None
+        and has_database_id(path, ROUTINE3_ID)
+    )
+    return SessionService(
+        path, digest, retrieval=retrieval, planner=planner, routine3=routine3
+    )
 
 
 def _markdown(value: Any) -> str:

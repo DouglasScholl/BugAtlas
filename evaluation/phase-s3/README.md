@@ -79,7 +79,7 @@ host denials, ranked quality, real execution or pilot acceptance.
 | Start request / delivered | 502 / 617 | 367 / 549 |
 | Through first offer (3 calls) | 2,870 | 2,669 |
 | Through two-result batch (5 calls) | 5,664 | 5,413 |
-| Fixed (3 calls), text / content array including requests | 2,722 / 3,106 | 2,521 / 2,897 |
+| Fixed (3 calls), text / content array including requests | 2,722 / 3,106 | 2,495 / 2,871 |
 | Variable calls per investigation | 1.33 | 1.33 |
 | Variable per investigation, text / content array including requests | 1,367.33 / 1,518.67 | 1,350.67 / 1,502 |
 

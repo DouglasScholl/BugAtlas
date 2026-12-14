@@ -1927,6 +1927,10 @@ def finish_report(
         report=(
             f"Totals: {len(active)} active, {len(blocked)} blocked, {len(suspected)} suspected, "
             f"{len(lifecycle.known_gaps)} untouched areas, {len(bundle.findings)} findings. "
-            f"Full report: generate_session_report (full profile) or `bugatlas session report {header.id} --detail handoff`."
+            + (
+                f"Full report: `bugatlas sessions --store V3_DB report {header.id} --detail detailed`."
+                if header.planning_contract
+                else f"Full report: generate_session_report (full profile) or `bugatlas session report {header.id} --detail handoff`."
+            )
         ),
     )

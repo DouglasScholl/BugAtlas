@@ -84,11 +84,11 @@
       "tool": "finish_exploration",
       "error": false,
       "request": 53,
-      "domain": 771,
-      "delivered": 771,
-      "content_array": 893,
-      "content_array_wire": 862,
-      "envelope": 1725
+      "domain": 745,
+      "delivered": 745,
+      "content_array": 867,
+      "content_array_wire": 836,
+      "envelope": 1673
     }
   ],
   "stress": [

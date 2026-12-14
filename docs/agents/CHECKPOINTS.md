@@ -729,3 +729,8 @@ profile marker and overly permissive term normalization. Fixed in `5c526d0`
 with regressions. Ten targeted tests and 155 R5 checks passed. See
 [S3 evidence](../../evaluation/phase-s3/README.md) for paired numbers,
 stress exceptions and provenance. Record final-head validation in the PR.
+
+GitHub review on `b155bc5` identified inaccessible v3 CLI report/export.
+Reproduced `invalid_store` with an explicit store, enabled those two existing
+readers for that case and corrected v3 finish guidance. Eleven targeted tests
+passed including refusal of CLI import. Updated the measured finish response.

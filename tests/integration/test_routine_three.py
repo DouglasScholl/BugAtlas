@@ -188,6 +188,7 @@ def test_three_stdio_restart_and_outcomes(tmp_path):
             assert (await client.call("record_outcomes", write))["replayed"]
             done = await client.call("finish_exploration", {"session_id": sid})
             assert done["status"].startswith("completed")
+            assert f"sessions --store V3_DB report {sid}" in done["report"]
         with sqlite3.connect(tmp_path / "sessions.sqlite3") as db:
             assert db.execute("SELECT COUNT(*) FROM investigations").fetchone()[0] == 1
 
@@ -360,3 +361,31 @@ def test_index_cannot_replace_offer_history(tmp_path, routine3):
     with pytest.raises(RuntimeError, match="offer"):
         create_server(c.model_copy(update={"index": history}))
     assert history.read_bytes() == before
+
+
+def test_explicit_cli_report_and_export_preserve_v3_store(tmp_path, capsys):
+    from bugatlas.cli import main
+
+    c = config(tmp_path)
+
+    async def exercise():
+        async with create_connected_server_and_client_session(
+            create_server(c)
+        ) as client:
+            started = await invoke(client, "start_exploration", **MINIMAL)
+            return started["session_id"]
+
+    sid = asyncio.run(exercise())
+    before = state(c.session_store)
+    command = ["sessions", "--store", str(c.session_store), "--index", str(c.index)]
+    assert main([*command, "report", sid, "--detail", "detailed"]) == 0
+    report = json.loads(capsys.readouterr().out)
+    assert report["detail"] == "detailed"
+    output = tmp_path / "export.json"
+    assert main([*command, "export", sid, "--file", str(output)]) == 0
+    assert (
+        json.loads(output.read_bytes())["session"]["planning_contract"] == "routine-3"
+    )
+    assert main([*command, "import", "--file", str(output)]) == 1
+    assert "invalid_store" in capsys.readouterr().err
+    assert state(c.session_store) == before
