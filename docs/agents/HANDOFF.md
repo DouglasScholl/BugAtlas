@@ -682,3 +682,9 @@ Use the [handoff template](../../templates/HANDOFF.md) to record a transfer. Kee
 ## TASK-058 — Simplification S1 · 2026-12-14
 
 Review [ADR 0044](../decisions/0044-simplification-s1.md) on `docs/TASK-058-simplification-s1` from `5ff7dd5`. Both P2s remain open. Start with checkpoint JSON compatibility in a separate change after review. Keep #60 in draft at `b89dabf` pending independent review and real-agent evidence. R6 remains blocked, R7 suspended and legacy the default.
+
+- TASK-058 integrated in #68 at `1074041006a2b1afc12aa96746dfb4cd1cc228e5`, reviewed head `345c33228541bc5a3f394fe89c04d92684bba62b` ([internal /root/review68](https://github.com/DouglasScholl/BugAtlas/pull/68#issuecomment-7705288997)). ADR 0044 remains a proposal.
+
+## TASK-059 — Context version
+
+S2a · 2026-12-14 · Codex · `fix/s2a-context-version` · REVIEW. Checkpoint JSON version metadata accepted without changing patch, replacement or replay. Next, address registration capacity separately. Keep R6 blocked and R7 suspended.

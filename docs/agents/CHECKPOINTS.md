@@ -698,3 +698,10 @@ Record the full SHA and branch availability. Describe staged and unstaged change
 
 - Verified #66 → `b38b961`, #67 → `5ff7dd5` on main. Synced draft #60 from `7812a21` to `b89dabf` by merge, preserving both project state entries. No diff under `evaluation/phase-r6` against the prior draft. Gate unit tests passed (17). No acceptance run.
 - [S1](../decisions/0044-simplification-s1.md) records the temporary SDK probe on main (8,956 B input plus descriptions), the serialized context rejection and the registration predicate inspection. Proposed measurements are targets. No runtime edits.
+
+## TASK-059 — Context version · 2026-12-14
+
+On the #68 tree the CLI checkpoint round trip failed with invalid_session_data.
+The shared patch accepts only version 1.0, excludes it from serialization and
+requires another field. CLI/MCP round trips in both modes now pass, including
+replay without version. See PR evidence for final checks. No routine schema change.
