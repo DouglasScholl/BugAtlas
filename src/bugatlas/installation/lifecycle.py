@@ -486,7 +486,7 @@ def plan_skills(
     actions = [
         line.split(":", 1)[0]
         for line in result.stdout.splitlines()
-        if re.match(r"^(install|update|current|migrate|retire): ", line)
+        if re.match(r"^(install|update|current|preserve|migrate|retire): ", line)
     ]
     plan.skills_python, plan.skills_actions = python, actions
     counts = {name: actions.count(name) for name in dict.fromkeys(actions)}
