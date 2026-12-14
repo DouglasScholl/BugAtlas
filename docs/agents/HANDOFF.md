@@ -42,6 +42,7 @@ Use the [handoff template](../../templates/HANDOFF.md) to record a transfer. Kee
 | TASK-047 | [Effectiveness and usability recovery](#task-047--effectiveness-and-usability-recovery) | `feat/phase-09-7-effectiveness` ([PR #50](https://github.com/DouglasScholl/BugAtlas/pull/50)) | 2026-12-10 |
 | TASK-048 | [Frictionless installation and updates](#task-048--frictionless-installation-and-updates) | `claude/funny-dirac-p44bhe` | 2026-12-11 |
 | TASK-056 | [Routine catalog restriction](#task-056--routine-catalog-restriction) | `orchestrator/bugatlas-catalog/qualified-catalog` | 2026-12-13 |
+| TASK-057 | [Routine start recovery](#task-057--routine-start-recovery) | `82bc095` | 2026-12-14 |
 
 ## TASK-001 — Repository bootstrap
 
@@ -654,7 +655,7 @@ Use the [handoff template](../../templates/HANDOFF.md) to record a transfer. Kee
 - Changes — documentation only: [merge policy](../../CONTRIBUTING.md#merge-policy), [evidence without hosted checks](../../CONTRIBUTING.md#evidence-without-hosted-checks), [recording the merge](../../CONTRIBUTING.md#recording-the-merge), [autonomy and escalation](PROTOCOL.md#autonomy-and-escalation), roles, PR template hints, and labels on historical or intent-only settings. Conflict map in the task record and the PR.
 - Git reference — branch `orchestrator/governance-docs/root` from `32d2bc6742b19055fe99c70520c8a31467bb379f`; the PR head SHA is in the PR.
 - Limits — no hosted checks exist; branch protection was not verified as configured. PR #60 untouched; ADR 0042 item 4 and R7 unchanged.
-- Next action — independent review of the exact head, then supervisor integration. Record the merge SHA in the next task's PR.
+- Integration — `DONE`. PR #62 merged as `4a9ac65` (head `f56b889`, [review history](https://github.com/DouglasScholl/BugAtlas/pull/62)).
 
 ## TASK-056 — Routine catalog restriction
 
@@ -662,4 +663,10 @@ Use the [handoff template](../../templates/HANDOFF.md) to record a transfer. Kee
 - Evidence — original request bodies were not in the pilot store or the Codex transcripts. Fictional fixtures cover the conflict, the negative cases, a URL in `environment` and in `statement`, and an over-long environment. Local checks are in the PR.
 - Limits — URL rejection and the 100-character environment limit stay. No pilot was run. PR #60 was not changed.
 - Review — internal review of `c03ef7f9` approved and reported one P1. A coordinated second object was read as a qualifier, so "catalogs or invoices" no longer conflicted with an allowed inventory catalog. Each coordinated object is now matched on its own. The known-defects catalog still does not conflict with the product catalog.
-- Next action — independent review of the corrected head. Do not merge.
+- Integration — `DONE`. PR #63 merged as `05e36b0` (head `e15be6d`, [review history](https://github.com/DouglasScholl/BugAtlas/pull/63)).
+
+## TASK-057 — Routine start recovery
+
+- PR #64, branch `orchestrator/bugatlas-11/start-statement-ergonomics`, workspace `BugAtlas`. Base `05e36b0`, recovered head `3357b15`, correction `82bc095`.
+- Reconstructed cases from the 13 December operator account. No qa-lab-2 transcript here. Direct seven-cause and raw multibyte-key diagnostics measured 1,836 and 1,680 escaped bytes before correction. The server already shortened top-level keys. See the PR for validation and review of the exact head.
+- Pending independent review and supervisor integration. R6 practical acceptance remains open in draft #60. Keep legacy as default and R7 suspended.

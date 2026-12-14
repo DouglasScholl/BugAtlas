@@ -1,5 +1,11 @@
 # Checkpoints
 
+## TASK-057 — Routine start recovery
+
+- PR #64, branch `orchestrator/bugatlas-11/start-statement-ergonomics`, workspace `BugAtlas`. Base `05e36b0`, recovered head `3357b15`, correction `82bc095`.
+- Reconstructed cases from the 13 December operator account. No qa-lab-2 transcript here. Direct seven-cause and raw multibyte-key diagnostics measured 1,836 and 1,680 escaped bytes before correction. The server already shortened top-level keys. See the PR for validation and review of the exact head.
+- Pending independent review and supervisor integration. R6 practical acceptance remains open in draft #60. Keep legacy as default and R7 suspended.
+
 ## TASK-056 — Routine catalog restriction
 
 - Base — `origin/main` at `4a9ac657493bffad7a0072dfb5f9b289f9713580`.
@@ -7,7 +13,7 @@
 - Cause — shared stem `catalogo` made a known-defects prohibition conflict with the allowed product catalog. URL and environment-length rules were already enforced; the diagnostic and Skill did not state the field and the 100-character limit.
 - Validation — fictional fixtures; unit, diagnostic, skill-budget and routine STDIO checks. Original pilot payloads were not stored.
 - Review — `c03ef7f9` was approved and a P1 remained: "catalogs or invoices" passed because the second object counted as a qualifier. Coordinated objects are matched separately.
-- Next — independent review of the corrected head. Do not merge. Leave PR #60 untouched.
+- Integration — `DONE`. PR #63 merged as `05e36b0` (head `e15be6d`, [review history](https://github.com/DouglasScholl/BugAtlas/pull/63)).
 
 ## TASK-047 — Effectiveness and usability recovery
 

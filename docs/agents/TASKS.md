@@ -55,8 +55,9 @@ Allocate sequential IDs such as `TASK-001` in coordination with task owners. Use
 | [TASK-052](#task-052--r4-exploratory-intelligence-correction) | Recovery R4 — Exploratory intelligence correction | High | `DONE` | Current session | PR #57 merged (`e69fbd8`) | 2026-12-12 |
 | [TASK-053](#task-053--r5-skills-consolidation-and-profile-migration) | Recovery R5 — Skills consolidation and profile migration | High | `DONE` | Current session | PR #58 merged (`fe1e6b5`) | 2026-12-12 |
 | [TASK-054](#task-054--r6-integrated-validation-and-windows-compatibility) | Recovery R6 — Integrated validation and Windows compatibility | High | `DONE` | Current session | PR #59 merged (`069ed10`) | 2026-12-12 |
-| [TASK-055](#task-055--governance-consolidation) | Governance consolidation (documentation only) | High | `REVIEW` | Current session | `orchestrator/governance-docs/root` | 2026-12-12 |
-| [TASK-056](#task-056--routine-catalog-restriction) | Routine catalog restriction and start diagnostics | High | `REVIEW` | Current session | `orchestrator/bugatlas-catalog/qualified-catalog` | 2026-12-13 |
+| [TASK-055](#task-055--governance-consolidation) | Governance consolidation (documentation only) | High | `DONE` | Current session | `orchestrator/governance-docs/root` | 2026-12-12 |
+| [TASK-056](#task-056--routine-catalog-restriction) | Routine catalog restriction and start diagnostics | High | `DONE` | Current session | `orchestrator/bugatlas-catalog/qualified-catalog` | 2026-12-13 |
+| [TASK-057](#task-057--routine-start-recovery) | Routine start recovery | High | `REVIEW` | Codex | PR #64 | 2026-12-14 |
 
 ## TASK-001 — Repository bootstrap
 
@@ -816,7 +817,7 @@ Markdown lacks atomic claiming. Coordinate claims through the Orchestrator. For 
   - Roles: Worker and supervisor responsibilities added to [ROLES](ROLES.md); internal review is not a GitHub approval.
 - Preserved — ADR 0042 gate item 4 stays blocked, not passed; `legacy` stays the default; R7 stays suspended. No ADR was edited. No acceptance turn or pilot was run.
 - Evidence — recorded in the PR (head SHA, commands, environment, results). GitHub Actions is disabled, so there are no hosted checks. `main` reported no branch protection at the time of writing; the policy does not assume it.
-- Status — `REVIEW`. Next action — independent review of the exact head; the supervisor integrates and records the SHA in the next task's PR.
+- Integration — `DONE`. PR #62 merged as `4a9ac65` (head `f56b889`, [review history](https://github.com/DouglasScholl/BugAtlas/pull/62)).
 
 ## TASK-056 — Routine catalog restriction
 
@@ -824,4 +825,10 @@ Markdown lacks atomic claiming. Coordinate claims through the Orchestrator. For 
 - Evidence — the isolated pilot store at `bugatlas-r6-pilot-bugatlas-8` has telemetry only. On 2026-12-13 13:27–13:36 (America/Sao_Paulo) it recorded one accepted `get_catalog_info` and four rejected `start_exploration` calls (two `validation_error`, two `tool_error`). `sessions.db` is empty. The Codex home has no transcript: the app-server failed with `path must be shorter than SUN_LEN`, and the user Codex sessions do not contain those tool results. Request bodies and diagnostic text were not recovered. The conflict was reproduced with a fictional fixture: "Nao consulte o catalogo de defeitos conhecidos" against component "catalogo de produtos" returned `restriction_conflict` naming `catalogo_de_produtos`.
 - Cause — runtime matcher in `restrictions.py` treated one shared stem as the whole component. `consulta` still denotes `read` and still conflicts when read is allowed. URL rejection and the 100-character `environment` limit are the published contract; the URL diagnostic told the agent to replace any URL with an environment label, and the length diagnostic did not state 100. The routine Skill did not state that limit. The published schema already has `maxLength` 100; a field description was not added because it exceeded the 2,800-byte tool schema budget.
 - Review — the first internal review approved `c03ef7f9` and also left a P1: a second object in the same clause ("catalogs or invoices") was treated as a qualifier, so an unqualified catalog prohibition no longer conflicted. Coordinated objects are now checked separately. Distinct qualified catalogs still do not conflict.
-- Status — `REVIEW`. Next action — independent review of the corrected head. Do not merge. Leave PR #60 untouched.
+- Integration — `DONE`. PR #63 merged as `05e36b0` (head `e15be6d`, [review history](https://github.com/DouglasScholl/BugAtlas/pull/63)).
+
+## TASK-057 — Routine start recovery
+
+- PR #64, branch `orchestrator/bugatlas-11/start-statement-ergonomics`, workspace `BugAtlas`. Base `05e36b0`, recovered head `3357b15`, correction `82bc095`.
+- Reconstructed cases from the 13 December operator account. No qa-lab-2 transcript here. Direct seven-cause and raw multibyte-key diagnostics measured 1,836 and 1,680 escaped bytes before correction. The server already shortened top-level keys. See the PR for validation and review of the exact head.
+- Pending independent review and supervisor integration. R6 practical acceptance remains open in draft #60. Keep legacy as default and R7 suspended.

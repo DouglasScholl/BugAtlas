@@ -964,10 +964,9 @@ def register_routine_tools(
     ) -> StartResult:
         """Start an authorized session, or resume one by session_id.
 
-        Copy the operator's statement verbatim. List every restricting clause in
-        scope.restrictions with the exclusions it implies; a clause BugAtlas
-        cannot relate to the structured scope is rejected, so ask the operator.
-        An identical start while its session is open returns that session.
+        scope.statement is one line: keep every permission and prohibition, no
+        URL or control character. Line breaks become spaces. Do not move a URL
+        into environment or restrictions. restrictions[].text is that same clause.
         """
         with configured("start_exploration") as sessions:
             if session_id is not None:

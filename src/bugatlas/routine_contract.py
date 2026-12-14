@@ -149,18 +149,25 @@ class RoutineTarget(Contract):
 
 
 class Restriction(Contract):
-    text: Text = Field(description="Clause copied from statement.")
+    text: Text = Field(
+        description="Same clause as scope.statement. Not a paraphrase or a permission."
+    )
     excluded_operations: Annotated[tuple[Term, ...], Field(max_length=16)] = ()
     excluded_targets: Annotated[tuple[Term, ...], Field(max_length=12)] = ()
     excluded_conditions: Annotated[tuple[Term, ...], Field(max_length=16)] = ()
 
 
 class Scope(Contract):
-    statement: Charter = Field(description="Operator authorization, copied verbatim.")
-    environment: Term
+    statement: Charter = Field(
+        description=(
+            "One line inside scope, max 2000. No URL or control character. "
+            "Keep every permission and prohibition."
+        )
+    )
+    environment: Term = Field(description="Label, max 100 characters. No URL.")
     targets: Annotated[tuple[RoutineTarget, ...], Field(min_length=1, max_length=8)]
     restrictions: Annotated[tuple[Restriction, ...], Field(max_length=8)] = Field(
-        description="Every restricting clause of statement with its exclusions; [] if none. Unrepresentable: ask the operator."
+        description="Same clauses as the statement, with exclusions. [] if none."
     )
 
 

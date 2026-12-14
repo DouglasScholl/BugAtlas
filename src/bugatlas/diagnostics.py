@@ -7,6 +7,7 @@ import re
 from collections.abc import Callable, Mapping
 from typing import Any
 
+from mcp.types import TextContent
 from pydantic import ValidationError
 
 from .sessions.models import SanitizedTextError
@@ -109,7 +110,7 @@ _SANITIZED_DIAGNOSTICS: dict[str, tuple[str, str, str]] = {
     "multiline": (
         "prohibited_multiline_content",
         "This field accepts single-line text only.",
-        "Replace line breaks with a concise single-line note.",
+        "Keep every prohibition and permission. Join the lines with spaces. Do not shorten the statement or drop a clause.",
     ),
 }
 
@@ -552,6 +553,23 @@ def _cross_field(issue: Mapping[str, Any], tool: str) -> tuple[str, str, str] | 
     return None
 
 
+# These causes stay visible inside the byte budget. A later example must not
+# push a URL or a multiline statement into details_omitted.
+_ALWAYS_VISIBLE = frozenset(
+    {
+        "prohibited_url",
+        "prohibited_multiline_content",
+        "prohibited_control_character",
+        "prohibited_credential_like_content",
+    }
+)
+# Keep the first of each so a crowded payload still names the misplaced field
+# and the size without retaining every repeated length error.
+_FIRST_VISIBLE = frozenset(
+    {"unknown_field", "missing_field", "maximum_length_exceeded"}
+)
+
+
 def validation_diagnostic(
     error: ValidationError,
     *,
@@ -561,8 +579,9 @@ def validation_diagnostic(
     max_details: int = 12,
     max_bytes: int | None = None,
     example: Mapping[str, Any] | None = None,
+    leading: list[dict[str, str]] | None = None,
 ) -> dict[str, Any]:
-    issues = error.errors(include_input=False)
+    issues = error.errors(include_input=True)
     # A model-level error can be a side effect of an invalid or missing child value.
     # Prefer the direct child diagnostic and omit that duplicate root-level message.
     if any(len(issue.get("loc", ())) > 1 for issue in issues):
@@ -579,7 +598,8 @@ def validation_diagnostic(
             for other in locations
         )
     ]
-    details: list[dict[str, str]] = []
+    details: list[dict[str, str]] = [dict(item) for item in (leading or ())]
+    from_issues = [False] * len(details)
     for issue in issues[:max_details]:
         location = [str(part) for part in issue.get("loc", ())]
         field = _path(location)
@@ -685,30 +705,196 @@ def validation_diagnostic(
                 "suggestion": suggestion,
             }
         )
+        from_issues.append(True)
+    # Length is checked before content, so a too-long URL would otherwise
+    # vanish as a size error and the address could be moved to another field.
+    url_fields = {item["field"] for item in details if item["code"] == "prohibited_url"}
+    for issue in issues[:max_details]:
+        if str(issue.get("type")) != "string_too_long":
+            continue
+        raw = issue.get("input")
+        if not isinstance(raw, str) or "://" not in raw:
+            continue
+        location = [str(part) for part in issue.get("loc", ())]
+        field = _path(location)
+        if field in url_fields:
+            continue
+        code, reason, suggestion = _SANITIZED_DIAGNOSTICS["url"]
+        if _leaf(location) == "environment":
+            suggestion = (
+                "scope.environment is a label of at most 100 characters and cannot contain a URL. "
+                "Remove the address; do not paste it into another text field."
+            )
+        details.append(
+            {
+                "code": code,
+                "field": field,
+                "reason": reason,
+                "expected": "single-line text without URLs, credentials, or control characters",
+                "suggestion": suggestion,
+            }
+        )
+        from_issues.append(False)
+        url_fields.add(field)
+    total = len(details) + len(issues) - sum(from_issues)
     _suggest_renames(details)
+    if any(
+        item["code"] == "unknown_field" and item["field"] == "statement"
+        for item in details
+    ):
+        kept_details: list[dict[str, str]] = []
+        kept_origins: list[bool] = []
+        for item, origin in zip(details, from_issues, strict=True):
+            if item["code"] == "missing_field" and item["field"].endswith("statement"):
+                continue
+            kept_details.append(item)
+            kept_origins.append(origin)
+        details = kept_details
+        from_issues = kept_origins
     result: dict[str, Any] = {
         "error": envelope,
         "tool": tool,
         "details": details,
-        "details_truncated": len(issues) > len(details),
+        "details_truncated": len(issues) > max_details,
         "retryable": True,
         "state_changed": False,
     }
     if example is not None:
         result["example"] = example
     if max_bytes is not None:
-        # Keep the response within the byte budget. The first diagnostic is always
-        # kept; the count of those left out stays visible.
-        while len(details) > 1 and _json_bytes(result) > max_bytes:
-            details.pop()
+        result["class"] = "mechanical"
+
+        # A prohibited URL stays in the visible details. The example is dropped
+        # before that cause is counted only as details_omitted.
+        def over() -> bool:
+            return not _fits_error(result, max_bytes)
+
+        def droppable() -> int | None:
+            seen: set[str] = set()
+            keep: set[int] = set()
+            visible = _ALWAYS_VISIBLE | _FIRST_VISIBLE
+            for index, item in enumerate(details):
+                code = item["code"]
+                if code in visible and code not in seen:
+                    keep.add(index)
+                if code in visible:
+                    seen.add(code)
+            for index in range(len(details) - 1, -1, -1):
+                if index not in keep:
+                    return index
+            return None
+
+        def shrink(cap: int) -> None:
+            for item in details:
+                for key in ("suggestion", "reason", "expected"):
+                    value = item.get(key, "")
+                    if len(value) > cap:
+                        item[key] = value[: cap - 1] + "..."
+
+        visible_now = any(
+            item["code"] in _ALWAYS_VISIBLE or item["code"] in _FIRST_VISIBLE
+            for item in details
+        )
+        if visible_now and over():
+            result.pop("example", None)
+        while over() and (index := droppable()) is not None and len(details) > 1:
+            details.pop(index)
+            from_issues.pop(index)
             result["details_truncated"] = True
-        if len(details) < len(issues):
-            result["details_omitted"] = len(issues) - len(details)
+        if over():
+            result.pop("example", None)
+        if len(details) < total:
+            result["details_omitted"] = total - len(details)
+            result["details_truncated"] = True
+        for cap in (120, 80, 48):
+            if not over():
+                break
+            shrink(cap)
+        _bound_details(result, total, max_bytes)
     return result
 
 
 def _json_bytes(value: object) -> int:
-    return len(json.dumps(value, separators=(",", ":"), ensure_ascii=False).encode())
+    # Match tool_error_message, which escapes non-ASCII. A false "fits" here
+    # becomes a larger payload on the wire.
+    return len(json.dumps(value, separators=(",", ":"), ensure_ascii=True).encode())
+
+
+def _fits_error(result: dict[str, Any], limit: int) -> bool:
+    """Account for the second layer of escaping in the MCP content array."""
+    text = tool_error_message(result)
+    if len(text.encode()) > limit:
+        return False
+    block = TextContent(type="text", text=text)
+    return _json_bytes([block.model_dump(mode="json")]) <= 1200
+
+
+def mechanical_diagnostic(
+    details: list[dict[str, str]],
+    *,
+    tool: str,
+    max_bytes: int | None = None,
+) -> dict[str, Any]:
+    """A shape error that Pydantic never saw, such as a field FastMCP ignores.
+
+    Extra unknown fields stay a rejection. Only as many details as fit in
+    ``max_bytes`` are returned; the rest are counted in ``details_omitted``.
+    """
+    total = len(details)
+    result: dict[str, Any] = {
+        "error": "invalid_arguments",
+        "tool": tool,
+        "details": details,
+        "details_truncated": False,
+        "retryable": True,
+        "state_changed": False,
+    }
+    if max_bytes is None:
+        return result
+
+    result["class"] = "mechanical"
+    result["details"] = [dict(item) for item in details]
+    _bound_details(result, total, max_bytes)
+    return result
+
+
+def _bound_details(result: dict[str, Any], total: int, limit: int) -> None:
+    """Keep distinct causes before repeated details, measuring the escaped payload."""
+    details = result["details"]
+    if _fits_error(result, limit):
+        return
+    seen: set[str] = set()
+    distinct = []
+    for item in details:
+        if item["code"] not in seen:
+            if _json_bytes(item["field"]) > 82:
+                field = item["field"][:77]
+                while _json_bytes(field) > 79:
+                    field = field[:-1]
+                item["field"] = field + "..."
+            distinct.append(item)
+            seen.add(item["code"])
+    result["details"] = distinct
+    while distinct:
+        omitted = total - len(distinct)
+        if omitted:
+            result.update(details_truncated=True, details_omitted=omitted)
+        if _fits_error(result, limit):
+            return
+        # Keep the field and cause even when prose will not fit.
+        for item in distinct:
+            item.pop("reason", None)
+            item.pop("expected", None)
+        if _fits_error(result, limit):
+            return
+        for item in reversed(distinct):
+            item.pop("suggestion", None)
+            if _fits_error(result, limit):
+                return
+        distinct.pop()
+    result.update(details_truncated=True, details_omitted=total)
+    if not _fits_error(result, limit):
+        raise ValueError("Diagnostic limit smaller than mandatory envelope")
 
 
 def _leaf(location: list[str]) -> str:
@@ -994,13 +1180,22 @@ def fragment_example(
 def fit_error(result: dict[str, Any], limit: int) -> dict[str, Any]:
     """Shrink free text, then references, until the error fits ``limit`` bytes."""
     for key, cap in (("detail", 240), ("fix", 240), ("detail", 120), ("fix", 120)):
-        if _json_bytes(result) <= limit:
+        if _fits_error(result, limit):
             break
         value = result.get(key)
         if isinstance(value, str) and len(value) > cap:
             result[key] = value[: cap - 1] + "…"
-    while _json_bytes(result) > limit and len(result.get("valid_references", ())) > 3:
+    while (
+        not _fits_error(result, limit) and len(result.get("valid_references", ())) > 3
+    ):
         result["valid_references"] = result["valid_references"][:-1]
+    for key in ("example", "valid_references", "detail", "field", "fix"):
+        if _fits_error(result, limit):
+            return result
+        result.pop(key, None)
+        result["details_truncated"] = True
+    if not _fits_error(result, limit):
+        raise ValueError("Diagnostic limit smaller than mandatory envelope")
     return result
 
 
@@ -1009,7 +1204,7 @@ _ROUTINE_FIX = {
     "restriction_undeclared": 'Add the clause to scope.restrictions with the exclusions it implies, e.g. {"text": "Do not delete invoices", "excluded_operations": ["delete"]}. If it cannot be represented, ask the operator.',
     "restriction_conflict": "Remove the prohibited item from scope.targets[].allow, or ask the operator which one applies. BugAtlas does not choose.",
     "restriction_unverifiable": "Ask the operator to restate the limit as allowed targets and operations, or as an excluded operation, target or condition.",
-    "restriction_not_in_statement": "Copy restriction text verbatim from scope.statement.",
+    "restriction_not_in_statement": "The declared clause is absent from scope.statement. Put that exact clause back into the one-line statement. Do not remove the restriction.",
     "authorization_ambiguous": "Declare every restricting clause in scope.restrictions with its exclusions; ask the operator when one cannot be represented.",
     "authorization_ambiguous_target": "Set the field in example.set to the label in valid_references that matches this item; do not guess.",
     "candidate_unknown": "Call example.obtained_by, then set the field to an id from its candidates; do not reuse an ID from another session.",

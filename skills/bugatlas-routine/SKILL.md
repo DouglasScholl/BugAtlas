@@ -9,7 +9,7 @@ Method lives in `qa-exploration`. This skill maps it to five tools. Check `get_c
 
 ## Cycle
 
-1. `start_exploration`: copy the operator's authorization into `scope.statement`. List `targets` with exact `allow` pairs (component plus operations). Quote every restriction in `scope.restrictions` (`[]` only if none). Add `effort` as an estimate. Keep the returned `session_id` and `targets`.
+1. `start_exploration`: put the operator authorization in one `scope.statement` line inside `scope`. List `targets` with exact `allow` pairs (component plus operations). Each `restrictions[].text` is the same prohibition clause (`[]` only if none). Add `effort`. Keep `session_id` and `targets`.
 2. `explore_next`: send what you saw as `observations` (a string is a note; objects carry component, operation, `source`, `evidence` labels, `key`). Link them with `relations`. Read the offered candidates; use `detail` for steps and oracle. Offers register nothing.
 3. Run a chosen candidate in the application, within scope.
 4. `record_outcomes`: one batch of real results by `candidate` ID, or a `discovery` for an unlisted finding. Include actual `variations`, `evidence` (`ref` plus what it `shows`) and a `finding` for defects.
@@ -23,7 +23,7 @@ Method lives in `qa-exploration`. This skill maps it to five tools. Check `get_c
 - `blocked` needs `blocked_reason`. `confirmed_defect` needs evidence and a finding with `reproducibility`. Use `suspected_defect` or `inconclusive` when unsure.
 - Evidence labels are short names like `lista-filtro.png`; no paths. Status `associated` is bookkeeping, not inspection.
 - A rejection names a class and a fix. Correct a mechanical error once. Never rework a scope or authorization rejection; ask the operator.
-- `environment` is a label of at most 100 characters. No URL, path or secret in any text field; do not move a rejected address into another field.
+- `scope.statement` is one line, with no URL or control character. Keep every permission and prohibition; line breaks become spaces. Do not move a URL into `environment` or `restrictions`. A permission is not a restriction. Each `restrictions[].text` is the same clause, not a paraphrase. `environment` is a label of at most 100 characters. No path or secret.
 - `over_budget` is advice, not permission to exceed scope.
 - `finish_exploration` may return `active_work_pending` or gaps. Report them as they are. Set `acknowledge_active` only deliberately.
 - Report in the final answer: executed, blocked, suspected and untouched work, with limits.

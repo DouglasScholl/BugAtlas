@@ -25,6 +25,7 @@ from .context import ALIASES, Query, SearchInputError, normalize
 from .diagnostics import (
     ROUTINE_ERROR_BYTES,
     ROUTINE_ERROR_EXAMPLES,
+    mechanical_diagnostic,
     tool_error_message,
     validation_diagnostic,
 )
@@ -97,8 +98,9 @@ ROUTINE_TOOLS = (
     "finish_exploration",
 )
 ROUTINE_INSTRUCTIONS = (
-    "BugAtlas guides authorized exploratory QA. start_exploration with the operator's "
-    "statement verbatim and every restriction declared; explore_next for candidates "
+    "BugAtlas guides authorized exploratory QA. start_exploration puts the operator "
+    "authorization in one scope.statement line with every permission and prohibition "
+    "kept and no URL; explore_next for candidates "
     "(planning registers nothing); record_outcomes after executing work in the browser; "
     "finish_exploration for gaps. Candidates are possibilities, not defects; verify each "
     "oracle. Evidence status is label association: BugAtlas never opens or inspects "
@@ -359,9 +361,82 @@ class BugAtlasMCP(FastMCP):
         expected = " or ".join(type_names) if type_names else "the declared type"
         return "; ".join((expected, *constraints))
 
+    def _unknown_argument_details(
+        self, name: str, unknown: list[str], known: list[str]
+    ) -> list[dict[str, str]]:
+        """Top-level fields FastMCP would ignore. They stay a mechanical error.
+
+        A sibling ``statement`` is not moved into ``scope``. The payload is rejected.
+        The displayed name is shortened so one long key cannot fill field, reason
+        and suggestion past the routine error budget.
+        """
+        accepted = ", ".join(known)
+        details: list[dict[str, str]] = []
+        if name == "start_exploration":
+            unknown = sorted(unknown, key=lambda field: field != "statement")
+        for field in unknown:
+            shown = _bounded_argument_name(field)
+            if name == "start_exploration" and field == "statement":
+                suggestion = (
+                    "statement belongs in scope.statement. "
+                    "Join the authorization into that one line and keep every permission and prohibition."
+                )
+                expected = "scope.statement"
+            else:
+                suggestion = f"Remove `{shown}`. Accepted fields: {accepted}."
+                expected = f"one of {accepted}" if accepted else "the published fields"
+            details.append(
+                {
+                    "code": "unknown_field",
+                    "field": shown,
+                    "reason": f"`{shown}` is not a field of {name}.",
+                    "expected": expected,
+                    "suggestion": suggestion,
+                }
+            )
+        return details
+
     async def _call_tool_with_safe_errors(
         self, name: str, arguments: dict[str, object]
     ) -> Sequence[ContentBlock] | dict[str, object]:
+        tool = self._tool_manager.get_tool(name)
+        known = list((tool.parameters.get("properties") or {}) if tool else ())
+        known_names = set(known)
+        unknown = (
+            [key for key in arguments if key not in known_names]
+            if tool and name in self.compact_text_tools
+            else []
+        )
+        if unknown and tool is not None:
+            known_args = {
+                key: value for key, value in arguments.items() if key in known_names
+            }
+            try:
+                tool.fn_metadata.arg_model.model_validate(known_args)
+            except ValidationError as error:
+                diagnostic = validation_diagnostic(
+                    error,
+                    tool=name,
+                    schema_lookup=lambda location: self._expected_input(name, location),
+                    max_bytes=(
+                        ROUTINE_ERROR_BYTES if name in self.compact_text_tools else None
+                    ),
+                    example=(
+                        ROUTINE_ERROR_EXAMPLES.get(name)
+                        if name in self.compact_text_tools
+                        else None
+                    ),
+                    leading=self._unknown_argument_details(name, unknown, known),
+                )
+            else:
+                diagnostic = mechanical_diagnostic(
+                    self._unknown_argument_details(name, unknown, known),
+                    tool=name,
+                    max_bytes=(
+                        ROUTINE_ERROR_BYTES if name in self.compact_text_tools else None
+                    ),
+                )
+            raise ToolError(tool_error_message(diagnostic)) from None
         try:
             compacted = self._compact_text(
                 name, await super().call_tool(name, arguments)
@@ -389,6 +464,28 @@ class BugAtlasMCP(FastMCP):
             raise ToolError(
                 "tool_failed: Check the tool name and input schema."
             ) from None
+
+
+# JSON-escaped bytes for one displayed unknown-field name. The name is copied
+# into field, reason and suggestion; 80 bytes leaves one top-level unknown field
+# inside ROUTINE_ERROR_BYTES after the fixed envelope.
+_UNKNOWN_NAME_ESCAPED_BYTES = 80
+
+
+def _bounded_argument_name(field: str) -> str:
+    """Shorten a caller-supplied field name for an error payload."""
+
+    def escaped_len(value: str) -> int:
+        rendered = json.dumps(value, ensure_ascii=True)
+        return len(rendered.encode()) - 2
+
+    if escaped_len(field) <= _UNKNOWN_NAME_ESCAPED_BYTES:
+        return field
+    mark = "..."
+    end = min(len(field), _UNKNOWN_NAME_ESCAPED_BYTES)
+    while end > 0 and escaped_len(field[:end] + mark) > _UNKNOWN_NAME_ESCAPED_BYTES:
+        end -= 1
+    return field[:end] + mark if end else mark
 
 
 _PAIR_SCHEMA = {

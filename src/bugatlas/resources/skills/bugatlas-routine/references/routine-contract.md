@@ -6,21 +6,38 @@ Tools: `get_catalog_info` (no arguments), `start_exploration`, `explore_next`, `
 
 ## start_exploration
 
+The operator often writes several lines and includes an address. That text is not the argument. Normalize it: one line inside `scope`, no URL, no control character. Keep every permission and every prohibition. Turn line breaks into spaces. Remove the URL from every field; do not move it into `environment` or `restrictions`. A permission is not a restriction. Each `restrictions[].text` is the same prohibition clause as in that line, not a paraphrase.
+
+Operator authorization, before normalization:
+
+```text
+You may test Invoices in staging: list, filter, create and edit drafts.
+Do not delete invoices.
+Do not export invoices.
+Do not send invoices.
+Catalog: https://example.invalid/invoices
+```
+
+Arguments after normalization. The permission stays a permission. The three prohibitions are repeated in the line and in `restrictions`. The URL is gone.
+
 ```json start_exploration
 {"objective": "Explore invoice filtering and totals",
  "scope": {
-   "statement": "You may test Invoices in staging: list, filter, create and edit drafts. Do not delete invoices.",
+   "statement": "You may test Invoices in staging: list, filter, create and edit drafts. Do not delete invoices. Do not export invoices. Do not send invoices.",
    "environment": "Fictional staging",
    "targets": [{"label": "Invoices",
      "allow": [{"component": "data_table", "operations": ["read", "filter"]},
                {"component": "form", "operations": ["create", "update"]}],
      "discover_conditions": true}],
-   "restrictions": [{"text": "Do not delete invoices", "excluded_operations": ["delete"]}]},
+   "restrictions": [
+     {"text": "Do not delete invoices", "excluded_operations": ["delete"]},
+     {"text": "Do not export invoices", "excluded_operations": ["export"]},
+     {"text": "Do not send invoices", "excluded_operations": ["send"]}]},
  "effort": {"investigations": 4}}
 ```
 
 - `environment` is a short label of at most 100 characters. No URL, path or secret in any text field.
-- `restrictions` is required; each `text` is copied from `statement`.
+- `restrictions` is required; each `text` is the same clause as in `statement`.
 - Exact pairs are all that is allowed. `discover_components` and `discover_conditions` add no operations.
 - The response gives `session_id`, `targets` (label to ID) and the authorization digest. When the full authorization does not fit, `authorization.partial` is true with `counts` and the digest, and `targets` may list only some labels. What it omits is neither permitted nor denied: page the exact scope with `scope_offset` (see `explore_next`).
 
