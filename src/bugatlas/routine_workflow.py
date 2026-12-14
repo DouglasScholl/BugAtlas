@@ -849,6 +849,8 @@ def register_routine_tools(
         stop = None
         if bundle.session.status != "active":
             stop = f"Session is {bundle.session.status}; start a new authorized session to continue."
+        elif not bundle.registration_slots:
+            stop = "Investigation capacity reached. Finish existing work or close the session."
         elif not anchored and not detail:
             lifecycle = lifecycle_for(
                 bundle, coverage_for(bundle), budget_for(bundle, sessions.clock())
@@ -1449,7 +1451,11 @@ def register_routine_tools(
                         (n + 1 for n, r in enumerate(attempts) if r.id == record.id), 1
                     )
                     follow = None
-                    if record.outcome == "suspected_defect" and index in offers:
+                    if (
+                        bundle.registration_slots
+                        and record.outcome == "suspected_defect"
+                        and index in offers
+                    ):
                         original = InvestigationCandidate.model_validate(
                             offers[index]["candidate"]
                         )

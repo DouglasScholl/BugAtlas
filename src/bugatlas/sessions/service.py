@@ -1554,7 +1554,7 @@ class SessionService:
         budget = budget_for(bundle, now)
         # The 100-investigation cap is a mandatory storage limit; only the
         # declared investigation budget is advisory for executed work.
-        if len(bundle.investigations) >= 100 or (
+        if not bundle.registration_slots or (
             "investigations" in budget.exhausted and not advisory_budget
         ):
             raise SessionError(
@@ -2147,7 +2147,11 @@ class SessionService:
         """
         if self.planner is None:
             return None
-        if bundle.session.status != "active" or "investigations" in budget.exhausted:
+        if (
+            bundle.session.status != "active"
+            or not bundle.registration_slots
+            or "investigations" in budget.exhausted
+        ):
             return ()
         from ..hypothesis_planner import HypothesisPlanner
         from ..recommendation import shortlist

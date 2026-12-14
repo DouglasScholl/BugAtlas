@@ -298,3 +298,11 @@ optional `schema_version` of `"1.0"`. This metadata alone cannot update a contex
 and does not affect replay. Omitted fields survive a patch. Use
 `replace_context: true` with a summary to replace the context. A Python
 `SessionContext` instance retains replacement semantics.
+
+### Registration capacity
+
+Every registered investigation counts toward the storage limit of 100, even
+after completion. The declared effort meter remains separate. At capacity,
+shortlists and follow-ups stop offering new registrations. Existing work can
+still be resumed and closed within the other session limits. A batch exceeding
+the remaining capacity fails atomically.
