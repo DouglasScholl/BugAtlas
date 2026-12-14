@@ -679,3 +679,9 @@ Record the full SHA and branch availability. Describe staged and unstaged change
 - Base — `main` at `fe1e6b5`; branch `orchestrator/r6-validation/root`.
 - State — integrated by PR #59 (`069ed10`); default stays `legacy`; ADR 0042 item 4 blocked, not passed (see TASK-054 and draft PR #60); R6 not complete; R7 suspended.
 - Resume — read [ADR 0043](../decisions/0043-r6-validation-and-default-profile-hold.md) and `evaluation/phase-r6/README.md`; rerun `validate_r6.py` and `host_probe_codex.py` as described there.
+
+### Rollback follow-up on 2026-12-14
+
+- `fix/r6-legacy-rollback` from `05e36b0`, change `b494161`. [PR #59 review](https://github.com/DouglasScholl/BugAtlas/pull/59/files) identified a verification failure when rolling back to a pre-R3 installation.
+- The isolated probe against archived `5e5a0f3` rejected `offer_store` and `tool_profile`. The corrected probe found 26 legacy tools and refused routine. The regression uses a strict legacy configuration. No changes to installed slots or global settings.
+- Pending independent review and supervisor integration. This does not satisfy ADR 0042 item 4.
