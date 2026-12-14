@@ -701,3 +701,9 @@ S2b · 2026-12-14 · Codex · `fix/s2b-registration-capacity` · REVIEW. Share p
 2. Read [ADR 0044](../decisions/0044-simplification-s1.md) for the proposed five-tool API, boundaries, fixtures and rollback, and [routine-2](../ROUTINE_MCP_CONTRACT.md) for the shipping contract. S2 only fixed the two P2s. No v3 code or activation exists. The agent interprets instructions, the host enforces execution and BugAtlas enforces structured planning limits. Preserve exact pairs, exclusions, manifest, revisions, offer history and atomic outcomes.
 3. Before implementation freeze paired fictional fixtures and measure v2 using [R5 accounting](../../evaluation/phase-r5/budgets.py). Capture failures and costs to first offer and recorded outcome. Keep the optional seven-page stress case separate. Check `get_catalog_info.source_revision` in checkout, wheel and installed build against `paths.installed_source_revision` and packaged build metadata. Record missing provenance explicitly. Never infer a deployed SHA from the current checkout.
 4. Future S3 touches the opt-in input adapter in `routine_contract.py` and `routine_workflow.py`. Preserve the existing v2 path and the shared `SessionExport.registration_slots` limit. Require structural equivalence and refusal without mutation before any rollout. S4 owns progressive flow and paired rollback validation.
+
+- TASK-060 integrated in #70 at `60a453edfd5fdc8f0a6373af32f10386a2842971`. Reviewed head `e6c578c703c022fa1ba7ff98e6c291ec9a3e53f7` ([internal /root/review_s2b](https://github.com/DouglasScholl/BugAtlas/pull/70#issuecomment-7705570091)). 278 tests passed. Draft #60 synchronized at `861bfe1`.
+
+## TASK-061 — Routine-3
+
+S3 · 2026-12-14 · Codex · `feat/s3-routine-3`. Opt-in five-tool planning adapter, isolated storage, paired fictional evidence and regression checks against #70. Preserve legacy default and routine-2. No pilot or default migration.
