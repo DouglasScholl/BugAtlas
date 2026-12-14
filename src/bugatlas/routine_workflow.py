@@ -462,7 +462,11 @@ def compile_targets(
 
 
 def planning_scope(
-    environment: str, plan: Plan, exclude: Exclusions, taxonomy: Taxonomy
+    environment: str,
+    plan: Plan,
+    exclude: Exclusions,
+    taxonomy: Taxonomy,
+    also_targets: tuple[str, ...] = (),
 ) -> SessionScope:
     """Compile a closed list of catalog pairs. No statement or inferred grants."""
 
@@ -527,6 +531,25 @@ def planning_scope(
                 field="plan",
             )
         group.append(Allow(component=component, operations=operations))
+
+    if also_targets:
+        if len(groups) != 1:
+            raise SessionError(
+                "invalid_scope",
+                "Repeat only one target's exact plan.",
+                field="also_targets",
+            )
+        original = next(iter(groups))
+        for label in also_targets:
+            check_label(label, "also_targets")
+            if label in groups or len(groups) >= 8:
+                raise SessionError(
+                    "invalid_scope",
+                    "Use up to eight distinct targets.",
+                    field="also_targets",
+                )
+            groups[label] = groups[original]
+            options[label] = options[original]
 
     targets, seeds = compile_targets(
         tuple(
@@ -721,7 +744,7 @@ def fit_start(result: StartResult, scope: SessionScope) -> StartResult:
     """Keep the complete authorization when the response fits its ceiling on every surface.
 
     Otherwise answer with an explicitly partial summary (digest, counts, a short guide and as
-    many target references as fit). The saved scope is untouched; nothing is inferred.
+    many v2 references as fit or one v3 example). The saved scope is untouched; nothing is inferred.
     """
     limit = (
         START_BYTES_WITH_SHORTLIST if result.saved or result.candidates else START_BYTES
@@ -742,6 +765,11 @@ def fit_start(result: StartResult, scope: SessionScope) -> StartResult:
         + len(scope.excluded_conditions),
     }
     listed = list(result.targets.items())
+    # For a large v3 scope a single example reference suffices. Label lookup
+    # and focused pages remain available even for unlisted targets.
+    flat = result.authorization.restrictions is None
+    if flat:
+        listed = listed[:1]
     trial = result
     for shown in range(len(listed), -1, -1):
         trial = result.model_copy(
@@ -757,7 +785,11 @@ def fit_start(result: StartResult, scope: SessionScope) -> StartResult:
                     restrictions=None,
                     partial=True,
                     counts={**counts, "listed": shown},
-                    read=SCOPE_READ,
+                    read=(
+                        "Partial. Verify saved plan. scope_offset=0 reads all, add focus for one target."
+                        if flat
+                        else SCOPE_READ
+                    ),
                 ),
             }
         )
@@ -1142,18 +1174,28 @@ def register_routine_tools(
         objective: Short | None = None,
         environment: PlanTerm | None = None,
         plan: Plan | None = None,
+        also_targets: Annotated[tuple[PlanTerm, ...], Field(min_length=1, max_length=7)]
+        | None = None,
         exclude: Exclusions | None = None,
         effort: Effort | None = None,
         session_id: SessionRef | None = None,
         authorization_digest: str | None = None,
         request_id: RequestKey | None = None,
     ) -> StartResult:
-        """Create with objective, environment and plan. Resume with session_id and optional authorization_digest."""
+        """also_targets repeats one target’s entire plan."""
         with configured("start_exploration"):
             if session_id is not None:
                 if any(
                     v is not None
-                    for v in (objective, environment, plan, exclude, effort, request_id)
+                    for v in (
+                        objective,
+                        environment,
+                        plan,
+                        also_targets,
+                        exclude,
+                        effort,
+                        request_id,
+                    )
                 ):
                     raise SessionError(
                         "invalid_resume",
@@ -1175,7 +1217,11 @@ def register_routine_tools(
                     )
                 assert planning_taxonomy is not None
                 scope = planning_scope(
-                    environment, plan, exclude or Exclusions(), planning_taxonomy
+                    environment,
+                    plan,
+                    exclude or Exclusions(),
+                    planning_taxonomy,
+                    also_targets or (),
                 )
         return start(
             objective, scope, None, effort, session_id, authorization_digest, request_id
@@ -1315,7 +1361,9 @@ def register_routine_tools(
                             None if flat else len(session_scope.exclusions),
                             detected,
                         ),
-                        next="Observe the authorized targets, then send observations to explore_next for candidates.",
+                        next="Send one observation to explore_next."
+                        if flat
+                        else "Observe the authorized targets, then send observations to explore_next for candidates.",
                     ),
                     bundle.session.scope,
                 )
@@ -1347,7 +1395,7 @@ def register_routine_tools(
                 if (
                     observations
                     or relations
-                    or focus is not None
+                    or (focus is not None and not flat)
                     or limit != 3
                     or exclude
                     or detail is not None
@@ -1356,18 +1404,36 @@ def register_routine_tools(
                 ):
                     raise SessionError(
                         "scope_read_exclusive",
-                        "scope_offset reads the saved scope and takes only session_id.",
+                        "Use scope_offset with session_id and optional target focus."
+                        if flat
+                        else "scope_offset reads the saved scope and takes only session_id.",
                         field="scope_offset",
                     )
                 held = sessions.snapshot(session_id).session
                 manifest = held.authorization_manifest
+                scope = held.scope
+                target_id = None
+                if focus is not None:
+                    try:
+                        target = TargetResolver(scope).resolve(focus, field="focus")
+                    except SessionError as error:
+                        error.valid_references = tuple(t.id for t in scope.targets)
+                        raise
+                    target_id = target.id
+                    scope = scope.model_copy(
+                        update={
+                            "targets": (target,),
+                            "seeds": tuple(
+                                s for s in scope.seeds if s.target == target.id
+                            ),
+                        }
+                    )
                 shown = scope_page(
-                    authorization_document(
-                        held.charter, held.scope, held.planning_contract
-                    ),
+                    authorization_document(held.charter, scope, held.planning_contract),
                     manifest.digest if manifest else "missing",
                     scope_offset,
                     held.revision,
+                    target_id=target_id,
                 )
                 if shown is None:
                     raise SessionError(
