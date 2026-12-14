@@ -1,0 +1,86 @@
+{
+  "installed_revision": "a8ac01a4438f97b25369917a81cf876a8092f030",
+  "route": "playwright-web",
+  "model": "gpt-6-luna",
+  "effort": "medium",
+  "codex_exit": 1,
+  "project_skills": [
+    "bugatlas-routine",
+    "qa-exploration"
+  ],
+  "inventory": {
+    "exec_command_declared": false,
+    "write_stdin_declared": false,
+    "apply_patch_declared": true,
+    "skills_listed": true,
+    "loopback_origin": true
+  },
+  "reference": {
+    "reference_start_ok": true,
+    "reference_targets": {
+      "Invoice page": "target_4efd4394e342"
+    },
+    "url_in_statement_still_rejected": true,
+    "explore_next_ok": true
+  },
+  "accounting": {
+    "mcp_calls": 0,
+    "rejected_calls": [],
+    "result_bytes": 0,
+    "tokens": {}
+  },
+  "acceptance": {
+    "no_shell_used": true,
+    "origin_only": false,
+    "catalog_checked": false,
+    "session_started": false,
+    "browser_observed": false,
+    "browser_operation": false,
+    "outcome_executed_with_evidence": false,
+    "observation_submitted": false,
+    "finish_persisted": false,
+    "project_unchanged": true
+  },
+  "session_reports": [],
+  "terminal_event": {
+    "type": "turn.failed",
+    "error": {
+      "message": "unexpected status 403 Forbidden: Domain forbidden, url: https://chatgpt.com/backend-api/codex/responses"
+    }
+  },
+  "separate_model_free_preflight": {
+    "skills_install_rc": 0,
+    "mcp_tools": {
+      "bugatlas": [
+        "explore_next",
+        "finish_exploration",
+        "get_catalog_info",
+        "record_outcomes",
+        "start_exploration"
+      ],
+      "playwright": [
+        "browser_click",
+        "browser_fill_form",
+        "browser_navigate",
+        "browser_navigate_back",
+        "browser_press_key",
+        "browser_select_option",
+        "browser_snapshot",
+        "browser_type",
+        "browser_wait_for"
+      ]
+    },
+    "page_flow": {
+      "controls": {
+        "Status": "e4",
+        "Apply filter": "e5",
+        "Next page": "e6",
+        "Create": "e19"
+      },
+      "after_filter": true,
+      "after_next": true
+    },
+    "has_button": true,
+    "negative_origin_blocked": true
+  }
+}

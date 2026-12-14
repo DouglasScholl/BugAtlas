@@ -7,7 +7,7 @@
 - Cause — shared stem `catalogo` made a known-defects prohibition conflict with the allowed product catalog. URL and environment-length rules were already enforced; the diagnostic and Skill did not state the field and the 100-character limit.
 - Validation — fictional fixtures; unit, diagnostic, skill-budget and routine STDIO checks. Original pilot payloads were not stored.
 - Review — `c03ef7f9` was approved and a P1 remained: "catalogs or invoices" passed because the second object counted as a qualifier. Coordinated objects are matched separately.
-- Next — independent review of the corrected head. Do not merge. Leave PR #60 untouched.
+- Integration — `DONE`. PR #63 merged as `05e36b0` (head `e15be6d`, [review history](https://github.com/DouglasScholl/BugAtlas/pull/63)).
 
 ## TASK-047 — Effectiveness and usability recovery
 
@@ -674,6 +674,8 @@ Record the full SHA and branch availability. Describe staged and unstaged change
 - Resume — read [ADR 0042](../decisions/0042-methodology-skill-and-routine-adapter.md) and `evaluation/phase-r5/README.md`. Reproduce with `evaluation/phase-r5/budgets.py`; limits and results are in [CONTEXT_BUDGETS](../CONTEXT_BUDGETS.md).
 
 ## TASK-054 — R6 integrated validation checkpoint
+
+- 2026-12-14 recovery — draft #60 synchronized with `05e36b0` at `963a0b8`. Gate controls `a13222d` passed 15 tests. Wheel from #64 `a8ac01a` passed the isolated browser preflight. The real agent turn failed with HTTP 403 before any MCP call. [Evidence and next step](../../evaluation/phase-r6/README.md#recovery-on-2026-12-14). Keep item 4 blocked.
 
 - Date — 2026-12-12.
 - Base — `main` at `fe1e6b5`; branch `orchestrator/r6-validation/root`.

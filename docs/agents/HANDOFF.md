@@ -639,6 +639,8 @@ Use the [handoff template](../../templates/HANDOFF.md) to record a transfer. Kee
 
 ## TASK-054 — R6 integrated validation and Windows compatibility
 
+- 2026-12-14 recovery — draft #60 synchronized with `05e36b0` at `963a0b8`. Gate controls `a13222d` passed 15 tests. Wheel from #64 `a8ac01a` passed the isolated browser preflight. The real agent turn failed with HTTP 403 before any MCP call. [Evidence and next step](../../evaluation/phase-r6/README.md#recovery-on-2026-12-14). Keep item 4 blocked.
+
 - Changes:
   - Windows defects fixed with root causes (proxy waits for a finishing child; portable helper and assertions; mypy ignore valid on both platforms);
   - `legacy` output schemas declare `allowed_pairs`;
@@ -654,7 +656,7 @@ Use the [handoff template](../../templates/HANDOFF.md) to record a transfer. Kee
 - Changes — documentation only: [merge policy](../../CONTRIBUTING.md#merge-policy), [evidence without hosted checks](../../CONTRIBUTING.md#evidence-without-hosted-checks), [recording the merge](../../CONTRIBUTING.md#recording-the-merge), [autonomy and escalation](PROTOCOL.md#autonomy-and-escalation), roles, PR template hints, and labels on historical or intent-only settings. Conflict map in the task record and the PR.
 - Git reference — branch `orchestrator/governance-docs/root` from `32d2bc6742b19055fe99c70520c8a31467bb379f`; the PR head SHA is in the PR.
 - Limits — no hosted checks exist; branch protection was not verified as configured. PR #60 untouched; ADR 0042 item 4 and R7 unchanged.
-- Next action — independent review of the exact head, then supervisor integration. Record the merge SHA in the next task's PR.
+- Integration — `DONE`. PR #62 merged as `4a9ac65` (head `f56b889`, [review history](https://github.com/DouglasScholl/BugAtlas/pull/62)).
 
 ## TASK-056 — Routine catalog restriction
 
@@ -662,4 +664,4 @@ Use the [handoff template](../../templates/HANDOFF.md) to record a transfer. Kee
 - Evidence — original request bodies were not in the pilot store or the Codex transcripts. Fictional fixtures cover the conflict, the negative cases, a URL in `environment` and in `statement`, and an over-long environment. Local checks are in the PR.
 - Limits — URL rejection and the 100-character environment limit stay. No pilot was run. PR #60 was not changed.
 - Review — internal review of `c03ef7f9` approved and reported one P1. A coordinated second object was read as a qualifier, so "catalogs or invoices" no longer conflicted with an allowed inventory catalog. Each coordinated object is now matched on its own. The known-defects catalog still does not conflict with the product catalog.
-- Next action — independent review of the corrected head. Do not merge.
+- Integration — `DONE`. PR #63 merged as `05e36b0` (head `e15be6d`, [review history](https://github.com/DouglasScholl/BugAtlas/pull/63)).
