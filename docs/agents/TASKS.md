@@ -58,7 +58,8 @@ Allocate sequential IDs such as `TASK-001` in coordination with task owners. Use
 | [TASK-055](#task-055--governance-consolidation) | Governance consolidation (documentation only) | High | `DONE` | Current session | `orchestrator/governance-docs/root` | 2026-12-12 |
 | [TASK-056](#task-056--routine-catalog-restriction) | Routine catalog restriction and start diagnostics | High | `DONE` | Current session | `orchestrator/bugatlas-catalog/qualified-catalog` | 2026-12-13 |
 | [TASK-057](#task-057--routine-start-recovery) | Routine start recovery | High | `DONE` | Codex | PR #64 | 2026-12-14 |
-| [TASK-058](#task-058--simplification-s1) | Simplification S1 | High | `REVIEW` | Codex | `docs/TASK-058-simplification-s1` | 2026-12-14 |
+| [TASK-058](#task-058--simplification-s1) | Simplification S1 | High | `DONE` | Codex | `docs/TASK-058-simplification-s1` | 2026-12-14 |
+| [TASK-059](#task-059--context-version) | S2a context version | High | `REVIEW` | Codex | `fix/s2a-context-version` | 2026-12-14 |
 
 ## TASK-001 — Repository bootstrap
 
@@ -849,3 +850,9 @@ Markdown lacks atomic claiming. Coordinate claims through the Orchestrator. For 
 
 - Codex · 2026-12-14 · `REVIEW` · [ADR 0044](../decisions/0044-simplification-s1.md). Compare all five tools, scope invariants, migration, P2 order and measurable acceptance. Documentation only.
 - Supersedes the pending integration notes for the TASK-053 and TASK-039 follow-ups. #66 merged at `b38b961` and #67 at `5ff7dd5`. Independent review pending for S1.
+
+- TASK-058 integrated in #68 at `1074041006a2b1afc12aa96746dfb4cd1cc228e5`, reviewed head `345c33228541bc5a3f394fe89c04d92684bba62b` ([internal /root/review68](https://github.com/DouglasScholl/BugAtlas/pull/68#issuecomment-7705288997)). ADR 0044 remains a proposal.
+
+## TASK-059 — Context version
+
+S2a · 2026-12-14 · Codex · `fix/s2a-context-version` · REVIEW. Checkpoint JSON version metadata accepted without changing patch, replacement or replay. Next, address registration capacity separately. Keep R6 blocked and R7 suspended.

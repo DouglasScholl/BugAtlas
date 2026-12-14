@@ -384,6 +384,9 @@ class SessionContext(Record):
 class SessionContextPatch(Record):
     """A progressive update; omitted fields preserve their prior values."""
 
+    # Checkpoint metadata must not change the persisted request digest.
+    schema_version: Literal["1.0"] = Field(default="1.0", exclude=True)
+
     summary: Text | None = Field(
         default=None, description="Replace the summary when supplied."
     )
@@ -401,7 +404,7 @@ class SessionContextPatch(Record):
 
     @model_validator(mode="after")
     def has_changes(self) -> Self:
-        if not self.model_fields_set:
+        if not self.model_fields_set - {"schema_version"}:
             raise ValueError("Supply at least one context field to update.")
         if any(getattr(self, name) is None for name in self.model_fields_set):
             raise ValueError(

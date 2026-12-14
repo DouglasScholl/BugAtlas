@@ -276,3 +276,113 @@ def test_session_tool_contracts_and_safe_errors(tmp_path: Path) -> None:
             assert (await call("get_test_session", session_id=key))["revision"] == 8
 
     asyncio.run(exercise())
+
+
+def test_checkpoint_context_round_trip(tmp_path: Path, capsys) -> None:
+    from bugatlas.cli import main
+
+    store = tmp_path / "sessions.db"
+    index = tmp_path / "index.db"
+    config = ServerConfig(root=ROOT / "knowledge", index=index, session_store=store)
+    script = [
+        "sessions",
+        "--store",
+        str(store),
+        "--root",
+        str(ROOT / "knowledge"),
+        "--index",
+        str(index),
+    ]
+
+    async def exercise() -> None:
+        async with create_connected_server_and_client_session(
+            create_server(config)
+        ) as client:
+            setup = json.loads((ROOT / "examples/sessions/helpdesk.json").read_text())
+            result = await client.call_tool(
+                "create_test_session", {"session": setup, "request_id": "create"}
+            )
+            key = result.structuredContent["session_id"]
+            args = {"session_id": key}
+            activation = {
+                "expected_revision": 1,
+                "request_id": "activate",
+                "status": "active",
+                "rationale": "Start fictional QA.",
+            }
+            assert not (
+                await client.call_tool(
+                    "manage_session_status", {**args, "change": activation}
+                )
+            ).isError
+            schema = next(
+                t.inputSchema
+                for t in (await client.list_tools()).tools
+                if t.name == "update_session_context"
+            )
+            revision = 2
+            for transport in ("cli", "mcp"):
+                for replace in (False, True):
+                    if transport == "cli":
+                        assert main([*script, "checkpoint", key]) == 0
+                        checkpoint = json.loads(capsys.readouterr().out)
+                    else:
+                        checkpoint = (
+                            await client.call_tool("get_session_checkpoint", args)
+                        ).structuredContent
+                    context = checkpoint["current_context"]["context"]
+                    assert context["schema_version"] == "1.0"
+                    context["summary"] = f"Fictional update {revision}"
+                    change = {
+                        "expected_revision": revision,
+                        "request_id": f"change-{revision}",
+                        "context": context,
+                        "replace_context": replace,
+                    }
+                    payload = {**args, "change": change}
+                    if transport == "cli":
+                        path = tmp_path / "change.json"
+                        path.write_text(json.dumps(change))
+                        assert main([*script, "context", key, "--file", str(path)]) == 0
+                        receipt = json.loads(capsys.readouterr().out)
+                    else:
+                        Draft202012Validator(schema).validate(payload)
+                        result = await client.call_tool(
+                            "update_session_context", payload
+                        )
+                        assert not result.isError, result.content
+                        receipt = result.structuredContent
+                    revision += 1
+                    assert receipt["revision"] == revision
+                    del context["schema_version"]
+                    replay = await client.call_tool("update_session_context", payload)
+                    assert replay.structuredContent == receipt
+                    saved = (
+                        await client.call_tool("get_session_checkpoint", args)
+                    ).structuredContent
+                    assert (
+                        saved["current_context"]["context"]["summary"]
+                        == context["summary"]
+                    )
+
+            for invalid in (
+                {"schema_version": "1.0"},
+                {"summary": "Lab", "schema_version": "2.0"},
+                {"summary": "Lab", "schema_version": None},
+                {"summary": "Lab", "extra": True},
+            ):
+                change = {
+                    "expected_revision": revision,
+                    "request_id": "invalid",
+                    "context": invalid,
+                }
+                assert (
+                    await client.call_tool(
+                        "update_session_context", {**args, "change": change}
+                    )
+                ).isError
+            assert (
+                await client.call_tool("get_session_checkpoint", args)
+            ).structuredContent["current_context"] == saved["current_context"]
+
+    asyncio.run(exercise())

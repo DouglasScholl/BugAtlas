@@ -1775,3 +1775,37 @@ def test_active_seconds_cover_only_active_intervals_and_freeze_at_completion(
     assert service.checkpoint(completed.session_id).budget.active_seconds.used == 250
     clock.now += timedelta(seconds=1_000)
     assert service.checkpoint(completed.session_id).budget.active_seconds.used == 250
+
+
+def test_version_metadata_preserves_context_write_semantics(
+    service: SessionService,
+) -> None:
+    session = active(service)
+    key = session.session_id
+    payload = {
+        "expected_revision": session.revision,
+        "request_id": "patch",
+        "context": {"schema_version": "1.0", "summary": "Updated lab notes."},
+    }
+    patch = ContextChange.model_validate(payload)
+    assert "schema_version" not in patch.model_dump(mode="json")["context"]
+    first = service.update_context(key, patch)
+    assert service.update_context(key, patch) == first
+    assert service.snapshot(key).contexts[-1].context.facts == charter().context.facts
+    with error_code("revision_conflict"):
+        service.update_context(
+            key, ContextChange.model_validate({**payload, "request_id": "stale"})
+        )
+    replace = ContextChange.model_validate(
+        {
+            **payload,
+            "expected_revision": first.revision,
+            "request_id": "replace",
+            "replace_context": True,
+        }
+    )
+    service.update_context(key, replace)
+    assert service.snapshot(key).contexts[-1].context.facts == {}
+    assert ContextChange(
+        expected_revision=1, request_id="python", context=charter().context
+    ).replace_context

@@ -290,3 +290,11 @@ filesystem remnants have separate retention rules.
 Coverage reports preserve the original opportunity metrics and add independent evidence
 dimensions with denominators, applicability, evidence, limitations, and explicit unknown
 areas. They do not combine dimensions into a universal percentage. See [coverage contracts](HYPOTHESIS_PLANNER.md#multidimensional-coverage).
+
+### Updating a checkpoint context
+
+CLI `sessions context` and MCP `update_session_context` accept the checkpoint's
+optional `schema_version` of `"1.0"`. This metadata alone cannot update a context
+and does not affect replay. Omitted fields survive a patch. Use
+`replace_context: true` with a summary to replace the context. A Python
+`SessionContext` instance retains replacement semantics.
