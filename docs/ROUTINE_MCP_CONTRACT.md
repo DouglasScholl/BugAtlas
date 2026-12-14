@@ -382,7 +382,7 @@ label association only. The limits, the response columns and the results are in
 `start_exploration` returns the complete authorization when it fits 1,500 B (3,500 B with a
 shortlist); otherwise `authorization.partial` is true with the digest and `counts`, and
 `allowed`, the excluded lists, `discovery` and `restrictions` are absent: unlisted is neither
-permitted nor denied. `explore_next` with `scope_offset` (only `session_id` besides it) pages the
+permitted nor denied. `explore_next` with `scope_offset` (with `session_id` and optional v3 target `focus`) pages the
 saved document read-only (charter, scope and v3 planning marker when present); see [CONTEXT_BUDGETS](CONTEXT_BUDGETS.md) for the
 item format, the digest it hashes to and the measurements. Validation errors may include a synthetic corrected `example` when space permits. Under the 950-byte diagnostic limit, distinct codes and field paths take priority over repeated causes and explanatory prose. In
 `full`, `get_session_checkpoint` is bounded to 8,000 B: lists are cut and declared in `omitted`

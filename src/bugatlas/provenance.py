@@ -1,6 +1,8 @@
 """Identify Python sources at the loaded module, never the caller's working tree."""
 
 import base64
+import csv
+import io
 import hashlib
 import re
 import subprocess
@@ -61,12 +63,17 @@ def package_source() -> tuple[str, str | None]:
         revision = installed_source_revision()
         if not revision or not re.fullmatch("[0-9a-f]{40}", revision):
             return "unknown", None
-        recorded = {
-            str(p): p
-            for p in dist.files or ()
-            if str(p).startswith("bugatlas/")
-            and (p.suffix == ".py" or p.name == "_build.json")
-        }
+        # Distribution.files can filter missing files before comparison.
+        recorded = {}
+        for name, checksum, _size in csv.reader(
+            io.StringIO(dist.read_text("RECORD") or ""), strict=True
+        ):
+            if name.startswith("bugatlas/") and (
+                name.endswith(".py") or name == "bugatlas/_build.json"
+            ):
+                if name in recorded or not checksum.startswith("sha256="):
+                    return "unknown", None
+                recorded[name] = checksum.removeprefix("sha256=")
         if (
             "bugatlas/_build.json" not in recorded
             or "bugatlas/provenance.py" not in recorded
@@ -78,15 +85,14 @@ def package_source() -> tuple[str, str | None]:
         }
         if actual != set(recorded):
             return "modified", None
-        for p in recorded.values():
-            if not p.hash or p.hash.mode != "sha256":
-                return "unknown", None
-            digest = hashlib.sha256(p.read_binary()).digest()
-            if base64.urlsafe_b64encode(digest).rstrip(b"=").decode() != p.hash.value:
+        for name, checksum in recorded.items():
+            digest = hashlib.sha256((package.parent / name).read_bytes()).digest()
+            if base64.urlsafe_b64encode(digest).rstrip(b"=").decode() != checksum:
                 return "modified", None
         return "packaged", revision
     except (
         OSError,
+        csv.Error,
         ValueError,
         metadata.PackageNotFoundError,
         subprocess.SubprocessError,

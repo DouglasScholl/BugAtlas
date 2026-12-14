@@ -1404,7 +1404,9 @@ def register_routine_tools(
                 ):
                     raise SessionError(
                         "scope_read_exclusive",
-                        "scope_offset reads the saved scope and takes only session_id.",
+                        "Use scope_offset with session_id and optional target focus."
+                        if flat
+                        else "scope_offset reads the saved scope and takes only session_id.",
                         field="scope_offset",
                     )
                 held = sessions.snapshot(session_id).session
