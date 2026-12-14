@@ -42,7 +42,7 @@ Use the [handoff template](../../templates/HANDOFF.md) to record a transfer. Kee
 | TASK-047 | [Effectiveness and usability recovery](#task-047--effectiveness-and-usability-recovery) | `feat/phase-09-7-effectiveness` ([PR #50](https://github.com/DouglasScholl/BugAtlas/pull/50)) | 2026-12-10 |
 | TASK-048 | [Frictionless installation and updates](#task-048--frictionless-installation-and-updates) | `claude/funny-dirac-p44bhe` | 2026-12-11 |
 | TASK-056 | [Routine catalog restriction](#task-056--routine-catalog-restriction) | `orchestrator/bugatlas-catalog/qualified-catalog` | 2026-12-13 |
-| TASK-057 | [Routine start recovery](#task-057--routine-start-recovery) | `82bc095` | 2026-12-14 |
+| TASK-057 | [Routine start recovery](#task-057--routine-start-recovery) | `544c9d7` | 2026-12-14 |
 
 ## TASK-001 — Repository bootstrap
 
@@ -656,7 +656,8 @@ Use the [handoff template](../../templates/HANDOFF.md) to record a transfer. Kee
 
 - `fix/r6-legacy-rollback` from `05e36b0`, change `b494161`. [PR #59 review](https://github.com/DouglasScholl/BugAtlas/pull/59/files) identified a verification failure when rolling back to a pre-R3 installation.
 - The isolated probe against archived `5e5a0f3` rejected `offer_store` and `tool_profile`. The corrected probe found 26 legacy tools and refused routine. The regression uses a strict legacy configuration. No changes to installed slots or global settings.
-- Pending independent review and supervisor integration. This does not satisfy ADR 0042 item 4.
+- Integration — `DONE`. [#65](https://github.com/DouglasScholl/BugAtlas/pull/65) merged as `2626ba3f39aaed72fc9ff6d7ff04aa362e79a235`. Internal Codex reviewer `/root/rollback` approved `c1c5b5f53853654f74cac1548abd58673c971a59`. This resolves the [#59 rollback P1](https://github.com/DouglasScholl/BugAtlas/pull/59#discussion_r4899909147).
+- Draft #60 incorporated both changes at `67032a8`. [Residential QA Lab procedure](../../evaluation/phase-r6/QA_LAB.md). ADR 0042 item 4 and independent review of the final draft head remain pending.
 
 ## TASK-055 — Governance consolidation
 
@@ -677,4 +678,4 @@ Use the [handoff template](../../templates/HANDOFF.md) to record a transfer. Kee
 
 - PR #64, branch `orchestrator/bugatlas-11/start-statement-ergonomics`, workspace `BugAtlas`. Base `05e36b0`, recovered head `3357b15`, correction `82bc095`.
 - Reconstructed cases from the 13 December operator account. No qa-lab-2 transcript here. Direct seven-cause and raw multibyte-key diagnostics measured 1,836 and 1,680 escaped bytes before correction. The server already shortened top-level keys. See the PR for validation and review of the exact head.
-- Pending independent review and supervisor integration. R6 practical acceptance remains open in draft #60. Keep legacy as default and R7 suspended.
+- Integration — `DONE`. [#64](https://github.com/DouglasScholl/BugAtlas/pull/64#issuecomment-7695727870) merged as `544c9d7ba1f306238684ad82ab70e01ce385e65e`. Internal Codex reviewer `/root/review64` approved `a8ac01a4438f97b25369917a81cf876a8092f030`. R6 practical acceptance remains open in draft #60. Keep legacy as default and R7 suspended.
