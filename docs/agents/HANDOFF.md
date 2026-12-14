@@ -688,3 +688,16 @@ Review [ADR 0044](../decisions/0044-simplification-s1.md) on `docs/TASK-058-simp
 ## TASK-059 — Context version
 
 S2a · 2026-12-14 · Codex · `fix/s2a-context-version` · REVIEW. Checkpoint JSON version metadata accepted without changing patch, replacement or replay. Next, address registration capacity separately. Keep R6 blocked and R7 suspended.
+
+- TASK-059 integrated in #69 at `590125722968a63cbc004dc1d1e90819e85e76d1`. Reviewed head `901fc70b00ec1cc6f8f09770c9399fa8a4fe5fcc` ([internal /root/review_s2a](https://github.com/DouglasScholl/BugAtlas/pull/69#issuecomment-7705395581)). 123 tests passed including context budgets.
+
+## TASK-060 — Registration capacity
+
+S2b · 2026-12-14 · Codex · `fix/s2b-registration-capacity` · REVIEW. Share physical capacity across recommendations, follow-ups and registration. Preserve active work, atomic batches and concurrent revision checks. Investigate `source_revision: unavailable` during S3/S4.
+
+### Entry point for S3 (pending separate authorization)
+
+1. Fetch main, verify the S2b merge and record its SHA, reviewed head and review link. Keep draft #60 synchronized without rewriting its evidence. ADR 0042 item 4 remains open. Keep legacy default, R6 blocked and R7 suspended.
+2. Read [ADR 0044](../decisions/0044-simplification-s1.md) for the proposed five-tool API, boundaries, fixtures and rollback, and [routine-2](../ROUTINE_MCP_CONTRACT.md) for the shipping contract. S2 only fixed the two P2s. No v3 code or activation exists. The agent interprets instructions, the host enforces execution and BugAtlas enforces structured planning limits. Preserve exact pairs, exclusions, manifest, revisions, offer history and atomic outcomes.
+3. Before implementation freeze paired fictional fixtures and measure v2 using [R5 accounting](../../evaluation/phase-r5/budgets.py). Capture failures and costs to first offer and recorded outcome. Keep the optional seven-page stress case separate. Check `get_catalog_info.source_revision` in checkout, wheel and installed build against `paths.installed_source_revision` and packaged build metadata. Record missing provenance explicitly. Never infer a deployed SHA from the current checkout.
+4. Future S3 touches the opt-in input adapter in `routine_contract.py` and `routine_workflow.py`. Preserve the existing v2 path and the shared `SessionExport.registration_slots` limit. Require structural equivalence and refusal without mutation before any rollout. S4 owns progressive flow and paired rollback validation.

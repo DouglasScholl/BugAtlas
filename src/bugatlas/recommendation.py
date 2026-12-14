@@ -108,6 +108,15 @@ def candidate_plan(
         recovered = recover_registered_followup(plan, bundle, detail)
         if recovered is not None:
             plan = plan.model_copy(update={"candidates": (recovered,)})
+    if not bundle.registration_slots:
+        # A detail read can still support an existing investigation. Never
+        # send full sessions through adaptation with new work to rank.
+        existing = detail and any(
+            detail in item.candidate_ids and item.status == "in_progress"
+            for item in bundle.investigations
+        )
+        if not existing:
+            plan = plan.model_copy(update={"candidates": ()})
     return CandidatePlan(plan, snapshot, bundle)
 
 

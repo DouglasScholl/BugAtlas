@@ -210,3 +210,131 @@ def test_finish_failure_after_commit_reports_partial_response(
             assert revision(store, sid) == committed
 
     asyncio.run(exercise())
+
+
+def test_capacity_at_last_slot_across_profiles(tmp_path: Path) -> None:
+    from bugatlas.sessions.models import InvestigationSpec, RegisterInvestigation
+    from bugatlas.sessions.service import SessionService
+
+    store = tmp_path / "sessions.db"
+
+    async def exercise() -> None:
+        config = ServerConfig(
+            root=REPO / "knowledge",
+            index=tmp_path / "index.db",
+            session_store=store,
+            tool_profile="routine",
+        )
+        async with create_connected_server_and_client_session(
+            create_server(config)
+        ) as client:
+            started = await call(
+                client, "start_exploration", {"objective": "Faturas", "scope": SCOPE}
+            )
+            sid = started["session_id"]
+            args = {"session_id": sid}
+            explored = await call(
+                client, "explore_next", {**args, "observations": OBSERVATIONS}
+            )
+            service = SessionService(store, "a" * 64)
+            opportunity = service.coverage(sid).opportunities[0].id
+            current = explored["revision"]
+            for i in range(99):
+                receipt = service.manage_investigation(
+                    sid,
+                    RegisterInvestigation(
+                        action="register",
+                        expected_revision=current,
+                        request_id=f"register-{i}",
+                        investigation=InvestigationSpec(
+                            opportunity_id=opportunity, hypothesis=f"Invoice check {i}"
+                        ),
+                    ),
+                )
+                current = receipt.revision
+            before = service.snapshot(sid)
+            # Exercise legacy automatic registration at the same boundary.
+            copy = tmp_path / "legacy.db"
+            with sqlite3.connect(store) as source, sqlite3.connect(copy) as target:
+                source.backup(target)
+            legacy_copy = create_server(
+                ServerConfig(
+                    root=REPO / "knowledge",
+                    index=tmp_path / "index.db",
+                    session_store=copy,
+                )
+            )
+            async with create_connected_server_and_client_session(legacy_copy) as other:
+                registered = await call(other, "explore_next", {"request": args})
+                assert len(registered["candidates"]) == 1
+                assert (
+                    len(SessionService(copy, "a" * 64).snapshot(sid).investigations)
+                    == 100
+                )
+            offers = (await call(client, "explore_next", args))["candidates"]
+            outcomes = [
+                {
+                    "candidate": offers[0]["id"],
+                    "outcome": "suspected_defect",
+                    "summary": "Unexpected value",
+                    "confidence": "low",
+                },
+                {
+                    "discovery": {
+                        "component": "form",
+                        "operation": "update",
+                        "title": "Wrong total",
+                        "expected": "Consistent total",
+                        "expected_source": "Lab label",
+                        "observation_ids": [explored["saved"]["ids"]["editor"]],
+                    },
+                    "outcome": "inconclusive",
+                    "summary": "Changed once",
+                    "variations": ["Draft"],
+                },
+            ]
+            failure = await call(
+                client, "record_outcomes", {**args, "outcomes": outcomes}, error=True
+            )
+            assert failure["error"] == "budget_exhausted"
+            assert service.snapshot(sid) == before
+            result = await call(
+                client, "record_outcomes", {**args, "outcomes": outcomes[:1]}
+            )
+            assert len(service.snapshot(sid).investigations) == 100
+            full = await call(client, "explore_next", args)
+            assert not full["candidates"] and full["stop"]
+            assert not result["recorded"][0].get("follow_up")
+            legacy = create_server(
+                ServerConfig(
+                    root=REPO / "knowledge",
+                    index=tmp_path / "index.db",
+                    session_store=store,
+                )
+            )
+            async with create_connected_server_and_client_session(legacy) as other:
+                for register in (True, False):
+                    response = await call(
+                        other,
+                        "explore_next",
+                        {"request": {**args, "register_candidates": register}},
+                    )
+                    assert not response["candidates"]
+                for tool, field in (
+                    ("get_session_checkpoint", "recommendations"),
+                    ("suggest_next_investigation", "result"),
+                ):
+                    response = await other.call_tool(tool, args)
+                    assert not response.isError, response.content
+                    assert all(
+                        item["kind"]
+                        not in {
+                            "hypothesis",
+                            "investigate",
+                            "underexplored",
+                            "reproduce",
+                        }
+                        for item in response.structuredContent[field]
+                    )
+
+    asyncio.run(exercise())

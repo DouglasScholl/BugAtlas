@@ -1809,3 +1809,62 @@ def test_version_metadata_preserves_context_write_semantics(
     assert ContextChange(
         expected_revision=1, request_id="python", context=charter().context
     ).replace_context
+
+
+def test_last_registration_is_serialized_and_existing_work_can_finish(
+    service: SessionService,
+) -> None:
+    current = active(service, charter(seeds=(EDIT, READ)))
+    for index in range(99):
+        current = register(
+            service, current, hypothesis=f"Fictional ticket case {index}"
+        )
+    key = current.session_id
+    before = service.snapshot(key)
+    barrier = Barrier(2)
+
+    def compete(name: str) -> Receipt | str:
+        other = SessionService(service.store.path, DIGEST, clock=service.clock)
+        barrier.wait(timeout=5)
+        try:
+            return register(
+                other, current, request=name, hypothesis=f"Last ticket {name}"
+            )
+        except SessionError as exc:
+            return exc.code
+
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        results = list(pool.map(compete, ("left", "right")))
+    assert results.count("revision_conflict") == 1
+    last = next(item for item in results if isinstance(item, Receipt))
+    with error_code("budget_exhausted"):
+        register(service, last, hypothesis="One too many")
+    closed = finish(service, progress(service, last))
+    assert closed.revision == last.revision + 2
+    after = service.snapshot(key)
+    assert len(after.investigations) == 100
+
+    needs_slot = {"investigate", "underexplored", "hypothesis", "reproduce"}
+    for snapshot in (before, after):
+        for limit in (None, 50, 100, 150):
+            header = snapshot.session.model_copy(
+                update={"budget": Budget(investigations=limit)}
+            )
+            bundle = snapshot.model_copy(update={"session": header})
+            budget = budget_for(bundle, service.clock())
+            assert budget.investigations.limit == limit
+            for ranked in (
+                None,
+                (_recommendation("hypothesis", "Synthetic suggestion."),),
+            ):
+                advice = recommend(
+                    bundle, coverage_for(bundle), budget, None, None, 200, ranked
+                )
+                kinds = {item.kind for item in advice}
+                assert "resume" in kinds
+                assert bool(kinds & needs_slot) == (
+                    snapshot is before and limit != 50
+                ), (limit, len(snapshot.investigations), kinds)
+    assert not needs_slot.intersection(
+        item.kind for item in service.checkpoint(key).recommendations
+    )
