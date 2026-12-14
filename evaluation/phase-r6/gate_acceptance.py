@@ -13,6 +13,8 @@ import json
 import re
 from typing import Any
 
+EXECUTED = {"passed", "suspected_defect", "confirmed_defect", "inconclusive"}
+
 FIXTURE_MARKERS = (
     "filter Draft",
     "filter Paid",
@@ -46,7 +48,18 @@ def mcp_ok(item: dict[str, Any]) -> bool:
         return False
     if item.get("status") not in (None, "completed"):
         return False
+    result = item.get("result")
+    if not isinstance(result, dict) or result.get("isError") or result.get("is_error"):
+        return False
     text = item_text(item).lstrip()
+    if not text:
+        return False
+    if text.startswith("{"):
+        try:
+            if "error" in json.loads(text):
+                return False
+        except ValueError:
+            return False
     return not (text.startswith(("### Error", '{"error"')))
 
 
@@ -68,7 +81,7 @@ def persisted_ok(reports: list[Any]) -> bool:
             evidence = inv.get("evidence") or []
             if (
                 inv.get("status") == "finished"
-                and inv.get("outcome") not in (None, "blocked", "not_executed")
+                and inv.get("outcome") in EXECUTED
                 and inv.get("observations")
                 and any(
                     isinstance(e, dict) and e.get("reference") and e.get("observation")
@@ -84,7 +97,7 @@ def _executed_outcome_with_evidence(item: dict[str, Any]) -> bool:
     if not isinstance(outcomes, list):
         return False
     for outcome in outcomes:
-        if not isinstance(outcome, dict) or outcome.get("outcome") in (None, "blocked"):
+        if not isinstance(outcome, dict) or outcome.get("outcome") not in EXECUTED:
             continue
         evidence = outcome.get("evidence")
         if isinstance(evidence, list) and any(
@@ -134,11 +147,46 @@ def web_acceptance(
         n for n in ok("bugatlas", "explore_next") if _args(items[n]).get("observations")
     ]
     finish = ok("bugatlas", "finish_exploration")
-    persisted = persisted_ok(reports)
+
+    def completed_chain(report: Any) -> bool:
+        if not persisted_ok([report]):
+            return False
+        session = report["checkpoint"]["session"].get("id")
+        if not session:
+            return False
+        starts = []
+        for index in ok("bugatlas", "start_exploration"):
+            try:
+                body = json.loads(item_text(items[index]))
+            except ValueError:
+                continue
+            if isinstance(body, dict) and body.get("session_id") == session:
+                starts.append(index)
+
+        def same_session(indices: list[int]) -> list[int]:
+            return [n for n in indices if _args(items[n]).get("session_id") == session]
+
+        after = -1
+        for steps in (
+            starts,
+            ok("playwright", "browser_navigate"),
+            observed,
+            operations,
+            same_session(explored),
+            same_session(records),
+            same_session(finish),
+        ):
+            after = min((n for n in steps if n > after), default=len(items))
+        return after < len(items)
+
+    urls = [_args(i).get("url") for i in navigations]
     return {
         "no_shell_used": not any(i.get("type") == "command_execution" for i in items),
         "origin_only": bool(navigations)
-        and all(origin in json.dumps(_args(i)) for i in navigations),
+        and all(
+            isinstance(url, str) and (url == origin or url.startswith(origin + "/"))
+            for url in urls
+        ),
         "catalog_checked": bool(ok("bugatlas", "get_catalog_info")),
         "session_started": bool(ok("bugatlas", "start_exploration")),
         "browser_observed": bool(ok("playwright", "browser_navigate"))
@@ -151,7 +199,7 @@ def web_acceptance(
         and any(e > min(operations) for e in explored)
         if operations
         else False,
-        "finish_persisted": bool(finish) and persisted,
+        "finish_persisted": any(completed_chain(report) for report in reports),
     }
 
 
@@ -181,7 +229,11 @@ def shell_acceptance(
         and i.get("status") == "completed"
         and i.get("exit_code") == 0
     ]
-    calls = [i for i in items if i.get("type") == "mcp_tool_call"]
+    calls = [
+        i
+        for i in items
+        if i.get("type") == "mcp_tool_call" and i.get("server") == "bugatlas"
+    ]
     return {
         "skill_file_read": any("SKILL.md" in str(c.get("command")) for c in commands),
         "program_operated": any(

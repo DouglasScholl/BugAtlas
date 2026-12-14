@@ -14,6 +14,7 @@ import importlib.util as _iu
 import json
 import os
 import queue
+import shutil
 import subprocess
 import tempfile
 import threading
@@ -154,9 +155,12 @@ def main() -> int:
         "--executable-path",
         args.chrome,
     ]
+    executable = shutil.which("playwright-mcp")
+    if executable:
+        pw = pw[2:]
     config = (
         f"[mcp_servers.bugatlas]\ncommand = {json.dumps(str(python))}\nargs = {json.dumps(serve)}\n"
-        f'[mcp_servers.playwright]\ncommand = "npx"\nargs = {json.dumps(pw)}\nenabled_tools = {json.dumps(ALLOWED)}\n'
+        f"[mcp_servers.playwright]\ncommand = {json.dumps(executable or 'npx')}\nargs = {json.dumps(pw)}\nenabled_tools = {json.dumps(ALLOWED)}\n"
         "[features]\nshell_tool = false\nunified_exec = false\n"
     )
     for name in legacy:

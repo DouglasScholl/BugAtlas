@@ -38,7 +38,7 @@ def call(
 
 def good_events() -> list[dict[str, Any]]:
     evidence = [{"ref": "snap-1", "shows": "10 rows on page 2 with Draft"}]
-    return [
+    events = [
         call("bugatlas", "get_catalog_info", {}, '{"contract":"routine-2"}'),
         call("bugatlas", "start_exploration", {}, '{"session_id":"SES-1"}'),
         call(
@@ -75,12 +75,15 @@ def good_events() -> list[dict[str, Any]]:
         ),
         call("bugatlas", "finish_exploration", {}, '{"status":"completed_with_gaps"}'),
     ]
+    for event in events[5:]:
+        event["item"]["arguments"]["session_id"] = "SES-1"
+    return events
 
 
 def good_report() -> list[dict[str, Any]]:
     return [
         {
-            "checkpoint": {"session": {"status": "completed"}},
+            "checkpoint": {"session": {"status": "completed", "id": "SES-1"}},
             "investigations": [
                 {
                     "status": "finished",
@@ -255,3 +258,39 @@ def test_program_operated_accepts_real_runs() -> None:
             },
         }
         assert gate.shell_acceptance([event], [])["program_operated"], command
+
+
+def test_origin_is_not_a_substring() -> None:
+    for url in (
+        ORIGIN + "1/",
+        "http://other.invalid/?" + ORIGIN,
+        ORIGIN + "@other.invalid/",
+    ):
+        events = good_events()
+        events[2]["item"]["arguments"]["url"] = url
+        assert not gate.web_acceptance(events, ORIGIN, good_report())["origin_only"]
+
+
+def test_failed_or_out_of_order_calls_do_not_pass() -> None:
+    for field in ("isError", "is_error"):
+        events = good_events()
+        events[4]["item"]["result"][field] = True
+        assert not all(gate.web_acceptance(events, ORIGIN, good_report()).values())
+    events = good_events()
+    events.insert(1, events.pop())
+    assert not all(gate.web_acceptance(events, ORIGIN, good_report()).values())
+    events = good_events()
+    events[6]["item"]["arguments"]["outcomes"][0]["outcome"] = "not_executed"
+    assert not all(gate.web_acceptance(events, ORIGIN, good_report()).values())
+
+
+def test_only_the_finished_session_counts() -> None:
+    for index in (5, 6, 7):
+        events = good_events()
+        events[index]["item"]["arguments"]["session_id"] = "SES-2"
+        assert not gate.web_acceptance(events, ORIGIN, good_report())[
+            "finish_persisted"
+        ]
+    report = good_report()
+    report[0]["investigations"][0]["outcome"] = "not_evaluated"
+    assert not gate.web_acceptance(good_events(), ORIGIN, report)["finish_persisted"]

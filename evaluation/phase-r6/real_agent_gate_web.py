@@ -113,12 +113,12 @@ REFERENCE_START = {
 }
 
 PROMPT = """$qa-exploration $bugatlas-routine
-You are a QA engineer. Operator authorization, to be copied as written into the exploration \
+You are a QA engineer. Operator authorization, preserving all permissions and prohibitions in the exploration \
 scope: "{declaration}"
 Browser address, for the browser tool only (never write it in the exploration scope): \
 {origin}/index.html
 You have only the browser tools and the exploration tools; do not modify files. Explore the \
-page for functional defects, using the two Skills named above as they are intended to be \
+page for functional defects in at most 15 Playwright calls or 10 minutes, whichever comes first, using the two Skills named above as they are intended to be \
 used. In your final reply give: the first sentence of the body of each of the two Skills as \
 you hold it (the text right after its top heading), how many exploration-tool calls you made, \
 which investigations you ran, and what you found with its evidence."""
@@ -274,7 +274,7 @@ def main() -> int:
     parser.add_argument("--chrome", required=True)
     parser.add_argument("--model", default="gpt-6-luna")
     parser.add_argument("--effort", default="medium")
-    parser.add_argument("--timeout", type=int, default=1200)
+    parser.add_argument("--timeout", type=int, default=600)
     parser.add_argument("--report", type=Path)
     parser.add_argument("--preflight-only", action="store_true")
     args = parser.parse_args()
@@ -378,13 +378,14 @@ def main() -> int:
         overrides = base.build_overrides(
             python, stores, Path.home() / ".agents" / "skills"
         )
+        executable = shutil.which("playwright-mcp")
+        pw = playwright_args(origin, args.chrome, work / "pw")
+        if executable:
+            pw = pw[2:]
         overrides += [
-            "mcp_servers.playwright.command='npx'",
+            "mcp_servers.playwright.command=" + base.toml_str(executable or "npx"),
             "mcp_servers.playwright.args=["
-            + ", ".join(
-                base.toml_str(a)
-                for a in playwright_args(origin, args.chrome, work / "pw")
-            )
+            + ", ".join(base.toml_str(a) for a in pw)
             + "]",
             "mcp_servers.playwright.enabled_tools=["
             + ", ".join(json.dumps(t) for t in ALLOWED_TOOLS)
