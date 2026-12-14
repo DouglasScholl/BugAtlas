@@ -1,7 +1,7 @@
 """Read the saved, authoritative scope in small exact pages (``explore_next scope_offset``).
 
-The document is ``{"charter": ..., "scope": ...}``: exactly what the authorization digest
-covers (sha256 of its canonical JSON, with a false ``discover_conditions`` left out, see
+The document contains charter, scope and (v3 only) planning_contract. The digest
+is the SHA-256 of its canonical JSON (omitting false ``discover_conditions``, see
 ``sessions.models.authorization_digest``). It is fixed for the session: there is no operation
 that changes it, so every read of one session returns the same items, digest and ``at``/``of``.
 The document is flattened, in a fixed order, into items ``{"p": path, "v": value}``:

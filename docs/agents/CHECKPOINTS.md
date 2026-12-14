@@ -713,3 +713,24 @@ offered reproduction of a suspected defect. Regressions exercise 99/100 with
 absent, 50, 100 and 150 budgets, two writers competing for one slot, closure at
 capacity, and atomic rejection of a candidate plus discovery at 99. See the
 [handoff](HANDOFF.md#task-060--registration-capacity) for S3/S4 boundaries.
+
+## TASK-061 — Routine-3 · 2026-12-14
+
+Base `60a453e`. Before product edits, froze fictional pairs in
+[evaluation/phase-s3](../../evaluation/phase-s3/fixtures_s3.py). The R5 recorder
+measured v2 across 30 starts through a first evidenced outcome (median 2,707 B
+in four calls including catalog). Original R5 stress remains 9 calls and 19,287 B.
+Full baseline started before these edits. Record the result separately.
+
+Baseline completed with 735 passing tests, 86% coverage. S3 adds an isolated
+adapter and reuses session and recommendation logic. Preliminary review of
+`7cacace` found offer database replacement during index rebuild, a removable
+profile marker and overly permissive term normalization. Fixed in `5c526d0`
+with regressions. Ten targeted tests and 155 R5 checks passed. See
+[S3 evidence](../../evaluation/phase-s3/README.md) for paired numbers,
+stress exceptions and provenance. Record final-head validation in the PR.
+
+GitHub review on `b155bc5` identified inaccessible v3 CLI report/export.
+Reproduced `invalid_store` with an explicit store, enabled those two existing
+readers for that case and corrected v3 finish guidance. Eleven targeted tests
+passed including refusal of CLI import. Updated the measured finish response.

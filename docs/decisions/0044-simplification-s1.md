@@ -4,6 +4,14 @@
 - **Decision requested** — Keep the five tools. Replace the duplicate narrative and structured declaration in new, opt-in sessions with a closed list of planning boundaries. Preserve the session engine. Fix two independent defects first.
 - The [current contract](../ROUTINE_MCP_CONTRACT.md) and ADRs 0023, 0039–0043 remain in force. No installer, default, Skill, runtime or acceptance change follows from this proposal.
 
+## Implementation note · TASK-061
+
+S2a and S2b integrated in #69 and #70. S3 implements only the explicit
+[routine-3 profile](../ROUTINE_MCP_CONTRACT.md#start-with-routine-3-opt-in).
+The [measurements](../../evaluation/phase-s3/README.md) meet S3 schema goals.
+The S4 journey target and wide-scope overhead remain open. This authorization
+does not extend to rollout, installation, Skills, pilots or a default change.
+
 ## Evidence and diagnosis
 
 The operator reported eight rejected starts and zero executed investigations across three selected rounds. These are counts from a selected sample. We lack the original payloads and a denominator for broader success rates. TASK-056/057 document reconstructed cases. Keep these separate from [draft #60](https://github.com/DouglasScholl/BugAtlas/pull/60), including its December 14 failure before any MCP call. A host failure cannot measure contract usability.

@@ -695,9 +695,22 @@ S2a · 2026-12-14 · Codex · `fix/s2a-context-version` · REVIEW. Checkpoint JS
 
 S2b · 2026-12-14 · Codex · `fix/s2b-registration-capacity` · REVIEW. Share physical capacity across recommendations, follow-ups and registration. Preserve active work, atomic batches and concurrent revision checks. Investigate `source_revision: unavailable` during S3/S4.
 
-### Entry point for S3 (pending separate authorization)
+### Original entry point for S3 (before TASK-061)
 
 1. Fetch main, verify the S2b merge and record its SHA, reviewed head and review link. Keep draft #60 synchronized without rewriting its evidence. ADR 0042 item 4 remains open. Keep legacy default, R6 blocked and R7 suspended.
 2. Read [ADR 0044](../decisions/0044-simplification-s1.md) for the proposed five-tool API, boundaries, fixtures and rollback, and [routine-2](../ROUTINE_MCP_CONTRACT.md) for the shipping contract. S2 only fixed the two P2s. No v3 code or activation exists. The agent interprets instructions, the host enforces execution and BugAtlas enforces structured planning limits. Preserve exact pairs, exclusions, manifest, revisions, offer history and atomic outcomes.
 3. Before implementation freeze paired fictional fixtures and measure v2 using [R5 accounting](../../evaluation/phase-r5/budgets.py). Capture failures and costs to first offer and recorded outcome. Keep the optional seven-page stress case separate. Check `get_catalog_info.source_revision` in checkout, wheel and installed build against `paths.installed_source_revision` and packaged build metadata. Record missing provenance explicitly. Never infer a deployed SHA from the current checkout.
 4. Future S3 touches the opt-in input adapter in `routine_contract.py` and `routine_workflow.py`. Preserve the existing v2 path and the shared `SessionExport.registration_slots` limit. Require structural equivalence and refusal without mutation before any rollout. S4 owns progressive flow and paired rollback validation.
+
+- TASK-060 integrated in #70 at `60a453edfd5fdc8f0a6373af32f10386a2842971`. Reviewed head `e6c578c703c022fa1ba7ff98e6c291ec9a3e53f7` ([internal /root/review_s2b](https://github.com/DouglasScholl/BugAtlas/pull/70#issuecomment-7705570091)). 278 tests passed. Draft #60 synchronized at `861bfe1`.
+
+## TASK-061 — Routine-3
+
+S3 · 2026-12-14 · Codex · `feat/s3-routine-3`. Opt-in five-tool planning adapter, isolated storage, paired fictional evidence and regression checks against #70. Preserve legacy default and routine-2. No pilot or default migration.
+
+### S4 starting point (separate authorization required)
+
+- TASK-061 in review. Read the [contract](../ROUTINE_MCP_CONTRACT.md#start-with-routine-3-opt-in), [ADR 0044](../decisions/0044-simplification-s1.md) and [measurements and commands](../../evaluation/phase-s3/README.md). Record the S3 merge, reviewed SHA and review link when integrated. Keep #60 draft synchronized. R6 blocked, R7 suspended.
+- The opt-in server selects one start adapter. Follow `planning_scope` → `compile_targets` → the existing session service. Keep exact pairs, vetoes, shared capacity and atomic writes. V3 uses separate databases, a fixed charter and a digest covering the contract marker. No automatic import or fallback. The agent must resolve unrepresentable restrictions before calling. Host controls remain mandatory.
+- S4 should test an explicit adapter handshake, instruction-to-plan fidelity, host denials, progressive observation and rollback including restart, stale writes, missing manifests and mixed stores. Preserve evidence, gaps, ranking and the v2 path. Re-run paired measurements before any rollout. Median through first record improved only 6.2%. Wide requests grew to 44,081 B and seven optional pages exceed the average budget. Do not union rows or omit vetoes to save bytes.
+- Checkout `source_revision: unavailable` reflects absent packaged metadata. Archive wheel returned the expected SHA. Verify installed provenance separately and decide how to report editable or dirty sources. No runtime Git inference. No Skill migration, R6 pilot or R7 work in S3.
