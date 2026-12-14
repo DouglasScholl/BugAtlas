@@ -760,6 +760,7 @@ Markdown lacks atomic claiming. Coordinate claims through the Orchestrator. For 
 
 ## TASK-053 — R5 Skills consolidation and profile migration
 
+- 2026-12-14 follow-up in review — [P1](https://github.com/DouglasScholl/BugAtlas/pull/12#discussion_r4799663469), `fix/skills-installed-files` from `2626ba3`, correction `4444206`. Reinstalling a routine Skill reported current after SKILL.md was deleted. Compare actual files with the manifest and bundle, restore missing files and preserve local changes and unrelated files. Tests cover both profiles, the installer plan and symlink refusal. See the PR for validation and review. Supervisor integration pending.
 - Objective — Recovery R5 (D8): ship tool-free methodology plus a routine-2 adapter, and a safe profile-aware Skill migration. `legacy` stays the default server and Skill profile. No Vault, contextual planning, catalog expansion, new tools, Actions or release.
 - Base — `main` at `e69fbd8` (R4 merged by PR #57); branch `orchestrator/r5-skills-migration/root`.
 - Changes:

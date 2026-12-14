@@ -629,6 +629,7 @@ Use the [handoff template](../../templates/HANDOFF.md) to record a transfer. Kee
 
 ## TASK-053 — R5 Skills consolidation and profile migration
 
+- 2026-12-14 follow-up in review — [P1](https://github.com/DouglasScholl/BugAtlas/pull/12#discussion_r4799663469), `fix/skills-installed-files` from `2626ba3`, correction `4444206`. See [TASK-053](TASKS.md) and the PR for evidence. Supervisor integration pending.
 - Changes:
   - `qa-exploration` methodology Skill and `bugatlas-routine` adapter, plus references;
   - `skills install --profile legacy|routine` with ownership-verified retirement, backups and rollback;
