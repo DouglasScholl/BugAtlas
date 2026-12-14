@@ -693,3 +693,8 @@ Record the full SHA and branch availability. Describe staged and unstaged change
 - `fix/r6-legacy-rollback` from `05e36b0`, change `b494161`. [PR #59 review](https://github.com/DouglasScholl/BugAtlas/pull/59/files) identified a verification failure when rolling back to a pre-R3 installation.
 - The isolated probe against archived `5e5a0f3` rejected `offer_store` and `tool_profile`. The corrected probe found 26 legacy tools and refused routine. The regression uses a strict legacy configuration. No changes to installed slots or global settings.
 - Pending independent review and supervisor integration. This does not satisfy ADR 0042 item 4.
+
+## TASK-058 — Simplification S1 · 2026-12-14
+
+- Verified #66 → `b38b961`, #67 → `5ff7dd5` on main. Synced draft #60 from `7812a21` to `b89dabf` by merge, preserving both project state entries. No diff under `evaluation/phase-r6` against the prior draft. Gate unit tests passed (17). No acceptance run.
+- [S1](../decisions/0044-simplification-s1.md) records the temporary SDK probe on main (8,956 B input plus descriptions), the serialized context rejection and the registration predicate inspection. Proposed measurements are targets. No runtime edits.
