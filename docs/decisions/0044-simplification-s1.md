@@ -116,3 +116,11 @@ document hashes to the manifest digest. Keep the full page reader for
 verification. The compact handshake identifies the contract, catalog and
 loaded source without claiming a checkout revision. See [S4 results](../../evaluation/phase-s4/README.md).
 No migration, default change or pilot is implied.
+
+## S4 adapter decision · TASK-063
+
+Share one QA methodology and one version-aware adapter across the two
+routine profiles. The selected pair, catalog and start schema must agree.
+Keep the explicit rollback path and user edits. A failed managed switch
+restores the prior configuration. The default remains legacy. Scripted
+evidence is insufficient for practical acceptance or rollout.

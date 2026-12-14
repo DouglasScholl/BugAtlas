@@ -78,13 +78,17 @@ read, so no sessions are lost.
 
 ## Choosing the server profile and Skills
 
-The installed server and Skills are a pair: the `legacy` Skills call the 26-tool server, and the
-`routine` Skills (`qa-exploration`, `bugatlas-routine`) call the five-tool `routine-2` server.
-Mixed pairs are unsupported. `legacy` stays the default.
+Legacy stays the default with 26 tools. The five-tool profiles share
+`qa-exploration` and `bugatlas-routine`. The adapter requires the selected
+profile and contract to match the live catalog. Choose `routine` for
+`routine-2` or explicitly select experimental `routine-3` for `routine-3`.
+The latter requires the S4 server with `also_targets`. Stop on a mismatch.
 
 ```text
 bugatlas install --bundle <file> --tool-profile routine   # new install, routine pair
+bugatlas install --bundle <file> --tool-profile routine-3 # experimental new install
 bugatlas profile show
+bugatlas profile set routine-3                            # opt in on an existing install
 bugatlas profile set routine                              # switch an existing installation
 bugatlas profile set legacy                               # rollback
 ```
@@ -93,10 +97,19 @@ A switch changes the Codex server arguments (`--tool-profile routine`), the Skil
 installation record together, then verifies that the server publishes the profile's tools, the
 Skills match and the Codex entry agrees. Any failure restores all three. Retired Skills are copied to
 `<skills>.bugatlas-backups/`; edited, extended, symlinked or unrelated Skill directories are kept.
-`routine` requires the Codex entry to be managed by the installer; other clients that start BugAtlas
-keep their own arguments and must be pointed at the same profile by you. `bugatlas update --rollback`
-to a release that predates profiles returns the server and the Skills to `legacy` together.
-Restart Codex afterwards.
+Both routine profiles require a managed Codex entry. Restart the host after
+each switch. Other clients need matching server arguments. A locally edited
+adapter can prevent verified v3 activation. Keep edits and reconcile them
+before retrying. Managed v3 switches refuse custom session, offer or profile
+environment overrides and explicit store arguments. For manual setups follow
+the [separate path procedure](ROUTINE_MCP_CONTRACT.md#start-with-routine-3-opt-in).
+
+Before downgrading, finish or export v3 work with its matching CLI. Switch
+back to the original profile, restart and verify the catalog before resuming.
+Keep both v3 files for future use. The installer never converts sessions.
+Select a supported profile before rolling back a v3 installation to an older
+binary. Earlier routine-2 installations retain the legacy rollback behavior
+when a release predates profiles.
 
 ## Repairing and checking
 
