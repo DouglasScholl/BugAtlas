@@ -696,3 +696,8 @@ Record the full SHA and branch availability. Describe staged and unstaged change
 - The isolated probe against archived `5e5a0f3` rejected `offer_store` and `tool_profile`. The corrected probe found 26 legacy tools and refused routine. The regression uses a strict legacy configuration. No changes to installed slots or global settings.
 - Integration — `DONE`. [#65](https://github.com/DouglasScholl/BugAtlas/pull/65) merged as `2626ba3f39aaed72fc9ff6d7ff04aa362e79a235`. Internal Codex reviewer `/root/rollback` approved `c1c5b5f53853654f74cac1548abd58673c971a59`. This resolves the [#59 rollback P1](https://github.com/DouglasScholl/BugAtlas/pull/59#discussion_r4899909147).
 - Draft #60 incorporated both changes at `67032a8`. [Residential QA Lab procedure](../../evaluation/phase-r6/QA_LAB.md). ADR 0042 item 4 and independent review of the final draft head remain pending.
+
+## TASK-058 — Simplification S1 · 2026-12-14
+
+- Verified #66 → `b38b961`, #67 → `5ff7dd5` on main. Synced draft #60 from `7812a21` to `b89dabf` by merge, preserving both project state entries. No diff under `evaluation/phase-r6` against the prior draft. Gate unit tests passed (17). No acceptance run.
+- [S1](../decisions/0044-simplification-s1.md) records the temporary SDK probe on main (8,956 B input plus descriptions), the serialized context rejection and the registration predicate inspection. Proposed measurements are targets. No runtime edits.

@@ -58,6 +58,7 @@ Allocate sequential IDs such as `TASK-001` in coordination with task owners. Use
 | [TASK-055](#task-055--governance-consolidation) | Governance consolidation (documentation only) | High | `DONE` | Current session | `orchestrator/governance-docs/root` | 2026-12-12 |
 | [TASK-056](#task-056--routine-catalog-restriction) | Routine catalog restriction and start diagnostics | High | `DONE` | Current session | `orchestrator/bugatlas-catalog/qualified-catalog` | 2026-12-13 |
 | [TASK-057](#task-057--routine-start-recovery) | Routine start recovery | High | `DONE` | Codex | PR #64 | 2026-12-14 |
+| [TASK-058](#task-058--simplification-s1) | Simplification S1 | High | `REVIEW` | Codex | `docs/TASK-058-simplification-s1` | 2026-12-14 |
 
 ## TASK-001 — Repository bootstrap
 
@@ -843,3 +844,8 @@ Markdown lacks atomic claiming. Coordinate claims through the Orchestrator. For 
 - PR #64, branch `orchestrator/bugatlas-11/start-statement-ergonomics`, workspace `BugAtlas`. Base `05e36b0`, recovered head `3357b15`, correction `82bc095`.
 - Reconstructed cases from the 13 December operator account. No qa-lab-2 transcript here. Direct seven-cause and raw multibyte-key diagnostics measured 1,836 and 1,680 escaped bytes before correction. The server already shortened top-level keys. See the PR for validation and review of the exact head.
 - Integration — `DONE`. [#64](https://github.com/DouglasScholl/BugAtlas/pull/64#issuecomment-7695727870) merged as `544c9d7ba1f306238684ad82ab70e01ce385e65e`. Internal Codex reviewer `/root/review64` approved `a8ac01a4438f97b25369917a81cf876a8092f030`. R6 practical acceptance remains open in draft #60. Keep legacy as default and R7 suspended.
+
+## TASK-058 — Simplification S1
+
+- Codex · 2026-12-14 · `REVIEW` · [ADR 0044](../decisions/0044-simplification-s1.md). Compare all five tools, scope invariants, migration, P2 order and measurable acceptance. Documentation only.
+- Supersedes the pending integration notes for the TASK-053 and TASK-039 follow-ups. #66 merged at `b38b961` and #67 at `5ff7dd5`. Independent review pending for S1.
