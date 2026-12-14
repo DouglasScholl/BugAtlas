@@ -7,6 +7,7 @@ import re
 from collections.abc import Callable, Mapping
 from typing import Any
 
+from mcp.types import TextContent
 from pydantic import ValidationError
 
 from .sessions.models import SanitizedTextError
@@ -766,7 +767,7 @@ def validation_diagnostic(
         # A prohibited URL stays in the visible details. The example is dropped
         # before that cause is counted only as details_omitted.
         def over() -> bool:
-            return _json_bytes(result) > max_bytes
+            return not _fits_error(result, max_bytes)
 
         def droppable() -> int | None:
             seen: set[str] = set()
@@ -819,6 +820,15 @@ def _json_bytes(value: object) -> int:
     return len(json.dumps(value, separators=(",", ":"), ensure_ascii=True).encode())
 
 
+def _fits_error(result: dict[str, Any], limit: int) -> bool:
+    """Account for the second layer of escaping in the MCP content array."""
+    text = tool_error_message(result)
+    if len(text.encode()) > limit:
+        return False
+    block = TextContent(type="text", text=text)
+    return _json_bytes([block.model_dump(mode="json")]) <= 1200
+
+
 def mechanical_diagnostic(
     details: list[dict[str, str]],
     *,
@@ -851,7 +861,7 @@ def mechanical_diagnostic(
 def _bound_details(result: dict[str, Any], total: int, limit: int) -> None:
     """Keep distinct causes before repeated details, measuring the escaped payload."""
     details = result["details"]
-    if _json_bytes(result) <= limit:
+    if _fits_error(result, limit):
         return
     seen: set[str] = set()
     distinct = []
@@ -869,21 +879,21 @@ def _bound_details(result: dict[str, Any], total: int, limit: int) -> None:
         omitted = total - len(distinct)
         if omitted:
             result.update(details_truncated=True, details_omitted=omitted)
-        if _json_bytes(result) <= limit:
+        if _fits_error(result, limit):
             return
         # Keep the field and cause even when prose will not fit.
         for item in distinct:
             item.pop("reason", None)
             item.pop("expected", None)
-        if _json_bytes(result) <= limit:
+        if _fits_error(result, limit):
             return
         for item in reversed(distinct):
             item.pop("suggestion", None)
-            if _json_bytes(result) <= limit:
+            if _fits_error(result, limit):
                 return
         distinct.pop()
     result.update(details_truncated=True, details_omitted=total)
-    if _json_bytes(result) > limit:
+    if not _fits_error(result, limit):
         raise ValueError("Diagnostic limit smaller than mandatory envelope")
 
 
@@ -1170,19 +1180,21 @@ def fragment_example(
 def fit_error(result: dict[str, Any], limit: int) -> dict[str, Any]:
     """Shrink free text, then references, until the error fits ``limit`` bytes."""
     for key, cap in (("detail", 240), ("fix", 240), ("detail", 120), ("fix", 120)):
-        if _json_bytes(result) <= limit:
+        if _fits_error(result, limit):
             break
         value = result.get(key)
         if isinstance(value, str) and len(value) > cap:
             result[key] = value[: cap - 1] + "…"
-    while _json_bytes(result) > limit and len(result.get("valid_references", ())) > 3:
+    while (
+        not _fits_error(result, limit) and len(result.get("valid_references", ())) > 3
+    ):
         result["valid_references"] = result["valid_references"][:-1]
     for key in ("example", "valid_references", "detail", "field", "fix"):
-        if _json_bytes(result) <= limit:
+        if _fits_error(result, limit):
             return result
         result.pop(key, None)
         result["details_truncated"] = True
-    if _json_bytes(result) > limit:
+    if not _fits_error(result, limit):
         raise ValueError("Diagnostic limit smaller than mandatory envelope")
     return result
 

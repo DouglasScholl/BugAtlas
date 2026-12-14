@@ -372,6 +372,8 @@ class BugAtlasMCP(FastMCP):
         """
         accepted = ", ".join(known)
         details: list[dict[str, str]] = []
+        if name == "start_exploration":
+            unknown = sorted(unknown, key=lambda field: field != "statement")
         for field in unknown:
             shown = _bounded_argument_name(field)
             if name == "start_exploration" and field == "statement":

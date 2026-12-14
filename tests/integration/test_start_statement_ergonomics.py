@@ -402,3 +402,25 @@ def test_prohibition_without_a_restriction_stays_undeclared(tmp_path: Path) -> N
         assert body["requires_operator"] is True
 
     asyncio.run(run())
+
+
+def test_escaped_unknown_names_fit_both_mcp_limits(tmp_path: Path) -> None:
+    async def run() -> None:
+        async with create_connected_server_and_client_session(
+            create_server(_config(tmp_path))
+        ) as client:
+            for count in (14, 24, 27, 28):
+                extra = {'"' * count: 0, '"' * (count - 1) + "a": 1}
+                body = _body(
+                    await client.call_tool("start_exploration", {**NORMAL, **extra})
+                )
+                assert body["class"] == "mechanical"
+                assert len(body["details"]) + body.get("details_omitted", 0) == 2
+            body = _body(
+                await client.call_tool(
+                    "start_exploration", {**NORMAL, **extra, "statement": "x"}
+                )
+            )
+            assert body["details"][0]["field"] == "statement"
+
+    asyncio.run(run())
