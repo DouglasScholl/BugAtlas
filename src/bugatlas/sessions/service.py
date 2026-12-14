@@ -529,12 +529,14 @@ class SessionService:
         retrieval: Retrieval | None = None,
         planner: HeuristicEngine | None = None,
         clock: Callable[[], datetime] = utc_now,
+        routine3: bool = False,
     ) -> None:
         if retrieval is not None and path.resolve() == retrieval.index:
             raise SessionError(
                 "invalid_store", "Choose separate session and knowledge database paths."
             )
-        self.store = SessionStore(path)
+        self.routine3 = routine3
+        self.store = SessionStore(path, routine3=routine3)
         self.catalog_fingerprint = catalog_fingerprint
         self.retrieval = retrieval
         self.planner = planner
@@ -632,6 +634,7 @@ class SessionService:
                 ),
             )
             header = Header(
+                planning_contract="routine-3" if self.routine3 else None,
                 id=session_id or _id("SES"),
                 objective=data.objective,
                 charter=data.charter,
@@ -2360,6 +2363,11 @@ class SessionService:
                     "The exported authorization manifest does not match its recorded scope. Recover an intact export and resolve the mismatch before importing.",
                 ) from None
             raise
+        if bool(bundle.session.planning_contract) != self.routine3:
+            raise SessionError(
+                "invalid_session_data",
+                "Use the original contract and store for this export.",
+            )
         if (
             bundle.session.authorization_manifest is not None
             and scope_authorization_conflicts(bundle.session.scope)

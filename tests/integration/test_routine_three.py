@@ -1,0 +1,339 @@
+"""S3 contract boundaries with fictional data and independent SQLite stores."""
+
+import asyncio
+import json
+import sqlite3
+import sys
+from contextlib import AsyncExitStack
+from pathlib import Path
+
+import pytest
+from jsonschema import Draft202012Validator
+from mcp.shared.memory import create_connected_server_and_client_session
+
+from bugatlas.mcp_server import ServerConfig, create_server
+from bugatlas.sessions.models import SessionScope, Surface, authorization_digest
+from bugatlas.sessions.offers import OfferStore
+from bugatlas.sessions.service import SessionService
+from bugatlas.sessions.store import SessionError, SessionStore, is_session_database
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "evaluation" / "phase-s3"))
+from fixtures_s3 import cases, observation, outcome, pair, wide
+from negative_s3 import invalid_starts
+
+from tests.integration.test_routine_stdio import ROUTINE, connect
+
+ROOT = Path(__file__).resolve().parents[2]
+MINIMAL = next(cases())[1]
+
+
+def config(data: Path, profile="routine-3"):
+    return ServerConfig(
+        root=ROOT / "knowledge",
+        index=data / "index.db",
+        session_store=data / "session.db",
+        offer_store=data / "offers.db",
+        telemetry_store=data / "telemetry.db",
+        tool_profile=profile,
+    )
+
+
+def state(path):
+    with sqlite3.connect(path) as db:
+        return tuple(db.iterdump())
+
+
+async def invoke(client, name, **args):
+    result = await client.call_tool(name, args)
+    assert not result.isError, result.content
+    return result.structuredContent
+
+
+async def rejected(client, name="start_exploration", **args):
+    result = await client.call_tool(name, args)
+    assert result.isError, result.content
+    text = result.content[0].text
+    assert (
+        len(
+            json.dumps(
+                [t.model_dump(mode="json") for t in result.content],
+                separators=(",", ":"),
+                ensure_ascii=False,
+            ).encode()
+        )
+        <= 950
+    )
+    assert "untrusted_key" not in text
+    error = json.loads(text)
+    assert error["state_changed"] is False
+    return error
+
+
+def test_paired_scopes_and_rejections(tmp_path):
+    async def exercise():
+        old, new = config(tmp_path / "old", "routine"), config(tmp_path / "new")
+        async with AsyncExitStack() as stack:
+            v2, v3 = [
+                await stack.enter_async_context(
+                    create_connected_server_and_client_session(create_server(c))
+                )
+                for c in (old, new)
+            ]
+            assert len(list(cases())) == len(list(invalid_starts())) == 30
+            for original, flat in cases():
+                snapshots = []
+                for client, request, database in (
+                    (v2, original, old.session_store),
+                    (v3, flat, new.session_store),
+                ):
+                    started = await invoke(client, "start_exploration", **request)
+                    with sqlite3.connect(database) as db:
+                        header = json.loads(
+                            db.execute(
+                                "SELECT document FROM sessions WHERE id=?",
+                                (started["session_id"],),
+                            ).fetchone()[0]
+                        )
+                    scope = SessionScope.model_validate(header["scope"])
+                    assert started["authorization"]["digest"] == authorization_digest(
+                        header["charter"], scope
+                    )
+                    snapshots.append(
+                        scope.model_dump(exclude={"narrative_resolution", "exclusions"})
+                    )
+                assert snapshots[0] == snapshots[1]
+            before = state(new.session_store)
+            offers_before = state(new.offer_store)
+            prior = SessionService(old.session_store, "a" * 64)
+            current = SessionService(new.session_store, "a" * 64, routine3=True)
+            old_id = (await invoke(v2, "start_exploration", **original))["session_id"]
+            with pytest.raises(SessionError):
+                current.import_bundle(prior.export(old_id))
+            wrong = await rejected(v3, session_id=old_id)
+            assert "routine-2" in wrong["fix"]
+            await rejected(v2, session_id=started["session_id"])
+            assert state(new.offer_store) == offers_before
+            for invalid in invalid_starts():
+                diagnostic = await rejected(v3, **invalid)
+                assert "scope.statement" not in json.dumps(diagnostic)
+                assert "restrictions" not in diagnostic.get("example", {})
+            await rejected(v3, **original)
+            await rejected(v2, **flat)
+            assert before == state(new.session_store)
+            assert offers_before == state(new.offer_store)
+
+    asyncio.run(exercise())
+
+
+def test_three_stdio_restart_and_outcomes(tmp_path):
+    async def exercise():
+        async with AsyncExitStack() as stack:
+            client = await connect(stack, tmp_path, "routine-3")
+            assert set(client.tools) == ROUTINE
+            assert (await client.call("get_catalog_info", {}))[
+                "contract"
+            ] == "routine-3"
+            start = {**MINIMAL, "request_id": "lab-open"}
+            created = await client.call("start_exploration", start)
+            sid = created["session_id"]
+            digest = created["authorization"]["digest"]
+            assert (await client.call("start_exploration", start))["replayed"]
+            await client.call(
+                "start_exploration", {**start, "objective": "Different"}, error=True
+            )
+            observed = {
+                "session_id": sid,
+                "revision": created["revision"],
+                "observations": [observation("Invoices")],
+            }
+            listed = await client.call("explore_next", observed)
+            assert (await client.call("explore_next", observed))["replayed"]
+            candidate = listed["candidates"][0]["id"]
+        async with AsyncExitStack() as stack:
+            client = await connect(stack, tmp_path, "routine-3")
+            resume = {"session_id": sid, "authorization_digest": digest}
+            await client.call(
+                "start_exploration",
+                {**resume, "authorization_digest": "b" * 64},
+                error=True,
+            )
+            assert (await client.call("start_exploration", resume))[
+                "revision"
+            ] == listed["revision"]
+            write = {
+                "session_id": sid,
+                "revision": listed["revision"],
+                "outcomes": [outcome(candidate)],
+            }
+            await client.call(
+                "record_outcomes",
+                {**write, "revision": created["revision"]},
+                error=True,
+            )
+            await client.call(
+                "record_outcomes",
+                {**write, "outcomes": [outcome(candidate), outcome("HYP-" + "0" * 24)]},
+                error=True,
+            )
+            saved = await client.call("record_outcomes", write)
+            assert saved["recorded"][0]["evidence"] == "associated"
+            assert (await client.call("record_outcomes", write))["replayed"]
+            done = await client.call("finish_exploration", {"session_id": sid})
+            assert done["status"].startswith("completed")
+        with sqlite3.connect(tmp_path / "sessions.sqlite3") as db:
+            assert db.execute("SELECT COUNT(*) FROM investigations").fetchone()[0] == 1
+
+    asyncio.run(exercise())
+
+
+def test_contract_shape_and_cost(tmp_path):
+    def size(node):
+        return len(json.dumps(node, separators=(",", ":"), ensure_ascii=False).encode())
+
+    async def exercise():
+        app = create_server(config(tmp_path))
+        async with create_connected_server_and_client_session(app) as client:
+            tools = (await client.list_tools()).tools
+            assert len(tools) == 5
+            cost = {
+                t.name: size(t.inputSchema) + len(t.description.encode()) for t in tools
+            }
+            assert cost["start_exploration"] <= 1800
+            assert sum(cost.values()) <= 8000
+            assert all(value <= 2800 for value in cost.values())
+            assert sum(size(t.outputSchema) for t in tools) <= 6000
+            assert len(app.instructions.encode()) <= 600
+            schema = next(t.inputSchema for t in tools if t.name == "start_exploration")
+            assert "$ref" not in json.dumps(schema)
+            assert "scope" not in schema["properties"]
+            assert set(MINIMAL) == {"objective", "environment", "plan"}
+            assert set(MINIMAL["plan"][0]) == {"target", "component", "operations"}
+            Draft202012Validator(schema).validate(MINIMAL)
+            for key in MINIMAL:
+                await rejected(client, **{k: v for k, v in MINIMAL.items() if k != key})
+            for key in MINIMAL["plan"][0]:
+                await rejected(
+                    client,
+                    **{
+                        **MINIMAL,
+                        "plan": [
+                            {k: v for k, v in MINIMAL["plan"][0].items() if k != key}
+                        ],
+                    },
+                )
+            opened = await invoke(client, "start_exploration", **MINIMAL)
+            assert (await invoke(client, "start_exploration", **MINIMAL))[
+                "session_id"
+            ] == opened["session_id"]
+            wide_start = pair(wide())[1]
+            opened = await invoke(client, "start_exploration", **wide_start)
+            assert opened["authorization"]["partial"]
+            assert size(opened) <= 1500
+
+    asyncio.run(exercise())
+
+
+def test_vetoes_and_discovery_do_not_widen_pairs(tmp_path):
+    async def exercise():
+        c = config(tmp_path)
+        row = {
+            **MINIMAL["plan"][0],
+            "component": "table",
+            "discover_components": True,
+            "discover_conditions": True,
+        }
+        request = {
+            **MINIMAL,
+            "plan": [row, {**row, "component": "form", "operations": ["edit"]}],
+            "exclude": {
+                "conditions": ["empty_catalog"],
+                "targets": ["Archive"],
+                "operations": ["delete"],
+            },
+        }
+        async with create_connected_server_and_client_session(
+            create_server(c)
+        ) as client:
+            opened = await invoke(client, "start_exploration", **request)
+            sid = opened["session_id"]
+            target = opened["targets"]["Invoices"]
+            service = SessionService(c.session_store, "a" * 64, routine3=True)
+            scope = service.snapshot(sid).session.scope
+
+            def allowed(component, operation, condition=None):
+                return scope.permits(
+                    Surface(
+                        target=target,
+                        component=component,
+                        operation=operation,
+                        condition=condition,
+                    )
+                )
+
+            assert allowed("data_table", "filter", "stale_state")
+            assert allowed("form", "update")
+            assert not allowed("form", "filter")
+            assert not allowed("data_table", "update")
+            assert not allowed("form", "update", "empty_data")
+            assert not allowed("dropdown", "update")
+            assert not allowed("form", "delete")
+            before = state(c.session_store)
+            for deny in (
+                {"operations": ["update"]},
+                {"targets": [target]},
+                {"targets": ["Invoices"]},
+            ):
+                await rejected(client, **{**request, "exclude": deny})
+            await rejected(
+                client,
+                "explore_next",
+                session_id=sid,
+                observations=[{**observation("Invoices"), "operation": "delete"}],
+            )
+            assert before == state(c.session_store)
+
+    asyncio.run(exercise())
+
+
+def test_store_identity_and_manifest(tmp_path):
+    c = config(tmp_path)
+
+    async def exercise():
+        async with create_connected_server_and_client_session(
+            create_server(c)
+        ) as client:
+            return await invoke(client, "start_exploration", **MINIMAL)
+
+    created = asyncio.run(exercise())
+    sid = created["session_id"]
+    assert is_session_database(c.session_store)
+    for cls, path in ((SessionStore, c.session_store), (OfferStore, c.offer_store)):
+        with pytest.raises(SessionError, match="unsupported"):
+            cls(path)
+        old = tmp_path / ("v2-" + path.name)
+        cls(old)
+        with pytest.raises(SessionError, match="unsupported"):
+            cls(old, routine3=True)
+    svc = SessionService(c.session_store, "a" * 64, routine3=True)
+    original = svc.export(sid)
+    restored = SessionService(tmp_path / "restore.db", "a" * 64, routine3=True)
+    restored.import_bundle(original)
+    assert restored.export(sid) == original
+    old = SessionService(tmp_path / "v2.db", "a" * 64)
+    with pytest.raises(SessionError):
+        old.import_bundle(original)
+    assert (
+        svc.report(sid).checkpoint.authorization_manifest.digest
+        == created["authorization"]["digest"]
+    )
+    with sqlite3.connect(c.session_store) as db:
+        doc = json.loads(db.execute("SELECT document FROM sessions").fetchone()[0])
+        doc["scope"]["targets"][0]["operations"].append("delete")
+        db.execute("UPDATE sessions SET document=?", (json.dumps(doc),))
+    with pytest.raises(SessionError):
+        svc.snapshot(sid)
+    with sqlite3.connect(c.session_store) as db:
+        doc["authorization_manifest"] = None
+        db.execute("UPDATE sessions SET document=?", (json.dumps(doc),))
+    with pytest.raises(SessionError):
+        svc.snapshot(sid)

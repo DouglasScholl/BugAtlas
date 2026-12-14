@@ -1,4 +1,4 @@
-"""Routine (v2) exploration tools over the existing session and planning services.
+"""Routine (v2 and opt-in v3) exploration tools over the existing session and planning services.
 
 Planning never registers investigations: ``explore_next`` writes candidate
 offers to a separate traceability cache and the session revision does not
@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
 import sqlite3
 from collections.abc import Callable, Iterator
 from contextlib import contextmanager, nullcontext
@@ -23,6 +24,7 @@ from pydantic import Field, ValidationError
 
 from . import recommendation
 from .adaptive_planning import _adapt_candidate
+from .context import slug
 from .diagnostics import rejection_class, routine_diagnostic, tool_error_message
 from .exploration_workflow import (
     WRITE,
@@ -36,15 +38,18 @@ from .hypothesis_planner import (
     HypothesisPlanner,
     InvestigationCandidate,
 )
+from .knowledge.models import Taxonomy
 from .response_budget import surface_bytes
 from .restrictions import AllowedScope, Declaration, assess, detect, fold
 from .routine_contract import (
+    Allow,
     Authorization,
     Brief,
     Budget,
     CandidateID,
     Detail,
     Effort,
+    Exclusions,
     ExploreResult,
     FindingLine,
     FinishResult,
@@ -53,12 +58,15 @@ from .routine_contract import (
     ObservationItem,
     Observations,
     Outcomes,
+    Plan,
+    PlanTerm,
     Recorded,
     RecordResult,
     Relation,
     RequestKey,
     Restrictions,
     Revision,
+    RoutineTarget,
     Saved,
     Scope,
     SessionRef,
@@ -68,9 +76,7 @@ from .routine_contract import (
 from .scope_view import page as scope_page
 from .sessions.analysis import budget_for, coverage_for, lifecycle_for, opportunity_id
 from .sessions.models import (
-    Budget as SessionBudget,
-)
-from .sessions.models import (
+    PLANNING_CHARTER,
     CreateSession,
     Evidence,
     FindingReport,
@@ -87,6 +93,10 @@ from .sessions.models import (
     Surface,
     Target,
     canonical_evidence_handle,
+    scope_authorization_conflicts,
+)
+from .sessions.models import (
+    Budget as SessionBudget,
 )
 from .sessions.observations import (
     InputDimension,
@@ -104,6 +114,7 @@ from .sessions.references import (
     TargetResolver,
     canonical_target_id,
     canonical_term,
+    normalized_reference,
     reference_collisions,
 )
 from .sessions.service import RoutineChange, SessionService, discovery_grounding
@@ -400,11 +411,12 @@ def evidence_status(
 # --------------------------------------------------------------------- scope
 
 
-def build_scope(scope: Scope) -> tuple[SessionScope, tuple[str, ...]]:
-    """Exact pairs become the structured scope; restrictions only narrow it."""
+def compile_targets(
+    rows: tuple[RoutineTarget, ...], *, field: str
+) -> tuple[tuple[Target, ...], tuple[Surface, ...]]:
     targets: list[Target] = []
     seeds: list[Surface] = []
-    for item in scope.targets:
+    for item in rows:
         pairs = tuple(
             dict.fromkeys(
                 (
@@ -444,8 +456,135 @@ def build_scope(scope: Scope) -> tuple[SessionScope, tuple[str, ...]]:
         raise SessionError(
             "invalid_scope",
             "Target labels must stay distinct after case, accent and punctuation normalization.",
-            field="scope.targets",
+            field=field,
         )
+    return tuple(targets), tuple(seeds)
+
+
+def planning_scope(
+    environment: str, plan: Plan, exclude: Exclusions, taxonomy: Taxonomy
+) -> SessionScope:
+    """Compile a closed list of catalog pairs. No statement or inferred grants."""
+
+    def term(
+        raw: str, vocabulary: dict[str, str], dimension: str, *, veto: bool = False
+    ) -> str:
+        key = canonical_term(raw, dimension)
+        if (
+            not re.fullmatch(r"[a-z][a-z0-9_]{0,63}", slug(raw))
+            or key not in vocabulary
+        ):
+            raise SessionError(
+                "invalid_scope",
+                f"Use a known {dimension} key or explicit alias.",
+                field=f"exclude.{dimension}"
+                if veto
+                else "plan.component"
+                if dimension == "components"
+                else f"plan.{dimension}",
+            )
+        return key
+
+    def check_label(label: str, field: str) -> None:
+        if not normalized_reference(label) or any(char in label for char in "*?"):
+            raise SessionError(
+                "invalid_scope",
+                "Use a distinct label without wildcards.",
+                field=field,
+            )
+
+    check_label(environment, "environment")
+    groups: dict[str, list[Allow]] = {}
+    options: dict[str, tuple[tuple[str, ...], bool, bool]] = {}
+    for row in plan:
+        check_label(row.target, "plan.target")
+        component = term(row.component, taxonomy.components, "components")
+        operations = tuple(
+            term(op, taxonomy.operations, "operations") for op in row.operations
+        )
+        conditions = tuple(
+            dict.fromkeys(
+                term(c, taxonomy.conditions, "conditions") for c in row.conditions
+            )
+        )
+        current = (conditions, row.discover_components, row.discover_conditions)
+        group = groups.setdefault(row.target, [])
+        if len(groups) > 8 or len(group) >= 16:
+            raise SessionError(
+                "invalid_scope",
+                "Use at most 8 targets and 16 components per target.",
+                field="plan",
+            )
+        if any(item.component == component for item in group):
+            raise SessionError(
+                "invalid_scope",
+                "List each component once per target.",
+                field="plan.component",
+            )
+        previous = options.setdefault(row.target, current)
+        if set(previous[0]) != set(conditions) or previous[1:] != current[1:]:
+            raise SessionError(
+                "invalid_scope",
+                "Use identical conditions and discovery flags for every row of a target.",
+                field="plan",
+            )
+        group.append(Allow(component=component, operations=operations))
+
+    targets, seeds = compile_targets(
+        tuple(
+            RoutineTarget(
+                label=label,
+                allow=tuple(group),
+                conditions=options[label][0],
+                discover_components=options[label][1],
+                discover_conditions=options[label][2],
+            )
+            for label, group in groups.items()
+        ),
+        field="plan",
+    )
+    names = {normalized_reference(ref) for t in targets for ref in (t.label, t.id)}
+    for label in exclude.targets:
+        check_label(label, "exclude.targets")
+        if normalized_reference(label) in names:
+            raise SessionError(
+                "authorization_conflict",
+                "Narrow the plan to exclude the prohibited target.",
+                field="exclude.targets",
+            )
+    denied_ops = tuple(
+        dict.fromkeys(
+            term(op, taxonomy.operations, "operations", veto=True)
+            for op in exclude.operations
+        )
+    )
+    denied_conditions = tuple(
+        dict.fromkeys(
+            term(c, taxonomy.conditions, "conditions", veto=True)
+            for c in exclude.conditions
+        )
+    )
+    scope = SessionScope(
+        environment=environment,
+        targets=targets,
+        excluded_targets=tuple(
+            dict.fromkeys(canonical_target_id(t) for t in exclude.targets)
+        ),
+        excluded_operations=denied_ops,
+        excluded_conditions=denied_conditions,
+    )
+    if scope_authorization_conflicts(scope):
+        raise SessionError(
+            "authorization_conflict",
+            "Narrow the plan to respect every exclusion.",
+            field="exclude",
+        )
+    return scope.model_copy(update={"seeds": seeds})
+
+
+def build_scope(scope: Scope) -> tuple[SessionScope, tuple[str, ...]]:
+    """Exact pairs become the structured scope; restrictions only narrow it."""
+    targets, seeds = compile_targets(scope.targets, field="scope.targets")
     operation_map = {
         term: canonical_term(term, "operations")
         for item in scope.restrictions
@@ -523,7 +662,10 @@ def build_scope(scope: Scope) -> tuple[SessionScope, tuple[str, ...]]:
 
 
 def authorization_view(
-    scope: SessionScope, digest: str | None, declared: int, detected: tuple[str, ...]
+    scope: SessionScope,
+    digest: str | None,
+    declared: int | None,
+    detected: tuple[str, ...],
 ) -> Authorization:
     allowed: dict[str, tuple[str, ...]] = {}
     for target in scope.targets:
@@ -539,7 +681,12 @@ def authorization_view(
             f"{component}: {', '.join(operations)}"
             for component, operations in grouped.items()
         )
+    # The compact mapping describes pairs only. Explicit conditions need
+    # the existing exact page reader, even if the mapping fits.
+    partial = declared is None and any(target.conditions for target in scope.targets)
     return Authorization(
+        partial=partial,
+        read=SCOPE_READ if partial else None,
         digest=digest or "missing",
         allowed=allowed,
         excluded_operations=scope.excluded_operations,
@@ -558,7 +705,9 @@ def authorization_view(
             for target in scope.targets
             if target.discover_components or target.discover_conditions
         ),
-        restrictions=Restrictions(declared=declared, detected=detected),
+        restrictions=Restrictions(declared=declared, detected=detected)
+        if declared is not None
+        else None,
     )
 
 
@@ -755,7 +904,14 @@ def register_routine_tools(
     engine: HeuristicEngine | None,
     offers_factory: Callable[[], OfferStore],
     telemetry: TelemetryStore | None = None,
+    *,
+    planning_taxonomy: Taxonomy | None = None,
 ) -> None:
+    flat = planning_taxonomy is not None
+
+    def write_key(key: str) -> str:
+        return "r3-" + _digest(key) if flat else key
+
     service = cache(factory)
     offer_store = cache(offers_factory)
     hypothesis_planner = HypothesisPlanner(engine)
@@ -769,7 +925,12 @@ def register_routine_tools(
         except SessionError as error:
             raise ToolError(
                 tool_error_message(
-                    routine_diagnostic(error, tool=tool, session_id=session_id)
+                    routine_diagnostic(
+                        error,
+                        tool=tool,
+                        session_id=session_id,
+                        flat_start=flat and tool == "start_exploration",
+                    )
                 )
             ) from None
         except ValidationError as error:
@@ -906,7 +1067,7 @@ def register_routine_tools(
             "observations": [draft.model_dump(mode="json") for draft in drafts],
             "relations": [link.model_dump(mode="json") for link in links],
         }
-        key = request_id or request_key(tool, session_id, payload)
+        key = write_key(request_id or request_key(tool, session_id, payload))
         counts: dict[str, int] = {}
 
         def apply(
@@ -954,8 +1115,7 @@ def register_routine_tools(
             receipt.revision,
         )
 
-    @app.tool(annotations=WRITE)
-    def start_exploration(
+    def start_v2(
         objective: Short | None = None,
         scope: Scope | None = None,
         context: Short | None = None,
@@ -970,6 +1130,68 @@ def register_routine_tools(
         URL or control character. Line breaks become spaces. Do not move a URL
         into environment or restrictions. restrictions[].text is that same clause.
         """
+        return start(
+            objective,
+            scope,
+            context,
+            effort,
+            session_id,
+            authorization_digest,
+            request_id,
+        )
+
+    def start_v3(
+        objective: Short | None = None,
+        environment: PlanTerm | None = None,
+        plan: Plan | None = None,
+        exclude: Exclusions | None = None,
+        effort: Effort | None = None,
+        session_id: SessionRef | None = None,
+        authorization_digest: str | None = None,
+        request_id: RequestKey | None = None,
+    ) -> StartResult:
+        """Create with objective, environment and plan. Resume with session_id and optional authorization_digest."""
+        with configured("start_exploration"):
+            if session_id is not None:
+                if any(
+                    v is not None
+                    for v in (objective, environment, plan, exclude, effort, request_id)
+                ):
+                    raise SessionError(
+                        "invalid_resume",
+                        "Resume takes only session_id and optional authorization_digest.",
+                        field="session_id",
+                    )
+                scope = None
+            else:
+                if (
+                    objective is None
+                    or environment is None
+                    or plan is None
+                    or authorization_digest is not None
+                ):
+                    raise SessionError(
+                        "invalid_start",
+                        "Supply objective, environment and plan. Only resume accepts authorization_digest.",
+                        field="plan",
+                    )
+                assert planning_taxonomy is not None
+                scope = planning_scope(
+                    environment, plan, exclude or Exclusions(), planning_taxonomy
+                )
+        return start(
+            objective, scope, None, effort, session_id, authorization_digest, request_id
+        )
+
+    def start(
+        objective: str | None,
+        scope: Scope | SessionScope | None,
+        context: str | None,
+        effort: Effort | None,
+        session_id: str | None,
+        authorization_digest: str | None,
+        request_id: str | None,
+    ) -> StartResult:
         with configured("start_exploration") as sessions:
             if session_id is not None:
                 if objective or scope or context or effort:
@@ -1002,8 +1224,10 @@ def register_routine_tools(
                         authorization=authorization_view(
                             bundle.session.scope,
                             manifest.digest,
-                            len(bundle.session.scope.exclusions),
-                            tuple(p.text for p in detect(bundle.session.charter)),
+                            None if flat else len(bundle.session.scope.exclusions),
+                            ()
+                            if flat
+                            else tuple(p.text for p in detect(bundle.session.charter)),
                         ),
                         next="Continue within the saved scope with explore_next.",
                     ),
@@ -1015,10 +1239,15 @@ def register_routine_tools(
                     "Start needs objective and scope; resume needs only session_id.",
                     field="scope" if objective else "objective",
                 )
-            session_scope, detected = build_scope(scope)
+            if isinstance(scope, Scope):
+                session_scope, detected = build_scope(scope)
+                charter = scope.statement
+            else:
+                session_scope, detected = scope, ()
+                charter = PLANNING_CHARTER
             data = CreateSession(
                 objective=objective,
-                charter=scope.statement,
+                charter=charter,
                 scope=session_scope,
                 context=SessionContext(
                     summary=context
@@ -1034,7 +1263,8 @@ def register_routine_tools(
             payload = {"create": data.model_dump(mode="json")}
             base = _digest(payload)[:40]
             keys = [request_id] if request_id else [f"rs-{base}-{n}" for n in range(64)]
-            for key in keys:
+            for raw_key in keys:
+                key = write_key(raw_key)
                 previous = sessions.lookup_request(key)
                 if (
                     previous is not None
@@ -1056,7 +1286,7 @@ def register_routine_tools(
                 data,
                 key,
                 None,
-                restrictions_assessed=True,
+                restrictions_assessed=isinstance(scope, Scope),
                 session_id=new_id,
             )
             with after_commit(receipt.revision):
@@ -1084,13 +1314,17 @@ def register_routine_tools(
                         authorization=authorization_view(
                             bundle.session.scope,
                             manifest.digest if manifest else None,
-                            len(scope.restrictions),
+                            None if flat else len(session_scope.exclusions),
                             detected,
                         ),
                         next="Observe the authorized targets, then send observations to explore_next for candidates.",
                     ),
                     bundle.session.scope,
                 )
+
+    app.tool(name="start_exploration", annotations=WRITE)(
+        start_v3 if flat else start_v2
+    )
 
     @app.tool(annotations=WRITE)
     def explore_next(
@@ -1231,7 +1465,9 @@ def register_routine_tools(
                         )
                     offers[index] = found.document
             payload = [item.model_dump(mode="json") for item in outcomes]
-            key = request_id or request_key("record_outcomes", session_id, payload)
+            key = write_key(
+                request_id or request_key("record_outcomes", session_id, payload)
+            )
 
             def apply(
                 db: sqlite3.Connection,
@@ -1570,8 +1806,8 @@ def register_routine_tools(
                         session_id,
                         StatusChange(
                             expected_revision=header.revision,
-                            request_id=request_key(
-                                "finish", session_id, header.revision
+                            request_id=write_key(
+                                request_key("finish", session_id, header.revision)
                             ),
                             status="completed",
                             rationale=summary

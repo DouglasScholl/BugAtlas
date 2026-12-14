@@ -22,6 +22,7 @@ from typing import Any
 
 from .store import SessionError
 
+ROUTINE3_ID = 0x42533346
 APPLICATION_ID = 0x4253_4F46  # BSOF
 SCHEMA_VERSION = 1
 _SCHEMA = (
@@ -63,7 +64,8 @@ def content_digest(document: dict[str, Any]) -> str:
 class OfferStore:
     """Insert-only offer versions keyed by session, candidate and content."""
 
-    def __init__(self, path: Path) -> None:
+    def __init__(self, path: Path, *, routine3: bool = False) -> None:
+        self.application_id = ROUTINE3_ID if routine3 else APPLICATION_ID
         self.path = path.resolve()
         try:
             self.path.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
@@ -72,7 +74,7 @@ class OfferStore:
             raise SessionError(
                 "storage_error", "Check that the offer cache can be created."
             ) from error
-        with self._transaction(write=True) as db:
+        with self._transaction(write=True, initializing=True) as db:
             identity = db.execute("PRAGMA application_id").fetchone()[0]
             version = db.execute("PRAGMA user_version").fetchone()[0]
             if identity == 0 and version == 0:
@@ -85,19 +87,29 @@ class OfferStore:
                     )
                 for statement in _SCHEMA:
                     db.execute(statement)
-                db.execute(f"PRAGMA application_id = {APPLICATION_ID}")
+                db.execute(f"PRAGMA application_id = {self.application_id}")
                 db.execute(f"PRAGMA user_version = {SCHEMA_VERSION}")
-            elif identity != APPLICATION_ID or version != SCHEMA_VERSION:
+            elif identity != self.application_id or version != SCHEMA_VERSION:
                 raise SessionError(
                     "invalid_store", "The offer cache format is unsupported."
                 )
 
     @contextmanager
-    def _transaction(self, *, write: bool = False) -> Iterator[sqlite3.Connection]:
+    def _transaction(
+        self, *, write: bool = False, initializing: bool = False
+    ) -> Iterator[sqlite3.Connection]:
         try:
             db = sqlite3.connect(self.path, timeout=5.0, isolation_level=None)
             try:
                 db.execute("BEGIN IMMEDIATE" if write else "BEGIN")
+                if (
+                    not initializing
+                    and db.execute("PRAGMA application_id").fetchone()[0]
+                    != self.application_id
+                ):
+                    raise SessionError(
+                        "invalid_store", "The database belongs to another contract."
+                    )
                 yield db
                 db.execute("COMMIT")
             finally:

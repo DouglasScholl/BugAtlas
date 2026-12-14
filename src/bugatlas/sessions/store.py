@@ -23,6 +23,7 @@ from .models import (
     StoredRelationship,
 )
 
+ROUTINE3_ID = 0x42533353
 APPLICATION_ID = 0x42534753  # BSGS
 MIGRATIONS = (
     (
@@ -128,10 +129,9 @@ def is_session_database(path: Path) -> bool:
             header = stream.read(72)
     except FileNotFoundError:
         return False
-    return (
-        header.startswith(b"SQLite format 3\0")
-        and int.from_bytes(header[68:72], "big") == APPLICATION_ID
-    )
+    return header.startswith(b"SQLite format 3\0") and int.from_bytes(
+        header[68:72], "big"
+    ) in {APPLICATION_ID, ROUTINE3_ID}
 
 
 def default_store() -> Path:
@@ -220,7 +220,8 @@ def _migrate_legacy_macos_store(destination: Path) -> None:
 
 
 class SessionStore:
-    def __init__(self, path: Path) -> None:
+    def __init__(self, path: Path, *, routine3: bool = False) -> None:
+        self.application_id = ROUTINE3_ID if routine3 else APPLICATION_ID
         self.path = path.resolve()
         try:
             self.path.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
@@ -236,7 +237,7 @@ class SessionStore:
             raise SessionError(
                 "storage_error", "Check that the session database can be created."
             ) from error
-        with self.transaction(write=True) as db:
+        with self.transaction(write=True, initializing=True) as db:
             identity = db.execute("PRAGMA application_id").fetchone()[0]
             version = db.execute("PRAGMA user_version").fetchone()[0]
             if identity == 0:
@@ -248,8 +249,8 @@ class SessionStore:
                         "invalid_store",
                         "The file belongs to another SQLite application.",
                     )
-                db.execute(f"PRAGMA application_id = {APPLICATION_ID}")
-            elif identity != APPLICATION_ID or not 1 <= version <= SCHEMA_VERSION:
+                db.execute(f"PRAGMA application_id = {self.application_id}")
+            elif identity != self.application_id or not 1 <= version <= SCHEMA_VERSION:
                 raise SessionError(
                     "invalid_store", "The session database format is unsupported."
                 )
@@ -261,12 +262,22 @@ class SessionStore:
                 db.execute(f"PRAGMA user_version = {revision}")
 
     @contextmanager
-    def transaction(self, *, write: bool = False) -> Iterator[sqlite3.Connection]:
+    def transaction(
+        self, *, write: bool = False, initializing: bool = False
+    ) -> Iterator[sqlite3.Connection]:
         try:
             db = sqlite3.connect(self.path, timeout=5.0, isolation_level=None)
             try:
                 db.execute("PRAGMA foreign_keys = ON")
                 db.execute("BEGIN IMMEDIATE" if write else "BEGIN")
+                if (
+                    not initializing
+                    and db.execute("PRAGMA application_id").fetchone()[0]
+                    != self.application_id
+                ):
+                    raise SessionError(
+                        "invalid_store", "The database belongs to another contract."
+                    )
                 yield db
                 db.execute("COMMIT")
             finally:
@@ -297,7 +308,14 @@ def get_header(db: sqlite3.Connection, session_id: str) -> Header:
     if row is None:
         raise SessionError("session_not_found", "Use an existing session identifier.")
     try:
-        return Header.model_validate_json(row[0])
+        header = Header.model_validate_json(row[0])
+        routine3 = db.execute("PRAGMA application_id").fetchone()[0] == ROUTINE3_ID
+        if routine3 != bool(header.planning_contract):
+            raise SessionError(
+                "invalid_session_data",
+                "Open this session with its original contract and store.",
+            )
+        return header
     except ValidationError as error:
         if any(
             "Authorization manifest content" in str(issue.get("msg", ""))

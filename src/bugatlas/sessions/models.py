@@ -537,7 +537,15 @@ class Receipt(Record):
     )
 
 
+PLANNING_CHARTER = "BugAtlas routine-3 structured planning scope."
+
+
 class Header(Record):
+    # Legacy documents must serialize exactly as before. Pre-S3 readers
+    # reject a v3 export because Record forbids unrecognized fields.
+    planning_contract: Literal["routine-3"] | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
     id: SessionID
     objective: Text
     charter: Charter
@@ -557,6 +565,12 @@ class Header(Record):
 
     @model_validator(mode="after")
     def authorization_integrity(self) -> Self:
+        if self.planning_contract and (
+            self.charter != PLANNING_CHARTER or self.authorization_manifest is None
+        ):
+            raise ValueError(
+                "Authorization manifest content missing or wrong planning charter."
+            )
         if self.authorization_manifest is not None:
             expected = authorization_digest(self.charter, self.scope)
             if self.authorization_manifest.digest != expected:

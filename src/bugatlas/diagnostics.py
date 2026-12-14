@@ -610,6 +610,9 @@ def validation_diagnostic(
     example: Mapping[str, Any] | None = None,
     leading: list[dict[str, str]] | None = None,
 ) -> dict[str, Any]:
+    flat_start = tool == "start_exploration" and "plan" in (input_schema or {}).get(
+        "properties", {}
+    )
     issues = error.errors(include_input=True)
     # A model-level error can be a side effect of an invalid or missing child value.
     # Prefer the direct child diagnostic and omit that duplicate root-level message.
@@ -725,6 +728,11 @@ def validation_diagnostic(
                 code = "malformed_identifier"
                 reason = "The identifier does not match the required format."
                 suggestion = "Retrieve a current identifier from this session's response and use it unchanged."
+        if flat_start:
+            if _leaf(location) == "environment":
+                suggestion = "Use an environment label of at most 100 characters without URLs or secrets."
+            elif kind == "extra_forbidden":
+                suggestion = "Keep all limits in plan and exclude. Clarify unrepresentable limits before retrying."
         details.append(
             {
                 "code": code,
@@ -749,7 +757,7 @@ def validation_diagnostic(
         if field in url_fields:
             continue
         code, reason, suggestion = _SANITIZED_DIAGNOSTICS["url"]
-        if _leaf(location) == "environment":
+        if _leaf(location) == "environment" and not flat_start:
             suggestion = (
                 "scope.environment is a label of at most 100 characters and cannot contain a URL. "
                 "Remove the address; do not paste it into another text field."
@@ -1245,7 +1253,11 @@ _ROUTINE_FIX = {
 
 
 def routine_diagnostic(
-    error: SessionError, *, tool: str, session_id: str | None = None
+    error: SessionError,
+    *,
+    tool: str,
+    session_id: str | None = None,
+    flat_start: bool = False,
 ) -> dict[str, Any]:
     """Compact routine error: code, class, field, detail and one fix."""
     _, suggestion, retryable, operator = _DOMAIN_GUIDANCE.get(
@@ -1277,6 +1289,21 @@ def routine_diagnostic(
         result["valid_references"] = list(error.valid_references)[:12]
     if operator or result["class"] == "authorization":
         result["requires_operator"] = True
+    if flat_start:
+        if error.code == "session_not_found":
+            result["fix"] = (
+                "Resume with the original contract and store. Older sessions require routine-2."
+            )
+        elif error.code in {
+            "invalid_start",
+            "invalid_resume",
+            "authorization_conflict",
+            "invalid_scope",
+        }:
+            result["fix"] = (
+                "Use objective, environment and plan or resume by session_id. Preserve all vetoes."
+            )
+        return fit_error(result, ROUTINE_ERROR_BYTES)
     corrected = fragment_example(error, session_id) or (
         ROUTINE_ERROR_EXAMPLES.get(tool) if result["class"] == "mechanical" else None
     )
