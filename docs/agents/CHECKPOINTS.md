@@ -721,3 +721,11 @@ Base `60a453e`. Before product edits, froze fictional pairs in
 measured v2 across 30 starts through a first evidenced outcome (median 2,707 B
 in four calls including catalog). Original R5 stress remains 9 calls and 19,287 B.
 Full baseline started before these edits. Record the result separately.
+
+Baseline completed with 735 passing tests, 86% coverage. S3 adds an isolated
+adapter and reuses session and recommendation logic. Preliminary review of
+`7cacace` found offer database replacement during index rebuild, a removable
+profile marker and overly permissive term normalization. Fixed in `5c526d0`
+with regressions. Ten targeted tests and 155 R5 checks passed. See
+[S3 evidence](../../evaluation/phase-s3/README.md) for paired numbers,
+stress exceptions and provenance. Record final-head validation in the PR.

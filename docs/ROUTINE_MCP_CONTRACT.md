@@ -1,4 +1,4 @@
-# Routine MCP contract (R3, `routine-2`)
+# Routine MCP contract (`routine-2` and opt-in `routine-3`)
 
 The routine profile lets an agent investigate an application without administering
 BugAtlas. It has five tools. Decisions are recorded in
@@ -10,7 +10,8 @@ BugAtlas. It has five tools. Decisions are recorded in
 | Profile | Tools | Use |
 | --- | --- | --- |
 | `legacy` (default) | 26 v1 tools | Installed Skills (v1). Unchanged. |
-| `routine` | 5 | New contract. Default activation is deferred until the R6 installation gate (R5 Skills are shipped). |
+| `routine-3` | 5 | Explicit S3 planning contract with isolated stores. |
+| `routine` | 5 | Routine-2. Default activation is deferred until the R6 installation gate (R5 Skills are shipped). |
 | `full` | 26: routine 5 + 21 advanced session/catalog tools | Advanced clients, detailed reports and administration. |
 
 ```bash
@@ -21,7 +22,7 @@ bugatlas mcp serve --tool-profile routine
 BUGATLAS_TOOL_PROFILE=routine bugatlas mcp serve
 ```
 
-The offer cache defaults to `offers.sqlite3` beside the session store. Override it with
+For routine and full the offer cache defaults to `offers.sqlite3` beside the session store. Override it with
 `--offer-store` or `BUGATLAS_OFFER_STORE`. It must be a different file from the session,
 index and telemetry stores. `get_catalog_info` reports the active `tool_profile` and
 `contract`.
@@ -42,7 +43,53 @@ selected again and no data changes.
 `revision` and `request_id` are optional everywhere. When they are omitted, the server
 derives an idempotency key from the tool, the session and the payload.
 
-### Start
+### Start with routine-3 (opt-in)
+
+Run `bugatlas mcp serve --tool-profile routine-3` or set
+`BUGATLAS_TOOL_PROFILE=routine-3`. Use a client that checks both
+`tool_profile` and `contract` for `routine-3` before writes. Stop on a
+mismatch. Existing Skills and installation defaults have not migrated.
+
+```json
+{"objective":"Check Invoices in lab 0","environment":"Lab","plan":[{"target":"Invoices","component":"data_table","operations":["filter"]}]}
+```
+
+The agent translates the operator's instructions. Keep only work whose limits
+can be represented. Clarify if no safe subset remains. A restriction in
+`objective` has no effect on eligibility. The host and interaction tool must
+permit each action independently. An omitted prohibition cannot be detected
+from the plan. Keep v2 where the original statement or lexical checks are required.
+
+- Supply one row per target and component, up to eight targets and sixteen
+  components each. Use catalog keys or explicit aliases. List only the
+  operations allowed on that component. Omit a pair to deny it locally.
+- Repeat the same optional `conditions`, `discover_components` and
+  `discover_conditions` for every row of a target. Discovery defaults off.
+  Newly observed components gain no operations. A condition veto still applies
+  during discovery. Operations and conditions each allow up to sixteen entries.
+- Preserve global vetoes in `exclude`, for example
+  `{"targets":["Archive"],"operations":["delete"],"conditions":["stale_state"]}`.
+  Resolve conflicts by narrowing the plan. Never drop a veto to retry.
+  Optional `effort` accepts 1–100 investigations and 1–480 minutes.
+  Supply a stable `request_id` for explicit create retries.
+- Resume with only `session_id` and optionally the saved `authorization_digest`.
+  A changed boundary requires a new session. Verify partial scope with
+  `explore_next` and `scope_offset`. The digest includes `planning_contract`
+  alongside charter and scope. It checks consistency and cannot prove consent.
+  There is no narrative restrictions list in the v3 response.
+- Save observations and relations with `explore_next`. Its `exclude` filters
+  candidate IDs only. Outcomes, revisions, offer history and finish use the
+  same engine as v2. See the shared sections below.
+
+The default data directory has a separate `routine-3/sessions.sqlite3` and
+adjacent `offers-routine-3.sqlite3`. If overriding `--session-store` or
+`--offer-store` (including inherited environment settings), use fresh distinct
+paths for this profile. Store identifiers and the session marker prevent
+cross-profile reuse. To roll back, stop the server and restore the previous
+profile, client and original paths. Keep v3 data for resumption under v3.
+There is no automatic conversion or retry against another profile.
+
+### Start with routine-2 (routine and full)
 
 ```json
 {"objective": "Explorar filtro e cálculo de faturas",

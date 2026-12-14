@@ -60,7 +60,7 @@ Allocate sequential IDs such as `TASK-001` in coordination with task owners. Use
 | [TASK-058](#task-058--simplification-s1) | Simplification S1 | High | `DONE` | Codex | `docs/TASK-058-simplification-s1` | 2026-12-14 |
 | [TASK-059](#task-059--context-version) | S2a context version | High | `DONE` | Codex | `fix/s2a-context-version` | 2026-12-14 |
 | [TASK-060](#task-060--registration-capacity) | S2b registration capacity | High | `DONE` | Codex | `fix/s2b-registration-capacity` | 2026-12-14 |
-| [TASK-061](#task-061--routine-3) | S3 opt-in routine-3 | High | `IN_PROGRESS` | Codex | `feat/s3-routine-3` | 2026-12-14 |
+| [TASK-061](#task-061--routine-3) | S3 opt-in routine-3 | High | `REVIEW` | Codex | `feat/s3-routine-3` | 2026-12-14 |
 | [TASK-057](#task-057--routine-start-recovery) | Routine start recovery | High | `REVIEW` | Codex | PR #64 | 2026-12-14 |
 
 ## TASK-001 — Repository bootstrap
@@ -867,3 +867,5 @@ S2b · 2026-12-14 · Codex · `fix/s2b-registration-capacity` · REVIEW. Share p
 ## TASK-061 — Routine-3
 
 S3 · 2026-12-14 · Codex · `feat/s3-routine-3`. Opt-in five-tool planning adapter, isolated storage, paired fictional evidence and regression checks against #70. Preserve legacy default and routine-2. No pilot or default migration.
+
+- REVIEW · [Contract](../ROUTINE_MCP_CONTRACT.md#start-with-routine-3-opt-in) and [paired evidence](../../evaluation/phase-s3/README.md). Baseline 735 tests. Five tools, six required keys, depth two, 1,724 / 7,886 B. Thirty equivalent scopes and thirty negative server controls. Record integration and exact review reference in the next task after merge.

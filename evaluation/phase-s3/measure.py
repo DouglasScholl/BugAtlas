@@ -65,7 +65,21 @@ async def run(data, version):
             )
             parts.extend(page["scope_view"]["items"])
             offset = page["scope_view"].get("next")
-        assert len(b.rebuild(parts)["scope"]["targets"]) == 8
+        document = b.rebuild(parts)
+        assert document.get("planning_contract") == (
+            "routine-3" if version == 3 else None
+        )
+        assert len(document["scope"]["targets"]) == 8
+        for target in document["scope"]["targets"]:
+            if not target.get("discover_conditions"):
+                target.pop("discover_conditions", None)
+        canonical = json.dumps(
+            document, sort_keys=True, ensure_ascii=False, separators=(",", ":")
+        )
+        assert (
+            hashlib.sha256(canonical.encode()).hexdigest()
+            == opened["authorization"]["digest"]
+        )
         obs = observation(large["scope"]["targets"][0]["label"])
         offered = await stress.call(
             "explore_next", {"session_id": sid, "observations": [obs]}

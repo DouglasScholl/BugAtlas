@@ -103,9 +103,37 @@ def outcome(candidate):
 
 def wide():
     """Taxonomy-backed companion to the historic R5 custom-term stress case."""
-    components = ["data_table", "text_input", "numeric_input", "dropdown", "multi_select", "checkbox", "date_picker", "modal", "form", "settings_page"]
+    components = [
+        "data_table",
+        "text_input",
+        "numeric_input",
+        "dropdown",
+        "multi_select",
+        "checkbox",
+        "date_picker",
+        "modal",
+        "form",
+        "settings_page",
+    ]
     ops = ["read", "filter", "sort", "search", "create", "update", "export"]
-    conditions = ["empty_data", "boundary_values", "large_data_sets", "repeated_interaction", "stale_state", "interrupted_operation", "multiple_sessions", "slow_response", "connection_interruption", "partial_completion", "conflicting_changes", "unexpected_navigation", "invalid_transition", "configuration_change", "locale_variation", "timezone_variation"]
+    conditions = [
+        "empty_data",
+        "boundary_values",
+        "large_data_sets",
+        "repeated_interaction",
+        "stale_state",
+        "interrupted_operation",
+        "multiple_sessions",
+        "slow_response",
+        "connection_interruption",
+        "partial_completion",
+        "conflicting_changes",
+        "unexpected_navigation",
+        "invalid_transition",
+        "configuration_change",
+        "locale_variation",
+        "timezone_variation",
+    ]
     return {
         "objective": "Explore a wide scope",
         "scope": {
