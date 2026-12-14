@@ -5,6 +5,7 @@ the tests; only the slot layout, the identity probe and the launcher check are f
 """
 
 import hashlib
+import runpy
 import sys
 from pathlib import Path
 
@@ -238,3 +239,41 @@ def test_switch_refuses_state_that_changed_while_waiting_for_the_lock(
         lifecycle.set_profile(options(root), "routine")
     assert (tree(skills), config.read_bytes()) == before
     assert lifecycle.read_state(root)["slot"] == "2.0-new"
+
+
+def test_pre_profile_probe_uses_only_legacy_fields(
+    tmp_path: Path, monkeypatch, capsys
+) -> None:
+    """Exercise the probe itself against the strict pre-R3 config shape."""
+    from types import SimpleNamespace
+
+    from pydantic import BaseModel, ConfigDict
+
+    from bugatlas import mcp_server
+
+    class LegacyConfig(BaseModel):
+        model_config = ConfigDict(extra="forbid")
+        index: Path
+        session_store: Path
+        telemetry_store: Path
+
+    def create(config):
+        assert isinstance(config, LegacyConfig)
+        assert (
+            config.index.parent
+            == config.session_store.parent
+            == config.telemetry_store.parent
+        )
+        tools = [SimpleNamespace(name="legacy_tool")]
+        return SimpleNamespace(_tool_manager=SimpleNamespace(list_tools=lambda: tools))
+
+    monkeypatch.setattr(mcp_server, "ServerConfig", LegacyConfig)
+    monkeypatch.setattr(mcp_server, "create_server", create)
+    script = tmp_path / "probe.py"
+    script.write_text(lifecycle._SERVER_PROBE, encoding="utf-8")
+    monkeypatch.setattr(sys, "argv", ["probe", "legacy"])
+    runpy.run_path(str(script))
+    assert capsys.readouterr().out.strip() == "legacy_tool"
+    monkeypatch.setattr(sys, "argv", ["probe", "routine"])
+    with pytest.raises(SystemExit, match="only legacy"):
+        runpy.run_path(str(script))
