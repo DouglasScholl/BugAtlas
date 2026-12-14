@@ -2032,7 +2032,12 @@ def register_exploration_tools(
                         code,
                         message,
                     )
-            selected = () if detail else actionable[: request.remaining_budget]
+            # An automatic shortlist must not fill the last slot and then
+            # fail halfway through registering its remaining candidates.
+            limit = request.remaining_budget
+            if request.register_candidates:
+                limit = min(limit, planning_bundle.registration_slots)
+            selected = () if detail else actionable[:limit]
             latest = sessions.snapshot(request.session_id)
             owned_revision = sessions.show(request.session_id).revision
             if owned_revision != planning_revision:
@@ -2319,6 +2324,8 @@ def register_exploration_tools(
                     if latest.session.status in {"created", "paused"}
                     else "Inspect the requested candidate procedure, then record its outcome."
                     if detail
+                    else "Investigation capacity reached. Finish existing work or close the session."
+                    if not latest.registration_slots
                     else "Review the suggestions; no investigation was registered. Set register_candidates=true on an authorized workflow call if registration is intended."
                     if not request.register_candidates
                     else (

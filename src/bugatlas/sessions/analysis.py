@@ -1015,7 +1015,9 @@ def recommend(
         for item in coverage.opportunities
         if item.status == "evaluated"
     }
-    registration_available = "investigations" not in budget.exhausted
+    registration_available = (
+        bool(bundle.registration_slots) and "investigations" not in budget.exhausted
+    )
     authoritative = ranked is not None
     signals, suggestions = (
         ({}, list(ranked or ()) if registration_available else [])

@@ -58,7 +58,8 @@ Allocate sequential IDs such as `TASK-001` in coordination with task owners. Use
 | [TASK-055](#task-055--governance-consolidation) | Governance consolidation (documentation only) | High | `DONE` | Current session | `orchestrator/governance-docs/root` | 2026-12-12 |
 | [TASK-056](#task-056--routine-catalog-restriction) | Routine catalog restriction and start diagnostics | High | `DONE` | Current session | `orchestrator/bugatlas-catalog/qualified-catalog` | 2026-12-13 |
 | [TASK-058](#task-058--simplification-s1) | Simplification S1 | High | `DONE` | Codex | `docs/TASK-058-simplification-s1` | 2026-12-14 |
-| [TASK-059](#task-059--context-version) | S2a context version | High | `REVIEW` | Codex | `fix/s2a-context-version` | 2026-12-14 |
+| [TASK-059](#task-059--context-version) | S2a context version | High | `DONE` | Codex | `fix/s2a-context-version` | 2026-12-14 |
+| [TASK-060](#task-060--registration-capacity) | S2b registration capacity | High | `REVIEW` | Codex | `fix/s2b-registration-capacity` | 2026-12-14 |
 | [TASK-057](#task-057--routine-start-recovery) | Routine start recovery | High | `REVIEW` | Codex | PR #64 | 2026-12-14 |
 
 ## TASK-001 — Repository bootstrap
@@ -853,3 +854,9 @@ Markdown lacks atomic claiming. Coordinate claims through the Orchestrator. For 
 ## TASK-059 — Context version
 
 S2a · 2026-12-14 · Codex · `fix/s2a-context-version` · REVIEW. Checkpoint JSON version metadata accepted without changing patch, replacement or replay. Next, address registration capacity separately. Keep R6 blocked and R7 suspended.
+
+- TASK-059 integrated in #69 at `590125722968a63cbc004dc1d1e90819e85e76d1`. Reviewed head `901fc70b00ec1cc6f8f09770c9399fa8a4fe5fcc` ([internal /root/review_s2a](https://github.com/DouglasScholl/BugAtlas/pull/69#issuecomment-7705395581)). 123 tests passed including context budgets.
+
+## TASK-060 — Registration capacity
+
+S2b · 2026-12-14 · Codex · `fix/s2b-registration-capacity` · REVIEW. Share physical capacity across recommendations, follow-ups and registration. Preserve active work, atomic batches and concurrent revision checks. Investigate `source_revision: unavailable` during S3/S4.

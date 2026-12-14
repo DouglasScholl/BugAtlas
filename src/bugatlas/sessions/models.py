@@ -964,17 +964,27 @@ class StoredRelationship(Record):
     observation_ids: Annotated[tuple[str, ...], Field(max_length=12)]
 
 
+MAX_INVESTIGATIONS = 100
+
+
 class SessionExport(Record):
     schema_version: Literal["1.0"] = "1.0"
     session: Header
     contexts: Annotated[tuple[ContextVersion, ...], Field(min_length=1, max_length=40)]
-    investigations: Annotated[tuple[Investigation, ...], Field(max_length=100)] = ()
+    investigations: Annotated[
+        tuple[Investigation, ...], Field(max_length=MAX_INVESTIGATIONS)
+    ] = ()
     findings: Annotated[tuple[Finding, ...], Field(max_length=100)] = ()
     activities: Annotated[tuple[Activity, ...], Field(min_length=1, max_length=500)]
     observations: Annotated[tuple[StoredObservation, ...], Field(max_length=1200)] = ()
     relationships: Annotated[
         tuple[StoredRelationship, ...], Field(max_length=1200)
     ] = ()
+
+    @property
+    def registration_slots(self) -> int:
+        """Physical capacity, independent of the operator's effort budget."""
+        return max(0, MAX_INVESTIGATIONS - len(self.investigations))
 
 
 class Opportunity(Record):

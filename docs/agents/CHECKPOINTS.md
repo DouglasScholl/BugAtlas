@@ -705,3 +705,11 @@ On the #68 tree the CLI checkpoint round trip failed with invalid_session_data.
 The shared patch accepts only version 1.0, excludes it from serialization and
 requires another field. CLI/MCP round trips in both modes now pass, including
 replay without version. See PR evidence for final checks. No routine schema change.
+
+## TASK-060 — Registration capacity · 2026-12-14
+
+At 100 with no declared limit the pre-fix fallback returned investigate and routine
+offered reproduction of a suspected defect. Regressions exercise 99/100 with
+absent, 50, 100 and 150 budgets, two writers competing for one slot, closure at
+capacity, and atomic rejection of a candidate plus discovery at 99. See the
+[handoff](HANDOFF.md#task-060--registration-capacity) for S3/S4 boundaries.
