@@ -735,6 +735,7 @@ def validation_diagnostic(
         )
         from_issues.append(False)
         url_fields.add(field)
+    total = len(details) + len(issues) - sum(from_issues)
     _suggest_renames(details)
     if any(
         item["code"] == "unknown_field" and item["field"] == "statement"
@@ -760,6 +761,8 @@ def validation_diagnostic(
     if example is not None:
         result["example"] = example
     if max_bytes is not None:
+        result["class"] = "mechanical"
+
         # A prohibited URL stays in the visible details. The example is dropped
         # before that cause is counted only as details_omitted.
         def over() -> bool:
@@ -799,14 +802,14 @@ def validation_diagnostic(
             result["details_truncated"] = True
         if over():
             result.pop("example", None)
-        shown = sum(from_issues)
-        if shown < len(issues):
-            result["details_omitted"] = len(issues) - shown
+        if len(details) < total:
+            result["details_omitted"] = total - len(details)
             result["details_truncated"] = True
         for cap in (120, 80, 48):
             if not over():
                 break
             shrink(cap)
+        _bound_details(result, total, max_bytes)
     return result
 
 
@@ -839,27 +842,49 @@ def mechanical_diagnostic(
     if max_bytes is None:
         return result
 
-    def note_omitted() -> None:
-        omitted = total - len(details)
-        if omitted:
-            result["details_omitted"] = omitted
-            result["details_truncated"] = True
-        else:
-            result.pop("details_omitted", None)
-            result["details_truncated"] = False
-
-    for cap in (160, 80):
-        if _json_bytes(result) <= max_bytes:
-            return result
-        for item in details:
-            for key in ("suggestion", "reason", "expected"):
-                value = item.get(key, "")
-                if len(value) > cap:
-                    item[key] = value[: cap - 1] + "…"
-    while len(details) > 1 and _json_bytes(result) > max_bytes:
-        details.pop()
-        note_omitted()
+    result["class"] = "mechanical"
+    result["details"] = [dict(item) for item in details]
+    _bound_details(result, total, max_bytes)
     return result
+
+
+def _bound_details(result: dict[str, Any], total: int, limit: int) -> None:
+    """Keep distinct causes before repeated details, measuring the escaped payload."""
+    details = result["details"]
+    if _json_bytes(result) <= limit:
+        return
+    seen: set[str] = set()
+    distinct = []
+    for item in details:
+        if item["code"] not in seen:
+            if _json_bytes(item["field"]) > 82:
+                field = item["field"][:77]
+                while _json_bytes(field) > 79:
+                    field = field[:-1]
+                item["field"] = field + "..."
+            distinct.append(item)
+            seen.add(item["code"])
+    result["details"] = distinct
+    while distinct:
+        omitted = total - len(distinct)
+        if omitted:
+            result.update(details_truncated=True, details_omitted=omitted)
+        if _json_bytes(result) <= limit:
+            return
+        # Keep the field and cause even when prose will not fit.
+        for item in distinct:
+            item.pop("reason", None)
+            item.pop("expected", None)
+        if _json_bytes(result) <= limit:
+            return
+        for item in reversed(distinct):
+            item.pop("suggestion", None)
+            if _json_bytes(result) <= limit:
+                return
+        distinct.pop()
+    result.update(details_truncated=True, details_omitted=total)
+    if _json_bytes(result) > limit:
+        raise ValueError("Diagnostic limit smaller than mandatory envelope")
 
 
 def _leaf(location: list[str]) -> str:
@@ -1152,6 +1177,13 @@ def fit_error(result: dict[str, Any], limit: int) -> dict[str, Any]:
             result[key] = value[: cap - 1] + "…"
     while _json_bytes(result) > limit and len(result.get("valid_references", ())) > 3:
         result["valid_references"] = result["valid_references"][:-1]
+    for key in ("example", "valid_references", "detail", "field", "fix"):
+        if _json_bytes(result) <= limit:
+            return result
+        result.pop(key, None)
+        result["details_truncated"] = True
+    if _json_bytes(result) > limit:
+        raise ValueError("Diagnostic limit smaller than mandatory envelope")
     return result
 
 

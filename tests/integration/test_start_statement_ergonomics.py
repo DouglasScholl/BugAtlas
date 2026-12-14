@@ -1,4 +1,4 @@
-"""Sanitized regressions for routine-2 start_exploration argument ergonomics."""
+"""Reconstructed pilot regressions (no original transcript) for routine-2 start_exploration argument ergonomics."""
 
 from __future__ import annotations
 
@@ -47,6 +47,12 @@ def _config(tmp_path: Path) -> ServerConfig:
 
 def _body(result) -> dict:
     assert result.isError
+    assert len(result.content[0].text.encode()) <= 950
+    blocks = [item.model_dump(mode="json") for item in result.content]
+    assert (
+        len(json.dumps(blocks, ensure_ascii=False, separators=(",", ":")).encode())
+        <= 1200
+    )
     return json.loads(result.content[0].text)
 
 
@@ -91,7 +97,11 @@ def test_sibling_statement_stays_visible_with_url_and_length(tmp_path: Path) -> 
         "objective": "Explore invoices",
         "statement": "You may read invoices.\nDo not delete invoices.",
         "scope": {
-            "environment": ("Fictional catalog " * 8)
+            "environment": (
+                "Fictional catalog ".ljust(
+                    105 - len("https://example.invalid/catalog"), "a"
+                )
+            )
             + "https://example.invalid/catalog",
             "targets": [TARGET],
             "restrictions": [
@@ -115,7 +125,8 @@ def test_sibling_statement_stays_visible_with_url_and_length(tmp_path: Path) -> 
         assert "example.invalid" not in encoded.decode()
         codes = _codes(body)
         assert "prohibited_url" in codes
-        assert body.get("details_omitted", 0) == 0 or "prohibited_url" in codes
+        assert body["details_omitted"] >= 1
+        assert body["class"] == "mechanical"
         fields = " ".join(item["field"] for item in body["details"])
         assert "statement" in fields
         assert "scope.statement" in json.dumps(body["details"])
@@ -136,7 +147,7 @@ def test_multiline_keeps_clauses_and_url_stays_visible(tmp_path: Path) -> None:
                 "You may read invoices.\n"
                 "Do not delete invoices.\n"
                 "Do not export invoices."
-            ),
+            ).ljust(508, "a"),
             "environment": "Fictional staging",
             "targets": [TARGET],
             "restrictions": [
@@ -193,9 +204,7 @@ def test_long_unknown_field_name_stays_inside_the_error_budget(tmp_path: Path) -
         encoded = json.dumps(body, separators=(",", ":")).encode()
         assert len(encoded) <= ROUTINE_ERROR_BYTES
         assert name not in encoded.decode()
-        unknown = [
-            item for item in body["details"] if item["code"] == "unknown_field"
-        ]
+        unknown = [item for item in body["details"] if item["code"] == "unknown_field"]
         assert unknown
         assert unknown[0]["field"].startswith("nnn")
         assert unknown[0]["field"].endswith("...")
@@ -220,9 +229,7 @@ def test_many_unknown_fields_stay_inside_the_error_budget(tmp_path: Path) -> Non
             body = _body(await client.call_tool("start_exploration", arguments))
 
         encoded = json.dumps(body, separators=(",", ":")).encode()
-        unknown = [
-            item for item in body["details"] if item["code"] == "unknown_field"
-        ]
+        unknown = [item for item in body["details"] if item["code"] == "unknown_field"]
         assert unknown
         assert body["details_omitted"] >= 1
         assert len(unknown) + body["details_omitted"] == len(extra)
@@ -241,7 +248,7 @@ def test_missing_clauses_are_put_back_not_deleted(tmp_path: Path) -> None:
     arguments = {
         "objective": "Explore invoices",
         "scope": {
-            "statement": "Conduct the exploration.",
+            "statement": "Conduct the exploration.".ljust(135, "a"),
             "environment": "Fictional staging",
             "targets": [TARGET],
             "restrictions": [

@@ -399,10 +399,15 @@ class BugAtlasMCP(FastMCP):
     ) -> Sequence[ContentBlock] | dict[str, object]:
         tool = self._tool_manager.get_tool(name)
         known = list((tool.parameters.get("properties") or {}) if tool else ())
-        unknown = [key for key in arguments if key not in set(known)] if tool else []
+        known_names = set(known)
+        unknown = (
+            [key for key in arguments if key not in known_names]
+            if tool and name in self.compact_text_tools
+            else []
+        )
         if unknown and tool is not None:
             known_args = {
-                key: value for key, value in arguments.items() if key in set(known)
+                key: value for key, value in arguments.items() if key in known_names
             }
             try:
                 tool.fn_metadata.arg_model.model_validate(known_args)
@@ -475,7 +480,7 @@ def _bounded_argument_name(field: str) -> str:
     if escaped_len(field) <= _UNKNOWN_NAME_ESCAPED_BYTES:
         return field
     mark = "..."
-    end = len(field)
+    end = min(len(field), _UNKNOWN_NAME_ESCAPED_BYTES)
     while end > 0 and escaped_len(field[:end] + mark) > _UNKNOWN_NAME_ESCAPED_BYTES:
         end -= 1
     return field[:end] + mark if end else mark
