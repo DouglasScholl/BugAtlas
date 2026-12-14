@@ -974,7 +974,7 @@ def assess(
             result.problem = (
                 "restriction_not_in_statement",
                 item.text,
-                "Copy each declared restriction text from scope.statement verbatim.",
+                "The declared clause is absent from scope.statement. Put that exact clause back into the one-line statement. Do not remove the restriction.",
             )
             return result
     misplaced = _misplaced(declarations, scope)

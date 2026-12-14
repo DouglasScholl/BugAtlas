@@ -58,7 +58,12 @@ derives an idempotency key from the tool, the session and the payload.
 ```
 
 - `restrictions` is required. Use `[]` only when the statement contains no restriction.
-- Each item quotes the operator's words, which must appear in `statement`.
+- Put the authorization in `scope.statement` on one line (up to 2,000 characters).
+  Replace line breaks with spaces and keep every permission and prohibition.
+  Use a short label for the environment (100 characters maximum). Omit URLs
+  from all fields. Ask the operator if this would lose a boundary.
+- Repeat each restricting clause exactly from the normalized statement in
+  `restrictions[].text` and declare its exclusions. Never drop a restriction to retry.
 - The server rejects the scope, with an `authorization` class, when:
   - the statement contains a restriction phrase that no item declares
     (`restriction_undeclared`);
@@ -223,8 +228,7 @@ A later passing retry of the same candidate does not resolve the suspicion.
   - A failure after a write committed returns `partial_response` with
     `state_changed: true`, the committed revision and `retryable: true`. Replay the
     identical request to read its result. A changed payload would record the work again.
-  - Errors carry a class (`authorization`, `integrity` or `mechanical`), a `fix` and
-    `valid_references`.
+  - Errors carry a class (`authorization`, `integrity` or `mechanical`), guidance in `details` or `fix` when space permits and optional `valid_references`.
 - **Concurrency**
   - Every write runs under `BEGIN IMMEDIATE`, followed by a compare-and-set on the
     revision.
@@ -304,7 +308,7 @@ shortlist); otherwise `authorization.partial` is true with the digest and `count
 `allowed`, the excluded lists, `discovery` and `restrictions` are absent: unlisted is neither
 permitted nor denied. `explore_next` with `scope_offset` (only `session_id` besides it) pages the
 saved `{charter, scope}` document read-only; see [CONTEXT_BUDGETS](CONTEXT_BUDGETS.md) for the
-item format, the digest it hashes to and the measurements. Validation errors carry a brief synthetic corrected `example` (never an echo of the input). In
+item format, the digest it hashes to and the measurements. Validation errors may include a synthetic corrected `example` when space permits. Under the 950-byte diagnostic limit, distinct codes and field paths take priority over repeated causes and explanatory prose. In
 `full`, `get_session_checkpoint` is bounded to 8,000 B: lists are cut and declared in `omitted`
 (count and up to 12 IDs), `more` and `truncated`; authorization data is never cut. If the scope
 alone does not fit, fewer targets are shown with `scope_projection` (counts, omitted target IDs and
