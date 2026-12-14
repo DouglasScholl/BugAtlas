@@ -644,9 +644,14 @@ from bugatlas.mcp_server import ServerConfig, create_server
 profile = sys.argv[1]
 with tempfile.TemporaryDirectory() as raw:
     base = Path(raw)
-    app = create_server(ServerConfig(
-        index=base / "k.db", session_store=base / "s.db", offer_store=base / "o.db",
-        telemetry_store=base / "t.db", tool_profile=profile))
+    stores = dict(index=base / "k.db", session_store=base / "s.db",
+                  telemetry_store=base / "t.db")
+    # Pre-R3 has only the implicit legacy profile and forbids extra fields.
+    if "tool_profile" in ServerConfig.model_fields:
+        stores.update(tool_profile=profile, offer_store=base / "o.db")
+    elif profile != "legacy":
+        sys.exit("This runtime supports only legacy")
+    app = create_server(ServerConfig(**stores))
     print(" ".join(sorted(tool.name for tool in app._tool_manager.list_tools())))
 """
 
