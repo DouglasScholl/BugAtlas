@@ -40,6 +40,7 @@ def test_wheel_record_detects_deleted_and_edited_modules(tmp_path, monkeypatch):
     import base64
     import hashlib
     from importlib.metadata import PathDistribution
+
     from bugatlas import provenance
 
     pkg = tmp_path / "bugatlas"

@@ -2,8 +2,8 @@
 
 import base64
 import csv
-import io
 import hashlib
+import io
 import re
 import subprocess
 from importlib import metadata
