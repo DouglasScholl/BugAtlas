@@ -42,6 +42,7 @@ Use the [handoff template](../../templates/HANDOFF.md) to record a transfer. Kee
 | TASK-047 | [Effectiveness and usability recovery](#task-047--effectiveness-and-usability-recovery) | `feat/phase-09-7-effectiveness` ([PR #50](https://github.com/DouglasScholl/BugAtlas/pull/50)) | 2026-12-10 |
 | TASK-048 | [Frictionless installation and updates](#task-048--frictionless-installation-and-updates) | `claude/funny-dirac-p44bhe` | 2026-12-11 |
 | TASK-056 | [Routine catalog restriction](#task-056--routine-catalog-restriction) | `orchestrator/bugatlas-catalog/qualified-catalog` | 2026-12-13 |
+| TASK-057 | [Routine start recovery](#task-057--routine-start-recovery) | `82bc095` | 2026-12-14 |
 
 ## TASK-001 — Repository bootstrap
 
@@ -665,3 +666,9 @@ Use the [handoff template](../../templates/HANDOFF.md) to record a transfer. Kee
 - Limits — URL rejection and the 100-character environment limit stay. No pilot was run. PR #60 was not changed.
 - Review — internal review of `c03ef7f9` approved and reported one P1. A coordinated second object was read as a qualifier, so "catalogs or invoices" no longer conflicted with an allowed inventory catalog. Each coordinated object is now matched on its own. The known-defects catalog still does not conflict with the product catalog.
 - Integration — `DONE`. PR #63 merged as `05e36b0` (head `e15be6d`, [review history](https://github.com/DouglasScholl/BugAtlas/pull/63)).
+
+## TASK-057 — Routine start recovery
+
+- PR #64, branch `orchestrator/bugatlas-11/start-statement-ergonomics`, workspace `BugAtlas`. Base `05e36b0`, recovered head `3357b15`, correction `82bc095`.
+- Reconstructed cases from the 13 December operator account. No qa-lab-2 transcript here. Direct seven-cause and raw multibyte-key diagnostics measured 1,836 and 1,680 escaped bytes before correction. The server already shortened top-level keys. See the PR for validation and review of the exact head.
+- Pending independent review and supervisor integration. R6 practical acceptance remains open in draft #60. Keep legacy as default and R7 suspended.

@@ -57,6 +57,7 @@ Allocate sequential IDs such as `TASK-001` in coordination with task owners. Use
 | [TASK-054](#task-054--r6-integrated-validation-and-windows-compatibility) | Recovery R6 — Integrated validation and Windows compatibility | High | `DONE` | Current session | PR #59 merged (`069ed10`) | 2026-12-12 |
 | [TASK-055](#task-055--governance-consolidation) | Governance consolidation (documentation only) | High | `DONE` | Current session | `orchestrator/governance-docs/root` | 2026-12-12 |
 | [TASK-056](#task-056--routine-catalog-restriction) | Routine catalog restriction and start diagnostics | High | `DONE` | Current session | `orchestrator/bugatlas-catalog/qualified-catalog` | 2026-12-13 |
+| [TASK-057](#task-057--routine-start-recovery) | Routine start recovery | High | `REVIEW` | Codex | PR #64 | 2026-12-14 |
 
 ## TASK-001 — Repository bootstrap
 
@@ -827,3 +828,9 @@ Markdown lacks atomic claiming. Coordinate claims through the Orchestrator. For 
 - Cause — runtime matcher in `restrictions.py` treated one shared stem as the whole component. `consulta` still denotes `read` and still conflicts when read is allowed. URL rejection and the 100-character `environment` limit are the published contract; the URL diagnostic told the agent to replace any URL with an environment label, and the length diagnostic did not state 100. The routine Skill did not state that limit. The published schema already has `maxLength` 100; a field description was not added because it exceeded the 2,800-byte tool schema budget.
 - Review — the first internal review approved `c03ef7f9` and also left a P1: a second object in the same clause ("catalogs or invoices") was treated as a qualifier, so an unqualified catalog prohibition no longer conflicted. Coordinated objects are now checked separately. Distinct qualified catalogs still do not conflict.
 - Integration — `DONE`. PR #63 merged as `05e36b0` (head `e15be6d`, [review history](https://github.com/DouglasScholl/BugAtlas/pull/63)).
+
+## TASK-057 — Routine start recovery
+
+- PR #64, branch `orchestrator/bugatlas-11/start-statement-ergonomics`, workspace `BugAtlas`. Base `05e36b0`, recovered head `3357b15`, correction `82bc095`.
+- Reconstructed cases from the 13 December operator account. No qa-lab-2 transcript here. Direct seven-cause and raw multibyte-key diagnostics measured 1,836 and 1,680 escaped bytes before correction. The server already shortened top-level keys. See the PR for validation and review of the exact head.
+- Pending independent review and supervisor integration. R6 practical acceptance remains open in draft #60. Keep legacy as default and R7 suspended.
