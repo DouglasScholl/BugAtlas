@@ -678,3 +678,7 @@ Use the [handoff template](../../templates/HANDOFF.md) to record a transfer. Kee
 - PR #64, branch `orchestrator/bugatlas-11/start-statement-ergonomics`, workspace `BugAtlas`. Base `05e36b0`, recovered head `3357b15`, correction `82bc095`.
 - Reconstructed cases from the 13 December operator account. No qa-lab-2 transcript here. Direct seven-cause and raw multibyte-key diagnostics measured 1,836 and 1,680 escaped bytes before correction. The server already shortened top-level keys. See the PR for validation and review of the exact head.
 - Pending independent review and supervisor integration. R6 practical acceptance remains open in draft #60. Keep legacy as default and R7 suspended.
+
+## TASK-058 — Simplification S1 · 2026-12-14
+
+Review [ADR 0044](../decisions/0044-simplification-s1.md) on `docs/TASK-058-simplification-s1` from `5ff7dd5`. Both P2s remain open. Start with checkpoint JSON compatibility in a separate change after review. Keep #60 in draft at `b89dabf` pending independent review and real-agent evidence. R6 remains blocked, R7 suspended and legacy the default.

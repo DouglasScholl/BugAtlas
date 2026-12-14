@@ -194,3 +194,7 @@ pending.
 
 D13 remains pending until comparative acceptance preparation.
 
+
+## Simplification proposal
+
+[S1](decisions/0044-simplification-s1.md) is a design review. The proposed sequence addresses context compatibility and registration capacity before an opt-in contract experiment. R6 remains blocked and R7 suspended.
