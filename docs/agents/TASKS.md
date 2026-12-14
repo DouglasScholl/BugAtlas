@@ -60,7 +60,8 @@ Allocate sequential IDs such as `TASK-001` in coordination with task owners. Use
 | [TASK-057](#task-057--routine-start-recovery) | Routine start recovery | High | `DONE` | Codex | PR #64 | 2026-12-14 |
 | [TASK-058](#task-058--simplification-s1) | Simplification S1 | High | `DONE` | Codex | `docs/TASK-058-simplification-s1` | 2026-12-14 |
 | [TASK-059](#task-059--context-version) | S2a context version | High | `DONE` | Codex | `fix/s2a-context-version` | 2026-12-14 |
-| [TASK-060](#task-060--registration-capacity) | S2b registration capacity | High | `REVIEW` | Codex | `fix/s2b-registration-capacity` | 2026-12-14 |
+| [TASK-060](#task-060--registration-capacity) | S2b registration capacity | High | `DONE` | Codex | `fix/s2b-registration-capacity` | 2026-12-14 |
+| [TASK-061](#task-061--routine-3) | S3 opt-in routine-3 | High | `REVIEW` | Codex | `feat/s3-routine-3` | 2026-12-14 |
 
 ## TASK-001 — Repository bootstrap
 
@@ -863,3 +864,11 @@ S2a · 2026-12-14 · Codex · `fix/s2a-context-version` · REVIEW. Checkpoint JS
 ## TASK-060 — Registration capacity
 
 S2b · 2026-12-14 · Codex · `fix/s2b-registration-capacity` · REVIEW. Share physical capacity across recommendations, follow-ups and registration. Preserve active work, atomic batches and concurrent revision checks. Investigate `source_revision: unavailable` during S3/S4.
+
+- TASK-060 integrated in #70 at `60a453edfd5fdc8f0a6373af32f10386a2842971`. Reviewed head `e6c578c703c022fa1ba7ff98e6c291ec9a3e53f7` ([internal /root/review_s2b](https://github.com/DouglasScholl/BugAtlas/pull/70#issuecomment-7705570091)). 278 tests passed. Draft #60 synchronized at `861bfe1`.
+
+## TASK-061 — Routine-3
+
+S3 · 2026-12-14 · Codex · `feat/s3-routine-3`. Opt-in five-tool planning adapter, isolated storage, paired fictional evidence and regression checks against #70. Preserve legacy default and routine-2. No pilot or default migration.
+
+- REVIEW · [Contract](../ROUTINE_MCP_CONTRACT.md#start-with-routine-3-opt-in) and [paired evidence](../../evaluation/phase-s3/README.md). Baseline 735 tests. Five tools, six required keys, depth two, 1,724 / 7,886 B. Thirty equivalent scopes and thirty negative server controls. Record integration and exact review reference in the next task after merge.

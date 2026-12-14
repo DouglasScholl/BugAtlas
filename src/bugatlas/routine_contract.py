@@ -1,4 +1,4 @@
-"""Flat routine (v2) MCP contracts and their compact JSON Schemas.
+"""Flat routine (v2 and opt-in v3) MCP contracts and their compact JSON Schemas.
 
 The routine profile publishes five tools whose arguments sit at the top level.
 Every material validation rule stays visible in the published schema: lengths,
@@ -13,6 +13,7 @@ from typing import Annotated, Any, Literal, Self
 from pydantic import (
     AfterValidator,
     BaseModel,
+    BeforeValidator,
     ConfigDict,
     Field,
     StringConstraints,
@@ -133,6 +134,31 @@ class Relation(Contract):
 class Allow(Contract):
     component: Term
     operations: Annotated[tuple[Term, ...], Field(min_length=1, max_length=16)]
+
+
+# Check raw strings before the usual whitespace normalization.
+type PlanTerm = Annotated[
+    Term, BeforeValidator(lambda v: sanitized(v) if isinstance(v, str) else v)
+]
+type Terms = Annotated[tuple[PlanTerm, ...], Field(max_length=16)]
+
+
+class PlanRow(Contract):
+    target: PlanTerm
+    component: PlanTerm
+    operations: Annotated[Terms, Field(min_length=1)]
+    conditions: Terms = ()
+    discover_components: bool = Field(default=False, strict=True)
+    discover_conditions: bool = Field(default=False, strict=True)
+
+
+type Plan = Annotated[tuple[PlanRow, ...], Field(min_length=1, max_length=128)]
+
+
+class Exclusions(Contract):
+    targets: Annotated[tuple[PlanTerm, ...], Field(max_length=12)] = ()
+    operations: Terms = ()
+    conditions: Terms = ()
 
 
 class RoutineTarget(Contract):

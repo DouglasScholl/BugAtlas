@@ -537,7 +537,15 @@ class Receipt(Record):
     )
 
 
+PLANNING_CHARTER = "BugAtlas routine-3 structured planning scope."
+
+
 class Header(Record):
+    # Legacy documents must serialize exactly as before. Pre-S3 readers
+    # reject a v3 export because Record forbids unrecognized fields.
+    planning_contract: Literal["routine-3"] | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
     id: SessionID
     objective: Text
     charter: Charter
@@ -557,8 +565,16 @@ class Header(Record):
 
     @model_validator(mode="after")
     def authorization_integrity(self) -> Self:
+        if self.planning_contract and (
+            self.charter != PLANNING_CHARTER or self.authorization_manifest is None
+        ):
+            raise ValueError(
+                "Authorization manifest content missing or wrong planning charter."
+            )
         if self.authorization_manifest is not None:
-            expected = authorization_digest(self.charter, self.scope)
+            expected = authorization_digest(
+                self.charter, self.scope, self.planning_contract
+            )
             if self.authorization_manifest.digest != expected:
                 raise ValueError(
                     "Authorization manifest content does not match its digest."
@@ -566,17 +582,33 @@ class Header(Record):
         return self
 
 
-def authorization_digest(charter: str, scope: SessionScope) -> str:
+def authorization_document(
+    charter: str, scope: SessionScope, planning_contract: str | None
+) -> dict[str, object]:
+    document: dict[str, object] = {
+        "charter": charter,
+        "scope": scope.model_dump(mode="json"),
+    }
+    if planning_contract is not None:
+        document["planning_contract"] = planning_contract
+    return document
+
+
+def authorization_digest(
+    charter: str, scope: SessionScope, planning_contract: str | None = None
+) -> str:
     """Identify represented scope content, without asserting who approved it."""
-    scope_document = scope.model_dump(mode="json")
+    document = authorization_document(charter, scope, planning_contract)
     # `discover_conditions=false` is the legacy behavior. Omitting its no-op value
     # keeps historical v1.0 authorization digests stable; an enabled policy is
     # included and therefore changes the digest.
+    scope_document = document["scope"]
+    assert isinstance(scope_document, dict)
     for target in scope_document["targets"]:
         if not target.get("discover_conditions", False):
             target.pop("discover_conditions", None)
     canonical = json.dumps(
-        {"charter": charter, "scope": scope_document},
+        document,
         ensure_ascii=False,
         sort_keys=True,
         separators=(",", ":"),
