@@ -19,6 +19,7 @@ Tools: `get_catalog_info` (no arguments), `start_exploration`, `explore_next`, `
  "effort": {"investigations": 4}}
 ```
 
+- `environment` is a short label of at most 100 characters. No URL, path or secret in any text field.
 - `restrictions` is required; each `text` is copied from `statement`.
 - Exact pairs are all that is allowed. `discover_components` and `discover_conditions` add no operations.
 - The response gives `session_id`, `targets` (label to ID) and the authorization digest. When the full authorization does not fit, `authorization.partial` is true with `counts` and the digest, and `targets` may list only some labels. What it omits is neither permitted nor denied: page the exact scope with `scope_offset` (see `explore_next`).

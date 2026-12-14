@@ -1,5 +1,14 @@
 # Checkpoints
 
+## TASK-056 — Routine catalog restriction
+
+- Base — `origin/main` at `4a9ac657493bffad7a0072dfb5f9b289f9713580`.
+- Branch — `orchestrator/bugatlas-catalog/qualified-catalog`.
+- Cause — shared stem `catalogo` made a known-defects prohibition conflict with the allowed product catalog. URL and environment-length rules were already enforced; the diagnostic and Skill did not state the field and the 100-character limit.
+- Validation — fictional fixtures; unit, diagnostic, skill-budget and routine STDIO checks. Original pilot payloads were not stored.
+- Review — `c03ef7f9` was approved and a P1 remained: "catalogs or invoices" passed because the second object counted as a qualifier. Coordinated objects are matched separately.
+- Next — independent review of the corrected head. Do not merge. Leave PR #60 untouched.
+
 ## TASK-047 — Effectiveness and usability recovery
 
 - Base — verified current `origin/main` at `a404bcdb13cb3b28bd5866abf5a4981e7c596757`.
@@ -668,5 +677,5 @@ Record the full SHA and branch availability. Describe staged and unstaged change
 
 - Date — 2026-12-12.
 - Base — `main` at `fe1e6b5`; branch `orchestrator/r6-validation/root`.
-- State — integrated by PR #59 (`069ed10`); default stays `legacy`; real-agent acceptance open.
+- State — integrated by PR #59 (`069ed10`); default stays `legacy`; ADR 0042 item 4 blocked, not passed (see TASK-054 and draft PR #60); R6 not complete; R7 suspended.
 - Resume — read [ADR 0043](../decisions/0043-r6-validation-and-default-profile-hold.md) and `evaluation/phase-r6/README.md`; rerun `validate_r6.py` and `host_probe_codex.py` as described there.
