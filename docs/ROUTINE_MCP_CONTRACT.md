@@ -48,7 +48,8 @@ derives an idempotency key from the tool, the session and the payload.
 Run `bugatlas mcp serve --tool-profile routine-3` or set
 `BUGATLAS_TOOL_PROFILE=routine-3`. Use a client that checks both
 `tool_profile` and `contract` for `routine-3` before writes. Stop on a
-mismatch. Existing Skills and installation defaults have not migrated.
+mismatch. The shared adapter also checks for `also_targets` before using S4 features.
+[Managed activation](INSTALLATION.md#choosing-the-server-profile-and-skills) remains opt-in.
 
 ```json
 {"objective":"Check Invoices in lab 0","environment":"Lab","plan":[{"target":"Invoices","component":"data_table","operations":["filter"]}]}
@@ -343,7 +344,7 @@ A later passing retry of the same candidate does not resolve the suspicion.
 
 - **Store.** The store schema version is unchanged (`user_version` 3). The offer cache is
   a separate file.
-- **Pre-R3 binaries.** Validated with commit `5e5a0f3` (`evaluation/phase-r3/rollback.json`):
+- **Pre-R3 binaries and v2 stores only.** Validated with commit `5e5a0f3` (`evaluation/phase-r3/rollback.json`):
   - They read, report, export and finish routine sessions with a Cartesian scope, no
     component discovery, and a statement of 500 characters or less.
   - They refuse sessions with exact pairs (which component discovery always stores) or a
@@ -352,8 +353,10 @@ A later passing retry of the same candidate does not resolve the suspicion.
     sessions with an R3 binary.
 - **Skills (R5).** The packaged `legacy` Skill set uses v1 tools; keep `legacy` for it, or
   use `full` for mixed clients. The `routine` Skill set is `qa-exploration` (methodology)
-  plus `bugatlas-routine` (adapter, requires `contract: routine-2`). Install it with
-  `bugatlas skills install --client <client> --profile routine`; return with
+  plus `bugatlas-routine` (shared adapter). Install it with
+  `bugatlas skills install --client <client> --profile routine` for v2 or
+  `--profile routine-3` for v3. This Skills-only command does not configure
+  the server. Verify the selected pair on connection. Return with
   `--profile legacy`. Owned, unmodified Skills of the other profile are backed up and
   retired; edited or unrelated ones are kept. Mismatched Skill and server profiles are
   unsupported. The default server profile stays `legacy` until the R6 gate in

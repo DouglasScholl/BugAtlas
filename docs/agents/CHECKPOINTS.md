@@ -744,3 +744,10 @@ Reproduced S3 JSON on 971a4d1. The v3 compact repeat replays the expanded
 plan. Focused reads retain global vetoes. The 30 scripted journeys reached
 1,953.5 B median. The seven-page stress remains outside average budgets.
 [Evidence and remaining work](../../evaluation/phase-s4/README.md).
+
+## TASK-063 · S4 managed activation
+
+Tested the shared adapter, wrong handshake, user edits, v2/v3 isolation,
+resume after restart, a fictional blocked outcome and persistent gaps. The
+stored observation carries a session-scoped evidence handle. Profile switches
+use temporary installation fixtures. Exact head checks belong in the PR.

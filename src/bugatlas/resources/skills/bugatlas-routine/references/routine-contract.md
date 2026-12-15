@@ -1,24 +1,16 @@
-# Routine contract (routine-2) quick reference
+# Routine quick reference
 
-Load this only when you need exact shapes. Every example below is validated against the live tool input schemas by the test suite. IDs are format examples; use the IDs the server returns.
+Use returned IDs in place of examples. Check the selected profile and contract before writes. Keep labels short. Omit URLs, secrets, paths and control characters.
 
-Tools: `get_catalog_info` (no arguments), `start_exploration`, `explore_next`, `record_outcomes`, `finish_exploration`.
+## Start on routine-3 only
 
-## start_exploration
+Use the example in [the adapter](../SKILL.md). Match catalog keys or aliases. Give each target one row per component with its exact operations. Omit forbidden pairs locally. Preserve global vetoes in `exclude.targets`, `exclude.operations` and `exclude.conditions`. Repeat identical conditions and discovery flags across each target's rows. Discovery defaults off. Neither discovery flag adds operations. A listed condition alone cannot enforce a prerequisite.
 
-The operator often writes several lines and includes an address. That text is not the argument. Normalize it: one line inside `scope`, no URL, no control character. Keep every permission and every prohibition. Turn line breaks into spaces. Remove the URL from every field; do not move it into `environment` or `restrictions`. A permission is not a restriction. Each `restrictions[].text` is the same prohibition clause as in that line, not a paraphrase.
+For identical plans only, `also_targets` names up to seven more targets receiving **every** row of the one named target. Never combine differing plans. If only a subset is safe, narrow the work and report gaps. If none is safe, clarify before writing. Resume with `session_id` and `authorization_digest`.
 
-Operator authorization, before normalization:
+## Start on routine-2 only
 
-```text
-You may test Invoices in staging: list, filter, create and edit drafts.
-Do not delete invoices.
-Do not export invoices.
-Do not send invoices.
-Catalog: https://example.invalid/invoices
-```
-
-Arguments after normalization. The permission stays a permission. The three prohibitions are repeated in the line and in `restrictions`. The URL is gone.
+Keep every permission and prohibition in one `scope.statement` line. Replace line breaks with spaces and remove addresses. Each restriction uses the literal prohibition clause. Use an empty list only if there are none.
 
 ```json start_exploration
 {"objective": "Explore invoice filtering and totals",
@@ -41,7 +33,9 @@ Arguments after normalization. The permission stays a permission. The three proh
 - Exact pairs are all that is allowed. `discover_components` and `discover_conditions` add no operations.
 - The response gives `session_id`, `targets` (label to ID) and the authorization digest. When the full authorization does not fit, `authorization.partial` is true with `counts` and the digest, and `targets` may list only some labels. What it omits is neither permitted nor denied: page the exact scope with `scope_offset` (see `explore_next`).
 
-## explore_next
+## Shared cycle on both contracts
+
+### explore_next
 
 ```json explore_next
 {"session_id": "SES-00000000000000000000000000000000",
@@ -64,13 +58,14 @@ Arguments after normalization. The permission stays a permission. The three proh
 {"session_id": "SES-00000000000000000000000000000000", "scope_offset": 0}
 ```
 
-- `scope_offset` alone reads the saved scope, read-only: it takes no other argument and changes nothing. The page has `digest`, `at`, `of`, `items` and `next` (absent on the last page; call again with `scope_offset` set to it). Each item is `{"p": path, "v": value}`: a scalar (`v` may be null) sets `p`; a list or string is appended to what `p` holds. It is optional and never required to continue.
+- For all limits start at offset zero. Follow `next` until absent, checking the digest throughout. Each item sets path `p` to `v`, appending string and list pieces. Only the complete document verifies the scope digest.
+- On v3 only, add `focus` with a target label or ID to each page request for just that target and the global limits. Check `target_id` and `full_digest` against the saved session. Never use this subset to infer permissions elsewhere.
 - A plain string is a note with unknown provenance.
 - With several targets each observation must name its `target`.
 - `inferred` needs `confidence`; `absent: true` records something looked for and not found.
 - `deferred` in the response counts candidates not shown.
 
-## record_outcomes
+### record_outcomes
 
 ```json record_outcomes
 {"session_id": "SES-00000000000000000000000000000000",
@@ -92,7 +87,7 @@ Arguments after normalization. The permission stays a permission. The three proh
 - `confirmed_defect` needs `evidence` and a `finding` with `reproducibility`.
 - Each result returns the investigation, evidence status and, for a suspicion, a `follow_up` candidate.
 
-## finish_exploration
+### finish_exploration
 
 ```json finish_exploration
 {"session_id": "SES-00000000000000000000000000000000", "summary": "Filter and totals explored; edit blocked"}

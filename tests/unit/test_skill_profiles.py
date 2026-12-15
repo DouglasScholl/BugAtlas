@@ -36,7 +36,8 @@ def test_profiles_partition_the_packaged_skills() -> None:
     assert set(LEGACY_SKILLS).isdisjoint(ROUTINE_SKILLS)
     packaged = {p.name for p in skills_dir().iterdir() if p.is_dir()}
     assert packaged == set(LEGACY_SKILLS) | set(ROUTINE_SKILLS)
-    assert set(PROFILES) == {"legacy", "routine"}
+    assert set(PROFILES) == {"legacy", "routine", "routine-3"}
+    assert PROFILES["routine"] == PROFILES["routine-3"] == ROUTINE_SKILLS
 
 
 def test_default_install_is_legacy_only(tmp_path: Path) -> None:

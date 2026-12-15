@@ -728,3 +728,30 @@ TASK-061 integrated in [#71](https://github.com/DouglasScholl/BugAtlas/pull/71) 
 Next, pair the optional adapter and managed profile, validate edited Skills,
 restart, mismatches and rollback, then run the full suite. Legacy remains
 default. R6 blocked, R7 suspended. Keep #60 draft and preserve its evidence.
+
+TASK-062 integrated in [#72](https://github.com/DouglasScholl/BugAtlas/pull/72) at `2e1bf9d4e56181e5020f2948b8d510af4e00dedf`. Reviewed head `cde567d1d3f3b5f8922bd293261cbef0c313d4c7` ([internal /root/review_s3](https://github.com/DouglasScholl/BugAtlas/pull/72#issuecomment-7708229097)). Draft #60 synchronized at `0772522`.
+
+## TASK-063 — Routine adapter
+
+2026-12-14 · Codex · `feat/s4-adapter` · S4 in review. The shared routine
+Skills now check the selected profile and contract. The managed switch
+pairs runtime, adapter and isolated default paths. See [installation and
+rollback](../INSTALLATION.md#choosing-the-server-profile-and-skills) and
+[S4 evidence](../../evaluation/phase-s4/README.md). Record the reviewed
+head and merge after integration. No default or release change.
+
+### Before separate practical acceptance
+
+- Verify an installed build with its SHA, host restart, selected contract,
+  five tools, matching Skill files and the correct dedicated store. A missing
+  SHA is expected for editable code. Never substitute the shell checkout.
+- Use only separately authorized fictional scenarios. Check whether the
+  agent preserves PT/EN prohibitions and conditional limits, asks when no
+  safe plan exists and stops on a real host refusal. Record skipped work,
+  failed calls and evidence. Compare oracle relevance and uncovered risk.
+- S4 scripted medians meet the 25% target. Do not infer real usability,
+  actual defect yield or token savings. Seven optional pages still exceed
+  average limits, as does one focused read on a single investigation.
+  Heterogeneous plans cannot use `also_targets`. Keep the full digest check.
+- Preserve draft #60 and its historical evidence. ADR 0042 item 4 remains
+  open. No formal pilot, R6 closure or R7 without separate authorization.

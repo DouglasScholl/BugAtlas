@@ -370,6 +370,55 @@ def codex_wanted(options: Options, state: dict[str, Any] | None) -> bool:
     return options.codex == "yes"
 
 
+def _check_profile_overrides(
+    assessment: codex_config.Assessment,
+    current: str | None,
+    profile: str | None,
+) -> None:
+    """Managed switches must not inherit a different contract or reuse its stores."""
+    args = assessment.launch.server_args if assessment.launch else []
+    flags = [arg.partition("=")[0] for arg in args if arg.startswith("--")]
+    settings = assessment.entry or {}
+    env, passed = settings.get("env", {}), settings.get("env_vars", [])
+    if (
+        not isinstance(env, dict)
+        or not isinstance(passed, list)
+        or not all(isinstance(k, str) for k in passed)
+    ):
+        raise LifecycleError(
+            "Check the Codex environment settings before switching profiles."
+        )
+    existing = codex_config.tool_profile_of(args)
+    if any(
+        flag != "--tool-profile" and "--tool-profile".startswith(flag) for flag in flags
+    ):
+        raise LifecycleError("Spell out --tool-profile before switching profiles.")
+    if profile is None and (
+        existing in {"routine", "routine-3"} or flags.count("--tool-profile") > 1
+    ):
+        raise LifecycleError(
+            "Select --tool-profile explicitly to pair the existing server and Skills."
+        )
+    overrides = set(os.environ) | set(env) | set(passed)
+    if profile in (None, "legacy") and "BUGATLAS_TOOL_PROFILE" in overrides:
+        raise LifecycleError(
+            "Resolve the inherited profile before switching to legacy."
+        )
+    if "routine-3" not in (current, existing, profile):
+        return
+    if any(
+        "--session-store".startswith(flag) or "--offer-store".startswith(flag)
+        for flag in flags
+    ) or overrides & {
+        "BUGATLAS_SESSION_STORE",
+        "BUGATLAS_OFFER_STORE",
+        "BUGATLAS_TOOL_PROFILE",
+    }:
+        raise LifecycleError(
+            "Explicit profile or store overrides require a manual paired switch. No paths were changed."
+        )
+
+
 def plan_codex(
     plan: Plan,
     options: Options,
@@ -377,6 +426,10 @@ def plan_codex(
     python: Path,
     profile: str | None = None,
 ) -> codex_config.Assessment | None:
+    if profile in {"routine", "routine-3"} and not codex_wanted(options, state):
+        raise LifecycleError(
+            "The routine server and Skills must stay paired. Configure a managed Codex entry or keep legacy."
+        )
     path = (
         Path(state["codex_config"])
         if state and state.get("codex_config")
@@ -399,12 +452,6 @@ def plan_codex(
             "to install without configuring Codex."
         ) from None
     if not codex_wanted(options, state):
-        if profile == "routine":
-            raise LifecycleError(
-                "The routine profile needs the Codex entry managed by BugAtlas so the "
-                "server and the Skills stay paired; nothing was changed. Configure Codex "
-                "(--codex yes) or keep the legacy profile."
-            )
         plan.lines.append("Codex: not configured (Codex not detected or --codex no)")
         return assessment
     if assessment.state == "foreign":
@@ -412,6 +459,7 @@ def plan_codex(
             f"{assessment.detail}\nBugAtlas cannot tell whether that entry belongs to "
             f"it. Rename or remove the entry in {path}, or run again with --codex no."
         )
+    _check_profile_overrides(assessment, (state or {}).get("tool_profile"), profile)
     try:
         entry = codex_config.desired_entry(
             python, assessment.entry, assessment.launch, profile
@@ -504,7 +552,9 @@ def plan_skills(
         )
 
 
-def session_store(python: Path, entry: dict[str, Any] | None) -> str:
+def session_store(
+    python: Path, entry: dict[str, Any] | None, profile: str | None = None
+) -> str:
     """The session database the configured server opens (flag, then env, then default)."""
     args = entry.get("args") if entry else None
     if isinstance(args, list):
@@ -513,6 +563,8 @@ def session_store(python: Path, entry: dict[str, Any] | None) -> str:
                 return str(Path(str(args[index + 1])).expanduser())
             if isinstance(item, str) and item.startswith("--session-store="):
                 return str(Path(item.split("=", 1)[1]).expanduser())
+    if profile is None and isinstance(args, list):
+        profile = codex_config.tool_profile_of(args)
     env = dict(os.environ)
     if entry and isinstance(entry.get("env"), dict):
         env.update({k: str(v) for k, v in entry["env"].items()})
@@ -522,7 +574,9 @@ def session_store(python: Path, entry: dict[str, Any] | None) -> str:
                 str(python),
                 "-I",
                 "-c",
-                "from bugatlas.sessions.store import default_store; print(default_store())",
+                "from bugatlas.paths import writable_dir; print(writable_dir('data') / 'routine-3' / 'sessions.sqlite3')"
+                if profile == "routine-3"
+                else "from bugatlas.sessions.store import default_store; print(default_store())",
             ],
             capture_output=True,
             text=True,
@@ -652,6 +706,18 @@ with tempfile.TemporaryDirectory() as raw:
     elif profile != "legacy":
         sys.exit("This runtime supports only legacy")
     app = create_server(ServerConfig(**stores))
+    if profile in {"routine", "routine-3"}:
+        tools = {t.name:t for t in app._tool_manager.list_tools()}
+        if set(tools) != {"get_catalog_info","start_exploration","explore_next","record_outcomes","finish_exploration"}:
+            sys.exit("wrong routine tools")
+        info = tools["get_catalog_info"].fn()
+        contract = "routine-2" if profile == "routine" else profile
+        fields = tools["start_exploration"].parameters["properties"]
+        if (info.tool_profile, info.contract) != (profile, contract):
+            sys.exit("routine handshake failed")
+        expected = {"objective", "plan", "environment", "also_targets"} if profile == "routine-3" else {"objective", "scope"}
+        if not expected.issubset(fields) or ("scope" in fields) == ("plan" in fields):
+            sys.exit("incompatible start schema")
     print(" ".join(sorted(tool.name for tool in app._tool_manager.list_tools())))
 """
 
@@ -672,13 +738,13 @@ def verify_profile_pair(
         check=False,
     )
     tools = set(probe.stdout.split())
-    expected_tools = 5 if profile == "routine" else 26
+    expected_tools = 5 if profile in {"routine", "routine-3"} else 26
     if probe.returncode != 0 or len(tools) != expected_tools:
         raise VerificationError(
             f"the server does not publish the {profile} tools "
             f"({len(tools)} found, {expected_tools} expected)"
         )
-    if profile == "routine" and "explore_next" not in tools:
+    if profile in {"routine", "routine-3"} and "explore_next" not in tools:
         raise VerificationError("the routine server lacks its exploration tools")
     check = subprocess.run(
         [
@@ -708,6 +774,14 @@ def verify_profile_pair(
         if re.match(r"^(install|update|migrate|retire|remove): ", line)
     ]
     kept = [line for line in check.stdout.splitlines() if line.startswith("kept: ")]
+    if profile == "routine-3" and any(
+        line.startswith("preserve: ")
+        and Path(line.removeprefix("preserve: ")).name == "bugatlas-routine"
+        for line in check.stdout.splitlines()
+    ):
+        raise VerificationError(
+            "Edited routine adapter preserved. Reconcile it before enabling routine-3."
+        )
     if check.returncode != 0 or pending:
         raise VerificationError(f"the Skills do not match the {profile} profile")
     own = set(PROFILES[profile])
@@ -719,7 +793,7 @@ def verify_profile_pair(
         for key, members in PROFILES.items()
         if key != profile
         for name in members
-        if name in present
+        if name in present and name not in own
     )
     if other_leftovers and not kept:
         raise VerificationError(
@@ -1137,7 +1211,7 @@ def deploy(
     plan.lines.append(
         "Session history is preserved: "
         + session_store(
-            bundle.python_executable, assessment.entry if assessment else None
+            bundle.python_executable, assessment.entry if assessment else None, profile
         )
     )
     plan.show(out)
@@ -1395,6 +1469,10 @@ def rollback(options: Options) -> int:
     profile = profile_choice(options, state)
     skills_python: Path | None = None
     if profile is not None and not runtime_supports_profiles(python):
+        if profile == "routine-3":
+            raise LifecycleError(
+                "Select a supported profile before rolling back this routine-3 installation."
+            )
         # The previous release predates profiles. Return the server arguments and the
         # Skills to legacy together (using the current runtime for the Skills) so an
         # unsupported pair is never left behind.
@@ -1408,7 +1486,7 @@ def rollback(options: Options) -> int:
     plan_skills(
         plan, options, skills_python or python, Path(state["skills_dir"]), profile
     )
-    store = session_store(python, assessment.entry if assessment else None)
+    store = session_store(python, assessment.entry if assessment else None, profile)
     database, supported = _database_schema(store), _schema_of(python)
     if database is not None and supported is not None and database > supported:
         raise LifecycleError(
