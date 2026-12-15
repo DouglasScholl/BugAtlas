@@ -1,0 +1,157 @@
+id: universal
+label: Universal application behavior
+schema_version: "1.0"
+knowledge_version: 1.0.0
+status: active
+review_status: needs_human_review
+purpose: Behaviors most record-keeping applications promise, whatever their business.
+signals: [record, list, save, status, report, total, count]
+capabilities:
+  - id: records
+    label: Records that are created, edited and read back
+    value: What a user saves is what every later view shows.
+    signals: [save, saved, edit, edited, update, updated, create, created, record, form, salvar, editar, registro, cadastro, alterar]
+    discover:
+      - Which other screens, exports or API responses show the same record?
+      - Can two users or two tabs edit the same record?
+    rules:
+      - id: UNIV-001
+        kind: invariant
+        title: A saved change may not reach every surface that shows the same record (list, detail, export or API).
+        mechanism: One read path caches or recomputes the record differently from the path that wrote it.
+        procedure:
+          - Change one field of a synthetic record through the authorized operation.
+          - Read the same record through every other authorized surface (list, detail, search, export, API) after a reload.
+          - Record the value each surface shows and when it changed.
+        oracle: Every surface shows the saved value after a reload, unless the application states a delay or a different meaning.
+        unknown: Requirement unknown whether all surfaces read the same source and how fast they refresh.
+        risk: high
+        affinity: change
+        variations: [field shown in a list column, field used in search, value with accents or long text]
+      - id: UNIV-002
+        kind: risk
+        title: Two editors of the same record may silently overwrite each other.
+        mechanism: The application saves whole records without a version check, so the later save discards the earlier one.
+        procedure:
+          - Open the same synthetic record in two authorized sessions or tabs.
+          - Change different fields in each and save both.
+          - Reload and compare which changes survived and whether a conflict was reported.
+        oracle: Both changes survive, or the later save is refused or warned about; a silent loss is a candidate defect.
+        unknown: Requirement unknown whether the product promises conflict detection.
+        risk: medium
+        affinity: change
+        signals: [edit, edited, update, updated, editar, alterar, form]
+        variations: [same field edited twice, edit after the other tab deleted a child item]
+        safety: [Requires two authorized sessions on synthetic records only.]
+  - id: aggregates
+    label: Lists, counters and totals
+    value: Summaries agree with the items they summarize.
+    signals: [total, count, counter, sum, list, page, pagination, filter, search, results, report, dashboard, badge, contador, soma, lista, pagina, filtro, busca, relatorio, painel]
+    discover:
+      - Is there a counter, badge or report that summarizes the same list?
+      - Which filters or periods does each summary apply?
+    rules:
+      - id: UNIV-003
+        kind: invariant
+        title: A counter, total or report may disagree with the items it summarizes under the same filters.
+        mechanism: The summary is computed by a different query, period, status filter or refresh cycle than the list.
+        procedure:
+          - Record a summary value (count or total) together with its visible filters.
+          - Count or add up the matching items in the corresponding list under the same filters, across all pages.
+          - Repeat after one authorized change that should move one item in or out.
+        oracle: The summary equals the items it claims to summarize under identical visible criteria, or the application states the difference.
+        unknown: Requirement unknown which population each summary is meant to cover.
+        risk: high
+        affinity: read
+        variations: [last page, empty result, item that changes status, archived or deleted items]
+      - id: UNIV-004
+        kind: risk
+        title: Filtering, sorting and paging together may skip or repeat items.
+        mechanism: Paging is computed before filtering or on an unstable sort key, so items shift between pages.
+        procedure:
+          - Apply an authorized filter and a sort with ties (equal values).
+          - Walk every page and record item identifiers.
+          - Compare the union of pages with the filter's total.
+        oracle: Each matching item appears exactly once across pages.
+        unknown: Requirement unknown for tie-breaking order.
+        risk: medium
+        affinity: read
+        signals: [page, pagination, sort, sorted, order, filter, pagina, ordenar, filtro]
+        variations: [ties on the sort key, change of page size, item edited while paging]
+  - id: lifecycle
+    label: Status and workflow transitions
+    value: Records move only through the transitions the business allows.
+    signals: [status, state, approve, approved, reject, close, closed, cancel, cancelled, pending, draft, open, reopen, workflow, estado, aprovar, fechado, cancelado, pendente, rascunho]
+    states: [draft, open, pending, approved, closed, cancelled]
+    discover:
+      - Which statuses exist and which transitions does the application document?
+      - Which actions are offered in each status?
+    rules:
+      - id: UNIV-005
+        kind: state
+        title: An action offered or accepted in one status may contradict the documented lifecycle (for example editing or cancelling a closed item).
+        mechanism: The transition check exists on one path (button visibility) but not on another (direct request, bulk action, stale page).
+        procedure:
+          - List the statuses and the actions each status offers, as observed.
+          - For a synthetic item in a terminal status, check whether the same action is still accepted through another authorized path (stale tab, bulk action or API).
+          - Record the resulting status on every surface.
+        oracle: Actions the lifecycle excludes are refused consistently on every path; otherwise the requirement is unknown and the difference is a question.
+        unknown: Requirement unknown for the complete transition table.
+        risk: high
+        affinity: change
+        variations: [stale tab after status change, bulk action including one closed item]
+  - id: exchange
+    label: Import, export and API access
+    value: Data keeps its meaning when it leaves or enters the application.
+    signals: [export, import, csv, xlsx, file, api, endpoint, json, sync, webhook, integration, exportar, importar, arquivo, integracao]
+    discover:
+      - Does the API enforce the same validation and permissions as the screens?
+      - Can an exported file be imported back?
+    rules:
+      - id: UNIV-006
+        kind: invariant
+        title: The API and the user interface may apply different validation or business rules to the same operation.
+        mechanism: Rules were implemented in the front end only, or each channel has its own copy that drifted.
+        procedure:
+          - Record a rule the interface enforces (a limit, a required field, a forbidden status).
+          - Attempt the same authorized operation through the API with a synthetic value just outside that rule.
+          - Compare acceptance, stored value and error message between channels.
+        oracle: Both channels accept and reject the same inputs with equivalent stored results.
+        unknown: Requirement unknown whether the API is meant to be stricter or looser than the screen.
+        risk: high
+        affinity: change
+        signals: [api, endpoint, json, rest, graphql, request, response, status code, payload, requisicao, resposta]
+        variations: [boundary value, missing optional field, unknown extra field]
+      - id: UNIV-007
+        kind: invariant
+        title: An export followed by an import may not reproduce the same records.
+        mechanism: Formats lose precision, encoding, time zone or empty-versus-missing distinctions.
+        procedure:
+          - Export synthetic records containing accents, decimals, dates and empty fields.
+          - If import is authorized, import the file into a disposable area and compare field by field; otherwise inspect the file against the screen values.
+        oracle: Values round-trip exactly or the application documents the transformation.
+        unknown: Requirement unknown for the canonical file format.
+        risk: medium
+        affinity: any
+        signals: [export, import, csv, xlsx, file, exportar, importar, arquivo]
+        variations: [decimal separator, dates near midnight, leading zeros]
+  - id: time
+    label: Dates, deadlines and time zones
+    value: Time-based rules trigger at the moment users expect.
+    signals: [date, deadline, due, expiry, expires, schedule, timezone, time zone, midnight, period, month, data de vencimento, prazo, vencimento, agendamento, fuso]
+    discover:
+      - Which time zone does the application use to evaluate deadlines?
+    rules:
+      - id: UNIV-008
+        kind: risk
+        title: A date rule may flip at the wrong moment around midnight, month end or a time-zone change.
+        mechanism: Dates are compared in a different time zone or as local dates on one side and timestamps on the other.
+        procedure:
+          - Record how a deadline or period is displayed and which time zone the user profile uses.
+          - Use synthetic items whose dates fall just before and after midnight or a period boundary.
+          - Compare classification (overdue, in period) on every surface.
+        oracle: All surfaces classify the boundary items identically and as documented.
+        unknown: Requirement unknown for the reference time zone.
+        risk: medium
+        affinity: read
+        variations: [last day of month, daylight-saving change, user in another time zone]

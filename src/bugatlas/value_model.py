@@ -82,6 +82,8 @@ _PERSISTENCE = frozenset(
     }
 )
 _VALIDATION = frozenset({"boundary"})
+# Domain rules carry the functional risk their catalog entry states.
+_RISK = {"critical": 1.0, "high": 0.9, "medium": 0.75, "low": 0.55}
 _VALIDATION_CONDITIONS = frozenset({"boundary_values", "invalid_transition"})
 _WORD = re.compile(r"[a-z0-9]+")
 
@@ -352,6 +354,8 @@ def significance(
         "present": 0.3,
     }.get(area.operation_class, 0.3)
     semantic = _semantic(candidate)
+    if candidate.source == "domain" and candidate.risk:
+        base = max(base, _RISK[candidate.risk])
     if semantic & (_CALCULATION | _STATE_CHANGE):
         base = max(base, 0.9)
     elif semantic & _PERSISTENCE:
@@ -389,6 +393,9 @@ def relational_grounding(candidate: InvestigationCandidate) -> float:
         return 0.6
     if candidate.source == "relationship":
         return 0.8
+    if candidate.source == "domain":
+        # Grounded in the session's own observations of the capability.
+        return 0.7 if candidate.state == "ready" else 0.5
     return 0.5 if candidate.rule_id else 0.3
 
 
@@ -400,6 +407,7 @@ def oracle_strength(candidate: InvestigationCandidate) -> float:
         "observed_relationship": 0.7,
         "catalog_rule": 0.6,
         "catalog_pattern": 0.6,
+        "domain_knowledge": 0.55,
         "exploratory": 0.3,
     }[candidate.oracle_provenance]
 

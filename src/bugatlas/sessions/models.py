@@ -318,7 +318,10 @@ class SessionScope(Record):
             or surface.operation in self.excluded_operations
             or (
                 surface.condition is not None
-                and surface.condition in self.excluded_conditions
+                and (
+                    surface.condition in self.excluded_conditions
+                    or _covered(surface.condition, self.excluded_conditions)
+                )
             )
         ):
             return False
@@ -342,6 +345,12 @@ class SessionScope(Record):
         if any(not self.permits(item) for item in self.seeds):
             raise ValueError("Seed opportunities must be within scope.")
         return self
+
+
+def _covered(term: str, vetoes: tuple[str, ...]) -> bool:
+    """A veto covers a term that contains all of its words (narrowing only)."""
+    words = set(term.split("_"))
+    return any(veto and set(veto.split("_")) <= words for veto in vetoes)
 
 
 def scope_authorization_conflicts(scope: SessionScope) -> tuple[str, ...]:

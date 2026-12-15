@@ -6,7 +6,13 @@ import hashlib
 import json
 from typing import Annotated, Literal
 
-from pydantic import AfterValidator, Field, StringConstraints, model_validator
+from pydantic import (
+    AfterValidator,
+    Field,
+    StringConstraints,
+    WithJsonSchema,
+    model_validator,
+)
 
 from .models import (
     Charter,
@@ -43,6 +49,23 @@ RelationshipKind = Literal[
     "operation_sequence",
     "equivalent_paths",
     "related",
+]
+# The legacy tool schema is frozen (byte-pinned); it keeps publishing the original
+# ten kinds while validation also accepts the routine additions.
+_LEGACY_KINDS = [
+    "shared_data",
+    "parent_child",
+    "dependent_attribute",
+    "derived_calculation",
+    "state_dependent_operation",
+    "cross_feature_persistence",
+    "configuration_dependent",
+    "workflow_transfer",
+    "business_constraint",
+    "operation_sequence",
+]
+DraftKind = Annotated[
+    RelationshipKind, WithJsonSchema({"enum": _LEGACY_KINDS, "type": "string"})
 ]
 Provenance = Literal[
     "observed", "stated_requirement", "inferred", "hypothesis", "unknown", "excluded"
@@ -129,7 +152,7 @@ class ObservationDraft(Record):
 
 
 class RelationshipDraft(Record):
-    kind: RelationshipKind
+    kind: DraftKind
     observation_keys: tuple[ObservationKey, ...] = Field(default=(), max_length=12)
     observation_ids: tuple[ObservationID, ...] = Field(default=(), max_length=12)
     description: Text | None = None

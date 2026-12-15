@@ -956,3 +956,15 @@ deterministic (`contextual.py`), no LLM, five tools and schemas unchanged. Only 
 shortlist brief was shortened (title 105, check 165 chars) to keep the 2,500 B limit.
 Evidence: `evaluation/phase-i3/README.md` (before/after, five fictional scenarios) and
 `tests/unit/test_contextual_intelligence.py`. I5 not started. Recorded after integration.
+
+## TASK-068 — Product recovery and exploratory intelligence
+
+2026-12-15 · Claude · `claude/funny-cori-lmlwwp` · IN_REVIEW. Root causes of the S4
+pilot abandonment fixed on routine-3: own terms kept as exact grants, unknown vetoes kept
+and enforced, vocabulary errors no longer classed as operator-only authorization, tolerant
+relation kinds and cross-batch references with partial acceptance, coherent `blocked`
+outcomes and finish counts. Domain knowledge (7 domains, 45 rules) feeds grounded
+candidates and an optional `context` brief; redundant restatements and re-offered
+variations reduced. Budgets revised with justification. Evidence:
+[evaluation](../../evaluation/product-recovery/README.md), [ADR 0045](../decisions/0045-product-recovery-tolerant-contract-and-domain-knowledge.md).
+Not claimed: practical efficacy (needs a real routine-3 pilot), R6 approval, R7.

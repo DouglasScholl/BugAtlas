@@ -4,7 +4,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 
-from .models import CombinationRule, DefectPattern, Heuristic, Taxonomy
+from .models import CombinationRule, DefectPattern, Domain, Heuristic, Taxonomy
 from .validation import (
     CatalogIssue,
     check_heuristic,
@@ -25,6 +25,7 @@ class Catalog:
     taxonomy: Taxonomy
     patterns: tuple[DefectPattern, ...]
     heuristics: tuple[Heuristic, ...]
+    domains: tuple[Domain, ...] = ()
 
 
 def discover(directory: Path, issues: list[CatalogIssue]) -> list[Path]:
@@ -61,7 +62,7 @@ def discover(directory: Path, issues: list[CatalogIssue]) -> list[Path]:
     return sorted(files)
 
 
-def collect[Entry: (DefectPattern, Heuristic, CombinationRule)](
+def collect[Entry: (DefectPattern, Heuristic, CombinationRule, Domain)](
     directory: Path,
     model: type[Entry],
     expected_path: Callable[[Entry], Path],
@@ -129,6 +130,11 @@ def load_catalog(root: Path) -> Catalog:
     heuristics = collect(
         root / "heuristics", Heuristic, lambda entry: Path(f"{entry.id}.yaml"), issues
     )
+    domains: list[tuple[str, Domain]] = []
+    if (root / "domains").is_dir() and any((root / "domains").glob("*.yaml")):
+        domains = collect(
+            root / "domains", Domain, lambda entry: Path(f"{entry.id}.yaml"), issues
+        )
     pattern_ids = {record.id for _, record in patterns}
     heuristic_ids = {record.id for _, record in heuristics}
     for path, pattern in patterns:
@@ -139,6 +145,7 @@ def load_catalog(root: Path) -> Catalog:
         issues.extend(check_taxonomy(taxonomy_path.as_posix(), taxonomy))
         for path, heuristic in heuristics:
             issues.extend(check_heuristic(path, heuristic, taxonomy))
+    issues.extend(check_domains(domains, pattern_ids))
     if issues:
         raise CatalogValidationError(issues)
     assert taxonomy is not None
@@ -146,4 +153,31 @@ def load_catalog(root: Path) -> Catalog:
         taxonomy,
         tuple(record for _, record in patterns),
         tuple(record for _, record in heuristics),
+        tuple(record for _, record in domains),
     )
+
+
+def check_domains(
+    domains: list[tuple[str, Domain]], pattern_ids: set[str]
+) -> list[CatalogIssue]:
+    """Rule IDs are unique across domains and never reuse a pattern ID."""
+    issues: list[CatalogIssue] = []
+    seen: dict[str, str] = {}
+    known = {domain.id for _, domain in domains}
+    for path, domain in domains:
+        for related in domain.related:
+            if related not in known:
+                issues.append(CatalogIssue(path, "related", "unknown_domain", related))
+        for capability in domain.capabilities:
+            for rule in capability.rules:
+                if rule.id in seen or rule.id in pattern_ids:
+                    issues.append(
+                        CatalogIssue(
+                            path,
+                            f"capabilities.{capability.id}.rules",
+                            "duplicate_id",
+                            f"{rule.id} first defined in {seen.get(rule.id, 'patterns')}",
+                        )
+                    )
+                seen.setdefault(rule.id, path)
+    return issues

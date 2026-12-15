@@ -1,0 +1,74 @@
+id: identity
+label: Identity and access
+schema_version: "1.0"
+knowledge_version: 1.0.0
+status: active
+review_status: needs_human_review
+purpose: Authenticate people and services and decide what each one may see and do.
+signals: [login, logout, password, session, token, role, roles, permission, permissions, mfa, 2fa, sso, user, users, account, invite, lockout, senha, sessao, papel, perfil, permissao, usuario, conta]
+aliases: [iam, access_management, authentication, authorization, acesso, autenticacao]
+capabilities:
+  - id: sessions
+    label: Sign-in sessions and tokens
+    value: Ending or changing access takes effect everywhere at once.
+    signals: [login, logout, session, token, expire, expired, timeout, remember me, refresh token, password reset, sair, sessao, expirar, redefinir senha]
+    discover:
+      - How long do sessions and tokens live, and are they revoked on logout or password change?
+    rules:
+      - id: IDEN-001
+        kind: invariant
+        title: Logging out, changing a password or disabling an account may not end other open sessions or API tokens of the same user.
+        mechanism: Revocation clears the current browser session only; other sessions and tokens stay valid until expiry.
+        procedure:
+          - With a synthetic user, open two authorized sessions (two browsers, or browser and API token).
+          - Log out or change the password in one, through an authorized operation.
+          - Record whether the other session or token still works and what it can still read.
+        oracle: The application's stated policy is applied to every session; if none is stated, the difference is a question.
+        unknown: Requirement unknown for revocation scope.
+        risk: high
+        affinity: change
+        safety: [Synthetic accounts only; never use real credentials.]
+      - id: IDEN-002
+        kind: business_rule
+        title: A one-time link or code (password reset, invitation, MFA) may work twice or after it should expire.
+        mechanism: Tokens are validated but not marked used, or expiry is checked in a different time zone.
+        procedure:
+          - Generate a synthetic reset or invitation link through an authorized flow.
+          - Use it once, then try it again; separately, try one after its displayed validity.
+        oracle: Each one-time token works exactly once within its stated validity.
+        unknown: Requirement unknown for validity unless displayed.
+        risk: high
+        affinity: change
+        signals: [reset, invite, invitation, code, link, otp, mfa, verification, redefinir, convite, codigo, verificacao]
+  - id: roles_permissions
+    label: Roles and permissions
+    value: Each role sees and changes exactly what its definition allows, on every channel.
+    signals: [role, roles, permission, permissions, admin, viewer, editor, owner, member, access, grant, revoke, papel, perfil, permissao, administrador, acesso, conceder, revogar]
+    discover:
+      - Which roles exist and what does each one allow, according to the application?
+      - Are permissions checked on the API, exports and bulk actions as well as in the menus?
+    rules:
+      - id: IDEN-003
+        kind: invariant
+        title: A role that cannot see an action in the interface may still perform it through another path (direct link, API, export, bulk).
+        mechanism: Permissions are enforced by hiding controls rather than on the server.
+        procedure:
+          - Using two synthetic accounts with authorized roles, record what each one can see and do in the interface.
+          - With the lower role, try only actions the session charter authorizes as permission checks, through another channel (direct link to a page it saw from the other account, API read).
+          - Record what is returned or changed.
+        oracle: Each role gets the same answer on every channel, as the role definition states.
+        unknown: Requirement unknown for role definitions not shown in the application.
+        risk: critical
+        affinity: any
+        safety: [Only synthetic accounts and only permission checks the operator authorized; never escalate privileges on real systems.]
+      - id: IDEN-004
+        kind: dependency
+        title: A role or permission change may not apply to a user who is already signed in, or may apply only after a cache expires.
+        mechanism: Permissions are cached in the session or token at sign-in.
+        procedure:
+          - With a synthetic user signed in, change their role through an authorized administrative operation.
+          - Without signing out, record what they can still see or do, and when it changes.
+        oracle: The change takes effect as the application states (immediately or at next sign-in), consistently on every surface.
+        unknown: Requirement unknown for propagation time.
+        risk: high
+        affinity: change

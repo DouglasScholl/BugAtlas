@@ -1,0 +1,147 @@
+id: ecommerce
+label: E-commerce
+schema_version: "1.0"
+knowledge_version: 1.0.0
+status: active
+review_status: needs_human_review
+purpose: Sell products online - catalog, cart, checkout, payment, fulfillment and returns.
+signals: [cart, checkout, product, sku, coupon, shipping, order, orders, basket, wishlist, stock, storefront, carrinho, cupom, frete, pedido, pedidos, produto, estoque, loja]
+aliases: [online_store, online_shopping, shop, store, retail, marketplace, loja_virtual]
+related: [financial, identity]
+capabilities:
+  - id: catalog_inventory
+    label: Catalog, prices and stock
+    value: Customers see buyable products at the price they will pay.
+    signals: [product, sku, stock, inventory, price, variant, catalog, out of stock, produto, estoque, preco, variacao, catalogo, esgotado]
+    discover:
+      - When is stock reserved - when added to cart, at checkout or at payment?
+      - Is the same price shown in the listing, the product page, the cart and the API?
+    rules:
+      - id: ECOM-001
+        kind: invariant
+        title: The same product may show different prices or availability in the listing, product page, cart and API.
+        mechanism: Each surface reads price or stock from a different cache, promotion rule or variant.
+        procedure:
+          - Record price and availability of one synthetic product on every authorized surface.
+          - Repeat after an authorized change (promotion, variant selection, stock change) and after a reload.
+        oracle: All surfaces agree for the same product, variant and customer, or the store explains the difference (member price, region).
+        unknown: Requirement unknown for which promotions apply on which surface.
+        risk: high
+        affinity: read
+        variations: [variant with its own price, promotion ending, logged-in versus guest]
+      - id: ECOM-002
+        kind: risk
+        title: A product shown as unavailable may still be purchasable through another path (direct link, saved cart or API).
+        mechanism: Availability is checked when the product is displayed but not when it is added or ordered.
+        procedure:
+          - Find a synthetic product that the storefront shows as out of stock or inactive.
+          - Through authorized paths only, check whether a saved cart, a direct product link or the API still accepts it.
+        oracle: Unavailable products are refused at every authorized step that creates demand.
+        unknown: Requirement unknown whether backorders are allowed.
+        risk: high
+        affinity: change
+        signals: [out of stock, unavailable, sold out, inactive, esgotado, indisponivel]
+        safety: [Never complete a real payment; stop before payment unless a sandbox gateway is authorized.]
+  - id: cart_pricing
+    label: Cart and order pricing
+    value: The customer is charged exactly what the store displays and promises.
+    signals: [cart, basket, subtotal, total, discount, coupon, promo, promotion, tax, shipping, quantity, price, carrinho, desconto, cupom, imposto, frete, quantidade, valor]
+    discover:
+      - Are discounts applied before or after tax and shipping?
+      - Which coupons can be combined and what are their eligibility rules (minimum amount, category, first order)?
+      - How is rounding done (per line or per order)?
+    rules:
+      - id: ECOM-003
+        kind: invariant
+        title: The order total may not reconcile with its lines, discounts, taxes and shipping.
+        mechanism: A component (discount, tax, shipping) is computed on a stale subtotal or rounded at a different step.
+        procedure:
+          - Record every displayed component of a synthetic cart (line prices, quantities, discounts, taxes, shipping, total).
+          - Recompute the total from the displayed components only.
+          - Change one quantity or remove one line and repeat.
+        oracle: The total equals the combination of the components the store itself displays; a difference is reportable when it cannot be explained by a stated rounding or rule.
+        unknown: Requirement unknown for the order of discount, tax and shipping.
+        risk: high
+        affinity: any
+        variations: [quantity change after a coupon, removing the item that made the coupon eligible, fractional prices]
+      - id: ECOM-004
+        kind: business_rule
+        title: A coupon or promotion may stay applied after the cart no longer meets its conditions.
+        mechanism: Eligibility is evaluated only when the coupon is entered, not when the cart changes.
+        procedure:
+          - Apply an authorized synthetic coupon whose condition is visible (minimum value, category, quantity).
+          - Change the cart so the condition is no longer met.
+          - Check the discount on the cart, the checkout summary and the created order.
+        oracle: The discount follows the coupon conditions the store displays at every step.
+        unknown: Requirement unknown for the coupon's exact conditions unless the store states them.
+        risk: high
+        affinity: change
+        signals: [coupon, promo, promotion, discount, voucher, cupom, desconto, promocao]
+        variations: [two coupons combined, coupon plus automatic promotion, coupon on a discounted item]
+  - id: checkout_payment
+    label: Checkout and payment
+    value: One confirmed checkout creates exactly one correct order and charge.
+    signals: [checkout, payment, pay, confirm, place order, card, pix, boleto, gateway, finalizar, pagamento, pagar, confirmar]
+    states: [cart, pending_payment, paid, failed, cancelled]
+    discover:
+      - Is there a sandbox payment method authorized for testing?
+      - What happens to the order and stock when payment fails or times out?
+    rules:
+      - id: ECOM-005
+        kind: risk
+        title: Submitting checkout twice (double click, retry, back button) may create duplicate orders or charges.
+        mechanism: The order submission is not idempotent and the button or request is not guarded.
+        procedure:
+          - With a sandbox or simulated payment only, submit checkout and immediately retry the same submission once (double click or resend).
+          - Count the orders and charges created for the customer.
+        oracle: One submission intent produces one order and one charge.
+        unknown: Requirement unknown for retry handling in the payment flow.
+        risk: critical
+        affinity: change
+        safety: [Only with an authorized sandbox payment method and synthetic customers.]
+        variations: [retry after a timeout, back button after confirmation]
+      - id: ECOM-006
+        kind: dependency
+        title: A price, stock or coupon change between cart and confirmation may not be reflected in the order.
+        mechanism: Checkout reuses a snapshot of the cart taken before the change.
+        procedure:
+          - Prepare a synthetic cart and open checkout.
+          - Through an authorized administrative path, change price or stock of one item, or expire the coupon.
+          - Confirm checkout and compare the order with the current price and the displayed summary.
+        oracle: The customer is informed or the order uses the price the store committed to; silent mismatch is a candidate defect.
+        unknown: Requirement unknown for price locking during checkout.
+        risk: high
+        affinity: change
+        variations: [stock reaches zero, coupon expires, shipping address changes the tax]
+  - id: fulfillment_returns
+    label: Orders, cancellations and returns
+    value: Order status, stock and money stay consistent through cancellation and refunds.
+    signals: [order, shipped, delivery, tracking, cancel, refund, return, exchange, pedido, entrega, envio, cancelamento, reembolso, estorno, devolucao, troca]
+    states: [placed, paid, shipped, delivered, cancelled, returned, refunded]
+    discover:
+      - Which order statuses allow cancellation or returns?
+      - Does a cancellation or refund restore stock and reverse the coupon?
+    rules:
+      - id: ECOM-007
+        kind: invariant
+        title: Cancelling or refunding an order may not restore stock, coupon usage and amounts consistently.
+        mechanism: Each side effect is reversed by a different process, and partial operations are not reconciled.
+        procedure:
+          - Record stock, coupon usage and order amounts before an authorized cancellation or partial refund of a synthetic order.
+          - Perform it and compare each value afterwards on every surface.
+        oracle: Every reversible effect is reversed exactly once and the order shows the refunded amount.
+        unknown: Requirement unknown for partial refunds of discounted lines.
+        risk: high
+        affinity: change
+        variations: [partial refund of one line, cancel after partial shipment, refund of an order paid with a coupon]
+      - id: ECOM-008
+        kind: state
+        title: An order may accept a transition its current status should forbid (cancel after shipping, refund twice).
+        mechanism: Status checks are done in the interface but not when the action arrives from another path.
+        procedure:
+          - Identify the statuses and allowed actions shown for synthetic orders.
+          - Through another authorized path (stale page, API), attempt an action that the current status no longer offers.
+        oracle: The action is refused consistently, or the store documents that it is allowed.
+        unknown: Requirement unknown for the complete order lifecycle.
+        risk: high
+        affinity: change

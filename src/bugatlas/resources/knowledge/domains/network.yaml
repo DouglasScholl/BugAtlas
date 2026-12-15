@@ -1,0 +1,121 @@
+id: network
+label: Network configuration and monitoring
+schema_version: "1.0"
+knowledge_version: 1.0.0
+status: active
+review_status: needs_human_review
+purpose: Configure, persist and observe network devices and services (interfaces, VLANs, routes, DHCP, DNS, monitoring).
+signals: [interface, vlan, subnet, cidr, gateway, route, routing, dhcp, dns, switch, router, port, ip address, netmask, snmp, uplink, bandwidth, latency, device, devices, rede, sub-rede, roteador, porta, dispositivo]
+aliases: [networking, network_management, nms, redes, rede]
+related: [cybersecurity]
+capabilities:
+  - id: addressing
+    label: Interfaces and addressing
+    value: Addresses and interfaces are valid, unique and do what the configuration says.
+    signals: [ip, ip address, subnet, cidr, netmask, gateway, interface, address, ipv4, ipv6, mask, endereco, mascara, sub-rede]
+    discover:
+      - Does the application validate overlapping subnets and duplicate addresses across interfaces?
+      - Which address families (IPv4, IPv6) does each form accept?
+    rules:
+      - id: NET-001
+        kind: business_rule
+        title: Overlapping subnets, duplicate addresses or a gateway outside its subnet may be accepted.
+        mechanism: Each field is validated alone; relationships between interfaces are not checked.
+        procedure:
+          - Record the existing synthetic interfaces and their addresses.
+          - In a fictional or lab configuration only, enter an address that overlaps an existing subnet, or a gateway outside the subnet.
+          - Record whether the form, the API and the saved configuration accept it.
+        oracle: Conflicting addressing is refused or flagged consistently on every authorized path.
+        unknown: Requirement unknown whether overlaps are allowed on separate routing domains (VRFs).
+        risk: high
+        affinity: change
+        variations: [/31 and /32 prefixes, IPv6 compressed notation, network and broadcast addresses]
+        safety: [Fictional fixtures or local simulated devices only; never change a real device.]
+  - id: dependencies
+    label: Configuration dependencies
+    value: Objects that others depend on cannot disappear or change silently.
+    signals: [vlan, route, routes, port, trunk, reference, referenced, depends, dependency, profile, template, object, objeto, dependencia, perfil, modelo]
+    discover:
+      - Which objects reference others (ports to VLANs, routes to interfaces, devices to templates)?
+      - What does the application do when a referenced object is removed or renamed?
+    rules:
+      - id: NET-002
+        kind: dependency
+        title: Removing or renaming an object still referenced elsewhere (a VLAN used by ports, an interface used by routes) may leave dangling references.
+        mechanism: Deletion or rename checks only the object itself, not its referrers.
+        procedure:
+          - In a fictional configuration, identify an object and the objects that reference it, as the application displays them.
+          - If an authorized change exists (rename, disable or remove), apply it to the referenced object.
+          - Inspect every referrer and the generated configuration.
+        oracle: The change is refused, cascaded or flagged as documented; referrers never point to a missing object silently.
+        unknown: Requirement unknown for cascade versus refusal.
+        risk: high
+        affinity: change
+        safety: [Use only fictional configurations; removal requires explicit authorization.]
+  - id: config_persistence
+    label: Applied, saved and restored configuration
+    value: What is shown as configured is what runs and what survives a restart or restore.
+    signals: [apply, applied, commit, save, saved, running, startup, backup, restore, rollback, reboot, persist, configuration, config, aplicar, salvar, configuracao, restaurar, reiniciar]
+    states: [draft, pending_apply, applied, saved, failed]
+    discover:
+      - Is there a difference between applying a change and saving it permanently?
+      - What happens when applying fails halfway (partial apply, automatic rollback)?
+    rules:
+      - id: NET-003
+        kind: invariant
+        title: The configuration shown in the interface may differ from the applied or persisted configuration (after apply, restart or restore).
+        mechanism: The interface shows the intended configuration while the device or simulator keeps an older one, or a restore omits some sections.
+        procedure:
+          - Make one authorized change in a lab or simulated device and record the displayed configuration.
+          - Compare it with the applied state the application exposes (status page, generated config, simulator output, API).
+          - If authorized, restart the simulated device or restore a backup and compare again.
+        oracle: Displayed, applied and persisted configuration agree, or the application marks pending differences explicitly.
+        unknown: Requirement unknown for the apply-versus-save model.
+        risk: critical
+        affinity: change
+        variations: [change then discard, apply failure on one device of many, backup from older version]
+        safety: [Local simulation or fictional lab devices only.]
+      - id: NET-004
+        kind: risk
+        title: A bulk change applied to several devices may succeed partially without a clear report or rollback.
+        mechanism: Per-device errors are aggregated into one success message, and successful devices are not reverted.
+        procedure:
+          - Using simulated devices, apply an authorized change to a group where one device is known to reject it (fixture prepared for that).
+          - Record per-device results, final state and the summary message.
+        oracle: The report names each failed device and the final state matches the documented rollback policy.
+        unknown: Requirement unknown whether partial apply is allowed.
+        risk: high
+        affinity: change
+        signals: [bulk, group, devices, template, push, massa, grupo, dispositivos]
+  - id: observability
+    label: Monitoring and status
+    value: Operators see the real state of the network in time to act.
+    signals: [monitoring, status, up, down, online, offline, metric, metrics, alert, alarm, threshold, uptime, latency, dashboard, poll, monitoramento, alerta, alarme, limite, painel]
+    discover:
+      - How often is status polled, and how is stale data shown?
+      - Do alerts clear automatically when the condition ends?
+    rules:
+      - id: NET-005
+        kind: invariant
+        title: Device status, metrics and alerts may disagree between the dashboard, the device list, the detail page and the API.
+        mechanism: Views read from different polling caches or aggregate over different windows.
+        procedure:
+          - Record status and one metric for the same simulated device on each authorized surface, with timestamps.
+          - Change the simulated condition (for example take a lab device offline) only if authorized, and record when each surface reflects it.
+        oracle: Surfaces agree within the documented polling interval and show when data is stale.
+        unknown: Requirement unknown for the polling interval and staleness display.
+        risk: high
+        affinity: read
+        variations: [device flapping, monitoring server restart, time zone of timestamps]
+      - id: NET-006
+        kind: state
+        title: An alert may not clear, may clear twice or may lose its acknowledgement when the condition flaps.
+        mechanism: Alert state is keyed by event rather than by condition, so recovery and re-trigger overlap.
+        procedure:
+          - With a simulated threshold, trigger, acknowledge and recover a condition, then trigger it again.
+          - Record alert states, notifications and history.
+        oracle: Each condition episode produces one alert lifecycle with consistent acknowledgement.
+        unknown: Requirement unknown for re-trigger hysteresis.
+        risk: medium
+        affinity: any
+        signals: [alert, alarm, acknowledge, ack, clear, cleared, threshold, alerta, alarme, reconhecer, limite]

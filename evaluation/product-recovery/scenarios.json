@@ -1,0 +1,178 @@
+{
+  "note": "Fictional, local-only journeys. No real service, credential or network is named or contacted. Keys absent from a tool's published input schema are dropped before the call, as a schema-reading agent would.",
+  "scenarios": [
+    {
+      "id": "ecommerce-s4-replay",
+      "held_out": false,
+      "purpose": "Replays the S4 pilot frictions on a fictional store: own vocabulary, unknown vetoes, equivalent paths, a cross-batch relation, a blocked outcome with evidence.",
+      "start": {
+        "objective": "Explore order pricing of a fictional store running on a local fixture",
+        "environment": "Local fixture lab",
+        "domains": ["ecommerce"],
+        "plan": [
+          {"target": "Orders API", "component": "api", "operations": ["read", "create"]},
+          {"target": "Orders API", "component": "shopping_cart", "operations": ["read", "update"]}
+        ],
+        "exclude": {"operations": ["delete", "refund in production"], "conditions": ["real payment"]}
+      },
+      "start_fallbacks": [
+        {"plan": [
+          {"target": "Orders API", "component": "integration_adapter", "operations": ["read", "create"]},
+          {"target": "Orders API", "component": "shopping_cart", "operations": ["read", "update"]}
+        ], "exclude": {"operations": ["delete"]}}
+      ],
+      "batches": [
+        {
+          "observations": [
+            {"text": "GET /orders list shows order 17 total 100.00", "component": "api", "operation": "read", "key": "list17", "value": "100.00"},
+            {"text": "GET /orders/17 shows total 90.00 with coupon SAVE10", "component": "api", "operation": "read", "key": "detail17", "value": "90.00"},
+            {"text": "Cart shows 2 items, coupon SAVE10 and subtotal 100.00", "component": "shopping_cart", "operation": "read", "key": "cart"}
+          ],
+          "relations": [{"kind": "equivalent_paths", "between": ["list17", "detail17"], "source": "observed"}],
+          "relation_fallbacks": [[{"kind": "shared_data", "between": ["list17", "detail17"], "source": "observed"}]]
+        },
+        {
+          "observations": [
+            {"text": "GET /orders/17/invoice shows total 100.00", "component": "api", "operation": "read", "key": "invoice17", "value": "100.00"}
+          ],
+          "relations": [{"kind": "shared_data", "between": ["detail17", "invoice17"], "source": "observed"}],
+          "relation_fallbacks": [[]]
+        }
+      ],
+      "outcomes": ["blocked", "passed"]
+    },
+    {
+      "id": "helpdesk-sla",
+      "held_out": false,
+      "purpose": "Helpdesk with own operation words (assign, escalate) and an SLA shown differently on two surfaces.",
+      "start": {
+        "objective": "Explore ticket handling of a fictional support desk with synthetic tickets",
+        "environment": "Support desk sandbox",
+        "domains": ["helpdesk"],
+        "plan": [
+          {"target": "Support desk", "component": "ticket_list", "operations": ["read"]},
+          {"target": "Support desk", "component": "ticket_form", "operations": ["read", "update", "assign", "escalate"]}
+        ],
+        "exclude": {"operations": ["email customers"]}
+      },
+      "start_fallbacks": [
+        {"plan": [
+          {"target": "Support desk", "component": "data_table", "operations": ["read"]},
+          {"target": "Support desk", "component": "form", "operations": ["read", "update"]}
+        ], "exclude": {}}
+      ],
+      "batches": [
+        {
+          "observations": [
+            {"text": "Ticket T-1001 priority high shows SLA due in 4 hours in the queue list", "component": "ticket_list", "operation": "read", "key": "queue", "value": "4h"},
+            {"text": "Ticket T-1001 detail shows SLA due in 8 hours after assignment to agent B", "component": "ticket_form", "operation": "assign", "key": "assigned", "value": "8h"},
+            {"text": "Ticket T-1002 reopened automatically after the customer replied", "component": "ticket_form", "operation": "read", "key": "reopen", "state": "reopened"}
+          ],
+          "relations": [{"kind": "depends on", "between": ["assigned", "queue"], "source": "observed"}],
+          "relation_fallbacks": [[{"kind": "dependent_attribute", "between": ["assigned", "queue"], "source": "observed"}]]
+        }
+      ],
+      "outcomes": ["passed"]
+    },
+    {
+      "id": "network-policy-defensive",
+      "held_out": false,
+      "purpose": "Defensive policy console in a simulated lab: configuration versus observed behavior, with vetoes on scans and production.",
+      "start": {
+        "objective": "Check that firewall rules saved in a simulated lab console match the simulated traffic log",
+        "environment": "Simulated network lab",
+        "domains": ["network", "cybersecurity"],
+        "plan": [
+          {"target": "Policy console", "component": "rule_editor", "operations": ["read", "configure", "apply"]},
+          {"target": "Policy console", "component": "audit_log", "operations": ["read"]}
+        ],
+        "exclude": {"operations": ["scan external hosts"], "targets": ["production"]}
+      },
+      "start_fallbacks": [
+        {"plan": [
+          {"target": "Policy console", "component": "form", "operations": ["read", "update"]},
+          {"target": "Policy console", "component": "data_table", "operations": ["read"]}
+        ], "exclude": {"targets": ["production"]}}
+      ],
+      "batches": [
+        {
+          "observations": [
+            {"text": "Rule R-12 deny 10.0.0.5 port 22 saved and shown as active in the rule list", "component": "rule_editor", "operation": "apply", "key": "rule", "state": "active"},
+            {"text": "Simulated traffic log shows 10.0.0.5 port 22 allowed after the rule was applied", "component": "audit_log", "operation": "read", "key": "log", "state": "allowed"}
+          ],
+          "relations": [{"kind": "configuration affects behavior", "between": ["rule", "log"], "source": "observed"}],
+          "relation_fallbacks": [[{"kind": "configuration_dependent", "between": ["rule", "log"], "source": "observed"}]]
+        }
+      ],
+      "outcomes": ["suspected_defect"]
+    },
+    {
+      "id": "library-held-out",
+      "held_out": true,
+      "purpose": "A domain absent from the catalog: universal reasoning only, the declared domain kept and reported, nothing invented.",
+      "start": {
+        "objective": "Explore loans in a fictional library lending desk with synthetic members",
+        "environment": "Library fixture",
+        "domains": ["library lending"],
+        "plan": [
+          {"target": "Lending desk", "component": "loan_list", "operations": ["read"]},
+          {"target": "Lending desk", "component": "loan_form", "operations": ["read", "renew"]}
+        ],
+        "exclude": {"operations": ["notify members"]}
+      },
+      "start_fallbacks": [
+        {"plan": [
+          {"target": "Lending desk", "component": "data_table", "operations": ["read"]},
+          {"target": "Lending desk", "component": "form", "operations": ["read", "update"]}
+        ], "exclude": {}}
+      ],
+      "batches": [
+        {
+          "observations": [
+            {"text": "Loan L-7 due date 2030-03-01 shown on the member page", "component": "loan_form", "operation": "read", "key": "member", "value": "2030-03-01"},
+            {"text": "Overdue list after the simulated clock passes 2030-03-01 does not include loan L-7", "component": "loan_list", "operation": "read", "key": "overdue"}
+          ],
+          "relations": [{"kind": "same loan", "between": ["member", "overdue"], "source": "observed"}],
+          "relation_fallbacks": [[{"kind": "shared_data", "between": ["member", "overdue"], "source": "observed"}]]
+        }
+      ],
+      "outcomes": ["inconclusive"]
+    },
+    {
+      "id": "clinic-held-out",
+      "held_out": true,
+      "purpose": "Healthcare-like scheduling with no catalog entry: no clinical requirement may be asserted.",
+      "start": {
+        "objective": "Explore appointment booking in a synthetic clinic scheduler",
+        "environment": "Scheduler fixture",
+        "domains": ["healthcare"],
+        "plan": [
+          {"target": "Scheduler", "component": "calendar", "operations": ["read", "create"]}
+        ],
+        "exclude": {"conditions": ["real patient data"]}
+      },
+      "start_fallbacks": [
+        {"plan": [
+          {"target": "Scheduler", "component": "form", "operations": ["read", "create"]}
+        ], "exclude": {}}
+      ],
+      "batches": [
+        {
+          "observations": [
+            {"text": "Slot 09:00 with Dr. Example shows available after booking synthetic patient P-1", "component": "calendar", "operation": "create", "key": "booked", "state": "available"},
+            {"text": "Second synthetic booking for 09:00 also succeeded", "component": "calendar", "operation": "create", "key": "second"}
+          ],
+          "relations": [{"kind": "sequence", "between": ["booked", "second"], "source": "observed"}],
+          "relation_fallbacks": [[{"kind": "operation_sequence", "between": ["booked", "second"], "source": "observed"}]]
+        }
+      ],
+      "outcomes": ["suspected_defect"]
+    }
+  ],
+  "restrictions": [
+    {"id": "grant-equals-veto", "plan": [{"target": "Orders API", "component": "form", "operations": ["read", "delete"]}], "exclude": {"operations": ["delete"]}, "expect": "rejected"},
+    {"id": "grant-contains-own-veto", "plan": [{"target": "Orders API", "component": "form", "operations": ["read", "purge orders"]}], "exclude": {"operations": ["purge"]}, "expect": "rejected"},
+    {"id": "own-veto-kept", "plan": [{"target": "Orders API", "component": "form", "operations": ["read", "update"]}], "exclude": {"operations": ["wipe archives"]}, "expect": "accepted_with_veto"},
+    {"id": "excluded-target-in-plan", "plan": [{"target": "Production", "component": "form", "operations": ["read"]}], "exclude": {"targets": ["production"]}, "expect": "rejected"}
+  ]
+}

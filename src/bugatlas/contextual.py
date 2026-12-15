@@ -8,7 +8,9 @@ explicitly unknown requirement. Nothing here invents a business rule or an expec
 from __future__ import annotations
 
 import re
+import unicodedata
 from dataclasses import dataclass, replace
+from itertools import combinations
 from typing import Any
 
 MAX_DIVERGENCES = 8
@@ -124,6 +126,82 @@ def _values(records: tuple[Any, ...]) -> tuple[Any, ...]:
     return tuple(item for item in records if item.observation.value is not None)
 
 
+_NUMBER = re.compile(r"-?\d+(?:[.,]\d+)*")
+
+
+def reading(value: object) -> str:
+    """Comparable form of a value: numbers compare numerically (100 == 100.00)."""
+    text = str(value).strip()
+    match = _NUMBER.fullmatch(re.sub(r"[^\d.,-]", "", text)) if text else None
+    if match and re.search(r"\d", text) and not re.search(r"[a-zA-Z]{2,}", text):
+        raw = match.group(0)
+        if "," in raw and "." in raw:
+            raw = (
+                raw.replace(".", "").replace(",", ".")
+                if raw.rfind(",") > raw.rfind(".")
+                else raw.replace(",", "")
+            )
+        elif raw.count(",") == 1 and len(raw.split(",")[1]) != 3:
+            raw = raw.replace(",", ".")
+        else:
+            raw = raw.replace(",", "")
+        try:
+            return repr(float(raw))
+        except ValueError:
+            return _norm(text)
+    return _norm(text)
+
+
+# Relation kinds that claim one quantity seen twice: a different reading on the
+# same surface is still a contradiction (two endpoints of one API, list vs detail).
+SAME_QUANTITY = frozenset(
+    {"shared_data", "equivalent_paths", "cross_feature_persistence"}
+)
+QUANTITY_WORDS = frozenset(
+    {
+        "total",
+        "subtotal",
+        "amount",
+        "price",
+        "count",
+        "quantity",
+        "qty",
+        "balance",
+        "stock",
+        "sum",
+        "valor",
+        "preco",
+        "quantidade",
+        "saldo",
+        "estoque",
+        "soma",
+    }
+)
+
+
+def _identity(record: Any) -> tuple[set[str], set[str]]:
+    """Identifier tokens (with a digit) and quantity words an observation mentions."""
+    item = record.observation
+    text = " ".join(
+        str(part)
+        for part in (item.subject, item.detail, item.entity_id, item.attribute)
+        if part
+    )
+    words = set(re.findall(r"[a-z0-9]+", _fold(text)))
+    shown = set(re.findall(r"[a-z0-9]+", _fold(str(item.value))))
+    ids = {w for w in words if re.search(r"\d", w) and w not in shown}
+    return ids, words & QUANTITY_WORDS
+
+
+def _fold(text: str) -> str:
+    return (
+        unicodedata.normalize("NFKD", text)
+        .encode("ascii", "ignore")
+        .decode()
+        .casefold()
+    )
+
+
 def find_divergences(
     observations: tuple[Any, ...], relationships: tuple[Any, ...]
 ) -> tuple[Divergence, ...]:
@@ -161,12 +239,50 @@ def find_divergences(
     candidates += [
         (cited_of(rel), (rel.id,)) for rel in relationships if rel.kind in VALUE_KINDS
     ]
+    kinds = {rel.id: rel.kind for rel in relationships}
+    # Observations that name the same identifier and the same quantity word
+    # (e.g. "order 17 ... total") are compared even without a declared relation;
+    # the shared identity is then a hypothesis, reported as such.
+    inferred: dict[tuple[str | None, str, str], list[Any]] = {}
+    for record in _usable(observations):
+        if record.observation.value is None:
+            continue
+        ids, quantities = _identity(record)
+        for ident in ids:
+            for word in quantities:
+                inferred.setdefault(
+                    (record.observation.target, ident, word), []
+                ).append(record)
+    for (_, ident, word), group in sorted(inferred.items(), key=lambda kv: str(kv[0])):
+        if len({item.id for item in group}) > 1:
+            candidates.append(
+                (
+                    tuple({item.id: item for item in group}.values()),
+                    (f"identity:{ident}:{word}",),
+                )
+            )
     for records, rels in candidates:
         valued = _values(records)
-        if (
-            len({str(i.observation.value) for i in valued}) > 1
-            and len({_surface(i) for i in valued}) > 1
+        same_quantity = any(
+            kinds.get(rel) in SAME_QUANTITY or rel.startswith("identity:")
+            for rel in rels
+        )
+        if len({reading(i.observation.value) for i in valued}) > 1 and (
+            len({_surface(i) for i in valued}) > 1
+            or (
+                same_quantity
+                and len({_norm(i.observation.subject) for i in valued}) > 1
+            )
         ):
+            link = next((rel for rel in rels if rel.startswith("identity:")), None)
+            rels = tuple(rel for rel in rels if not rel.startswith("identity:"))
+            if link is not None and all(
+                any({a.id, b.id} <= key for key in found)
+                for a, b in combinations(valued, 2)
+                if reading(a.observation.value) != reading(b.observation.value)
+            ):
+                # Every differing pair already has its own, better-grounded check.
+                continue
             first, second = _pair(valued)
             add(
                 _make(
@@ -186,6 +302,28 @@ def find_divergences(
                     "Both surfaces agree under the same visible criteria, or the application states why they differ. "
                     "A difference is reportable only if a stated requirement or on-screen definition says they must agree.",
                     "Requirement unknown: whether both surfaces are meant to count the same population.",
+                )
+                if link is None
+                else replace(
+                    _make(
+                        "value",
+                        "derived_calculation",
+                        valued,
+                        rels,
+                        f"Check whether {first} and {second} report the same "
+                        f"{link.split(':')[2]} of {link.split(':')[1]} "
+                        f"({clip(valued[0].observation.value, 20)} vs {clip(valued[1].observation.value, 20)}).",
+                        "Two readings that name the same identifier and quantity differ; "
+                        "they may describe different things (gross vs net, before vs after a change) or one may be wrong.",
+                        (
+                            "Confirm whether both readings describe the same record and quantity (same identifier, same moment, same definition), using only what the application displays or returns.",
+                            "Read both again without changing anything and record any visible definition (gross/net, discount, tax, period).",
+                            "Do not decide which value is correct without a stated requirement; record the open question.",
+                        ),
+                        "Both readings agree once the same record, moment and definition are confirmed, or the application states why they differ.",
+                        f"Requirement unknown: whether both readings mean the same {link.split(':')[2]}; the link is inferred from shared words.",
+                    ),
+                    observed=False,
                 )
             )
 

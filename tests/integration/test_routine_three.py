@@ -241,10 +241,10 @@ def test_contract_shape_and_cost(tmp_path):
             cost = {
                 t.name: size(t.inputSchema) + len(t.description.encode()) for t in tools
             }
-            assert cost["start_exploration"] <= 1800
-            assert sum(cost.values()) <= 8000
-            assert all(value <= 2800 for value in cost.values())
-            assert sum(size(t.outputSchema) for t in tools) <= 6000
+            assert cost["start_exploration"] <= 2000
+            assert sum(cost.values()) <= 8200
+            assert all(value <= 2900 for value in cost.values())
+            assert sum(size(t.outputSchema) for t in tools) <= 6400
             assert len(app.instructions.encode()) <= 600
             schema = next(t.inputSchema for t in tools if t.name == "start_exploration")
             assert "$ref" not in json.dumps(schema)

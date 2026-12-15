@@ -10,6 +10,8 @@ from __future__ import annotations
 
 import hashlib
 import json
+import logging
+import re
 import sqlite3
 from collections.abc import Callable, Iterator
 from contextlib import contextmanager, nullcontext
@@ -25,6 +27,8 @@ from . import recommendation, vocabulary
 from .adaptive_planning import _adapt_candidate
 from .context import slug
 from .diagnostics import rejection_class, routine_diagnostic, tool_error_message
+from .domain_intelligence import DECLARED_PREFIX, resolve_domain
+from .domain_intelligence import brief as domain_brief
 from .exploration_workflow import (
     WRITE,
     ObservationInput,
@@ -38,6 +42,7 @@ from .heuristic_engine import HeuristicEngine
 from .hypothesis_planner import (
     HypothesisPlanner,
     InvestigationCandidate,
+    classify_snapshot,
 )
 from .knowledge.models import Taxonomy
 from .response_budget import surface_bytes
@@ -74,6 +79,7 @@ from .routine_contract import (
     SessionRef,
     Short,
     StartResult,
+    Term,
 )
 from .scope_view import page as scope_page
 from .sessions.analysis import budget_for, coverage_for, lifecycle_for, opportunity_id
@@ -125,6 +131,7 @@ from .sessions.store import SessionError
 from .telemetry import TelemetryStore
 from .value_model import is_basic
 
+LOG = logging.getLogger("bugatlas.routine")
 TERMINAL = {"completed", "cancelled"}
 FOLLOW_UP_PREFIX = "Reproduce and validate the suspected behavior: "
 EVIDENCE_NOTE = "Label only; BugAtlas did not open or inspect artifacts."
@@ -1002,9 +1009,7 @@ def detail_of(
         area=_area(candidate, surface, multi),
         procedure=candidate.procedure,
         prerequisites=candidate.prerequisites,
-        variations=tuple(
-            f"{case.id}: {case.kind}" for case in candidate.variations.cases[:8]
-        ),
+        variations=tuple(case_line(case) for case in candidate.variations.cases[:8]),
         oracle=candidate.oracle,
         oracle_basis=candidate.oracle_provenance,
         oracle_source=oracle_source(candidate),
@@ -1012,6 +1017,42 @@ def detail_of(
         authorization_constraints=candidate.authorization_constraints[:4],
         uncertainty=candidate.oracle_uncertainty,
     )
+
+
+def case_line(case: Any) -> str:
+    """One variation case as the agent can cite it back in record_outcomes."""
+    shown = case.comparison or ", ".join(
+        f"{key}={value}" for key, value in list(case.values.items())[:3]
+    )
+    return shorten(f"{case.id}: {case.kind}" + (f" - {shown}" if shown else ""), 140)
+
+
+_CASE_ID = re.compile(r"VAR-[0-9a-f]{20}", re.IGNORECASE)
+
+
+def executed_cases(texts: tuple[str, ...], cases: tuple[Any, ...]) -> tuple[str, ...]:
+    """Map reported variations to the offered case IDs they name or quote.
+
+    Text that names no case is kept verbatim: it is still executed work, and the
+    planner must not treat the remaining cases as executed on a guess.
+    """
+    by_id = {case.id.upper(): case.id for case in cases}
+    quoted = {
+        fold(case.comparison): case.id
+        for case in cases
+        if case.comparison and len(fold(case.comparison)) >= 12
+    }
+    found: list[str] = []
+    for text in texts:
+        named = [by_id[m.upper()] for m in _CASE_ID.findall(text) if m.upper() in by_id]
+        folded = fold(text)
+        named += [
+            case_id
+            for comparison, case_id in quoted.items()
+            if comparison == folded or (len(folded) >= 12 and folded in comparison)
+        ]
+        found.extend(named or (text,))
+    return tuple(dict.fromkeys(found))[:12]
 
 
 BLOCKED = "blocked"
@@ -1119,6 +1160,44 @@ def register_routine_tools(
     offer_store = cache(offers_factory)
     hypothesis_planner = HypothesisPlanner(engine)
 
+    def domain_catalog() -> tuple[Any, ...]:
+        retrieval = getattr(hypothesis_planner.catalog, "retrieval", None)
+        return tuple(getattr(getattr(retrieval, "catalog", None), "domains", ()))
+
+    def domain_context(
+        session_id: str, sessions: SessionService
+    ) -> dict[str, Any] | None:
+        """Application context after a save: shown when the active domains change.
+
+        Facts (``seen``) come from saved observations; ``unknown`` and ``discover``
+        are questions, never asserted requirements.
+        """
+        known = domain_catalog()
+        if not known:
+            return None
+        snapshot = sessions.observation_snapshot(session_id)
+        if not snapshot.observations:
+            return None
+        matches, unknown = classify_snapshot(snapshot, known)
+        newest = max(item.created_revision for item in snapshot.observations)
+        earlier = snapshot.model_copy(
+            update={
+                "observations": tuple(
+                    item
+                    for item in snapshot.observations
+                    if item.created_revision < newest
+                )
+            }
+        )
+        before = (
+            {m.domain.id for m in classify_snapshot(earlier, known)[0]}
+            if earlier.observations
+            else None
+        )
+        if before == {m.domain.id for m in matches}:
+            return None
+        return domain_brief(matches, unknown, snapshot.observations)
+
     @contextmanager
     def configured(
         tool: str, session_id: str | None = None
@@ -1158,6 +1237,8 @@ def register_routine_tools(
         try:
             yield
         except Exception as error:
+            # Operators need the cause; the agent gets the safe recovery contract.
+            LOG.exception("Routine step failed after commit at revision %s", revision)
             raise SessionError(
                 "partial_response",
                 f"The write committed at revision {revision}; a later step failed. Replay the identical request to read its result.",
@@ -1428,22 +1509,27 @@ def register_routine_tools(
         session_id: SessionRef | None = None,
         authorization_digest: str | None = None,
         request_id: RequestKey | None = None,
+        domains: Annotated[tuple[Term, ...], Field(max_length=4)] = (),
     ) -> StartResult:
-        """also_targets repeats one target’s entire plan."""
+        """also_targets repeats one target’s entire plan. domains (optional, any words, e.g. ecommerce, helpdesk) only guide suggestions; never scope."""
         notes: list[str] = []
+        context: str | None = None
         with configured("start_exploration"):
             if session_id is not None:
-                if any(
-                    v is not None
-                    for v in (
-                        objective,
-                        environment,
-                        plan,
-                        also_targets,
-                        exclude,
-                        effort,
-                        request_id,
+                if (
+                    any(
+                        v is not None
+                        for v in (
+                            objective,
+                            environment,
+                            plan,
+                            also_targets,
+                            exclude,
+                            effort,
+                            request_id,
+                        )
                     )
+                    or domains
                 ):
                     raise SessionError(
                         "invalid_resume",
@@ -1472,10 +1558,20 @@ def register_routine_tools(
                     also_targets or (),
                     notes,
                 )
+                context = objective
+                if domains:
+                    names = tuple(dict.fromkeys(" ".join(d.split()) for d in domains))
+                    context = f"{objective.rstrip('.')}. {DECLARED_PREFIX} {', '.join(names)}."
+                    known = domain_catalog()
+                    unknown = [n for n in names if resolve_domain(n, known) is None]
+                    if unknown:
+                        notes.append(
+                            f"Domains without catalog knowledge (kept; universal heuristics apply): {', '.join(unknown)}."
+                        )
         return start(
             objective,
             scope,
-            None,
+            context,
             effort,
             session_id,
             authorization_digest,
@@ -1764,6 +1860,11 @@ def register_routine_tools(
                     )
                 offer(session_id, bundle.session.revision, picked)
                 multi = len(bundle.session.scope.targets) > 1
+                shown_context = (
+                    domain_context(session_id, sessions)
+                    if saved is not None and not replayed and flat
+                    else None
+                )
                 return ExploreResult(
                     revision=bundle.session.revision,
                     replayed=replayed,
@@ -1775,6 +1876,7 @@ def register_routine_tools(
                     deferred=deferred,
                     budget=budget_view(bundle, sessions.clock()),
                     stop=stop,
+                    context=shown_context,
                 )
 
     @app.tool(annotations=WRITE)
@@ -1949,7 +2051,14 @@ def register_routine_tools(
                         "observations": (item.summary,),
                         "evidence": notes,
                         "confidence": item.confidence,
-                        "executed_variations": item.variations,
+                        "executed_variations": executed_cases(
+                            item.variations,
+                            InvestigationCandidate.model_validate(
+                                offers[index]["candidate"]
+                            ).variations.cases
+                            if index in offers
+                            else (),
+                        ),
                         "interactions": 0,
                         "agent_effort_seconds": 0,
                         "blocked_reason": item.blocked_reason,
@@ -2266,7 +2375,7 @@ def finish_report(
             "observations": len(bundle.observations),
             "relations": len(bundle.relationships),
             "offered": len(offered),
-            "investigated": len(executed_ids & offered)
+            "offers_investigated": len(executed_ids & offered)
             + sum(
                 1 for item in bundle.investigations if item.spec.spontaneous_discovery
             ),

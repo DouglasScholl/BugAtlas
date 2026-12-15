@@ -299,6 +299,21 @@ A suspected defect stays in `gaps.suspected_unverified` until one of these happe
 
 A later passing retry of the same candidate does not resolve the suspicion.
 
+### TASK-068 additions (routine-3)
+
+- Unknown components, operations and conditions are kept as exact own grants; unknown vetoes
+  are kept and enforced. `notes` reports normalizations and kept terms. A grant that equals,
+  contains or (for own terms) shares a family and object with a veto is
+  `authorization_conflict`: remove the grant.
+- `domains` (optional, ≤4, any words) guides suggestions only; unknown names are kept.
+- Relation `kind` takes any wording; `between` takes earlier-batch keys or `OBS-` IDs;
+  unusable references are listed in `saved.skipped`.
+- `context` (after saves that change active domains): `domains`, `purpose`, `seen`,
+  `unknown`, `discover`, `unrecognized`. Facts only in `seen`.
+- `detail.variations` shows each case's comparison; cite case IDs in
+  `record_outcomes.variations`.
+- `blocked` outcomes report `blocked`; finish adds `explored` and drops `content_inspected`.
+
 ## Guarantees
 
 - **Authorization**

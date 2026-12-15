@@ -4,6 +4,7 @@ Use the [handoff template](../../templates/HANDOFF.md) to record a transfer. Kee
 
 | Task | Latest handoff | Git reference | Date |
 | --- | --- | --- | --- |
+| TASK-068 | [Product recovery](#task-068--product-recovery) | `claude/funny-cori-lmlwwp` | 2026-12-15 |
 | TASK-001 | [Repository bootstrap](#task-001--repository-bootstrap) | `d72f632331b2c9783149d02bd0fa0760b2957a38` | 2026-11-30 |
 | TASK-002 | [Knowledge foundation](#task-002--knowledge-foundation) | `fix/knowledge-foundation-remediation` | 2026-11-30 |
 | TASK-003 | [Contextual knowledge retrieval](#task-003--contextual-knowledge-retrieval) | `feat/contextual-retrieval-engine` | 2026-11-30 |
@@ -824,3 +825,16 @@ head and merge after integration. No default or release change.
   syncs draft #60.
 
 - Integration (TASK-067): PR #77 merged at `b15206804e76ac50e94d8888bc05d86e2c2ec855`; reviewed head `62d73fed57ca93d382729b0ff7de1ae15b0a50c4`. Next: practical pilot; I5 not started.
+
+## TASK-068 — Product recovery
+
+- Branch `claude/funny-cori-lmlwwp`; base `6641ca0`.
+- Changes: `vocabulary.py`, `routine_workflow.py` (planning scope, relations, outcomes,
+  `domains`, `context`, case mapping), `diagnostics.py`, `domain_intelligence.py`,
+  `knowledge/domains/*.yaml` (+ packaged copy), planner/value-model domain candidates,
+  `contextual.py` divergences, ADR 0045, budgets and Skill/reference updates.
+- Validation: full pytest suite, ruff, mypy strict, package-resource check, STDIO
+  journeys before/after ([evaluation](../../evaluation/product-recovery/README.md)).
+- Next action: independent review of the PR head; then a real routine-3 pilot on a
+  fictional or authorized lab application, comparing rejections, escalations and the
+  share of domain/divergence candidates executed. Legacy stays default; draft #60 untouched.

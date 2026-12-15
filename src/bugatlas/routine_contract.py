@@ -248,7 +248,9 @@ class Outcome(Contract):
         "passed", "suspected_defect", "confirmed_defect", "blocked", "inconclusive"
     ]
     summary: Text
-    variations: Annotated[tuple[Line, ...], Field(max_length=12)] = ()
+    variations: Annotated[tuple[Line, ...], Field(max_length=12)] = Field(
+        default=(), description="Case IDs from detail, or what varied."
+    )
     evidence: Annotated[tuple[EvidenceNote, ...], Field(max_length=8)] = ()
     oracle_source: Line | None = None
     confidence: Confidence | None = None
@@ -377,6 +379,7 @@ class ExploreResult(Contract):
     budget: Budget | None = None
     stop: str | None = None
     scope_view: dict[str, Any] | None = None
+    context: dict[str, Any] | None = None
 
 
 class Recorded(Contract):
