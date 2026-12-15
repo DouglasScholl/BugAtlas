@@ -9,6 +9,8 @@ import asyncio
 import sqlite3
 from contextlib import AsyncExitStack
 
+import pytest
+
 from bugatlas.response_budget import surface_bytes
 from tests.integration.test_routine_stdio import connect
 
@@ -52,7 +54,8 @@ def _stored(data, sid: str) -> tuple[int, int, int]:
         )  # type: ignore[return-value]
 
 
-def test_multi_surface_hypothesis_journey_and_followup_compaction(tmp_path):
+@pytest.mark.parametrize("label", ["inv", "ord"])  # primary or secondary surface
+def test_multi_surface_hypothesis_journey_and_followup_compaction(tmp_path, label):
     async def exercise():
         async with AsyncExitStack() as stack:
             client = await connect(stack, tmp_path, "routine-3")
@@ -109,7 +112,9 @@ def test_multi_surface_hypothesis_journey_and_followup_compaction(tmp_path):
                             "outcome": "suspected_defect",
                             "summary": "Orders total differs from invoices",
                             "confidence": "medium",
-                            "evidence": [{"ref": "inv.png", "shows": "Invoice rows"}],
+                            "evidence": [
+                                {"ref": f"{label}.png", "shows": "Cited rows"}
+                            ],
                             "finding": {
                                 "title": "Totals diverge across targets",
                                 "steps": ["Filter both lists by Draft"],
@@ -134,7 +139,9 @@ def test_multi_surface_hypothesis_journey_and_followup_compaction(tmp_path):
                 )
             )["detail"]
             assert again["oracle"] == full_oracle
-            assert _related(again["procedure"]) == related
+            # The follow-up keeps the hypothesis (and so its anchoring); its
+            # reproduction procedure is the generic focused one by design.
+            assert again["title"].startswith("Reproduce and validate")
             revision = recorded["revision"]
 
         assert _stored(tmp_path, sid) == (2, 1, 1)

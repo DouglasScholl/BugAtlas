@@ -906,3 +906,12 @@ The follow-up `check` in `record_outcomes` is now the label "Same as parent; see
 detail." to keep the 700 B budget. The budget scenario measures the largest
 eligible shortlist brief. R4 evidence is untouched. I2 and catalog context are
 out of scope. Needs independent review of the pushed head; no self-merge.
+
+## TASK-065 — Relational journey validation
+
+2026-12-15 · Claude · `claude/i1-e2e-validation-1797335580` · REVIEW. Routine-3
+end-to-end test of a two-target hypothesis (recommend, detail, record, restart,
+follow-up) and of the follow-up compaction from TASK-064. Two defects found by
+that test, root causes in the [handoff](HANDOFF.md). Commit `39c9552` keeps the
+failing regression as evidence. Needs independent review; the supervisor then
+regularizes TASK-064, records its retrospective review and syncs #60. No I2.
