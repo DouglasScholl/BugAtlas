@@ -108,3 +108,32 @@ def test_contradictions_are_bounded_and_deterministic() -> None:
     first = find_divergences(spec["observations"], spec["relationships"])
     second = find_divergences(spec["observations"], spec["relationships"])
     assert first == second and 1 <= len(first) <= 8
+
+
+def test_no_entity_identity_means_no_value_comparison() -> None:
+    spec = scenarios()["totals_diverge"]
+    # Same attribute, different values, but no relationship and no entity identity.
+    assert not find_divergences(spec["observations"], ())
+
+
+def test_excluded_relationship_is_not_a_contradiction_source() -> None:
+    spec = scenarios()["totals_diverge"]
+    edge = spec["relationships"][0].model_copy(update={"provenance": "excluded"})
+    assert not find_divergences(spec["observations"], (edge,))
+
+
+def test_inferred_relationship_keeps_the_candidate_conditional() -> None:
+    spec = scenarios()["totals_diverge"]
+    edge = spec["relationships"][0].model_copy(update={"provenance": "inferred"})
+    found = find_divergences(spec["observations"], (edge,))
+    assert found and not found[0].observed
+
+
+def test_supersession_only_replaces_the_mechanism_it_tests() -> None:
+    from bugatlas.hypothesis_planner import _divergence_candidates
+
+    spec = scenarios()["totals_diverge"]
+    shared = spec["relationships"][0]
+    sequence = shared.model_copy(update={"id": "REL-seq", "kind": "operation_sequence"})
+    _, superseded, _ = _divergence_candidates(spec["observations"], (shared, sequence))
+    assert shared.id in superseded and "REL-seq" not in superseded

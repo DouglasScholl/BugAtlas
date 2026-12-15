@@ -8,11 +8,11 @@ explicitly unknown requirement. Nothing here invents a business rule or an expec
 from __future__ import annotations
 
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Any
 
 MAX_DIVERGENCES = 8
-_VALUE_KINDS = frozenset(
+VALUE_KINDS = frozenset(
     {
         "shared_data",
         "derived_calculation",
@@ -20,7 +20,7 @@ _VALUE_KINDS = frozenset(
         "cross_feature_persistence",
     }
 )
-_CRITERIA_KINDS = frozenset(
+CRITERIA_KINDS = frozenset(
     {
         "shared_data",
         "dependent_attribute",
@@ -28,7 +28,7 @@ _CRITERIA_KINDS = frozenset(
         "business_constraint",
     }
 )
-_STATE_KINDS = frozenset({"state_dependent_operation", "workflow_transfer"})
+STATE_KINDS = frozenset({"state_dependent_operation", "workflow_transfer"})
 _USABLE = frozenset({"observed", "stated_requirement", "inferred"})
 
 
@@ -127,9 +127,15 @@ def find_divergences(
 ) -> tuple[Divergence, ...]:
     """Contradictions and inconsistencies that saved records themselves show."""
     by_id = {item.id: item for item in observations}
+    relationships = tuple(
+        item for item in relationships if item.provenance != "excluded"
+    )
+    weak = {item.id for item in relationships if item.provenance != "observed"}
     found: dict[frozenset[str], Divergence] = {}
 
     def add(item: Divergence) -> None:
+        if weak.intersection(item.relationship_ids):
+            item = replace(item, observed=False)
         key = frozenset(item.observation_ids)
         if key not in found and not any(key <= other for other in found):
             found[key] = item
@@ -142,7 +148,8 @@ def find_divergences(
     groups: dict[tuple[str, str], list[Any]] = {}
     for record in _usable(observations):
         item = record.observation
-        if item.attribute and item.value is not None:
+        # No entity identity means no evidence the readings are one quantity.
+        if item.attribute and item.value is not None and _norm(item.entity_id):
             groups.setdefault(
                 (_norm(item.entity_id), _norm(item.attribute)), []
             ).append(record)
@@ -150,7 +157,7 @@ def find_divergences(
         (tuple(group), ()) for group in groups.values()
     ]
     candidates += [
-        (cited_of(rel), (rel.id,)) for rel in relationships if rel.kind in _VALUE_KINDS
+        (cited_of(rel), (rel.id,)) for rel in relationships if rel.kind in VALUE_KINDS
     ]
     for records, rels in candidates:
         valued = _values(records)
@@ -183,7 +190,7 @@ def find_divergences(
     for relationship in relationships:
         records = cited_of(relationship)
         if (
-            relationship.kind in _CRITERIA_KINDS
+            relationship.kind in CRITERIA_KINDS
             and len({_surface(i) for i in records}) > 1
         ):
             criteria = {
@@ -212,10 +219,7 @@ def find_divergences(
                         "Requirement unknown: which criteria each surface is supposed to apply.",
                     )
                 )
-        if (
-            relationship.kind in _STATE_KINDS
-            and len({_surface(i) for i in records}) > 1
-        ):
+        if relationship.kind in STATE_KINDS and len({_surface(i) for i in records}) > 1:
             states = {
                 _norm(i.observation.state) for i in records if i.observation.state
             }

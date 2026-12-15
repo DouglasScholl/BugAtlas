@@ -17,7 +17,15 @@ from .context import (
     normalize,
     slug,
 )
-from .contextual import Divergence, clip, facts, find_divergences
+from .contextual import (
+    CRITERIA_KINDS,
+    STATE_KINDS,
+    VALUE_KINDS,
+    Divergence,
+    clip,
+    facts,
+    find_divergences,
+)
 from .heuristic_engine import HeuristicEngine
 from .hypothesis_models import (
     Applicability,
@@ -384,10 +392,20 @@ def _divergence_candidates(
     by_id = {item.id: item for item in observations}
     found = find_divergences(observations, relationships)
     covered = tuple(frozenset(item.observation_ids) for item in found)
+    # A relationship is replaced only when the divergence tests its own mechanism.
+    tested = {
+        "value": VALUE_KINDS,
+        "criteria": CRITERIA_KINDS,
+        "state": STATE_KINDS,
+    }
     superseded = frozenset(
         rel.id
         for rel in relationships
-        if any(set(rel.observation_ids) <= ids for ids in covered)
+        if any(
+            set(rel.observation_ids) <= set(item.observation_ids)
+            and rel.kind in tested.get(item.kind, ())
+            for item in found
+        )
     )
     return [_divergence_candidate(item, by_id) for item in found], superseded, covered
 
