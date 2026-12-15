@@ -925,7 +925,10 @@ through #75 at `4dfb4b2`, evidence untouched.
 
 ## TASK-066 — Unanchored candidates readable (I2)
 
-2026-12-15 · Claude · `claude/i2-unanchored-detail` · REVIEW. `explore_next` with
+2026-12-15 · Claude · `claude/i2-unanchored-detail` · DONE. Integrated in
+PR #76 (merge `e42f9036ea2854d8804eecd36e0be0919ee03adb`); reviewed head
+`64518664f51961134190ee1533cfd5a63279b582`, independent technical review (COMMENT, no
+blockers), merged by the maintainer. `explore_next` with
 `detail: "blocked"` (or the ID of a candidate with no authorized surface) returns a
 read-only `Detail` with `area: unanchored` and `blocked` holding the specific
 `reason` and the `rationale`; `exclude` skips candidates already read. The
@@ -935,3 +938,17 @@ optional output field and a widened `detail` pattern keep the output schemas at
 5,989 of 6,000 B. I3, I4 and catalog context are out of scope; non-blocking ideas
 are in [improvements](../IMPROVEMENTS.md#routine-3-backlog-after-i2).
 Needs independent review of the pushed head; no self-merge.
+
+## TASK-067 — Contextual exploratory intelligence (I3+I4)
+
+2026-12-15 · Claude · `claude/i3-i4-contextual` · REVIEW. Hypotheses now use the
+observations' `subject`, `detail`, `value`, `entity`, `state` and relations:
+contradictions (divergent values, differing criteria, differing states, similar
+components with different behavior) become specific hypotheses that quote the facts
+and mark the requirement as unknown; generic relationship/invariant/catalog
+candidates are contextualized, and redundant restatements are dropped. Pure and
+deterministic (`contextual.py`), no LLM, five tools and schemas unchanged. Only the
+shortlist brief was shortened (title 105, check 165 chars) to keep the 2,500 B limit.
+Evidence: `evaluation/phase-i3/README.md` (before/after, five fictional scenarios) and
+`tests/unit/test_contextual_intelligence.py`. I5 not started. Needs independent review
+of the pushed head; no self-merge.

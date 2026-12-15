@@ -17,6 +17,7 @@ from .context import (
     normalize,
     slug,
 )
+from .contextual import Divergence, clip, facts, find_divergences
 from .heuristic_engine import HeuristicEngine
 from .hypothesis_models import (
     Applicability,
@@ -238,6 +239,8 @@ def _relationship_candidates(
             continue
         labels = tuple(sorted({item.observation.subject for item in cited}))
         mechanism = f"A {relationship.kind.replace('_', ' ')} relationship may be applied inconsistently across {', '.join(labels[:3])}."
+        kind_text = relationship.kind.replace("_", " ")
+        context_step = f"Start from the observed facts: {facts(cited)}."
         procedure: tuple[str, ...]
         if relationship.kind == "operation_sequence":
             procedure = (
@@ -310,7 +313,11 @@ def _relationship_candidates(
                     else None
                 ),
                 state=state,
-                objective=f"Explore whether the observed {relationship.kind.replace('_', ' ')} relationship remains consistent.",
+                objective=(
+                    f"Check whether {clip(labels[0], 45)} and {clip(labels[1], 45)} stay consistent ({kind_text})."
+                    if len(labels) > 1
+                    else f"Explore whether the observed {kind_text} relationship remains consistent."
+                ),
                 observation_ids=ids,
                 relationship_ids=rel_ids,
                 deduplication_context=relationship.kind,
@@ -322,7 +329,7 @@ def _relationship_candidates(
                     else ""
                 ),
                 prerequisites=prerequisites,
-                procedure=procedure,
+                procedure=(context_step, *procedure),
                 variations=plan_variations(
                     tuple(
                         dimension
@@ -363,6 +370,86 @@ def _relationship_candidates(
     return result
 
 
+_RESTATEMENTS = frozenset({"equivalent_operations"})
+
+
+def _divergence_candidates(
+    observations: tuple[Observation, ...], relationships: tuple[Relationship, ...]
+) -> tuple[list[InvestigationCandidate], frozenset[str], tuple[frozenset[str], ...]]:
+    """Contradictions the records show, as one hypothesis each (never a verdict).
+
+    Also returns the relationships whose generic candidate they supersede and the
+    observation sets that make generic restatements (view consistency) redundant.
+    """
+    by_id = {item.id: item for item in observations}
+    found = find_divergences(observations, relationships)
+    covered = tuple(frozenset(item.observation_ids) for item in found)
+    superseded = frozenset(
+        rel.id
+        for rel in relationships
+        if any(set(rel.observation_ids) <= ids for ids in covered)
+    )
+    return [_divergence_candidate(item, by_id) for item in found], superseded, covered
+
+
+def _divergence_candidate(
+    item: Divergence, by_id: dict[str, Observation]
+) -> InvestigationCandidate:
+    cited = tuple(by_id[i] for i in item.observation_ids if i in by_id)
+    targets = {record.observation.target for record in cited}
+    state: CandidateState = "ready" if item.observed else "conditional"
+    provenance: Literal["observed_relationship", "exploratory"] = (
+        "observed_relationship" if item.observed else "exploratory"
+    )
+    return InvestigationCandidate(
+        id=_identifier(
+            "contradiction", item.kind, item.observation_ids, item.relationship_ids
+        ),
+        source="relationship",
+        target_id=next(iter(targets)) if len(targets) == 1 else None,
+        state=state,
+        objective=item.objective,
+        observation_ids=item.observation_ids,
+        relationship_ids=item.relationship_ids,
+        deduplication_context=item.family,
+        failure_mechanism=item.mechanism,
+        applicability_rationale=f"{item.rationale} {item.unknown}",
+        prerequisites=()
+        if item.observed
+        else (
+            "Confirm the cited observations before execution; some are not directly observed.",
+        ),
+        procedure=item.procedure,
+        variations=plan_variations(
+            tuple(d for record in cited for d in record.observation.dimensions),
+            budget=8,
+            state_values=tuple(
+                r.observation.state for r in cited if r.observation.state
+            ),
+            relationships=(),
+        ),
+        expected_relationship=item.unknown,
+        oracle=item.oracle,
+        oracle_provenance=provenance,
+        oracle_uncertainty=f"{item.unknown} The observed difference is not proof of a defect.",
+        effort="medium",
+        expected_evidence=(
+            "Cited observation IDs",
+            "Both readings with the criteria each surface shows",
+            "Sanitized evidence handle for each execution",
+        ),
+        authorization_constraints=(
+            "Follow the session charter and target exclusions.",
+            "Use synthetic or otherwise authorized data; the difference is a question, not a finding.",
+        ),
+        score=78.0 if item.observed else 48.0,
+        ranking_signals=(
+            f"records show a {item.kind} contradiction; cause and intent unknown",
+            "oracle is observational unless a requirement is cited",
+        ),
+    )
+
+
 def _invariant_candidate(
     item: InvariantCandidate,
     observations: tuple[Observation, ...],
@@ -386,6 +473,11 @@ def _invariant_candidate(
         "context_discovery": 24.0,
         "inapplicable": 0.0,
     }[state]
+    context_records = tuple(
+        observation
+        for observation in observations
+        if observation.id in item.observation_ids
+    )
     variation_plan = plan_variations(
         variation_dimensions,
         budget=12,
@@ -423,9 +515,15 @@ def _invariant_candidate(
         invariant_family=item.family,
         deduplication_context=item.family,
         failure_mechanism=item.failure_mechanism,
-        applicability_rationale=f"Invariant family {item.family} applies when its cited relationship and prerequisites hold.",
+        applicability_rationale=f"Invariant family {item.family} applies when its cited relationship and prerequisites hold."
+        + (f" Observed: {facts(context_records)}." if context_records else ""),
         prerequisites=item.prerequisites,
-        procedure=item.procedure,
+        procedure=(
+            (f"Start from the observed facts: {facts(context_records)}.",)
+            if context_records
+            else ()
+        )
+        + item.procedure,
         variations=variation_plan,
         expected_relationship=item.expected_relationship,
         oracle=item.oracle,
@@ -572,7 +670,12 @@ def _catalog_direct_candidates(
                 source="catalog",
                 target_id=query.target_id or None,
                 state=state,
-                objective=f"Check whether {pattern.name.rstrip('.').lower()}.",
+                objective=f"Check whether {pattern.name.rstrip('.').lower()}."
+                + (
+                    f' (observed: "{clip(referenced[-1].observation.subject, 40)}")'
+                    if referenced
+                    else ""
+                ),
                 observation_ids=tuple(item.id for item in referenced[-8:]),
                 pattern_ids=(pattern.id,),
                 heuristic_guidance=heuristic_guidance,
@@ -590,12 +693,24 @@ def _catalog_direct_candidates(
                 applicability_rationale=(
                     f"{pattern.id} matches {recipe.component} and "
                     f"{', '.join(sorted(set(recipe.operations) & operations))} on this target."
+                    + (f" Observed: {facts(referenced[-3:])}." if referenced else "")
                 ),
                 prerequisites=prerequisites,
-                procedure=tuple(recipe.procedure),
+                procedure=(
+                    (f"Start from the observed context: {facts(referenced[-3:])}.",)
+                    if referenced
+                    else ()
+                )
+                + tuple(recipe.procedure),
                 variations=plan_variations((), budget=1),
                 expected_relationship=pattern.expected_behavior,
-                oracle=oracle.check,
+                oracle=oracle.check
+                + (
+                    f" Baseline observed: {facts(referenced[-2:], 2)}; "
+                    "the expected value is unknown unless a requirement is cited."
+                    if referenced
+                    else ""
+                ),
                 oracle_provenance="catalog_pattern",
                 oracle_uncertainty=oracle.uncertainty,
                 effort=recipe.effort,
@@ -646,9 +761,22 @@ class HypothesisPlanner:
             observations, considered_relationships
         )
         candidates = _relationship_candidates(observations, considered_relationships)
+        divergences, superseded, covered = _divergence_candidates(
+            observations, considered_relationships
+        )
+        # A contradiction replaces the generic candidate for the same relationship.
+        candidates = [
+            item for item in candidates if not set(item.relationship_ids) & superseded
+        ]
+        candidates.extend(divergences)
         candidates.extend(
             _invariant_candidate(item, observations, considered_relationships)
             for item in invariant_evaluation.candidates
+            # A generic restatement adds nothing once a contradiction covers it.
+            if not (
+                item.family in _RESTATEMENTS
+                and any(set(item.observation_ids) <= ids for ids in covered)
+            )
         )
         scope_omitted = []
         observation_candidates = []

@@ -807,3 +807,18 @@ head and merge after integration. No default or release change.
 - Limits: blocked candidates are read one at a time (`exclude` advances); invariant
   candidates with several surfaces stay unanchored (see backlog).
 - Next: independent review of the pushed head; then the supervisor records the SHA.
+
+## TASK-067 — I3/I4 contextual hypotheses
+
+- Changes: `src/bugatlas/contextual.py` (divergence detection: value, criteria, state,
+  context); `hypothesis_planner.py` (divergence candidates replace covered generic
+  relationship candidates; invariants and catalog candidates quote observed facts;
+  `equivalent_operations` restatements dropped when a divergence covers them);
+  `routine_workflow.py` brief clips (105/165). `test_routine_three_relational.py`
+  filter now matches the contextual title.
+- Evidence: five scenarios in `evaluation/phase-i3` (before/after JSON and README);
+  targeted suites, budgets (`test_routine_budgets`), Ruff and Mypy: see PR. Full suite
+  not run.
+- Limits: at most 8 divergences; wording stays hypothetical ("Requirement unknown").
+- Next: independent review of the pushed head; then the supervisor records the SHA and
+  syncs draft #60.
