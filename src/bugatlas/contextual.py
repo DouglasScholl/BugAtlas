@@ -178,7 +178,7 @@ def find_divergences(
                     "a different source, filter, period, rounding or refresh timing is a hypothesis, not a finding.",
                     (
                         "Record the criteria, filters, period and refresh state each surface shows, using only what the application displays.",
-                        "Reproduce both readings with controlled synthetic data whose expected count is known by construction, varying one criterion at a time.",
+                        "Re-read both surfaces and compare the criteria, filters and period each one displays, varying one displayed control at a time. Add synthetic records whose expected count is known by construction only if the charter authorizes an operation that creates data; otherwise stay read-only and record what stays unverified.",
                         "Do not decide which value is correct without a stated requirement; record the open question.",
                     ),
                     "Both surfaces agree under the same visible criteria, or the application states why they differ. "
@@ -211,7 +211,7 @@ def find_divergences(
                         "whether the difference is intended is unknown.",
                         (
                             "Identify the criteria each surface displays or documents (status, period, ownership) without assuming either is intended.",
-                            "Use synthetic records that fall between the described criteria and observe how each surface treats them.",
+                            "Compare how each surface presents records that fall between the described criteria. Use synthetic records only if the charter authorizes an operation that creates data; otherwise rely on existing records and record what stays unverified.",
                             "Record each treatment next to the criteria quoted above.",
                         ),
                         "The same record is treated consistently on both surfaces, or the application states the criteria that differ. "
@@ -264,7 +264,7 @@ def find_divergences(
                     "Components that look alike may apply context-specific rules; "
                     "whether the difference is intended is unknown.",
                     (
-                        "Run the same steps in each context with equivalent synthetic data.",
+                        "Run the same authorized steps in each context and compare. Use equivalent synthetic data only if the charter authorizes an operation that creates it.",
                         "Record each result next to the observed behavior quoted above.",
                     ),
                     "Equivalent input gives equivalent results in each context, unless a context states a different rule.",
@@ -289,8 +289,8 @@ def _state_divergence(records: tuple[Any, ...], rels: tuple[str, ...]) -> Diverg
         "Surfaces may update at different moments or follow different state models; "
         "this is a hypothesis, not a finding.",
         (
-            "Reproduce the transition behind each observed state with synthetic data, recording every intermediate state.",
-            "Refresh each surface after the transition completes and compare the states shown.",
+            "Compare the states each surface shows for the entity without changing it. Trigger the transition and record intermediate states only if the charter authorizes a state-changing operation; otherwise record that the transition stays unverified.",
+            "Refresh each surface (read-only) and compare the states shown.",
         ),
         "After a completed transition every surface shows the same state, unless the application documents a delay or a per-view meaning.",
         "Requirement unknown: the intended state model and refresh behavior.",

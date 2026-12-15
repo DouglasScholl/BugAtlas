@@ -137,3 +137,18 @@ def test_supersession_only_replaces_the_mechanism_it_tests() -> None:
     sequence = shared.model_copy(update={"id": "REL-seq", "kind": "operation_sequence"})
     _, superseded, _ = _divergence_candidates(spec["observations"], (shared, sequence))
     assert shared.id in superseded and "REL-seq" not in superseded
+
+
+def test_procedures_stay_read_only_unless_the_charter_allows_changes(results) -> None:
+    """The fixtures authorize only `read`: no unconditional mutation or data creation."""
+    for name in (
+        "totals_diverge",
+        "criteria_differ",
+        "states_inconsistent",
+        "similar_components",
+    ):
+        top = _top(results[name])
+        for step in top["procedure"]:
+            low = step.lower()
+            if any(w in low for w in ("synthetic", "trigger the transition")):
+                assert "only if the charter authorizes" in low, (name, step)
