@@ -4,7 +4,7 @@ Use returned IDs in place of examples. Check the selected profile and contract b
 
 ## Start on routine-3 only
 
-Use the example in [the adapter](../SKILL.md). Match catalog keys or aliases. Give each target one row per component with its exact operations. Omit forbidden pairs locally. Preserve global vetoes in `exclude.targets`, `exclude.operations` and `exclude.conditions`. Repeat identical conditions and discovery flags across each target's rows. Discovery defaults off. Neither discovery flag adds operations. A listed condition alone cannot enforce a prerequisite.
+Use the example in [the adapter](../SKILL.md). Prefer catalog keys or aliases; other words are kept as exact grants or vetoes and reported in `notes` (a veto is never dropped, and a grant that matches a veto is rejected as `authorization_conflict`: remove the grant). Give each target one row per component with its exact operations. Omit forbidden pairs locally. Preserve global vetoes in `exclude.targets`, `exclude.operations` and `exclude.conditions`. Repeat identical conditions and discovery flags across each target's rows. Discovery defaults off. Neither discovery flag adds operations. A listed condition alone cannot enforce a prerequisite.
 
 For identical plans only, `also_targets` names up to seven more targets receiving **every** row of the one named target. Never combine differing plans. If only a subset is safe, narrow the work and report gaps. If none is safe, clarify before writing. Resume with `session_id` and `authorization_digest`.
 
@@ -64,6 +64,9 @@ Keep every permission and prohibition in one `scope.statement` line. Replace lin
 - With several targets each observation must name its `target`.
 - `inferred` needs `confidence`; `absent: true` records something looked for and not found.
 - `deferred` in the response counts candidates not shown.
+- Relation `kind` takes any wording (`equivalent_paths`, `depends on`); unknown wording becomes `related`. `between` takes keys from this or earlier batches or OBS- IDs; an unresolvable reference is listed in `saved.skipped` while the rest is saved.
+- After a save, `context` may list active domains, `seen` capabilities (facts) and `unknown`/`discover` questions. Questions are not requirements.
+- In `record_outcomes`, `variations` may cite case IDs from `detail` so only unexecuted cases are offered again. A `blocked` outcome keeps its evidence and is counted as blocked.
 
 ### record_outcomes
 

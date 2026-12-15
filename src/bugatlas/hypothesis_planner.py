@@ -26,18 +26,29 @@ from .contextual import (
     facts,
     find_divergences,
 )
+from .domain_intelligence import (
+    DomainMatch,
+    Grounding,
+    classify,
+    declared_in,
+    groundings,
+    mutates,
+    observation_text,
+    read_only_surface,
+)
 from .heuristic_engine import HeuristicEngine
 from .hypothesis_models import (
     Applicability,
     HypothesisQuery,
     HypothesisResult,
 )
-from .input_variation import VariationPlan, plan_variations
+from .input_variation import VariationCase, VariationPlan, plan_variations
 from .invariants import InvariantCandidate, evaluate_invariants
+from .knowledge.models import Domain
 from .retrieval import Results
 from .sessions.observations import Observation, ObservationSnapshot, Relationship
 
-CandidateSource = Literal["catalog", "relationship", "invariant"]
+CandidateSource = Literal["catalog", "relationship", "invariant", "domain"]
 CandidateState = Literal["ready", "conditional", "context_discovery", "inapplicable"]
 InvestigationStrategy = Literal[
     "explore_functionality",
@@ -99,6 +110,7 @@ class InvestigationCandidate(BaseModel):
         "observed_relationship",
         "catalog_rule",
         "catalog_pattern",
+        "domain_knowledge",
         "exploratory",
     ]
     oracle_uncertainty: str
@@ -107,6 +119,7 @@ class InvestigationCandidate(BaseModel):
     authorization_constraints: tuple[str, ...]
     score: float = Field(ge=0, le=100)
     ranking_signals: tuple[str, ...]
+    risk: Literal["low", "medium", "high", "critical"] | None = None
 
 
 class HypothesisPlan(BaseModel):
@@ -378,7 +391,7 @@ def _relationship_candidates(
     return result
 
 
-_RESTATEMENTS = frozenset({"equivalent_operations"})
+_RESTATEMENTS = frozenset({"equivalent_operations", "view_consistency"})
 
 
 def _divergence_candidates(
@@ -563,6 +576,149 @@ def _invariant_candidate(
             "structured observation grounding",
             f"{item.oracle_strength} oracle",
         ),
+    )
+
+
+_DOMAIN_SCORE = {"critical": 80.0, "high": 72.0, "medium": 60.0, "low": 50.0}
+
+
+DOMAIN_PER_DOMAIN = 3
+DOMAIN_TOTAL = 6
+
+
+def _domain_candidates(
+    matches: tuple[DomainMatch, ...],
+    observations: tuple[Observation, ...],
+    target_id: str | None,
+) -> list[InvestigationCandidate]:
+    """Domain rules grounded in this target's own observations (never invented).
+
+    Bounded so domain knowledge informs the shortlist without flooding it:
+    the strongest few per domain (observed, higher risk, more matching words).
+    """
+    rank = {"critical": 0, "high": 1, "medium": 2, "low": 3}
+    ordered = sorted(
+        groundings(matches, observations),
+        key=lambda item: (
+            not item.observed,
+            rank.get(item.rule.risk, 4),
+            -len(item.signals),
+            item.rule.id,
+        ),
+    )
+    per_domain: dict[str, int] = {}
+    result: list[InvestigationCandidate] = []
+    for item in ordered:
+        limit = 1 if item.domain.id == "universal" else DOMAIN_PER_DOMAIN
+        if per_domain.get(item.domain.id, 0) >= limit or len(result) >= DOMAIN_TOTAL:
+            continue
+        candidate = _domain_candidate(item, target_id)
+        if candidate is None:
+            continue
+        per_domain[item.domain.id] = per_domain.get(item.domain.id, 0) + 1
+        result.append(candidate)
+    return result
+
+
+def _domain_candidate(
+    item: Grounding, target_id: str | None
+) -> InvestigationCandidate | None:
+    """None when every step would need a change the cited surface cannot make.
+
+    The surface's own operation is the only authorized action the procedure may
+    use; on a read-only surface, steps and variations that change data are
+    omitted rather than asked for.
+    """
+    rule = item.rule
+    cited = item.records
+    read_only = read_only_surface(cited)
+    steps = tuple(step for step in rule.procedure if not (read_only and mutates(step)))
+    if not steps:
+        return None
+    operation = cited[0].observation.operation
+    guard = (
+        "Read-only surface: steps that change data were omitted; do not change any "
+        "record to complete this check."
+        if read_only
+        else f"Change data only through the authorized '{operation}' operation on this "
+        "surface and only where no exclusion applies; skip any step that needs another operation."
+    )
+    targets = {record.observation.target for record in cited}
+    target = next(iter(targets)) if len(targets) == 1 else target_id
+    observed = item.observed
+    signals = ", ".join(item.signals[:4]) or "capability words"
+    cases = tuple(
+        VariationCase(
+            id="VAR-" + hashlib.sha256(f"{rule.id}|{text}".encode()).hexdigest()[:20],
+            kind="metamorphic",
+            comparison=text,
+        )
+        for text in rule.variations[:6]
+        if not (read_only and mutates(text))
+    )
+    return InvestigationCandidate(
+        id=_identifier("domain", rule.id, (), (target or "",)),
+        source="domain",
+        target_id=target,
+        state="ready" if observed else "conditional",
+        objective=rule.title,
+        observation_ids=tuple(sorted(record.id for record in cited)),
+        pattern_ids=(rule.id,),
+        invariant_family=f"domain_{rule.kind}",
+        deduplication_context=f"domain:{rule.id}",
+        failure_mechanism=rule.mechanism,
+        applicability_rationale=(
+            f"{item.domain.label} / {item.capability.label} ({rule.id}, {rule.kind}); "
+            f"observed words: {signals}. Observed: {facts(cited)}."
+            + (
+                f" {item.elsewhere} more matching observation(s) on other surfaces."
+                if item.elsewhere
+                else ""
+            )
+        ),
+        prerequisites=(guard,)
+        if observed
+        else (guard, "Confirm the cited facts by observing them before execution."),
+        procedure=(
+            f"Start from the observed facts: {facts(cited)}.",
+            *steps,
+            f"Open question: {rule.unknown}",
+        ),
+        variations=VariationPlan(
+            cases=cases,
+            omitted=(),
+            assumptions=("Variations are typical for this domain, not requirements.",),
+            pairwise_bounded=False,
+        ),
+        expected_relationship=rule.unknown,
+        oracle=rule.oracle,
+        oracle_provenance="domain_knowledge",
+        oracle_uncertainty=(
+            f"{rule.unknown} Domain knowledge describes common practice, not this "
+            "product's requirement; a difference is a question unless a stated "
+            "requirement or two of the product's own surfaces disagree."
+        ),
+        effort="medium"
+        if rule.affinity == "read"
+        else "high"
+        if rule.risk == "critical"
+        else "medium",
+        expected_evidence=(
+            "Cited observation IDs",
+            "Values or states on every compared surface",
+            "Sanitized evidence handle for each execution",
+        ),
+        authorization_constraints=(
+            "Follow the session charter and target exclusions.",
+            *rule.safety,
+            "Use synthetic or otherwise authorized data; stop where an operation is not authorized.",
+        ),
+        score=_DOMAIN_SCORE[rule.risk] - (0 if observed else 20),
+        ranking_signals=(
+            f"domain knowledge {rule.id} grounded in {len(cited)} observation(s)",
+            "domain rule is a hypothesis, not a product requirement",
+        ),
+        risk=rule.risk,
     )
 
 
@@ -765,6 +921,7 @@ class HypothesisPlanner:
         session_revision: int | None = None,
         budget: int | None = None,
         exclude_candidate_ids: frozenset[str] = frozenset(),
+        domain_matches: tuple[DomainMatch, ...] = (),
     ) -> HypothesisPlan:
         """Generate a bounded, deterministic merged plan without executing actions."""
         cap = min(
@@ -790,11 +947,15 @@ class HypothesisPlanner:
         candidates.extend(
             _invariant_candidate(item, observations, considered_relationships)
             for item in invariant_evaluation.candidates
-            # A generic restatement adds nothing once a contradiction covers it.
+            # A generic restatement adds nothing once a contradiction covers the
+            # pair it would compare (it may cite extra records it never contrasts).
             if not (
                 item.family in _RESTATEMENTS
-                and any(set(item.observation_ids) <= ids for ids in covered)
+                and any(len(set(item.observation_ids) & ids) >= 2 for ids in covered)
             )
+        )
+        candidates.extend(
+            _domain_candidates(domain_matches, observations, query.target_id or None)
         )
         scope_omitted = []
         observation_candidates = []
@@ -1221,6 +1382,39 @@ class HypothesisPlanner:
         )
 
 
+def session_domains(
+    planner: HypothesisPlanner, snapshot: ObservationSnapshot
+) -> tuple[DomainMatch, ...]:
+    """Declared and inferred domains for one session snapshot."""
+    retrieval = getattr(getattr(planner, "catalog", None), "retrieval", None)
+    domains = getattr(getattr(retrieval, "catalog", None), "domains", ())
+    if not domains:
+        return ()
+    matches, _ = classify_snapshot(snapshot, domains)
+    return matches
+
+
+def classify_snapshot(
+    snapshot: ObservationSnapshot, domains: tuple[Domain, ...]
+) -> tuple[tuple[DomainMatch, ...], tuple[str, ...]]:
+    notes = [
+        " ".join(
+            part
+            for part in (record.observation.subject, record.observation.detail)
+            if part
+        )
+        for record in snapshot.observations
+    ]
+    texts = [
+        snapshot.charter,
+        snapshot.context_summary or "",
+        *(target.label for target in snapshot.scope.targets),
+        *(observation_text(record) for record in snapshot.observations),
+    ]
+    declared = declared_in((snapshot.context_summary or "", *notes))
+    return classify(texts, declared, domains)
+
+
 class SessionObservationReader(Protocol):
     def observation_snapshot(self, session_id: str) -> ObservationSnapshot: ...
 
@@ -1378,6 +1572,7 @@ def generate_session_hypotheses(
         "unknown": "unknown",
         "excluded": "out_of_scope",
     }
+    matches = session_domains(planner, snapshot)
     plans: list[HypothesisPlan] = []
     evidence_by_target: list[CapabilityEvidence] = []
     for target in permitted_targets:
@@ -1545,6 +1740,7 @@ def generate_session_hypotheses(
                 session_revision=snapshot.session_revision,
                 budget=budget,
                 exclude_candidate_ids=exclude_candidate_ids,
+                domain_matches=matches,
             )
         )
     if not plans:
@@ -1556,6 +1752,7 @@ def generate_session_hypotheses(
             session_revision=snapshot.session_revision,
             budget=budget,
             exclude_candidate_ids=exclude_candidate_ids,
+            domain_matches=matches,
         )
     if len(plans) == 1:
         return plans[0]

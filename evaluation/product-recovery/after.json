@@ -1,0 +1,995 @@
+{
+ "journeys": [
+  {
+   "id": "ecommerce-s4-replay",
+   "held_out": false,
+   "start_notes": [
+    "Own terms kept (no catalog match, exact grants): api.",
+    "Veto 'refund_in_production' kept as written and enforced as given.",
+    "Veto 'real_payment' kept as written and enforced as given."
+   ],
+   "start_used_fallback": false,
+   "excluded_operations": [
+    "delete",
+    "refund_in_production"
+   ],
+   "excluded_conditions": [
+    "real_payment"
+   ],
+   "batches": [
+    {
+     "saved": {
+      "observations": 3,
+      "unchanged": 0,
+      "relations": 1,
+      "ids": {
+       "list17": "OBS-81318f5c7981672dc5ac6725",
+       "detail17": "OBS-ee33355f1c108f3e4926cacb",
+       "cart": "OBS-f62d15d441c69ee07a8f2537"
+      },
+      "skipped": []
+     },
+     "context": {
+      "domains": [
+       "ecommerce (declared: cart, coupon, order)",
+       "universal"
+      ],
+      "purpose": "Sell products online - catalog, cart, checkout, payment, fulfillment and returns.",
+      "seen": [
+       "Cart and order pricing",
+       "Orders, cancellations and returns",
+       "Lists, counters and totals",
+       "Import, export and API access"
+      ],
+      "unknown": [
+       "Are discounts applied before or after tax and shipping?",
+       "Which coupons can be combined and what are their eligibility rules (minimum amount, category, first order)?",
+       "How is rounding done (per line or per order)?"
+      ],
+      "discover": [
+       "If it offers catalog, prices and stock, observe it: Customers see buyable products at the price they will pay.",
+       "If it offers checkout and payment, observe it: One confirmed checkout creates exactly one correct order and charge."
+      ]
+     },
+     "deferred": {},
+     "candidates": [
+      {
+       "title": "Investigate why GET /orders list shows order 17 total 100.00 and GET /orders/17 shows total 90.00 with…",
+       "area": "api/read",
+       "ready": true,
+       "oracle": "observed_relationship"
+      },
+      {
+       "title": "The order total may not reconcile with its lines, discounts, taxes and shipping.",
+       "area": "api/read",
+       "ready": true,
+       "oracle": "domain_knowledge"
+      },
+      {
+       "title": "A counter, total or report may disagree with the items it summarizes under the same filters.",
+       "area": "api/read",
+       "ready": true,
+       "oracle": "domain_knowledge"
+      }
+     ]
+    },
+    {
+     "saved": {
+      "observations": 1,
+      "unchanged": 0,
+      "relations": 1,
+      "ids": {
+       "invoice17": "OBS-afb37cff5a26521014916b00"
+      },
+      "skipped": []
+     },
+     "context": null,
+     "deferred": {},
+     "candidates": [
+      {
+       "title": "Investigate why GET /orders/17/invoice shows total 100.00 and GET /orders/17 shows total 90.00 with…",
+       "area": "api/read",
+       "ready": true,
+       "oracle": "observed_relationship"
+      },
+      {
+       "title": "The order total may not reconcile with its lines, discounts, taxes and shipping.",
+       "area": "api/read",
+       "ready": true,
+       "oracle": "domain_knowledge"
+      },
+      {
+       "title": "Investigate why GET /orders list shows order 17 total 100.00 and GET /orders/17 shows total 90.00 with…",
+       "area": "api/read",
+       "ready": true,
+       "oracle": "observed_relationship"
+      },
+      {
+       "title": "A counter, total or report may disagree with the items it summarizes under the same filters.",
+       "area": "api/read",
+       "ready": true,
+       "oracle": "domain_knowledge"
+      }
+     ]
+    }
+   ],
+   "recorded": [
+    {
+     "asked": "blocked",
+     "ok": true,
+     "reported": [
+      "blocked"
+     ],
+     "evidence": [
+      "unverified"
+     ],
+     "detail_variations": []
+    },
+    {
+     "asked": "passed",
+     "ok": true,
+     "reported": [
+      "passed"
+     ],
+     "evidence": [
+      "unverified"
+     ],
+     "detail_variations": [
+      "VAR-afa42f7a4587d4314e74: metamorphic - fractional prices"
+     ]
+    }
+   ],
+   "after_pass": [
+    "Investigate why GET /orders list shows order 17 total 100.00 and GET /orders/17 shows total 90.00 with…",
+    "A counter, total or report may disagree with the items it summarizes under the same filters."
+   ],
+   "finish": {
+    "status": "completed_with_gaps",
+    "investigations": {
+     "blocked": 1,
+     "passed": 1
+    },
+    "evidence": {
+     "associated": 0,
+     "unverified": 2,
+     "missing": 0
+    },
+    "explored": {
+     "observations": 4,
+     "relations": 2,
+     "offered": 4,
+     "offers_investigated": 2
+    }
+   },
+   "calls": [
+    {
+     "label": "start",
+     "tool": "start_exploration",
+     "ok": true,
+     "request_bytes": 397,
+     "response_bytes": 702,
+     "error": null
+    },
+    {
+     "label": "explore-0",
+     "tool": "explore_next",
+     "ok": true,
+     "request_bytes": 557,
+     "response_bytes": 2155,
+     "error": null
+    },
+    {
+     "label": "explore-1",
+     "tool": "explore_next",
+     "ok": true,
+     "request_bytes": 297,
+     "response_bytes": 1702,
+     "error": null
+    },
+    {
+     "label": "detail-0",
+     "tool": "explore_next",
+     "ok": true,
+     "request_bytes": 93,
+     "response_bytes": 1974,
+     "error": null
+    },
+    {
+     "label": "record-0",
+     "tool": "record_outcomes",
+     "ok": true,
+     "request_bytes": 326,
+     "response_bytes": 183,
+     "error": null
+    },
+    {
+     "label": "detail-1",
+     "tool": "explore_next",
+     "ok": true,
+     "request_bytes": 93,
+     "response_bytes": 1793,
+     "error": null
+    },
+    {
+     "label": "record-1",
+     "tool": "record_outcomes",
+     "ok": true,
+     "request_bytes": 298,
+     "response_bytes": 183,
+     "error": null
+    },
+    {
+     "label": "after-pass",
+     "tool": "explore_next",
+     "ok": true,
+     "request_bytes": 63,
+     "response_bytes": 804,
+     "error": null
+    },
+    {
+     "label": "resume",
+     "tool": "start_exploration",
+     "ok": true,
+     "request_bytes": 53,
+     "response_bytes": 531,
+     "error": null
+    },
+    {
+     "label": "finish",
+     "tool": "finish_exploration",
+     "ok": true,
+     "request_bytes": 79,
+     "response_bytes": 937,
+     "error": null
+    }
+   ]
+  },
+  {
+   "id": "helpdesk-sla",
+   "held_out": false,
+   "start_notes": [
+    "Own terms kept (no catalog match, exact grants): ticket_list, ticket_form, assign, escalate.",
+    "Veto 'email_customers' kept as written and enforced as given."
+   ],
+   "start_used_fallback": false,
+   "excluded_operations": [
+    "email_customers"
+   ],
+   "excluded_conditions": [],
+   "batches": [
+    {
+     "saved": {
+      "observations": 3,
+      "unchanged": 0,
+      "relations": 1,
+      "ids": {
+       "queue": "OBS-18c9e1a45bccc38661111e8b",
+       "assigned": "OBS-da05d52b45bf02daafd2defc",
+       "reopen": "OBS-681e15007773dfbfe6473dd8"
+      },
+      "skipped": []
+     },
+     "context": {
+      "domains": [
+       "helpdesk (declared: ticket, sla, queue)",
+       "universal"
+      ],
+      "purpose": "Receive, route, answer and resolve customer or employee requests within agreed service levels.",
+      "seen": [
+       "Ticket lifecycle",
+       "Routing and assignment",
+       "SLA timers and escalation",
+       "Queues, merges and reports",
+       "Records that are created, edited and read back"
+      ],
+      "unknown": [
+       "Which statuses exist and which are terminal?",
+       "Can a requester reply to a closed ticket, and what happens then?",
+       "What routing rules exist (category, priority, language, round robin)?"
+      ],
+      "discover": [
+       "If it offers public replies and internal notes, observe it: Customers see answers meant for them and never internal notes."
+      ]
+     },
+     "deferred": {
+      "unanchored": 1
+     },
+     "candidates": [
+      {
+       "title": "Investigate why Ticket T-1001 priority high shows SLA due in… and Ticket T-1001 detail shows SLA due in…",
+       "area": "ticket_form/assign",
+       "ready": true,
+       "oracle": "observed_relationship"
+      },
+      {
+       "title": "A reply or action on a resolved or closed ticket may not reopen it (or create a follow-up) as the…",
+       "area": "ticket_form/assign",
+       "ready": true,
+       "oracle": "domain_knowledge"
+      },
+      {
+       "title": "The SLA due time may not pause, resume or recompute as stated when status or priority changes.",
+       "area": "ticket_form/assign",
+       "ready": true,
+       "oracle": "domain_knowledge"
+      },
+      {
+       "title": "A saved change may not reach every surface that shows the same record (list, detail, export or API).",
+       "area": "ticket_form/assign",
+       "ready": true,
+       "oracle": "domain_knowledge"
+      },
+      {
+       "title": "Reassignment or a group change may leave the ticket with an owner who cannot see or handle it.",
+       "area": "ticket_form/assign",
+       "ready": true,
+       "oracle": "domain_knowledge"
+      }
+     ]
+    }
+   ],
+   "recorded": [
+    {
+     "asked": "passed",
+     "ok": true,
+     "reported": [
+      "passed"
+     ],
+     "evidence": [
+      "unverified"
+     ],
+     "detail_variations": []
+    }
+   ],
+   "after_pass": [
+    "A reply or action on a resolved or closed ticket may not reopen it (or create a follow-up) as the…",
+    "The SLA due time may not pause, resume or recompute as stated when status or priority changes.",
+    "A saved change may not reach every surface that shows the same record (list, detail, export or API).",
+    "Reassignment or a group change may leave the ticket with an owner who cannot see or handle it."
+   ],
+   "finish": {
+    "status": "completed_with_gaps",
+    "investigations": {
+     "passed": 1
+    },
+    "evidence": {
+     "associated": 0,
+     "unverified": 1,
+     "missing": 0
+    },
+    "explored": {
+     "observations": 3,
+     "relations": 1,
+     "offered": 5,
+     "offers_investigated": 1
+    }
+   },
+   "calls": [
+    {
+     "label": "start",
+     "tool": "start_exploration",
+     "ok": true,
+     "request_bytes": 381,
+     "response_bytes": 665,
+     "error": null
+    },
+    {
+     "label": "explore-0",
+     "tool": "explore_next",
+     "ok": true,
+     "request_bytes": 637,
+     "response_bytes": 2758,
+     "error": null
+    },
+    {
+     "label": "detail-0",
+     "tool": "explore_next",
+     "ok": true,
+     "request_bytes": 93,
+     "response_bytes": 2035,
+     "error": null
+    },
+    {
+     "label": "record-0",
+     "tool": "record_outcomes",
+     "ok": true,
+     "request_bytes": 294,
+     "response_bytes": 182,
+     "error": null
+    },
+    {
+     "label": "after-pass",
+     "tool": "explore_next",
+     "ok": true,
+     "request_bytes": 63,
+     "response_bytes": 1464,
+     "error": null
+    },
+    {
+     "label": "resume",
+     "tool": "start_exploration",
+     "ok": true,
+     "request_bytes": 53,
+     "response_bytes": 520,
+     "error": null
+    },
+    {
+     "label": "finish",
+     "tool": "finish_exploration",
+     "ok": true,
+     "request_bytes": 79,
+     "response_bytes": 836,
+     "error": null
+    }
+   ]
+  },
+  {
+   "id": "network-policy-defensive",
+   "held_out": false,
+   "start_notes": [
+    "Own terms kept (no catalog match, exact grants): rule_editor, configure, apply, audit_log.",
+    "Veto 'scan_external_hosts' kept as written and enforced as given."
+   ],
+   "start_used_fallback": false,
+   "excluded_operations": [
+    "scan_external_hosts"
+   ],
+   "excluded_conditions": [],
+   "batches": [
+    {
+     "saved": {
+      "observations": 2,
+      "unchanged": 0,
+      "relations": 1,
+      "ids": {
+       "rule": "OBS-0d2ca011609e382aae6f5739",
+       "log": "OBS-a9b9b681171750a2c8e9e91b"
+      },
+      "skipped": []
+     },
+     "context": {
+      "domains": [
+       "network (declared: port)",
+       "cybersecurity (declared: firewall, policy, rule)",
+       "universal"
+      ],
+      "purpose": "Configure, persist and observe network devices and services (interfaces, VLANs, routes, DHCP, DNS, monitoring).",
+      "seen": [
+       "Configuration dependencies",
+       "Applied, saved and restored configuration",
+       "Policy rules and precedence",
+       "Audit trail and logs",
+       "Records that are created, edited and read back"
+      ],
+      "unknown": [
+       "Which objects reference others (ports to VLANs, routes to interfaces, devices to templates)?",
+       "What does the application do when a referenced object is removed or renamed?",
+       "Is there a difference between applying a change and saving it permanently?"
+      ],
+      "discover": [
+       "If it offers interfaces and addressing, observe it: Addresses and interfaces are valid, unique and do what the configuration says.",
+       "If it offers monitoring and status, observe it: Operators see the real state of the network in time to act."
+      ]
+     },
+     "deferred": {},
+     "candidates": [
+      {
+       "title": "Check whether Rule R-12 deny 10.0.0.5 port 22 saved and sh… and Simulated traffic log shows 10.0.0.5…",
+       "area": "audit_log/read",
+       "ready": true,
+       "oracle": "observed_relationship"
+      },
+      {
+       "title": "A saved change may not reach every surface that shows the same record (list, detail, export or API).",
+       "area": "rule_editor/apply",
+       "ready": true,
+       "oracle": "domain_knowledge"
+      },
+      {
+       "title": "Removing or renaming an object still referenced elsewhere (a VLAN used by ports, an interface used by…",
+       "area": "rule_editor/apply",
+       "ready": true,
+       "oracle": "domain_knowledge"
+      },
+      {
+       "title": "A rule may be shadowed by an earlier, broader rule, so the configured intent never takes effect.",
+       "area": "audit_log/read",
+       "ready": true,
+       "oracle": "domain_knowledge"
+      },
+      {
+       "title": "The configuration shown in the interface may differ from the applied or persisted configuration (after…",
+       "area": "rule_editor/apply",
+       "ready": true,
+       "oracle": "domain_knowledge"
+      }
+     ]
+    }
+   ],
+   "recorded": [
+    {
+     "asked": "suspected_defect",
+     "ok": true,
+     "reported": [
+      "suspected_defect"
+     ],
+     "evidence": [
+      "unverified"
+     ],
+     "detail_variations": [
+      "VAR-471c76fa4d5d8ff508a0: state_dependent - Repeat the same supported operation from each observed state.",
+      "VAR-5b787528ae8584efbc99: state_dependent - Repeat the same supported operation from each observed state."
+     ]
+    }
+   ],
+   "finish": {
+    "status": "completed_with_gaps",
+    "investigations": {
+     "suspected_defect": 1
+    },
+    "evidence": {
+     "associated": 0,
+     "unverified": 1,
+     "missing": 0
+    },
+    "explored": {
+     "observations": 2,
+     "relations": 1,
+     "offered": 6,
+     "offers_investigated": 1
+    }
+   },
+   "calls": [
+    {
+     "label": "start",
+     "tool": "start_exploration",
+     "ok": true,
+     "request_bytes": 435,
+     "response_bytes": 684,
+     "error": null
+    },
+    {
+     "label": "explore-0",
+     "tool": "explore_next",
+     "ok": true,
+     "request_bytes": 507,
+     "response_bytes": 2973,
+     "error": null
+    },
+    {
+     "label": "detail-0",
+     "tool": "explore_next",
+     "ok": true,
+     "request_bytes": 93,
+     "response_bytes": 1740,
+     "error": null
+    },
+    {
+     "label": "record-0",
+     "tool": "record_outcomes",
+     "ok": true,
+     "request_bytes": 340,
+     "response_bytes": 500,
+     "error": null
+    },
+    {
+     "label": "resume",
+     "tool": "start_exploration",
+     "ok": true,
+     "request_bytes": 53,
+     "response_bytes": 537,
+     "error": null
+    },
+    {
+     "label": "finish",
+     "tool": "finish_exploration",
+     "ok": true,
+     "request_bytes": 79,
+     "response_bytes": 893,
+     "error": null
+    }
+   ]
+  },
+  {
+   "id": "library-held-out",
+   "held_out": true,
+   "start_notes": [
+    "Own terms kept (no catalog match, exact grants): loan_list, loan_form, renew.",
+    "Veto 'notify_members' kept as written and enforced as given.",
+    "Domains without catalog knowledge (kept; universal heuristics apply): library lending."
+   ],
+   "start_used_fallback": false,
+   "excluded_operations": [
+    "notify_members"
+   ],
+   "excluded_conditions": [],
+   "batches": [
+    {
+     "saved": {
+      "observations": 2,
+      "unchanged": 0,
+      "relations": 1,
+      "ids": {
+       "member": "OBS-8bfc26a6853a7740ad7e6991",
+       "overdue": "OBS-d44f8d44f9a1817e0e53ee0b"
+      },
+      "skipped": []
+     },
+     "context": {
+      "domains": [
+       "universal"
+      ],
+      "unrecognized": [
+       "library lending"
+      ],
+      "seen": [
+       "Records that are created, edited and read back",
+       "Lists, counters and totals",
+       "Dates, deadlines and time zones"
+      ],
+      "unknown": [
+       "Which other screens, exports or API responses show the same record?",
+       "Can two users or two tabs edit the same record?",
+       "Is there a counter, badge or report that summarizes the same list?"
+      ]
+     },
+     "deferred": {
+      "unanchored": 2
+     },
+     "candidates": [
+      {
+       "title": "Check whether Loan L-7 due date 2030-03-01 shown on the me… and Overdue list after the simulated clock…",
+       "area": "loan_form/read",
+       "ready": true,
+       "oracle": "observed_relationship"
+      },
+      {
+       "title": "A counter, total or report may disagree with the items it summarizes under the same filters.",
+       "area": "loan_form/read",
+       "ready": true,
+       "oracle": "domain_knowledge"
+      }
+     ]
+    }
+   ],
+   "recorded": [
+    {
+     "asked": "inconclusive",
+     "ok": true,
+     "reported": [
+      "inconclusive"
+     ],
+     "evidence": [
+      "unverified"
+     ],
+     "detail_variations": [
+      "VAR-f22a144ec3c3282f8dc9: metamorphic - Compare outputs before and after a controlled, supported transformation related to shared_data…"
+     ]
+    }
+   ],
+   "finish": {
+    "status": "completed_with_gaps",
+    "investigations": {
+     "inconclusive": 1
+    },
+    "evidence": {
+     "associated": 0,
+     "unverified": 1,
+     "missing": 0
+    },
+    "explored": {
+     "observations": 2,
+     "relations": 1,
+     "offered": 2,
+     "offers_investigated": 1
+    }
+   },
+   "calls": [
+    {
+     "label": "start",
+     "tool": "start_exploration",
+     "ok": true,
+     "request_bytes": 355,
+     "response_bytes": 714,
+     "error": null
+    },
+    {
+     "label": "explore-0",
+     "tool": "explore_next",
+     "ok": true,
+     "request_bytes": 463,
+     "response_bytes": 1359,
+     "error": null
+    },
+    {
+     "label": "detail-0",
+     "tool": "explore_next",
+     "ok": true,
+     "request_bytes": 93,
+     "response_bytes": 1597,
+     "error": null
+    },
+    {
+     "label": "record-0",
+     "tool": "record_outcomes",
+     "ok": true,
+     "request_bytes": 310,
+     "response_bytes": 188,
+     "error": null
+    },
+    {
+     "label": "resume",
+     "tool": "start_exploration",
+     "ok": true,
+     "request_bytes": 53,
+     "response_bytes": 496,
+     "error": null
+    },
+    {
+     "label": "finish",
+     "tool": "finish_exploration",
+     "ok": true,
+     "request_bytes": 79,
+     "response_bytes": 851,
+     "error": null
+    }
+   ]
+  },
+  {
+   "id": "clinic-held-out",
+   "held_out": true,
+   "start_notes": [
+    "Own terms kept (no catalog match, exact grants): calendar.",
+    "Veto 'real_patient_data' kept as written and enforced as given.",
+    "Domains without catalog knowledge (kept; universal heuristics apply): healthcare."
+   ],
+   "start_used_fallback": false,
+   "excluded_operations": [],
+   "excluded_conditions": [
+    "real_patient_data"
+   ],
+   "batches": [
+    {
+     "saved": {
+      "observations": 2,
+      "unchanged": 0,
+      "relations": 1,
+      "ids": {
+       "booked": "OBS-459931ef18caed9a105f5f16",
+       "second": "OBS-31094905cb905773f25dcd89"
+      },
+      "skipped": []
+     },
+     "context": {
+      "domains": [
+       "universal"
+      ],
+      "unrecognized": [
+       "healthcare"
+      ],
+      "seen": [
+       "Records that are created, edited and read back"
+      ],
+      "unknown": [
+       "Which other screens, exports or API responses show the same record?",
+       "Can two users or two tabs edit the same record?"
+      ]
+     },
+     "deferred": {
+      "more": 2
+     },
+     "candidates": [
+      {
+       "title": "Check reversibility for Second synthetic booking for 09:00 also succeeded, Slot 09:00 with Dr. Example…",
+       "area": "calendar/create",
+       "ready": true,
+       "oracle": "observed_relationship"
+      },
+      {
+       "title": "Check whether Second synthetic booking for 09:00 also succ… and Slot 09:00 with Dr. Example shows…",
+       "area": "calendar/create",
+       "ready": true,
+       "oracle": "observed_relationship"
+      },
+      {
+       "title": "Check operation ordering for Second synthetic booking for 09:00 also succeeded, Slot 09:00 with Dr.…",
+       "area": "calendar/create",
+       "ready": true,
+       "oracle": "observed_relationship"
+      },
+      {
+       "title": "A saved change may not reach every surface that shows the same record (list, detail, export or API).",
+       "area": "calendar/create",
+       "ready": true,
+       "oracle": "domain_knowledge"
+      },
+      {
+       "title": "Check equivalent operation consistency for Second synthetic booking for 09:00 also succeeded, Slot…",
+       "area": "calendar/create",
+       "ready": true,
+       "oracle": "observed_relationship"
+      }
+     ]
+    }
+   ],
+   "recorded": [
+    {
+     "asked": "suspected_defect",
+     "ok": true,
+     "reported": [
+      "suspected_defect"
+     ],
+     "evidence": [
+      "unverified"
+     ],
+     "detail_variations": [
+      "VAR-29445dbdec6b199d308e: state_dependent - Repeat the same supported operation from each observed state."
+     ]
+    }
+   ],
+   "finish": {
+    "status": "completed_with_gaps",
+    "investigations": {
+     "suspected_defect": 1
+    },
+    "evidence": {
+     "associated": 0,
+     "unverified": 1,
+     "missing": 0
+    },
+    "explored": {
+     "observations": 2,
+     "relations": 1,
+     "offered": 6,
+     "offers_investigated": 1
+    }
+   },
+   "calls": [
+    {
+     "label": "start",
+     "tool": "start_exploration",
+     "ok": true,
+     "request_bytes": 267,
+     "response_bytes": 675,
+     "error": null
+    },
+    {
+     "label": "explore-0",
+     "tool": "explore_next",
+     "ok": true,
+     "request_bytes": 454,
+     "response_bytes": 2326,
+     "error": null
+    },
+    {
+     "label": "detail-0",
+     "tool": "explore_next",
+     "ok": true,
+     "request_bytes": 93,
+     "response_bytes": 1539,
+     "error": null
+    },
+    {
+     "label": "record-0",
+     "tool": "record_outcomes",
+     "ok": true,
+     "request_bytes": 340,
+     "response_bytes": 493,
+     "error": null
+    },
+    {
+     "label": "resume",
+     "tool": "start_exploration",
+     "ok": true,
+     "request_bytes": 53,
+     "response_bytes": 478,
+     "error": null
+    },
+    {
+     "label": "finish",
+     "tool": "finish_exploration",
+     "ok": true,
+     "request_bytes": 79,
+     "response_bytes": 828,
+     "error": null
+    }
+   ]
+  }
+ ],
+ "restrictions": [
+  {
+   "id": "grant-equals-veto",
+   "expected": "rejected",
+   "observed": "rejected",
+   "error": {
+    "error": "authorization_conflict",
+    "class": "authorization",
+    "requires_operator": null
+   },
+   "vetoes": []
+  },
+  {
+   "id": "grant-contains-own-veto",
+   "expected": "rejected",
+   "observed": "rejected",
+   "error": {
+    "error": "authorization_conflict",
+    "class": "authorization",
+    "requires_operator": null
+   },
+   "vetoes": []
+  },
+  {
+   "id": "own-veto-kept",
+   "expected": "accepted_with_veto",
+   "observed": "accepted_with_veto",
+   "error": null,
+   "vetoes": [
+    "wipe_archives"
+   ]
+  },
+  {
+   "id": "excluded-target-in-plan",
+   "expected": "rejected",
+   "observed": "rejected",
+   "error": {
+    "error": "authorization_conflict",
+    "class": "authorization",
+    "requires_operator": null
+   },
+   "vetoes": []
+  }
+ ],
+ "summary": {
+  "ecommerce-s4-replay": {
+   "completed": true,
+   "calls": 10,
+   "rejected": 0,
+   "operator_escalations": 0,
+   "bytes": 13220,
+   "domain_candidates_last": 2,
+   "restatements_last": 0,
+   "candidates_seen": 7
+  },
+  "helpdesk-sla": {
+   "completed": true,
+   "calls": 7,
+   "rejected": 0,
+   "operator_escalations": 0,
+   "bytes": 10060,
+   "domain_candidates_last": 4,
+   "restatements_last": 0,
+   "candidates_seen": 5
+  },
+  "network-policy-defensive": {
+   "completed": true,
+   "calls": 6,
+   "rejected": 0,
+   "operator_escalations": 0,
+   "bytes": 8834,
+   "domain_candidates_last": 4,
+   "restatements_last": 0,
+   "candidates_seen": 5
+  },
+  "library-held-out": {
+   "completed": true,
+   "calls": 6,
+   "rejected": 0,
+   "operator_escalations": 0,
+   "bytes": 6558,
+   "domain_candidates_last": 1,
+   "restatements_last": 0,
+   "candidates_seen": 2
+  },
+  "clinic-held-out": {
+   "completed": true,
+   "calls": 6,
+   "rejected": 0,
+   "operator_escalations": 0,
+   "bytes": 7625,
+   "domain_candidates_last": 1,
+   "restatements_last": 1,
+   "candidates_seen": 5
+  }
+ }
+}

@@ -1,0 +1,144 @@
+id: cybersecurity
+label: Defensive security management
+schema_version: "1.0"
+knowledge_version: 1.0.0
+status: active
+review_status: needs_human_review
+purpose: Define and enforce protective policies, record what happened and surface threats to defenders (firewall and policy managers, SIEM, vulnerability and alert consoles).
+signals: [firewall, policy, policies, rule, rules, acl, allow, deny, block, siem, alert, alerts, incident, vulnerability, cve, audit, log, logs, threat, ids, ips, waf, quarantine, regra, regras, politica, bloquear, permitir, vulnerabilidade, auditoria, ameaca]
+aliases: [security, cyber, defensive_security, seguranca, siem, firewall_management]
+related: [network, identity]
+capabilities:
+  - id: policy_rules
+    label: Policy rules and precedence
+    value: The effective policy is exactly what administrators configured and reviewed.
+    signals: [rule, rules, policy, policies, acl, allow, deny, block, permit, order, priority, precedence, object, group, regra, regras, politica, prioridade, ordem, objeto, grupo]
+    discover:
+      - How is rule order decided (first match, priority number, most specific)?
+      - What happens to traffic or requests that match no rule (implicit deny or allow)?
+      - Does the application offer a simulator, policy test or hit counter to verify a rule without real traffic?
+    rules:
+      - id: SEC-001
+        kind: invariant
+        title: A rule may be shadowed by an earlier, broader rule, so the configured intent never takes effect.
+        mechanism: Precedence is computed differently from how the list is displayed, or reordering is not persisted.
+        procedure:
+          - In a fictional policy, record the displayed order of two overlapping rules (broad allow, specific deny or the reverse).
+          - Use only the application's own policy simulator, lookup or test tool, if authorized, to evaluate a synthetic flow or request matching both.
+          - Reorder only if authorized and repeat; compare with the displayed order and any shadowing warning.
+        oracle: The evaluated decision follows the documented precedence and the displayed order; shadowed rules are flagged if the product promises it.
+        unknown: Requirement unknown for precedence semantics unless documented.
+        risk: critical
+        affinity: any
+        variations: [rules with equal priority, disabled rule between them, rule using an object group]
+        safety: [Never generate traffic against real systems; use the product's simulator or fictional fixtures only.]
+      - id: SEC-002
+        kind: dependency
+        title: Changing a shared object (address group, service, user group) may not propagate to every rule that uses it.
+        mechanism: Rules copy object members at creation instead of referencing them, or caches are not invalidated.
+        procedure:
+          - Identify, in fictional data, an object used by several rules and how the application shows the usage.
+          - Apply an authorized change to the object.
+          - Compare each referencing rule's effective members (rule detail, export, simulator).
+        oracle: Every referencing rule reflects the change, or the application lists the rules that did not.
+        unknown: Requirement unknown whether rules reference or copy objects.
+        risk: high
+        affinity: change
+        signals: [object, group, alias, address group, service group, objeto, grupo]
+      - id: SEC-003
+        kind: state
+        title: A policy shown as saved may not be the policy deployed (pending commit, partial deployment, rollback).
+        mechanism: Save, commit and deploy are separate steps whose states are not surfaced consistently.
+        procedure:
+          - After an authorized change, record the status labels (saved, pending, deployed) on the policy list, detail and deployment page.
+          - Compare with the deployed version identifier or the simulator, if available.
+        oracle: The application never presents an undeployed change as active.
+        unknown: Requirement unknown for the deployment model.
+        risk: critical
+        affinity: change
+        signals: [deploy, deployed, commit, pending, push, publish, install, implantar, publicar, pendente]
+        safety: [Fictional lab instance only.]
+  - id: audit_logging
+    label: Audit trail and logs
+    value: Every security-relevant change and event can be reconstructed later.
+    signals: [audit, log, logs, history, event, events, trail, actor, timestamp, export, retention, auditoria, historico, evento, registro, retencao]
+    discover:
+      - Which actions produce audit entries (create, edit, reorder, disable, login)?
+      - Do entries show actor, time, before and after values?
+    rules:
+      - id: SEC-004
+        kind: invariant
+        title: Some configuration changes may leave no audit entry, or an entry without actor, time or before/after values.
+        mechanism: Audit hooks exist on the main editor but not on bulk, import, reorder or API paths.
+        procedure:
+          - Perform one authorized change through each available path (form, bulk, reorder, API) on fictional data.
+          - Look for the matching audit entries and record their fields.
+        oracle: Each change produces one complete, attributable entry.
+        unknown: Requirement unknown for which fields the audit must hold.
+        risk: high
+        affinity: change
+        variations: [change through API, bulk enable or disable, import of a policy file]
+      - id: SEC-005
+        kind: invariant
+        title: Log search, export and dashboard counts may disagree for the same time range and filters (time zone, truncation, retention).
+        mechanism: Each consumer applies a different time zone, page limit or retention cut.
+        procedure:
+          - Record the counts of fictional events for one time range on the dashboard, search and export.
+          - Reconcile event identifiers at the range boundaries.
+        oracle: The same range and filters yield the same events, or the truncation is stated.
+        unknown: Requirement unknown for the reference time zone.
+        risk: medium
+        affinity: read
+        signals: [search, export, count, dashboard, range, period, busca, exportar, periodo, painel]
+  - id: detection_alerts
+    label: Alerts and incident handling
+    value: Defenders see each real threat once, with the right severity and status.
+    signals: [alert, alerts, incident, severity, triage, acknowledge, suppress, suppression, dedup, duplicate, false positive, case, alerta, incidente, severidade, suprimir, duplicado]
+    states: [new, acknowledged, investigating, resolved, false_positive]
+    discover:
+      - How are duplicate alerts grouped, and for how long are they suppressed?
+      - Does closing an incident close its alerts?
+    rules:
+      - id: SEC-006
+        kind: business_rule
+        title: Suppression or deduplication may hide a new, distinct threat or keep showing a resolved one.
+        mechanism: The grouping key is too broad or too narrow (missing source, rule or asset in the key).
+        procedure:
+          - Using fictional events replayed by the product's own test or import feature, create two events that differ in one key attribute.
+          - Record how they are grouped, suppressed and counted.
+        oracle: Distinct threats stay distinct and repeated ones are grouped as documented.
+        unknown: Requirement unknown for the grouping key.
+        risk: high
+        affinity: any
+        safety: [Only fictional events through features the session authorizes; never attack or scan real systems.]
+      - id: SEC-007
+        kind: state
+        title: Alert and incident statuses may diverge (an incident closed while its alerts stay open, or reopened alerts not reopening the incident).
+        mechanism: Status propagation between linked entities is one-way or asynchronous.
+        procedure:
+          - Link fictional alerts to an incident and change the incident's status through an authorized operation.
+          - Record each linked alert's status on every surface, then change one alert.
+        oracle: Linked statuses follow the documented propagation rule.
+        unknown: Requirement unknown for propagation direction.
+        risk: medium
+        affinity: change
+  - id: vulnerability_assets
+    label: Assets and vulnerabilities
+    value: The inventory and its findings reflect the real exposure.
+    signals: [asset, assets, host, inventory, scan, finding, vulnerability, cve, cvss, patch, remediation, risk score, ativo, inventario, varredura, achado, correcao]
+    discover:
+      - How does a finding become fixed - by a new scan, manual closure or both?
+      - How are duplicates of the same asset merged?
+    rules:
+      - id: SEC-008
+        kind: invariant
+        title: A finding marked as fixed may reappear, or a reappearing finding may keep its old closed status, after a new import or scan.
+        mechanism: Matching between scan results and existing findings uses unstable keys (hostname versus address).
+        procedure:
+          - With fictional scan files imported through an authorized feature, close a finding, then import a scan that contains it again (or not).
+          - Record status, counts and risk scores on the asset, list and report.
+        oracle: Finding lifecycle follows the documented matching rule; counts reconcile across views.
+        unknown: Requirement unknown for asset identity rules.
+        risk: high
+        affinity: change
+        safety: [Use fictional scan files; never scan real hosts.]

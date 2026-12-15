@@ -10,6 +10,8 @@ from __future__ import annotations
 
 import hashlib
 import json
+import logging
+import re
 import sqlite3
 from collections.abc import Callable, Iterator
 from contextlib import contextmanager, nullcontext
@@ -21,10 +23,12 @@ from mcp.server.fastmcp import FastMCP
 from mcp.server.fastmcp.exceptions import ToolError
 from pydantic import Field, ValidationError
 
-from . import recommendation
+from . import recommendation, vocabulary
 from .adaptive_planning import _adapt_candidate
-from .context import ALIASES, slug
+from .context import slug
 from .diagnostics import rejection_class, routine_diagnostic, tool_error_message
+from .domain_intelligence import DECLARED_PREFIX, resolve_domain
+from .domain_intelligence import brief as domain_brief
 from .exploration_workflow import (
     WRITE,
     ObservationInput,
@@ -38,6 +42,7 @@ from .heuristic_engine import HeuristicEngine
 from .hypothesis_planner import (
     HypothesisPlanner,
     InvestigationCandidate,
+    classify_snapshot,
 )
 from .knowledge.models import Taxonomy
 from .response_budget import surface_bytes
@@ -74,6 +79,7 @@ from .routine_contract import (
     SessionRef,
     Short,
     StartResult,
+    Term,
 )
 from .scope_view import page as scope_page
 from .sessions.analysis import budget_for, coverage_for, lifecycle_for, opportunity_id
@@ -125,6 +131,7 @@ from .sessions.store import SessionError
 from .telemetry import TelemetryStore
 from .value_model import is_basic
 
+LOG = logging.getLogger("bugatlas.routine")
 TERMINAL = {"completed", "cancelled"}
 FOLLOW_UP_PREFIX = "Reproduce and validate the suspected behavior: "
 EVIDENCE_NOTE = "Label only; BugAtlas did not open or inspect artifacts."
@@ -286,37 +293,97 @@ def observation_ids(
     }
 
 
+def saved_keys(bundle: SessionExport) -> dict[str, tuple[str, ...]]:
+    """Observation IDs each batch key named in earlier batches (oldest first)."""
+    found: dict[str, list[str]] = {}
+    for record in bundle.observations:
+        saved = SavedObservation.model_validate(record.document)
+        if saved.observation.key:
+            found.setdefault(saved.observation.key, []).append(saved.id)
+    return {key: tuple(ids) for key, ids in found.items()}
+
+
 def relationship_drafts(
-    relations: tuple[Relation, ...], keys: set[str]
-) -> tuple[RelationshipDraft, ...]:
-    result = []
+    relations: tuple[Relation, ...],
+    keys: set[str],
+    earlier: dict[str, tuple[str, ...]] | None = None,
+    known_ids: set[str] | None = None,
+) -> tuple[tuple[RelationshipDraft, ...], tuple[str, ...]]:
+    """Resolve relations; a relation that cannot be resolved is skipped, not fatal.
+
+    References resolve to a key of this batch, to the one saved observation an
+    earlier batch gave that key, or to a saved ``OBS-`` ID. An ambiguous or
+    unknown reference skips only that relation and says how to fix it; the
+    batch's observations are still saved. Relation words are mapped to a stored
+    kind (``equivalent`` → ``equivalent_paths``; unknown words → ``related``)
+    and the agent's own word is kept in the description.
+    """
+    earlier = earlier or {}
+    result: list[RelationshipDraft] = []
+    skipped: list[str] = []
     for index, item in enumerate(relations):
-        unknown = [
-            ref
-            for ref in item.between
-            if not ref.startswith("OBS-") and ref not in keys
-        ]
-        if unknown:
-            raise SessionError(
-                "invalid_relationship_reference",
-                "Relation keys must name observations in this batch; use OBS- IDs for saved ones.",
-                field=f"relations.{index}.between",
-            )
+        batch_keys: list[str] = []
+        ids: list[str] = []
+        problem = None
+        for ref in item.between:
+            if ref.startswith("OBS-"):
+                if known_ids is not None and ref not in known_ids:
+                    problem = f"{ref} is not saved in this session"
+                    break
+                ids.append(ref)
+            elif ref in keys:
+                batch_keys.append(ref)
+            elif len(earlier.get(ref, ())) == 1:
+                ids.append(earlier[ref][0])
+            elif ref in earlier:
+                problem = (
+                    f"key '{ref}' named {len(earlier[ref])} saved observations; "
+                    f"use one ID: {', '.join(earlier[ref][-3:])}"
+                )
+                break
+            else:
+                problem = f"key '{ref}' is unknown; use a key from a batch or an OBS- ID from saved.ids"
+                break
+        if problem is None and len({*batch_keys, *ids}) < 2:
+            problem = "a relation needs two different observations"
+        if problem is not None:
+            skipped.append(f"relations.{index}: {problem}.")
+            continue
+        kind, reinterpreted = vocabulary.relation_kind(item.kind)
+        description = item.text
+        if reinterpreted:
+            label = f"Agent relation '{shorten(item.kind, 40)}'"
+            description = f"{label}: {item.text}" if item.text else label
         result.append(
             RelationshipDraft(
-                kind=item.kind,
-                observation_keys=tuple(
-                    ref for ref in item.between if not ref.startswith("OBS-")
-                ),
-                observation_ids=tuple(
-                    ref for ref in item.between if ref.startswith("OBS-")
-                ),
-                description=item.text,
+                kind=kind,  # type: ignore[arg-type]
+                observation_keys=tuple(dict.fromkeys(batch_keys)),
+                observation_ids=tuple(dict.fromkeys(ids)),
+                description=shorten(description, 500) if description else None,
                 provenance=_SOURCE[item.source],  # type: ignore[arg-type]
                 confidence=item.confidence,
             )
         )
-    return tuple(result)
+    return tuple(result), tuple(skipped)
+
+
+def routine_outcome(item: Investigation) -> str:
+    """One outcome word for an investigation, identical in every routine response."""
+    if item.status == "blocked":
+        return "blocked"
+    if item.status == "finished":
+        return item.outcome
+    return item.status
+
+
+def cited_evidence(item: Investigation) -> tuple[str, ...]:
+    """Evidence handles of an executed or blocked attempt (blocked work keeps its own)."""
+    return tuple(
+        note.reference
+        for note in (
+            item.evidence if item.status != "blocked" else item.partial_evidence
+        )
+    )
 
 
 def _bound_labels(
@@ -470,25 +537,29 @@ def planning_scope(
     exclude: Exclusions,
     taxonomy: Taxonomy,
     also_targets: tuple[str, ...] = (),
+    notes: list[str] | None = None,
 ) -> SessionScope:
-    """Compile a closed list of catalog pairs. No statement or inferred grants."""
+    """Compile a closed list of pairs. No statement or inferred grants.
 
-    def term(
-        raw: str, vocabulary: dict[str, str], dimension: str, *, veto: bool = False
-    ) -> str:
-        name = slug(raw)
-        key = ALIASES.get(dimension, {}).get(name, name)
-        if key not in vocabulary:
+    Terms resolve to catalog keys, explicit aliases or unambiguous inflections;
+    any other term is kept as the agent's own normalized term (never translated
+    into a catalog key, so a grant is never widened). Unknown vetoes are kept
+    verbatim and checked against the grants; ``notes`` receives one line per
+    normalization or preserved custom term.
+    """
+    report = notes if notes is not None else []
+    resolved: dict[tuple[str, str], vocabulary.Term] = {}
+
+    def term(raw: str, table: dict[str, str], dimension: str) -> str:
+        found = vocabulary.resolve(raw, dimension, table)
+        if not vocabulary.usable(raw):
             raise SessionError(
-                "invalid_scope",
-                f"Use a known {dimension} key or explicit alias.",
-                field=f"exclude.{dimension}"
-                if veto
-                else "plan.component"
-                if dimension == "components"
-                else f"plan.{dimension}",
+                "invalid_term",
+                f"'{shorten(raw, 40)}' is not a usable {dimension[:-1]} name.",
+                field=f"plan.{dimension[:-1]}",
             )
-        return key
+        resolved.setdefault((dimension, found.key), found)
+        return found.key
 
     def check_label(label: str, field: str) -> None:
         if not normalized_reference(label) or any(char in label for char in "*?"):
@@ -501,11 +572,13 @@ def planning_scope(
     check_label(environment, "environment")
     groups: dict[str, list[Allow]] = {}
     options: dict[str, tuple[tuple[str, ...], bool, bool]] = {}
-    for row in plan:
-        check_label(row.target, "plan.target")
+    for index, row in enumerate(plan):
+        check_label(row.target, f"plan.{index}.target")
         component = term(row.component, taxonomy.components, "components")
         operations = tuple(
-            term(op, taxonomy.operations, "operations") for op in row.operations
+            dict.fromkeys(
+                term(op, taxonomy.operations, "operations") for op in row.operations
+            )
         )
         conditions = tuple(
             dict.fromkeys(
@@ -523,15 +596,17 @@ def planning_scope(
         if any(item.component == component for item in group):
             raise SessionError(
                 "invalid_scope",
-                "List each component once per target.",
-                field="plan.component",
+                f"Component '{component}' appears twice for '{shorten(row.target, 40)}'; "
+                "merge its operations into one row.",
+                field=f"plan.{index}.component",
             )
         previous = options.setdefault(row.target, current)
         if set(previous[0]) != set(conditions) or previous[1:] != current[1:]:
             raise SessionError(
                 "invalid_scope",
-                "Use identical conditions and discovery flags for every row of a target.",
-                field="plan",
+                f"Rows of '{shorten(row.target, 40)}' differ in conditions or discovery "
+                "flags; repeat the same values on every row of a target.",
+                field=f"plan.{index}",
             )
         group.append(Allow(component=component, operations=operations))
 
@@ -573,29 +648,109 @@ def planning_scope(
         if normalized_reference(label) in names:
             raise SessionError(
                 "authorization_conflict",
-                "Narrow the plan to exclude the prohibited target.",
+                f"Target '{shorten(label, 40)}' is both planned and excluded; "
+                "remove it from the plan (keep the veto).",
                 field="exclude.targets",
             )
+
+    def veto(raw: str, table: dict[str, str], dimension: str) -> vocabulary.Term:
+        found = vocabulary.resolve(raw, dimension, table)
+        if not vocabulary.usable(raw):
+            raise SessionError(
+                "invalid_term",
+                f"'{shorten(raw, 40)}' is not a usable {dimension[:-1]} name.",
+                field=f"exclude.{dimension}",
+            )
+        return found
+
     denied_ops = tuple(
         dict.fromkeys(
-            term(op, taxonomy.operations, "operations", veto=True)
-            for op in exclude.operations
+            veto(op, taxonomy.operations, "operations") for op in exclude.operations
         )
     )
     denied_conditions = tuple(
         dict.fromkeys(
-            term(c, taxonomy.conditions, "conditions", veto=True)
-            for c in exclude.conditions
+            veto(c, taxonomy.conditions, "conditions") for c in exclude.conditions
         )
     )
+    granted = {
+        (target.label, component, operation)
+        for target in targets
+        for component, operation in (
+            target.allowed_pairs
+            or tuple((c, o) for c in target.components for o in target.operations)
+        )
+    }
+    for item in denied_ops:
+        for label, component, operation in sorted(granted):
+            # A veto covers a grant that names every veto word ("delete" covers
+            # "delete_user"); a custom veto in the same family as a grant also
+            # conflicts when its other words name that grant's target or component.
+            family = (
+                vocabulary.families(item.key) & vocabulary.families(operation)
+                if item.custom or operation not in taxonomy.operations
+                else frozenset()
+            )
+            rest = vocabulary.words(item.key) - vocabulary.verbs(item.key)
+            context = vocabulary.words(normalized_reference(label)) | vocabulary.words(
+                component
+            )
+            if (
+                operation == item.key
+                or vocabulary.contains(operation, item.key)
+                or (family and (not rest or rest & context))
+            ):
+                raise SessionError(
+                    "authorization_conflict",
+                    f"Excluded operation '{shorten(item.raw, 40)}' covers the planned "
+                    f"'{operation}' on {shorten(label, 40)}/{component}; drop that operation "
+                    "from the plan (keep the veto) or ask the operator.",
+                    field="exclude.operations",
+                )
+            if family and item.custom:
+                report.append(
+                    f"Veto '{item.key}' kept as written; it shares the '{min(family)}' "
+                    f"family with planned '{operation}' on {shorten(label, 30)}/{component} "
+                    "but names something else. Never use it there."
+                )
+    for item in denied_conditions:
+        for target in targets:
+            for condition in target.conditions:
+                if condition == item.key or vocabulary.contains(condition, item.key):
+                    raise SessionError(
+                        "authorization_conflict",
+                        f"Excluded condition '{shorten(item.raw, 40)}' covers planned "
+                        f"condition '{condition}' on {shorten(target.label, 40)}; "
+                        "drop it from the plan (keep the veto).",
+                        field="exclude.conditions",
+                    )
+    for (dimension, _), found in resolved.items():
+        if found.resolution in ("alias", "inflection") and slug(found.raw) != found.key:
+            report.append(
+                f"{dimension[:-1]} '{shorten(found.raw, 30)}' read as '{found.key}'."
+            )
+    custom = [found.key for (dimension, _), found in resolved.items() if found.custom]
+    if custom:
+        report.append(
+            "Own terms kept (no catalog match, exact grants): "
+            + ", ".join(custom[:8])
+            + "."
+        )
+    for found in (*denied_ops, *denied_conditions):
+        if found.resolution in ("alias", "inflection") and slug(found.raw) != found.key:
+            report.append(f"Veto '{shorten(found.raw, 30)}' read as '{found.key}'.")
+        elif found.custom:
+            report.append(f"Veto '{found.key}' kept as written and enforced as given.")
     scope = SessionScope(
         environment=environment,
         targets=targets,
         excluded_targets=tuple(
             dict.fromkeys(canonical_target_id(t) for t in exclude.targets)
         ),
-        excluded_operations=denied_ops,
-        excluded_conditions=denied_conditions,
+        excluded_operations=tuple(dict.fromkeys(item.key for item in denied_ops)),
+        excluded_conditions=tuple(
+            dict.fromkeys(item.key for item in denied_conditions)
+        ),
     )
     if scope_authorization_conflicts(scope):
         raise SessionError(
@@ -603,6 +758,7 @@ def planning_scope(
             "Narrow the plan to respect every exclusion.",
             field="exclude",
         )
+    report[:] = list(dict.fromkeys(report))
     return scope.model_copy(update={"seeds": seeds})
 
 
@@ -853,9 +1009,7 @@ def detail_of(
         area=_area(candidate, surface, multi),
         procedure=candidate.procedure,
         prerequisites=candidate.prerequisites,
-        variations=tuple(
-            f"{case.id}: {case.kind}" for case in candidate.variations.cases[:8]
-        ),
+        variations=tuple(case_line(case) for case in candidate.variations.cases[:8]),
         oracle=candidate.oracle,
         oracle_basis=candidate.oracle_provenance,
         oracle_source=oracle_source(candidate),
@@ -863,6 +1017,42 @@ def detail_of(
         authorization_constraints=candidate.authorization_constraints[:4],
         uncertainty=candidate.oracle_uncertainty,
     )
+
+
+def case_line(case: Any) -> str:
+    """One variation case as the agent can cite it back in record_outcomes."""
+    shown = case.comparison or ", ".join(
+        f"{key}={value}" for key, value in list(case.values.items())[:3]
+    )
+    return shorten(f"{case.id}: {case.kind}" + (f" - {shown}" if shown else ""), 140)
+
+
+_CASE_ID = re.compile(r"VAR-[0-9a-f]{20}", re.IGNORECASE)
+
+
+def executed_cases(texts: tuple[str, ...], cases: tuple[Any, ...]) -> tuple[str, ...]:
+    """Map reported variations to the offered case IDs they name or quote.
+
+    Text that names no case is kept verbatim: it is still executed work, and the
+    planner must not treat the remaining cases as executed on a guess.
+    """
+    by_id = {case.id.upper(): case.id for case in cases}
+    quoted = {
+        fold(case.comparison): case.id
+        for case in cases
+        if case.comparison and len(fold(case.comparison)) >= 12
+    }
+    found: list[str] = []
+    for text in texts:
+        named = [by_id[m.upper()] for m in _CASE_ID.findall(text) if m.upper() in by_id]
+        folded = fold(text)
+        named += [
+            case_id
+            for comparison, case_id in quoted.items()
+            if comparison == folded or (len(folded) >= 12 and folded in comparison)
+        ]
+        found.extend(named or (text,))
+    return tuple(dict.fromkeys(found))[:12]
 
 
 BLOCKED = "blocked"
@@ -970,6 +1160,44 @@ def register_routine_tools(
     offer_store = cache(offers_factory)
     hypothesis_planner = HypothesisPlanner(engine)
 
+    def domain_catalog() -> tuple[Any, ...]:
+        retrieval = getattr(hypothesis_planner.catalog, "retrieval", None)
+        return tuple(getattr(getattr(retrieval, "catalog", None), "domains", ()))
+
+    def domain_context(
+        session_id: str, sessions: SessionService
+    ) -> dict[str, Any] | None:
+        """Application context after a save: shown when the active domains change.
+
+        Facts (``seen``) come from saved observations; ``unknown`` and ``discover``
+        are questions, never asserted requirements.
+        """
+        known = domain_catalog()
+        if not known:
+            return None
+        snapshot = sessions.observation_snapshot(session_id)
+        if not snapshot.observations:
+            return None
+        matches, unknown = classify_snapshot(snapshot, known)
+        newest = max(item.created_revision for item in snapshot.observations)
+        earlier = snapshot.model_copy(
+            update={
+                "observations": tuple(
+                    item
+                    for item in snapshot.observations
+                    if item.created_revision < newest
+                )
+            }
+        )
+        before = (
+            {m.domain.id for m in classify_snapshot(earlier, known)[0]}
+            if earlier.observations
+            else None
+        )
+        if before == {m.domain.id for m in matches}:
+            return None
+        return domain_brief(matches, unknown, snapshot.observations)
+
     @contextmanager
     def configured(
         tool: str, session_id: str | None = None
@@ -1009,6 +1237,8 @@ def register_routine_tools(
         try:
             yield
         except Exception as error:
+            # Operators need the cause; the agent gets the safe recovery contract.
+            LOG.exception("Routine step failed after commit at revision %s", revision)
             raise SessionError(
                 "partial_response",
                 f"The write committed at revision {revision}; a later step failed. Replay the identical request to read its result.",
@@ -1169,14 +1399,20 @@ def register_routine_tools(
         request_id: str | None,
         tool: str,
     ) -> tuple[Saved, bool, int]:
-        header = sessions.snapshot(session_id).session
+        current = sessions.snapshot(session_id)
+        header = current.session
         drafts = derive_drafts(observations, header.scope, session_id, "observations")
         keys = {draft.key for draft in drafts if draft.key}
-        links = relationship_drafts(relations, keys)
-        if links and not drafts:
+        links, skipped = relationship_drafts(
+            relations,
+            keys,
+            saved_keys(current),
+            {record.id for record in current.observations},
+        )
+        if not drafts and not links:
             raise SessionError(
                 "invalid_relationship_reference",
-                "Send relations together with at least one observation.",
+                "No relation could be resolved: " + " ".join(skipped)[:300],
                 field="relations",
             )
         payload = {
@@ -1194,19 +1430,24 @@ def register_routine_tools(
         ) -> RoutineChange:
             check_observation_labels(bundle, drafts, "observations")
             before = len(bundle.observations)
-            fresh = sessions.record_observations_in(
-                db,
-                session_id,
-                ObservationBatch(
-                    expected_revision=bundle.session.revision,
-                    request_id=key,
-                    observations=drafts,
-                    relationships=links,
-                ),
-                bundle,
-                now,
-                next_revision,
-            )
+            if drafts:
+                fresh = sessions.record_observations_in(
+                    db,
+                    session_id,
+                    ObservationBatch(
+                        expected_revision=bundle.session.revision,
+                        request_id=key,
+                        observations=drafts,
+                        relationships=links,
+                    ),
+                    bundle,
+                    now,
+                    next_revision,
+                )
+            else:
+                fresh = sessions.record_relationships_in(
+                    db, session_id, links, next_revision
+                )
             counts["new"] = len(fresh.observations) - before
             counts["relations"] = len(fresh.relationships) - len(bundle.relationships)
             return RoutineChange(note=f"{len(drafts)} routine observations")
@@ -1226,6 +1467,7 @@ def register_routine_tools(
                 unchanged=len(drafts) - new,
                 relations=counts.get("relations", 0),
                 ids=ids,
+                skipped=skipped,
             ),
             replayed,
             receipt.revision,
@@ -1267,21 +1509,27 @@ def register_routine_tools(
         session_id: SessionRef | None = None,
         authorization_digest: str | None = None,
         request_id: RequestKey | None = None,
+        domains: Annotated[tuple[Term, ...], Field(max_length=4)] = (),
     ) -> StartResult:
-        """also_targets repeats one target’s entire plan."""
+        """also_targets repeats one target’s entire plan. domains (optional, any words, e.g. ecommerce, helpdesk) only guide suggestions; never scope."""
+        notes: list[str] = []
+        context: str | None = None
         with configured("start_exploration"):
             if session_id is not None:
-                if any(
-                    v is not None
-                    for v in (
-                        objective,
-                        environment,
-                        plan,
-                        also_targets,
-                        exclude,
-                        effort,
-                        request_id,
+                if (
+                    any(
+                        v is not None
+                        for v in (
+                            objective,
+                            environment,
+                            plan,
+                            also_targets,
+                            exclude,
+                            effort,
+                            request_id,
+                        )
                     )
+                    or domains
                 ):
                     raise SessionError(
                         "invalid_resume",
@@ -1308,9 +1556,27 @@ def register_routine_tools(
                     exclude or Exclusions(),
                     planning_taxonomy,
                     also_targets or (),
+                    notes,
                 )
+                context = objective
+                if domains:
+                    names = tuple(dict.fromkeys(" ".join(d.split()) for d in domains))
+                    context = f"{objective.rstrip('.')}. {DECLARED_PREFIX} {', '.join(names)}."
+                    known = domain_catalog()
+                    unknown = [n for n in names if resolve_domain(n, known) is None]
+                    if unknown:
+                        notes.append(
+                            f"Domains without catalog knowledge (kept; universal heuristics apply): {', '.join(unknown)}."
+                        )
         return start(
-            objective, scope, None, effort, session_id, authorization_digest, request_id
+            objective,
+            scope,
+            context,
+            effort,
+            session_id,
+            authorization_digest,
+            request_id,
+            tuple(notes),
         )
 
     def start(
@@ -1321,6 +1587,7 @@ def register_routine_tools(
         session_id: str | None,
         authorization_digest: str | None,
         request_id: str | None,
+        notes: tuple[str, ...] = (),
     ) -> StartResult:
         with configured("start_exploration") as sessions:
             if session_id is not None:
@@ -1447,6 +1714,7 @@ def register_routine_tools(
                             None if flat else len(session_scope.exclusions),
                             detected,
                         ),
+                        notes=notes[:6],
                         next="Send one observation to explore_next."
                         if flat
                         else "Observe the authorized targets, then send observations to explore_next for candidates.",
@@ -1592,6 +1860,11 @@ def register_routine_tools(
                     )
                 offer(session_id, bundle.session.revision, picked)
                 multi = len(bundle.session.scope.targets) > 1
+                shown_context = (
+                    domain_context(session_id, sessions)
+                    if saved is not None and not replayed and flat
+                    else None
+                )
                 return ExploreResult(
                     revision=bundle.session.revision,
                     replayed=replayed,
@@ -1603,6 +1876,7 @@ def register_routine_tools(
                     deferred=deferred,
                     budget=budget_view(bundle, sessions.clock()),
                     stop=stop,
+                    context=shown_context,
                 )
 
     @app.tool(annotations=WRITE)
@@ -1777,7 +2051,14 @@ def register_routine_tools(
                         "observations": (item.summary,),
                         "evidence": notes,
                         "confidence": item.confidence,
-                        "executed_variations": item.variations,
+                        "executed_variations": executed_cases(
+                            item.variations,
+                            InvestigationCandidate.model_validate(
+                                offers[index]["candidate"]
+                            ).variations.cases
+                            if index in offers
+                            else (),
+                        ),
                         "interactions": 0,
                         "agent_effort_seconds": 0,
                         "blocked_reason": item.blocked_reason,
@@ -1888,7 +2169,7 @@ def register_routine_tools(
                                         )
                                     }
                                 )
-                    handles = tuple(note.reference for note in record.evidence)
+                    handles = cited_evidence(record)
                     cited = (
                         record.spec.spontaneous_discovery.observation_ids
                         if record.spec.spontaneous_discovery
@@ -1915,7 +2196,7 @@ def register_routine_tools(
                             candidate=item.candidate,
                             investigation=record.id,
                             attempt=attempt,
-                            outcome=record.outcome or record.status,
+                            outcome=routine_outcome(record),
                             evidence=status,  # type: ignore[arg-type]
                             finding=finding,
                             follow_up=follow,
@@ -2001,7 +2282,7 @@ def finish_report(
     header = bundle.session
     counts: dict[str, int] = {}
     for item in bundle.investigations:
-        key = item.outcome or item.status
+        key = routine_outcome(item)
         counts[key] = counts.get(key, 0) + 1
     active = tuple(
         item
@@ -2037,7 +2318,7 @@ def finish_report(
     owners = _bound_labels(bundle)
     evidence = {"associated": 0, "unverified": 0, "missing": 0}
     for item in bundle.investigations:
-        if item.status != "finished":
+        if item.status not in {"finished", "blocked"}:
             continue
         cited: tuple[str, ...] = ()
         if item.spec.spontaneous_discovery:
@@ -2050,9 +2331,7 @@ def finish_report(
                     found.document["candidate"]
                 ).observation_ids
         allowed = surface_set(bundle, item.surface, cited)
-        evidence[
-            evidence_status(owners, tuple(n.reference for n in item.evidence), allowed)
-        ] += 1
+        evidence[evidence_status(owners, cited_evidence(item), allowed)] += 1
     gaps = Gaps(
         active=tuple(
             f"{item.id}: {shorten(item.spec.hypothesis, 80)}" for item in active[:10]
@@ -2091,11 +2370,21 @@ def finish_report(
             for finding in bundle.findings[:10]
         ),
         gaps=gaps,
-        evidence={**evidence, "content_inspected": 0},
+        evidence=evidence,
+        explored={
+            "observations": len(bundle.observations),
+            "relations": len(bundle.relationships),
+            "offered": len(offered),
+            "offers_investigated": len(executed_ids & offered)
+            + sum(
+                1 for item in bundle.investigations if item.spec.spontaneous_discovery
+            ),
+        },
         authorization_digest=manifest.digest if manifest else None,
         report=(
             f"Totals: {len(active)} active, {len(blocked)} blocked, {len(suspected)} suspected, "
             f"{len(lifecycle.known_gaps)} untouched areas, {len(bundle.findings)} findings. "
+            "Evidence counts are label associations; artifacts are never opened. "
             + (
                 f"Full report: `bugatlas sessions --store V3_DB report {header.id} --detail detailed`."
                 if header.planning_contract

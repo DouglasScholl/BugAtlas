@@ -1,0 +1,75 @@
+id: financial
+label: Financial records and billing
+schema_version: "1.0"
+knowledge_version: 1.0.0
+status: active
+review_status: needs_human_review
+purpose: Record money movements, invoices and balances so that every amount can be reconciled.
+signals: [invoice, invoices, balance, ledger, transaction, transactions, payment, payments, refund, credit, debit, currency, billing, statement, tax, fatura, faturas, saldo, lancamento, transacao, pagamento, credito, debito, moeda, cobranca, extrato, imposto]
+aliases: [finance, billing, accounting, banking, financeiro, contabilidade]
+capabilities:
+  - id: balances
+    label: Balances and reconciliation
+    value: Every balance equals the movements that produced it.
+    signals: [balance, ledger, transaction, statement, credit, debit, reversal, adjustment, saldo, extrato, lancamento, estorno, ajuste, credito, debito]
+    discover:
+      - How are corrections recorded - by editing, deleting or posting a reversal?
+      - Is there a closed period that forbids back-dated entries?
+    rules:
+      - id: FIN-001
+        kind: invariant
+        title: A balance may not equal the sum of the movements listed for it (after a reversal, adjustment or back-dated entry).
+        mechanism: The balance is stored and updated incrementally, and some paths skip the update.
+        procedure:
+          - Record a synthetic account's balance and its listed movements for the same period.
+          - Add the movements; then apply one authorized reversal or adjustment and repeat.
+        oracle: Opening balance plus movements equals the displayed balance on every surface.
+        unknown: Requirement unknown for pending versus posted movements.
+        risk: critical
+        affinity: any
+        variations: [back-dated movement, reversal of a reversal, movement in another currency]
+      - id: FIN-002
+        kind: risk
+        title: Retrying a payment, posting or refund may record it twice.
+        mechanism: The operation has no idempotency key, so a timeout followed by a retry duplicates it.
+        procedure:
+          - With a sandbox or simulated payment only, perform an authorized posting and retry the same request once.
+          - Count the resulting movements and the balance change.
+        oracle: One business intent produces one movement.
+        unknown: Requirement unknown for retry semantics.
+        risk: critical
+        affinity: change
+        signals: [payment, pay, refund, post, posting, retry, charge, pagamento, pagar, estorno, cobrar, reenviar]
+        safety: [Only sandbox money movements on synthetic accounts.]
+  - id: invoices_tax
+    label: Invoices, taxes and rounding
+    value: Invoices are arithmetically correct and stable once issued.
+    signals: [invoice, tax, vat, rate, rounding, discount, line, total, issue, issued, credit note, currency, fatura, nota fiscal, aliquota, arredondamento, desconto, emitida, moeda]
+    states: [draft, issued, paid, overdue, cancelled, credited]
+    discover:
+      - Is tax computed per line or per invoice, and how is it rounded?
+      - Can an issued invoice still be edited, or only credited?
+    rules:
+      - id: FIN-003
+        kind: invariant
+        title: Line rounding and invoice-level rounding may produce totals that differ by cents between the invoice, its PDF or export, and the payment.
+        mechanism: Rounding is applied at a different step on each surface.
+        procedure:
+          - Create or read a synthetic invoice with fractional quantities, a percentage discount and tax.
+          - Compare line totals, tax and total on the screen, the exported document and any payment request.
+        oracle: All documents show the same amounts under one stated rounding policy.
+        unknown: Requirement unknown for the legal rounding rule in the fictional jurisdiction.
+        risk: high
+        affinity: any
+        variations: [many lines with half-cent values, discount at invoice level, foreign currency]
+      - id: FIN-004
+        kind: state
+        title: An issued, paid or cancelled invoice may still accept edits that change its amounts.
+        mechanism: The status check exists in the editor but not in other update paths.
+        procedure:
+          - Find a synthetic invoice in an issued or paid state.
+          - Through another authorized path (API, bulk edit, stale page), attempt a change the status should forbid.
+        oracle: Amount-changing edits are refused after issue, or produce a documented credit or correction document.
+        unknown: Requirement unknown for the correction model.
+        risk: high
+        affinity: change

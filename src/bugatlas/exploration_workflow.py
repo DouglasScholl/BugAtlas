@@ -1047,7 +1047,10 @@ def _brief(
         state=candidate.state,
         lifecycle=lifecycle,
         outcome_eligible=outcome_eligible,
-        oracle_provenance=candidate.oracle_provenance,
+        # Frozen legacy enum: a domain rule is versioned catalog knowledge.
+        oracle_provenance="catalog_pattern"
+        if candidate.oracle_provenance == "domain_knowledge"
+        else candidate.oracle_provenance,
         oracle_source=oracle_source,
         objective=candidate.objective,
         why=candidate.applicability_rationale,

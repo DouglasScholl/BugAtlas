@@ -944,7 +944,12 @@ Needs independent review of the pushed head; no self-merge.
 
 ## TASK-067 — Contextual exploratory intelligence (I3+I4)
 
-2026-12-15 · Claude · `claude/i3-i4-contextual` · REVIEW. Hypotheses now use the
+2026-12-15 · Claude · `claude/i3-i4-contextual` · DONE. Integrated in PR #77
+(merge `b15206804e76ac50e94d8888bc05d86e2c2ec855`); reviewed head
+`62d73fed57ca93d382729b0ff7de1ae15b0a50c4`: independent technical review as COMMENT
+(no formal APPROVE; reviewer identity matched the author's account), earlier P2 findings
+(three Codex, one blocking on read-only scope) fixed and re-reviewed, merged by the
+maintainer. Next: a practical pilot before any I5. Hypotheses now use the
 observations' `subject`, `detail`, `value`, `entity`, `state` and relations:
 contradictions (divergent values, differing criteria, differing states, similar
 components with different behavior) become specific hypotheses that quote the facts
@@ -953,5 +958,16 @@ candidates are contextualized, and redundant restatements are dropped. Pure and
 deterministic (`contextual.py`), no LLM, five tools and schemas unchanged. Only the
 shortlist brief was shortened (title 105, check 165 chars) to keep the 2,500 B limit.
 Evidence: `evaluation/phase-i3/README.md` (before/after, five fictional scenarios) and
-`tests/unit/test_contextual_intelligence.py`. I5 not started. Needs independent review
-of the pushed head; no self-merge.
+`tests/unit/test_contextual_intelligence.py`. I5 not started. Recorded after integration.
+
+## TASK-068 — Product recovery and exploratory intelligence
+
+2026-12-15 · Claude · `claude/funny-cori-lmlwwp` · IN_REVIEW. Root causes of the S4
+pilot abandonment fixed on routine-3: own terms kept as exact grants, unknown vetoes kept
+and enforced, vocabulary errors no longer classed as operator-only authorization, tolerant
+relation kinds and cross-batch references with partial acceptance, coherent `blocked`
+outcomes and finish counts. Domain knowledge (7 domains, 45 rules) feeds grounded
+candidates and an optional `context` brief; redundant restatements and re-offered
+variations reduced. Budgets revised with justification. Evidence:
+[evaluation](../../evaluation/product-recovery/README.md), [ADR 0045](../decisions/0045-product-recovery-tolerant-contract-and-domain-knowledge.md).
+Not claimed: practical efficacy (needs a real routine-3 pilot), R6 approval, R7.

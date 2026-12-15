@@ -13,8 +13,8 @@ All limits are UTF-8 bytes of compact JSON unless stated. Tokens are not a unit 
 
 | Area | Limit |
 | --- | --- |
-| Five tools, input schemas plus descriptions (R3/R4 accounting) | total ≤ 9,000; each tool ≤ 2,800; `get_catalog_info` ≤ 300 |
-| Output schemas | ≤ 6,000 |
+| Five tools, input schemas plus descriptions (R3/R4 accounting) | total ≤ 9,000; each tool ≤ 2,900 (2,800 before TASK-068); `get_catalog_info` ≤ 300 |
+| Output schemas | ≤ 6,400 (6,000 before TASK-068; see [ADR 0045](decisions/0045-product-recovery-tolerant-contract-and-domain-knowledge.md)) |
 | Server instructions | ≤ 600 |
 | `qa-exploration` `SKILL.md` | ≤ 6,000 |
 | `bugatlas-routine` `SKILL.md` | ≤ 3,000 |
@@ -224,3 +224,12 @@ See the [three-arm comparison](../evaluation/phase-s4/README.md) for the
 opt-in v3 catalog, start, Skills and focused pages. The existing ceilings
 still apply. The seven-page stress and the single-result focused journey
 exceed average overhead limits.
+
+## TASK-068 revision
+
+Measured on this branch: routine-2 inputs 8,941 B (8,961 before), `record_outcomes` 2,836,
+outputs 6,284 B (5,989 before); routine-3 inputs 8,052 B, start 1,973 B, outputs 5,825 B.
+The added bytes are `notes`, `saved.skipped`, `context`, `explored` and the `variations`
+hint. In the scripted journeys each removed rejection saved one call and its retry
+(see [evaluation](../evaluation/product-recovery/README.md)); bytes are not tokens.
+
