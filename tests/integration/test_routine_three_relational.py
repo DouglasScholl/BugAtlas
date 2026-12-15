@@ -83,7 +83,7 @@ def test_multi_surface_hypothesis_journey_and_followup_compaction(tmp_path, labe
             relational = [
                 item
                 for item in listed["candidates"]
-                if "shared data relationship" in item["title"]
+                if "Invoices" in item["title"] and "Orders" in item["title"]
             ]
             # Recommended, not left aside as unanchored.
             assert len(relational) == 1 and relational[0]["ready"]

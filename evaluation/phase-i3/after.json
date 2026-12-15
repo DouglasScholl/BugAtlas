@@ -1,0 +1,167 @@
+{
+ "totals_diverge": [
+  {
+   "source": "relationship",
+   "state": "ready",
+   "title": "Investigate why Parcel list total and Dashboard parcel total show different values (120 vs 118).",
+   "procedure": [
+    "Start from the observed facts: \"Parcel list total\" (value 120); \"Dashboard parcel total\" (value 118).",
+    "Record the criteria, filters, period and refresh state each surface shows, using only what the application displays.",
+    "Re-read both surfaces and compare the criteria, filters and period each one displays, without changing any control. Vary one displayed control at a time only if the charter authorizes that operation on that target and condition and no exclusion applies. Add synthetic records whose expected count is known by construction only if the charter authorizes an operation that creates data; otherwise stay read-only and record what stays unverified.",
+    "Do not decide which value is correct without a stated requirement; record the open question."
+   ],
+   "oracle": "Both surfaces agree under the same visible criteria, or the application states why they differ. A difference is reportable only if a stated requirement or on-screen definition says they must agree.",
+   "oracle_basis": "observed_relationship",
+   "uncertainty": "Requirement unknown: whether both surfaces are meant to count the same population. The observed difference is not proof of a defect.",
+   "family": "data_table/read",
+   "priority": 85.5
+  },
+  {
+   "source": "invariant",
+   "state": "context_discovery",
+   "title": "Check data consistency across views for Parcel list total, Dashboard parcel total.",
+   "procedure": [
+    "Start from the observed facts: \"Parcel list total\" (value 120); \"Dashboard parcel total\" (value 118).",
+    "Compare equivalent reads across the cited views.",
+    "Record the before state, action, after state, and sanitized evidence references.",
+    "Report an unexpected difference as a finding only when the stated oracle supports it."
+   ],
+   "oracle": "Read the same explicitly identified entity through each observed view and compare the same attribute after a documented save or refresh.",
+   "oracle_basis": "observed_relationship",
+   "uncertainty": "Need an observation of: attribute, entity.",
+   "family": "data_table/read",
+   "priority": 79.5
+  }
+ ],
+ "criteria_differ": [
+  {
+   "source": "relationship",
+   "state": "ready",
+   "title": "Check whether Shipment report and Shipment dashboard apply different criteria to shared data.",
+   "procedure": [
+    "Start from the observed facts: \"Shipment report\" (detail: Counts only dispatched shipments); \"Shipment dashboard\" (detail: Counts every shipment created).",
+    "Identify the criteria each surface displays or documents (status, period, ownership) without assuming either is intended.",
+    "Compare how each surface presents records that fall between the described criteria. Use synthetic records only if the charter authorizes an operation that creates data; otherwise rely on existing records and record what stays unverified.",
+    "Record each treatment next to the criteria quoted above."
+   ],
+   "oracle": "The same record is treated consistently on both surfaces, or the application states the criteria that differ. A difference is reportable only against a stated requirement.",
+   "oracle_basis": "observed_relationship",
+   "uncertainty": "Requirement unknown: which criteria each surface is supposed to apply. The observed difference is not proof of a defect.",
+   "family": "report/read",
+   "priority": 85.5
+  },
+  {
+   "source": "invariant",
+   "state": "context_discovery",
+   "title": "Check data consistency across views for Shipment report, Shipment dashboard.",
+   "procedure": [
+    "Start from the observed facts: \"Shipment report\" (detail: Counts only dispatched shipments); \"Shipment dashboard\" (detail: Counts every shipment created).",
+    "Compare equivalent reads across the cited views.",
+    "Record the before state, action, after state, and sanitized evidence references.",
+    "Report an unexpected difference as a finding only when the stated oracle supports it."
+   ],
+   "oracle": "Read the same explicitly identified entity through each observed view and compare the same attribute after a documented save or refresh.",
+   "oracle_basis": "observed_relationship",
+   "uncertainty": "Need an observation of: attribute, entity.",
+   "family": "report/read",
+   "priority": 79.5
+  }
+ ],
+ "states_inconsistent": [
+  {
+   "source": "relationship",
+   "state": "ready",
+   "title": "Check why Parcel P1 on the detail page and Parcel P1 in the queue show different states.",
+   "procedure": [
+    "Start from the observed facts: \"Parcel P1 on the detail page\" (state delivered); \"Parcel P1 in the queue\" (state in_transit).",
+    "Compare the states each surface shows for the entity without changing it. Trigger the transition and record intermediate states only if the charter authorizes a state-changing operation; otherwise record that the transition stays unverified.",
+    "Refresh each surface (read-only) and compare the states shown."
+   ],
+   "oracle": "After a completed transition every surface shows the same state, unless the application documents a delay or a per-view meaning.",
+   "oracle_basis": "observed_relationship",
+   "uncertainty": "Requirement unknown: the intended state model and refresh behavior. The observed difference is not proof of a defect.",
+   "family": "form/read",
+   "priority": 85.5
+  },
+  {
+   "source": "invariant",
+   "state": "context_discovery",
+   "title": "Check state transitions for Parcel P1 on the detail page, Parcel P1 in the queue.",
+   "procedure": [
+    "Start from the observed facts: \"Parcel P1 on the detail page\" (state delivered); \"Parcel P1 in the queue\" (state in_transit).",
+    "Exercise the cited operation from each observed source state.",
+    "Record the before state, action, after state, and sanitized evidence references.",
+    "Report an unexpected difference as a finding only when the stated oracle supports it."
+   ],
+   "oracle": "Compare the attempted transition with an explicitly stated transition rule; observed transitions alone support exploratory comparison.",
+   "oracle_basis": "observed_relationship",
+   "uncertainty": "Need an observation of: operation, transition.",
+   "family": "form/read",
+   "priority": 82.0
+  }
+ ],
+ "similar_components": [
+  {
+   "source": "relationship",
+   "state": "ready",
+   "title": "Compare data table filter across 2 contexts whose observed behavior differs.",
+   "procedure": [
+    "Start from the observed facts: \"Parcel filter by status\" (detail: Filter keeps the page number); \"Invoice filter by status\" (detail: Filter resets to page one).",
+    "Run the same authorized steps in each context and compare. Use equivalent synthetic data only if the charter authorizes an operation that creates it.",
+    "Record each result next to the observed behavior quoted above."
+   ],
+   "oracle": "Equivalent input gives equivalent results in each context, unless a context states a different rule.",
+   "oracle_basis": "observed_relationship",
+   "uncertainty": "Requirement unknown: whether the contexts are meant to behave alike. The observed difference is not proof of a defect.",
+   "family": "data_table/read",
+   "priority": 83.125
+  },
+  {
+   "source": "catalog",
+   "state": "ready",
+   "title": "Check whether displayed filters diverge from applied query. (observed: \"Parcel filter by status\")",
+   "procedure": [
+    "Start from the observed context: \"Parcel filter by status\" (detail: Filter keeps the page number).",
+    "Using existing authorized rows, apply a filter with identifiable matches and nonmatches.",
+    "Compare the active criterion with returned rows, then clear it and verify the baseline returns after settling."
+   ],
+   "oracle": "Every displayed active filter agrees with the effective result predicate. Baseline observed: \"Parcel filter by status\" (detail: Filter keeps the page number); the expected value is unknown unless a requirement is cited.",
+   "oracle_basis": "catalog_pattern",
+   "uncertainty": "Some criteria intentionally work on related fields rather than displayed text.",
+   "family": "data_table/read",
+   "priority": 68.5
+  }
+ ],
+ "simple_consistent": [
+  {
+   "source": "catalog",
+   "state": "ready",
+   "title": "Check whether displayed filters diverge from applied query. (observed: \"Parcel filter by status\")",
+   "procedure": [
+    "Start from the observed context: \"Parcel filter by status\" (detail: Rows match the chosen status).",
+    "Using existing authorized rows, apply a filter with identifiable matches and nonmatches.",
+    "Compare the active criterion with returned rows, then clear it and verify the baseline returns after settling."
+   ],
+   "oracle": "Every displayed active filter agrees with the effective result predicate. Baseline observed: \"Parcel filter by status\" (detail: Rows match the chosen status); the expected value is unknown unless a requirement is cited.",
+   "oracle_basis": "catalog_pattern",
+   "uncertainty": "Some criteria intentionally work on related fields rather than displayed text.",
+   "family": "data_table/read",
+   "priority": 68.5
+  },
+  {
+   "source": "catalog",
+   "state": "ready",
+   "title": "Check whether null sort direction violates placement policy. (observed: \"Parcel sort by date\")",
+   "procedure": [
+    "Start from the observed context: \"Parcel sort by date\" (detail: Rows follow the date order).",
+    "Use existing fixture rows containing missing, zero and nonzero values, and verify the documented placement policy.",
+    "Sort in both directions and compare null placement and visible row identities with that policy."
+   ],
+   "oracle": "Compare each direction against the declared null positioning independently of numeric comparison. Baseline observed: \"Parcel sort by date\" (detail: Rows follow the date order); the expected value is unknown unless a requirement is cited.",
+   "oracle_basis": "catalog_pattern",
+   "uncertainty": "Confirm the blank-looking row is actually null rather than a special display value.",
+   "family": "data_table/present",
+   "priority": 66.0
+  }
+ ]
+}
