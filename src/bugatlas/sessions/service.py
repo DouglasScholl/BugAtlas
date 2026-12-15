@@ -397,22 +397,41 @@ def evidence_targets(bundle: SessionExport) -> dict[str, set[str | None]]:
     return owners
 
 
+def related_targets(bundle: SessionExport, item: Investigation) -> frozenset[str]:
+    """Targets of the observations cited by the investigation's planned relationships."""
+    ids = set(item.spec.planned_relationship_ids)
+    cited = {
+        observation
+        for relationship in bundle.relationships
+        if relationship.id in ids
+        for observation in relationship.observation_ids
+    }
+    return frozenset(
+        target
+        for record in bundle.observations
+        if record.id in cited
+        and (target := Observation.model_validate(record.document).observation.target)
+    )
+
+
 def check_evidence_target(
     owners: dict[str, set[str | None]],
     item: Investigation,
     references: tuple[str, ...],
     field: str,
+    related: frozenset[str] = frozenset(),
 ) -> None:
     """Reject a handle that saved observations attach only to other targets.
 
     The runtime knows a handle's surface only through the observations it is
     attached to. A handle attached nowhere is accepted as opaque; one attached
     only to observations on other targets cannot support this investigation.
+    A relational investigation also accepts the targets of its cited relationships.
     """
     target = item.surface.target
     for index, handle in enumerate(references):
         known = owners.get(handle)
-        if known and target not in known and None not in known:
+        if known and not ({target, *related} & known) and None not in known:
             raise SessionError(
                 "evidence_surface_mismatch",
                 "This evidence handle is attached only to observations on another target.",
@@ -1635,6 +1654,7 @@ class SessionService:
                 item,
                 tuple(note.reference for note in data.evidence),
                 "result",
+                related_targets(bundle, item),
             )
             updated = item.model_copy(
                 update={
@@ -1826,6 +1846,7 @@ class SessionService:
                 item,
                 tuple(note.reference for note in report.evidence),
                 field,
+                related_targets(bundle, item),
             )
             if report.outcome == "blocked":
                 updated = item.model_copy(

@@ -192,6 +192,11 @@ def recover_registered_followup(
             None,
         )
         if registered is None:
+            # A follow-up offered but not yet executed has no investigation of
+            # its own; rebuild it from the parent's history.
+            offered = _adapt_candidate(original, history, session)
+            if offered is not None and offered.id == candidate_id:
+                return offered
             continue
         previous = tuple(item for item in history if item.id != registered.id)
         recovered = _adapt_candidate(original, previous, session)

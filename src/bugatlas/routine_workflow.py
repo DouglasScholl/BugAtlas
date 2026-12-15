@@ -1771,9 +1771,13 @@ def register_routine_tools(
                             follow = brief(
                                 adapted, surface, len(bundle.session.scope.targets) > 1
                             )
+                            # The follow-up repeats its parent's oracle, already
+                            # shown; ``detail`` returns it in full. Compact label
+                            # for the response only; the stored candidate is intact.
+                            follow = follow.model_copy(
+                                update={"check": "Same as parent; see detail."}
+                            )
                             if adapted.objective.startswith(FOLLOW_UP_PREFIX):
-                                # Short label for the compact response; the stored
-                                # candidate keeps the full objective.
                                 follow = follow.model_copy(
                                     update={
                                         "title": shorten(

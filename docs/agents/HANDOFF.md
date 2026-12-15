@@ -755,3 +755,35 @@ head and merge after integration. No default or release change.
   Heterogeneous plans cannot use `also_targets`. Keep the full digest check.
 - Preserve draft #60 and its historical evidence. ADR 0042 item 4 remains
   open. No formal pilot, R6 closure or R7 without separate authorization.
+
+## TASK-064 — I1 relational surfaces
+
+- Changes: `_candidate_surface` (exploration_workflow.py) anchors `relationship`
+  candidates over several surfaces, blocking on any incomplete or unpermitted one;
+  `_relationship_candidates` lists related surfaces; follow-up `check` is compact
+  in `routine_workflow.py`; `evaluation/phase-r5/budgets.py` uses the largest
+  shortlist brief; contract note updated.
+- Evidence (Linux, targeted only): 6 new regressions in
+  `tests/unit/test_relational_surfaces.py`; 212 targeted tests passed (routine,
+  budgets, value model, adaptive planning, stdio contract). Full suite not run.
+- Limits: invariant candidates with several surfaces remain unanchored. Detail of
+  an unanchored candidate (diagnosis item 4) and I2 are not addressed.
+- Next: independent review of the pushed head, then supervisor integration.
+
+## TASK-065 — Defects found by the relational journey
+
+- Evidence registration: `check_evidence_target` (sessions/service.py) compared a
+  label only with the anchor's target, so evidence attached to a secondary target
+  of a relational hypothesis was rejected. It now also accepts the targets of the
+  observations cited by the investigation's planned relationships. A label bound
+  only to unrelated targets is still rejected; no scope is widened.
+- Follow-up detail: `recover_registered_followup` (adaptive_planning.py) only
+  found follow-ups already registered. A follow-up offered by `record_outcomes`
+  has no investigation yet, so detail returned `candidate_unknown` and the
+  compact `check` label ("see detail") pointed nowhere. It now rebuilds the
+  pending follow-up from its parent's history; the full oracle is returned.
+- Evidence: the test fails at `39c9552` and passes after the fix for evidence on
+  either surface. 82 targeted tests (journey, TASK-064 regressions, budgets,
+  routine, stdio, adaptive planning) passed; Ruff and strict Mypy clean.
+  Full suite not run. The follow-up's procedure is the generic focused one by
+  design; the test asserts the oracle and anchoring, not the coverage step.
