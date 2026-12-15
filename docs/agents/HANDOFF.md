@@ -822,3 +822,5 @@ head and merge after integration. No default or release change.
 - Limits: at most 8 divergences; wording stays hypothetical ("Requirement unknown").
 - Next: independent review of the pushed head; then the supervisor records the SHA and
   syncs draft #60.
+
+- Integration (TASK-067): PR #77 merged at `b15206804e76ac50e94d8888bc05d86e2c2ec855`; reviewed head `62d73fed57ca93d382729b0ff7de1ae15b0a50c4`. Next: practical pilot; I5 not started.
