@@ -752,3 +752,17 @@ head and merge after integration. No default or release change.
   Heterogeneous plans cannot use `also_targets`. Keep the full digest check.
 - Preserve draft #60 and its historical evidence. ADR 0042 item 4 remains
   open. No formal pilot, R6 closure or R7 without separate authorization.
+
+## TASK-064 — I1 relational surfaces
+
+- Changes: `_candidate_surface` (exploration_workflow.py) anchors `relationship`
+  candidates over several surfaces, blocking on any incomplete or unpermitted one;
+  `_relationship_candidates` lists related surfaces; follow-up `check` is compact
+  in `routine_workflow.py`; `evaluation/phase-r5/budgets.py` uses the largest
+  shortlist brief; contract note updated.
+- Evidence (Linux, targeted only): 6 new regressions in
+  `tests/unit/test_relational_surfaces.py`; 212 targeted tests passed (routine,
+  budgets, value model, adaptive planning, stdio contract). Full suite not run.
+- Limits: invariant candidates with several surfaces remain unanchored. Detail of
+  an unanchored candidate (diagnosis item 4) and I2 are not addressed.
+- Next: independent review of the pushed head, then supervisor integration.

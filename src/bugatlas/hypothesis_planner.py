@@ -238,6 +238,7 @@ def _relationship_candidates(
             continue
         labels = tuple(sorted({item.observation.subject for item in cited}))
         mechanism = f"A {relationship.kind.replace('_', ' ')} relationship may be applied inconsistently across {', '.join(labels[:3])}."
+        procedure: tuple[str, ...]
         if relationship.kind == "operation_sequence":
             procedure = (
                 "Run only the observed operation sequence and a documented or explicitly supported alternative.",
@@ -271,6 +272,32 @@ def _relationship_candidates(
                 "Verify this relationship and any applicable product requirement before execution.",
             )
         )
+        surfaces = sorted(
+            {
+                "/".join(
+                    (
+                        item.observation.target,
+                        slug(item.observation.component),
+                        slug(item.observation.operation),
+                    )
+                )
+                + (
+                    f"[{slug(item.observation.condition)}]"
+                    if item.observation.condition
+                    else ""
+                )
+                for item in cited
+                if item.observation.target
+                and item.observation.component
+                and item.observation.operation
+            }
+        )
+        if len(surfaces) > 1:
+            # One coherent investigation: keep every related surface visible.
+            procedure = (
+                *procedure,
+                "Cover every related surface: " + "; ".join(surfaces) + ".",
+            )
         ids = tuple(sorted(item.id for item in cited))
         rel_ids = (relationship.id,)
         result.append(
@@ -288,7 +315,12 @@ def _relationship_candidates(
                 relationship_ids=rel_ids,
                 deduplication_context=relationship.kind,
                 failure_mechanism=mechanism,
-                applicability_rationale=f"Grounded in relationship {relationship.id} and {len(cited)} cited observation(s).",
+                applicability_rationale=f"Grounded in relationship {relationship.id} and {len(cited)} cited observation(s)."
+                + (
+                    f" Related surfaces: {'; '.join(surfaces)}."
+                    if len(surfaces) > 1
+                    else ""
+                ),
                 prerequisites=prerequisites,
                 procedure=procedure,
                 variations=plan_variations(

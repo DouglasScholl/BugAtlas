@@ -119,6 +119,7 @@ def test_text_is_a_documented_projection_of_structured_content() -> None:
             )
             assert item["follow_up"]["id"].startswith("HYP-")
             assert "follows" not in item["follow_up"]
+            assert item["follow_up"]["check"] == "Same as parent; see detail."
             assert (
                 recorded.structuredContent["recorded"][0]["follow_up"]["follows"] == cid
             )
