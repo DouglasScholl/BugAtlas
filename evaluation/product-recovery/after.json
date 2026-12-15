@@ -135,15 +135,12 @@
       "unverified"
      ],
      "detail_variations": [
-      "VAR-81da09c92510ce48c2c8: metamorphic - quantity change after a coupon",
-      "VAR-fed7ee012ea17c6750e9: metamorphic - removing the item that made the coupon eligible",
       "VAR-afa42f7a4587d4314e74: metamorphic - fractional prices"
      ]
     }
    ],
    "after_pass": [
     "Investigate why GET /orders list shows order 17 total 100.00 and GET /orders/17 shows total 90.00 with…",
-    "Test unexecuted variations after the passed representative: The order total may not reconcile with its…",
     "A counter, total or report may disagree with the items it summarizes under the same filters."
    ],
    "finish": {
@@ -160,7 +157,7 @@
     "explored": {
      "observations": 4,
      "relations": 2,
-     "offered": 5,
+     "offered": 4,
      "offers_investigated": 2
     }
    },
@@ -210,7 +207,7 @@
      "tool": "explore_next",
      "ok": true,
      "request_bytes": 93,
-     "response_bytes": 1903,
+     "response_bytes": 1793,
      "error": null
     },
     {
@@ -226,7 +223,7 @@
      "tool": "explore_next",
      "ok": true,
      "request_bytes": 63,
-     "response_bytes": 1249,
+     "response_bytes": 804,
      "error": null
     },
     {
@@ -949,7 +946,7 @@
    "calls": 10,
    "rejected": 0,
    "operator_escalations": 0,
-   "bytes": 13775,
+   "bytes": 13220,
    "domain_candidates_last": 2,
    "restatements_last": 0,
    "candidates_seen": 7

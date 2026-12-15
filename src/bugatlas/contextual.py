@@ -126,30 +126,39 @@ def _values(records: tuple[Any, ...]) -> tuple[Any, ...]:
     return tuple(item for item in records if item.observation.value is not None)
 
 
-_NUMBER = re.compile(r"-?\d+(?:[.,]\d+)*")
+_NUMERIC = re.compile(
+    r"(?P<unit>[^\d\s.,+-]{0,3})\s*(?P<number>-?\d+(?:[.,]\d+)*)\s*(?P<suffix>%|[a-z]{0,3})",
+    re.IGNORECASE,
+)
 
 
 def reading(value: object) -> str:
-    """Comparable form of a value: numbers compare numerically (100 == 100.00)."""
+    """Comparable form of a value: one plain number compares numerically (100 == 100.00).
+
+    Units and notation stay part of the reading ($100 differs from €100), and
+    anything that is not a single plain number (1/2, ranges, dates) compares as text.
+    """
     text = str(value).strip()
-    match = _NUMBER.fullmatch(re.sub(r"[^\d.,-]", "", text)) if text else None
-    if match and re.search(r"\d", text) and not re.search(r"[a-zA-Z]{2,}", text):
-        raw = match.group(0)
-        if "," in raw and "." in raw:
-            raw = (
-                raw.replace(".", "").replace(",", ".")
-                if raw.rfind(",") > raw.rfind(".")
-                else raw.replace(",", "")
-            )
-        elif raw.count(",") == 1 and len(raw.split(",")[1]) != 3:
-            raw = raw.replace(",", ".")
-        else:
-            raw = raw.replace(",", "")
-        try:
-            return repr(float(raw))
-        except ValueError:
-            return _norm(text)
-    return _norm(text)
+    match = _NUMERIC.fullmatch(text)
+    if match is None:
+        return _norm(text)
+    raw = match.group("number")
+    if "," in raw and "." in raw:
+        raw = (
+            raw.replace(".", "").replace(",", ".")
+            if raw.rfind(",") > raw.rfind(".")
+            else raw.replace(",", "")
+        )
+    elif raw.count(",") == 1 and len(raw.split(",")[1]) != 3:
+        raw = raw.replace(",", ".")
+    else:
+        raw = raw.replace(",", "")
+    try:
+        number = repr(float(raw))
+    except ValueError:
+        return _norm(text)
+    unit = (match.group("unit") + "|" + match.group("suffix")).casefold()
+    return number if unit == "|" else f"{unit}:{number}"
 
 
 # Relation kinds that claim one quantity seen twice: a different reading on the

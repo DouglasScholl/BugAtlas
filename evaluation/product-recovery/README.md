@@ -22,11 +22,11 @@ fewer vetoes, a catalog relation kind). No real service, credential or network i
 
 | Journey | Calls before → after | Rejected | Operator escalations | Bytes before → after |
 | --- | ---: | ---: | ---: | ---: |
-| ecommerce-s4-replay | 13 → 10 | 3 → 0 | 1 → 0 | 13,163 → 13,768 |
-| helpdesk-sla | 9 → 7 | 2 → 0 | 1 → 0 | 8,155 → 10,053 |
-| network-policy-defensive | 8 → 6 | 2 → 0 | 1 → 0 | 7,667 → 8,827 |
-| library-held-out | 8 → 6 | 2 → 0 | 1 → 0 | 7,012 → 6,551 |
-| clinic-held-out | 8 → 6 | 2 → 0 | 1 → 0 | 8,639 → 7,618 |
+| ecommerce-s4-replay | 13 → 10 | 3 → 0 | 1 → 0 | 13,163 → 13,220 |
+| helpdesk-sla | 9 → 7 | 2 → 0 | 1 → 0 | 8,155 → 10,060 |
+| network-policy-defensive | 8 → 6 | 2 → 0 | 1 → 0 | 7,667 → 8,834 |
+| library-held-out | 8 → 6 | 2 → 0 | 1 → 0 | 7,012 → 6,558 |
+| clinic-held-out | 8 → 6 | 2 → 0 | 1 → 0 | 8,639 → 7,625 |
 
 Before, every journey started with `invalid_scope` classed `authorization` and
 `requires_operator: true` for a component word (`api`, `ticket_list`, `rule_editor`…).

@@ -32,7 +32,9 @@ from .domain_intelligence import (
     classify,
     declared_in,
     groundings,
+    mutates,
     observation_text,
+    read_only_surface,
 )
 from .heuristic_engine import HeuristicEngine
 from .hypothesis_models import (
@@ -610,14 +612,37 @@ def _domain_candidates(
         limit = 1 if item.domain.id == "universal" else DOMAIN_PER_DOMAIN
         if per_domain.get(item.domain.id, 0) >= limit or len(result) >= DOMAIN_TOTAL:
             continue
+        candidate = _domain_candidate(item, target_id)
+        if candidate is None:
+            continue
         per_domain[item.domain.id] = per_domain.get(item.domain.id, 0) + 1
-        result.append(_domain_candidate(item, target_id))
+        result.append(candidate)
     return result
 
 
-def _domain_candidate(item: Grounding, target_id: str | None) -> InvestigationCandidate:
+def _domain_candidate(
+    item: Grounding, target_id: str | None
+) -> InvestigationCandidate | None:
+    """None when every step would need a change the cited surface cannot make.
+
+    The surface's own operation is the only authorized action the procedure may
+    use; on a read-only surface, steps and variations that change data are
+    omitted rather than asked for.
+    """
     rule = item.rule
     cited = item.records
+    read_only = read_only_surface(cited)
+    steps = tuple(step for step in rule.procedure if not (read_only and mutates(step)))
+    if not steps:
+        return None
+    operation = cited[0].observation.operation
+    guard = (
+        "Read-only surface: steps that change data were omitted; do not change any "
+        "record to complete this check."
+        if read_only
+        else f"Change data only through the authorized '{operation}' operation on this "
+        "surface and only where no exclusion applies; skip any step that needs another operation."
+    )
     targets = {record.observation.target for record in cited}
     target = next(iter(targets)) if len(targets) == 1 else target_id
     observed = item.observed
@@ -629,6 +654,7 @@ def _domain_candidate(item: Grounding, target_id: str | None) -> InvestigationCa
             comparison=text,
         )
         for text in rule.variations[:6]
+        if not (read_only and mutates(text))
     )
     return InvestigationCandidate(
         id=_identifier("domain", rule.id, (), (target or "",)),
@@ -650,12 +676,12 @@ def _domain_candidate(item: Grounding, target_id: str | None) -> InvestigationCa
                 else ""
             )
         ),
-        prerequisites=()
+        prerequisites=(guard,)
         if observed
-        else ("Confirm the cited facts by observing them before execution.",),
+        else (guard, "Confirm the cited facts by observing them before execution."),
         procedure=(
             f"Start from the observed facts: {facts(cited)}.",
-            *rule.procedure,
+            *steps,
             f"Open question: {rule.unknown}",
         ),
         variations=VariationPlan(

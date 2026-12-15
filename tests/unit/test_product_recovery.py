@@ -162,3 +162,31 @@ def test_domain_rule_ids_are_unique_and_safe(domains):
         rule.procedure[0] for d in domains for c in d.capabilities for rule in c.rules
     ).casefold()
     assert "http" not in texts and "password" not in texts
+
+
+def test_units_and_notation_stay_part_of_a_reading():
+    assert reading("$100") != reading("€100")
+    assert reading("1/2") != reading("12")
+    assert reading("$100") == reading("$100.00")
+    assert reading("2030-03-01") != reading("20300301")
+
+
+def test_read_only_surface_never_gets_a_mutating_domain_procedure(domains):
+    from bugatlas.domain_intelligence import mutates
+    from bugatlas.hypothesis_planner import _domain_candidates
+
+    matches, _ = classify([], ("ecommerce",), domains)
+    rows = (
+        record(
+            "OBS-1",
+            "Cart shows coupon SAVE10, 2 items and subtotal",
+            component="shopping_cart",
+        ),
+    )
+    candidates = _domain_candidates(matches, rows, "target_a")
+    assert candidates
+    for candidate in candidates:
+        steps = candidate.procedure[1:-1]
+        assert steps and not any(mutates(step) for step in steps), candidate.procedure
+        assert not any(mutates(c.comparison or "") for c in candidate.variations.cases)
+        assert candidate.prerequisites[0].startswith("Read-only surface")

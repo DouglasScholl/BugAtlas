@@ -196,6 +196,26 @@ def _triple(record: Any) -> tuple[str, str, str, str]:
     )
 
 
+_MUTATING = re.compile(
+    r"\b(change|changes|changing|remove|removing|delete|add|adding|create|creating|"
+    r"edit|editing|update|updating|apply|applying|assign|reassign|cancel|refund|"
+    r"submit|save|configure|set|enable|disable|import|rename|move|book|reply|reopen|"
+    r"close|merge|escalate|revoke|grant|lock|unlock|reset|pay|charge|retry|restore|"
+    r"reboot|restart|toggle|send|approve|reject|post|void|transfer)\b",
+    re.IGNORECASE,
+)
+
+
+def mutates(step: str) -> bool:
+    """Whether a procedure step or variation asks for a change to data or state."""
+    return bool(_MUTATING.search(step))
+
+
+def read_only_surface(records: tuple[Any, ...]) -> bool:
+    """The cited surface performs no change operation."""
+    return all(_triple(record)[2] not in CHANGE_OPERATIONS for record in records)
+
+
 @dataclass(frozen=True)
 class Grounding:
     """A domain rule tied to saved observations on one authorized surface."""
