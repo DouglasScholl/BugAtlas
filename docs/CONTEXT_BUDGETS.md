@@ -217,3 +217,10 @@ Optional-query overhead, long-label session (all seven pages counted, nothing hi
 uv run python evaluation/phase-r5/budgets.py evaluation/phase-r5/budgets.json
 uv run pytest tests/integration/test_routine_budgets.py tests/integration/test_routine_skill_contracts.py
 ```
+
+## S4 measurements
+
+See the [three-arm comparison](../evaluation/phase-s4/README.md) for the
+opt-in v3 catalog, start, Skills and focused pages. The existing ceilings
+still apply. The seven-page stress and the single-result focused journey
+exceed average overhead limits.

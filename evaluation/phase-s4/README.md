@@ -66,3 +66,24 @@ Checks cover Python files and packaged build metadata against wheel RECORD,
 or Python blobs against the loaded checkout. This is a consistency check
 against local metadata, not a signature, environment attestation or a hash
 of already executing bytecode. The catalog fingerprint covers knowledge.
+
+## Adapter and installation checks
+
+| UTF-8 bytes | v2 and v3 at S3 | Shared S4 adapter |
+| --- | ---: | ---: |
+| QA methodology | 3,813 | 2,869 |
+| Routine adapter | 2,956 | 2,550 |
+| Both instructions | 6,769 | 5,419 |
+| On-demand routine reference | 6,420 | 6,512 |
+
+The S3 Skills supported v2 only. The S4 reference now covers both contracts.
+These are file sizes. The SDK figures above exclude Skill loading.
+Run `python evaluation/phase-r5/budgets.py /tmp/r5.json` and
+`python -m pytest -q`. The installation profile tests use the real Skills CLI
+and profile probe with a fictional slot, identity and launcher. They switch
+legacy → routine → routine-3 → routine → legacy, preserve local methodology
+edits and refuse a mismatched handshake, an edited adapter or store overrides.
+The routine integration tests use the shipped v3 example, restart the server,
+restore v2, reopen v3 and verify the evidence handle, blocked outcome and gaps.
+A scripted refusal tests recording semantics. No live operator translation
+or external host authorization was exercised.

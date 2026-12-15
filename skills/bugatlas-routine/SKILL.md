@@ -1,29 +1,28 @@
 ---
 name: bugatlas-routine
-description: Operate the BugAtlas routine MCP profile (routine-2, five tools) during an authorized exploration. Use with qa-exploration when the server reports contract routine-2.
+description: Use the five BugAtlas planning tools with qa-exploration on an explicitly selected routine-2 or routine-3 server.
 ---
 
 # BugAtlas routine adapter
 
-Method lives in `qa-exploration`. This skill maps it to five tools. Check `get_catalog_info` first: `contract` must be `routine-2`. Otherwise stop and tell the operator. Exact fields and examples: [routine contract](references/routine-contract.md).
+Check `get_catalog_info` once per connection before writing. State the loaded profile and contract. Require the selected pair below. Stop on mismatch, missing fields or an unknown version. Never retry under a different contract.
 
-## Cycle
+## Open or resume
 
-1. `start_exploration`: put the operator authorization in one `scope.statement` line inside `scope`. List `targets` with exact `allow` pairs (component plus operations). Each `restrictions[].text` is the same prohibition clause (`[]` only if none). Add `effort`. Keep `session_id` and `targets`.
-2. `explore_next`: send what you saw as `observations` (a string is a note; objects carry component, operation, `source`, `evidence` labels, `key`). Link them with `relations`. Read the offered candidates; use `detail` for steps and oracle. Offers register nothing.
-3. Run a chosen candidate in the application, within scope.
-4. `record_outcomes`: one batch of real results by `candidate` ID, or a `discovery` for an unlisted finding. Include actual `variations`, `evidence` (`ref` plus what it `shows`) and a `finding` for defects.
-5. Repeat from step 2 while new information gives worthwhile work. Then `finish_exploration`.
+- Opt-in `routine-3` profile and `routine-3` contract require `also_targets` in the start schema. Interpret the operator's limits once. Keep the original instruction. Omit work whose constraints cannot be represented or ask for clarification. A prohibition in the objective has no effect. Example for an authorized fictional filter test with a deletion veto
 
-## Rules
+```json start_exploration
+{"objective":"Check draft filtering","environment":"Lab","plan":[{"target":"Invoices","component":"data_table","operations":["filter"]}],"exclude":{"operations":["delete"]}}
+```
 
-- Candidate IDs are `HYP-…`; observation IDs are `OBS-…`. Copy them from responses; never invent them.
-- Omit `revision` and `request_id` unless you want concurrency control. To retry after a lost response, resend the identical request.
-- Omit optional fields instead of sending null. If `authorization.partial` is true, the start response is a summary: omitted is not permitted or denied; read the exact scope with `explore_next` and `scope_offset`.
-- `blocked` needs `blocked_reason`. `confirmed_defect` needs evidence and a finding with `reproducibility`. Use `suspected_defect` or `inconclusive` when unsure.
-- Evidence labels are short names like `lista-filtro.png`; no paths. Status `associated` is bookkeeping, not inspection.
-- A rejection names a class and a fix. Correct a mechanical error once. Never rework a scope or authorization rejection; ask the operator.
-- `scope.statement` is one line, with no URL or control character. Keep every permission and prohibition; line breaks become spaces. Do not move a URL into `environment` or `restrictions`. A permission is not a restriction. Each `restrictions[].text` is the same clause, not a paraphrase. `environment` is a label of at most 100 characters. No path or secret.
-- `over_budget` is advice, not permission to exceed scope.
-- `finish_exploration` may return `active_work_pending` or gaps. Report them as they are. Set `acknowledge_active` only deliberately.
-- Report in the final answer: executed, blocked, suspected and untouched work, with limits.
+- `routine` profile and `routine-2` contract require `scope.statement`, exact pairs and literal prohibition clauses. Follow the [v2 start and shared examples](references/routine-contract.md).
+- Call `start_exploration` once. Save session ID, exact plan, digest and revision together. Resume with ID and saved digest on the same profile and store. Partial summaries grant nothing. For a known v3 session, read one target with `scope_offset` and `focus` or recover the whole scope if unsure.
+
+## Follow the evidence
+
+1. Send one concrete observation to `explore_next`. Batch related facts and link their keys with `relations`. Prefer a ready hypothesis that challenges a consequential invariant. Request `detail` only for needed steps or oracle. Offers register nothing.
+2. Check the original limits, saved pairs and vetoes. Use an authorized interaction tool. Stop the action on host or tool denial. Discovery grants no new operations.
+3. Batch actual results in `record_outcomes` using returned candidate IDs or a discovery grounded in observed IDs. Include variations and evidence labels with what each shows. Association alone proves nothing. Follow a consequential discrepancy or move to uncovered risk.
+4. Call `finish_exploration`. Report evidence, active work, blockers and gaps. Acknowledge active work only deliberately.
+
+Use one-line sanitized text without URLs, paths or secrets. Omit optional fields instead of null. Retry a lost response identically. Stop on integrity or authorization conflicts. Never weaken limits to resolve an error.

@@ -45,8 +45,7 @@ def add_skill_commands(
                 "--profile",
                 choices=sorted(PROFILES),
                 default=DEFAULT_PROFILE,
-                help="Skill set to install: legacy (v1 tools, default) or routine "
-                "(methodology plus routine-2 adapter). Owned, unmodified Skills of "
+                help="Install legacy Skills (default) or the shared routine / routine-3 adapter. Owned, unmodified Skills of "
                 "the other profile are backed up and retired.",
             )
             command.add_argument(
@@ -189,7 +188,7 @@ def _manage_skills(args: argparse.Namespace) -> int:
     if args.action == "install":
         names = sorted(available & set(PROFILES[profile]))
         other = sorted(
-            available & {n for k, v in PROFILES.items() if k != profile for n in v}
+            (available & {n for v in PROFILES.values() for n in v}) - set(names)
         )
     else:
         names = sorted(available)

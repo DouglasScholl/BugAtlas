@@ -61,7 +61,8 @@ Allocate sequential IDs such as `TASK-001` in coordination with task owners. Use
 | [TASK-059](#task-059--context-version) | S2a context version | High | `DONE` | Codex | `fix/s2a-context-version` | 2026-12-14 |
 | [TASK-060](#task-060--registration-capacity) | S2b registration capacity | High | `DONE` | Codex | `fix/s2b-registration-capacity` | 2026-12-14 |
 | [TASK-061](#task-061--routine-3) | S3 opt-in routine-3 | High | `DONE` | Codex | `feat/s3-routine-3` | 2026-12-14 |
-| [TASK-062](#task-062--progressive-discovery) | S4 server and measurements | High | `REVIEW` | Codex | `feat/s4-progressive` | 2026-12-14 |
+| [TASK-062](#task-062--progressive-discovery) | S4 server and measurements | High | `DONE` | Codex | `feat/s4-progressive` | 2026-12-14 |
+| [TASK-063](#task-063--routine-adapter) | S4 adapter and rollback | High | `REVIEW` | Codex | `feat/s4-adapter` | 2026-12-14 |
 | [TASK-057](#task-057--routine-start-recovery) | Routine start recovery | High | `REVIEW` | Codex | PR #64 | 2026-12-14 |
 
 ## TASK-001 — Repository bootstrap
@@ -881,3 +882,14 @@ TASK-061 integrated in [#71](https://github.com/DouglasScholl/BugAtlas/pull/71) 
 Next, pair the optional adapter and managed profile, validate edited Skills,
 restart, mismatches and rollback, then run the full suite. Legacy remains
 default. R6 blocked, R7 suspended. Keep #60 draft and preserve its evidence.
+
+TASK-062 integrated in [#72](https://github.com/DouglasScholl/BugAtlas/pull/72) at `2e1bf9d4e56181e5020f2948b8d510af4e00dedf`. Reviewed head `cde567d1d3f3b5f8922bd293261cbef0c313d4c7` ([internal /root/review_s3](https://github.com/DouglasScholl/BugAtlas/pull/72#issuecomment-7708229097)). Draft #60 synchronized at `0772522`.
+
+## TASK-063 — Routine adapter
+
+2026-12-14 · Codex · `feat/s4-adapter` · S4 in review. The shared routine
+Skills now check the selected profile and contract. The managed switch
+pairs runtime, adapter and isolated default paths. See [installation and
+rollback](../INSTALLATION.md#choosing-the-server-profile-and-skills) and
+[S4 evidence](../../evaluation/phase-s4/README.md). Record the reviewed
+head and merge after integration. No default or release change.

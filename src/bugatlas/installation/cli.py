@@ -6,6 +6,7 @@ import argparse
 import sys
 from pathlib import Path
 
+from ..skills import PROFILES
 from . import artifacts, codex_config, lifecycle, system
 
 
@@ -36,7 +37,7 @@ def add_lifecycle_commands(
     install.add_argument("--skills-dir", type=Path, help="Agent Skills directory")
     install.add_argument(
         "--tool-profile",
-        choices=("legacy", "routine"),
+        choices=tuple(PROFILES),
         help="Server tool profile and matching Skills, applied together (default: legacy)",
     )
     install.add_argument(
@@ -81,7 +82,7 @@ def add_lifecycle_commands(
     )
     common(profile)
     profile.add_argument("action", choices=("show", "set"))
-    profile.add_argument("name", nargs="?", choices=("legacy", "routine"))
+    profile.add_argument("name", nargs="?", choices=tuple(PROFILES))
 
     uninstall = modules.add_parser(
         "uninstall", help="Remove BugAtlas (keeps session history)"
@@ -167,7 +168,7 @@ def _profile(options: lifecycle.Options, args: argparse.Namespace) -> int:
         options.out.say(f"profile: {state.get('tool_profile') or 'legacy (default)'}")
         return 0
     if args.name is None:
-        raise lifecycle.LifecycleError("Name the profile: legacy or routine.")
+        raise lifecycle.LifecycleError("Choose legacy, routine or routine-3.")
     return lifecycle.set_profile(options, args.name)
 
 
