@@ -748,3 +748,10 @@ Tested the shared adapter, wrong handshake, user edits, v2/v3 isolation,
 resume after restart, a fictional blocked outcome and persistent gaps. The
 stored observation carries a session-scoped evidence handle. Profile switches
 use temporary installation fixtures. Exact head checks belong in the PR.
+
+## TASK-068 — Product recovery
+
+- Base `6641ca0`; branch `claude/funny-cori-lmlwwp`. Stage 1 commit `72ba919` (tolerant
+  inputs, vetoes, relations, outcomes); stage 2 adds domain knowledge, context, redundancy,
+  budgets, docs. Before/after JSON in `evaluation/product-recovery/`.
+- Pending: independent review, real pilot. R6 not approved, R7 not concluded.

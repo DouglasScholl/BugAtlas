@@ -1,0 +1,139 @@
+id: helpdesk
+label: Helpdesk and service desk
+schema_version: "1.0"
+knowledge_version: 1.0.0
+status: active
+review_status: needs_human_review
+purpose: Receive, route, answer and resolve customer or employee requests within agreed service levels.
+signals: [ticket, tickets, sla, queue, agent, requester, escalation, incident, helpdesk, service desk, support, chamado, chamados, fila, atendente, solicitante, escalonamento, suporte, incidente]
+aliases: [customer_support, service_desk, support_desk, itsm, atendimento, suporte]
+related: [identity]
+capabilities:
+  - id: ticket_lifecycle
+    label: Ticket lifecycle
+    value: Requests move through statuses that reflect real progress and never get lost.
+    signals: [ticket, status, open, pending, resolved, closed, reopen, reopened, solved, chamado, aberto, pendente, resolvido, fechado, reaberto]
+    states: [new, open, pending, on_hold, resolved, closed]
+    discover:
+      - Which statuses exist and which are terminal?
+      - Can a requester reply to a closed ticket, and what happens then?
+    rules:
+      - id: HELP-001
+        kind: state
+        title: A reply or action on a resolved or closed ticket may not reopen it (or create a follow-up) as the workflow promises.
+        mechanism: Inbound replies and agent actions use different paths; one skips the status rule.
+        procedure:
+          - Resolve or close a synthetic ticket through an authorized operation.
+          - Add a requester reply or agent comment through the authorized channel.
+          - Record status, assignee and SLA indicators on the ticket, the queue and the list.
+        oracle: The ticket follows the documented reopen or follow-up rule on every surface; silent drops are candidate defects.
+        unknown: Requirement unknown whether a reply reopens the ticket or creates a new one.
+        risk: high
+        affinity: change
+        variations: [reply by email channel, reply after the reopen window, internal note on a closed ticket]
+  - id: routing_assignment
+    label: Routing and assignment
+    value: Each request reaches an agent who can handle it, and ownership is always clear.
+    signals: [assign, assigned, assignee, owner, group, team, routing, round robin, transfer, atribuir, atribuido, responsavel, grupo, equipe, transferir]
+    discover:
+      - What routing rules exist (category, priority, language, round robin)?
+      - Can a ticket be assigned to an agent outside the group or without permission?
+    rules:
+      - id: HELP-002
+        kind: business_rule
+        title: Reassignment or a group change may leave the ticket with an owner who cannot see or handle it.
+        mechanism: Assignment validates the agent but not the group membership or permissions after a change.
+        procedure:
+          - Assign a synthetic ticket to an agent, then change its group or category through an authorized operation.
+          - Record assignee, group and whether the assignee still sees the ticket in their queue.
+        oracle: After any change the ticket has a valid owner for its group, or is returned to an unassigned queue as documented.
+        unknown: Requirement unknown for the assignment policy when the group changes.
+        risk: medium
+        affinity: change
+        variations: [agent removed from group, bulk reassignment, auto-routing after a category edit]
+  - id: sla_escalation
+    label: SLA timers and escalation
+    value: Service levels are measured and escalated as agreed with customers.
+    signals: [sla, due, deadline, breach, response time, resolution time, business hours, escalate, escalation, priority, prazo, violacao, horario comercial, escalonar, prioridade]
+    discover:
+      - Does the SLA clock pause in pending or on-hold statuses?
+      - Are business hours, holidays and the requester's time zone considered?
+      - Does a priority change recompute the due date?
+    rules:
+      - id: HELP-003
+        kind: invariant
+        title: The SLA due time may not pause, resume or recompute as stated when status or priority changes.
+        mechanism: The timer is computed at creation and not adjusted on status, priority or business-hours changes.
+        procedure:
+          - Record the displayed SLA due time of a synthetic ticket.
+          - Move it to a pending status and back, or change its priority, through authorized operations.
+          - Compare the new due time on the ticket, the queue view and any report.
+        oracle: The due time follows the SLA policy the application displays; surfaces agree with each other.
+        unknown: Requirement unknown for pause rules unless the SLA policy is shown.
+        risk: high
+        affinity: change
+        variations: [change outside business hours, priority raised then lowered, ticket reopened after breach]
+      - id: HELP-004
+        kind: risk
+        title: An escalation or breach notification may fire twice, late or never at the threshold.
+        mechanism: Scheduled checks overlap or skip the boundary, or a status change resets the escalation flag.
+        procedure:
+          - Identify a configured escalation threshold visible to the tester.
+          - Observe a synthetic ticket crossing it and record notifications, flags and history entries.
+        oracle: Exactly one escalation per threshold crossing, recorded in the ticket history.
+        unknown: Requirement unknown for repeated escalations after reassignment.
+        risk: medium
+        affinity: read
+        signals: [escalate, escalation, breach, notification, alert, escalonar, escalonamento, alerta]
+  - id: communication
+    label: Public replies and internal notes
+    value: Customers see answers meant for them and never internal notes.
+    signals: [reply, comment, note, internal, public, message, email, conversation, attachment, resposta, comentario, nota interna, mensagem, anexo]
+    discover:
+      - How are internal notes distinguished from public replies?
+      - Which channels deliver replies to the requester (portal, email, API)?
+    rules:
+      - id: HELP-005
+        kind: invariant
+        title: An internal note may become visible to the requester through another channel (portal, email notification, API or export).
+        mechanism: Visibility is enforced in the agent screen but not in notification templates, portal rendering or exports.
+        procedure:
+          - Add a clearly marked synthetic internal note to a synthetic ticket.
+          - Check each requester-facing channel the session is authorized to read (portal view, notification preview, API, export).
+        oracle: Internal notes never appear on requester-facing surfaces.
+        unknown: Requirement unknown only for channels the application does not document.
+        risk: critical
+        affinity: change
+        variations: [note with attachment, note converted to reply, ticket merged with another]
+  - id: queues_reporting
+    label: Queues, merges and reports
+    value: Managers see accurate workload and no request disappears.
+    signals: [queue, view, report, dashboard, count, backlog, merge, merged, duplicate, fila, visao, relatorio, painel, mesclar, duplicado]
+    discover:
+      - Do queue counters and reports use the same status and period definitions?
+      - What happens to messages, attachments and SLA when two tickets are merged?
+    rules:
+      - id: HELP-006
+        kind: invariant
+        title: Merging tickets may lose messages, attachments, followers or SLA history of the merged ticket.
+        mechanism: The merge copies only a subset of child records and closes the source ticket.
+        procedure:
+          - Prepare two synthetic tickets with messages, an attachment and different SLA states.
+          - Merge them through an authorized operation.
+          - Compare the surviving ticket's content and history with both originals.
+        oracle: Every message and attachment is preserved and attributable after the merge.
+        unknown: Requirement unknown for which SLA survives a merge.
+        risk: high
+        affinity: change
+        signals: [merge, merged, duplicate, mesclar, mesclado, duplicado]
+      - id: HELP-007
+        kind: invariant
+        title: Queue counters, list views and reports may count different tickets for the same queue and period.
+        mechanism: Counters exclude or include pending, merged or spam tickets differently, or refresh at different times.
+        procedure:
+          - Record a queue counter and the matching list and report for the same period.
+          - Reconcile the ticket identifiers that explain any difference.
+        oracle: The same definitions give the same numbers, or the application states the difference.
+        unknown: Requirement unknown for each view's definition.
+        risk: medium
+        affinity: read

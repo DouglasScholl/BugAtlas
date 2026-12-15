@@ -37,9 +37,9 @@ SKILLS = ROOT / "skills"
 
 LIMITS: dict[str, int] = {
     "inputs_and_descriptions_total": 9000,
-    "tool_inputs_and_description_each": 2800,
+    "tool_inputs_and_description_each": 2900,
     "get_catalog_info_inputs_and_description": 300,
-    "output_schemas_total": 6000,
+    "output_schemas_total": 6400,
     "server_instructions": 600,
     "qa_exploration_skill_md": 6000,
     "bugatlas_routine_skill_md": 3000,

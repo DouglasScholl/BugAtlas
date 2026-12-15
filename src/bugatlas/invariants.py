@@ -128,7 +128,7 @@ _DEFINITIONS = (
     InvariantDefinition(
         id="equivalent_operations",
         label="Equivalent operation consistency",
-        relationship_kinds=("shared_data", "operation_sequence"),
+        relationship_kinds=("shared_data", "operation_sequence", "equivalent_paths"),
         required_kinds=("operation",),
         oracle="Compare outcomes only for operations observed to express the same user intent on the same entity and condition.",
         failure_mechanism="Equivalent paths implement different validation or persistence behavior.",

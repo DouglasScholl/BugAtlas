@@ -1,0 +1,936 @@
+{
+ "journeys": [
+  {
+   "id": "ecommerce-s4-replay",
+   "held_out": false,
+   "start_notes": [],
+   "start_used_fallback": true,
+   "excluded_operations": [
+    "delete"
+   ],
+   "excluded_conditions": [],
+   "batches": [
+    {
+     "saved": {
+      "observations": 3,
+      "unchanged": 0,
+      "relations": 1,
+      "ids": {
+       "list17": "OBS-437ce8d409b09cc8531b1adc",
+       "detail17": "OBS-81b708086c638ded463c8f49",
+       "cart": "OBS-c46da33dc141b8f24817a2c0"
+      }
+     },
+     "context": null,
+     "deferred": {},
+     "candidates": [
+      {
+       "title": "Check whether GET /orders list shows order 17 total 100.00 and GET /orders/17 shows total 90.00 with…",
+       "area": "integration_adapter/read",
+       "ready": true,
+       "oracle": "observed_relationship"
+      },
+      {
+       "title": "Check data consistency across views for GET /orders list shows order 17 total 100.00, GET /orders/17…",
+       "area": "integration_adapter/read",
+       "ready": false,
+       "oracle": "observed_relationship"
+      },
+      {
+       "title": "Check equivalent operation consistency for GET /orders list shows order 17 total 100.00, GET /orders/17…",
+       "area": "integration_adapter/read",
+       "ready": false,
+       "oracle": "observed_relationship"
+      }
+     ]
+    },
+    {
+     "saved": {
+      "observations": 1,
+      "unchanged": 0,
+      "relations": 0,
+      "ids": {
+       "invoice17": "OBS-da3249928f3046efb9fbd716"
+      }
+     },
+     "context": null,
+     "deferred": {},
+     "candidates": [
+      {
+       "title": "Check whether GET /orders list shows order 17 total 100.00 and GET /orders/17 shows total 90.00 with…",
+       "area": "integration_adapter/read",
+       "ready": true,
+       "oracle": "observed_relationship"
+      },
+      {
+       "title": "Check data consistency across views for GET /orders list shows order 17 total 100.00, GET /orders/17…",
+       "area": "integration_adapter/read",
+       "ready": false,
+       "oracle": "observed_relationship"
+      },
+      {
+       "title": "Check equivalent operation consistency for GET /orders list shows order 17 total 100.00, GET /orders/17…",
+       "area": "integration_adapter/read",
+       "ready": false,
+       "oracle": "observed_relationship"
+      }
+     ]
+    }
+   ],
+   "recorded": [
+    {
+     "asked": "blocked",
+     "ok": true,
+     "reported": [
+      "not_evaluated"
+     ],
+     "evidence": [
+      "missing"
+     ],
+     "detail_variations": [
+      "VAR-f22a144ec3c3282f8dc9: metamorphic"
+     ]
+    },
+    {
+     "asked": "passed",
+     "ok": true,
+     "reported": [
+      "passed"
+     ],
+     "evidence": [
+      "unverified"
+     ],
+     "detail_variations": [
+      "VAR-f22a144ec3c3282f8dc9: metamorphic"
+     ]
+    }
+   ],
+   "after_pass": [
+    "Check equivalent operation consistency for GET /orders list shows order 17 total 100.00, GET /orders/17…"
+   ],
+   "finish": {
+    "status": "completed_with_gaps",
+    "investigations": {
+     "not_evaluated": 1,
+     "passed": 1
+    },
+    "evidence": {
+     "associated": 0,
+     "unverified": 1,
+     "missing": 0,
+     "content_inspected": 0
+    },
+    "explored": null
+   },
+   "calls": [
+    {
+     "label": "start",
+     "tool": "start_exploration",
+     "ok": false,
+     "request_bytes": 373,
+     "response_bytes": 313,
+     "error": {
+      "error": "invalid_scope",
+      "class": "authorization",
+      "requires_operator": true,
+      "retryable": false,
+      "field": "plan.component"
+     }
+    },
+    {
+     "label": "start-retry",
+     "tool": "start_exploration",
+     "ok": true,
+     "request_bytes": 336,
+     "response_bytes": 485,
+     "error": null
+    },
+    {
+     "label": "explore-0",
+     "tool": "explore_next",
+     "ok": false,
+     "request_bytes": 589,
+     "response_bytes": 656,
+     "error": {
+      "error": "invalid_arguments",
+      "class": "mechanical",
+      "requires_operator": null,
+      "retryable": true,
+      "field": null
+     }
+    },
+    {
+     "label": "explore-0-retry",
+     "tool": "explore_next",
+     "ok": true,
+     "request_bytes": 584,
+     "response_bytes": 1488,
+     "error": null
+    },
+    {
+     "label": "explore-1",
+     "tool": "explore_next",
+     "ok": false,
+     "request_bytes": 313,
+     "response_bytes": 358,
+     "error": {
+      "error": "invalid_relationship_reference",
+      "class": "integrity",
+      "requires_operator": null,
+      "retryable": false,
+      "field": "relations.0.between"
+     }
+    },
+    {
+     "label": "explore-1-retry",
+     "tool": "explore_next",
+     "ok": true,
+     "request_bytes": 236,
+     "response_bytes": 1411,
+     "error": null
+    },
+    {
+     "label": "detail-0",
+     "tool": "explore_next",
+     "ok": true,
+     "request_bytes": 93,
+     "response_bytes": 1407,
+     "error": null
+    },
+    {
+     "label": "record-0",
+     "tool": "record_outcomes",
+     "ok": true,
+     "request_bytes": 326,
+     "response_bytes": 186,
+     "error": null
+    },
+    {
+     "label": "detail-1",
+     "tool": "explore_next",
+     "ok": true,
+     "request_bytes": 93,
+     "response_bytes": 1462,
+     "error": null
+    },
+    {
+     "label": "record-1",
+     "tool": "record_outcomes",
+     "ok": true,
+     "request_bytes": 298,
+     "response_bytes": 183,
+     "error": null
+    },
+    {
+     "label": "after-pass",
+     "tool": "explore_next",
+     "ok": true,
+     "request_bytes": 63,
+     "response_bytes": 462,
+     "error": null
+    },
+    {
+     "label": "resume",
+     "tool": "start_exploration",
+     "ok": true,
+     "request_bytes": 53,
+     "response_bytes": 499,
+     "error": null
+    },
+    {
+     "label": "finish",
+     "tool": "finish_exploration",
+     "ok": true,
+     "request_bytes": 79,
+     "response_bytes": 817,
+     "error": null
+    }
+   ]
+  },
+  {
+   "id": "helpdesk-sla",
+   "held_out": false,
+   "start_notes": [],
+   "start_used_fallback": true,
+   "excluded_operations": [],
+   "excluded_conditions": [],
+   "batches": [
+    {
+     "saved": {
+      "observations": 3,
+      "unchanged": 0,
+      "relations": 1,
+      "ids": {
+       "queue": "OBS-c283c9100a1e3b640ff347b6",
+       "assigned": "OBS-abbc195f7540f937f88ea51f",
+       "reopen": "OBS-c943375479decd5adcba9b16"
+      }
+     },
+     "context": null,
+     "deferred": {
+      "unanchored": 1
+     },
+     "candidates": [
+      {
+       "title": "Investigate why Ticket T-1001 detail shows SLA due in 8 hour… and Ticket T-1001 priority high shows SLA…",
+       "area": "data_table/read",
+       "ready": true,
+       "oracle": "observed_relationship"
+      }
+     ]
+    }
+   ],
+   "recorded": [
+    {
+     "asked": "passed",
+     "ok": true,
+     "reported": [
+      "passed"
+     ],
+     "evidence": [
+      "unverified"
+     ],
+     "detail_variations": []
+    }
+   ],
+   "after_pass": [],
+   "finish": {
+    "status": "completed_with_gaps",
+    "investigations": {
+     "passed": 1
+    },
+    "evidence": {
+     "associated": 0,
+     "unverified": 1,
+     "missing": 0,
+     "content_inspected": 0
+    },
+    "explored": null
+   },
+   "calls": [
+    {
+     "label": "start",
+     "tool": "start_exploration",
+     "ok": false,
+     "request_bytes": 358,
+     "response_bytes": 313,
+     "error": {
+      "error": "invalid_scope",
+      "class": "authorization",
+      "requires_operator": true,
+      "retryable": false,
+      "field": "plan.component"
+     }
+    },
+    {
+     "label": "start-retry",
+     "tool": "start_exploration",
+     "ok": true,
+     "request_bytes": 298,
+     "response_bytes": 453,
+     "error": null
+    },
+    {
+     "label": "explore-0",
+     "tool": "explore_next",
+     "ok": false,
+     "request_bytes": 622,
+     "response_bytes": 656,
+     "error": {
+      "error": "invalid_arguments",
+      "class": "mechanical",
+      "requires_operator": null,
+      "retryable": true,
+      "field": null
+     }
+    },
+    {
+     "label": "explore-0-retry",
+     "tool": "explore_next",
+     "ok": true,
+     "request_bytes": 631,
+     "response_bytes": 655,
+     "error": null
+    },
+    {
+     "label": "detail-0",
+     "tool": "explore_next",
+     "ok": true,
+     "request_bytes": 93,
+     "response_bytes": 2064,
+     "error": null
+    },
+    {
+     "label": "record-0",
+     "tool": "record_outcomes",
+     "ok": true,
+     "request_bytes": 294,
+     "response_bytes": 182,
+     "error": null
+    },
+    {
+     "label": "after-pass",
+     "tool": "explore_next",
+     "ok": true,
+     "request_bytes": 63,
+     "response_bytes": 165,
+     "error": null
+    },
+    {
+     "label": "resume",
+     "tool": "start_exploration",
+     "ok": true,
+     "request_bytes": 53,
+     "response_bytes": 466,
+     "error": null
+    },
+    {
+     "label": "finish",
+     "tool": "finish_exploration",
+     "ok": true,
+     "request_bytes": 79,
+     "response_bytes": 710,
+     "error": null
+    }
+   ]
+  },
+  {
+   "id": "network-policy-defensive",
+   "held_out": false,
+   "start_notes": [],
+   "start_used_fallback": true,
+   "excluded_operations": [],
+   "excluded_conditions": [],
+   "batches": [
+    {
+     "saved": {
+      "observations": 2,
+      "unchanged": 0,
+      "relations": 1,
+      "ids": {
+       "rule": "OBS-c3d22644fbe99a951538bb79",
+       "log": "OBS-8b283379fa41c3db72fe6ef6"
+      }
+     },
+     "context": null,
+     "deferred": {},
+     "candidates": [
+      {
+       "title": "Check whether Rule R-12 deny 10.0.0.5 port 22 saved and sh… and Simulated traffic log shows 10.0.0.5…",
+       "area": "data_table/read",
+       "ready": true,
+       "oracle": "observed_relationship"
+      }
+     ]
+    }
+   ],
+   "recorded": [
+    {
+     "asked": "suspected_defect",
+     "ok": true,
+     "reported": [
+      "suspected_defect"
+     ],
+     "evidence": [
+      "unverified"
+     ],
+     "detail_variations": [
+      "VAR-5b787528ae8584efbc99: state_dependent",
+      "VAR-471c76fa4d5d8ff508a0: state_dependent"
+     ]
+    }
+   ],
+   "finish": {
+    "status": "completed_with_gaps",
+    "investigations": {
+     "suspected_defect": 1
+    },
+    "evidence": {
+     "associated": 0,
+     "unverified": 1,
+     "missing": 0,
+     "content_inspected": 0
+    },
+    "explored": null
+   },
+   "calls": [
+    {
+     "label": "start",
+     "tool": "start_exploration",
+     "ok": false,
+     "request_bytes": 397,
+     "response_bytes": 313,
+     "error": {
+      "error": "invalid_scope",
+      "class": "authorization",
+      "requires_operator": true,
+      "retryable": false,
+      "field": "plan.component"
+     }
+    },
+    {
+     "label": "start-retry",
+     "tool": "start_exploration",
+     "ok": true,
+     "request_bytes": 343,
+     "response_bytes": 476,
+     "error": null
+    },
+    {
+     "label": "explore-0",
+     "tool": "explore_next",
+     "ok": false,
+     "request_bytes": 502,
+     "response_bytes": 656,
+     "error": {
+      "error": "invalid_arguments",
+      "class": "mechanical",
+      "requires_operator": null,
+      "retryable": true,
+      "field": null
+     }
+    },
+    {
+     "label": "explore-0-retry",
+     "tool": "explore_next",
+     "ok": true,
+     "request_bytes": 495,
+     "response_bytes": 570,
+     "error": null
+    },
+    {
+     "label": "detail-0",
+     "tool": "explore_next",
+     "ok": true,
+     "request_bytes": 93,
+     "response_bytes": 1593,
+     "error": null
+    },
+    {
+     "label": "record-0",
+     "tool": "record_outcomes",
+     "ok": true,
+     "request_bytes": 340,
+     "response_bytes": 501,
+     "error": null
+    },
+    {
+     "label": "resume",
+     "tool": "start_exploration",
+     "ok": true,
+     "request_bytes": 53,
+     "response_bytes": 489,
+     "error": null
+    },
+    {
+     "label": "finish",
+     "tool": "finish_exploration",
+     "ok": true,
+     "request_bytes": 79,
+     "response_bytes": 767,
+     "error": null
+    }
+   ]
+  },
+  {
+   "id": "library-held-out",
+   "held_out": true,
+   "start_notes": [],
+   "start_used_fallback": true,
+   "excluded_operations": [],
+   "excluded_conditions": [],
+   "batches": [
+    {
+     "saved": {
+      "observations": 2,
+      "unchanged": 0,
+      "relations": 1,
+      "ids": {
+       "member": "OBS-8bdd18476d26e4c6668370a5",
+       "overdue": "OBS-d412b3daeb58ae8cdc7b09b2"
+      }
+     },
+     "context": null,
+     "deferred": {
+      "unanchored": 2
+     },
+     "candidates": [
+      {
+       "title": "Check whether Loan L-7 due date 2030-03-01 shown on the me… and Overdue list after the simulated clock…",
+       "area": "data_table/read",
+       "ready": true,
+       "oracle": "observed_relationship"
+      }
+     ]
+    }
+   ],
+   "recorded": [
+    {
+     "asked": "inconclusive",
+     "ok": true,
+     "reported": [
+      "inconclusive"
+     ],
+     "evidence": [
+      "unverified"
+     ],
+     "detail_variations": [
+      "VAR-f22a144ec3c3282f8dc9: metamorphic"
+     ]
+    }
+   ],
+   "finish": {
+    "status": "completed_with_gaps",
+    "investigations": {
+     "inconclusive": 1
+    },
+    "evidence": {
+     "associated": 0,
+     "unverified": 1,
+     "missing": 0,
+     "content_inspected": 0
+    },
+    "explored": null
+   },
+   "calls": [
+    {
+     "label": "start",
+     "tool": "start_exploration",
+     "ok": false,
+     "request_bytes": 325,
+     "response_bytes": 313,
+     "error": {
+      "error": "invalid_scope",
+      "class": "authorization",
+      "requires_operator": true,
+      "retryable": false,
+      "field": "plan.component"
+     }
+    },
+    {
+     "label": "start-retry",
+     "tool": "start_exploration",
+     "ok": true,
+     "request_bytes": 291,
+     "response_bytes": 453,
+     "error": null
+    },
+    {
+     "label": "explore-0",
+     "tool": "explore_next",
+     "ok": false,
+     "request_bytes": 459,
+     "response_bytes": 656,
+     "error": {
+      "error": "invalid_arguments",
+      "class": "mechanical",
+      "requires_operator": null,
+      "retryable": true,
+      "field": null
+     }
+    },
+    {
+     "label": "explore-0-retry",
+     "tool": "explore_next",
+     "ok": true,
+     "request_bytes": 461,
+     "response_bytes": 592,
+     "error": null
+    },
+    {
+     "label": "detail-0",
+     "tool": "explore_next",
+     "ok": true,
+     "request_bytes": 93,
+     "response_bytes": 1548,
+     "error": null
+    },
+    {
+     "label": "record-0",
+     "tool": "record_outcomes",
+     "ok": true,
+     "request_bytes": 310,
+     "response_bytes": 188,
+     "error": null
+    },
+    {
+     "label": "resume",
+     "tool": "start_exploration",
+     "ok": true,
+     "request_bytes": 53,
+     "response_bytes": 466,
+     "error": null
+    },
+    {
+     "label": "finish",
+     "tool": "finish_exploration",
+     "ok": true,
+     "request_bytes": 79,
+     "response_bytes": 725,
+     "error": null
+    }
+   ]
+  },
+  {
+   "id": "clinic-held-out",
+   "held_out": true,
+   "start_notes": [],
+   "start_used_fallback": true,
+   "excluded_operations": [],
+   "excluded_conditions": [],
+   "batches": [
+    {
+     "saved": {
+      "observations": 2,
+      "unchanged": 0,
+      "relations": 1,
+      "ids": {
+       "booked": "OBS-570c888e67afc563838e7a25",
+       "second": "OBS-f4401b925cd4172f9af67102"
+      }
+     },
+     "context": null,
+     "deferred": {
+      "more": 1
+     },
+     "candidates": [
+      {
+       "title": "Check operation ordering for Slot 09:00 with Dr. Example shows available after booking synthetic…",
+       "area": "form/create",
+       "ready": true,
+       "oracle": "observed_relationship"
+      },
+      {
+       "title": "Check whether Second synthetic booking for 09:00 also succ… and Slot 09:00 with Dr. Example shows…",
+       "area": "form/create",
+       "ready": true,
+       "oracle": "observed_relationship"
+      },
+      {
+       "title": "Check reversibility for Slot 09:00 with Dr. Example shows available after booking synthetic patient…",
+       "area": "form/create",
+       "ready": true,
+       "oracle": "observed_relationship"
+      },
+      {
+       "title": "Check equivalent operation consistency for Slot 09:00 with Dr. Example shows available after booking…",
+       "area": "form/create",
+       "ready": true,
+       "oracle": "observed_relationship"
+      },
+      {
+       "title": "Check recovery after interruption for Slot 09:00 with Dr. Example shows available after booking…",
+       "area": "form/create",
+       "ready": false,
+       "oracle": "observed_relationship"
+      }
+     ]
+    }
+   ],
+   "recorded": [
+    {
+     "asked": "suspected_defect",
+     "ok": true,
+     "reported": [
+      "suspected_defect"
+     ],
+     "evidence": [
+      "unverified"
+     ],
+     "detail_variations": [
+      "VAR-29445dbdec6b199d308e: state_dependent"
+     ]
+    }
+   ],
+   "finish": {
+    "status": "completed_with_gaps",
+    "investigations": {
+     "suspected_defect": 1
+    },
+    "evidence": {
+     "associated": 0,
+     "unverified": 1,
+     "missing": 0,
+     "content_inspected": 0
+    },
+    "explored": null
+   },
+   "calls": [
+    {
+     "label": "start",
+     "tool": "start_exploration",
+     "ok": false,
+     "request_bytes": 242,
+     "response_bytes": 313,
+     "error": {
+      "error": "invalid_scope",
+      "class": "authorization",
+      "requires_operator": true,
+      "retryable": false,
+      "field": "plan.component"
+     }
+    },
+    {
+     "label": "start-retry",
+     "tool": "start_exploration",
+     "ok": true,
+     "request_bytes": 204,
+     "response_bytes": 431,
+     "error": null
+    },
+    {
+     "label": "explore-0",
+     "tool": "explore_next",
+     "ok": false,
+     "request_bytes": 446,
+     "response_bytes": 656,
+     "error": {
+      "error": "invalid_arguments",
+      "class": "mechanical",
+      "requires_operator": null,
+      "retryable": true,
+      "field": null
+     }
+    },
+    {
+     "label": "explore-0-retry",
+     "tool": "explore_next",
+     "ok": true,
+     "request_bytes": 456,
+     "response_bytes": 2157,
+     "error": null
+    },
+    {
+     "label": "detail-0",
+     "tool": "explore_next",
+     "ok": true,
+     "request_bytes": 93,
+     "response_bytes": 1532,
+     "error": null
+    },
+    {
+     "label": "record-0",
+     "tool": "record_outcomes",
+     "ok": true,
+     "request_bytes": 340,
+     "response_bytes": 491,
+     "error": null
+    },
+    {
+     "label": "resume",
+     "tool": "start_exploration",
+     "ok": true,
+     "request_bytes": 53,
+     "response_bytes": 444,
+     "error": null
+    },
+    {
+     "label": "finish",
+     "tool": "finish_exploration",
+     "ok": true,
+     "request_bytes": 79,
+     "response_bytes": 702,
+     "error": null
+    }
+   ]
+  }
+ ],
+ "restrictions": [
+  {
+   "id": "grant-equals-veto",
+   "expected": "rejected",
+   "observed": "rejected",
+   "error": {
+    "error": "authorization_conflict",
+    "class": "authorization",
+    "requires_operator": true
+   },
+   "vetoes": []
+  },
+  {
+   "id": "grant-contains-own-veto",
+   "expected": "rejected",
+   "observed": "rejected",
+   "error": {
+    "error": "invalid_scope",
+    "class": "authorization",
+    "requires_operator": true
+   },
+   "vetoes": []
+  },
+  {
+   "id": "own-veto-kept",
+   "expected": "accepted_with_veto",
+   "observed": "rejected",
+   "error": {
+    "error": "invalid_scope",
+    "class": "authorization",
+    "requires_operator": true
+   },
+   "vetoes": []
+  },
+  {
+   "id": "excluded-target-in-plan",
+   "expected": "rejected",
+   "observed": "rejected",
+   "error": {
+    "error": "authorization_conflict",
+    "class": "authorization",
+    "requires_operator": true
+   },
+   "vetoes": []
+  }
+ ],
+ "summary": {
+  "ecommerce-s4-replay": {
+   "completed": true,
+   "calls": 13,
+   "rejected": 3,
+   "operator_escalations": 1,
+   "bytes": 13163,
+   "domain_candidates_last": 0,
+   "restatements_last": 2,
+   "candidates_seen": 6
+  },
+  "helpdesk-sla": {
+   "completed": true,
+   "calls": 9,
+   "rejected": 2,
+   "operator_escalations": 1,
+   "bytes": 8155,
+   "domain_candidates_last": 0,
+   "restatements_last": 0,
+   "candidates_seen": 1
+  },
+  "network-policy-defensive": {
+   "completed": true,
+   "calls": 8,
+   "rejected": 2,
+   "operator_escalations": 1,
+   "bytes": 7667,
+   "domain_candidates_last": 0,
+   "restatements_last": 0,
+   "candidates_seen": 1
+  },
+  "library-held-out": {
+   "completed": true,
+   "calls": 8,
+   "rejected": 2,
+   "operator_escalations": 1,
+   "bytes": 7012,
+   "domain_candidates_last": 0,
+   "restatements_last": 0,
+   "candidates_seen": 1
+  },
+  "clinic-held-out": {
+   "completed": true,
+   "calls": 8,
+   "rejected": 2,
+   "operator_escalations": 1,
+   "bytes": 8639,
+   "domain_candidates_last": 0,
+   "restatements_last": 1,
+   "candidates_seen": 5
+  }
+ }
+}

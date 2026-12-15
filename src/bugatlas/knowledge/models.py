@@ -179,3 +179,51 @@ class CombinationRule(Entry):
     safety: Prompts
     cost: Cost
     review_status: Literal["needs_human_review", "human_reviewed"]
+
+
+# ---------------------------------------------------------------- domains
+
+Signal = Annotated[str, StringConstraints(min_length=2, max_length=60)]
+Signals = Annotated[list[Signal], Field(min_length=1, max_length=40)]
+Notes = Annotated[list[Text], Field(default_factory=list, max_length=8)]
+
+
+class DomainRule(KnowledgeModel):
+    """Reusable functional knowledge: a hypothesis, never a product requirement."""
+
+    id: PatternID
+    kind: Literal["invariant", "business_rule", "dependency", "state", "risk"]
+    title: Text
+    mechanism: Text
+    procedure: Prompts
+    oracle: Text
+    unknown: Text
+    risk: RiskLevel
+    affinity: Literal["change", "read", "any"] = "any"
+    signals: list[Signal] = Field(default_factory=list, max_length=20)
+    variations: Notes
+    safety: Notes
+
+
+class DomainCapability(KnowledgeModel):
+    id: Slug
+    label: Name
+    value: Text
+    signals: Signals
+    states: list[Name] = Field(default_factory=list, max_length=12)
+    discover: Notes
+    rules: Annotated[list[DomainRule], Field(min_length=1, max_length=12)]
+
+
+class Domain(KnowledgeModel):
+    id: Slug
+    label: Name
+    schema_version: SchemaVersion
+    knowledge_version: KnowledgeVersion
+    status: Status
+    review_status: Literal["needs_human_review", "human_reviewed"]
+    purpose: Text
+    signals: Signals
+    aliases: list[Slug] = Field(default_factory=list, max_length=12)
+    related: list[Slug] = Field(default_factory=list, max_length=8)
+    capabilities: Annotated[list[DomainCapability], Field(min_length=1, max_length=16)]

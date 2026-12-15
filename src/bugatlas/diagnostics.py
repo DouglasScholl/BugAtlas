@@ -121,9 +121,9 @@ _DOMAIN_GUIDANCE: dict[str, tuple[str, str, bool | None, bool]] = {
     ),
     "authorization_conflict": (
         "The structured scope both permits and excludes the same item.",
-        "Resolve the conflict with the authorizing person; do not remove an exclusion to bypass it.",
-        False,
+        "Remove the conflicting grant from the plan (always safe); never remove an exclusion to bypass it. Ask the operator only if the grant is needed.",
         True,
+        False,
     ),
     "authorization_provenance_missing": (
         "The session has no verifiable saved authorization manifest.",
@@ -210,10 +210,16 @@ _DOMAIN_GUIDANCE: dict[str, tuple[str, str, bool | None, bool]] = {
         False,
     ),
     "invalid_scope": (
-        "The structured scope contains an invalid or conflicting relationship.",
-        "Correct the named scope relationship while preserving all authorization restrictions.",
-        False,
+        "The structured scope is malformed (duplicate rows, limits or labels).",
+        "Correct the named plan field and resend; keep every veto.",
         True,
+        False,
+    ),
+    "invalid_term": (
+        "A scope term is empty or a wildcard after normalization.",
+        "Use a concrete component, operation or condition name; any wording is accepted.",
+        True,
+        False,
     ),
     "invalid_relationship": (
         "A relationship refers to observations that are not valid for this session request.",
@@ -1084,9 +1090,10 @@ def tool_error_message(diagnostic: Mapping[str, Any]) -> str:
 
 
 # Rejection classes separate legitimate refusals from contract friction:
-# authorization (the saved scope or operator intent refuses the request),
-# integrity (session state, evidence or identity rules refuse it) and
-# mechanical (shape, type or length of the request).
+# authorization (the saved scope or operator intent refuses the request; only
+# these need the operator), integrity (session state, evidence or identity rules
+# refuse it) and mechanical (a correctable argument: shape, type, length, a term
+# or a reference the agent can fix and resend on its own).
 _AUTHORIZATION_CODES = frozenset(
     {
         "out_of_scope",
@@ -1094,7 +1101,6 @@ _AUTHORIZATION_CODES = frozenset(
         "restriction_undeclared",
         "restriction_unverifiable",
         "restriction_not_in_statement",
-        "invalid_scope",
     }
 )
 _INTEGRITY_CODES = frozenset(
@@ -1287,21 +1293,26 @@ def routine_diagnostic(
         result["current_revision"] = error.current_revision
     if error.valid_references:
         result["valid_references"] = list(error.valid_references)[:12]
-    if operator or result["class"] == "authorization":
+    if operator or (
+        result["class"] == "authorization" and error.code not in _DOMAIN_GUIDANCE
+    ):
         result["requires_operator"] = True
     if flat_start:
         if error.code == "session_not_found":
             result["fix"] = (
                 "Resume with the original contract and store. Older sessions require routine-2."
             )
-        elif error.code in {
-            "invalid_start",
-            "invalid_resume",
-            "authorization_conflict",
-            "invalid_scope",
-        }:
+        elif error.code in {"invalid_start", "invalid_resume"}:
             result["fix"] = (
                 "Use objective, environment and plan or resume by session_id. Preserve all vetoes."
+            )
+        elif error.code in {"invalid_scope", "invalid_term"}:
+            result["fix"] = (
+                "Correct the named plan field as the detail says and resend; keep every veto."
+            )
+        elif error.code == "authorization_conflict":
+            result["fix"] = (
+                "Remove the conflicting item from the plan, never the veto. Ask the operator only if the plan must keep it."
             )
         return fit_error(result, ROUTINE_ERROR_BYTES)
     corrected = fragment_example(error, session_id) or (

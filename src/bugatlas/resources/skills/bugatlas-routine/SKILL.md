@@ -16,11 +16,12 @@ Check `get_catalog_info` once per connection before writing. State the loaded pr
 ```
 
 - `routine` profile and `routine-2` contract require `scope.statement`, exact pairs and literal prohibition clauses. Follow the [v2 start and shared examples](references/routine-contract.md).
+- On v3, own words for components, operations, vetoes and relation kinds are kept exactly and listed in `notes`; optional `domains` only guides suggestions.
 - Call `start_exploration` once. Save session ID, exact plan, digest and revision together. Resume with ID and saved digest on the same profile and store. Partial summaries grant nothing. For a known v3 session, read one target with `scope_offset` and `focus` or recover the whole scope if unsure.
 
 ## Follow the evidence
 
-1. Send one concrete observation to `explore_next`. Batch related facts and link their keys with `relations`. Prefer a ready hypothesis that challenges a consequential invariant. Request `detail` only for needed steps or oracle. Offers register nothing.
+1. Send one concrete observation to `explore_next`. Batch related facts and link their keys with `relations`. Prefer a ready hypothesis that challenges a consequential invariant. Request `detail` only for needed steps or oracle. In `context`, `seen` lists facts; `unknown` and `discover` are questions, never requirements. Offers register nothing.
 2. Check the original limits, saved pairs and vetoes. Use an authorized interaction tool. Stop the action on host or tool denial. Discovery grants no new operations.
 3. Batch actual results in `record_outcomes` using returned candidate IDs or a discovery grounded in observed IDs. Include variations and evidence labels with what each shows. Association alone proves nothing. Follow a consequential discrepancy or move to uncovered risk.
 4. Call `finish_exploration`. Report evidence, active work, blockers and gaps. Acknowledge active work only deliberately.

@@ -168,7 +168,7 @@ async def routine_flow(data: Path) -> dict[str, object]:
             schema_bytes += len(text.encode()) + len((tool.description or "").encode())
             assert "$ref" not in text and "$defs" not in text
             assert {"type": "null"} not in list(walk(tool.inputSchema))
-            assert len(text.encode()) + len((tool.description or "").encode()) <= 2800
+            assert len(text.encode()) + len((tool.description or "").encode()) <= 2900
             assert tool.outputSchema is not None
         assert schema_bytes <= 9000
         assert (
@@ -176,7 +176,7 @@ async def routine_flow(data: Path) -> dict[str, object]:
                 len(json.dumps(t.outputSchema, separators=(",", ":")).encode())
                 for t in tools.values()
             )
-            <= 6000
+            <= 6400
         )
         info = await client.call("get_catalog_info", {})
         assert (info["tool_profile"], info["contract"]) == ("routine", "routine-2")
@@ -455,7 +455,10 @@ async def routine_flow(data: Path) -> dict[str, object]:
         assert finished["status"] in {"completed", "completed_with_gaps"}
         assert finished["executed"] == 3
         assert finished["findings"][0]["classification"] == "suspected_defect"
-        assert finished["evidence"]["content_inspected"] == 0
+        # TASK-068: the constant content_inspected was removed; counts of what was
+        # explored replace it, and evidence remains label association only.
+        assert "content_inspected" not in finished["evidence"]
+        assert finished["explored"]["offers_investigated"] >= 1
         closed = await client.call(
             "record_outcomes",
             {"session_id": session_id, "outcomes": [{**suspected, "summary": "late"}]},

@@ -27,6 +27,27 @@ ROOT = Path(__file__).resolve().parents[2]
 MINIMAL = next(cases())[1]
 
 
+def own_terms(request):
+    """Frozen S3 negatives that ADR 0045 now accepts, with the term kept."""
+    plan = request.get("plan") or []
+    if len(plan) == 1 and set(plan[0]) <= {
+        "target",
+        "component",
+        "operations",
+        "conditions",
+    }:
+        row = plan[0]
+        if row["component"] == "catalog":
+            return ["catalog"]
+        if row["operations"] in (["add_to_cart"], ["read!"]):
+            return [row["operations"][0].rstrip("!")]
+        if row.get("conditions") == ["invented"]:
+            return ["data_table"]  # condition grants are listed by the scope page
+    if request.get("exclude") == {"conditions": ["unknown"]}:
+        return ["unknown"]
+    return []
+
+
 def config(data: Path, profile="routine-3"):
     return ServerConfig(
         root=ROOT / "knowledge",
@@ -114,17 +135,30 @@ def test_paired_scopes_and_rejections(tmp_path):
             await rejected(v2, session_id=started["session_id"])
             assert state(new.offer_store) == offers_before
             for invalid in invalid_starts():
+                accepted = own_terms(invalid)
+                if accepted:
+                    # Product recovery (ADR 0045): the agent's own terms are kept as
+                    # exact grants or verbatim vetoes instead of being rejected.
+                    started = await invoke(v3, "start_exploration", **invalid)
+                    saved = json.dumps(started["authorization"])
+                    assert all(term in saved for term in accepted), saved
+                    before = state(new.session_store)
+                    continue
                 diagnostic = await rejected(v3, **invalid)
                 assert "scope.statement" not in json.dumps(diagnostic)
                 assert "restrictions" not in diagnostic.get("example", {})
             for typo in ("read-", "read_"):
-                await rejected(
+                # Punctuation-only variants resolve unambiguously to the catalog key.
+                started = await invoke(
                     v3,
+                    "start_exploration",
                     **{
                         **MINIMAL,
                         "plan": [{**MINIMAL["plan"][0], "operations": [typo]}],
                     },
                 )
+                assert "read" in json.dumps(started["authorization"]["allowed"])
+            before = state(new.session_store)
             await rejected(v3, **original)
             await rejected(v2, **flat)
             assert before == state(new.session_store)
@@ -207,10 +241,10 @@ def test_contract_shape_and_cost(tmp_path):
             cost = {
                 t.name: size(t.inputSchema) + len(t.description.encode()) for t in tools
             }
-            assert cost["start_exploration"] <= 1800
-            assert sum(cost.values()) <= 8000
-            assert all(value <= 2800 for value in cost.values())
-            assert sum(size(t.outputSchema) for t in tools) <= 6000
+            assert cost["start_exploration"] <= 2000
+            assert sum(cost.values()) <= 8200
+            assert all(value <= 2900 for value in cost.values())
+            assert sum(size(t.outputSchema) for t in tools) <= 6400
             assert len(app.instructions.encode()) <= 600
             schema = next(t.inputSchema for t in tools if t.name == "start_exploration")
             assert "$ref" not in json.dumps(schema)

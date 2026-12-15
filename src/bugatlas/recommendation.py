@@ -228,4 +228,10 @@ def shortlist(
     pairs, unanchored = anchored(
         plan, planned.snapshot, planned.bundle, detail=detail, model=model
     )
+    if not detail and plan is not planned.plan:
+        # Ranking keeps anchored work only; count blocked work before that cut so
+        # it stays visible however many anchored candidates compete.
+        _, unanchored = anchored(
+            planned.plan, planned.snapshot, planned.bundle, model=model
+        )
     return pairs, unanchored, CandidatePlan(plan, planned.snapshot, planned.bundle)
