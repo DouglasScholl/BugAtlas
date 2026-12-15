@@ -264,7 +264,9 @@ bugatlas sessions --store V3_DB export SESSION_ID --file lab-export.json
   - A `finding` requires a defect outcome and `confidence`.
 - Authorization is re-validated for every item, and the whole batch is all-or-nothing.
 - Each item returns its `investigation`, `attempt`, `evidence` status, `finding` and,
-  for a suspected defect, a `follow_up` candidate that carries its oracle.
+  for a suspected defect, a `follow_up` candidate that carries its oracle basis. Its
+  `check` is the fixed label "Same as parent; see detail." (the parent's oracle,
+  unchanged); read the full text with `detail` on the follow-up's ID.
 - `over_budget: true` means the advisory effort estimate was exceeded. It does not
   authorize further work beyond mandatory limits.
 

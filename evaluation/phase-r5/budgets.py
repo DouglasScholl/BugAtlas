@@ -414,13 +414,15 @@ async def extreme_flow(rec: Recorder) -> dict[str, Any]:
             f"record_batch_{batch}",
         )
     # Worst-case response: a candidate outcome with a finding and a follow-up candidate.
+    # The follow-up repeats its parent's brief, so use the largest eligible shortlist brief.
+    worst = max(candidates, key=lambda item: (size(item), item["id"]))
     await rec.call(
         "record_outcomes",
         {
             "session_id": sid,
             "outcomes": [
                 {
-                    "candidate": candidates[0]["id"],
+                    "candidate": worst["id"],
                     "outcome": "suspected_defect",
                     "summary": "Filter showed a row from another status",
                     "confidence": "medium",

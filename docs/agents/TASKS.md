@@ -893,3 +893,16 @@ pairs runtime, adapter and isolated default paths. See [installation and
 rollback](../INSTALLATION.md#choosing-the-server-profile-and-skills) and
 [S4 evidence](../../evaluation/phase-s4/README.md). Record the reviewed
 head and merge after integration. No default or release change.
+
+## TASK-064 — Relational surfaces (I1)
+
+2026-12-15 · Claude · `claude/optimistic-galileo-6nj3lv` · REVIEW. A relational
+hypothesis spanning several targets or components stays one investigation and is
+anchored to a deterministic primary surface. Every cited surface must be
+complete and permitted by the session scope, otherwise the hypothesis stays
+unanchored with its content intact. Secondary surfaces are listed in the
+rationale and procedure. Ranking, catalog and the five tools are unchanged.
+The follow-up `check` in `record_outcomes` is now the label "Same as parent; see
+detail." to keep the 700 B budget. The budget scenario measures the largest
+eligible shortlist brief. R4 evidence is untouched. I2 and catalog context are
+out of scope. Needs independent review of the pushed head; no self-merge.

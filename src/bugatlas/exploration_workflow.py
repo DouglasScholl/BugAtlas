@@ -1188,6 +1188,45 @@ def _candidate_surface(
                     ),
                 )
             }
+    if getattr(candidate, "source", None) == "relationship":
+        # A relational hypothesis stays one investigation over every cited
+        # surface. Any incomplete or unauthorized surface blocks it whole; the
+        # primary anchor never widens the secondary surfaces' permissions.
+        cited = [record for record in records if record.id in observation_ids]
+        if len(cited) != len(observation_ids) or any(
+            not (
+                record.observation.target
+                and record.observation.component
+                and record.observation.operation
+            )
+            for record in cited
+        ):
+            return None
+        if len(triples) > 1:
+            if not all(
+                session_scope.permits(
+                    Surface(
+                        target=item[0],
+                        component=item[1],
+                        operation=item[2],
+                        condition=item[3],
+                    )
+                )
+                for item in triples
+            ):
+                return None
+            triples = {
+                min(
+                    triples,
+                    key=lambda item: (
+                        item[3] is not None,
+                        item[0] or "",
+                        item[1] or "",
+                        item[2] or "",
+                        item[3] or "",
+                    ),
+                )
+            }
     if len(triples) != 1:
         return None
     target, component, operation, condition = next(iter(triples))
