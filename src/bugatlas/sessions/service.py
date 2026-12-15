@@ -2070,6 +2070,45 @@ class SessionService:
         )
         return load_session(db, session_id)
 
+    def record_relationships_in(
+        self,
+        db: sqlite3.Connection,
+        session_id: str,
+        relationships: tuple[RelationshipDraft, ...],
+        revision: int,
+    ) -> SessionExport:
+        """Relate already saved observations inside a routine write (no new facts).
+
+        Every draft must cite saved observation IDs of this session; batch keys
+        are not available here because no observation is written.
+        """
+        known = {
+            row[0]
+            for row in db.execute(
+                "SELECT id FROM observations WHERE session_id = ?", (session_id,)
+            )
+        }
+        for item in relationships:
+            references = tuple(sorted(set(item.observation_ids)))
+            if item.observation_keys or not set(references) <= known:
+                raise SessionError(
+                    "invalid_relationship",
+                    "A relationship references an observation outside this session.",
+                )
+            self._store_relationship(db, session_id, item, references, revision)
+        if (
+            db.execute(
+                "SELECT COUNT(*) FROM relationships WHERE session_id = ?",
+                (session_id,),
+            ).fetchone()[0]
+            > MAX_RELATIONSHIPS
+        ):
+            raise SessionError(
+                "observation_limit",
+                "The session observation history is full. Start a follow-up session.",
+            )
+        return load_session(db, session_id)
+
     def apply_outcomes_in(
         self,
         db: sqlite3.Connection,

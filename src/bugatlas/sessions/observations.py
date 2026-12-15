@@ -41,6 +41,8 @@ RelationshipKind = Literal[
     "workflow_transfer",
     "business_constraint",
     "operation_sequence",
+    "equivalent_paths",
+    "related",
 ]
 Provenance = Literal[
     "observed", "stated_requirement", "inferred", "hypothesis", "unknown", "excluded"

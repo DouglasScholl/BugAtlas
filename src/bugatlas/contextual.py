@@ -15,6 +15,7 @@ MAX_DIVERGENCES = 8
 VALUE_KINDS = frozenset(
     {
         "shared_data",
+        "equivalent_paths",
         "derived_calculation",
         "dependent_attribute",
         "cross_feature_persistence",
@@ -23,6 +24,7 @@ VALUE_KINDS = frozenset(
 CRITERIA_KINDS = frozenset(
     {
         "shared_data",
+        "equivalent_paths",
         "dependent_attribute",
         "cross_feature_persistence",
         "business_constraint",

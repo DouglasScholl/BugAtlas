@@ -21,7 +21,6 @@ from pydantic import (
 )
 
 from .sessions.models import Charter, Text, sanitized
-from .sessions.observations import RelationshipKind
 
 CONTRACT_VERSION = "routine-2"
 
@@ -110,7 +109,9 @@ type Observations = Annotated[tuple[ObservationItem, ...], Field(max_length=30)]
 
 
 class Relation(Contract):
-    kind: RelationshipKind
+    kind: Term = Field(
+        description="Any wording; e.g. shared_data, equivalent_paths, derived_calculation, depends, sequence."
+    )
     between: Annotated[
         tuple[
             Annotated[
@@ -122,7 +123,7 @@ class Relation(Contract):
             ...,
         ],
         Field(min_length=2, max_length=12),
-    ] = Field(description="Batch keys or saved OBS- IDs.")
+    ] = Field(description="Keys from this or earlier batches, or OBS- IDs.")
     text: Short | None = None
     source: Literal["observed", "requirement", "inferred"] = "inferred"
     confidence: Confidence | None = None
@@ -323,6 +324,7 @@ class Saved(Contract):
     unchanged: int
     relations: int = 0
     ids: dict[str, str] = Field(default_factory=dict)
+    skipped: tuple[str, ...] = ()
 
 
 class Budget(Contract):
@@ -361,6 +363,7 @@ class StartResult(Contract):
     authorization: Authorization
     saved: Saved | None = None
     candidates: tuple[Brief, ...] = ()
+    notes: tuple[str, ...] = ()
     next: str
 
 
@@ -421,6 +424,7 @@ class FinishResult(Contract):
     findings: tuple[FindingLine, ...]
     gaps: Gaps
     evidence: dict[str, int]
+    explored: dict[str, int] = Field(default_factory=dict)
     authorization_digest: str | None = None
     report: str
 
