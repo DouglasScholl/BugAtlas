@@ -754,4 +754,4 @@ use temporary installation fixtures. Exact head checks belong in the PR.
 - Base `6641ca0`; branch `claude/funny-cori-lmlwwp`. Stage 1 commit `72ba919` (tolerant
   inputs, vetoes, relations, outcomes); stage 2 adds domain knowledge, context, redundancy,
   budgets, docs. Before/after JSON in `evaluation/product-recovery/`.
-- Pending: independent review, real pilot. R6 not approved, R7 not concluded.
+- Integration — `DONE`. PR #79 merged as `51d1ac1` (head `9380c8e`); independent review without reproducible blockers; Codex P1/P2 fixed. Pending: real routine-3 pilot. R6 not approved, R7 not concluded.

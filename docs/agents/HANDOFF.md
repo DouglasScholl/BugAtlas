@@ -4,7 +4,7 @@ Use the [handoff template](../../templates/HANDOFF.md) to record a transfer. Kee
 
 | Task | Latest handoff | Git reference | Date |
 | --- | --- | --- | --- |
-| TASK-068 | [Product recovery](#task-068--product-recovery) | `claude/funny-cori-lmlwwp` | 2026-12-15 |
+| TASK-068 | [Product recovery](#task-068--product-recovery) | `51d1ac17aa9d44a6122f6c0fc00d2a411f00b06d` (PR #79) | 2026-12-15 |
 | TASK-001 | [Repository bootstrap](#task-001--repository-bootstrap) | `d72f632331b2c9783149d02bd0fa0760b2957a38` | 2026-11-30 |
 | TASK-002 | [Knowledge foundation](#task-002--knowledge-foundation) | `fix/knowledge-foundation-remediation` | 2026-11-30 |
 | TASK-003 | [Contextual knowledge retrieval](#task-003--contextual-knowledge-retrieval) | `feat/contextual-retrieval-engine` | 2026-11-30 |
@@ -835,6 +835,8 @@ head and merge after integration. No default or release change.
   `contextual.py` divergences, ADR 0045, budgets and Skill/reference updates.
 - Validation: full pytest suite, ruff, mypy strict, package-resource check, STDIO
   journeys before/after ([evaluation](../../evaluation/product-recovery/README.md)).
-- Next action: independent review of the PR head; then a real routine-3 pilot on a
-  fictional or authorized lab application, comparing rejections, escalations and the
+- Integration: PR #79 merged by the maintainer at `51d1ac17aa9d44a6122f6c0fc00d2a411f00b06d`; reviewed head `9380c8ebe9fa600412b4d12cd0cbc85276377eb3`.
+  Independent review recommended integration with no reproducible blocker (791 passed,
+  journey replay identical to `after.json`). Codex P1/P2 fixed in `9380c8e`.
+- Next action: a real routine-3 pilot on a fictional or authorized lab application, comparing rejections, escalations and the
   share of domain/divergence candidates executed. Legacy stays default; draft #60 untouched.
