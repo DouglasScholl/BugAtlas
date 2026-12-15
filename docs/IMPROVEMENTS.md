@@ -130,3 +130,14 @@ items are new proposals; they do not replace or reopen IMP-029–034.
 
 Acceptance criteria, regression cases and risks for each proposal are specified in the
 retrospective roadmap. None authorizes implicit scope expansion or access to ground truth.
+
+## Routine-3 backlog after I2
+
+Non-blocking, not scheduled, none authorizes scope expansion:
+
+- Anchor `invariant` candidates that cite several surfaces, as TASK-064 did for
+  relationships.
+- List blocked IDs in one response if the output-schema budget grows.
+- The follow-up keeps the generic focused procedure; carry the related-surface step
+  into it if reviewers find it useful.
+- Catalog contextualization across targets (I3/I4 scope) remains open.

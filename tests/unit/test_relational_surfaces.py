@@ -3,7 +3,7 @@
 from types import SimpleNamespace
 
 from bugatlas import recommendation
-from bugatlas.exploration_workflow import _candidate_surface
+from bugatlas.exploration_workflow import _candidate_surface, _unanchored_reason
 from bugatlas.hypothesis_planner import _relationship_candidates
 from bugatlas.sessions.models import SessionScope, Target
 from bugatlas.sessions.observations import (
@@ -133,3 +133,23 @@ def test_shortlist_eligibility_follows_anchoring() -> None:
 
     assert [pair[0].id for pair in pairs] == [cross.id]
     assert unanchored == 1
+
+
+def _reason(scope: SessionScope, *records: Observation, cites: bool = True) -> str:
+    item, snapshot, surface = _candidate(scope, *records)
+    assert surface is None or not cites
+    if not cites:
+        item = item.model_copy(update={"observation_ids": ()})
+    return _unanchored_reason(item, snapshot, scope)
+
+
+def test_unanchored_reason_is_specific_and_read_only() -> None:
+    incomplete = _reason(_scope(), _obs(1, **LIST), _obs(2, target="alpha"))
+    assert (
+        f"OBS-{'2' * 24}" in incomplete and "lacks component, operation" in incomplete
+    )
+    outside = _reason(
+        _scope(excluded_targets=("beta",)), _obs(1, **LIST), _obs(2, **REPORT)
+    )
+    assert "beta/report/read" in outside and "not widened" in outside
+    assert "no saved observation" in _reason(_scope(), _obs(1, **LIST), cites=False)
