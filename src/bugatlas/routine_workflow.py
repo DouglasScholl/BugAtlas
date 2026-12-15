@@ -1096,21 +1096,33 @@ def register_routine_tools(
         """Read the highest-ranked candidate with no authorized surface (``blocked``)
         or one by ID; ``exclude`` skips candidates already read."""
         if detail == BLOCKED:
-            pairs, _, planned = recommendation.shortlist(
+            # From the uncapped plan, so executable work never crowds them out; the
+            # usual adaptation still drops investigated or over-budget candidates.
+            planned = recommendation.candidate_plan(
                 hypothesis_planner, sessions, session_id, exclude=exclude
             )
-            shown = {candidate.id for candidate, _ in pairs}
-            found = next(
-                (
-                    item
-                    for item in planned.plan.candidates
-                    if item.state in recommendation.ACTIONABLE
-                    and item.id not in shown
-                    and item.id not in exclude
-                ),
-                None,
-            )
             bundle = planned.bundle
+            context_surfaces = bundle.contexts[-1].context.surfaces
+            blocked = tuple(
+                item
+                for item in planned.plan.candidates
+                if item.state in recommendation.ACTIONABLE
+                and item.id not in exclude
+                and not _candidate_surface(
+                    item, planned.snapshot, bundle.session.scope, context_surfaces
+                )
+            )
+            ranked = recommendation.rank(
+                planned.plan.model_copy(update={"candidates": blocked}),
+                bundle,
+                limit=20,
+                remaining_interactions=budget_for(
+                    bundle, sessions.clock()
+                ).interactions.remaining,
+                snapshot=planned.snapshot,
+                anchored_only=True,
+            )
+            found = ranked.candidates[0] if ranked.candidates else None
         else:
             planned = recommendation.candidate_plan(
                 hypothesis_planner, sessions, session_id, detail=detail

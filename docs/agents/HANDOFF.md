@@ -800,6 +800,10 @@ head and merge after integration. No default or release change.
 - Evidence: `tests/integration/test_routine_three_unanchored.py` (three-target lab,
   read-only, record rejected, unknown ID still unknown) and unit reasons in
   `tests/unit/test_relational_surfaces.py`. Targeted suites, Ruff and Mypy: see PR.
+- P2 review fix: `detail: "blocked"` now selects from the uncapped plan and applies the
+  usual adaptation (investigated, budget) to the blocked subset, so 20 or more anchored
+  candidates no longer hide it. Regression in `test_routine_three_unanchored.py` fails
+  without the fix (`candidate_unknown`).
 - Limits: blocked candidates are read one at a time (`exclude` advances); invariant
   candidates with several surfaces stay unanchored (see backlog).
 - Next: independent review of the pushed head; then the supervisor records the SHA.
