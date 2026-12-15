@@ -784,3 +784,26 @@ head and merge after integration. No default or release change.
   routine, stdio, adaptive planning) passed; Ruff and strict Mypy clean.
   Full suite not run. The follow-up's procedure is the generic focused one by
   design; the test asserts the oracle and anchoring, not the coverage step.
+
+## TASK-066 — I2 unanchored detail
+
+- Changes: optional `Detail.blocked` (reason, rationale) and `DetailRef` (`detail`
+  also accepts `blocked`) in routine_contract.py; `unanchored_candidate` and
+  `blocked_detail` in routine_workflow.py; `_unanchored_reason` in
+  exploration_workflow.py (read-only; names missing fields, the out-of-scope surface,
+  several surfaces or no cited observation). No offer is stored, so a blocked
+  candidate stays non-executable. Rejected designs: three new fields broke the
+  6,000 B output-schema budget (6,100 B), and blocked briefs in `candidates` broke
+  the shortlist size and the shortlist/checkpoint order test. The `explore_next`
+  description was shortened (wording only) to keep inputs plus description at
+  2,797 of 2,800 B; the margin is 3 B, so the next field there needs a budget decision.
+- Evidence: `tests/integration/test_routine_three_unanchored.py` (three-target lab,
+  read-only, record rejected, unknown ID still unknown) and unit reasons in
+  `tests/unit/test_relational_surfaces.py`. Targeted suites, Ruff and Mypy: see PR.
+- P2 review fix: `detail: "blocked"` now selects from the uncapped plan and applies the
+  usual adaptation (investigated, budget) to the blocked subset, so 20 or more anchored
+  candidates no longer hide it. Regression in `test_routine_three_unanchored.py` fails
+  without the fix (`candidate_unknown`).
+- Limits: blocked candidates are read one at a time (`exclude` advances); invariant
+  candidates with several surfaces stay unanchored (see backlog).
+- Next: independent review of the pushed head; then the supervisor records the SHA.

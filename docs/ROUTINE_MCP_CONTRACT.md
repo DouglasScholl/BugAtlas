@@ -239,6 +239,10 @@ bugatlas sessions --store V3_DB export SESSION_ID --file lab-export.json
   - `excluded`: candidates the caller listed to exclude.
 - `{"detail": "<candidate id>"}` returns steps, oracle, authorization constraints and
   uncertainty.
+- `{"detail": "blocked"}` (optionally with `exclude`) or the ID of a candidate with no
+  authorized surface returns a read-only detail: `area` is `unanchored` and `blocked`
+  holds the specific `reason` and the `rationale`. Nothing is offered, so the
+  candidate cannot be recorded, and the scope is not widened.
 
 ### Record
 

@@ -29,8 +29,10 @@ from .exploration_workflow import (
     WRITE,
     ObservationInput,
     WorkflowObservation,
+    _candidate_surface,
     _observations,
     _only_permitting_target,
+    _unanchored_reason,
 )
 from .heuristic_engine import HeuristicEngine
 from .hypothesis_planner import (
@@ -47,6 +49,7 @@ from .routine_contract import (
     Budget,
     CandidateID,
     Detail,
+    DetailRef,
     Effort,
     Exclusions,
     ExploreResult,
@@ -801,14 +804,20 @@ def fit_start(result: StartResult, scope: SessionScope) -> StartResult:
 # ------------------------------------------------------------------ planning
 
 
-def _area(candidate: InvestigationCandidate, surface: Surface, multi: bool) -> str:
+def _area(
+    candidate: InvestigationCandidate, surface: Surface | None, multi: bool
+) -> str:
+    if surface is None:
+        return "unanchored"
     area = f"{surface.component}/{surface.operation}"
     if surface.condition:
         area += f"[{surface.condition}]"
     return f"{surface.target}:{area}" if multi else area
 
 
-def brief(candidate: InvestigationCandidate, surface: Surface, multi: bool) -> Brief:
+def brief(
+    candidate: InvestigationCandidate, surface: Surface | None, multi: bool
+) -> Brief:
     return Brief(
         id=candidate.id,
         title=shorten(candidate.objective, 120),
@@ -836,7 +845,7 @@ def oracle_source(candidate: InvestigationCandidate) -> str | None:
 
 
 def detail_of(
-    candidate: InvestigationCandidate, surface: Surface, multi: bool
+    candidate: InvestigationCandidate, surface: Surface | None, multi: bool
 ) -> Detail:
     return Detail(
         id=candidate.id,
@@ -853,6 +862,21 @@ def detail_of(
         expected_evidence=candidate.expected_evidence[:4],
         authorization_constraints=candidate.authorization_constraints[:4],
         uncertainty=candidate.oracle_uncertainty,
+    )
+
+
+BLOCKED = "blocked"
+
+
+def blocked_detail(candidate: InvestigationCandidate, reason: str) -> Detail:
+    """Read-only detail of a candidate with no authorized surface; never offered."""
+    return detail_of(candidate, None, False).model_copy(
+        update={
+            "blocked": {
+                "reason": reason,
+                "rationale": candidate.applicability_rationale,
+            }
+        }
     )
 
 
@@ -1062,6 +1086,68 @@ def register_routine_tools(
                 "Advisory effort budget reached; continue only if the operator agrees."
             )
         return anchored[: (1 if detail else limit)], deferred, bundle, stop
+
+    def unanchored_candidate(
+        sessions: SessionService,
+        session_id: str,
+        detail: str,
+        exclude: tuple[str, ...],
+    ) -> Detail | None:
+        """Read the highest-ranked candidate with no authorized surface (``blocked``)
+        or one by ID; ``exclude`` skips candidates already read."""
+        if detail == BLOCKED:
+            # From the uncapped plan, so executable work never crowds them out; the
+            # usual adaptation still drops investigated or over-budget candidates.
+            planned = recommendation.candidate_plan(
+                hypothesis_planner, sessions, session_id, exclude=exclude
+            )
+            bundle = planned.bundle
+            context_surfaces = bundle.contexts[-1].context.surfaces
+            blocked = tuple(
+                item
+                for item in planned.plan.candidates
+                if item.state in recommendation.ACTIONABLE
+                and item.id not in exclude
+                and not _candidate_surface(
+                    item, planned.snapshot, bundle.session.scope, context_surfaces
+                )
+            )
+            ranked = recommendation.rank(
+                planned.plan.model_copy(update={"candidates": blocked}),
+                bundle,
+                limit=20,
+                remaining_interactions=budget_for(
+                    bundle, sessions.clock()
+                ).interactions.remaining,
+                snapshot=planned.snapshot,
+                anchored_only=True,
+            )
+            found = ranked.candidates[0] if ranked.candidates else None
+        else:
+            planned = recommendation.candidate_plan(
+                hypothesis_planner, sessions, session_id, detail=detail
+            )
+            bundle = planned.bundle
+            found = next(
+                (
+                    item
+                    for item in planned.plan.candidates
+                    if item.id == detail
+                    and item.state in recommendation.ACTIONABLE
+                    and not _candidate_surface(
+                        item,
+                        planned.snapshot,
+                        bundle.session.scope,
+                        bundle.contexts[-1].context.surfaces,
+                    )
+                ),
+                None,
+            )
+        if found is None:
+            return None
+        return blocked_detail(
+            found, _unanchored_reason(found, planned.snapshot, bundle.session.scope)
+        )
 
     def offer(
         session_id: str,
@@ -1380,15 +1466,15 @@ def register_routine_tools(
         focus: Short | None = None,
         limit: int = 3,
         exclude: tuple[CandidateID, ...] = (),
-        detail: CandidateID | None = None,
+        detail: DetailRef | None = None,
         revision: Revision | None = None,
         request_id: RequestKey | None = None,
         scope_offset: Annotated[int, Field(ge=0)] | None = None,
     ) -> ExploreResult:
-        """Add observations (optional) and get a ranked shortlist. Planning never registers work.
+        """Add observations; get a ranked shortlist. Registers nothing.
 
-        detail returns one candidate's full procedure and oracle_source; it does not combine with observations.
-        scope_offset alone pages the saved scope read-only.
+        detail: one candidate's procedure and oracle_source (alone). "blocked": top surfaceless candidate, read-only; exclude skips read ones.
+        scope_offset alone pages the saved scope.
         """
         with configured("explore_next", session_id) as sessions:
             if scope_offset is not None:
@@ -1486,9 +1572,22 @@ def register_routine_tools(
                     detail=detail,
                 )
                 if detail and not picked:
+                    blocked = unanchored_candidate(
+                        sessions, session_id, detail, exclude
+                    )
+                    if blocked is not None:
+                        # Read-only: nothing is offered, so it cannot be recorded.
+                        return ExploreResult(
+                            revision=bundle.session.revision,
+                            detail=blocked,
+                            budget=budget_view(bundle, sessions.clock()),
+                            stop=stop,
+                        )
                     raise SessionError(
                         "candidate_unknown",
-                        "No current anchored candidate has this ID; request a fresh shortlist.",
+                        "No unread blocked candidate remains."
+                        if detail == BLOCKED
+                        else "No current anchored candidate has this ID; request a fresh shortlist.",
                         field="detail",
                     )
                 offer(session_id, bundle.session.revision, picked)

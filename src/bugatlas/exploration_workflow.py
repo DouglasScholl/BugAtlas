@@ -1289,6 +1289,53 @@ def _candidate_surface(
     return discovered
 
 
+def _unanchored_reason(
+    candidate: InvestigationCandidate,
+    observation_snapshot: ObservationSnapshot,
+    session_scope: SessionScope,
+) -> str:
+    """Why no single authorized surface anchors the candidate (read-only)."""
+    ids = set(candidate.observation_ids)
+    cited = [item for item in observation_snapshot.observations if item.id in ids]
+    if not cited:
+        return "It cites no saved observation, so no surface can be derived."
+    for record in cited:
+        item = record.observation
+        missing = [
+            name
+            for name in ("target", "component", "operation")
+            if not getattr(item, name)
+        ]
+        if missing:
+            return (
+                f"Observation {record.id} lacks {', '.join(missing)}; record it with "
+                "target, component and operation."
+            )
+    surfaces = {
+        (item.observation.target, slug(item.observation.component or ""))
+        + (slug(item.observation.operation or ""), item.observation.condition)
+        for item in cited
+    }
+    for target, component, operation, condition in sorted(
+        surfaces, key=lambda row: tuple(map(str, row))
+    ):
+        if not session_scope.permits(
+            Surface(
+                target=target or "",
+                component=component,
+                operation=operation,
+                condition=slug(condition) if condition else None,
+            )
+        ):
+            return (
+                f"Surface {target}/{component}/{operation} is outside the saved "
+                "authorization; scope is not widened."
+            )
+    if len({item[:3] for item in surfaces}) > 1:
+        return "It cites several surfaces and this kind of candidate needs exactly one."
+    return "No authorized surface matches the observations it cites."
+
+
 def _related_spontaneous_investigation(
     candidate: InvestigationCandidate,
     surface: Surface,

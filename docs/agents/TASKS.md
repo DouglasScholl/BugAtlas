@@ -896,7 +896,7 @@ head and merge after integration. No default or release change.
 
 ## TASK-064 — Relational surfaces (I1)
 
-2026-12-15 · Claude · `claude/optimistic-galileo-6nj3lv` · REVIEW. A relational
+2026-12-15 · Claude · `claude/optimistic-galileo-6nj3lv` · DONE. A relational
 hypothesis spanning several targets or components stays one investigation and is
 anchored to a deterministic primary surface. Every cited surface must be
 complete and permitted by the session scope, otherwise the hypothesis stays
@@ -905,13 +905,33 @@ rationale and procedure. Ranking, catalog and the five tools are unchanged.
 The follow-up `check` in `record_outcomes` is now the label "Same as parent; see
 detail." to keep the 700 B budget. The budget scenario measures the largest
 eligible shortlist brief. R4 evidence is untouched. I2 and catalog context are
-out of scope. Needs independent review of the pushed head; no self-merge.
+out of scope. Integrated in [#74](https://github.com/DouglasScholl/BugAtlas/pull/74) at
+`779738a382aff2079224f4626419929107534210`. Reviewed head `2dfc13723200e16a8564d2c8db5cd4fc905c0c26`:
+retrospective independent review, no blocking findings; the follow-up validation
+is TASK-065. The maintainer merged it.
 
 ## TASK-065 — Relational journey validation
 
-2026-12-15 · Claude · `claude/i1-e2e-validation-1797335580` · REVIEW. Routine-3
+2026-12-15 · Claude · `claude/i1-e2e-validation-1797335580` · DONE. Routine-3
 end-to-end test of a two-target hypothesis (recommend, detail, record, restart,
 follow-up) and of the follow-up compaction from TASK-064. Two defects found by
 that test, root causes in the [handoff](HANDOFF.md). Commit `39c9552` keeps the
-failing regression as evidence. Needs independent review; the supervisor then
-regularizes TASK-064, records its retrospective review and syncs #60. No I2.
+failing regression as evidence. Integrated in [#75](https://github.com/DouglasScholl/BugAtlas/pull/75)
+at `2c98cfa613318caa92732c755712eb3b348fa019`. Reviewed head
+`8bbc79210f09d589ad563b817a93fcc223cd08f8`: independent technical review without
+blockers (the connected identity matched the author, so GitHub allowed only a
+COMMENT); the maintainer merged it manually. Draft #60 synchronized with main
+through #75 at `4dfb4b2`, evidence untouched.
+
+## TASK-066 — Unanchored candidates readable (I2)
+
+2026-12-15 · Claude · `claude/i2-unanchored-detail` · REVIEW. `explore_next` with
+`detail: "blocked"` (or the ID of a candidate with no authorized surface) returns a
+read-only `Detail` with `area: unanchored` and `blocked` holding the specific
+`reason` and the `rationale`; `exclude` skips candidates already read. The
+shortlist, ranking and `deferred` counts are unchanged, nothing is offered, so
+`record_outcomes` still rejects it, and scope is never widened. Five tools; one
+optional output field and a widened `detail` pattern keep the output schemas at
+5,989 of 6,000 B. I3, I4 and catalog context are out of scope; non-blocking ideas
+are in [improvements](../IMPROVEMENTS.md#routine-3-backlog-after-i2).
+Needs independent review of the pushed head; no self-merge.

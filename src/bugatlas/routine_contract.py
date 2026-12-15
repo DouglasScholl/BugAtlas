@@ -62,6 +62,9 @@ type EvidenceLabel = Annotated[
 ]
 type Key = Annotated[str, StringConstraints(pattern=r"^[a-z][a-z0-9_-]{0,39}$")]
 type CandidateID = Annotated[str, StringConstraints(pattern=r"^HYP-[0-9a-f]{24}$")]
+type DetailRef = Annotated[
+    str, StringConstraints(pattern=r"^(HYP-[0-9a-f]{24}|blocked)$")
+]
 type SessionRef = Annotated[str, StringConstraints(pattern=r"^SES-[0-9a-f]{32}$")]
 type InvestigationRef = Annotated[str, StringConstraints(pattern=r"^INV-[0-9a-f]{32}$")]
 type ObservationRef = Annotated[
@@ -312,6 +315,7 @@ class Detail(Contract):
     expected_evidence: tuple[str, ...]
     authorization_constraints: tuple[str, ...]
     uncertainty: str
+    blocked: dict[str, str] | None = None
 
 
 class Saved(Contract):
