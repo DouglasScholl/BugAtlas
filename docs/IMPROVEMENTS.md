@@ -142,4 +142,15 @@ Non-blocking, not scheduled, none authorizes scope expansion:
   into it if reviewers find it useful.
 - `deferred.unanchored` counts only candidates inside the 20-candidate ranked cap, so it
   reads 0 when 20 or more anchored candidates exist; count them from the uncapped plan.
-- Catalog contextualization across targets (I3/I4 scope) remains open.
+- Catalog contextualization across targets was delivered in I3/I4.
+
+## Routine-3 backlog after I3/I4
+
+Optional, not scheduled:
+
+- Richer divergence detection (ordering, units, rounding) and per-kind weights in the
+  value model; today families reuse existing significance sets.
+- Teach the value model to read `value`/`detail` directly instead of family names.
+- Surface the observed-fact step in the follow-up procedure.
+- I5 stays out of scope.
+

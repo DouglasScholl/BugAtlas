@@ -820,12 +820,12 @@ def brief(
 ) -> Brief:
     return Brief(
         id=candidate.id,
-        title=shorten(candidate.objective, 120),
+        title=shorten(candidate.objective, 105),
         area=_area(candidate, surface, multi),
         ready=candidate.state == "ready",
         effort=candidate.effort,
         oracle=candidate.oracle_provenance,
-        check=shorten(candidate.oracle, 180),
+        check=shorten(candidate.oracle, 165),
         needs=(
             shorten(candidate.prerequisites[0], 120)
             if candidate.state != "ready" and candidate.prerequisites

@@ -1,0 +1,174 @@
+{
+ "totals_diverge": [
+  {
+   "source": "relationship",
+   "state": "ready",
+   "title": "Explore whether the observed shared data relationship remains consistent.",
+   "procedure": [
+    "Exercise the observed shared data path with synthetic or otherwise authorized state.",
+    "Compare the cited values, states, or handoff result across the relationship endpoints.",
+    "Cover every related surface: depot/dashboard/read; depot/data_table/read."
+   ],
+   "oracle": "Compare observed outputs or state across the cited relationship; do not classify a difference as a defect without a stated requirement.",
+   "oracle_basis": "observed_relationship",
+   "uncertainty": "The relationship is an observation, not proof of a required outcome.",
+   "family": "data_table/read",
+   "priority": 83.125
+  },
+  {
+   "source": "invariant",
+   "state": "context_discovery",
+   "title": "Check data consistency across views for Parcel list total, Dashboard parcel total.",
+   "procedure": [
+    "Compare equivalent reads across the cited views.",
+    "Record the before state, action, after state, and sanitized evidence references.",
+    "Report an unexpected difference as a finding only when the stated oracle supports it."
+   ],
+   "oracle": "Read the same explicitly identified entity through each observed view and compare the same attribute after a documented save or refresh.",
+   "oracle_basis": "observed_relationship",
+   "uncertainty": "Need an observation of: attribute, entity.",
+   "family": "data_table/read",
+   "priority": 79.5
+  },
+  {
+   "source": "invariant",
+   "state": "context_discovery",
+   "title": "Check equivalent operation consistency for Parcel list total, Dashboard parcel total.",
+   "procedure": [
+    "Perform the equivalent operations on comparable synthetic state and compare results.",
+    "Record the before state, action, after state, and sanitized evidence references.",
+    "Report an unexpected difference as a finding only when the stated oracle supports it."
+   ],
+   "oracle": "Compare outcomes only for operations observed to express the same user intent on the same entity and condition.",
+   "oracle_basis": "observed_relationship",
+   "uncertainty": "Need an observation of: operation.",
+   "family": "data_table/read",
+   "priority": 79.5
+  }
+ ],
+ "criteria_differ": [
+  {
+   "source": "relationship",
+   "state": "ready",
+   "title": "Explore whether the observed shared data relationship remains consistent.",
+   "procedure": [
+    "Exercise the observed shared data path with synthetic or otherwise authorized state.",
+    "Compare the cited values, states, or handoff result across the relationship endpoints.",
+    "Cover every related surface: depot/dashboard/read; depot/report/read."
+   ],
+   "oracle": "Compare observed outputs or state across the cited relationship; do not classify a difference as a defect without a stated requirement.",
+   "oracle_basis": "observed_relationship",
+   "uncertainty": "The relationship is an observation, not proof of a required outcome.",
+   "family": "report/read",
+   "priority": 83.125
+  },
+  {
+   "source": "invariant",
+   "state": "context_discovery",
+   "title": "Check data consistency across views for Shipment report, Shipment dashboard.",
+   "procedure": [
+    "Compare equivalent reads across the cited views.",
+    "Record the before state, action, after state, and sanitized evidence references.",
+    "Report an unexpected difference as a finding only when the stated oracle supports it."
+   ],
+   "oracle": "Read the same explicitly identified entity through each observed view and compare the same attribute after a documented save or refresh.",
+   "oracle_basis": "observed_relationship",
+   "uncertainty": "Need an observation of: attribute, entity.",
+   "family": "report/read",
+   "priority": 79.5
+  },
+  {
+   "source": "invariant",
+   "state": "context_discovery",
+   "title": "Check equivalent operation consistency for Shipment report, Shipment dashboard.",
+   "procedure": [
+    "Perform the equivalent operations on comparable synthetic state and compare results.",
+    "Record the before state, action, after state, and sanitized evidence references.",
+    "Report an unexpected difference as a finding only when the stated oracle supports it."
+   ],
+   "oracle": "Compare outcomes only for operations observed to express the same user intent on the same entity and condition.",
+   "oracle_basis": "observed_relationship",
+   "uncertainty": "Need an observation of: operation.",
+   "family": "report/read",
+   "priority": 79.5
+  }
+ ],
+ "states_inconsistent": [
+  {
+   "source": "relationship",
+   "state": "ready",
+   "title": "Explore whether the observed state dependent operation relationship remains consistent.",
+   "procedure": [
+    "Exercise the observed state dependent operation path with synthetic or otherwise authorized state.",
+    "Compare the cited values, states, or handoff result across the relationship endpoints.",
+    "Cover every related surface: depot/data_table/read; depot/form/read."
+   ],
+   "oracle": "Compare observed outputs or state across the cited relationship; do not classify a difference as a defect without a stated requirement.",
+   "oracle_basis": "observed_relationship",
+   "uncertainty": "The relationship is an observation, not proof of a required outcome.",
+   "family": "form/read",
+   "priority": 85.5
+  },
+  {
+   "source": "invariant",
+   "state": "context_discovery",
+   "title": "Check state transitions for Parcel P1 on the detail page, Parcel P1 in the queue.",
+   "procedure": [
+    "Exercise the cited operation from each observed source state.",
+    "Record the before state, action, after state, and sanitized evidence references.",
+    "Report an unexpected difference as a finding only when the stated oracle supports it."
+   ],
+   "oracle": "Compare the attempted transition with an explicitly stated transition rule; observed transitions alone support exploratory comparison.",
+   "oracle_basis": "observed_relationship",
+   "uncertainty": "Need an observation of: operation, transition.",
+   "family": "form/read",
+   "priority": 82.0
+  }
+ ],
+ "similar_components": [
+  {
+   "source": "catalog",
+   "state": "ready",
+   "title": "Check whether displayed filters diverge from applied query.",
+   "procedure": [
+    "Using existing authorized rows, apply a filter with identifiable matches and nonmatches.",
+    "Compare the active criterion with returned rows, then clear it and verify the baseline returns after settling."
+   ],
+   "oracle": "Every displayed active filter agrees with the effective result predicate.",
+   "oracle_basis": "catalog_pattern",
+   "uncertainty": "Some criteria intentionally work on related fields rather than displayed text.",
+   "family": "data_table/read",
+   "priority": 68.5
+  }
+ ],
+ "simple_consistent": [
+  {
+   "source": "catalog",
+   "state": "ready",
+   "title": "Check whether displayed filters diverge from applied query.",
+   "procedure": [
+    "Using existing authorized rows, apply a filter with identifiable matches and nonmatches.",
+    "Compare the active criterion with returned rows, then clear it and verify the baseline returns after settling."
+   ],
+   "oracle": "Every displayed active filter agrees with the effective result predicate.",
+   "oracle_basis": "catalog_pattern",
+   "uncertainty": "Some criteria intentionally work on related fields rather than displayed text.",
+   "family": "data_table/read",
+   "priority": 68.5
+  },
+  {
+   "source": "catalog",
+   "state": "ready",
+   "title": "Check whether null sort direction violates placement policy.",
+   "procedure": [
+    "Use existing fixture rows containing missing, zero and nonzero values, and verify the documented placement policy.",
+    "Sort in both directions and compare null placement and visible row identities with that policy."
+   ],
+   "oracle": "Compare each direction against the declared null positioning independently of numeric comparison.",
+   "oracle_basis": "catalog_pattern",
+   "uncertainty": "Confirm the blank-looking row is actually null rather than a special display value.",
+   "family": "data_table/present",
+   "priority": 66.0
+  }
+ ]
+}
