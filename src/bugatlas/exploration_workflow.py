@@ -1207,8 +1207,8 @@ def _candidate_surface(
                 session_scope.permits(
                     Surface(
                         target=item[0],
-                        component=item[1],
-                        operation=item[2],
+                        component=item[1] or "",
+                        operation=item[2] or "",
                         condition=item[3],
                     )
                 )

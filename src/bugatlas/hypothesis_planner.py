@@ -238,6 +238,7 @@ def _relationship_candidates(
             continue
         labels = tuple(sorted({item.observation.subject for item in cited}))
         mechanism = f"A {relationship.kind.replace('_', ' ')} relationship may be applied inconsistently across {', '.join(labels[:3])}."
+        procedure: tuple[str, ...]
         if relationship.kind == "operation_sequence":
             procedure = (
                 "Run only the observed operation sequence and a documented or explicitly supported alternative.",
