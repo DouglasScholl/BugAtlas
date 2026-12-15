@@ -150,5 +150,7 @@ def test_procedures_stay_read_only_unless_the_charter_allows_changes(results) ->
         top = _top(results[name])
         for step in top["procedure"]:
             low = step.lower()
-            if any(w in low for w in ("synthetic", "trigger the transition")):
+            if any(
+                w in low for w in ("synthetic", "trigger the transition", "vary one")
+            ):
                 assert "only if the charter authorizes" in low, (name, step)
