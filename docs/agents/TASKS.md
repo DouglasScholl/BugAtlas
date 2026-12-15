@@ -959,7 +959,7 @@ Evidence: `evaluation/phase-i3/README.md` (before/after, five fictional scenario
 
 ## TASK-068 — Product recovery and exploratory intelligence
 
-2026-12-15 · Claude · `claude/funny-cori-lmlwwp` · IN_REVIEW. Root causes of the S4
+2026-12-15 · Claude · `claude/funny-cori-lmlwwp` · DONE. Integrated in PR #79 (merge `51d1ac17aa9d44a6122f6c0fc00d2a411f00b06d`) by the maintainer; reviewed head `9380c8ebe9fa600412b4d12cd0cbc85276377eb3`: independent technical review as a PR comment ([parecer](https://github.com/DouglasScholl/BugAtlas/pull/79#issuecomment-7741413972)): no reproducible functional blocker; local 791 passed, ruff/format/mypy strict/package resources/knowledge/Skills/fixtures green; replayed journeys produced JSON identical to `after.json` and the four restriction cases matched; recommendation, not a formal APPROVE (reviewer identity matched the author's account). Codex P1 (mutating domain steps on read-only surfaces) and P2 (unit-aware readings) fixed in `9380c8e` with regression tests. Next: a practical routine-3 pilot. Root causes of the S4
 pilot abandonment fixed on routine-3: own terms kept as exact grants, unknown vetoes kept
 and enforced, vocabulary errors no longer classed as operator-only authorization, tolerant
 relation kinds and cross-batch references with partial acceptance, coherent `blocked`
