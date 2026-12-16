@@ -1,0 +1,242 @@
+{
+ "purpose": "reserved; run once on the frozen model",
+ "scenarios": [
+  {
+   "id": "R01-school",
+   "kind": "basic",
+   "notes": [
+    {
+     "text": "Students enrolled in courses by teacher"
+    },
+    {
+     "text": "Class schedule and grades per term"
+    },
+    {
+     "text": "Enrollment list shows 120 students"
+    }
+   ],
+   "expect": [
+    "education"
+   ],
+   "relations": []
+  },
+  {
+   "id": "R02-clinic-admin",
+   "kind": "basic",
+   "notes": [
+    {
+     "text": "Appointments scheduled per professional"
+    },
+    {
+     "text": "Patient registry with insurance plan (synthetic records)"
+    },
+    {
+     "text": "Agenda shows 9 appointments today"
+    }
+   ],
+   "expect": [
+    "health_admin"
+   ],
+   "relations": []
+  },
+  {
+   "id": "R03-helpdesk-identity-hybrid",
+   "kind": "hybrid",
+   "notes": [
+    {
+     "text": "Tickets queue with SLA timers and assignees"
+    },
+    {
+     "text": "Users and groups with role bindings"
+    },
+    {
+     "text": "Ticket 31 assigned to an agent"
+    }
+   ],
+   "expect": [
+    "helpdesk",
+    "identity"
+   ],
+   "relations": [],
+   "acceptable": [
+    "workflow_automation"
+   ]
+  },
+  {
+   "id": "R04-procurement",
+   "kind": "basic",
+   "notes": [
+    {
+     "text": "Purchase orders to suppliers with approval"
+    },
+    {
+     "text": "Contracts with renewal date and vendor"
+    },
+    {
+     "text": "Purchase order 8 sent to supplier Acme"
+    }
+   ],
+   "expect": [
+    "procurement_contracts"
+   ],
+   "relations": []
+  },
+  {
+   "id": "R05-unknown-game",
+   "kind": "unknown",
+   "notes": [
+    {
+     "text": "Level 3 boss has 500 hit points"
+    },
+    {
+     "text": "Inventory slot holds a sword"
+    }
+   ],
+   "expect": [],
+   "insufficient": true,
+   "relations": []
+  },
+  {
+   "id": "R06-docs",
+   "kind": "basic",
+   "notes": [
+    {
+     "text": "Documents with versions and folders"
+    },
+    {
+     "text": "Sharing permissions per document"
+    },
+    {
+     "text": "Folder lists 18 documents"
+    }
+   ],
+   "expect": [
+    "content_documents"
+   ],
+   "relations": []
+  },
+  {
+   "id": "R07-analytics",
+   "kind": "basic",
+   "notes": [
+    {
+     "text": "Dashboards with charts and filters"
+    },
+    {
+     "text": "Reports built from datasets with metrics"
+    },
+    {
+     "text": "Dashboard total shows 140"
+    }
+   ],
+   "expect": [
+    "analytics"
+   ],
+   "relations": []
+  },
+  {
+   "id": "R08-negative-single-words",
+   "kind": "negative",
+   "notes": [
+    {
+     "text": "The invoice page has a blue banner"
+    },
+    {
+     "text": "There is an order of menu items"
+    }
+   ],
+   "expect": [],
+   "insufficient": true,
+   "relations": []
+  },
+  {
+   "id": "R09-pt-erp",
+   "kind": "synonym",
+   "notes": [
+    {
+     "text": "Clientes fazem pedidos de venda"
+    },
+    {
+     "text": "Notas fiscais e pagamentos por pedido"
+    },
+    {
+     "text": "Estoque por deposito"
+    }
+   ],
+   "expect": [
+    "crm_erp"
+   ],
+   "relations": [],
+   "acceptable": [
+    "financial",
+    "inventory",
+    "ecommerce"
+   ]
+  },
+  {
+   "id": "R10-contradiction-state",
+   "kind": "contradictory",
+   "notes": [
+    {
+     "text": "Dominio exemplo.test mostra verificado na lista de dominios",
+     "state": "verified"
+    },
+    {
+     "text": "Dominio exemplo.test mostra pendente no painel de DKIM",
+     "state": "pending"
+    },
+    {
+     "text": "Caixas postais pertencem a usuarios"
+    }
+   ],
+   "expect": [
+    "email_collaboration"
+   ],
+   "relations": [
+    "state_across_views:mail_domain:mail_domain"
+   ]
+  },
+  {
+   "id": "R11-network-security-hybrid",
+   "kind": "hybrid",
+   "notes": [
+    {
+     "text": "Firewall rules ordered by priority per zone"
+    },
+    {
+     "text": "VPN gateway with certificates and logins audit"
+    },
+    {
+     "text": "Rule list shows 24 rules"
+    }
+   ],
+   "expect": [
+    "network",
+    "cybersecurity"
+   ],
+   "relations": [],
+   "acceptable": [
+    "identity"
+   ]
+  },
+  {
+   "id": "R12-saas-tenants",
+   "kind": "basic",
+   "notes": [
+    {
+     "text": "Tenants with their own users and plans"
+    },
+    {
+     "text": "Workspace settings per tenant"
+    },
+    {
+     "text": "Tenant list shows 6 tenants"
+    }
+   ],
+   "expect": [
+    "saas"
+   ],
+   "relations": []
+  }
+ ]
+}

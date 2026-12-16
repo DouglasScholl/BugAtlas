@@ -1,0 +1,75 @@
+id: health_admin
+label: Healthcare administration
+schema_version: "1.0"
+knowledge_version: 1.0.0
+status: active
+review_status: needs_human_review
+purpose: Schedule and administer appointments, coverage and claims for a care organization; administrative records only, never clinical content.
+signals: [appointment, appointments, provider, practitioner, referral, coverage, claim, insurance plan, registration desk, scheduling, consulta, consultas, agendamento, convenio, guia, prestador, encaminhamento, recepcao]
+aliases: [clinic_admin, scheduling, administracao_de_saude, agenda_clinica]
+related: [identity, financial]
+includes: []
+capabilities:
+  - id: scheduling
+    label: Appointment scheduling
+    value: An appointment slot belongs to one provider and one room at one time, however it was booked.
+    signals: [appointment, consulta, slot, horario, provider, prestador, room, sala, calendar, agenda, booking, agendamento, cancel]
+    discover:
+      - Which paths create or move an appointment (front desk, self-service, import)?
+      - Which working hours and room rules does the product document?
+    rules:
+      - id: HLT-001
+        kind: business_rule
+        title: An appointment may double-book a provider or room, or ignore working hours, on one booking path and not another.
+        mechanism: The conflict check runs in one booking flow and not in the shared scheduling service.
+        procedure:
+          - Record the working hours and room rules the product states for one synthetic provider.
+          - Record, for each authorized booking path, whether a second synthetic appointment at the same time is accepted.
+        oracle: Every booking path refuses a conflicting slot, or states which path may override it.
+        unknown: Requirement unknown for overbooking rules.
+        risk: high
+        affinity: change
+        short: Slot conflicts
+        fact: slot_conflict
+        entities: [appointment, provider, room]
+        operations: [create, update]
+        safety: [Use synthetic persons and synthetic appointments only; never open or enter real personal or clinical data.]
+        variations: [same minute, adjacent slots, outside working hours]
+  - id: coverage_claims
+    label: Coverage and claims
+    value: A claim follows the coverage and the services that were administratively recorded.
+    signals: [coverage, convenio, claim, guia, insurance, plano, authorization, autorizacao, referral, encaminhamento, billing, faturamento]
+    discover:
+      - Which coverage rules (authorization, referral) does the product document?
+      - Where are claim totals shown?
+    rules:
+      - id: HLT-002
+        kind: dependency
+        title: A claim total or status may not follow the appointments and authorizations it was created from.
+        mechanism: The claim copies the appointment data at creation and is not updated when the appointment is changed or cancelled.
+        procedure:
+          - Record the appointment, its authorization and the claim reference with the amounts shown.
+          - Record the claim after an authorized change or cancellation of the appointment.
+        oracle: The claim reflects the current appointment and authorization, or states what it copied and when.
+        unknown: Requirement unknown for claims already submitted.
+        risk: medium
+        affinity: any
+        short: Claim vs appointment
+        fact: claim_dependency
+        entities: [claim, appointment]
+        requires: [reference]
+        safety: [Use synthetic persons only; claims here are administrative figures, never clinical content.]
+        variations: [appointment cancelled, authorization expired, service changed]
+entities:
+  - {id: person_record, label: Person record, aliases: [patient, paciente, cadastro, registration, pessoa]}
+  - {id: appointment, label: Appointment, aliases: [consulta, agendamento, booking, visit, visita]}
+  - {id: provider, label: Provider, aliases: [prestador, practitioner, profissional, doctor, medico]}
+  - {id: room, label: Room, aliases: [sala, consultorio, resource, recurso]}
+  - {id: coverage_plan, label: Coverage plan, aliases: [convenio, insurance plan, plano de saude, payer]}
+  - {id: referral, label: Referral, aliases: [encaminhamento, authorization, autorizacao]}
+  - {id: claim, label: Claim, aliases: [guia, billing claim, faturamento, cobranca]}
+relations:
+  - {pattern: dangling_reference, a: appointment, b: provider, via: [provider, prestador, profissional]}
+  - {pattern: cascade_on_change, a: appointment, b: claim, via: [cancelled, cancelada, changed, alterada]}
+  - {pattern: state_across_views, a: appointment, b: appointment, via: [status, confirmada, confirmed, calendar, agenda]}
+  - {pattern: collection_membership, a: appointment, b: room, via: [room, sala, agenda da sala]}

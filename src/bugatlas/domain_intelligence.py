@@ -74,16 +74,37 @@ def hits(folded: str, signals: Iterable[str]) -> tuple[str, ...]:
 
 
 @dataclass(frozen=True)
+class Evidence:
+    """One reason for a label: ``kind`` is entity, capability, relation or term.
+
+    ``records`` are the observation ids that show it; empty means the text that
+    framed the session (charter, context) and nothing observed.
+    """
+
+    kind: str
+    label: str
+    records: tuple[str, ...] = ()
+    phrases: tuple[str, ...] = ()
+
+
+@dataclass(frozen=True)
 class DomainMatch:
     domain: Domain
     origin: Literal["declared", "inferred", "composed", "universal"]
     signals: tuple[str, ...]
+    confidence: str = ""
+    evidence: tuple[Evidence, ...] = ()
+    ambiguous_with: tuple[str, ...] = ()
 
     def label(self) -> str:
         if self.origin == "universal":
             return self.domain.id
         shown = ", ".join(self.signals[:3])
-        return f"{self.domain.id} ({self.origin}{': ' + shown if shown else ''})"
+        kind = (
+            f"{self.origin}\u00b7{self.confidence}" if self.confidence else self.origin
+        )
+        tail = f" ~{'/'.join(self.ambiguous_with[:2])}" if self.ambiguous_with else ""
+        return f"{self.domain.id} ({kind}{': ' + shown if shown else ''}{tail})"
 
     @property
     def active(self) -> bool:

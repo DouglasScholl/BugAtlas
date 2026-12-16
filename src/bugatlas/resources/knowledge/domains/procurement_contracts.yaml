@@ -1,0 +1,74 @@
+id: procurement_contracts
+label: Procurement and contracts
+schema_version: "1.0"
+knowledge_version: 1.0.0
+status: active
+review_status: needs_human_review
+purpose: Buy goods and services under approval limits and contracts, and receive what was ordered.
+signals: [purchase order, purchase request, supplier, suppliers, goods receipt, contract, tender, approval limit, budget, compra, compras, fornecedor, fornecedores, contrato, requisicao, recebimento, orcamento]
+aliases: [procurement, purchasing, contracts, compras_e_contratos]
+related: [financial, inventory]
+includes: [inventory]
+capabilities:
+  - id: approval_limits
+    label: Purchase approval limits
+    value: Every purchase is approved at the level its amount requires.
+    signals: [approval, aprovacao, limit, limite, threshold, request, requisicao, budget, orcamento, amount, valor]
+    discover:
+      - Which approval levels exist and how is the amount measured (before or after tax)?
+      - Can an order be split or edited after approval?
+    rules:
+      - id: PRC-001
+        kind: business_rule
+        title: An approval limit may be applied to a different amount than the order total, or skipped when an order is split or edited after approval.
+        mechanism: The check runs when the request is created and not when lines are added, or compares the amount before tax.
+        procedure:
+          - Record the approval levels and limits the product states and the amount basis it names.
+          - Record the approval level shown for synthetic orders just below and just above a limit.
+        oracle: The approval level depends on the amount basis the product documents, and an edit after approval triggers the check again or is refused.
+        unknown: Requirement unknown for the amount basis and for edits after approval.
+        risk: high
+        affinity: change
+        short: Approval limit
+        fact: approval_limit
+        entities: [purchase_request, approval]
+        requires: [quantity]
+        operations: [create, update]
+        variations: [amount equal to the limit, line added after approval, two orders to one supplier]
+  - id: contract_terms
+    label: Contract validity and renewal
+    value: Orders and alerts follow the validity and terms of the contract they depend on.
+    signals: [contract, contrato, validity, validade, expiry, vencimento, renewal, renovacao, term, prazo, supplier, fornecedor]
+    discover:
+      - Which contract dates does the product keep and which screens depend on them?
+      - What does the product document for an expired contract?
+    rules:
+      - id: PRC-002
+        kind: dependency
+        title: A contract that expires or is renewed may not be reflected in the orders, prices or alerts that depend on it.
+        mechanism: Dependent records copy the contract terms at creation and are not refreshed, or the alert uses another date field.
+        procedure:
+          - Record the contract validity dates and the price or terms it states.
+          - Record the contract reference, validity and price on a dependent order or alert.
+        oracle: Dependent records show the current contract terms, or state the terms they copied and when.
+        unknown: Requirement unknown for behavior after expiry.
+        risk: medium
+        affinity: read
+        short: Contract terms
+        fact: contract_dependency
+        entities: [contract, purchase_order]
+        requires: [reference]
+        variations: [contract expired yesterday, renewed with a new price, order created before renewal]
+entities:
+  - {id: supplier, label: Supplier, aliases: [fornecedor, vendor, provider]}
+  - {id: purchase_request, label: Purchase request, aliases: [requisicao, request, solicitacao de compra]}
+  - {id: purchase_order, label: Purchase order, aliases: [pedido de compra, po, order]}
+  - {id: goods_receipt, label: Goods receipt, aliases: [recebimento, receipt, entrada, delivery received]}
+  - {id: contract, label: Contract, aliases: [contrato, agreement, acordo]}
+  - {id: approval, label: Approval, aliases: [aprovacao, sign-off, approver, aprovador]}
+  - {id: budget, label: Budget, aliases: [orcamento, cost center, centro de custo]}
+relations:
+  - {pattern: quantity_reconciliation, a: purchase_order, b: goods_receipt, via: [ordered, pedida, received, recebida, quantity]}
+  - {pattern: dangling_reference, a: purchase_order, b: supplier, via: [supplier, fornecedor]}
+  - {pattern: cascade_on_change, a: contract, b: purchase_order, via: [expired, vencido, renewed, renovado]}
+  - {pattern: collection_membership, a: purchase_order, b: budget, via: [budget, orcamento, cost center]}

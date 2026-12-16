@@ -1,0 +1,75 @@
+id: billing_subscriptions
+label: Billing and subscriptions
+schema_version: "1.0"
+knowledge_version: 1.0.0
+status: active
+review_status: needs_human_review
+purpose: Charge customers for plans, seats and usage, and grant exactly the entitlements the subscription pays for.
+signals: [subscription, subscriptions, renewal, proration, billing cycle, seat, seats, entitlement, credit note, coupon, trial, assinatura, renovacao, ciclo de cobranca, assento, assentos, cupom]
+aliases: [billing, subscriptions, recurring_billing, faturamento_recorrente]
+related: [saas, financial]
+includes: [saas]
+capabilities:
+  - id: plan_changes
+    label: Plan changes, renewal and proration
+    value: What the customer is charged after a plan change matches what the preview promised.
+    signals: [plan, plano, upgrade, downgrade, proration, renewal, renovacao, preview, cancel, cancelamento, credit, credito]
+    discover:
+      - Does the product show a preview before a plan change, and what does it assume?
+      - Which date does a change or cancellation take effect?
+    rules:
+      - id: BIL-001
+        kind: business_rule
+        title: A plan change or cancellation in the middle of a period may be charged, credited or renewed differently from what the preview states.
+        mechanism: The preview and the invoice use different clocks or rounding for the unused part of the period.
+        procedure:
+          - Record the amount, the effective date and the period the preview states for one authorized change on a synthetic subscription.
+          - After the change, record the invoice or credit lines and their dates.
+        oracle: The invoice or credit equals the preview, or the product states why it differs.
+        unknown: Requirement unknown for the proration rule (daily, monthly, none).
+        risk: high
+        affinity: change
+        short: Preview vs charge
+        fact: proration_preview
+        entities: [subscription, plan, invoice_line]
+        requires: [quantity]
+        operations: [update, cancel]
+        variations: [change on the last day of the period, downgrade, cancellation before renewal]
+  - id: entitlements
+    label: Subscription status and entitlements
+    value: A subscription's status decides what the customer can use.
+    signals: [status, entitlement, access, acesso, active, past due, vencido, suspended, suspenso, trial, grace, carencia]
+    discover:
+      - Which subscription statuses exist and what each one allows?
+      - Where is the entitlement enforced (screen, API, export)?
+    rules:
+      - id: BIL-002
+        kind: state
+        title: A subscription status may not match what the customer is allowed to use, for example access kept after it lapses or removed while it is active.
+        mechanism: Entitlements are cached or derived from a job that runs after the status changes.
+        procedure:
+          - Record the subscription status and the features the product says it includes.
+          - Record whether each feature is offered or blocked on the screens available for the synthetic account.
+        oracle: Offered features equal the features the status and plan document.
+        unknown: Requirement unknown for the grace period.
+        risk: high
+        affinity: read
+        short: Status vs entitlement
+        fact: entitlement_status
+        entities: [subscription, entitlement]
+        requires: [state_values]
+        variations: [status just changed, grace period, trial ending]
+entities:
+  - {id: subscription, label: Subscription, aliases: [assinatura, recurring plan, contract, contrato]}
+  - {id: plan, label: Plan, aliases: [plano, tier, package, pacote]}
+  - {id: seat, label: Seat, aliases: [assento, licenca, license]}
+  - {id: seat_assignment, label: Seat assignment, aliases: [assigned user, usuario atribuido, vinculo, binding]}
+  - {id: invoice_line, label: Invoice line, aliases: [linha da fatura, charge, cobranca, line item]}
+  - {id: credit_note, label: Credit note, aliases: [nota de credito, credit, credito, refund]}
+  - {id: entitlement, label: Entitlement, aliases: [feature, recurso, access, acesso, limit, limite]}
+  - {id: payment_method, label: Payment method, aliases: [cartao, card, forma de pagamento, mandate]}
+relations:
+  - {pattern: consumption_vs_links, a: seat, b: seat_assignment, via: [consumed, consumidos, used, usados, assigned, vinculados]}
+  - {pattern: cascade_on_change, a: subscription, b: entitlement, via: [cancelled, cancelada, lapsed, suspensa]}
+  - {pattern: dangling_reference, a: seat_assignment, b: subscription, via: [subscription, assinatura]}
+  - {pattern: state_across_views, a: subscription, b: subscription, via: [status, active, ativa, past due]}

@@ -1199,11 +1199,11 @@ def register_routine_tools(
             }
         )
         before = (
-            {m.domain.id for m in classify_snapshot(earlier, known)[0]}
+            {(m.domain.id, m.confidence) for m in classify_snapshot(earlier, known)[0]}
             if earlier.observations
             else None
         )
-        if before == {m.domain.id for m in matches}:
+        if before == {(m.domain.id, m.confidence) for m in matches}:
             return None
         return domain_brief(matches, unknown, snapshot.observations)
 

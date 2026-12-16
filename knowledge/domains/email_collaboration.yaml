@@ -1,0 +1,73 @@
+id: email_collaboration
+label: Corporate email and collaboration
+schema_version: "1.0"
+knowledge_version: 1.0.0
+status: active
+review_status: needs_human_review
+purpose: Run corporate mail and team collaboration, keeping domains, mailboxes, aliases, groups and chat consistent with the people who use them.
+signals: [mailbox, mailboxes, dkim, spf, dmarc, alias, distribution list, mail flow, quarantine, shared mailbox, chat channel, caixa postal, caixas postais, lista de distribuicao, fluxo de email, quarentena]
+aliases: [email, corporate_email, collaboration, correio_corporativo, colaboracao]
+related: [identity, workflow_automation]
+includes: []
+capabilities:
+  - id: domain_authentication
+    label: Mail domains and authentication records
+    value: A domain is shown as verified and authenticated only when the product can actually confirm it.
+    signals: [domain, dominio, dkim, spf, dmarc, verified, verificado, dns, selector]
+    discover:
+      - Which statuses can a domain show (pending, verified, failed) and which screens show them?
+      - Does the product show when a DNS-backed record was last checked?
+    rules:
+      - id: EML-001
+        kind: state
+        title: A domain or authentication record may read as enabled before the product has verified it, or stay pending after verification.
+        mechanism: The status is set when the setting is saved, while verification runs later and updates only one of the screens that show it.
+        procedure:
+          - Record the status label, the last-checked time and the next step the product names for one domain or record.
+          - Reload and record the same status on every other screen that shows this domain.
+        oracle: The status reflects the last verification the product reports, and every screen shows the same status for the same record.
+        unknown: Requirement unknown for how long verification may take.
+        risk: high
+        affinity: read
+        short: Authentication status
+        fact: auth_record_status
+        entities: [mail_domain, auth_record]
+        requires: [state_values]
+        variations: [record just saved, record removed from DNS, second domain on the same tenant]
+  - id: mailbox_settings
+    label: Mailboxes, forwarding and delegation
+    value: Mailbox settings take effect for the person who owns or shares the mailbox.
+    signals: [mailbox, caixa postal, quota, cota, forwarding, encaminhamento, delegate, delegacao, shared mailbox, alias, signature]
+    discover:
+      - Which mailbox settings are shown (quota, forwarding, delegation, aliases)?
+      - Where does the mailbox owner see the same settings?
+    rules:
+      - id: EML-002
+        kind: business_rule
+        title: A mailbox setting such as forwarding, quota or delegation may differ between the administrator view and the owner's own view.
+        mechanism: The administrator screen writes one field while the owner's view reads a cached or separate copy.
+        procedure:
+          - Record the setting and its value as the administrator screen shows it for one synthetic mailbox.
+          - Record the same setting on any other authorized screen that shows it, such as the owner's own settings or an export.
+        oracle: Every screen shows the same effective value for the same mailbox and setting.
+        unknown: Requirement unknown for which view is authoritative.
+        risk: medium
+        affinity: read
+        short: Mailbox setting parity
+        fact: mailbox_setting_parity
+        entities: [mailbox, user]
+        variations: [alias added, forwarding to an external address, delegate removed]
+entities:
+  - {id: mail_domain, label: Mail domain, aliases: [domain, dominio, verified domain, dominio verificado]}
+  - {id: mailbox, label: Mailbox, aliases: [caixa postal, inbox, shared mailbox, caixa compartilhada]}
+  - {id: user, label: User, aliases: [usuario, account, conta, member]}
+  - {id: alias_address, label: Alias, aliases: [alias, forwarding address, endereco alternativo]}
+  - {id: auth_record, label: Authentication record, aliases: [dkim, spf, dmarc, dns record, registro dns]}
+  - {id: distribution_list, label: Distribution list, aliases: [lista de distribuicao, group, grupo, mailing list]}
+  - {id: chat_channel, label: Chat channel, aliases: [chat, channel, canal, room, sala]}
+  - {id: mail_rule, label: Mail flow rule, aliases: [transport rule, regra de fluxo, filter, filtro]}
+relations:
+  - {pattern: dangling_reference, a: mailbox, b: user, via: [owner, user, usuario, proprietario]}
+  - {pattern: state_across_views, a: mail_domain, b: mail_domain, via: [verified, pending, verificado, pendente]}
+  - {pattern: dangling_reference, a: alias_address, b: mailbox, via: [alias, forwards to, encaminha]}
+  - {pattern: consumption_vs_links, a: distribution_list, b: user, via: [members, membros, count]}

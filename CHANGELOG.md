@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Domain classification (TASK-071, ADR 0048): nine new domains, entities and relations for ten existing ones and six reusable relation patterns; evidence-based multilabel classification (declared vs inferred, confidence, per-label evidence, insufficient or unknown evidence, re-evaluated on every call) and relation checks between observed entities offered as observed fact, requirement or hypothesis. Classification never changes authorization. The five tools and their schemas are unchanged. Fictional fixtures only: no practical efficacy claimed.
+
 - Post-diagnosis fixes (TASK-070, ADR 0047): a follow-up repeating a suspicion keeps one finding and one gap (notes preserved even for several follow-ups in one batch), vetoed or unauthorized operations leave procedures and variations, a discovery accepts the outcome's evidence label, and relations without an entity get a `fact_key`. No schema or tool change.
 
 - Exploratory intelligence for routine-3 (TASK-069, ADR 0046): optional `entity`, `attribute` and `basis` on observations, evidence quality and fact-based memory (stale suspicions dropped, closed work not repeated, one candidate per fact), applicability-gated and composable domain knowledge (project management, workflow automation, SaaS, inventory), specific cross-field diagnostics, and a fictional before/after evaluation. Practical efficacy is not shown.

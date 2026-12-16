@@ -1,0 +1,75 @@
+id: crm_erp
+label: Customer relationship and enterprise resource planning
+schema_version: "1.0"
+knowledge_version: 1.0.0
+status: active
+review_status: needs_human_review
+purpose: Follow a customer from first contact through quote, order, delivery, invoice and payment, keeping each document consistent with the previous one.
+signals: [customer, customers, quote, quotation, sales order, opportunity, pipeline, delivery note, billing, receivable, cliente, clientes, cotacao, pedido, oportunidade, faturamento, entrega]
+aliases: [crm, erp, order_to_cash, gestao_empresarial]
+related: [financial, inventory, ecommerce]
+includes: [financial, inventory]
+capabilities:
+  - id: order_to_cash
+    label: Quote, order, invoice and payment chain
+    value: Each document carries forward the amounts and references of the one before it.
+    signals: [quote, cotacao, order, pedido, invoice, fatura, faturamento, payment, pagamento, delivery, entrega]
+    discover:
+      - Which documents does the chain contain and how is each one linked to the previous?
+      - Where is each amount shown (line, tax, discount, total)?
+    rules:
+      - id: ERP-001
+        kind: invariant
+        title: A tax, discount or rounding applied on one document of the chain may not be carried to the next.
+        mechanism: Each document recalculates from its own lines, so a rule applied only at quote time disappears at invoice time.
+        procedure:
+          - Record the lines, discount, tax and total of one quote or order.
+          - Record the same lines and totals on the linked invoice and on the payment request.
+          - Record which document each figure came from before comparing.
+        oracle: The totals of linked documents agree line by line, or the product states the step at which a figure is recalculated.
+        unknown: Requirement unknown for which step recalculates tax or rounding.
+        risk: high
+        affinity: read
+        short: Document chain totals
+        fact: document_chain_totals
+        entities: [quote, sales_order, invoice]
+        requires: [quantity]
+        variations: [discount on one line, tax-exempt customer, price changed after the quote]
+  - id: customer_master
+    label: Customer records
+    value: A customer is one record that every document and history refers to.
+    signals: [customer, cliente, contact, contato, account, conta, merge, duplicate, duplicado]
+    discover:
+      - How does the product detect or prevent duplicate customers?
+      - Which documents and history follow a customer when records are merged?
+    rules:
+      - id: ERP-002
+        kind: risk
+        title: Duplicate customers, or a merge of two customers, may leave history, balances or contacts split across the records.
+        mechanism: A merge relinks some tables and not others, and duplicate checks compare exact text only.
+        procedure:
+          - Record how the customer list names two similar synthetic customers, including case and spacing.
+          - Record, for each, the open documents and balance shown on its detail page.
+        oracle: A customer has one record, and history, balance and contacts shown for it are complete, or the product states what a merge does not carry.
+        unknown: Requirement unknown for duplicate detection rules.
+        risk: medium
+        affinity: any
+        short: Duplicate customer
+        fact: customer_duplicate
+        entities: [customer, contact]
+        variations: [same name with different case, trailing space, same tax number]
+entities:
+  - {id: customer, label: Customer, aliases: [cliente, account, conta, client]}
+  - {id: contact, label: Contact, aliases: [contato, lead, person, pessoa]}
+  - {id: opportunity, label: Opportunity, aliases: [oportunidade, deal, negocio, pipeline]}
+  - {id: quote, label: Quote, aliases: [cotacao, quotation, proposal, proposta]}
+  - {id: sales_order, label: Sales order, aliases: [pedido, order, pedido de venda]}
+  - {id: delivery, label: Delivery, aliases: [entrega, delivery note, remessa, shipment]}
+  - {id: invoice, label: Invoice, aliases: [fatura, nota fiscal, billing document, faturamento]}
+  - {id: payment, label: Payment, aliases: [pagamento, receipt, recibo, receivable]}
+  - {id: stock_item, label: Stock item, aliases: [estoque, product, produto, sku, inventory]}
+relations:
+  - {pattern: dangling_reference, a: sales_order, b: customer, via: [customer, cliente]}
+  - {pattern: quantity_reconciliation, a: invoice, b: delivery, via: [quantity, quantidade, delivered, entregue, invoiced, faturada]}
+  - {pattern: cascade_on_change, a: sales_order, b: invoice, via: [cancelled, cancelado]}
+  - {pattern: quantity_reconciliation, a: sales_order, b: stock_item, via: [reserved, reservado, stock, estoque]}

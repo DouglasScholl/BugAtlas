@@ -27,17 +27,20 @@ from .contextual import (
     facts,
     find_divergences,
 )
+from .domain_classification import classify_evidence
 from .domain_intelligence import (
     SATISFIABLE,
     DomainMatch,
     Grounding,
     authorized_text,
-    classify,
     declared_in,
+    fold,
     groundings,
+    hits,
     mutates,
     observation_text,
     read_only_surface,
+    traits,
     veto_terms,
 )
 from .evidence_quality import assess, number, view
@@ -701,6 +704,229 @@ def _domain_candidates(
     return result
 
 
+RELATION_TOTAL = 3
+_RELATION_SCORE = {"critical": 78.0, "high": 70.0, "medium": 58.0, "low": 48.0}
+
+
+def _entity_records(
+    domain: Domain, observations: tuple[Observation, ...]
+) -> dict[str, tuple[Observation, ...]]:
+    """Usable observations that name each entity of the domain (by label or alias)."""
+    found: dict[str, tuple[Observation, ...]] = {}
+    for entity in domain.entities:
+        words = (entity.label, *entity.aliases)
+        cited = tuple(
+            record
+            for record in observations
+            if record.observation.provenance
+            in {"observed", "stated_requirement", "inferred"}
+            and record.observation.capability_status not in {"absent", "out_of_scope"}
+            and hits(fold(observation_text(record)), words)
+        )
+        if cited:
+            found[entity.id] = cited
+    return found
+
+
+def _relation_candidates(
+    matches: tuple[DomainMatch, ...],
+    observations: tuple[Observation, ...],
+    target_id: str | None,
+    relationships: tuple[Relationship, ...] = (),
+    vetoed: frozenset[str] = frozenset(),
+    allowed: frozenset[str] | None = None,
+) -> list[InvestigationCandidate]:
+    """Checks between two entities the session has already observed.
+
+    The classification only selects which catalog relations to consider; it never
+    widens scope. Both ends must appear in saved observations (nothing is
+    invented). The check is *observed* when its ends are observed facts and no
+    requirement is needed, a *requirement* when a stated requirement is cited, and
+    otherwise a *hypothesis* that asks for the documented requirement first.
+    """
+    patterns = {
+        pattern.id: pattern
+        for match in matches
+        for pattern in match.domain.relation_patterns
+    }
+    linked = [frozenset(item.observation_ids) for item in relationships]
+    ranked: list[tuple[tuple[object, ...], InvestigationCandidate]] = []
+    seen: set[tuple[str, str, str]] = set()
+    # One check per pattern and footprint of cited observations, however many overlapping
+    # domains name the same relation (an order and a sales order are one fact here).
+    checked: list[tuple[str, set[str], set[str]]] = []
+    for match in matches:
+        if match.origin == "universal" or match.confidence == "unconfirmed":
+            continue
+        entities = _entity_records(match.domain, observations)
+        labels = {item.id: item.label for item in match.domain.entities}
+        for relation in match.domain.relations:
+            pattern = patterns.get(relation.pattern)
+            key = (relation.pattern, relation.a, relation.b)
+            if pattern is None or key in seen:
+                continue
+            first, second = entities.get(relation.a), entities.get(relation.b)
+            if not first or not (second or pattern.single_entity):
+                continue
+            seen.add(key)
+            cited = tuple(
+                {
+                    r.id: r for r in (*first[:2], *(second[:2] if second else ()))
+                }.values()
+            )
+            texts = {r.id: fold(observation_text(r)) for r in cited}
+            if not set(pattern.requires) <= traits(cited, texts):
+                continue
+            a_ids = {r.id for r in first}
+            b_ids = {r.id for r in second or ()}
+            if any(
+                name == pattern.id and a_ids | b_ids == old_a | old_b
+                for name, old_a, old_b in checked
+            ):
+                continue
+            required = any(
+                r.observation.provenance == "stated_requirement" for r in cited
+            )
+            joined = any(pair & a_ids and pair & b_ids for pair in linked)
+            ready = not pattern.needs_requirement or required
+            read_only = read_only_surface(cited) or bool(
+                pattern.operations
+                and not {slug(r.observation.operation or "") for r in cited}
+                & {slug(op) for op in pattern.operations}
+            )
+            a_label, b_label = (
+                labels[relation.a],
+                labels.get(relation.b, labels[relation.a]),
+            )
+            steps = tuple(
+                kept
+                for step in pattern.procedure
+                if (
+                    kept := authorized_text(
+                        step.replace("{a}", a_label).replace("{b}", b_label),
+                        vetoed,
+                        allowed,
+                    )
+                )
+                is not None
+                and not (read_only and mutates(kept))
+            )
+            if not steps:
+                continue
+            checked.append((pattern.id, a_ids, b_ids))
+            base = f"{a_label} \u2192 {b_label}"
+            fact = f"relation:{pattern.id}:{relation.a}:{relation.b}"
+            requirement = (
+                "documented requirement cited"
+                if required
+                else "no requirement recorded"
+                if pattern.needs_requirement
+                else "no requirement needed"
+            )
+            candidate = InvestigationCandidate(
+                id=_identifier(
+                    "relation", fact, (), tuple(sorted(r.id for r in cited))
+                ),
+                source="domain",
+                target_id=next(iter({r.observation.target for r in cited}))
+                if len({r.observation.target for r in cited}) == 1
+                else target_id,
+                state="ready" if ready else "conditional",
+                objective=f"{pattern.short}: {base}"
+                if not pattern.single_entity
+                else f"{pattern.short}: {a_label}",
+                observation_ids=tuple(sorted(r.id for r in cited)),
+                fact_key=fact,
+                pattern_ids=(f"{match.domain.id}:{pattern.id}",),
+                invariant_family=f"relation_{pattern.kind}",
+                deduplication_context=f"relation:{pattern.id}",
+                failure_mechanism=pattern.mechanism.replace("{a}", a_label).replace(
+                    "{b}", b_label
+                ),
+                applicability_rationale=(
+                    f"Observed: {facts(cited)}. "
+                    f"Classification: {match.label()}. "
+                    f"Requirement: {requirement}. "
+                    "Hypothesis: "
+                    + pattern.title.replace("{a}", a_label).replace("{b}", b_label)
+                ),
+                prerequisites=(
+                    "Read-only surface: steps that change data were omitted."
+                    if read_only
+                    else "Change data only through an authorized operation on this surface.",
+                    *(
+                        ()
+                        if ready
+                        else (
+                            (
+                                "Record the documented requirement for "
+                                f"{a_label.lower()} and {b_label.lower()} "
+                                "(source and wording) before treating a difference as a defect."
+                            ),
+                        )
+                    ),
+                ),
+                procedure=(f"Start from the observed facts: {facts(cited)}.", *steps),
+                variations=VariationPlan(
+                    cases=(),
+                    omitted=(),
+                    assumptions=("Relation checks are typical for this domain.",),
+                    pairwise_bounded=False,
+                ),
+                expected_relationship=pattern.unknown.replace("{a}", a_label).replace(
+                    "{b}", b_label
+                ),
+                oracle=pattern.oracle.replace("{a}", a_label).replace("{b}", b_label),
+                oracle_provenance="stated_requirement"
+                if pattern.needs_requirement and required
+                else "observed_relationship"
+                if joined
+                else "domain_knowledge",
+                oracle_uncertainty=(
+                    pattern.unknown.replace("{a}", a_label).replace("{b}", b_label)
+                    + " Domain knowledge is a hypothesis; only a stated requirement or "
+                    "two surfaces of this product that disagree make a difference a defect."
+                ),
+                effort="medium",
+                expected_evidence=(
+                    "Cited observation IDs",
+                    f"Readings of {a_label.lower()} and {b_label.lower()} under the same filters",
+                    "Sanitized evidence handle for each execution",
+                ),
+                authorization_constraints=(
+                    "Follow the session charter and target exclusions.",
+                    "Classification does not authorize any operation.",
+                    "Use synthetic or otherwise authorized data; stop where an operation is not authorized.",
+                ),
+                score=_RELATION_SCORE[pattern.risk] - (0 if ready else 20),
+                ranking_signals=(
+                    f"relation {pattern.id} between observed entities ({requirement})",
+                    "relation check is a hypothesis unless a requirement is cited",
+                ),
+                risk=pattern.risk,
+            )
+            # Readings of a value or state on both ends make the comparison concrete;
+            # such a check goes before a structural one even if it still needs its requirement.
+            concrete = bool(first and second) and all(
+                any(
+                    number(r.observation.value) is not None or r.observation.state
+                    for r in group
+                )
+                for group in (first, second or ())
+            )
+            order = (
+                not concrete,
+                not ready,
+                not joined,
+                pattern.needs_requirement and not required,
+                {"critical": 0, "high": 1, "medium": 2, "low": 3}[pattern.risk],
+                key,
+            )
+            ranked.append((order, candidate))
+    ranked.sort(key=lambda item: item[0])
+    return [item for _, item in ranked[:RELATION_TOTAL]]
+
+
 def _one_per_fact(items: list[InvestigationCandidate]) -> list[InvestigationCandidate]:
     """Keep the strongest candidate for each verified fact (same entities, surfaces and view).
 
@@ -1127,6 +1353,20 @@ class HypothesisPlanner:
                 query.target_id or None,
                 considered_relationships,
                 covered,
+                veto_terms(query.context.excluded_operations),
+                frozenset(
+                    value.casefold().strip() for value in query.allowed_operations
+                )
+                if query.allowed_operations is not None
+                else None,
+            )
+        )
+        candidates.extend(
+            _relation_candidates(
+                domain_matches,
+                observations,
+                query.target_id or None,
+                considered_relationships,
                 veto_terms(query.context.excluded_operations),
                 frozenset(
                     value.casefold().strip() for value in query.allowed_operations
@@ -1610,7 +1850,10 @@ def classify_snapshot(
         *(observation_text(record) for record in snapshot.observations),
     ]
     declared = declared_in((snapshot.context_summary or "", *notes))
-    return classify(texts, declared, domains)
+    result = classify_evidence(
+        texts, declared, domains, snapshot.observations, snapshot.relationships
+    )
+    return result.matches, result.unknown
 
 
 class SessionObservationReader(Protocol):

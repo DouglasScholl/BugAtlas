@@ -57,3 +57,4 @@ Keep historical ADRs. Link old and new records when replacing a decision and upd
 - [ADR 0045 — Tolerant routine inputs, preserved vetoes and domain knowledge](0045-product-recovery-tolerant-contract-and-domain-knowledge.md)
 - [ADR 0046 — Contextual evidence, applicability and fact-based memory for routine-3](0046-exploratory-intelligence-context-evidence-and-memory.md)
 - [ADR 0047 — Post-diagnosis fixes: follow-up findings, vetoed text, outcome labels, relation keys](0047-post-diagnosis-registration-and-planning-fixes.md)
+- [ADR 0048 — Evidence-based domain classification and relation planning](0048-evidence-based-domain-classification-and-relation-planning.md)

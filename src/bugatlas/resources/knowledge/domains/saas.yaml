@@ -63,3 +63,14 @@ capabilities:
         unless: [empty_collection]
         blocked_when: [The unit of consumption (what uses one seat) is not documented or visible.]
         variations: [invited but inactive user, deactivated user, trial period]
+
+entities:
+  - {id: tenant, label: Tenant, aliases: [inquilino, organization, organizacao, workspace, account, conta]}
+  - {id: plan, label: Plan, aliases: [plano, subscription, assinatura, tier]}
+  - {id: seat, label: Seat, aliases: [assento, licenca, license, user slot]}
+  - {id: usage_record, label: Usage record, aliases: [usage, uso, quota, cota, metered]}
+  - {id: api_key, label: API key, aliases: [token, chave de api, credential]}
+relations:
+  - {pattern: consumption_vs_links, a: plan, b: seat, via: [seats, assentos, used, usados]}
+  - {pattern: dangling_reference, a: seat, b: tenant, via: [tenant, inquilino, workspace]}
+  - {pattern: cascade_on_change, a: plan, b: usage_record, via: [downgrade, upgrade, changed]}

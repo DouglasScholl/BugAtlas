@@ -80,3 +80,14 @@ capabilities:
         entities: [approval, request, item]
         requires: [state_values]
         variations: [decision from a notification, delegated approver, withdrawn request]
+
+entities:
+  - {id: workflow, label: Workflow, aliases: [automation, automacao, flow, fluxo, rule, regra]}
+  - {id: trigger, label: Trigger, aliases: [gatilho, event, evento, webhook]}
+  - {id: step, label: Step, aliases: [action, acao, etapa, task, node]}
+  - {id: connector, label: Connector, aliases: [integration, integracao, endpoint, api]}
+  - {id: run, label: Run, aliases: [execution, execucao, history, historico, log]}
+relations:
+  - {pattern: dangling_reference, a: step, b: connector, via: [connector, integration, integracao]}
+  - {pattern: cascade_on_change, a: workflow, b: run, via: [disabled, disabled, desativado, paused]}
+  - {pattern: state_across_views, a: run, b: run, via: [status, success, failed, falhou]}

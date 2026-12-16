@@ -38,3 +38,27 @@ cp knowledge/domains/*.yaml src/bugatlas/resources/knowledge/domains/
 
 Then add a fictional scenario for the new domain to `evaluation/exploratory-intelligence`
 and keep a reserved case you did not use while writing the rule.
+
+## Entities, relations and classification (TASK-071)
+
+A domain is classified from what the session observed, so give it observable vocabulary.
+
+1. **Domain** (`id`, `label`, `aliases`, `signals`, `purpose`, `includes`): the area. List
+   only words that identify it. A word another domain also lists counts a third as much, so
+   do not pad `signals` to raise a count; reuse knowledge with `includes` instead.
+2. **Capability** (`capabilities[].signals` and rules): something the product does. Two
+   distinct signals of one capability count as seen.
+3. **Entity** (`entities: [{id, label, aliases}]`): a thing the product manages. Aliases are
+   the other names and languages it appears under (`caixa postal` for mailbox).
+4. **Relation** (`relations: [{pattern, a, b}]`): reuse one of the patterns in
+   `universal.yaml` (`dangling_reference`, `state_across_views`, `collection_membership`,
+   `quantity_reconciliation`, `consumption_vs_links`, `cascade_on_change`) between two
+   entities of the domain or of an included one. Patterns that need a documented
+   requirement (`needs_requirement`) are only hypotheses until the requirement is recorded.
+   Add a new pattern to `universal.yaml` only if no existing one fits; write it once with
+   `{a}` and `{b}` and give it a short handle.
+
+Checks: `bugatlas knowledge validate`, `uv run --locked pytest tests/unit/test_domain_classification.py`,
+then add a dev scenario and a reserved scenario to `evaluation/domain-classification`. Run
+the reserved one once, after the entry is frozen. Never write a rule that turns a label into
+permission: classification only selects knowledge, never authorizes an operation.

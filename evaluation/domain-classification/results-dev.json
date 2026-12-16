@@ -1,0 +1,264 @@
+{
+ "scenarios": 12,
+ "evidence": {
+  "precision": 1.0,
+  "recall": 1.0,
+  "coverage": 1.0
+ },
+ "baseline": {
+  "precision": 0.909,
+  "recall": 1.0,
+  "coverage": 1.0
+ },
+ "insufficiency_correct": 12,
+ "declared_unsupported_flagged": "1/1",
+ "recommendations": {
+  "total": 13,
+  "expected_found": 4,
+  "plausible": 11,
+  "precision_plausible": 0.846,
+  "expected_total": 4,
+  "inapplicable": 0,
+  "duplicates": 0,
+  "mutating_steps_under_veto": 0
+ },
+ "brief_bytes": {
+  "baseline": 9175,
+  "evidence": 9298
+ },
+ "rows": [
+  {
+   "id": "D01-email",
+   "kind": "basic",
+   "expected": [
+    "email_collaboration"
+   ],
+   "got": [
+    "email_collaboration"
+   ],
+   "baseline": [
+    "email_collaboration"
+   ],
+   "insufficient_ok": true,
+   "unconfirmed": [],
+   "recommendations": [
+    "dangling_reference:mailbox:user"
+   ],
+   "wanted": [
+    "dangling_reference:mailbox:user"
+   ]
+  },
+  {
+   "id": "D02-project",
+   "kind": "basic",
+   "expected": [
+    "project_management"
+   ],
+   "got": [
+    "project_management"
+   ],
+   "baseline": [
+    "project_management"
+   ],
+   "insufficient_ok": true,
+   "unconfirmed": [],
+   "recommendations": [
+    "dangling_reference:task:assignee"
+   ],
+   "wanted": []
+  },
+  {
+   "id": "D03-erp",
+   "kind": "basic",
+   "expected": [
+    "crm_erp"
+   ],
+   "got": [
+    "crm_erp",
+    "ecommerce",
+    "financial",
+    "inventory"
+   ],
+   "baseline": [
+    "crm_erp",
+    "ecommerce",
+    "financial"
+   ],
+   "insufficient_ok": true,
+   "unconfirmed": [],
+   "recommendations": [
+    "quantity_reconciliation:invoice:delivery",
+    "dangling_reference:order:customer",
+    "dangling_reference:payment:invoice"
+   ],
+   "wanted": [
+    "quantity_reconciliation:invoice:delivery"
+   ]
+  },
+  {
+   "id": "D04-hybrid-mail-project",
+   "kind": "hybrid",
+   "expected": [
+    "email_collaboration",
+    "project_management"
+   ],
+   "got": [
+    "email_collaboration",
+    "project_management"
+   ],
+   "baseline": [
+    "email_collaboration",
+    "project_management"
+   ],
+   "insufficient_ok": true,
+   "unconfirmed": [],
+   "recommendations": [
+    "dangling_reference:mailbox:user",
+    "dangling_reference:task:assignee"
+   ],
+   "wanted": []
+  },
+  {
+   "id": "D05-unknown",
+   "kind": "unknown",
+   "expected": [],
+   "got": [],
+   "baseline": [],
+   "insufficient_ok": true,
+   "unconfirmed": [],
+   "recommendations": [],
+   "wanted": []
+  },
+  {
+   "id": "D06-oneword",
+   "kind": "ambiguous",
+   "expected": [],
+   "got": [],
+   "baseline": [],
+   "insufficient_ok": true,
+   "unconfirmed": [],
+   "recommendations": [],
+   "wanted": []
+  },
+  {
+   "id": "D07-contradiction",
+   "kind": "contradictory",
+   "expected": [],
+   "got": [],
+   "baseline": [
+    "email_collaboration"
+   ],
+   "insufficient_ok": true,
+   "unconfirmed": [],
+   "recommendations": [],
+   "wanted": []
+  },
+  {
+   "id": "D08-synonyms",
+   "kind": "synonym",
+   "expected": [
+    "email_collaboration"
+   ],
+   "got": [
+    "email_collaboration"
+   ],
+   "baseline": [
+    "email_collaboration"
+   ],
+   "insufficient_ok": true,
+   "unconfirmed": [],
+   "recommendations": [],
+   "wanted": []
+  },
+  {
+   "id": "D09-negative-no-defect",
+   "kind": "negative",
+   "expected": [
+    "crm_erp"
+   ],
+   "got": [
+    "crm_erp",
+    "ecommerce",
+    "financial"
+   ],
+   "baseline": [
+    "crm_erp",
+    "financial"
+   ],
+   "insufficient_ok": true,
+   "unconfirmed": [],
+   "recommendations": [
+    "dangling_reference:payment:invoice",
+    "dangling_reference:sales_order:customer"
+   ],
+   "wanted": []
+  },
+  {
+   "id": "D10-declared-unsupported",
+   "kind": "ambiguous",
+   "expected": [
+    "email_collaboration"
+   ],
+   "got": [
+    "email_collaboration"
+   ],
+   "baseline": [
+    "email_collaboration"
+   ],
+   "insufficient_ok": true,
+   "unconfirmed": [
+    "education"
+   ],
+   "recommendations": [
+    "dangling_reference:mailbox:user"
+   ],
+   "wanted": [
+    "dangling_reference:mailbox:user"
+   ]
+  },
+  {
+   "id": "D11-billing",
+   "kind": "basic",
+   "expected": [
+    "billing_subscriptions"
+   ],
+   "got": [
+    "billing_subscriptions",
+    "financial"
+   ],
+   "baseline": [
+    "billing_subscriptions",
+    "financial",
+    "saas"
+   ],
+   "insufficient_ok": true,
+   "unconfirmed": [],
+   "recommendations": [
+    "dangling_reference:seat_assignment:subscription",
+    "consumption_vs_links:seat:seat_assignment"
+   ],
+   "wanted": [
+    "consumption_vs_links:seat:seat_assignment"
+   ]
+  },
+  {
+   "id": "D12-logistics",
+   "kind": "basic",
+   "expected": [
+    "logistics"
+   ],
+   "got": [
+    "logistics"
+   ],
+   "baseline": [
+    "logistics"
+   ],
+   "insufficient_ok": true,
+   "unconfirmed": [],
+   "recommendations": [
+    "dangling_reference:shipment:carrier"
+   ],
+   "wanted": []
+  }
+ ]
+}

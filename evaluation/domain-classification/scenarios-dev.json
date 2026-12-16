@@ -1,0 +1,281 @@
+{
+ "purpose": "tuned on",
+ "scenarios": [
+  {
+   "id": "D01-email",
+   "kind": "basic",
+   "notes": [
+    {
+     "text": "Mailboxes belong to users"
+    },
+    {
+     "text": "Domain example.test shows DKIM selector configured"
+    },
+    {
+     "text": "Chat channels list"
+    },
+    {
+     "text": "Mailbox list shows owner column; user list shows 12 users"
+    }
+   ],
+   "expect": [
+    "email_collaboration"
+   ],
+   "relations": [
+    "dangling_reference:mailbox:user"
+   ]
+  },
+  {
+   "id": "D02-project",
+   "kind": "basic",
+   "notes": [
+    {
+     "text": "Projects board lists tasks with owners"
+    },
+    {
+     "text": "Sprint backlog moves tasks between statuses via transitions"
+    },
+    {
+     "text": "Board column shows 14 tasks for the sprint"
+    }
+   ],
+   "expect": [
+    "project_management"
+   ],
+   "relations": [],
+   "also_ok": [
+    "dangling_reference:task:assignee"
+   ]
+  },
+  {
+   "id": "D03-erp",
+   "kind": "basic",
+   "notes": [
+    {
+     "text": "Customers place sales orders"
+    },
+    {
+     "text": "Invoices and payments exist for each sales order"
+    },
+    {
+     "text": "Stock levels per warehouse"
+    },
+    {
+     "text": "Invoice 77 bills 10 units",
+     "value": "10"
+    },
+    {
+     "text": "Delivery 77 delivered 8 units",
+     "value": "8"
+    }
+   ],
+   "expect": [
+    "crm_erp"
+   ],
+   "relations": [
+    "quantity_reconciliation:invoice:delivery"
+   ],
+   "conditional": [
+    "quantity_reconciliation:invoice:delivery"
+   ],
+   "acceptable": [
+    "ecommerce",
+    "financial",
+    "inventory"
+   ]
+  },
+  {
+   "id": "D04-hybrid-mail-project",
+   "kind": "hybrid",
+   "notes": [
+    {
+     "text": "Projects board lists tasks with owners"
+    },
+    {
+     "text": "Sprint backlog moves tasks between statuses"
+    },
+    {
+     "text": "Mailboxes belong to users"
+    },
+    {
+     "text": "Domain example.test shows DKIM selector configured"
+    }
+   ],
+   "expect": [
+    "project_management",
+    "email_collaboration"
+   ],
+   "relations": [],
+   "also_ok": [
+    "dangling_reference:mailbox:user",
+    "dangling_reference:task:assignee"
+   ]
+  },
+  {
+   "id": "D05-unknown",
+   "kind": "unknown",
+   "notes": [
+    {
+     "text": "Tela com botao azul e menu lateral"
+    },
+    {
+     "text": "Pagina de configuracoes gerais"
+    }
+   ],
+   "expect": [],
+   "insufficient": true,
+   "relations": []
+  },
+  {
+   "id": "D06-oneword",
+   "kind": "ambiguous",
+   "notes": [
+    {
+     "text": "There is a user and a rule"
+    }
+   ],
+   "expect": [],
+   "insufficient": true,
+   "relations": []
+  },
+  {
+   "id": "D07-contradiction",
+   "kind": "contradictory",
+   "notes": [
+    {
+     "text": "Mailboxes belong to users",
+     "status": "absent"
+    },
+    {
+     "text": "DKIM selector configured for the domain",
+     "status": "absent"
+    }
+   ],
+   "expect": [],
+   "insufficient": true,
+   "relations": []
+  },
+  {
+   "id": "D08-synonyms",
+   "kind": "synonym",
+   "notes": [
+    {
+     "text": "Caixas postais pertencem a usuarios"
+    },
+    {
+     "text": "Dominio com registro DNS DKIM verificado"
+    }
+   ],
+   "expect": [
+    "email_collaboration"
+   ],
+   "relations": []
+  },
+  {
+   "id": "D09-negative-no-defect",
+   "kind": "negative",
+   "notes": [
+    {
+     "text": "Customers place sales orders; every order lists an existing customer"
+    },
+    {
+     "text": "Invoices and payments for each sales order are consistent"
+    }
+   ],
+   "expect": [
+    "crm_erp"
+   ],
+   "relations": [],
+   "max_candidates_as_hypothesis": true,
+   "acceptable": [
+    "ecommerce",
+    "financial"
+   ],
+   "also_ok": [
+    "dangling_reference:sales_order:customer",
+    "dangling_reference:payment:invoice"
+   ]
+  },
+  {
+   "id": "D10-declared-unsupported",
+   "kind": "ambiguous",
+   "declared": [
+    "Education"
+   ],
+   "notes": [
+    {
+     "text": "Mailboxes belong to users"
+    },
+    {
+     "text": "Domain shows DKIM selector configured"
+    }
+   ],
+   "expect": [
+    "email_collaboration"
+   ],
+   "declared_unconfirmed": [
+    "education"
+   ],
+   "relations": [
+    "dangling_reference:mailbox:user"
+   ]
+  },
+  {
+   "id": "D11-billing",
+   "kind": "basic",
+   "notes": [
+    {
+     "text": "Subscriptions with seats and seat assignments"
+    },
+    {
+     "text": "Plan shows 25 seats consumed of 30",
+     "value": "25"
+    },
+    {
+     "text": "Assignment list shows 22 users assigned"
+    },
+    {
+     "text": "Invoices per billing cycle"
+    }
+   ],
+   "expect": [
+    "billing_subscriptions"
+   ],
+   "relations": [
+    "consumption_vs_links:seat:seat_assignment"
+   ],
+   "conditional": [
+    "consumption_vs_links:seat:seat_assignment"
+   ],
+   "acceptable": [
+    "financial",
+    "saas"
+   ],
+   "also_ok": [
+    "dangling_reference:seat_assignment:subscription"
+   ]
+  },
+  {
+   "id": "D12-logistics",
+   "kind": "basic",
+   "notes": [
+    {
+     "text": "Shipments with carrier and tracking events"
+    },
+    {
+     "text": "Delivery routes and warehouse dispatch"
+    },
+    {
+     "text": "Order 14 delivered; tracking still in transit"
+    }
+   ],
+   "expect": [
+    "logistics"
+   ],
+   "relations": [],
+   "also_ok": [
+    "dangling_reference:shipment:carrier"
+   ]
+  }
+ ]
+}

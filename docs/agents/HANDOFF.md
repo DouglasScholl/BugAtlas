@@ -854,6 +854,14 @@ head and merge after integration. No default or release change.
 - Branch `claude/eager-wozniak-rbxjnn`; base `897cec4`.
 - Changes: `sessions/service.py` (follow-up finding dedup, discovery `declared` labels), `routine_workflow.py` (closing gap, labels passed), `domain_intelligence.py` and `hypothesis_planner.py` (`authorized_text`, `veto_terms`, relation `fact_key`, `duplicate_count`), routine skill (+ packaged copy, 2,943 B), tests `tests/unit/test_post_diagnosis_planner.py` and `tests/integration/test_post_diagnosis_stdio.py`, ADR 0047, evaluation, docs.
 - Validation: see the PR for the exact head (before/after, MCP STDIO, ruff, format, mypy, resources, budgets, full suite).
-- Integration: not merged; independent review of the exact head required. Supervisor records the SHA.
-- Next action: independent review; then a pilot on a fictional or authorized lab. The lexical veto matching is the main review point.
+- Integration: `DONE`. PR #82 merged at `3a0d51e7108e09f0ca0f6673ea6efad1a69ec17b`; reviewed head `ba67cef63e26cf475c6ad69e5c3604ccadda7a2e`.
+- Next action: none for this task. The lexical veto matching stays the main review point for later changes.
 - Review fix (Codex P2 on `546f1bc`): findings revised earlier in the same outcome batch are tracked in memory, so two follow-ups of one parent keep both notes. Test: `tests/integration/test_followup_batch_notes.py` (service level; both orders, atomicity, mixed titles).
+
+## TASK-071 — Broad catalog and automatic domain classification
+
+- Branch `claude/eager-wozniak-rbxjnn`; base `3a0d51e`.
+- Changes: `knowledge/models.py` and `knowledge/catalog.py` (entities, relations, relation patterns and their validation), `knowledge/domains/*.yaml` (nine new domains, entities and relations for ten, six patterns in `universal.yaml`, packaged copy synchronized), `domain_classification.py` (evidence classifier), `domain_intelligence.py` (`Evidence`, richer `DomainMatch`), `hypothesis_planner.py` (`classify_snapshot` uses the new classifier, `_relation_candidates`), `routine_workflow.py` (brief re-emitted when a label or its confidence changes), tests `tests/unit/test_domain_classification.py`, `evaluation/domain-classification`, ADR 0048, docs.
+- Validation: see the PR for the exact head (targeted tests, STDIO, ruff, format, mypy, resources, budgets, full suite).
+- Integration: not merged; independent review of the exact head required. Supervisor records the SHA.
+- Next action: independent review. A pilot on a fictional or authorized lab, not in this task. Main review points: the weights in `domain_classification.py` and the dedupe of relation candidates by footprint.
