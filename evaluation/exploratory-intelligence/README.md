@@ -34,6 +34,17 @@ on the final head with the same harness and fixtures.
 - Several reserved expectations are weak: `relation_hypothesis` passes on the base because the
   old planner also names the entity in the observation text.
 
+## Which results were exposed during development
+
+- Dev set: every scenario and result was seen while shaping rules and planner.
+- Reserved set: its first run (4/6 duplicate-title failures) and the later reruns were seen,
+  and the planner was changed after the first run (relation titles and one key per relation).
+  After that, a review round changed the planner again (attribute-aware fact keys, unit-aware
+  readings, `requires`/`operations` gates) and the reserved set was rerun, never edited. Treat the
+  reserved numbers as exposed, not blind.
+- Fixtures were never edited to improve a metric; one existing integration fixture
+  (`test_observations.py`) was changed because two agreeing readings are now a satisfied fact.
+
 ## Results
 
 | Metric (passed/total) | dev before | dev after | reserved before | reserved after |

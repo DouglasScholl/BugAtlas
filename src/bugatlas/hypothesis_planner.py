@@ -745,7 +745,11 @@ def _domain_candidate(
     """
     rule = item.rule
     cited = item.records
-    read_only = read_only_surface(cited)
+    read_only = read_only_surface(cited) or bool(
+        rule.operations
+        and not {slug(r.observation.operation or "") for r in cited}
+        & {slug(op) for op in rule.operations}
+    )
     steps = tuple(step for step in rule.procedure if not (read_only and mutates(step)))
     if not steps:
         return None

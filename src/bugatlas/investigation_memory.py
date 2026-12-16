@@ -55,7 +55,10 @@ def fact_key(fact: str, records: Iterable[Any], *, by_view: bool = True) -> str:
     if entities:
         # Once the entity is named, the fact is about the entity, not about how many
         # surfaces were read: the same check reached from two screens is one check.
-        parts: list[Any] = [fact, entities, views]
+        # Different attributes of one entity are different facts; the same fact read
+        # on two surfaces cites the same attributes and keeps one key.
+        attributes = sorted({_norm(r.observation.attribute) for r in cited})
+        parts: list[Any] = [fact, entities, attributes, views]
     else:
         # Without a stated entity the subject text and the surface are the identity.
         parts = [

@@ -222,4 +222,3 @@ capabilities:
         blocked_when: [Only the counter or only the grid has been read, or the grid had not finished loading when read.]
         variations: [grid read before loading finished, status filter hiding blocked policies, collapsed then expanded row]
         safety: [Read the configuration only; never reorder, save or change any policy.]
-

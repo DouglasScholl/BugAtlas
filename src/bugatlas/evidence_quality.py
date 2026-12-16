@@ -207,7 +207,17 @@ def reading_key(record: Any) -> tuple[str, str]:
     item = record.observation
     value = number(item.value)
     shown = repr(value) if value is not None else _norm(item.value)
-    return shown, _norm(item.state)
+    return shown + _unit(item.value), _norm(item.state)
+
+
+def _unit(value: object) -> str:
+    """Currency symbol or unit around a number: $100 and €100 are different readings."""
+    if isinstance(value, bool) or not isinstance(value, str):
+        return ""
+    rest = re.sub(r"[\d.,\s+-]+", " ", value).strip().casefold()
+    return (
+        f"|{rest}" if rest and number(value) is None and re.search(r"\d", value) else ""
+    )
 
 
 @dataclass(frozen=True)

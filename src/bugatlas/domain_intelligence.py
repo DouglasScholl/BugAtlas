@@ -308,6 +308,11 @@ _SUMMARY = re.compile(
     r"|\b\d+ (?:items|rows|records|policies|tasks|entries|results|lists|linhas)\b"
 )
 
+# "no priority is visible" says the opposite of an ordering trait.
+_NO_ORDER = re.compile(
+    r"\b(?:no|without|not|nao|sem)\b(?: \w+){0,2} (?:priority|ordering|order|precedence|sequence|prioridade|ordem)\b"
+)
+
 _AMOUNT = re.compile(
     r"\b\d+(?:\.\d+)? ?(?:usd|eur|brl|gbp|percent)\b|\b(?:usd|eur|brl|gbp) \d"
 )
@@ -331,7 +336,8 @@ def traits(records: tuple[Any, ...], texts: dict[str, str]) -> frozenset[str]:
     """What the cited evidence shows about its surface (observed, never assumed)."""
     found: set[str] = set()
     folded = " ".join(texts[r.id] for r in records)
-    if hits(folded, ORDER_WORDS) or any(
+    asserted = _NO_ORDER.sub(" ", folded)
+    if hits(asserted, ORDER_WORDS) or any(
         _key(r.observation.operation or "") in {"reorder", "sort", "move"}
         for r in records
     ):
@@ -381,6 +387,15 @@ def judge(
     missing = tuple(
         NEEDS[name] for name in rule.requires if name not in traits(cited, texts)
     )
+    if rule.operations:
+        seen = {_key(r.observation.operation or "") for r in cited}
+        if not seen & {_key(op) for op in rule.operations}:
+            shown = ", ".join(sorted(x for x in seen if x)) or "none"
+            ops = "/".join(rule.operations)
+            missing += (
+                f"This check needs an authorized {ops} operation on the surface "
+                + f"(cited operation: {shown}); without it, nothing here changes data.",
+            )
     return ("needs", missing, "") if missing else ("ready", (), "")
 
 

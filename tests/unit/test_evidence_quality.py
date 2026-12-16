@@ -122,3 +122,58 @@ def test_unrelated_attribute_does_not_reopen_a_checked_count() -> None:
     count = reading("a", 1, value="8", basis="after the response")
     price = reading("p", 2, value="50", attribute="price", basis="after the response")
     assert not newer_readings((count,), (count, price), 1)
+
+
+def test_currency_change_is_a_different_reading() -> None:
+    old = reading("a", 1, value="$100", basis="after the response")
+    new = reading("b", 2, value="€100", basis="after the response")
+    assert "b" in newer_readings((old,), (old, new), 1)
+    plain = reading("c", 2, value="100.00", basis="after the response")
+    same = reading("d", 1, value="100", basis="after the response")
+    assert not newer_readings((same,), (same, plain), 1)
+
+
+def test_attributes_of_one_entity_keep_separate_fact_keys() -> None:
+    balance = reading("a", 1, value="5", attribute="balance", entity="invoice-1")
+    quantity = reading("b", 1, value="5", attribute="quantity", entity="invoice-1")
+    assert fact_key("value_across_surfaces", [balance]) != fact_key(
+        "value_across_surfaces", [quantity]
+    )
+    other_surface = reading("c", 2, value="6", attribute="balance", entity="invoice-1")
+    assert fact_key("value_across_surfaces", [balance]) == fact_key(
+        "value_across_surfaces", [other_surface]
+    )
+
+
+def test_units_are_not_converted_and_equal_units_stay_equal() -> None:
+    kg = reading("a", 1, value="100 kg", basis="after the response")
+    grams = reading("b", 2, value="100 g", basis="after the response")
+    assert "b" in newer_readings((kg,), (kg, grams), 1)
+    again = reading("c", 2, value="100 kg", basis="after the response")
+    assert not newer_readings((kg,), (kg, again), 1)
+
+
+def test_currency_change_on_same_entity_and_attribute_is_noticed_as_change() -> None:
+    old = reading("a", 1, value="$100", basis="after the response")
+    new = reading("b", 2, value="€100", basis="after the response")
+    assert assess((old, new)).changed
+
+
+def test_fact_key_without_entity_or_attribute_is_stable_and_distinct() -> None:
+    bare_a = reading(
+        "a", 1, value="3", entity=None, attribute=None, subject="Open items"
+    )
+    bare_b = reading(
+        "b", 2, value="4", entity=None, attribute=None, subject="Open items"
+    )
+    other = reading(
+        "c", 1, value="3", entity=None, attribute=None, subject="Closed items"
+    )
+    key = fact_key("count_vs_items", [bare_a])
+    assert key == fact_key("count_vs_items", [bare_b])
+    assert key != fact_key("count_vs_items", [other])
+    no_attr = reading("d", 1, value="3", attribute=None, entity="invoice-1")
+    with_attr = reading("e", 1, value="3", attribute="balance", entity="invoice-1")
+    assert fact_key("count_vs_items", [no_attr]) != fact_key(
+        "count_vs_items", [with_attr]
+    )

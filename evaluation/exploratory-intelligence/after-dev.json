@@ -69,7 +69,7 @@
  "totals": {
   "calls": 26,
   "rejected": 0,
-  "response_bytes": 30900
+  "response_bytes": 31336
  },
  "scenarios": [
   {
@@ -632,7 +632,8 @@
      "titles": [
       "Licence Office Suite: seats 10 vs linked assets 7",
       "Seats vs linked assets: Licence Office Suite (7)",
-      "Asset holder across pages: Licence Office Suite"
+      "Asset holder across pages: Licence Office Suite",
+      "Seats vs linked assets: Licence Office Suite (10)"
      ],
      "ready": 3
     }
@@ -640,7 +641,7 @@
    "agent": {
     "calls": 2,
     "rejected": 0,
-    "response_bytes": 2546,
+    "response_bytes": 2982,
     "calls_to_first_outcome": null,
     "keys_dropped": []
    },

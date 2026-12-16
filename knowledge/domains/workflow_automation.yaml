@@ -50,7 +50,7 @@ capabilities:
         short: Automation precedence
         fact: precedence
         entities: [automation, event]
-        requires: [ordering]
+        requires: [ordering, multiple_records]
         unless: [empty_collection]
         blocked_when: [The surface shows a single automation, or no ordering or priority is observable.]
         variations: [equal priority, disabled automation between two enabled ones, automation created later with a lower number]
