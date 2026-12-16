@@ -856,3 +856,4 @@ head and merge after integration. No default or release change.
 - Validation: see the PR for the exact head (before/after, MCP STDIO, ruff, format, mypy, resources, budgets, full suite).
 - Integration: not merged; independent review of the exact head required. Supervisor records the SHA.
 - Next action: independent review; then a pilot on a fictional or authorized lab. The lexical veto matching is the main review point.
+- Review fix (Codex P2 on `546f1bc`): findings revised earlier in the same outcome batch are tracked in memory, so two follow-ups of one parent keep both notes. Test: `tests/integration/test_followup_batch_notes.py` (service level; both orders, atomicity, mixed titles).

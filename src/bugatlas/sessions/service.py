@@ -398,6 +398,7 @@ def _followed_finding(
     investigations: dict[str, Investigation],
     item: Investigation,
     report: FindingReport,
+    revised: dict[str, Finding],
 ) -> Finding | None:
     """The finding a follow-up would only repeat: its parent's, same class and title."""
     parent = item.spec.parent_candidate_id
@@ -408,9 +409,11 @@ def _followed_finding(
         for other in investigations.values()
         if other.id != item.id and parent in other.candidate_ids
     }
+    # ``revised`` holds findings already updated earlier in this batch, so a later
+    # follow-up appends to the current document instead of overwriting it.
     return next(
         (
-            finding
+            revised.get(finding.id, finding)
             for finding in bundle.findings
             if finding.investigation_id in parents
             and finding.report.classification == report.classification
@@ -1815,6 +1818,7 @@ class SessionService:
         owners = evidence_targets(bundle)
         activity_outcomes: list[ActivityOutcome] = []
         finding_ids: list[str] = []
+        revised: dict[str, Finding] = {}
         resolved_investigation_ids: set[str] = set()
         for index, report in enumerate(outcomes):
             field = f"request.outcomes.{index}"
@@ -1951,7 +1955,7 @@ class SessionService:
                         "This investigation already has a matching finding.",
                     )
                 earlier = _followed_finding(
-                    bundle, investigations, item, report.finding
+                    bundle, investigations, item, report.finding, revised
                 )
                 if earlier is not None:
                     # The same fact seen again by a follow-up: keep one finding and
@@ -1964,25 +1968,23 @@ class SessionService:
                         seen not in earlier.report.limitations
                         and len(earlier.report.limitations) < 8
                     ):
-                        db.execute(
-                            "UPDATE findings SET document=? WHERE session_id=? AND id=?",
-                            (
-                                earlier.model_copy(
+                        merged = earlier.model_copy(
+                            update={
+                                "report": earlier.report.model_copy(
                                     update={
-                                        "report": earlier.report.model_copy(
-                                            update={
-                                                "limitations": (
-                                                    *earlier.report.limitations,
-                                                    seen,
-                                                )
-                                            }
+                                        "limitations": (
+                                            *earlier.report.limitations,
+                                            seen,
                                         )
                                     }
-                                ).model_dump_json(),
-                                session_id,
-                                earlier.id,
-                            ),
+                                )
+                            }
                         )
+                        db.execute(
+                            "UPDATE findings SET document=? WHERE session_id=? AND id=?",
+                            (merged.model_dump_json(), session_id, earlier.id),
+                        )
+                        revised[earlier.id] = merged
                 else:
                     finding = Finding(
                         id=_id("FND"),
