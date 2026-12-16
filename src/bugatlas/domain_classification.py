@@ -67,6 +67,11 @@ class Classification:
         return {m.domain.id: m.confidence for m in self.matches if m.active}
 
 
+def usable_record(record: Any) -> bool:
+    """An observation that can be evidence: observed or stated, not absent or out of scope."""
+    return _usable(record)
+
+
 def _usable(record: Any) -> bool:
     item = record.observation
     return item.provenance in _USABLE and item.capability_status not in {

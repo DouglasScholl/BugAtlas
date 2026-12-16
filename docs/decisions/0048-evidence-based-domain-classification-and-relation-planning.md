@@ -38,8 +38,9 @@ with its delivery) were only found when two observations already contradicted ea
   requirement is `conditional` until a `stated_requirement` observation is cited. Value and
   state readings on both ends rank first. One check per pattern and footprint of cited
   observations; at most three. Vetoes, allowed operations and read-only surfaces apply to
-  the steps like any domain rule. Candidates state, separately, the observed facts, the
+  the steps like any domain rule. Candidates read only current readings and live relationships. Their `fact_key` is built with `make_fact_key` over the cited records and targets (the same relation on another target is another check); `deduplication_context` keeps the readable `relation:pattern:a:b`. Candidates state, separately, the observed facts, the
   requirement and the hypothesis.
+- **Framing.** Charter, context and target labels frame the session; observations enter only as usable records, so absent or out-of-scope ones cannot return as framing.
 - **Authorization.** Classification only selects catalog knowledge. It reads neither scope
   nor vetoes and cannot widen them; each candidate says so in its constraints.
 

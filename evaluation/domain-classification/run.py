@@ -111,7 +111,7 @@ def evaluate(scenarios: list[dict]) -> dict:
         wanted = set(scenario.get("relations", ()))
         keys = []
         for c in candidates:
-            _, pattern, a, b = c.fact_key.split(":")
+            _, pattern, a, b = c.deduplication_context.split(":")
             keys.append(f"{pattern}:{a}:{b}")
         relevant = sum(1 for k in keys if k in wanted)
         plausible = sum(
@@ -130,7 +130,7 @@ def evaluate(scenarios: list[dict]) -> dict:
         seen: set[tuple[str, tuple[str, ...]]] = set()
         dup = 0
         for c in candidates:
-            mark = (c.deduplication_context, c.observation_ids)
+            mark = (c.deduplication_context.split(":")[1], c.observation_ids)
             dup += mark in seen
             seen.add(mark)
         rec_total += len(candidates)

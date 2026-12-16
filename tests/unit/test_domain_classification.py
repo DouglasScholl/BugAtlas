@@ -205,7 +205,7 @@ def test_requirement_dependent_relation_is_a_hypothesis_until_documented() -> No
         rec("O2", "Delivery 77 delivered 8 units", value="8"),
         rec("O3", "Customers place sales orders and stock levels"),
     ]
-    found = [c for c in planned(notes) if "invoice" in c.fact_key]
+    found = [c for c in planned(notes) if "invoice" in c.deduplication_context]
     assert found and all(c.state == "conditional" for c in found)
     assert all(
         "Record the documented requirement" in " ".join(c.prerequisites) for c in found
@@ -219,7 +219,7 @@ def test_requirement_dependent_relation_is_a_hypothesis_until_documented() -> No
             value="1",
         ),
     ]
-    ready = [c for c in planned(documented) if "invoice" in c.fact_key]
+    ready = [c for c in planned(documented) if "invoice" in c.deduplication_context]
     assert ready and any(c.state == "ready" for c in ready)
 
 
@@ -229,9 +229,9 @@ def test_relation_candidates_respect_vetoes_and_read_only_surfaces() -> None:
         rec("O2", "Sales order 5 cancelled; invoice 5 still open", operation="update"),
         rec("O3", "Stock levels per warehouse"),
     ]
-    assert any("cascade" in c.fact_key for c in planned(notes))
+    assert any("cascade" in c.deduplication_context for c in planned(notes))
     vetoed = planned(notes, vetoed=frozenset({"cancel", "delete", "update"}))
-    assert not any("cascade" in c.fact_key for c in vetoed)
+    assert not any("cascade" in c.deduplication_context for c in vetoed)
     assert len({(c.deduplication_context, c.observation_ids) for c in vetoed}) == len(
         vetoed
     )

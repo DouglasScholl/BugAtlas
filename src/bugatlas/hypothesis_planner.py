@@ -27,7 +27,7 @@ from .contextual import (
     facts,
     find_divergences,
 )
-from .domain_classification import classify_evidence
+from .domain_classification import classify_evidence, usable_record
 from .domain_intelligence import (
     SATISFIABLE,
     DomainMatch,
@@ -815,7 +815,16 @@ def _relation_candidates(
                 continue
             checked.append((pattern.id, a_ids, b_ids))
             base = f"{a_label} \u2192 {b_label}"
-            fact = f"relation:{pattern.id}:{relation.a}:{relation.b}"
+            handle = f"relation:{pattern.id}:{relation.a}:{relation.b}"
+            # The fact is the relation on these readings and targets: the same relation
+            # on another target is another check, the same one reached twice is one.
+            fact = make_fact_key(
+                handle
+                + "@"
+                + ",".join(sorted({str(r.observation.target or "") for r in cited})),
+                cited,
+                by_view=False,
+            )
             requirement = (
                 "documented requirement cited"
                 if required
@@ -839,7 +848,7 @@ def _relation_candidates(
                 fact_key=fact,
                 pattern_ids=(f"{match.domain.id}:{pattern.id}",),
                 invariant_family=f"relation_{pattern.kind}",
-                deduplication_context=f"relation:{pattern.id}",
+                deduplication_context=handle,
                 failure_mechanism=pattern.mechanism.replace("{a}", a_label).replace(
                     "{b}", b_label
                 ),
@@ -1364,9 +1373,9 @@ class HypothesisPlanner:
         candidates.extend(
             _relation_candidates(
                 domain_matches,
-                observations,
+                current,
                 query.target_id or None,
-                considered_relationships,
+                live_relationships,
                 veto_terms(query.context.excluded_operations),
                 frozenset(
                     value.casefold().strip() for value in query.allowed_operations
@@ -1835,24 +1844,24 @@ def session_domains(
 def classify_snapshot(
     snapshot: ObservationSnapshot, domains: tuple[Domain, ...]
 ) -> tuple[tuple[DomainMatch, ...], tuple[str, ...]]:
+    # Absent, out-of-scope or discarded observations are neither evidence nor framing.
+    usable = tuple(record for record in snapshot.observations if usable_record(record))
     notes = [
         " ".join(
             part
             for part in (record.observation.subject, record.observation.detail)
             if part
         )
-        for record in snapshot.observations
+        for record in usable
     ]
+    # Framing is what the operator declared: charter, context and target labels.
     texts = [
         snapshot.charter,
         snapshot.context_summary or "",
         *(target.label for target in snapshot.scope.targets),
-        *(observation_text(record) for record in snapshot.observations),
     ]
     declared = declared_in((snapshot.context_summary or "", *notes))
-    result = classify_evidence(
-        texts, declared, domains, snapshot.observations, snapshot.relationships
-    )
+    result = classify_evidence(texts, declared, domains, usable, snapshot.relationships)
     return result.matches, result.unknown
 
 
