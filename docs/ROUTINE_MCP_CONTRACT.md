@@ -227,6 +227,18 @@ bugatlas sessions --store V3_DB export SESSION_ID --file lab-export.json
   targets, the observation must name one; otherwise it is rejected with
   `authorization_ambiguous_target`, together with `valid_references`.
 - `saved.ids` maps each `key` to its observation ID.
+- Optional `entity`, `attribute` and `basis` (TASK-069). `entity` and `attribute` name what the
+  value is about ("Rule VMLan", "policy grid rows"); record a re-read of the same thing under the
+  same entity and attribute so a later capture can replace an earlier one. `basis` carries the
+  context of the reading: filters, period, currency, and whether it was taken while loading or
+  after the response ("loading", "load completed", "filter status Open"). It is evidence
+  context, not an authorization `condition`; it never widens scope. A filtered and an unfiltered
+  count are different questions, not a contradiction. Atlas does not claim to have inspected
+  artifact content from references alone.
+- A later reading of the same entity, attribute and view replaces an earlier one that was
+  taken while loading or was empty without a stated stabilization. Contradictory settled
+  readings are both kept. A result recorded before the later reading is not deleted; it is
+  reopened only when the new reading differs.
 - Candidate IDs are `HYP-…`. Candidates are offered, not registered, and the revision does not change.
 - Candidates are ranked by the exploratory value model (ADR 0041).
   - The order is the same one checkpoints use.

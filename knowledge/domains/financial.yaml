@@ -27,6 +27,11 @@ capabilities:
         unknown: Requirement unknown for pending versus posted movements.
         risk: critical
         affinity: any
+        short: Balance vs movements
+        fact: sum_vs_items
+        entities: [account, movement]
+        requires: [quantity]
+        unless: [empty_collection]
         variations: [back-dated movement, reversal of a reversal, movement in another currency]
       - id: FIN-002
         kind: risk
@@ -39,6 +44,9 @@ capabilities:
         unknown: Requirement unknown for retry semantics.
         risk: critical
         affinity: change
+        short: Duplicate posting
+        fact: idempotent_submit
+        entities: [payment, posting]
         signals: [payment, pay, refund, post, posting, retry, charge, pagamento, pagar, estorno, cobrar, reenviar]
         safety: [Only sandbox money movements on synthetic accounts.]
   - id: invoices_tax
@@ -61,6 +69,10 @@ capabilities:
         unknown: Requirement unknown for the legal rounding rule in the fictional jurisdiction.
         risk: high
         affinity: any
+        short: Rounding policy
+        fact: rounding
+        entities: [invoice, line]
+        requires: [quantity]
         variations: [many lines with half-cent values, discount at invoice level, foreign currency]
       - id: FIN-004
         kind: state
@@ -73,3 +85,7 @@ capabilities:
         unknown: Requirement unknown for the correction model.
         risk: high
         affinity: change
+        short: Edit after issue
+        fact: lifecycle_transition
+        entities: [invoice]
+        requires: [state_values]

@@ -671,6 +671,9 @@ class HypothesisSource(Record):
     pattern_id: KnowledgeID | None = None
     knowledge_ids: KnowledgeIDs = ()
     catalog_fingerprint: Fingerprint | None = None
+    # What the investigation verifies (see investigation_memory.fact_key). Absent on
+    # records saved before it existed; those keep matching by candidate ID only.
+    fact_key: Annotated[str, StringConstraints(pattern=r"^[0-9a-f]{32}$")] | None = None
 
     @model_validator(mode="after")
     def source_identity(self) -> Self:

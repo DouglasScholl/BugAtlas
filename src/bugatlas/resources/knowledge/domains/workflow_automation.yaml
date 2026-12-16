@@ -1,0 +1,82 @@
+id: workflow_automation
+label: Workflow rules and automation
+schema_version: "1.0"
+knowledge_version: 1.0.0
+status: active
+review_status: needs_human_review
+purpose: Run configured triggers, conditions and actions (assignments, notifications, approvals, transitions) once, in the right order, and leave a record of what ran.
+signals: [automation, automations, trigger, triggers, workflow, approval, approvals, webhook, escalation, notification, notifications, scheduled, automacao, gatilho, fluxo, aprovacao, notificacao]
+aliases: [automation, rules_engine, workflows, automacao]
+related: []
+capabilities:
+  - id: automation_triggers
+    label: Triggers, conditions and actions
+    value: An event runs the matching automations once, in a defined order, and the run history says so.
+    signals: [automation, trigger, condition, action, rule, run, history, log, fired, executed, webhook, gatilho, acao, execucao, historico]
+    discover:
+      - Is there a run history or log that states which automation fired for which event?
+      - How is the order decided when several automations match one event?
+    rules:
+      - id: WFA-001
+        kind: risk
+        title: An automation may fire twice, or not at all, for the same event.
+        mechanism: Retries, overlapping conditions or an event emitted by two paths run the action more than once or skip it.
+        procedure:
+          - Pick one existing event with a known matching automation and record the event and its time.
+          - Read the automation's run history and count the runs recorded for that event.
+          - Record the action's visible effect (notification, assignment, field value) and how many times it happened.
+        oracle: The history shows one run per matching event, and the visible effect happened once, unless the automation documents repetition.
+        unknown: Requirement unknown whether retries are expected to show as separate runs.
+        risk: high
+        affinity: read
+        short: Automation firing count
+        fact: trigger_firing
+        entities: [automation, event, run]
+        requires: [quantity]
+        unless: [empty_collection]
+        variations: [event retried by the sender, two automations with overlapping conditions, event emitted while another run is in progress]
+      - id: WFA-002
+        kind: business_rule
+        title: Several automations matching one event may run in an order the application does not make visible, so the outcome depends on a hidden precedence.
+        mechanism: Execution order follows creation time or an internal key, not the order shown in the list.
+        procedure:
+          - Record the displayed order of the automations that match one event.
+          - Read the run history for an event they all matched and record the order in which they ran.
+          - Compare the executed order with the displayed one and with any documented precedence.
+        oracle: The executed order follows the documented or displayed precedence, or the application states how ties are resolved.
+        unknown: Requirement unknown for the precedence among automations.
+        risk: high
+        affinity: read
+        short: Automation precedence
+        fact: precedence
+        entities: [automation, event]
+        requires: [ordering, multiple_records]
+        unless: [empty_collection]
+        blocked_when: [The surface shows a single automation, or no ordering or priority is observable.]
+        variations: [equal priority, disabled automation between two enabled ones, automation created later with a lower number]
+  - id: approvals
+    label: Approvals and state-dependent actions
+    value: An approval moves the item to the state the process promises, and only authorized people can decide.
+    signals: [approval, approver, approved, rejected, pending, request, decision, aprovacao, aprovador, aprovado, rejeitado, pendente]
+    states: [pending, approved, rejected, cancelled]
+    discover:
+      - Which states can an approval take and which of them are final?
+      - Does the decision show the same state in the request, the list and the notification?
+    rules:
+      - id: WFA-003
+        kind: state
+        title: An approval decision may show a different state in the request, the list and the resulting item.
+        mechanism: The decision and the dependent item update through separate steps, and one of them lags or fails silently.
+        procedure:
+          - Record the approval state on the request page.
+          - Record the state shown for the same request in the list and the state of the item it governs.
+          - Record the time each surface last updated, when it is shown.
+        oracle: Request, list and governed item show states that agree under the documented process, or mark the pending update.
+        unknown: Requirement unknown for how soon the dependent item follows a decision.
+        risk: medium
+        affinity: read
+        short: Approval state across views
+        fact: state_across_surfaces
+        entities: [approval, request, item]
+        requires: [state_values]
+        variations: [decision from a notification, delegated approver, withdrawn request]

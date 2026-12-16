@@ -1,7 +1,7 @@
 # ADR 0045 — Tolerant routine inputs, preserved vetoes and domain knowledge
 
 - Date — 2026-12-15.
-- Status — `PROPOSED`.
+- Status — `ACCEPTED` (merged by PR #79 at `51d1ac1`, reviewed head `9380c8e`).
 
 ## Context
 

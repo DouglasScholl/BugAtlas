@@ -27,6 +27,9 @@ capabilities:
         unknown: Requirement unknown whether all surfaces read the same source and how fast they refresh.
         risk: high
         affinity: change
+        short: Change propagation
+        fact: propagation
+        entities: [record]
         variations: [field shown in a list column, field used in search, value with accents or long text]
       - id: UNIV-002
         kind: risk
@@ -40,6 +43,9 @@ capabilities:
         unknown: Requirement unknown whether the product promises conflict detection.
         risk: medium
         affinity: change
+        short: Concurrent edit
+        fact: concurrency
+        entities: [record, editor]
         signals: [edit, edited, update, updated, editar, alterar, form]
         variations: [same field edited twice, edit after the other tab deleted a child item]
         safety: [Requires two authorized sessions on synthetic records only.]
@@ -63,6 +69,11 @@ capabilities:
         unknown: Requirement unknown which population each summary is meant to cover.
         risk: high
         affinity: read
+        short: Summary vs items
+        fact: count_vs_items
+        entities: [list, counter]
+        requires: [summary_value]
+        unless: [empty_collection, unsettled_read]
         variations: [last page, empty result, item that changes status, archived or deleted items]
       - id: UNIV-004
         kind: risk
@@ -76,6 +87,11 @@ capabilities:
         unknown: Requirement unknown for tie-breaking order.
         risk: medium
         affinity: read
+        short: Filter, sort and paging
+        fact: paging_stability
+        entities: [list, page]
+        requires: [multiple_records]
+        unless: [empty_collection]
         signals: [page, pagination, sort, sorted, order, filter, pagina, ordenar, filtro]
         variations: [ties on the sort key, change of page size, item edited while paging]
   - id: lifecycle
@@ -99,6 +115,10 @@ capabilities:
         unknown: Requirement unknown for the complete transition table.
         risk: high
         affinity: change
+        short: Status vs allowed action
+        fact: lifecycle_transition
+        entities: [record, status]
+        requires: [state_values]
         variations: [stale tab after status change, bulk action including one closed item]
   - id: exchange
     label: Import, export and API access
@@ -120,6 +140,9 @@ capabilities:
         unknown: Requirement unknown whether the API is meant to be stricter or looser than the screen.
         risk: high
         affinity: change
+        short: API vs UI validation
+        fact: validation_parity
+        entities: [record, API]
         signals: [api, endpoint, json, rest, graphql, request, response, status code, payload, requisicao, resposta]
         variations: [boundary value, missing optional field, unknown extra field]
       - id: UNIV-007
@@ -133,6 +156,9 @@ capabilities:
         unknown: Requirement unknown for the canonical file format.
         risk: medium
         affinity: any
+        short: Export/import round trip
+        fact: roundtrip
+        entities: [record, file]
         signals: [export, import, csv, xlsx, file, exportar, importar, arquivo]
         variations: [decimal separator, dates near midnight, leading zeros]
   - id: time
@@ -154,4 +180,8 @@ capabilities:
         unknown: Requirement unknown for the reference time zone.
         risk: medium
         affinity: read
+        short: Date boundary
+        fact: date_boundary
+        entities: [date, period]
+        unless: [empty_collection]
         variations: [last day of month, daylight-saving change, user in another time zone]

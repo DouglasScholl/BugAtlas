@@ -77,6 +77,7 @@ from .models import (
     surface_key,
 )
 from .observations import (
+    ENTITY_LINK_DESCRIPTION,
     Observation,
     ObservationBatch,
     ObservationDraft,
@@ -1189,7 +1190,7 @@ class SessionService:
                 )
                 relationship_draft = RelationshipDraft(
                     kind="shared_data",
-                    description="The same structured entity identifier was reported in multiple views.",
+                    description=ENTITY_LINK_DESCRIPTION,
                     provenance="inferred",
                     confidence="medium",
                 )

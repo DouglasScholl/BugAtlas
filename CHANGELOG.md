@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Exploratory intelligence for routine-3 (TASK-069, ADR 0046): optional `entity`, `attribute` and `basis` on observations, evidence quality and fact-based memory (stale suspicions dropped, closed work not repeated, one candidate per fact), applicability-gated and composable domain knowledge (project management, workflow automation, SaaS, inventory), specific cross-field diagnostics, and a fictional before/after evaluation. Practical efficacy is not shown.
+
 - R6: fix the six Windows baseline defects, let the `legacy` checkpoint read exact-pair sessions, and add installed-package validation and a Codex host probe (`evaluation/phase-r6`). Add `bugatlas install --tool-profile` and `bugatlas profile show|set` to change the server profile and Skills together with joint rollback, and an owner-only ACL for the benchmark collection store on Windows. The default profile stays `legacy`.
 
 - Add the `qa-exploration` methodology Skill and the `bugatlas-routine` adapter, and `bugatlas skills install --profile legacy|routine` with ownership-verified, backed-up migration. The default stays `legacy`.

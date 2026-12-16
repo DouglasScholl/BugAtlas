@@ -27,6 +27,9 @@ capabilities:
         unknown: Requirement unknown for revocation scope.
         risk: high
         affinity: change
+        short: Session termination
+        fact: session_revocation
+        entities: [session, token]
         safety: [Synthetic accounts only; never use real credentials.]
       - id: IDEN-002
         kind: business_rule
@@ -39,6 +42,9 @@ capabilities:
         unknown: Requirement unknown for validity unless displayed.
         risk: high
         affinity: change
+        short: One-time link reuse
+        fact: single_use_token
+        entities: [link, code]
         signals: [reset, invite, invitation, code, link, otp, mfa, verification, redefinir, convite, codigo, verificacao]
   - id: roles_permissions
     label: Roles and permissions
@@ -60,6 +66,9 @@ capabilities:
         unknown: Requirement unknown for role definitions not shown in the application.
         risk: critical
         affinity: any
+        short: Permission parity
+        fact: permission_parity
+        entities: [role, action]
         safety: [Only synthetic accounts and only permission checks the operator authorized; never escalate privileges on real systems.]
       - id: IDEN-004
         kind: dependency
@@ -72,3 +81,6 @@ capabilities:
         unknown: Requirement unknown for propagation time.
         risk: high
         affinity: change
+        short: Permission propagation
+        fact: permission_propagation
+        entities: [role, user]

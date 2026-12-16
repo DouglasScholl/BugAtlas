@@ -25,10 +25,12 @@ from collections.abc import Iterable
 from dataclasses import dataclass
 from typing import Any, Literal
 
+from .evidence_quality import Quality, assess, is_empty, number, stability
 from .knowledge.models import Domain, DomainCapability, DomainRule
 
 DECLARED_PREFIX = "Declared domains:"
 MIN_SIGNALS = 2
+MAX_ACTIVE = 7
 CHANGE_OPERATIONS = frozenset(
     {
         "create",
@@ -73,7 +75,7 @@ def hits(folded: str, signals: Iterable[str]) -> tuple[str, ...]:
 @dataclass(frozen=True)
 class DomainMatch:
     domain: Domain
-    origin: Literal["declared", "inferred", "universal"]
+    origin: Literal["declared", "inferred", "composed", "universal"]
     signals: tuple[str, ...]
 
     def label(self) -> str:
@@ -81,6 +83,10 @@ class DomainMatch:
             return self.domain.id
         shown = ", ".join(self.signals[:3])
         return f"{self.domain.id} ({self.origin}{': ' + shown if shown else ''})"
+
+    @property
+    def active(self) -> bool:
+        return self.origin != "universal"
 
 
 def declared_in(texts: Iterable[str]) -> tuple[str, ...]:
@@ -153,6 +159,19 @@ def classify(
         key=lambda row: (-row[0], row[1]),
     )
     active.extend(row[2] for row in inferred[:3])
+    # Overlapping domains: an active domain pulls in the shared domains it names
+    # (a tracker also runs workflows, a SaaS also has tenants), at most once each.
+    for match in tuple(active):
+        for name in match.domain.includes:
+            shared = resolve_domain(name, domains)
+            if (
+                shared is not None
+                and shared.status == "active"
+                and shared.id != "universal"
+                and len(active) < MAX_ACTIVE
+                and all(item.domain.id != shared.id for item in active)
+            ):
+                active.append(DomainMatch(shared, "composed", (match.domain.id,)))
     universal = next((d for d in domains if d.id == "universal"), None)
     if universal is not None:
         active.append(DomainMatch(universal, "universal", ()))
@@ -197,11 +216,14 @@ def _triple(record: Any) -> tuple[str, str, str, str]:
 
 
 _MUTATING = re.compile(
-    r"\b(change|changes|changing|remove|removing|delete|add|adding|create|creating|"
+    r"\b(change|changes|changing|remove|removing|delete|adding|create|creating|"
+    r"add(?= (?:a|an|the|new|another|one|more|to|it|them)\b)|"
     r"edit|editing|update|updating|apply|applying|assign|reassign|cancel|refund|"
     r"submit|save|configure|set|enable|disable|import|rename|move|book|reply|reopen|"
     r"close|merge|escalate|revoke|grant|lock|unlock|reset|pay|charge|retry|restore|"
-    r"reboot|restart|toggle|send|approve|reject|post|void|transfer)\b",
+    r"reboot|restart|toggle|send|approve|reject|post|void|transfer|"
+    r"reorder|reorders|reordering|enter|trigger|attempt|drag|upload|insert|replace|"
+    r"prepare|place|checkout|generate traffic)\b",
     re.IGNORECASE,
 )
 
@@ -216,6 +238,167 @@ def read_only_surface(records: tuple[Any, ...]) -> bool:
     return all(_triple(record)[2] not in CHANGE_OPERATIONS for record in records)
 
 
+ORDER_WORDS = (
+    "ordering",
+    "displayed order",
+    "rule order",
+    "order of",
+    "sort order",
+    "priority",
+    "precedence",
+    "position",
+    "rank",
+    "ranked",
+    "sequence",
+    "first match",
+    "sorted",
+    "ordem das",
+    "prioridade",
+    "precedencia",
+    "posicao",
+)
+REFERENCE_WORDS = (
+    "reference",
+    "references",
+    "referenced",
+    "refers",
+    "linked",
+    "link",
+    "member",
+    "members",
+    "belongs",
+    "assigned",
+    "used by",
+    "uses",
+    "depends",
+    "parent",
+    "child",
+    "vinculo",
+    "vinculado",
+    "membro",
+    "referencia",
+    "pai",
+    "filho",
+)
+SUMMARY_WORDS = (
+    "total",
+    "count",
+    "counter",
+    "badge",
+    "summary",
+    "sum",
+    "subtotal",
+    "contador",
+    "soma",
+    "resumo",
+)
+LISTING_WORDS = (
+    "rows",
+    "items",
+    "records",
+    "entries",
+    "list",
+    "lists",
+    "tasks",
+    "linhas",
+)
+
+_SUMMARY = re.compile(
+    r"\b(?:total|count|counter|subtotal|badge|sum|soma|contador)\b\D{0,16}\d"
+    r"|\b\d+ (?:items|rows|records|policies|tasks|entries|results|lists|linhas)\b"
+)
+
+# "no priority is visible" says the opposite of an ordering trait.
+_NO_ORDER = re.compile(
+    r"\b(?:no|without|not|nao|sem)\b(?: \w+){0,2} (?:priority|ordering|order|precedence|sequence|prioridade|ordem)\b"
+)
+
+_AMOUNT = re.compile(
+    r"\b\d+(?:\.\d+)? ?(?:usd|eur|brl|gbp|percent)\b|\b(?:usd|eur|brl|gbp) \d"
+)
+
+NEEDS = {
+    "ordering": "Observe how this surface decides precedence (first match, priority number or displayed order); without that, a shadowing or ordering check does not apply.",
+    "summary_value": "Record the count or total this surface shows, with its filters.",
+    "multiple_records": "Observe at least two existing records here; an empty or single-record view cannot show this.",
+    "reference": "Observe which other surface or catalog this value refers to.",
+    "state_values": "Record the state shown and the states the application documents.",
+    "quantity": "Record the number or amount shown.",
+    "identity": "Name the record (entity) the reading is about.",
+}
+BLOCKED = {
+    "empty_collection": "the collection shows no record, so there is nothing to compare",
+    "unsettled_read": "the only reading was taken while the view was loading",
+}
+
+
+def traits(records: tuple[Any, ...], texts: dict[str, str]) -> frozenset[str]:
+    """What the cited evidence shows about its surface (observed, never assumed)."""
+    found: set[str] = set()
+    folded = " ".join(texts[r.id] for r in records)
+    asserted = _NO_ORDER.sub(" ", folded)
+    if hits(asserted, ORDER_WORDS) or any(
+        _key(r.observation.operation or "") in {"reorder", "sort", "move"}
+        for r in records
+    ):
+        found.add("ordering")
+    if hits(folded, REFERENCE_WORDS):
+        found.add("reference")
+    if any(r.observation.state for r in records):
+        found.add("state_values")
+    if any(number(r.observation.value) is not None for r in records) or bool(
+        _SUMMARY.search(folded) or _AMOUNT.search(folded)
+    ):
+        found.add("quantity")
+    if any(r.observation.entity_id for r in records):
+        found.add("identity")
+    # A summary is a number: a count or total the surface states, not a word like "badge".
+    if any(number(r.observation.value) is not None for r in records) or _SUMMARY.search(
+        folded
+    ):
+        found.add("summary_value")
+    if any(
+        (number(r.observation.value) or 0) >= 2 and not is_empty(r) for r in records
+    ) or (hits(folded, LISTING_WORDS) and not all(is_empty(r) for r in records)):
+        found.add("multiple_records")
+    return frozenset(found)
+
+
+def blockers(records: tuple[Any, ...], quality: Quality) -> frozenset[str]:
+    found: set[str] = set()
+    if records and all(is_empty(r) for r in records):
+        found.add(
+            "unsettled_read"
+            if all(r.id in quality.transient for r in records)
+            else "empty_collection"
+        )
+    elif records and all(stability(r) == "transient" for r in records):
+        found.add("unsettled_read")
+    return frozenset(found)
+
+
+def judge(
+    rule: DomainRule, cited: tuple[Any, ...], texts: dict[str, str], quality: Quality
+) -> tuple[Literal["ready", "needs", "blocked"], tuple[str, ...], str]:
+    """Whether a rule can run on this evidence now, needs one more observation, or does not apply."""
+    stopped = [name for name in rule.unless if name in blockers(cited, quality)]
+    if stopped:
+        return "blocked", (), BLOCKED[stopped[0]]
+    missing = tuple(
+        NEEDS[name] for name in rule.requires if name not in traits(cited, texts)
+    )
+    if rule.operations:
+        seen = {_key(r.observation.operation or "") for r in cited}
+        if not seen & {_key(op) for op in rule.operations}:
+            shown = ", ".join(sorted(x for x in seen if x)) or "none"
+            ops = "/".join(rule.operations)
+            missing += (
+                f"This check needs an authorized {ops} operation on the surface "
+                + f"(cited operation: {shown}); without it, nothing here changes data.",
+            )
+    return ("needs", missing, "") if missing else ("ready", (), "")
+
+
 @dataclass(frozen=True)
 class Grounding:
     """A domain rule tied to saved observations on one authorized surface."""
@@ -226,18 +409,39 @@ class Grounding:
     records: tuple[Any, ...]
     signals: tuple[str, ...]
     elsewhere: int  # matching observations on other surfaces (not cited)
+    status: Literal["ready", "needs", "blocked"] = "ready"
+    needs: tuple[str, ...] = ()  # the condition that is missing, in concrete words
+    reason: str = ""  # why a blocked rule does not apply to this evidence
 
     @property
     def observed(self) -> bool:
         return any(r.observation.provenance == "observed" for r in self.records)
 
+    @property
+    def fact(self) -> str:
+        return self.rule.fact or self.rule.id
+
+
+SATISFIABLE = frozenset({"count_vs_items", "value_across_surfaces"})
+
 
 def groundings(
-    matches: tuple[DomainMatch, ...], records: tuple[Any, ...]
+    matches: tuple[DomainMatch, ...],
+    records: tuple[Any, ...],
+    satisfied: frozenset[str] = frozenset(),
 ) -> tuple[Grounding, ...]:
-    """Every rule of an active domain whose capability appears in saved records."""
+    """Every rule of an active domain whose capability appears in saved records.
+
+    A reading a later capture replaced is not evidence. Each grounding says whether
+    the rule can run now (``ready``), needs one more observation (``needs``, with
+    the concrete missing condition) or does not apply (``blocked``, with the
+    reason); a fact the saved readings already agree on (``satisfied``) is skipped.
+    """
+    quality = assess(records)
+    records = quality.current(records)
     texts = {record.id: fold(observation_text(record)) for record in records}
     found: list[Grounding] = []
+    seen: set[tuple[str, tuple[str, ...]]] = set()
     for match in matches:
         for capability in match.domain.capabilities:
             relevant = [
@@ -290,6 +494,18 @@ def groundings(
                         )
                     )
                 )
+                fact = rule.fact or rule.id
+                if fact in SATISFIABLE and all(r.id in satisfied for r in cited):
+                    continue
+                status, needs, reason = judge(rule, tuple(cited), texts, quality)
+                if status == "needs" and len(concepts(words)) < 2:
+                    # One generic word is too little to ask for an extra observation.
+                    continue
+                # The same rule reached through two overlapping domains runs once.
+                signature = (rule.id, tuple(sorted(r.id for r in cited)))
+                if signature in seen:
+                    continue
+                seen.add(signature)
                 found.append(
                     Grounding(
                         match.domain,
@@ -298,6 +514,9 @@ def groundings(
                         tuple(cited),
                         words,
                         len(pool) - len(by_surface[surface]),
+                        status,
+                        needs,
+                        reason,
                     )
                 )
     return tuple(found)

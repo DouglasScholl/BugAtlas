@@ -188,6 +188,21 @@ Signals = Annotated[list[Signal], Field(min_length=1, max_length=40)]
 Notes = Annotated[list[Text], Field(default_factory=list, max_length=8)]
 
 
+Trait = Literal[
+    "ordering",  # the surface decides precedence, priority or displayed order
+    "summary_value",  # a count or total the surface presents
+    "multiple_records",  # at least two existing records are shown
+    "reference",  # the value refers to another object or catalog
+    "state_values",  # a state or status is displayed
+    "quantity",  # a number or amount is displayed
+    "identity",  # the reading names the record it is about
+]
+Blocker = Literal[
+    "empty_collection",  # the collection shows no record
+    "unsettled_read",  # the only reading was taken while loading
+]
+
+
 class DomainRule(KnowledgeModel):
     """Reusable functional knowledge: a hypothesis, never a product requirement."""
 
@@ -203,6 +218,14 @@ class DomainRule(KnowledgeModel):
     signals: list[Signal] = Field(default_factory=list, max_length=20)
     variations: Notes
     safety: Notes
+    # Applicability and memory (all optional; absent keeps the rule's earlier behavior).
+    short: Name | None = None  # concise handle used in titles, e.g. "Summary vs items"
+    fact: Slug | None = None  # what is verified; rules sharing it are one investigation
+    entities: list[Name] = Field(default_factory=list, max_length=8)  # entity types
+    requires: list[Trait] = Field(default_factory=list, max_length=6)
+    unless: list[Blocker] = Field(default_factory=list, max_length=4)
+    operations: list[Slug] = Field(default_factory=list, max_length=6)  # changes needed
+    blocked_when: Notes  # situations in which the check cannot proceed
 
 
 class DomainCapability(KnowledgeModel):
@@ -226,4 +249,5 @@ class Domain(KnowledgeModel):
     signals: Signals
     aliases: list[Slug] = Field(default_factory=list, max_length=12)
     related: list[Slug] = Field(default_factory=list, max_length=8)
+    includes: list[Slug] = Field(default_factory=list, max_length=6)  # composed domains
     capabilities: Annotated[list[DomainCapability], Field(min_length=1, max_length=16)]

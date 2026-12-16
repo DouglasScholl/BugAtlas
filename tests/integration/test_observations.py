@@ -539,7 +539,7 @@ def test_snapshot_planning_uses_one_revision_and_fixed_session_scope(
                 "entity_id": "ticket-1",
                 "attribute": "status",
                 "operation": "read",
-                "value": "open",
+                "value": "closed",
                 "provenance": "observed",
             },
         ),

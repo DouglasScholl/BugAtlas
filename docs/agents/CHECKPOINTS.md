@@ -757,4 +757,9 @@ use temporary installation fixtures. Exact head checks belong in the PR.
 - Base `6641ca0`; branch `claude/funny-cori-lmlwwp`. Stage 1 commit `72ba919` (tolerant
   inputs, vetoes, relations, outcomes); stage 2 adds domain knowledge, context, redundancy,
   budgets, docs. Before/after JSON in `evaluation/product-recovery/`.
-- Pending: independent review, real pilot. R6 not approved, R7 not concluded.
+- Integration — `DONE`. PR #79 merged as `51d1ac1` (head `9380c8e`); independent review without reproducible blockers; Codex P1/P2 fixed. Pending: real routine-3 pilot. R6 not approved, R7 not concluded.
+
+## TASK-069 — Exploratory intelligence
+
+- Base `1099e5d`; branch `claude/eloquent-lovelace-3gwajl`. Stage 1: contract, evidence quality, memory, domains, planner. Stage 2: evaluation, tests, docs. Resume from Git; before/after JSON in `evaluation/exploratory-intelligence/`.
+- Integration — `DONE`. PR #81 merged at `897cec4a23a7fe4aa8e0f593684a86716cc14061`; reviewed head `e7409042117d92a3fb569da039414b6cb2578e73`; independent technical review as COMMENT ([review](https://github.com/DouglasScholl/BugAtlas/pull/81#pullrequestreview-6371339879)), without reproducible material blockers. Draft #60 synchronized by ordinary merge with historical R6 evidence preserved. Practical efficacy and R6 acceptance remain pending; R7 remains suspended.

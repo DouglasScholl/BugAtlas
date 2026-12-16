@@ -1,0 +1,129 @@
+id: project_management
+label: Project and issue tracking
+schema_version: "1.0"
+knowledge_version: 1.0.0
+status: active
+review_status: needs_human_review
+purpose: Plan, track and deliver units of work (projects, issues, sprints, boards) so every view of the same work item tells the same story.
+signals: [sprint, backlog, board, epic, story, task, tasks, issue, issues, assignee, milestone, kanban, burndown, subtask, tarefa, tarefas, quadro, marco, projeto]
+aliases: [issue_tracking, agile, kanban, backlog_management, gestao_de_projetos]
+related: [identity]
+includes: [workflow_automation, saas]
+capabilities:
+  - id: work_item_links
+    label: Work item links and hierarchy
+    value: A linked or nested work item appears wherever its relationship says it should.
+    signals: [link, linked, blocks, blocked, parent, child, subtask, epic, depends, vinculo, vinculado, subtarefa, dependencia]
+    discover:
+      - Which link types exist (blocks, relates to, parent of) and which views show them?
+      - Does a link across projects appear in both projects, and with what permissions?
+    rules:
+      - id: PM-001
+        kind: dependency
+        title: A work item linked to another project or board may be missing from, or duplicated in, the view that should show it.
+        mechanism: Views filter by project, board query or permission, so a linked item that falls outside one filter disappears from that view only.
+        procedure:
+          - Record the linked item's identifier, project and status as its own detail page shows them.
+          - Open the project list and the board that should include it, under the filters each view displays, and look for that identifier.
+          - Record where it appears, where it does not, and the filter or query each view states.
+        oracle: The linked item appears in each view whose displayed criteria include it, exactly once, or the view states why it is excluded.
+        unknown: Requirement unknown which views must list items linked from other projects.
+        risk: medium
+        affinity: read
+        short: Linked item in project and board
+        fact: link_visibility
+        entities: [work item, project, board]
+        requires: [reference]
+        unless: [empty_collection]
+        variations: [item linked across projects, archived project, board filtered by assignee]
+      - id: PM-002
+        kind: invariant
+        title: A parent's progress or child count may not follow the status and number of its children.
+        mechanism: Roll-ups are cached or computed over a different child set (archived, subtasks of subtasks, other projects).
+        procedure:
+          - Record the parent's displayed child count or progress with its visible filters.
+          - Count the children listed on the parent's detail page, and in a list filtered the same way, across every page.
+          - Record which statuses and levels each count includes.
+        oracle: The roll-up equals the children counted under identical displayed criteria, or the application states which children it excludes.
+        unknown: Requirement unknown whether the roll-up includes archived or nested children.
+        risk: medium
+        affinity: read
+        short: Parent roll-up vs children
+        fact: count_vs_items
+        entities: [parent item, child item]
+        requires: [summary_value]
+        unless: [empty_collection]
+        variations: [nested subtasks, archived child, child moved to another project]
+  - id: sprint_planning
+    label: Sprints, iterations and estimates
+    value: A sprint's totals describe the work actually associated with it.
+    signals: [sprint, iteration, capacity, velocity, estimate, points, story points, planned, committed, sprint backlog, iteracao, pontos, estimativa]
+    discover:
+      - Which counters does a sprint show (items, points, completed) and from which query?
+      - Do boards, reports and the sprint page apply the same filters?
+    rules:
+      - id: PM-003
+        kind: invariant
+        title: A sprint's item or point count may differ from the items actually associated with it.
+        mechanism: The sprint header, the board and the report count different sets (completed, removed mid-sprint, filtered by assignee or type).
+        procedure:
+          - Record the sprint's displayed item or point count and the visible filters of the view that shows it.
+          - Count the items listed for the same sprint in the board or list, using the same visible filters, across every page.
+          - Record separately the items the view hides by default (completed, removed, other types).
+        oracle: The sprint count equals the items counted under identical displayed filters, or the application states which items it leaves out.
+        unknown: Requirement unknown whether removed or completed items belong in the header count.
+        risk: high
+        affinity: read
+        short: Sprint count vs associated items
+        fact: count_vs_items
+        entities: [sprint, work item, board]
+        requires: [summary_value]
+        unless: [empty_collection, unsettled_read]
+        blocked_when: [Only the sprint header or only the item list has been read, so there is nothing to compare yet.]
+        variations: [item removed mid-sprint, completed items hidden by default, filter by assignee]
+      - id: PM-004
+        kind: business_rule
+        title: Moving an item into or out of a running sprint may not update the sprint totals and the board consistently.
+        mechanism: The move updates the item but the sprint roll-up is refreshed later or only on one view.
+        procedure:
+          - Record the sprint count and the board count for the sprint before any change.
+          - Only if the charter authorizes moving a synthetic item, move it and record both counts after the views refresh.
+          - Record any difference between the two views and the time each refreshed.
+        oracle: After the move, every view of the sprint reflects the same membership within the documented refresh time.
+        unknown: Requirement unknown for the refresh time of sprint totals.
+        risk: medium
+        affinity: change
+        short: Sprint totals after a move
+        fact: sprint_membership_change
+        entities: [sprint, work item]
+        requires: [summary_value]
+        operations: [update]
+        blocked_when: [Moving items is not authorized on the cited surface, or no synthetic item exists.]
+        variations: [move to another sprint, remove from sprint, move while the sprint closes]
+        safety: [Use synthetic items only; never move real work.]
+  - id: board_workflow
+    label: Boards, columns and statuses
+    value: A card sits in the column that matches the status the item shows elsewhere.
+    signals: [board, column, swimlane, status, workflow, transition, card, kanban, quadro, coluna, cartao, status]
+    states: [to_do, in_progress, in_review, done]
+    discover:
+      - Which statuses map to which columns, and can several statuses share one column?
+      - Does the board show every item of the project or only those matching a saved filter?
+    rules:
+      - id: PM-005
+        kind: state
+        title: A card's column may disagree with the status shown on the item's own page or in the list.
+        mechanism: Column mapping is configured separately from the status workflow, or the board is cached.
+        procedure:
+          - Record the item's status as its detail page shows it.
+          - Record the column of its card on the board and the status-to-column mapping the application documents.
+          - Read the list view for the same item and record its status.
+        oracle: Column, detail status and list status agree under the documented mapping, or the application marks a pending refresh.
+        unknown: Requirement unknown for how statuses map to columns.
+        risk: medium
+        affinity: read
+        short: Card column vs item status
+        fact: state_across_surfaces
+        entities: [work item, board, status]
+        requires: [state_values]
+        variations: [status shared by two columns, item without a mapped status, recently transitioned item]

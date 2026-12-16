@@ -224,6 +224,8 @@ def workflow_observation(
         condition=item.condition,
         operation=item.operation,
         state=item.state,
+        entity_id=item.entity,
+        attribute=item.attribute,
         value=item.value,
         provenance=_SOURCE[item.source],  # type: ignore[arg-type]
         confidence=item.confidence,
@@ -279,7 +281,13 @@ def derive_drafts(
                     "An evidence label belongs to one target; use another label for this target.",
                     field=f"{field}.{index}.evidence",
                 )
-    return batch.observations
+    # The legacy workflow observation has no basis; attach it to the saved draft.
+    return tuple(
+        draft.model_copy(update={"basis": item.basis})
+        if not isinstance(item, str) and item.basis
+        else draft
+        for item, draft in zip(items, batch.observations, strict=True)
+    )
 
 
 def observation_ids(
@@ -1102,6 +1110,7 @@ def spec_from_offer(
             hypothesis_id=candidate.id,
             knowledge_ids=(*candidate.pattern_ids, *candidate.heuristic_guidance)[:12],
             catalog_fingerprint=catalog_fingerprint,
+            fact_key=candidate.fact_key,
         ),
         oracle=shorten(candidate.oracle, 500),
         oracle_source=saved_source or oracle_override,
@@ -1484,9 +1493,8 @@ def register_routine_tools(
     ) -> StartResult:
         """Start an authorized session, or resume one by session_id.
 
-        scope.statement is one line: keep every permission and prohibition, no
-        URL or control character. Line breaks become spaces. Do not move a URL
-        into environment or restrictions. restrictions[].text is that same clause.
+        Line breaks in scope.statement become spaces. Do not move a URL into
+        environment or restrictions. restrictions[].text is that same clause.
         """
         return start(
             objective,

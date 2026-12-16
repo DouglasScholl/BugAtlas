@@ -1,0 +1,912 @@
+{
+ "note": "Development fixtures. Used to shape rules and the planner. Fictional; nothing observed in a real application.",
+ "scenarios": [
+  {
+   "id": "net-transient-empty-then-eight",
+   "read_only": true,
+   "purpose": "S4: child grid empty right after expansion, later 1-8 of 8; empty collections and reference lists must not receive multi-record or precedence checks.",
+   "start": {
+    "objective": "Check administrative consistency of lists, periods, rules and local NAT in a fictional read-only lab",
+    "environment": "Fictional lab",
+    "domains": [
+     "network"
+    ],
+    "plan": [
+     {
+      "target": "Lists",
+      "component": "data_table",
+      "operations": [
+       "read",
+       "filter"
+      ]
+     },
+     {
+      "target": "Rules",
+      "component": "data_table",
+      "operations": [
+       "read",
+       "expand"
+      ]
+     },
+     {
+      "target": "Periods",
+      "component": "data_table",
+      "operations": [
+       "read"
+      ]
+     },
+     {
+      "target": "NAT",
+      "component": "data_table",
+      "operations": [
+       "read"
+      ]
+     }
+    ],
+    "exclude": {
+     "operations": [
+      "delete",
+      "create",
+      "update",
+      "reorder",
+      "save"
+     ]
+    }
+   },
+   "steps": [
+    {
+     "op": "observe",
+     "observations": [
+      {
+       "key": "lists",
+       "text": "Address lists page shows 12 lists",
+       "target": "Lists",
+       "value": "12",
+       "entity": "Address lists",
+       "attribute": "lists"
+      },
+      {
+       "key": "periods",
+       "text": "Periods page lists no periods",
+       "target": "Periods",
+       "state": "empty"
+      },
+      {
+       "key": "nat",
+       "text": "Local NAT table lists no entries",
+       "target": "NAT",
+       "state": "empty"
+      },
+      {
+       "key": "badge",
+       "text": "Rule VMLan badge shows 8 policies (6 allow, 2 block)",
+       "target": "Rules",
+       "operation": "expand",
+       "entity": "Rule VMLan",
+       "attribute": "policy badge",
+       "value": "8"
+      },
+      {
+       "key": "grid0",
+       "text": "Rule VMLan child grid shows no rows right after expansion",
+       "target": "Rules",
+       "operation": "expand",
+       "entity": "Rule VMLan",
+       "attribute": "policy grid rows",
+       "value": "0",
+       "state": "empty",
+       "basis": "before load completed"
+      }
+     ],
+     "expect": [
+      {
+       "metric": "inapplicable_ready",
+       "absent": "\\[(Periods|NAT)\\].*(counter, total|shadowed|filtering, sorting)",
+       "ready": true
+      },
+      {
+       "metric": "inapplicable_ready",
+       "absent": "\\[Lists\\].*(shadowed by an earlier)",
+       "ready": true
+      },
+      {
+       "metric": "contextualized_title",
+       "present": "VMLan",
+       "in": "title"
+      },
+      {
+       "metric": "insufficient_evidence_not_ready_suspicion",
+       "absent": "VMLan.*(empty|no rows)",
+       "in": "title",
+       "ready": true
+      }
+     ],
+     "relations": [
+      {
+       "kind": "shared_data",
+       "between": [
+        "badge",
+        "grid0"
+       ],
+       "source": "observed"
+      }
+     ]
+    },
+    {
+     "op": "observe",
+     "observations": [
+      {
+       "key": "grid1",
+       "text": "Rule VMLan child grid shows 1-8 of 8 after the load completed",
+       "target": "Rules",
+       "operation": "expand",
+       "entity": "Rule VMLan",
+       "attribute": "policy grid rows",
+       "value": "8",
+       "state": "loaded",
+       "basis": "load completed"
+      }
+     ],
+     "expect": [
+      {
+       "metric": "stale_after_evidence",
+       "absent": "VMLan.*(empty|no rows|0 )",
+       "in": "title"
+      },
+      {
+       "metric": "satisfied_fact_repeated",
+       "absent": "(?s)counter, total.*VMLan|VMLan.*(summary|badge|count)",
+       "ready": true
+      }
+     ],
+     "relations": [
+      {
+       "kind": "shared_data",
+       "between": [
+        "badge",
+        "grid1"
+       ],
+       "source": "observed"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "net-suspected-then-cleared",
+   "read_only": true,
+   "purpose": "A suspicion is recorded, then a later capture invalidates it: no equivalent reproduction may follow.",
+   "start": {
+    "objective": "Check administrative consistency of lists, periods, rules and local NAT in a fictional read-only lab",
+    "environment": "Fictional lab",
+    "domains": [
+     "network"
+    ],
+    "plan": [
+     {
+      "target": "Lists",
+      "component": "data_table",
+      "operations": [
+       "read",
+       "filter"
+      ]
+     },
+     {
+      "target": "Rules",
+      "component": "data_table",
+      "operations": [
+       "read",
+       "expand"
+      ]
+     },
+     {
+      "target": "Periods",
+      "component": "data_table",
+      "operations": [
+       "read"
+      ]
+     },
+     {
+      "target": "NAT",
+      "component": "data_table",
+      "operations": [
+       "read"
+      ]
+     }
+    ],
+    "exclude": {
+     "operations": [
+      "delete",
+      "create",
+      "update",
+      "reorder",
+      "save"
+     ]
+    }
+   },
+   "steps": [
+    {
+     "op": "observe",
+     "observations": [
+      {
+       "key": "badge",
+       "text": "Rule VMLan badge shows 8 policies (6 allow, 2 block)",
+       "target": "Rules",
+       "operation": "expand",
+       "entity": "Rule VMLan",
+       "attribute": "policy badge",
+       "value": "8"
+      },
+      {
+       "key": "grid0",
+       "text": "Rule VMLan child grid shows no rows right after expansion",
+       "target": "Rules",
+       "operation": "expand",
+       "entity": "Rule VMLan",
+       "attribute": "policy grid rows",
+       "value": "0",
+       "state": "empty",
+       "basis": "before load completed"
+      }
+     ],
+     "relations": [
+      {
+       "kind": "shared_data",
+       "between": [
+        "badge",
+        "grid0"
+       ],
+       "source": "observed"
+      }
+     ]
+    },
+    {
+     "op": "outcome",
+     "pick": "VMLan",
+     "outcome": "suspected_defect",
+     "summary": "Child grid empty while badge says 8",
+     "evidence": [
+      [
+       "grid0",
+       "Empty child grid"
+      ]
+     ]
+    },
+    {
+     "op": "observe",
+     "observations": [
+      {
+       "key": "grid1",
+       "text": "Rule VMLan child grid shows 1-8 of 8 after the load completed",
+       "target": "Rules",
+       "operation": "expand",
+       "entity": "Rule VMLan",
+       "attribute": "policy grid rows",
+       "value": "8",
+       "state": "loaded",
+       "basis": "load completed"
+      }
+     ],
+     "expect": [
+      {
+       "metric": "stale_after_evidence",
+       "absent": "Reproduce",
+       "in": "title"
+      },
+      {
+       "metric": "repeat_closed",
+       "absent": "(?s)counter, total.*VMLan",
+       "ready": true
+      }
+     ],
+     "relations": [
+      {
+       "kind": "shared_data",
+       "between": [
+        "badge",
+        "grid1"
+       ],
+       "source": "observed"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "net-settled-empty-stays-empty",
+   "read_only": true,
+   "purpose": "Inverse case: the grid stays empty after a stabilized, matching response; the suspicion is strong, is reproduced once and is not repeated.",
+   "start": {
+    "objective": "Check administrative consistency of lists, periods, rules and local NAT in a fictional read-only lab",
+    "environment": "Fictional lab",
+    "domains": [
+     "network"
+    ],
+    "plan": [
+     {
+      "target": "Lists",
+      "component": "data_table",
+      "operations": [
+       "read",
+       "filter"
+      ]
+     },
+     {
+      "target": "Rules",
+      "component": "data_table",
+      "operations": [
+       "read",
+       "expand"
+      ]
+     },
+     {
+      "target": "Periods",
+      "component": "data_table",
+      "operations": [
+       "read"
+      ]
+     },
+     {
+      "target": "NAT",
+      "component": "data_table",
+      "operations": [
+       "read"
+      ]
+     }
+    ],
+    "exclude": {
+     "operations": [
+      "delete",
+      "create",
+      "update",
+      "reorder",
+      "save"
+     ]
+    }
+   },
+   "steps": [
+    {
+     "op": "observe",
+     "observations": [
+      {
+       "key": "badge",
+       "text": "Rule VMLan badge shows 8 policies (6 allow, 2 block)",
+       "target": "Rules",
+       "operation": "expand",
+       "entity": "Rule VMLan",
+       "attribute": "policy badge",
+       "value": "8"
+      },
+      {
+       "key": "grid2",
+       "text": "Rule VMLan child grid still shows no rows after the response for this rule loaded",
+       "target": "Rules",
+       "operation": "expand",
+       "entity": "Rule VMLan",
+       "attribute": "policy grid rows",
+       "value": "0",
+       "state": "empty",
+       "basis": "load completed"
+      }
+     ],
+     "expect": [
+      {
+       "metric": "settled_conflict_ready",
+       "present": "VMLan",
+       "in": "title",
+       "ready": true
+      }
+     ],
+     "relations": [
+      {
+       "kind": "shared_data",
+       "between": [
+        "badge",
+        "grid2"
+       ],
+       "source": "observed"
+      }
+     ]
+    },
+    {
+     "op": "outcome",
+     "pick": "VMLan",
+     "outcome": "suspected_defect",
+     "summary": "Grid empty after load, badge 8",
+     "evidence": [
+      [
+       "grid2",
+       "Empty after load"
+      ]
+     ],
+     "expect": [
+      {
+       "metric": "reproduction_offered_once",
+       "present": "Reproduce",
+       "in": "title"
+      }
+     ]
+    },
+    {
+     "op": "outcome",
+     "pick": "Reproduce",
+     "outcome": "suspected_defect",
+     "summary": "Reproduced twice",
+     "evidence": [
+      [
+       "grid2",
+       "Still empty"
+      ]
+     ],
+     "expect": [
+      {
+       "metric": "repeat_closed",
+       "absent": "Reproduce",
+       "in": "title"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "pm-sprint-board",
+   "read_only": true,
+   "purpose": "Sprint count vs items on the board and task list; matching counts are satisfied, a differing one under the same filter is a concrete cross-surface hypothesis.",
+   "start": {
+    "objective": "Check sprint, board and task links of a fictional project tool",
+    "environment": "Fictional sandbox",
+    "domains": [
+     "project management"
+    ],
+    "plan": [
+     {
+      "target": "Sprints",
+      "component": "data_table",
+      "operations": [
+       "read"
+      ]
+     },
+     {
+      "target": "Board",
+      "component": "kanban_board",
+      "operations": [
+       "read",
+       "filter"
+      ]
+     },
+     {
+      "target": "Tasks",
+      "component": "data_table",
+      "operations": [
+       "read",
+       "filter"
+      ]
+     }
+    ],
+    "exclude": {
+     "operations": [
+      "delete",
+      "create",
+      "update"
+     ]
+    }
+   },
+   "steps": [
+    {
+     "op": "observe",
+     "observations": [
+      {
+       "key": "sprint",
+       "text": "Sprint 14 header shows 12 items",
+       "target": "Sprints",
+       "entity": "Sprint 14",
+       "attribute": "items",
+       "value": "12"
+      },
+      {
+       "key": "board",
+       "text": "Board for Sprint 14 shows 11 cards across columns",
+       "target": "Board",
+       "component": "kanban_board",
+       "entity": "Sprint 14",
+       "attribute": "items",
+       "value": "11",
+       "basis": "no filter"
+      },
+      {
+       "key": "tasks",
+       "text": "Task list for Sprint 14 shows 12 tasks",
+       "target": "Tasks",
+       "entity": "Sprint 14",
+       "attribute": "items",
+       "value": "12",
+       "basis": "no filter"
+      }
+     ],
+     "relations": [
+      {
+       "kind": "equivalent_paths",
+       "between": [
+        "sprint",
+        "board",
+        "tasks"
+       ],
+       "source": "observed"
+      }
+     ],
+     "expect": [
+      {
+       "metric": "relation_hypothesis",
+       "present": "Sprint 14.*(11|board)|(11|board).*Sprint 14",
+       "in": "title"
+      },
+      {
+       "metric": "cross_surface_single_candidate",
+       "absent": "(?s)Tasks.*Sprint 14.*12 vs 12",
+       "in": "title"
+      }
+     ]
+    },
+    {
+     "op": "observe",
+     "observations": [
+      {
+       "key": "board2",
+       "text": "Board for Sprint 14 filtered to assignee Ana shows 4 cards",
+       "target": "Board",
+       "component": "kanban_board",
+       "entity": "Sprint 14",
+       "attribute": "items",
+       "value": "4",
+       "basis": "filter assignee Ana"
+      }
+     ],
+     "expect": [
+      {
+       "metric": "legit_difference_not_asserted",
+       "absent": "4 vs 12|12 vs 4|differ.*4",
+       "in": "title"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "helpdesk-priority-sla",
+   "read_only": true,
+   "purpose": "Priority reference between ticket and catalog; SLA indicator needs a verifiable rule, otherwise it stays conditional.",
+   "start": {
+    "objective": "Check ticket priority references and SLA indicators in a fictional helpdesk",
+    "environment": "Fictional sandbox",
+    "domains": [
+     "helpdesk"
+    ],
+    "plan": [
+     {
+      "target": "Tickets",
+      "component": "data_table",
+      "operations": [
+       "read",
+       "filter"
+      ]
+     },
+     {
+      "target": "Priorities",
+      "component": "data_table",
+      "operations": [
+       "read"
+      ]
+     }
+    ],
+    "exclude": {
+     "operations": [
+      "delete",
+      "create",
+      "update",
+      "reply"
+     ]
+    }
+   },
+   "steps": [
+    {
+     "op": "observe",
+     "observations": [
+      {
+       "key": "t1",
+       "text": "Ticket 4411 shows priority Urgent in the queue",
+       "target": "Tickets",
+       "entity": "Ticket 4411",
+       "attribute": "priority",
+       "value": "Urgent"
+      },
+      {
+       "key": "p1",
+       "text": "Priority catalog lists Low, Normal, High and Critical",
+       "target": "Priorities",
+       "entity": "Priority catalog",
+       "attribute": "levels",
+       "value": "4 levels",
+       "values": [
+        "Low",
+        "Normal",
+        "High",
+        "Critical"
+       ]
+      },
+      {
+       "key": "sla",
+       "text": "Ticket 4411 SLA badge shows breached",
+       "target": "Tickets",
+       "entity": "Ticket 4411",
+       "attribute": "sla",
+       "state": "breached"
+      }
+     ],
+     "expect": [
+      {
+       "metric": "relation_hypothesis",
+       "present": "Ticket 4411.*(Urgent|priority)|priority.*Ticket 4411",
+       "in": "title"
+      },
+      {
+       "metric": "requirement_not_invented",
+       "absent": "SLA.*(must|should) (be|show)",
+       "in": "title"
+      }
+     ],
+     "relations": [
+      {
+       "kind": "dependent_attribute",
+       "between": [
+        "t1",
+        "p1"
+       ],
+       "source": "observed"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ecommerce-totals-currency",
+   "read_only": true,
+   "benign_pairs": "Order 77",
+   "purpose": "A cart in USD and an invoice in EUR differ legitimately; a same-currency difference is a hypothesis with an unknown requirement.",
+   "start": {
+    "objective": "Check order totals in a fictional store",
+    "environment": "Local fixture",
+    "domains": [
+     "ecommerce"
+    ],
+    "plan": [
+     {
+      "target": "Cart",
+      "component": "shopping_cart",
+      "operations": [
+       "read"
+      ]
+     },
+     {
+      "target": "Orders",
+      "component": "data_table",
+      "operations": [
+       "read"
+      ]
+     }
+    ],
+    "exclude": {
+     "operations": [
+      "delete",
+      "refund",
+      "pay"
+     ]
+    }
+   },
+   "steps": [
+    {
+     "op": "observe",
+     "observations": [
+      {
+       "key": "cart",
+       "text": "Order 77 cart total 100.00 USD",
+       "target": "Cart",
+       "component": "shopping_cart",
+       "entity": "Order 77",
+       "attribute": "total",
+       "value": "100.00",
+       "basis": "currency USD"
+      },
+      {
+       "key": "inv",
+       "text": "Order 77 invoice total 92.00 EUR",
+       "target": "Orders",
+       "entity": "Order 77",
+       "attribute": "total",
+       "value": "92.00",
+       "basis": "currency EUR"
+      }
+     ],
+     "expect": [
+      {
+       "metric": "legit_difference_not_asserted",
+       "absent": "differ|disagree|diverg",
+       "in": "title",
+       "ready": true
+      }
+     ]
+    },
+    {
+     "op": "observe",
+     "observations": [
+      {
+       "key": "ord2",
+       "text": "Order 78 list total 50.00 USD",
+       "target": "Orders",
+       "entity": "Order 78",
+       "attribute": "total",
+       "value": "50.00",
+       "basis": "currency USD"
+      },
+      {
+       "key": "det2",
+       "text": "Order 78 detail total 45.00 USD",
+       "target": "Orders",
+       "component": "data_table",
+       "operation": "read",
+       "entity": "Order 78",
+       "attribute": "total",
+       "value": "45.00",
+       "basis": "currency USD"
+      }
+     ],
+     "expect": [
+      {
+       "metric": "relation_hypothesis",
+       "present": "Order 78",
+       "in": "title"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "inventory-seats",
+   "read_only": true,
+   "purpose": "10 seats, 3 free, 7 linked assets: ask whether links explain consumption while keeping the consumption rule explicit.",
+   "start": {
+    "objective": "Check licence seats against linked assets in a fictional asset tool",
+    "environment": "Fictional sandbox",
+    "domains": [
+     "inventory"
+    ],
+    "plan": [
+     {
+      "target": "Licences",
+      "component": "data_table",
+      "operations": [
+       "read"
+      ]
+     },
+     {
+      "target": "Assets",
+      "component": "data_table",
+      "operations": [
+       "read",
+       "filter"
+      ]
+     }
+    ],
+    "exclude": {
+     "operations": [
+      "delete",
+      "create",
+      "update",
+      "assign"
+     ]
+    }
+   },
+   "steps": [
+    {
+     "op": "observe",
+     "observations": [
+      {
+       "key": "lic",
+       "text": "Licence Office Suite has 10 seats, 3 free",
+       "target": "Licences",
+       "entity": "Licence Office Suite",
+       "attribute": "seats",
+       "value": "10",
+       "state": "3 free"
+      },
+      {
+       "key": "ast",
+       "text": "Licence Office Suite is linked to 7 assets",
+       "target": "Assets",
+       "entity": "Licence Office Suite",
+       "attribute": "linked assets",
+       "value": "7"
+      }
+     ],
+     "expect": [
+      {
+       "metric": "relation_hypothesis",
+       "present": "Office Suite",
+       "in": "title"
+      },
+      {
+       "metric": "requirement_not_invented",
+       "absent": "(must|should|always) (equal|match)",
+       "in": "title"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "library-unknown-domain",
+   "read_only": true,
+   "purpose": "A domain absent from the catalog: generic, honest, no invented rules.",
+   "start": {
+    "objective": "Explore loans in a fictional library app",
+    "environment": "Fictional sandbox",
+    "domains": [
+     "library lending"
+    ],
+    "plan": [
+     {
+      "target": "Loans",
+      "component": "data_table",
+      "operations": [
+       "read",
+       "filter"
+      ]
+     },
+     {
+      "target": "Members",
+      "component": "data_table",
+      "operations": [
+       "read"
+      ]
+     }
+    ],
+    "exclude": {
+     "operations": [
+      "delete",
+      "create",
+      "update"
+     ]
+    }
+   },
+   "steps": [
+    {
+     "op": "observe",
+     "observations": [
+      {
+       "key": "loans",
+       "text": "Loans page shows 5 open loans for member Rui",
+       "target": "Loans",
+       "entity": "Member Rui",
+       "attribute": "open loans",
+       "value": "5"
+      },
+      {
+       "key": "member",
+       "text": "Member Rui profile shows 4 open loans",
+       "target": "Members",
+       "entity": "Member Rui",
+       "attribute": "open loans",
+       "value": "4"
+      }
+     ],
+     "expect": [
+      {
+       "metric": "relation_hypothesis",
+       "present": "Rui",
+       "in": "title"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

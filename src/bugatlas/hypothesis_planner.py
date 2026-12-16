@@ -22,11 +22,13 @@ from .contextual import (
     STATE_KINDS,
     VALUE_KINDS,
     Divergence,
+    agreements,
     clip,
     facts,
     find_divergences,
 )
 from .domain_intelligence import (
+    SATISFIABLE,
     DomainMatch,
     Grounding,
     classify,
@@ -36,6 +38,7 @@ from .domain_intelligence import (
     observation_text,
     read_only_surface,
 )
+from .evidence_quality import assess, number, view
 from .heuristic_engine import HeuristicEngine
 from .hypothesis_models import (
     Applicability,
@@ -44,6 +47,7 @@ from .hypothesis_models import (
 )
 from .input_variation import VariationCase, VariationPlan, plan_variations
 from .invariants import InvariantCandidate, evaluate_invariants
+from .investigation_memory import fact_key as make_fact_key
 from .knowledge.models import Domain
 from .retrieval import Results
 from .sessions.observations import Observation, ObservationSnapshot, Relationship
@@ -120,6 +124,7 @@ class InvestigationCandidate(BaseModel):
     score: float = Field(ge=0, le=100)
     ranking_signals: tuple[str, ...]
     risk: Literal["low", "medium", "high", "critical"] | None = None
+    fact_key: str | None = None  # what this verifies, independent of wording and IDs
 
 
 class HypothesisPlan(BaseModel):
@@ -335,12 +340,14 @@ def _relationship_candidates(
                 ),
                 state=state,
                 objective=(
-                    f"Check whether {clip(labels[0], 45)} and {clip(labels[1], 45)} stay consistent ({kind_text})."
+                    _relation_title(cited, kind_text)
+                    or f"Check whether {clip(labels[0], 45)} and {clip(labels[1], 45)} stay consistent ({kind_text})."
                     if len(labels) > 1
                     else f"Explore whether the observed {kind_text} relationship remains consistent."
                 ),
                 observation_ids=ids,
                 relationship_ids=rel_ids,
+                fact_key=_relation_fact_key(cited),
                 deduplication_context=relationship.kind,
                 failure_mechanism=mechanism,
                 applicability_rationale=f"Grounded in relationship {relationship.id} and {len(cited)} cited observation(s)."
@@ -391,6 +398,32 @@ def _relationship_candidates(
     return result
 
 
+def _shared_entity(cited: tuple[Observation, ...]) -> str | None:
+    entities = {
+        item.observation.entity_id for item in cited if item.observation.entity_id
+    }
+    return next(iter(entities)) if len(entities) == 1 else None
+
+
+def _relation_title(cited: tuple[Observation, ...], kind_text: str) -> str | None:
+    """Name the entity and the surfaces, not the observation text, when one entity is cited."""
+    entity = _shared_entity(cited)
+    if entity is None:
+        return None
+    surfaces = sorted(
+        {item.observation.target for item in cited if item.observation.target}
+    )
+    where = " / ".join(clip(name, 24) for name in surfaces[:3])
+    return f"{clip(entity, 40)} across {where} ({kind_text})" if where else None
+
+
+def _relation_fact_key(cited: tuple[Observation, ...]) -> str | None:
+    """One recommendation per entity relation, whatever kinds or links reached it."""
+    if _shared_entity(cited) is None:
+        return None
+    return make_fact_key("relation", cited, by_view=False)
+
+
 _RESTATEMENTS = frozenset({"equivalent_operations", "view_consistency"})
 
 
@@ -410,6 +443,7 @@ def _divergence_candidates(
         "value": VALUE_KINDS,
         "criteria": CRITERIA_KINDS,
         "state": STATE_KINDS,
+        "reference": frozenset({"dependent_attribute"}),
     }
     superseded = frozenset(
         rel.id
@@ -428,7 +462,8 @@ def _divergence_candidate(
 ) -> InvestigationCandidate:
     cited = tuple(by_id[i] for i in item.observation_ids if i in by_id)
     targets = {record.observation.target for record in cited}
-    state: CandidateState = "ready" if item.observed else "conditional"
+    ready = item.observed and not item.needs
+    state: CandidateState = "ready" if ready else "conditional"
     provenance: Literal["observed_relationship", "exploratory"] = (
         "observed_relationship" if item.observed else "exploratory"
     )
@@ -439,16 +474,22 @@ def _divergence_candidate(
         source="relationship",
         target_id=next(iter(targets)) if len(targets) == 1 else None,
         state=state,
-        objective=item.objective,
+        objective=item.title or item.objective,
         observation_ids=item.observation_ids,
         relationship_ids=item.relationship_ids,
+        fact_key=make_fact_key(item.fact, cited),
         deduplication_context=item.family,
         failure_mechanism=item.mechanism,
         applicability_rationale=f"{item.rationale} {item.unknown}",
-        prerequisites=()
-        if item.observed
-        else (
-            "Confirm the cited observations before execution; some are not directly observed.",
+        prerequisites=(
+            *item.needs,
+            *(
+                ()
+                if item.observed
+                else (
+                    "Confirm the cited observations before execution; some are not directly observed.",
+                )
+            ),
         ),
         procedure=item.procedure,
         variations=plan_variations(
@@ -590,6 +631,8 @@ def _domain_candidates(
     matches: tuple[DomainMatch, ...],
     observations: tuple[Observation, ...],
     target_id: str | None,
+    relationships: tuple[Relationship, ...] = (),
+    covered: tuple[frozenset[str], ...] = (),
 ) -> list[InvestigationCandidate]:
     """Domain rules grounded in this target's own observations (never invented).
 
@@ -597,10 +640,21 @@ def _domain_candidates(
     the strongest few per domain (observed, higher risk, more matching words).
     """
     rank = {"critical": 0, "high": 1, "medium": 2, "low": 3}
+    satisfied = frozenset(
+        i
+        for item in agreements(observations, relationships)
+        for i in item.observation_ids
+    )
     ordered = sorted(
-        groundings(matches, observations),
+        (
+            g
+            for g in groundings(matches, observations, satisfied)
+            if g.status != "blocked"
+        ),
         key=lambda item: (
+            item.status != "ready",
             not item.observed,
+            item.domain.id == "universal",
             rank.get(item.rule.risk, 4),
             -len(item.signals),
             item.rule.id,
@@ -608,16 +662,76 @@ def _domain_candidates(
     )
     per_domain: dict[str, int] = {}
     result: list[InvestigationCandidate] = []
+    checked: set[tuple[str, tuple[str, ...]]] = set()
     for item in ordered:
         limit = 1 if item.domain.id == "universal" else DOMAIN_PER_DOMAIN
         if per_domain.get(item.domain.id, 0) >= limit or len(result) >= DOMAIN_TOTAL:
             continue
+        cited_ids = {record.id for record in item.records}
+        # A comparison a detected divergence already formulates is not repeated as
+        # a generic rule over the same readings.
+        if item.fact in SATISFIABLE and any(cited_ids <= ids for ids in covered):
+            continue
+        # One check per fact and entity, however many surfaces show the entity.
+        who = tuple(
+            sorted(
+                {
+                    str(record.observation.entity_id).casefold()
+                    for record in item.records
+                    if record.observation.entity_id
+                }
+            )
+        )
+        if who and (item.fact, who) in checked:
+            continue
         candidate = _domain_candidate(item, target_id)
         if candidate is None:
             continue
+        checked.add((item.fact, who))
         per_domain[item.domain.id] = per_domain.get(item.domain.id, 0) + 1
         result.append(candidate)
     return result
+
+
+def _one_per_fact(items: list[InvestigationCandidate]) -> list[InvestigationCandidate]:
+    """Keep the strongest candidate for each verified fact (same entities, surfaces and view).
+
+    Two candidates with different titles or rules that verify one fact are one
+    investigation; the executable, observed-relationship one is kept.
+    """
+
+    def strength(item: InvestigationCandidate) -> tuple[bool, bool, float]:
+        return item.state == "ready", item.source == "relationship", item.score
+
+    best: dict[str, InvestigationCandidate] = {}
+    for item in items:
+        if item.fact_key is not None and (
+            item.fact_key not in best or strength(item) > strength(best[item.fact_key])
+        ):
+            best[item.fact_key] = item
+    return [
+        item for item in items if item.fact_key is None or best[item.fact_key] is item
+    ]
+
+
+def _domain_title(item: Grounding) -> str:
+    """Rule handle plus the concrete subject: short, never the observation's text."""
+    rule = item.rule
+    first = item.records[0].observation
+    anchor = first.entity_id or first.subject
+    if len(anchor) > 36:
+        anchor = anchor[:35].rstrip() + "…"
+    if rule.short is None:
+        return rule.title
+    shown = f"{rule.short}: {anchor}"
+    if (
+        first.value is not None
+        and first.entity_id
+        and {"summary_value", "quantity"} & set(rule.requires)
+        and number(first.value) is not None
+    ):
+        shown += f" ({str(first.value)[:14]})"
+    return shown
 
 
 def _domain_candidate(
@@ -631,7 +745,11 @@ def _domain_candidate(
     """
     rule = item.rule
     cited = item.records
-    read_only = read_only_surface(cited)
+    read_only = read_only_surface(cited) or bool(
+        rule.operations
+        and not {slug(r.observation.operation or "") for r in cited}
+        & {slug(op) for op in rule.operations}
+    )
     steps = tuple(step for step in rule.procedure if not (read_only and mutates(step)))
     if not steps:
         return None
@@ -645,7 +763,7 @@ def _domain_candidate(
     )
     targets = {record.observation.target for record in cited}
     target = next(iter(targets)) if len(targets) == 1 else target_id
-    observed = item.observed
+    observed = item.observed and item.status == "ready"
     signals = ", ".join(item.signals[:4]) or "capability words"
     cases = tuple(
         VariationCase(
@@ -661,14 +779,16 @@ def _domain_candidate(
         source="domain",
         target_id=target,
         state="ready" if observed else "conditional",
-        objective=rule.title,
+        objective=_domain_title(item),
         observation_ids=tuple(sorted(record.id for record in cited)),
+        fact_key=make_fact_key(item.fact, cited, by_view=False),
         pattern_ids=(rule.id,),
         invariant_family=f"domain_{rule.kind}",
         deduplication_context=f"domain:{rule.id}",
         failure_mechanism=rule.mechanism,
         applicability_rationale=(
             f"{item.domain.label} / {item.capability.label} ({rule.id}, {rule.kind}); "
+            f"{rule.title} "
             f"observed words: {signals}. Observed: {facts(cited)}."
             + (
                 f" {item.elsewhere} more matching observation(s) on other surfaces."
@@ -678,7 +798,15 @@ def _domain_candidate(
         ),
         prerequisites=(guard,)
         if observed
-        else (guard, "Confirm the cited facts by observing them before execution."),
+        else (
+            *item.needs,
+            guard,
+            *(
+                ()
+                if item.status == "needs"
+                else ("Confirm the cited facts by observing them before execution.",)
+            ),
+        ),
         procedure=(
             f"Start from the observed facts: {facts(cited)}.",
             *steps,
@@ -932,13 +1060,31 @@ class HypothesisPlanner:
         )
         relationship_limit = min(MAX_RELATIONSHIPS_SCANNED, query.max_candidates)
         considered_relationships = relationships[:relationship_limit]
-        invariant_evaluation = evaluate_invariants(
-            observations, considered_relationships
+        # A reading a later capture replaced is not evidence: every generator below
+        # sees only the current readings, and relations follow the newest one.
+        current = assess(observations).current(observations)
+        current_ids = {item.id for item in current}
+        live_relationships = tuple(
+            item
+            for item in considered_relationships
+            if set(item.observation_ids) <= current_ids
         )
-        candidates = _relationship_candidates(observations, considered_relationships)
+        agreed = tuple(
+            frozenset(item.observation_ids)
+            for item in agreements(observations, considered_relationships)
+        )
+        invariant_evaluation = evaluate_invariants(current, live_relationships)
+        candidates = [
+            item
+            for item in _relationship_candidates(current, live_relationships)
+            # Readings that already agree owe no further check of the same pair.
+            if not any(set(item.observation_ids) <= ids for ids in agreed)
+        ]
         divergences, superseded, covered = _divergence_candidates(
             observations, considered_relationships
         )
+        covered = (*covered, *agreed)
+        divergence_ids = {item.id for item in divergences}
         # A contradiction replaces the generic candidate for the same relationship.
         candidates = [
             item for item in candidates if not set(item.relationship_ids) & superseded
@@ -955,7 +1101,13 @@ class HypothesisPlanner:
             )
         )
         candidates.extend(
-            _domain_candidates(domain_matches, observations, query.target_id or None)
+            _domain_candidates(
+                domain_matches,
+                observations,
+                query.target_id or None,
+                considered_relationships,
+                covered,
+            )
         )
         scope_omitted = []
         observation_candidates = []
@@ -1006,6 +1158,25 @@ class HypothesisPlanner:
             if failures:
                 scope_omitted.append((candidate.id, failures[0]))
                 continue
+            readings = {
+                view(item)
+                for item in observations
+                if item.id in candidate.observation_ids
+                and item.observation.value is not None
+            }
+            if len(readings) > 1 and candidate.id not in divergence_ids:
+                # Not comparable as written: say which views differ and ask for one view.
+                candidate = candidate.model_copy(
+                    update={
+                        "state": "conditional",
+                        "prerequisites": (
+                            "The cited readings were taken under different views ("
+                            + "; ".join(sorted(r or "no filter" for r in readings))[:90]
+                            + "); compare them only under the same filters, period or currency.",
+                            *candidate.prerequisites,
+                        ),
+                    }
+                )
             if uncertainty:
                 candidate = candidate.model_copy(
                     update={
@@ -1019,7 +1190,7 @@ class HypothesisPlanner:
                 scope_omitted.append((candidate.id, reason))
             else:
                 observation_candidates.append(candidate)
-        candidates = observation_candidates
+        candidates = _one_per_fact(observation_candidates)
         catalog_result = None
         diagnostics = {"authorization_exclusions"} if scope_omitted else set()
         if self.catalog:
@@ -1793,6 +1964,8 @@ def generate_session_hypotheses(
     for candidate in relationship_plan.candidates:
         if candidate.target_id is None and candidate.relationship_ids:
             by_id.setdefault(candidate.id, candidate)
+    # Per-target plans cannot see each other: collapse what verifies one fact.
+    by_id = {item.id: item for item in _one_per_fact(list(by_id.values()))}
     ranked = sorted(
         by_id.values(),
         key=lambda item: (
