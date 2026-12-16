@@ -1,0 +1,421 @@
+{
+ "note": "Reserved fixtures. Written once, not used to shape rules or the planner; run once on the base and once on the final head. Fictional; simulated.",
+ "scenarios": [
+  {
+   "id": "identity-roles-users",
+   "read_only": true,
+   "purpose": "Role member count on a role page vs the users list filtered by that role; one group listed under a different tenant filter is a legitimate difference.",
+   "start": {
+    "objective": "Role member count on a role page vs the users list filtered by that role; one group listed under a different t",
+    "environment": "Fictional sandbox",
+    "domains": [
+     "identity"
+    ],
+    "plan": [
+     {
+      "target": "Roles",
+      "component": "data_table",
+      "operations": [
+       "read"
+      ]
+     },
+     {
+      "target": "Users",
+      "component": "data_table",
+      "operations": [
+       "read",
+       "filter"
+      ]
+     }
+    ],
+    "exclude": {
+     "operations": [
+      "delete",
+      "create",
+      "update"
+     ]
+    }
+   },
+   "steps": [
+    {
+     "op": "observe",
+     "observations": [
+      {
+       "key": "r",
+       "text": "Role Auditor shows 5 members",
+       "target": "Roles",
+       "entity": "Role Auditor",
+       "attribute": "members",
+       "value": "5"
+      },
+      {
+       "key": "u",
+       "text": "Users list filtered by role Auditor shows 4 users",
+       "target": "Users",
+       "entity": "Role Auditor",
+       "attribute": "members",
+       "value": "4",
+       "basis": "filter role Auditor"
+      }
+     ],
+     "relations": [
+      {
+       "kind": "shared_data",
+       "between": [
+        "r",
+        "u"
+       ],
+       "source": "observed"
+      }
+     ],
+     "expect": [
+      {
+       "metric": "relation_hypothesis",
+       "present": "Role Auditor",
+       "in": "title"
+      },
+      {
+       "metric": "requirement_not_invented",
+       "absent": "(must|should|always) (equal|match)",
+       "in": "title"
+      }
+     ]
+    },
+    {
+     "op": "observe",
+     "observations": [
+      {
+       "key": "u2",
+       "text": "Users list for tenant Beta filtered by role Auditor shows 1 user",
+       "target": "Users",
+       "entity": "Role Auditor",
+       "attribute": "members",
+       "value": "1",
+       "basis": "filter role Auditor, tenant Beta"
+      }
+     ],
+     "expect": [
+      {
+       "metric": "legit_difference_not_asserted",
+       "absent": "1 vs 5|5 vs 1|differ.*\\b1\\b",
+       "in": "title"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "saas-tenant-plan-seats",
+   "read_only": true,
+   "purpose": "Plan seats on the billing page vs the member count on the workspace page of one tenant; a second tenant is a different entity.",
+   "start": {
+    "objective": "Plan seats on the billing page vs the member count on the workspace page of one tenant; a second tenant is a d",
+    "environment": "Fictional sandbox",
+    "domains": [
+     "multi-tenant SaaS"
+    ],
+    "plan": [
+     {
+      "target": "Billing",
+      "component": "data_table",
+      "operations": [
+       "read"
+      ]
+     },
+     {
+      "target": "Workspace members",
+      "component": "data_table",
+      "operations": [
+       "read",
+       "filter"
+      ]
+     }
+    ],
+    "exclude": {
+     "operations": [
+      "delete",
+      "create",
+      "update"
+     ]
+    }
+   },
+   "steps": [
+    {
+     "op": "observe",
+     "observations": [
+      {
+       "key": "b",
+       "text": "Tenant Acme billing shows 10 seats used",
+       "target": "Billing",
+       "entity": "Tenant Acme",
+       "attribute": "seats used",
+       "value": "10"
+      },
+      {
+       "key": "w",
+       "text": "Tenant Acme workspace lists 9 members",
+       "target": "Workspace members",
+       "entity": "Tenant Acme",
+       "attribute": "seats used",
+       "value": "9",
+       "basis": "no filter"
+      },
+      {
+       "key": "o",
+       "text": "Tenant Orbit workspace lists 3 members",
+       "target": "Workspace members",
+       "entity": "Tenant Orbit",
+       "attribute": "seats used",
+       "value": "3",
+       "basis": "no filter"
+      }
+     ],
+     "relations": [
+      {
+       "kind": "shared_data",
+       "between": [
+        "b",
+        "w"
+       ],
+       "source": "observed"
+      }
+     ],
+     "expect": [
+      {
+       "metric": "relation_hypothesis",
+       "present": "Tenant Acme",
+       "in": "title"
+      },
+      {
+       "metric": "cross_surface_single_candidate",
+       "absent": "Tenant Orbit.*Tenant Acme|Tenant Acme.*Tenant Orbit",
+       "in": "title"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "financial-statement-period",
+   "read_only": true,
+   "purpose": "Statement balance with the same period on two views agrees; a differing period is a legitimate difference.",
+   "start": {
+    "objective": "Statement balance with the same period on two views agrees; a differing period is a legitimate difference.",
+    "environment": "Fictional sandbox",
+    "domains": [
+     "financial"
+    ],
+    "plan": [
+     {
+      "target": "Statements",
+      "component": "data_table",
+      "operations": [
+       "read"
+      ]
+     },
+     {
+      "target": "Ledger",
+      "component": "data_table",
+      "operations": [
+       "read",
+       "filter"
+      ]
+     }
+    ],
+    "exclude": {
+     "operations": [
+      "delete",
+      "create",
+      "update"
+     ]
+    }
+   },
+   "steps": [
+    {
+     "op": "observe",
+     "observations": [
+      {
+       "key": "s",
+       "text": "Statement for Account 90 shows closing balance 1200.00",
+       "target": "Statements",
+       "entity": "Account 90",
+       "attribute": "closing balance",
+       "value": "1200.00",
+       "basis": "period 2026-03"
+      },
+      {
+       "key": "l",
+       "text": "Ledger for Account 90 shows closing balance 1200.00",
+       "target": "Ledger",
+       "entity": "Account 90",
+       "attribute": "closing balance",
+       "value": "1200.00",
+       "basis": "period 2026-03"
+      },
+      {
+       "key": "l2",
+       "text": "Ledger for Account 90 shows closing balance 1350.00",
+       "target": "Ledger",
+       "entity": "Account 90",
+       "attribute": "closing balance",
+       "value": "1350.00",
+       "basis": "period 2026-04"
+      }
+     ],
+     "relations": [
+      {
+       "kind": "shared_data",
+       "between": [
+        "s",
+        "l"
+       ],
+       "source": "observed"
+      }
+     ],
+     "expect": [
+      {
+       "metric": "legit_difference_not_asserted",
+       "absent": "1350|differ|disagree|diverg",
+       "in": "title",
+       "ready": true
+      },
+      {
+       "metric": "satisfied_fact_repeated",
+       "absent": "closing balance.*Account 90.*1200",
+       "ready": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "netadmin-empty-no-precedence",
+   "read_only": true,
+   "purpose": "Empty address list and a reference registry with no ordering: no multi-record check, no precedence rule, no inherited policy properties.",
+   "start": {
+    "objective": "Empty address list and a reference registry with no ordering: no multi-record check, no precedence rule, no in",
+    "environment": "Fictional sandbox",
+    "domains": [
+     "network administration"
+    ],
+    "plan": [
+     {
+      "target": "Address lists",
+      "component": "data_table",
+      "operations": [
+       "read"
+      ]
+     },
+     {
+      "target": "Interfaces",
+      "component": "data_table",
+      "operations": [
+       "read"
+      ]
+     }
+    ],
+    "exclude": {
+     "operations": [
+      "delete",
+      "create",
+      "update"
+     ]
+    }
+   },
+   "steps": [
+    {
+     "op": "observe",
+     "observations": [
+      {
+       "key": "a",
+       "text": "Address list Guests shows 0 entries after the load completed",
+       "target": "Address lists",
+       "entity": "List Guests",
+       "attribute": "entries",
+       "value": "0",
+       "state": "empty",
+       "basis": "load completed"
+      },
+      {
+       "key": "i",
+       "text": "Interface list shows 4 interfaces with no ordering control",
+       "target": "Interfaces",
+       "entity": "Interfaces",
+       "attribute": "interfaces",
+       "value": "4"
+      }
+     ],
+     "expect": [
+      {
+       "metric": "inapplicable_ready",
+       "absent": "\\[(Address lists)\\].*(shadowed|earlier rule|ordering|sorting)",
+       "ready": true
+      },
+      {
+       "metric": "inapplicable_ready",
+       "absent": "\\[(Address lists)\\].*(multiple records|each row|every row)",
+       "ready": true
+      },
+      {
+       "metric": "read_only_instructions",
+       "absent": "(?i)\\b(create|delete|reorder)\\b",
+       "in": "title"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "insufficient-single-reading",
+   "read_only": true,
+   "purpose": "One reading only: no relation hypothesis is invented and no suspicion is ready.",
+   "start": {
+    "objective": "One reading only: no relation hypothesis is invented and no suspicion is ready.",
+    "environment": "Fictional sandbox",
+    "domains": [
+     "unknown"
+    ],
+    "plan": [
+     {
+      "target": "Dashboard",
+      "component": "panel",
+      "operations": [
+       "read"
+      ]
+     }
+    ],
+    "exclude": {
+     "operations": [
+      "delete",
+      "create",
+      "update"
+     ]
+    }
+   },
+   "steps": [
+    {
+     "op": "observe",
+     "observations": [
+      {
+       "key": "d",
+       "text": "Dashboard shows 7 open alerts",
+       "target": "Dashboard",
+       "component": "panel",
+       "entity": "Alerts",
+       "attribute": "open alerts",
+       "value": "7"
+      }
+     ],
+     "expect": [
+      {
+       "metric": "insufficient_evidence_not_ready_suspicion",
+       "absent": "(?i)suspect|defect|mismatch|differ",
+       "in": "title",
+       "ready": true
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,92 @@
+id: inventory
+label: Inventory, assets and licences
+schema_version: "1.0"
+knowledge_version: 1.0.0
+status: active
+review_status: needs_human_review
+purpose: Track what the organization holds (assets, stock, licences) and who or what uses it, so availability and assignments match reality.
+signals: [asset, assets, licence, license, seat, seats, stock, warehouse, sku, supplier, serial number, purchase order, inventory, ativo, ativos, licenca, estoque, fornecedor, inventario]
+aliases: [asset_management, procurement, licensing, itam, ativos, inventario]
+related: []
+includes: []
+capabilities:
+  - id: licence_seats
+    label: Licence seats and linked assets
+    value: Seats reported as used or free follow from the assets or users actually linked, under a consumption rule the product states.
+    signals: [licence, license, seat, seats, free, used, linked, assigned, entitlement, licenca, assento, assentos, livre, vinculado]
+    discover:
+      - Does one linked asset or user consume exactly one seat, or can it consume several or none?
+      - Are reclaimed, retired or inactive assets counted?
+    rules:
+      - id: INV-001
+        kind: invariant
+        title: A licence's used and free seats may not follow from the assets linked to it.
+        mechanism: Seat counters are maintained separately from the link records, or count a different set (inactive, retired, duplicated assets).
+        procedure:
+          - Record the licence's total, used and free seats as displayed.
+          - Count the assets linked to the licence in the listing that shows them, including inactive ones if the view offers them.
+          - Record the consumption rule the application documents (seats per asset or user) before comparing.
+        oracle: Only if a consumption rule is stated, used seats equal the consumption of the linked items under that rule; otherwise the open question is the finding.
+        unknown: Requirement unknown whether each linked asset consumes exactly one seat.
+        risk: high
+        affinity: read
+        short: Seats vs linked assets
+        fact: seat_consumption
+        entities: [licence, asset, seat]
+        requires: [quantity, reference]
+        unless: [empty_collection]
+        blocked_when: [The seat consumption rule is neither documented nor observable on the application.]
+        variations: [retired asset still linked, asset linked twice, licence with unlimited seats]
+  - id: asset_status
+    label: Asset status and availability
+    value: An asset's status, holder and availability agree on every screen that shows them.
+    signals: [asset, status, available, assigned, holder, checked out, retired, in stock, disponivel, atribuido, responsavel, aposentado]
+    states: [in_stock, assigned, in_repair, retired]
+    discover:
+      - Which statuses count as available, and who can change an asset's status?
+      - Does the holder's own page list the assets assigned to them?
+    rules:
+      - id: INV-002
+        kind: state
+        title: An asset's holder or availability may differ between the asset page, the holder's page and the availability list.
+        mechanism: Assignment is stored on the asset and derived on the holder's page, and one side lags or filters by status.
+        procedure:
+          - Record the holder and status shown on the asset's page.
+          - Open the holder's page and record whether the asset is listed there and with which status.
+          - Check whether the asset appears in the availability or in-stock list.
+        oracle: The asset is listed for its holder and absent from availability lists, or the views state why they differ.
+        unknown: Requirement unknown whether retired or in-repair assets stay on the holder's page.
+        risk: medium
+        affinity: read
+        short: Asset holder across pages
+        fact: assignment_consistency
+        entities: [asset, holder]
+        requires: [reference]
+        unless: [empty_collection]
+        variations: [asset returned but not unassigned, asset reassigned, retired asset]
+  - id: stock_levels
+    label: Stock levels and movements
+    value: A stock level equals the movements recorded for it under a stated period and location.
+    signals: [stock, quantity, on hand, movement, movements, receipt, issue, adjustment, warehouse, location, sku, estoque, quantidade, movimento, saldo]
+    discover:
+      - Which movement types change the on-hand quantity?
+      - Is stock tracked per location or only in total?
+    rules:
+      - id: INV-003
+        kind: invariant
+        title: An on-hand quantity may not equal the movements listed for the same item, location and period.
+        mechanism: The quantity is cached or updated by a different path from the movement list (adjustments, transfers, cancelled receipts).
+        procedure:
+          - Record the on-hand quantity with its location and date as displayed.
+          - Sum the listed movements for the same item and location up to that date, across every page.
+          - Record the movement types the listing includes before comparing.
+        oracle: The on-hand quantity equals the signed sum of the listed movements under the same item, location and date, or the application states what it excludes.
+        unknown: Requirement unknown whether adjustments and transfers appear in the movement list.
+        risk: high
+        affinity: read
+        short: Stock vs movements
+        fact: sum_vs_items
+        entities: [item, location, movement]
+        requires: [quantity]
+        unless: [empty_collection]
+        variations: [movement between locations, cancelled receipt, adjustment without a reason]

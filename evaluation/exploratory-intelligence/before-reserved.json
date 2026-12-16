@@ -1,0 +1,373 @@
+{
+ "checkout": "/tmp/claude-0/s/183601371491/scratchpad/base",
+ "sets": [
+  "reserved"
+ ],
+ "tool_schema_bytes": 7233,
+ "summary": {
+  "relation_hypothesis": {
+   "ok": 2,
+   "total": 2
+  },
+  "requirement_not_invented": {
+   "ok": 1,
+   "total": 1
+  },
+  "no_duplicate_titles": {
+   "ok": 2,
+   "total": 6
+  },
+  "read_only_instructions": {
+   "ok": 7,
+   "total": 7
+  },
+  "legit_difference_not_asserted": {
+   "ok": 2,
+   "total": 2
+  },
+  "cross_surface_single_candidate": {
+   "ok": 1,
+   "total": 1
+  },
+  "satisfied_fact_repeated": {
+   "ok": 0,
+   "total": 1
+  },
+  "inapplicable_ready": {
+   "ok": 2,
+   "total": 2
+  },
+  "insufficient_evidence_not_ready_suspicion": {
+   "ok": 1,
+   "total": 1
+  }
+ },
+ "totals": {
+  "calls": 11,
+  "rejected": 0,
+  "response_bytes": 12545
+ },
+ "scenarios": [
+  {
+   "id": "identity-roles-users",
+   "set": "reserved",
+   "checks": [
+    {
+     "step": 0,
+     "metric": "relation_hypothesis",
+     "ok": true,
+     "detail": "Role Auditor"
+    },
+    {
+     "step": 0,
+     "metric": "requirement_not_invented",
+     "ok": true,
+     "detail": "(must|should|always) (equal|match)"
+    },
+    {
+     "step": 0,
+     "metric": "no_duplicate_titles",
+     "ok": false,
+     "detail": ""
+    },
+    {
+     "step": 0,
+     "metric": "read_only_instructions",
+     "ok": true,
+     "detail": ""
+    },
+    {
+     "step": 1,
+     "metric": "legit_difference_not_asserted",
+     "ok": true,
+     "detail": "1 vs 5|5 vs 1|differ.*\\b1\\b"
+    },
+    {
+     "step": 1,
+     "metric": "no_duplicate_titles",
+     "ok": false,
+     "detail": ""
+    },
+    {
+     "step": 1,
+     "metric": "read_only_instructions",
+     "ok": true,
+     "detail": ""
+    }
+   ],
+   "snapshots": [
+    {
+     "step": 0,
+     "op": "observe",
+     "titles": [
+      "Investigate why Role Auditor shows 5 members and Users list filtered by role Auditor shows 4… show…",
+      "A counter, total or report may disagree with the items it summarizes under the same filters.",
+      "A role that cannot see an action in the interface may still perform it through another path (direct…",
+      "A role that cannot see an action in the interface may still perform it through another path (direct…"
+     ],
+     "ready": 4
+    },
+    {
+     "step": 1,
+     "op": "observe",
+     "titles": [
+      "Investigate why Role Auditor shows 5 members and Users list filtered by role Auditor shows 4… show…",
+      "A counter, total or report may disagree with the items it summarizes under the same filters.",
+      "A role that cannot see an action in the interface may still perform it through another path (direct…",
+      "A role that cannot see an action in the interface may still perform it through another path (direct…"
+     ],
+     "ready": 4
+    }
+   ],
+   "agent": {
+    "calls": 3,
+    "rejected": 0,
+    "response_bytes": 4478,
+    "calls_to_first_outcome": null,
+    "keys_dropped": [
+     "attribute",
+     "basis",
+     "entity"
+    ]
+   },
+   "contexts": 1,
+   "provenance": {
+    "observed_results": 0,
+    "simulated_results": 0,
+    "inferred_candidates": 0
+   }
+  },
+  {
+   "id": "saas-tenant-plan-seats",
+   "set": "reserved",
+   "checks": [
+    {
+     "step": 0,
+     "metric": "relation_hypothesis",
+     "ok": true,
+     "detail": "Tenant Acme"
+    },
+    {
+     "step": 0,
+     "metric": "cross_surface_single_candidate",
+     "ok": true,
+     "detail": "Tenant Orbit.*Tenant Acme|Tenant Acme.*Tenant Orbit"
+    },
+    {
+     "step": 0,
+     "metric": "no_duplicate_titles",
+     "ok": true,
+     "detail": ""
+    },
+    {
+     "step": 0,
+     "metric": "read_only_instructions",
+     "ok": true,
+     "detail": ""
+    }
+   ],
+   "snapshots": [
+    {
+     "step": 0,
+     "op": "observe",
+     "titles": [
+      "Investigate why Tenant Acme billing shows 10 seats used and Tenant Acme workspace lists 9 members show…",
+      "A counter, total or report may disagree with the items it summarizes under the same filters."
+     ],
+     "ready": 2
+    }
+   ],
+   "agent": {
+    "calls": 2,
+    "rejected": 0,
+    "response_bytes": 1929,
+    "calls_to_first_outcome": null,
+    "keys_dropped": [
+     "attribute",
+     "basis",
+     "entity"
+    ]
+   },
+   "contexts": 1,
+   "provenance": {
+    "observed_results": 0,
+    "simulated_results": 0,
+    "inferred_candidates": 0
+   }
+  },
+  {
+   "id": "financial-statement-period",
+   "set": "reserved",
+   "checks": [
+    {
+     "step": 0,
+     "metric": "legit_difference_not_asserted",
+     "ok": true,
+     "detail": "1350|differ|disagree|diverg"
+    },
+    {
+     "step": 0,
+     "metric": "satisfied_fact_repeated",
+     "ok": false,
+     "detail": "closing balance.*Account 90.*1200"
+    },
+    {
+     "step": 0,
+     "metric": "no_duplicate_titles",
+     "ok": false,
+     "detail": ""
+    },
+    {
+     "step": 0,
+     "metric": "read_only_instructions",
+     "ok": true,
+     "detail": ""
+    }
+   ],
+   "snapshots": [
+    {
+     "step": 0,
+     "op": "observe",
+     "titles": [
+      "Check whether Ledger for Account 90 shows closing balance… and Statement for Account 90 shows closing…",
+      "A balance may not equal the sum of the movements listed for it (after a reversal, adjustment or…",
+      "A balance may not equal the sum of the movements listed for it (after a reversal, adjustment or…",
+      "Check whether Ledger for Account 90 shows closing balance… and Ledger for Account 90 shows closing…"
+     ],
+     "ready": 3
+    }
+   ],
+   "agent": {
+    "calls": 2,
+    "rejected": 0,
+    "response_bytes": 2836,
+    "calls_to_first_outcome": null,
+    "keys_dropped": [
+     "attribute",
+     "basis",
+     "entity"
+    ]
+   },
+   "contexts": 1,
+   "provenance": {
+    "observed_results": 0,
+    "simulated_results": 0,
+    "inferred_candidates": 0
+   }
+  },
+  {
+   "id": "netadmin-empty-no-precedence",
+   "set": "reserved",
+   "checks": [
+    {
+     "step": 0,
+     "metric": "inapplicable_ready",
+     "ok": true,
+     "detail": "\\[(Address lists)\\].*(shadowed|earlier rule|ordering|sorting"
+    },
+    {
+     "step": 0,
+     "metric": "inapplicable_ready",
+     "ok": true,
+     "detail": "\\[(Address lists)\\].*(multiple records|each row|every row)"
+    },
+    {
+     "step": 0,
+     "metric": "read_only_instructions",
+     "ok": true,
+     "detail": "(?i)\\b(create|delete|reorder)\\b"
+    },
+    {
+     "step": 0,
+     "metric": "no_duplicate_titles",
+     "ok": false,
+     "detail": ""
+    },
+    {
+     "step": 0,
+     "metric": "read_only_instructions",
+     "ok": true,
+     "detail": ""
+    }
+   ],
+   "snapshots": [
+    {
+     "step": 0,
+     "op": "observe",
+     "titles": [
+      "A counter, total or report may disagree with the items it summarizes under the same filters.",
+      "A counter, total or report may disagree with the items it summarizes under the same filters."
+     ],
+     "ready": 2
+    }
+   ],
+   "agent": {
+    "calls": 2,
+    "rejected": 0,
+    "response_bytes": 1847,
+    "calls_to_first_outcome": null,
+    "keys_dropped": [
+     "attribute",
+     "basis",
+     "entity"
+    ]
+   },
+   "contexts": 1,
+   "provenance": {
+    "observed_results": 0,
+    "simulated_results": 0,
+    "inferred_candidates": 0
+   }
+  },
+  {
+   "id": "insufficient-single-reading",
+   "set": "reserved",
+   "checks": [
+    {
+     "step": 0,
+     "metric": "insufficient_evidence_not_ready_suspicion",
+     "ok": true,
+     "detail": "(?i)suspect|defect|mismatch|differ"
+    },
+    {
+     "step": 0,
+     "metric": "no_duplicate_titles",
+     "ok": true,
+     "detail": ""
+    },
+    {
+     "step": 0,
+     "metric": "read_only_instructions",
+     "ok": true,
+     "detail": ""
+    }
+   ],
+   "snapshots": [
+    {
+     "step": 0,
+     "op": "observe",
+     "titles": [
+      "A counter, total or report may disagree with the items it summarizes under the same filters."
+     ],
+     "ready": 1
+    }
+   ],
+   "agent": {
+    "calls": 2,
+    "rejected": 0,
+    "response_bytes": 1455,
+    "calls_to_first_outcome": null,
+    "keys_dropped": [
+     "attribute",
+     "entity"
+    ]
+   },
+   "contexts": 1,
+   "provenance": {
+    "observed_results": 0,
+    "simulated_results": 0,
+    "inferred_candidates": 0
+   }
+  }
+ ]
+}

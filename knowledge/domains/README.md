@@ -3,3 +3,38 @@
 The optional `applicability.domains` list describes contexts with a useful example or especially relevant business rule. Omit it for general guidance. A domain annotation by itself is insufficient to establish applicability. Use the record's criteria and the application's contract.
 
 Register new terms in the [controlled vocabulary](../taxonomy/vocabulary.yaml) using the [taxonomy process](../taxonomy/README.md). Keep rules about a named product, customer, employer or proprietary system out of the source catalog.
+
+## Adding or changing a domain (TASK-069)
+
+Domains are composable: one application is usually several (Jira is `project_management`
++ `issue_tracking` + `workflow_automation` + `saas`). A domain may list `includes: [other_id]`
+to share that domain's rules instead of copying them; the id must exist and not be itself.
+Rules are shared, never duplicated across files, and no file may be empty.
+
+Each rule needs the fields below. Missing intent or oracle makes the rule invalid.
+
+| Field | Purpose |
+| --- | --- |
+| `kind`, `title`, `mechanism`, `oracle`, `unknown` | What may fail, how to tell, and what stays an open question when no requirement is known. |
+| `procedure`, `variations` | Read-only-safe steps first. Steps that change data are dropped on a read-only surface. |
+| `short` | A short handle used in candidate titles ("Permission parity"), never the observation text. |
+| `fact` | The verified fact. Rules that verify the same fact share it so one check is recommended once (`count_vs_items`, `value_across_surfaces` form one class). |
+| `entities` | Entity types the rule is about (role, order, sprint). |
+| `requires` | Traits the surface must show: `ordering`, `summary_value`, `multiple_records`, `reference`, `state_values`, `quantity`, `identity`. A precedence rule needs `ordering`. |
+| `unless` | Blockers that make the rule not applicable now: `empty_collection`, `unsettled_read`. |
+| `operations`, `blocked_when` | Operations it needs, and the situations in which it stays blocked. |
+| `safety` | Limits. Never instruct to bypass a security control. |
+
+A rule that is not executable now is not offered as ready: it becomes conditional with the
+missing condition stated (needs observation, out of scope, no entity, blocked, already satisfied).
+
+Validate after every change:
+
+```bash
+cp knowledge/domains/*.yaml src/bugatlas/resources/knowledge/domains/
+.venv/bin/python scripts/validate-package-resources.py
+.venv/bin/pytest tests/unit/test_domain_intelligence.py tests/unit/test_product_recovery.py
+```
+
+Then add a fictional scenario for the new domain to `evaluation/exploratory-intelligence`
+and keep a reserved case you did not use while writing the rule.

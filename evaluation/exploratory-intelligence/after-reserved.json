@@ -1,0 +1,351 @@
+{
+ "checkout": ".",
+ "sets": [
+  "reserved"
+ ],
+ "tool_schema_bytes": 7352,
+ "summary": {
+  "relation_hypothesis": {
+   "ok": 2,
+   "total": 2
+  },
+  "requirement_not_invented": {
+   "ok": 1,
+   "total": 1
+  },
+  "no_duplicate_titles": {
+   "ok": 6,
+   "total": 6
+  },
+  "read_only_instructions": {
+   "ok": 7,
+   "total": 7
+  },
+  "legit_difference_not_asserted": {
+   "ok": 2,
+   "total": 2
+  },
+  "cross_surface_single_candidate": {
+   "ok": 1,
+   "total": 1
+  },
+  "satisfied_fact_repeated": {
+   "ok": 1,
+   "total": 1
+  },
+  "inapplicable_ready": {
+   "ok": 2,
+   "total": 2
+  },
+  "insufficient_evidence_not_ready_suspicion": {
+   "ok": 1,
+   "total": 1
+  }
+ },
+ "totals": {
+  "calls": 11,
+  "rejected": 0,
+  "response_bytes": 11285
+ },
+ "scenarios": [
+  {
+   "id": "identity-roles-users",
+   "set": "reserved",
+   "checks": [
+    {
+     "step": 0,
+     "metric": "relation_hypothesis",
+     "ok": true,
+     "detail": "Role Auditor"
+    },
+    {
+     "step": 0,
+     "metric": "requirement_not_invented",
+     "ok": true,
+     "detail": "(must|should|always) (equal|match)"
+    },
+    {
+     "step": 0,
+     "metric": "no_duplicate_titles",
+     "ok": true,
+     "detail": ""
+    },
+    {
+     "step": 0,
+     "metric": "read_only_instructions",
+     "ok": true,
+     "detail": ""
+    },
+    {
+     "step": 1,
+     "metric": "legit_difference_not_asserted",
+     "ok": true,
+     "detail": "1 vs 5|5 vs 1|differ.*\\b1\\b"
+    },
+    {
+     "step": 1,
+     "metric": "no_duplicate_titles",
+     "ok": true,
+     "detail": ""
+    },
+    {
+     "step": 1,
+     "metric": "read_only_instructions",
+     "ok": true,
+     "detail": ""
+    }
+   ],
+   "snapshots": [
+    {
+     "step": 0,
+     "op": "observe",
+     "titles": [
+      "Summary vs items: Role Auditor (4)",
+      "Role Auditor across target_66cf5513b374 / target_7dfb4cf67742 (shared data)",
+      "Permission parity: Role Auditor"
+     ],
+     "ready": 2
+    },
+    {
+     "step": 1,
+     "op": "observe",
+     "titles": [
+      "Role Auditor across target_66cf5513b374 / target_7dfb4cf67742 (shared data)",
+      "Permission parity: Role Auditor",
+      "Summary vs items: Role Auditor (1)"
+     ],
+     "ready": 1
+    }
+   ],
+   "agent": {
+    "calls": 3,
+    "rejected": 0,
+    "response_bytes": 3830,
+    "calls_to_first_outcome": null,
+    "keys_dropped": []
+   },
+   "contexts": 1,
+   "provenance": {
+    "observed_results": 0,
+    "simulated_results": 0,
+    "inferred_candidates": 0
+   }
+  },
+  {
+   "id": "saas-tenant-plan-seats",
+   "set": "reserved",
+   "checks": [
+    {
+     "step": 0,
+     "metric": "relation_hypothesis",
+     "ok": true,
+     "detail": "Tenant Acme"
+    },
+    {
+     "step": 0,
+     "metric": "cross_surface_single_candidate",
+     "ok": true,
+     "detail": "Tenant Orbit.*Tenant Acme|Tenant Acme.*Tenant Orbit"
+    },
+    {
+     "step": 0,
+     "metric": "no_duplicate_titles",
+     "ok": true,
+     "detail": ""
+    },
+    {
+     "step": 0,
+     "metric": "read_only_instructions",
+     "ok": true,
+     "detail": ""
+    }
+   ],
+   "snapshots": [
+    {
+     "step": 0,
+     "op": "observe",
+     "titles": [
+      "Tenant Acme: seats used 10 vs 9",
+      "Count scope per tenant: Tenant Acme (10)",
+      "Count scope per tenant: Tenant Orbit (3)",
+      "Summary vs items: Tenant Orbit (3)",
+      "Plan usage vs consumers: Tenant Acme (10)"
+     ],
+     "ready": 5
+    }
+   ],
+   "agent": {
+    "calls": 2,
+    "rejected": 0,
+    "response_bytes": 3102,
+    "calls_to_first_outcome": null,
+    "keys_dropped": []
+   },
+   "contexts": 1,
+   "provenance": {
+    "observed_results": 0,
+    "simulated_results": 0,
+    "inferred_candidates": 0
+   }
+  },
+  {
+   "id": "financial-statement-period",
+   "set": "reserved",
+   "checks": [
+    {
+     "step": 0,
+     "metric": "legit_difference_not_asserted",
+     "ok": true,
+     "detail": "1350|differ|disagree|diverg"
+    },
+    {
+     "step": 0,
+     "metric": "satisfied_fact_repeated",
+     "ok": true,
+     "detail": "closing balance.*Account 90.*1200"
+    },
+    {
+     "step": 0,
+     "metric": "no_duplicate_titles",
+     "ok": true,
+     "detail": ""
+    },
+    {
+     "step": 0,
+     "metric": "read_only_instructions",
+     "ok": true,
+     "detail": ""
+    }
+   ],
+   "snapshots": [
+    {
+     "step": 0,
+     "op": "observe",
+     "titles": [
+      "Balance vs movements: Account 90 (1200.00)"
+     ],
+     "ready": 1
+    }
+   ],
+   "agent": {
+    "calls": 2,
+    "rejected": 0,
+    "response_bytes": 1558,
+    "calls_to_first_outcome": null,
+    "keys_dropped": []
+   },
+   "contexts": 1,
+   "provenance": {
+    "observed_results": 0,
+    "simulated_results": 0,
+    "inferred_candidates": 0
+   }
+  },
+  {
+   "id": "netadmin-empty-no-precedence",
+   "set": "reserved",
+   "checks": [
+    {
+     "step": 0,
+     "metric": "inapplicable_ready",
+     "ok": true,
+     "detail": "\\[(Address lists)\\].*(shadowed|earlier rule|ordering|sorting"
+    },
+    {
+     "step": 0,
+     "metric": "inapplicable_ready",
+     "ok": true,
+     "detail": "\\[(Address lists)\\].*(multiple records|each row|every row)"
+    },
+    {
+     "step": 0,
+     "metric": "read_only_instructions",
+     "ok": true,
+     "detail": "(?i)\\b(create|delete|reorder)\\b"
+    },
+    {
+     "step": 0,
+     "metric": "no_duplicate_titles",
+     "ok": true,
+     "detail": ""
+    },
+    {
+     "step": 0,
+     "metric": "read_only_instructions",
+     "ok": true,
+     "detail": ""
+    }
+   ],
+   "snapshots": [
+    {
+     "step": 0,
+     "op": "observe",
+     "titles": [
+      "Summary vs items: Interfaces (4)"
+     ],
+     "ready": 1
+    }
+   ],
+   "agent": {
+    "calls": 2,
+    "rejected": 0,
+    "response_bytes": 1404,
+    "calls_to_first_outcome": null,
+    "keys_dropped": []
+   },
+   "contexts": 1,
+   "provenance": {
+    "observed_results": 0,
+    "simulated_results": 0,
+    "inferred_candidates": 0
+   }
+  },
+  {
+   "id": "insufficient-single-reading",
+   "set": "reserved",
+   "checks": [
+    {
+     "step": 0,
+     "metric": "insufficient_evidence_not_ready_suspicion",
+     "ok": true,
+     "detail": "(?i)suspect|defect|mismatch|differ"
+    },
+    {
+     "step": 0,
+     "metric": "no_duplicate_titles",
+     "ok": true,
+     "detail": ""
+    },
+    {
+     "step": 0,
+     "metric": "read_only_instructions",
+     "ok": true,
+     "detail": ""
+    }
+   ],
+   "snapshots": [
+    {
+     "step": 0,
+     "op": "observe",
+     "titles": [
+      "Summary vs items: Alerts (7)"
+     ],
+     "ready": 1
+    }
+   ],
+   "agent": {
+    "calls": 2,
+    "rejected": 0,
+    "response_bytes": 1391,
+    "calls_to_first_outcome": null,
+    "keys_dropped": []
+   },
+   "contexts": 1,
+   "provenance": {
+    "observed_results": 0,
+    "simulated_results": 0,
+    "inferred_candidates": 0
+   }
+  }
+ ]
+}

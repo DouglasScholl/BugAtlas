@@ -36,6 +36,11 @@ ScalarText = Annotated[
     ),
 ]
 Scalar = ScalarText | int | float | bool | None
+# Description of the link the service infers when one entity ID names records on
+# several views (the agent supplied that identity; only the link is inferred).
+ENTITY_LINK_DESCRIPTION = (
+    "The same structured entity identifier was reported in multiple views."
+)
 RelationshipKind = Literal[
     "shared_data",
     "parent_child",
@@ -134,6 +139,10 @@ class ObservationDraft(Record):
     attribute: Label | None = None
     operation: Label | None = None
     state: Label | None = None
+    basis: Label | None = Field(
+        default=None,
+        description="Filters, period, page, currency or load state in force for this reading.",
+    )
     value: Scalar = None
     provenance: Provenance = "observed"
     confidence: Literal["low", "medium", "high"] | None = None
@@ -221,6 +230,10 @@ def stable_id(prefix: str, value: object) -> str:
 
 def observation_fingerprint(observation: ObservationDraft) -> str:
     data = observation.model_dump(mode="json", exclude={"key", "evidence"})
+    if data.get("basis") is None:
+        # Absent basis keeps the fingerprint (and therefore the observation ID)
+        # that records saved before the field existed already carry.
+        data.pop("basis", None)
     return hashlib.sha256(
         json.dumps(
             data, sort_keys=True, ensure_ascii=False, separators=(",", ":")

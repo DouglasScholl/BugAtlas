@@ -29,6 +29,9 @@ capabilities:
         unknown: Requirement unknown whether overlaps are allowed on separate routing domains (VRFs).
         risk: high
         affinity: change
+        short: Address overlap
+        fact: address_validity
+        entities: [interface, subnet]
         variations: [/31 and /32 prefixes, IPv6 compressed notation, network and broadcast addresses]
         safety: [Fictional fixtures or local simulated devices only; never change a real device.]
   - id: dependencies
@@ -51,6 +54,10 @@ capabilities:
         unknown: Requirement unknown for cascade versus refusal.
         risk: high
         affinity: change
+        short: Dangling reference
+        fact: reference_integrity
+        entities: [object, referrer]
+        requires: [reference]
         safety: [Use only fictional configurations; removal requires explicit authorization.]
   - id: config_persistence
     label: Applied, saved and restored configuration
@@ -73,6 +80,9 @@ capabilities:
         unknown: Requirement unknown for the apply-versus-save model.
         risk: critical
         affinity: change
+        short: Shown vs applied config
+        fact: applied_vs_saved
+        entities: [configuration, device]
         variations: [change then discard, apply failure on one device of many, backup from older version]
         safety: [Local simulation or fictional lab devices only.]
       - id: NET-004
@@ -86,6 +96,9 @@ capabilities:
         unknown: Requirement unknown whether partial apply is allowed.
         risk: high
         affinity: change
+        short: Partial bulk apply
+        fact: partial_apply
+        entities: [device, change set]
         signals: [bulk, group, devices, template, push, massa, grupo, dispositivos]
   - id: observability
     label: Monitoring and status
@@ -106,6 +119,11 @@ capabilities:
         unknown: Requirement unknown for the polling interval and staleness display.
         risk: high
         affinity: read
+        short: Status across views
+        fact: state_across_surfaces
+        entities: [device, alert]
+        requires: [state_values]
+        unless: [empty_collection]
         variations: [device flapping, monitoring server restart, time zone of timestamps]
       - id: NET-006
         kind: state
@@ -118,4 +136,7 @@ capabilities:
         unknown: Requirement unknown for re-trigger hysteresis.
         risk: medium
         affinity: any
+        short: Alert flapping
+        fact: alert_lifecycle
+        entities: [alert, condition]
         signals: [alert, alarm, acknowledge, ack, clear, cleared, threshold, alerta, alarme, reconhecer, limite]

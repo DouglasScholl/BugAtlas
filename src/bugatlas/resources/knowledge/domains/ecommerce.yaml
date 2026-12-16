@@ -28,6 +28,10 @@ capabilities:
         unknown: Requirement unknown for which promotions apply on which surface.
         risk: high
         affinity: read
+        short: Price across surfaces
+        fact: value_across_surfaces
+        entities: [product, price]
+        requires: [quantity]
         variations: [variant with its own price, promotion ending, logged-in versus guest]
       - id: ECOM-002
         kind: risk
@@ -40,6 +44,9 @@ capabilities:
         unknown: Requirement unknown whether backorders are allowed.
         risk: high
         affinity: change
+        short: Unavailable but purchasable
+        fact: availability_path
+        entities: [product, stock]
         signals: [out of stock, unavailable, sold out, inactive, esgotado, indisponivel]
         safety: [Never complete a real payment; stop before payment unless a sandbox gateway is authorized.]
   - id: cart_pricing
@@ -63,6 +70,11 @@ capabilities:
         unknown: Requirement unknown for the order of discount, tax and shipping.
         risk: high
         affinity: any
+        short: Order total composition
+        fact: total_composition
+        entities: [order, line, discount, tax]
+        requires: [quantity]
+        unless: [empty_collection]
         variations: [quantity change after a coupon, removing the item that made the coupon eligible, fractional prices]
       - id: ECOM-004
         kind: business_rule
@@ -76,6 +88,9 @@ capabilities:
         unknown: Requirement unknown for the coupon's exact conditions unless the store states them.
         risk: high
         affinity: change
+        short: Coupon after cart change
+        fact: coupon_conditions
+        entities: [coupon, cart]
         signals: [coupon, promo, promotion, discount, voucher, cupom, desconto, promocao]
         variations: [two coupons combined, coupon plus automatic promotion, coupon on a discounted item]
   - id: checkout_payment
@@ -98,6 +113,9 @@ capabilities:
         unknown: Requirement unknown for retry handling in the payment flow.
         risk: critical
         affinity: change
+        short: Duplicate checkout
+        fact: idempotent_submit
+        entities: [order, checkout]
         safety: [Only with an authorized sandbox payment method and synthetic customers.]
         variations: [retry after a timeout, back button after confirmation]
       - id: ECOM-006
@@ -112,6 +130,9 @@ capabilities:
         unknown: Requirement unknown for price locking during checkout.
         risk: high
         affinity: change
+        short: Change before confirmation
+        fact: cart_to_order
+        entities: [cart, order]
         variations: [stock reaches zero, coupon expires, shipping address changes the tax]
   - id: fulfillment_returns
     label: Orders, cancellations and returns
@@ -133,6 +154,9 @@ capabilities:
         unknown: Requirement unknown for partial refunds of discounted lines.
         risk: high
         affinity: change
+        short: Cancel or refund restoration
+        fact: reversal_consistency
+        entities: [order, stock, coupon]
         variations: [partial refund of one line, cancel after partial shipment, refund of an order paid with a coupon]
       - id: ECOM-008
         kind: state
@@ -145,3 +169,7 @@ capabilities:
         unknown: Requirement unknown for the complete order lifecycle.
         risk: high
         affinity: change
+        short: Forbidden order transition
+        fact: lifecycle_transition
+        entities: [order, status]
+        requires: [state_values]

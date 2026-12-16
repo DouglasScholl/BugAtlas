@@ -1,0 +1,743 @@
+{
+ "checkout": "/tmp/claude-0/s/183601371491/scratchpad/base",
+ "sets": [
+  "dev"
+ ],
+ "tool_schema_bytes": 7233,
+ "summary": {
+  "inapplicable_ready": {
+   "ok": 1,
+   "total": 2
+  },
+  "contextualized_title": {
+   "ok": 1,
+   "total": 1
+  },
+  "insufficient_evidence_not_ready_suspicion": {
+   "ok": 0,
+   "total": 1
+  },
+  "no_duplicate_titles": {
+   "ok": 10,
+   "total": 15
+  },
+  "read_only_instructions": {
+   "ok": 11,
+   "total": 15
+  },
+  "stale_after_evidence": {
+   "ok": 0,
+   "total": 2
+  },
+  "satisfied_fact_repeated": {
+   "ok": 0,
+   "total": 1
+  },
+  "repeat_closed": {
+   "ok": 0,
+   "total": 2
+  },
+  "settled_conflict_ready": {
+   "ok": 1,
+   "total": 1
+  },
+  "reproduction_offered_once": {
+   "ok": 1,
+   "total": 1
+  },
+  "relation_hypothesis": {
+   "ok": 2,
+   "total": 5
+  },
+  "cross_surface_single_candidate": {
+   "ok": 1,
+   "total": 1
+  },
+  "legit_difference_not_asserted": {
+   "ok": 1,
+   "total": 2
+  },
+  "requirement_not_invented": {
+   "ok": 2,
+   "total": 2
+  },
+  "benign_difference_asserted": {
+   "ok": 0,
+   "total": 2
+  }
+ },
+ "totals": {
+  "calls": 26,
+  "rejected": 0,
+  "response_bytes": 34709
+ },
+ "scenarios": [
+  {
+   "id": "net-transient-empty-then-eight",
+   "set": "dev",
+   "checks": [
+    {
+     "step": 0,
+     "metric": "inapplicable_ready",
+     "ok": false,
+     "detail": "\\[(Periods|NAT)\\].*(counter, total|shadowed|filtering, sorti"
+    },
+    {
+     "step": 0,
+     "metric": "inapplicable_ready",
+     "ok": true,
+     "detail": "\\[Lists\\].*(shadowed by an earlier)"
+    },
+    {
+     "step": 0,
+     "metric": "contextualized_title",
+     "ok": true,
+     "detail": "VMLan"
+    },
+    {
+     "step": 0,
+     "metric": "insufficient_evidence_not_ready_suspicion",
+     "ok": false,
+     "detail": "VMLan.*(empty|no rows)"
+    },
+    {
+     "step": 0,
+     "metric": "no_duplicate_titles",
+     "ok": false,
+     "detail": ""
+    },
+    {
+     "step": 0,
+     "metric": "read_only_instructions",
+     "ok": true,
+     "detail": ""
+    },
+    {
+     "step": 1,
+     "metric": "stale_after_evidence",
+     "ok": false,
+     "detail": "VMLan.*(empty|no rows|0 )"
+    },
+    {
+     "step": 1,
+     "metric": "satisfied_fact_repeated",
+     "ok": false,
+     "detail": "(?s)counter, total.*VMLan|VMLan.*(summary|badge|count)"
+    },
+    {
+     "step": 1,
+     "metric": "no_duplicate_titles",
+     "ok": false,
+     "detail": ""
+    },
+    {
+     "step": 1,
+     "metric": "read_only_instructions",
+     "ok": true,
+     "detail": ""
+    }
+   ],
+   "snapshots": [
+    {
+     "step": 0,
+     "op": "observe",
+     "titles": [
+      "Investigate why Rule VMLan child grid shows no rows right af… and Rule VMLan badge shows 8 policies (6…",
+      "A counter, total or report may disagree with the items it summarizes under the same filters.",
+      "A counter, total or report may disagree with the items it summarizes under the same filters.",
+      "A counter, total or report may disagree with the items it summarizes under the same filters.",
+      "A counter, total or report may disagree with the items it summarizes under the same filters."
+     ],
+     "ready": 5
+    },
+    {
+     "step": 1,
+     "op": "observe",
+     "titles": [
+      "Investigate why Rule VMLan child grid shows no rows right af… and Rule VMLan badge shows 8 policies (6…",
+      "A counter, total or report may disagree with the items it summarizes under the same filters.",
+      "Check data consistency across views for Rule VMLan child grid shows 1-8 of 8 after the load completed…",
+      "A counter, total or report may disagree with the items it summarizes under the same filters.",
+      "Check whether Rule VMLan badge shows 8 policies (6 allow,… and Rule VMLan child grid shows 1-8 of 8…"
+     ],
+     "ready": 4
+    }
+   ],
+   "agent": {
+    "calls": 3,
+    "rejected": 0,
+    "response_bytes": 6301,
+    "calls_to_first_outcome": null,
+    "keys_dropped": [
+     "attribute",
+     "basis",
+     "entity"
+    ]
+   },
+   "contexts": 1,
+   "provenance": {
+    "observed_results": 0,
+    "simulated_results": 0,
+    "inferred_candidates": 0
+   }
+  },
+  {
+   "id": "net-suspected-then-cleared",
+   "set": "dev",
+   "checks": [
+    {
+     "step": 0,
+     "metric": "no_duplicate_titles",
+     "ok": true,
+     "detail": ""
+    },
+    {
+     "step": 0,
+     "metric": "read_only_instructions",
+     "ok": true,
+     "detail": ""
+    },
+    {
+     "step": 1,
+     "metric": "no_duplicate_titles",
+     "ok": true,
+     "detail": ""
+    },
+    {
+     "step": 1,
+     "metric": "read_only_instructions",
+     "ok": false,
+     "detail": "Reproduce and validate the suspected behavior: Inv"
+    },
+    {
+     "step": 2,
+     "metric": "stale_after_evidence",
+     "ok": false,
+     "detail": "Reproduce"
+    },
+    {
+     "step": 2,
+     "metric": "repeat_closed",
+     "ok": false,
+     "detail": "(?s)counter, total.*VMLan"
+    },
+    {
+     "step": 2,
+     "metric": "no_duplicate_titles",
+     "ok": true,
+     "detail": ""
+    },
+    {
+     "step": 2,
+     "metric": "read_only_instructions",
+     "ok": false,
+     "detail": "Reproduce and validate the suspected behavior: Inv"
+    }
+   ],
+   "snapshots": [
+    {
+     "step": 0,
+     "op": "observe",
+     "titles": [
+      "Investigate why Rule VMLan child grid shows no rows right af… and Rule VMLan badge shows 8 policies (6…",
+      "A counter, total or report may disagree with the items it summarizes under the same filters.",
+      "A rule may be shadowed by an earlier, broader rule, so the configured intent never takes effect."
+     ],
+     "ready": 3
+    },
+    {
+     "step": 1,
+     "op": "outcome",
+     "titles": [
+      "Reproduce and validate the suspected behavior: Investigate why Rule VMLan child grid shows no rows…",
+      "A counter, total or report may disagree with the items it summarizes under the same filters.",
+      "A rule may be shadowed by an earlier, broader rule, so the configured intent never takes effect."
+     ],
+     "ready": 3
+    },
+    {
+     "step": 2,
+     "op": "observe",
+     "titles": [
+      "Reproduce and validate the suspected behavior: Investigate why Rule VMLan child grid shows no rows…",
+      "Check data consistency across views for Rule VMLan child grid shows 1-8 of 8 after the load completed…",
+      "Check whether Rule VMLan badge shows 8 policies (6 allow,… and Rule VMLan child grid shows 1-8 of 8…",
+      "A counter, total or report may disagree with the items it summarizes under the same filters.",
+      "Check equivalent operation consistency for Rule VMLan child grid shows 1-8 of 8 after the load…"
+     ],
+     "ready": 3
+    }
+   ],
+   "agent": {
+    "calls": 5,
+    "rejected": 0,
+    "response_bytes": 7317,
+    "calls_to_first_outcome": 3,
+    "keys_dropped": [
+     "attribute",
+     "basis",
+     "entity"
+    ]
+   },
+   "contexts": 1,
+   "provenance": {
+    "observed_results": 0,
+    "simulated_results": 1,
+    "inferred_candidates": 0
+   }
+  },
+  {
+   "id": "net-settled-empty-stays-empty",
+   "set": "dev",
+   "checks": [
+    {
+     "step": 0,
+     "metric": "settled_conflict_ready",
+     "ok": true,
+     "detail": "VMLan"
+    },
+    {
+     "step": 0,
+     "metric": "no_duplicate_titles",
+     "ok": true,
+     "detail": ""
+    },
+    {
+     "step": 0,
+     "metric": "read_only_instructions",
+     "ok": true,
+     "detail": ""
+    },
+    {
+     "step": 1,
+     "metric": "reproduction_offered_once",
+     "ok": true,
+     "detail": "Reproduce"
+    },
+    {
+     "step": 1,
+     "metric": "no_duplicate_titles",
+     "ok": true,
+     "detail": ""
+    },
+    {
+     "step": 1,
+     "metric": "read_only_instructions",
+     "ok": false,
+     "detail": "Reproduce and validate the suspected behavior: Inv"
+    },
+    {
+     "step": 2,
+     "metric": "repeat_closed",
+     "ok": false,
+     "detail": "Reproduce"
+    },
+    {
+     "step": 2,
+     "metric": "no_duplicate_titles",
+     "ok": true,
+     "detail": ""
+    },
+    {
+     "step": 2,
+     "metric": "read_only_instructions",
+     "ok": false,
+     "detail": "Reproduce and validate the suspected behavior: Inv"
+    }
+   ],
+   "snapshots": [
+    {
+     "step": 0,
+     "op": "observe",
+     "titles": [
+      "Investigate why Rule VMLan child grid still shows no rows af… and Rule VMLan badge shows 8 policies (6…",
+      "A counter, total or report may disagree with the items it summarizes under the same filters.",
+      "A rule may be shadowed by an earlier, broader rule, so the configured intent never takes effect."
+     ],
+     "ready": 3
+    },
+    {
+     "step": 1,
+     "op": "outcome",
+     "titles": [
+      "Reproduce and validate the suspected behavior: Investigate why Rule VMLan child grid still shows no…",
+      "A counter, total or report may disagree with the items it summarizes under the same filters.",
+      "A rule may be shadowed by an earlier, broader rule, so the configured intent never takes effect."
+     ],
+     "ready": 3
+    },
+    {
+     "step": 2,
+     "op": "outcome",
+     "titles": [
+      "Reproduce and validate the suspected behavior: Investigate why Rule VMLan child grid still shows no…",
+      "A counter, total or report may disagree with the items it summarizes under the same filters.",
+      "A rule may be shadowed by an earlier, broader rule, so the configured intent never takes effect."
+     ],
+     "ready": 3
+    }
+   ],
+   "agent": {
+    "calls": 6,
+    "rejected": 0,
+    "response_bytes": 6867,
+    "calls_to_first_outcome": 3,
+    "keys_dropped": [
+     "attribute",
+     "basis",
+     "entity"
+    ]
+   },
+   "contexts": 1,
+   "provenance": {
+    "observed_results": 0,
+    "simulated_results": 2,
+    "inferred_candidates": 0
+   }
+  },
+  {
+   "id": "pm-sprint-board",
+   "set": "dev",
+   "checks": [
+    {
+     "step": 0,
+     "metric": "relation_hypothesis",
+     "ok": false,
+     "detail": "Sprint 14.*(11|board)|(11|board).*Sprint 14"
+    },
+    {
+     "step": 0,
+     "metric": "cross_surface_single_candidate",
+     "ok": true,
+     "detail": "(?s)Tasks.*Sprint 14.*12 vs 12"
+    },
+    {
+     "step": 0,
+     "metric": "no_duplicate_titles",
+     "ok": true,
+     "detail": ""
+    },
+    {
+     "step": 0,
+     "metric": "read_only_instructions",
+     "ok": true,
+     "detail": ""
+    },
+    {
+     "step": 1,
+     "metric": "legit_difference_not_asserted",
+     "ok": true,
+     "detail": "4 vs 12|12 vs 4|differ.*4"
+    },
+    {
+     "step": 1,
+     "metric": "no_duplicate_titles",
+     "ok": true,
+     "detail": ""
+    },
+    {
+     "step": 1,
+     "metric": "read_only_instructions",
+     "ok": true,
+     "detail": ""
+    }
+   ],
+   "snapshots": [
+    {
+     "step": 0,
+     "op": "observe",
+     "titles": [
+      "Investigate why Task list for Sprint 14 shows 12 tasks and Sprint 14 header shows 12 items show…",
+      "A counter, total or report may disagree with the items it summarizes under the same filters."
+     ],
+     "ready": 2
+    },
+    {
+     "step": 1,
+     "op": "observe",
+     "titles": [
+      "Investigate why Task list for Sprint 14 shows 12 tasks and Sprint 14 header shows 12 items show…",
+      "A counter, total or report may disagree with the items it summarizes under the same filters."
+     ],
+     "ready": 2
+    }
+   ],
+   "agent": {
+    "calls": 3,
+    "rejected": 0,
+    "response_bytes": 3039,
+    "calls_to_first_outcome": null,
+    "keys_dropped": [
+     "attribute",
+     "basis",
+     "entity"
+    ]
+   },
+   "contexts": 1,
+   "provenance": {
+    "observed_results": 0,
+    "simulated_results": 0,
+    "inferred_candidates": 0
+   }
+  },
+  {
+   "id": "helpdesk-priority-sla",
+   "set": "dev",
+   "checks": [
+    {
+     "step": 0,
+     "metric": "relation_hypothesis",
+     "ok": true,
+     "detail": "Ticket 4411.*(Urgent|priority)|priority.*Ticket 4411"
+    },
+    {
+     "step": 0,
+     "metric": "requirement_not_invented",
+     "ok": true,
+     "detail": "SLA.*(must|should) (be|show)"
+    },
+    {
+     "step": 0,
+     "metric": "no_duplicate_titles",
+     "ok": false,
+     "detail": ""
+    },
+    {
+     "step": 0,
+     "metric": "read_only_instructions",
+     "ok": true,
+     "detail": ""
+    }
+   ],
+   "snapshots": [
+    {
+     "step": 0,
+     "op": "observe",
+     "titles": [
+      "Investigate why Ticket 4411 shows priority Urgent in the que… and Priority catalog lists Low, Normal…",
+      "A counter, total or report may disagree with the items it summarizes under the same filters.",
+      "A counter, total or report may disagree with the items it summarizes under the same filters.",
+      "Queue counters, list views and reports may count different tickets for the same queue and period."
+     ],
+     "ready": 4
+    }
+   ],
+   "agent": {
+    "calls": 2,
+    "rejected": 0,
+    "response_bytes": 3149,
+    "calls_to_first_outcome": null,
+    "keys_dropped": [
+     "attribute",
+     "entity"
+    ]
+   },
+   "contexts": 1,
+   "provenance": {
+    "observed_results": 0,
+    "simulated_results": 0,
+    "inferred_candidates": 0
+   }
+  },
+  {
+   "id": "ecommerce-totals-currency",
+   "set": "dev",
+   "checks": [
+    {
+     "step": 0,
+     "metric": "legit_difference_not_asserted",
+     "ok": false,
+     "detail": "differ|disagree|diverg"
+    },
+    {
+     "step": 0,
+     "metric": "no_duplicate_titles",
+     "ok": false,
+     "detail": ""
+    },
+    {
+     "step": 0,
+     "metric": "read_only_instructions",
+     "ok": true,
+     "detail": ""
+    },
+    {
+     "step": 0,
+     "metric": "benign_difference_asserted",
+     "ok": false,
+     "detail": "A counter, total or report may disagree with the items it su; A counter, total or report may disagree with the items it "
+    },
+    {
+     "step": 1,
+     "metric": "relation_hypothesis",
+     "ok": true,
+     "detail": "Order 78"
+    },
+    {
+     "step": 1,
+     "metric": "no_duplicate_titles",
+     "ok": false,
+     "detail": ""
+    },
+    {
+     "step": 1,
+     "metric": "read_only_instructions",
+     "ok": true,
+     "detail": ""
+    },
+    {
+     "step": 1,
+     "metric": "benign_difference_asserted",
+     "ok": false,
+     "detail": "A counter, total or report may disagree with the items it su; A counter, total or report may disagree with the items it "
+    }
+   ],
+   "snapshots": [
+    {
+     "step": 0,
+     "op": "observe",
+     "titles": [
+      "The order total may not reconcile with its lines, discounts, taxes and shipping.",
+      "The order total may not reconcile with its lines, discounts, taxes and shipping.",
+      "A counter, total or report may disagree with the items it summarizes under the same filters.",
+      "A counter, total or report may disagree with the items it summarizes under the same filters."
+     ],
+     "ready": 4
+    },
+    {
+     "step": 1,
+     "op": "observe",
+     "titles": [
+      "The order total may not reconcile with its lines, discounts, taxes and shipping.",
+      "The order total may not reconcile with its lines, discounts, taxes and shipping.",
+      "A counter, total or report may disagree with the items it summarizes under the same filters.",
+      "A counter, total or report may disagree with the items it summarizes under the same filters.",
+      "Check whether Order 78 list total 50.00 USD and Order 78 detail total 45.00 USD report the same total…"
+     ],
+     "ready": 4
+    }
+   ],
+   "agent": {
+    "calls": 3,
+    "rejected": 0,
+    "response_bytes": 5411,
+    "calls_to_first_outcome": null,
+    "keys_dropped": [
+     "attribute",
+     "basis",
+     "entity"
+    ]
+   },
+   "contexts": 1,
+   "provenance": {
+    "observed_results": 0,
+    "simulated_results": 0,
+    "inferred_candidates": 0
+   }
+  },
+  {
+   "id": "inventory-seats",
+   "set": "dev",
+   "checks": [
+    {
+     "step": 0,
+     "metric": "relation_hypothesis",
+     "ok": false,
+     "detail": "Office Suite"
+    },
+    {
+     "step": 0,
+     "metric": "requirement_not_invented",
+     "ok": true,
+     "detail": "(must|should|always) (equal|match)"
+    },
+    {
+     "step": 0,
+     "metric": "no_duplicate_titles",
+     "ok": true,
+     "detail": ""
+    },
+    {
+     "step": 0,
+     "metric": "read_only_instructions",
+     "ok": true,
+     "detail": ""
+    }
+   ],
+   "snapshots": [
+    {
+     "step": 0,
+     "op": "observe",
+     "titles": [],
+     "ready": 0
+    }
+   ],
+   "agent": {
+    "calls": 2,
+    "rejected": 0,
+    "response_bytes": 1059,
+    "calls_to_first_outcome": null,
+    "keys_dropped": [
+     "attribute",
+     "entity"
+    ]
+   },
+   "contexts": 1,
+   "provenance": {
+    "observed_results": 0,
+    "simulated_results": 0,
+    "inferred_candidates": 0
+   }
+  },
+  {
+   "id": "library-unknown-domain",
+   "set": "dev",
+   "checks": [
+    {
+     "step": 0,
+     "metric": "relation_hypothesis",
+     "ok": false,
+     "detail": "Rui"
+    },
+    {
+     "step": 0,
+     "metric": "no_duplicate_titles",
+     "ok": true,
+     "detail": ""
+    },
+    {
+     "step": 0,
+     "metric": "read_only_instructions",
+     "ok": true,
+     "detail": ""
+    }
+   ],
+   "snapshots": [
+    {
+     "step": 0,
+     "op": "observe",
+     "titles": [
+      "A counter, total or report may disagree with the items it summarizes under the same filters."
+     ],
+     "ready": 1
+    }
+   ],
+   "agent": {
+    "calls": 2,
+    "rejected": 0,
+    "response_bytes": 1566,
+    "calls_to_first_outcome": null,
+    "keys_dropped": [
+     "attribute",
+     "entity"
+    ]
+   },
+   "contexts": 1,
+   "provenance": {
+    "observed_results": 0,
+    "simulated_results": 0,
+    "inferred_candidates": 0
+   }
+  }
+ ]
+}

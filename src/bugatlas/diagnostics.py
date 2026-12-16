@@ -404,6 +404,112 @@ def _observed_constraint(issue: Mapping[str, Any], kind: str) -> str | None:
     return None
 
 
+# Model-level validators of the routine contracts. Each names the field to fix, the
+# accepted shape and a small example, instead of "value does not satisfy the contract".
+_ROUTINE_CROSS: tuple[tuple[str, str, str, str, str, str], ...] = (
+    (
+        "Inferred observations require confidence",
+        "missing_field",
+        "An inferred observation needs a confidence level.",
+        ".confidence",
+        "low, medium or high",
+        'Add "confidence" next to source "inferred", e.g. {"text":"...","source":"inferred","confidence":"low"}.',
+    ),
+    (
+        "Inferred relations require confidence",
+        "missing_field",
+        "An inferred relation needs a confidence level.",
+        ".confidence",
+        "low, medium or high",
+        'Add "confidence", e.g. {"kind":"shared_data","between":["a","b"],"source":"inferred","confidence":"low"}.',
+    ),
+    (
+        "A severity requires severity_rationale",
+        "missing_field",
+        "A severity needs its rationale.",
+        ".severity_rationale",
+        "one line of text",
+        "Add severity_rationale next to severity, or omit severity.",
+    ),
+    (
+        "Give exactly one of candidate or discovery",
+        "invalid_combination",
+        "Each outcome names its origin once: a candidate or a discovery.",
+        "",
+        "exactly one of candidate (an HYP- id from explore_next) or discovery",
+        'Use {"candidate":"HYP-...","outcome":"passed","summary":"..."} or put the executed work in "discovery".',
+    ),
+    (
+        "blocked needs blocked_reason",
+        "invalid_combination",
+        "blocked_reason goes with the blocked outcome, and only with it.",
+        ".blocked_reason",
+        "blocked_reason (short text) only when outcome is blocked",
+        'For blocked add "blocked_reason":"what is missing"; for any other outcome remove blocked_reason.',
+    ),
+    (
+        "confirmed_defect needs finding.reproducibility",
+        "missing_field",
+        "A confirmed defect needs a reproducibility statement in its finding.",
+        ".finding.reproducibility",
+        "one line stating how often and under which conditions it repeats",
+        'Add finding.reproducibility, e.g. "Repeated 2 of 2 times".',
+    ),
+    (
+        "confirmed_defect needs finding",
+        "missing_field",
+        "A confirmed defect needs a finding.",
+        ".finding",
+        "finding: title, steps (1-12) and confidence_rationale",
+        'Add "finding":{"title":"...","steps":["..."],"confidence_rationale":"..."} and a confidence.',
+    ),
+    (
+        "confirmed_defect needs evidence",
+        "missing_field",
+        "A confirmed defect needs at least one evidence note.",
+        ".evidence",
+        "evidence: list of {ref, shows}",
+        'Add "evidence":[{"ref":"label-1","shows":"what the capture shows"}].',
+    ),
+    (
+        "Only defect outcomes take a finding",
+        "invalid_combination",
+        "A finding belongs to a suspected or confirmed defect.",
+        ".finding",
+        "finding only when outcome is suspected_defect or confirmed_defect",
+        "Remove finding for passed, blocked and inconclusive outcomes and put the uncertainty in summary.",
+    ),
+    (
+        "A finding needs confidence",
+        "missing_field",
+        "A finding needs the confidence of the outcome.",
+        ".confidence",
+        "low, medium or high",
+        'Add "confidence":"low" (or medium, high) next to the finding.',
+    ),
+    (
+        "discovery needs variations",
+        "missing_field",
+        "A discovery needs what was executed, and cannot be blocked.",
+        ".variations",
+        "variations: 1-12 short lines saying what varied; outcome other than blocked",
+        'Add "variations":["what was executed"] and use passed, suspected_defect, confirmed_defect or inconclusive.',
+    ),
+)
+
+
+def _routine_cross(
+    issue: Mapping[str, Any],
+) -> tuple[str, str, str, str, str] | None:
+    context = issue.get("ctx")
+    error = context.get("error") if isinstance(context, dict) else None
+    message = str(error) if isinstance(error, (ValueError, TypeError)) else ""
+    for marker, code, reason, suffix, expected, suggestion in _ROUTINE_CROSS:
+        if marker in message:
+            return code, reason, suffix, expected, suggestion
+    return None
+
+
 def _cross_field(issue: Mapping[str, Any], tool: str) -> tuple[str, str, str] | None:
     context = issue.get("ctx")
     error = context.get("error") if isinstance(context, dict) else None
@@ -643,6 +749,9 @@ def validation_diagnostic(
         field = _path(issue["loc"], input_schema)
         kind = str(issue.get("type", "invalid"))
         cross = _cross_field(issue, tool) if kind == "value_error" else None
+        routine_cross = (
+            _routine_cross(issue) if kind == "value_error" and cross is None else None
+        )
         sanitized_error = (
             issue.get("ctx", {}).get("error")
             if isinstance(issue.get("ctx"), dict)
@@ -658,6 +767,9 @@ def validation_diagnostic(
             expected = (
                 "single-line text without URLs, credentials, or control characters"
             )
+        elif routine_cross is not None:
+            code, reason, suffix, expected, suggestion = routine_cross
+            field += suffix
         elif cross is not None:
             code, reason, suggestion = cross
             if tool == "record_outcomes" and "finding" in reason.casefold():

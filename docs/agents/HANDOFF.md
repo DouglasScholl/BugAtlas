@@ -840,3 +840,11 @@ head and merge after integration. No default or release change.
   journey replay identical to `after.json`). Codex P1/P2 fixed in `9380c8e`.
 - Next action: a real routine-3 pilot on a fictional or authorized lab application, comparing rejections, escalations and the
   share of domain/divergence candidates executed. Legacy stays default; draft #60 untouched.
+
+## TASK-069 — Exploratory intelligence
+
+- Branch `claude/eloquent-lovelace-3gwajl`; base `1099e5d`.
+- Changes: routine contract (`entity`, `attribute`, `basis`, +119 schema bytes), `evidence_quality.py`, `investigation_memory.py`, `contextual.py`, `domain_intelligence.py`, `hypothesis_planner.py`, `adaptive_planning.py`, `diagnostics.py`, knowledge models/catalog and domains (+ packaged copy), evaluation harness and fixtures, ADR 0046, docs.
+- Validation: see the PR for the exact head (targeted tests, STDIO integration, ruff, format, mypy, package resources, full suite once). Harness results are simulated.
+- Integration: not merged; independent review of the exact head required. Supervisor records the SHA.
+- Next action: a pilot with real agents on a fictional or authorized lab application, comparing rejections, duplicate candidates, stale suspicions and the share of candidates executed. Do not rely on rollback over databases written by this version.

@@ -275,6 +275,12 @@ are capped at 4 MiB.
 
 Use SQLite's online backup API or the SQLite CLI's `.backup` against the configured
 store. Verify the backup with `PRAGMA integrity_check` and `PRAGMA foreign_key_check`.
+
+Compatibility (TASK-069): session models forbid unknown fields, so an older BugAtlas cannot read
+a session database in which this version stored an observation `basis` or a hypothesis source
+`fact_key`. New versions read old databases. Take the verified backup above before upgrading and
+restore it, never the upgraded file, if you need an older version. There is no migration and no
+rollback of the upgraded database.
 Retain the original until the copy is verified. Recover into a separate local path and
 point BugAtlas to that verified copy for a checkpoint comparison. Database backups
 retain the request ledger. Portable exports are useful for more selective transfer and

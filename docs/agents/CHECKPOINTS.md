@@ -755,3 +755,8 @@ use temporary installation fixtures. Exact head checks belong in the PR.
   inputs, vetoes, relations, outcomes); stage 2 adds domain knowledge, context, redundancy,
   budgets, docs. Before/after JSON in `evaluation/product-recovery/`.
 - Integration — `DONE`. PR #79 merged as `51d1ac1` (head `9380c8e`); independent review without reproducible blockers; Codex P1/P2 fixed. Pending: real routine-3 pilot. R6 not approved, R7 not concluded.
+
+## TASK-069 — Exploratory intelligence
+
+- Base `1099e5d`; branch `claude/eloquent-lovelace-3gwajl`. Stage 1: contract, evidence quality, memory, domains, planner. Stage 2: evaluation, tests, docs. Resume from Git; before/after JSON in `evaluation/exploratory-intelligence/`.
+- Integration — `PENDING`. No merge, no approval recorded.

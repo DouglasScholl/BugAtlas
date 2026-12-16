@@ -168,6 +168,11 @@ def check_domains(
         for related in domain.related:
             if related not in known:
                 issues.append(CatalogIssue(path, "related", "unknown_domain", related))
+        for included in domain.includes:
+            if included not in known or included == domain.id:
+                issues.append(
+                    CatalogIssue(path, "includes", "unknown_domain", included)
+                )
         for capability in domain.capabilities:
             for rule in capability.rules:
                 if rule.id in seen or rule.id in pattern_ids:

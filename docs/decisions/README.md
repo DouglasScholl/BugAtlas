@@ -55,3 +55,4 @@ Keep historical ADRs. Link old and new records when replacing a decision and upd
 - [ADR 0042 — Methodology Skill, routine adapter and profile-aware Skill migration](0042-methodology-skill-and-routine-adapter.md)
 - [ADR 0044 — S1 · Smaller planning scope (proposed)](0044-simplification-s1.md)
 - [ADR 0045 — Tolerant routine inputs, preserved vetoes and domain knowledge](0045-product-recovery-tolerant-contract-and-domain-knowledge.md)
+- [ADR 0046 — Contextual evidence, applicability and fact-based memory for routine-3](0046-exploratory-intelligence-context-evidence-and-memory.md)
