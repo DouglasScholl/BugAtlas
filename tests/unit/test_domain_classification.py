@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from pathlib import Path
 from types import SimpleNamespace
+from typing import Any, cast
 
 import pytest
 
@@ -40,7 +41,7 @@ def rec(ident: str, subject: str, detail: str = "", **extra: object) -> SimpleNa
     )
 
 
-def labels(result) -> dict[str, str]:
+def labels(result: Any) -> dict[str, str]:
     return {
         m.domain.id: m.origin
         for m in result.matches
@@ -174,9 +175,16 @@ def test_mixed_vocabulary_without_structure_is_not_a_domain() -> None:
     assert labels(result) == {}
 
 
-def planned(notes: list[SimpleNamespace], *, vetoed=frozenset(), allowed=None):
+def planned(
+    notes: list[SimpleNamespace],
+    *,
+    vetoed: frozenset[str] = frozenset(),
+    allowed: frozenset[str] | None = None,
+) -> list[Any]:
     result = classify_evidence([], (), DOMAINS, notes)
-    return _relation_candidates(result.matches, tuple(notes), None, (), vetoed, allowed)
+    return _relation_candidates(
+        result.matches, cast(Any, tuple(notes)), None, (), vetoed, allowed
+    )
 
 
 def test_dangling_reference_is_offered_only_with_both_entities_observed() -> None:
