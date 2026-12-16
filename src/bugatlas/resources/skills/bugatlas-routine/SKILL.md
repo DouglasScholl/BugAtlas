@@ -23,7 +23,7 @@ Check `get_catalog_info` once per connection before writing. State the loaded pr
 
 1. Send one concrete observation to `explore_next`. Batch related facts and link their keys with `relations`. Prefer a ready hypothesis that challenges a consequential invariant. Request `detail` only for needed steps or oracle. In `context`, `seen` lists facts; `unknown` and `discover` are questions, never requirements. Offers register nothing.
 2. Check the original limits, saved pairs and vetoes. Use an authorized interaction tool. Stop the action on host or tool denial. Discovery grants no new operations.
-3. Batch actual results in `record_outcomes` using returned candidate IDs or a discovery grounded in observed IDs. Include variations and evidence labels with what each shows. Association alone proves nothing. Follow a consequential discrepancy or move to uncovered risk.
+3. Batch actual results in `record_outcomes` using returned candidate IDs or a discovery grounded in observed IDs. Include variations and evidence labels with what each shows. Association alone proves nothing. A discovery needs a label on its outcome or a cited observation; one bound to another component is an error, an unowned one stays unverified. Follow a consequential discrepancy or move to uncovered risk.
 4. Call `finish_exploration`. Report evidence, active work, blockers and gaps. Acknowledge active work only deliberately.
 
 Use one-line sanitized text without URLs, paths or secrets. Omit optional fields instead of null. Retry a lost response identically. Stop on integrity or authorization conflicts. Never weaken limits to resolve an error.

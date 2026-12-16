@@ -31,12 +31,14 @@ from .domain_intelligence import (
     SATISFIABLE,
     DomainMatch,
     Grounding,
+    authorized_text,
     classify,
     declared_in,
     groundings,
     mutates,
     observation_text,
     read_only_surface,
+    veto_terms,
 )
 from .evidence_quality import assess, number, view
 from .heuristic_engine import HeuristicEngine
@@ -419,8 +421,12 @@ def _relation_title(cited: tuple[Observation, ...], kind_text: str) -> str | Non
 
 def _relation_fact_key(cited: tuple[Observation, ...]) -> str | None:
     """One recommendation per entity relation, whatever kinds or links reached it."""
-    if _shared_entity(cited) is None:
+    if _shared_entity(cited) is None and any(
+        item.observation.entity_id for item in cited
+    ):
+        # Entities that disagree name different facts; no single identity exists.
         return None
+    # Without any entity the subject text and the surface are the identity.
     return make_fact_key("relation", cited, by_view=False)
 
 
@@ -633,6 +639,8 @@ def _domain_candidates(
     target_id: str | None,
     relationships: tuple[Relationship, ...] = (),
     covered: tuple[frozenset[str], ...] = (),
+    vetoed: frozenset[str] = frozenset(),
+    allowed: frozenset[str] | None = None,
 ) -> list[InvestigationCandidate]:
     """Domain rules grounded in this target's own observations (never invented).
 
@@ -684,7 +692,7 @@ def _domain_candidates(
         )
         if who and (item.fact, who) in checked:
             continue
-        candidate = _domain_candidate(item, target_id)
+        candidate = _domain_candidate(item, target_id, vetoed, allowed)
         if candidate is None:
             continue
         checked.add((item.fact, who))
@@ -735,7 +743,10 @@ def _domain_title(item: Grounding) -> str:
 
 
 def _domain_candidate(
-    item: Grounding, target_id: str | None
+    item: Grounding,
+    target_id: str | None,
+    vetoed: frozenset[str] = frozenset(),
+    allowed: frozenset[str] | None = None,
 ) -> InvestigationCandidate | None:
     """None when every step would need a change the cited surface cannot make.
 
@@ -750,7 +761,15 @@ def _domain_candidate(
         and not {slug(r.observation.operation or "") for r in cited}
         & {slug(op) for op in rule.operations}
     )
-    steps = tuple(step for step in rule.procedure if not (read_only and mutates(step)))
+    # Vetoed or unauthorized operations leave neither the procedure nor the
+    # variations, whatever the surface can change; a conditional step keeps its
+    # authorized alternative.
+    steps = tuple(
+        kept
+        for step in rule.procedure
+        if (kept := authorized_text(step, vetoed, allowed)) is not None
+        and not (read_only and mutates(kept))
+    )
     if not steps:
         return None
     operation = cited[0].observation.operation
@@ -769,10 +788,11 @@ def _domain_candidate(
         VariationCase(
             id="VAR-" + hashlib.sha256(f"{rule.id}|{text}".encode()).hexdigest()[:20],
             kind="metamorphic",
-            comparison=text,
+            comparison=kept,
         )
         for text in rule.variations[:6]
-        if not (read_only and mutates(text))
+        if (kept := authorized_text(text, vetoed, allowed)) is not None
+        and not (read_only and mutates(kept))
     )
     return InvestigationCandidate(
         id=_identifier("domain", rule.id, (), (target or "",)),
@@ -1107,6 +1127,12 @@ class HypothesisPlanner:
                 query.target_id or None,
                 considered_relationships,
                 covered,
+                veto_terms(query.context.excluded_operations),
+                frozenset(
+                    value.casefold().strip() for value in query.allowed_operations
+                )
+                if query.allowed_operations is not None
+                else None,
             )
         )
         scope_omitted = []
@@ -1191,6 +1217,7 @@ class HypothesisPlanner:
             else:
                 observation_candidates.append(candidate)
         candidates = _one_per_fact(observation_candidates)
+        same_fact = len(observation_candidates) - len(candidates)
         catalog_result = None
         diagnostics = {"authorization_exclusions"} if scope_omitted else set()
         if self.catalog:
@@ -1392,7 +1419,7 @@ class HypothesisPlanner:
             tuple[str | None, str, str, tuple[str, ...], tuple[str, ...]],
             InvestigationCandidate,
         ] = {}
-        duplicates = 0
+        duplicates = same_fact
         for candidate in candidates:
             key = (
                 candidate.target_id,
