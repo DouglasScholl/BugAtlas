@@ -2025,7 +2025,12 @@ def register_routine_tools(
                             )
                         # The cited observations must lie on the declared surface.
                         discovery_grounding(
-                            bundle, cited, (), f"{field}.discovery", surface
+                            bundle,
+                            cited,
+                            (),
+                            f"{field}.discovery",
+                            surface,
+                            declared=handles,
                         )
                         allowed = surface_set(bundle, surface, cited)
                     evidence_status(owners, handles, allowed, field)
@@ -2312,10 +2317,27 @@ def finish_report(
             and other.outcome in {"confirmed_defect", "passed"}
         )
 
+    own_findings = {finding.investigation_id for finding in bundle.findings}
+
+    def repeats(item: Investigation) -> bool:
+        """A follow-up that saw the same suspicion again, with no finding of its own."""
+        parent = item.spec.parent_candidate_id
+        return bool(
+            parent
+            and item.id not in own_findings
+            and any(
+                other.id != item.id
+                and parent in other.candidate_ids
+                and other.outcome == "suspected_defect"
+                for other in bundle.investigations
+            )
+        )
+
     suspected = tuple(
         item
         for item in bundle.investigations
         if item.outcome == "suspected_defect"
+        and not repeats(item)
         and not any(resolves(other, item) for other in bundle.investigations)
     )
     executed_ids = {cid for item in bundle.investigations for cid in item.candidate_ids}

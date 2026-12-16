@@ -851,3 +851,12 @@ head and merge after integration. No default or release change.
 - Validation: see the PR for the exact head (targeted tests, STDIO integration, ruff, format, mypy, package resources, full suite once). Harness results are simulated.
 - Integration: `DONE`. PR #81 merged at `897cec4a23a7fe4aa8e0f593684a86716cc14061`; reviewed head `e7409042117d92a3fb569da039414b6cb2578e73`; independent technical review as COMMENT ([review](https://github.com/DouglasScholl/BugAtlas/pull/81#pullrequestreview-6371339879)), without reproducible material blockers. Draft #60 synchronized from main by ordinary merge `357d8d5b689416bcb954e4e9df929aa1eae3bb6f`; historical R6 evidence preserved.
 - Next action: a pilot with real agents on a fictional or authorized lab application, comparing rejections, duplicate candidates, stale suspicions and the share of candidates executed. R6 remains pending practical acceptance; R7 remains suspended; legacy stays default.
+
+## TASK-070 — Post-diagnosis fixes
+
+- Branch `claude/eager-wozniak-rbxjnn`; base `897cec4`.
+- Changes: `sessions/service.py` (follow-up finding dedup, discovery `declared` labels), `routine_workflow.py` (closing gap, labels passed), `domain_intelligence.py` and `hypothesis_planner.py` (`authorized_text`, `veto_terms`, relation `fact_key`, `duplicate_count`), routine skill (+ packaged copy, 2,943 B), tests `tests/unit/test_post_diagnosis_planner.py` and `tests/integration/test_post_diagnosis_stdio.py`, ADR 0047, evaluation, docs.
+- Validation: see the PR for the exact head (before/after, MCP STDIO, ruff, format, mypy, resources, budgets, full suite).
+- Integration: not merged; independent review of the exact head required. Supervisor records the SHA.
+- Next action: independent review; then a pilot on a fictional or authorized lab. The lexical veto matching is the main review point.
+- Review fix (Codex P2 on `546f1bc`): findings revised earlier in the same outcome batch are tracked in memory, so two follow-ups of one parent keep both notes. Test: `tests/integration/test_followup_batch_notes.py` (service level; both orders, atomicity, mixed titles).
