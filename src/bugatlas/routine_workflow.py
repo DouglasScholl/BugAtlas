@@ -27,6 +27,7 @@ from . import recommendation, vocabulary
 from .adaptive_planning import _adapt_candidate
 from .context import slug
 from .diagnostics import rejection_class, routine_diagnostic, tool_error_message
+from .domain_classification import classify_evidence, opening_note
 from .domain_intelligence import DECLARED_PREFIX, resolve_domain
 from .domain_intelligence import brief as domain_brief
 from .exploration_workflow import (
@@ -1576,6 +1577,19 @@ def register_routine_tools(
                         notes.append(
                             f"Domains without catalog knowledge (kept; universal heuristics apply): {', '.join(unknown)}."
                         )
+                known = domain_catalog()
+                if known:
+                    # The description alone already says which capabilities to observe
+                    # first; recognition is recomputed from observations at every call.
+                    heard = opening_note(
+                        classify_evidence(
+                            [objective],
+                            tuple(dict.fromkeys(" ".join(d.split()) for d in domains)),
+                            known,
+                        )
+                    )
+                    if heard:
+                        notes.append(heard)
         return start(
             objective,
             scope,

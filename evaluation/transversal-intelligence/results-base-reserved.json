@@ -1,0 +1,354 @@
+{
+ "checkout": "/tmp/claude-0/s/297266614515/scratchpad/base-3307d5c",
+ "set": "reserved",
+ "contract": {
+  "tools": [
+   "explore_next",
+   "finish_exploration",
+   "get_catalog_info",
+   "record_outcomes",
+   "start_exploration"
+  ],
+  "schema_bytes": 13171,
+  "required": {
+   "start_exploration": [],
+   "explore_next": [
+    "session_id"
+   ],
+   "record_outcomes": [
+    "session_id",
+    "outcomes"
+   ],
+   "finish_exploration": [
+    "session_id"
+   ]
+  }
+ },
+ "journeys": [
+  {
+   "id": "res-replica-lag",
+   "kind": "mechanism_transfer",
+   "start_bytes": 632,
+   "agent": {
+    "calls": 2,
+    "optional_calls": 1,
+    "bytes_in": 747,
+    "bytes_out": 1553,
+    "rejected": 0,
+    "context_bytes": 541,
+    "start_fields_used": 4
+   },
+   "classification": {
+    "calls_to_classification": 2,
+    "observations_to_classification": 2,
+    "false_labels": []
+   },
+   "recommendations": {
+    "first_useful_call": null,
+    "ready_useful_call": null,
+    "executable": 1,
+    "redundant": 0,
+    "inapplicable_ready": 0,
+    "false_positive": 0,
+    "cross_domain_useful": false,
+    "shortlist": [
+     {
+      "title": "Grade consistency: Gradebook (30)",
+      "ready": true,
+      "needs": null
+     }
+    ]
+   }
+  },
+  {
+   "id": "res-warehouse-limit",
+   "kind": "mechanism_transfer",
+   "start_bytes": 558,
+   "agent": {
+    "calls": 2,
+    "optional_calls": 1,
+    "bytes_in": 669,
+    "bytes_out": 1158,
+    "rejected": 0,
+    "context_bytes": 196,
+    "start_fields_used": 4
+   },
+   "classification": {
+    "calls_to_classification": null,
+    "observations_to_classification": null,
+    "false_labels": []
+   },
+   "recommendations": {
+    "first_useful_call": null,
+    "ready_useful_call": null,
+    "executable": 1,
+    "redundant": 0,
+    "inapplicable_ready": 0,
+    "false_positive": 0,
+    "cross_domain_useful": false,
+    "shortlist": [
+     {
+      "title": "Summary vs items: Warehouse A (498)",
+      "ready": true,
+      "needs": null
+     }
+    ]
+   }
+  },
+  {
+   "id": "res-config-override",
+   "kind": "mechanism_transfer",
+   "start_bytes": 647,
+   "agent": {
+    "calls": 2,
+    "optional_calls": 4,
+    "bytes_in": 830,
+    "bytes_out": 2892,
+    "rejected": 0,
+    "context_bytes": 818,
+    "start_fields_used": 4
+   },
+   "classification": {
+    "calls_to_classification": 2,
+    "observations_to_classification": 2,
+    "false_labels": [
+     "saas"
+    ]
+   },
+   "recommendations": {
+    "first_useful_call": null,
+    "ready_useful_call": null,
+    "executable": 4,
+    "redundant": 0,
+    "inapplicable_ready": 0,
+    "false_positive": 0,
+    "cross_domain_useful": false,
+    "shortlist": [
+     {
+      "title": "Session timeout: global 15 vs effective 30",
+      "ready": true,
+      "needs": null
+     },
+     {
+      "title": "Summary vs items: Session timeout (30)",
+      "ready": true,
+      "needs": null
+     },
+     {
+      "title": "Count scope per tenant: Session timeout (15)",
+      "ready": true,
+      "needs": null
+     },
+     {
+      "title": "Count scope per tenant: Session timeout (30)",
+      "ready": true,
+      "needs": null
+     }
+    ]
+   }
+  },
+  {
+   "id": "res-bulk-partial",
+   "kind": "mechanism_transfer",
+   "start_bytes": 631,
+   "agent": {
+    "calls": 2,
+    "optional_calls": 3,
+    "bytes_in": 747,
+    "bytes_out": 2337,
+    "rejected": 0,
+    "context_bytes": 604,
+    "start_fields_used": 4
+   },
+   "classification": {
+    "calls_to_classification": null,
+    "observations_to_classification": null,
+    "false_labels": [
+     "financial"
+    ]
+   },
+   "recommendations": {
+    "first_useful_call": null,
+    "ready_useful_call": null,
+    "executable": 3,
+    "redundant": 0,
+    "inapplicable_ready": 0,
+    "false_positive": 0,
+    "cross_domain_useful": false,
+    "shortlist": [
+     {
+      "title": "Import 3: listed 47 vs imported 50",
+      "ready": true,
+      "needs": null
+     },
+     {
+      "title": "Summary vs items: Import 3 (50)",
+      "ready": true,
+      "needs": null
+     },
+     {
+      "title": "Summary vs items: Import 3 (47)",
+      "ready": true,
+      "needs": null
+     }
+    ]
+   }
+  },
+  {
+   "id": "res-report-generating",
+   "kind": "mechanism_transfer",
+   "start_bytes": 628,
+   "agent": {
+    "calls": 2,
+    "optional_calls": 5,
+    "bytes_in": 746,
+    "bytes_out": 3297,
+    "rejected": 0,
+    "context_bytes": 747,
+    "start_fields_used": 4
+   },
+   "classification": {
+    "calls_to_classification": null,
+    "observations_to_classification": null,
+    "false_labels": [
+     "workflow_automation"
+    ]
+   },
+   "recommendations": {
+    "first_useful_call": null,
+    "ready_useful_call": null,
+    "executable": 2,
+    "redundant": 2,
+    "inapplicable_ready": 0,
+    "false_positive": 0,
+    "cross_domain_useful": false,
+    "shortlist": [
+     {
+      "title": "State across views: Run",
+      "ready": true,
+      "needs": null
+     },
+     {
+      "title": "State across views: Run",
+      "ready": true,
+      "needs": null
+     },
+     {
+      "title": "Run 12 across target_0eb3e36bfb24 / target_1f64fff08d78 (shared data)",
+      "ready": false,
+      "needs": "Verify this relationship and any applicable product requirement before execution."
+     },
+     {
+      "title": "Summary vs items: Run 12",
+      "ready": false,
+      "needs": "Record the count or total this surface shows, with its filters."
+     },
+     {
+      "title": "Summary vs items: Run 12",
+      "ready": false,
+      "needs": "Record the count or total this surface shows, with its filters."
+     }
+    ]
+   }
+  },
+  {
+   "id": "res-trial-expired",
+   "kind": "mechanism_transfer",
+   "start_bytes": 630,
+   "agent": {
+    "calls": 2,
+    "optional_calls": 1,
+    "bytes_in": 722,
+    "bytes_out": 1208,
+    "rejected": 0,
+    "context_bytes": 25,
+    "start_fields_used": 4
+   },
+   "classification": {
+    "calls_to_classification": null,
+    "observations_to_classification": null,
+    "false_labels": []
+   },
+   "recommendations": {
+    "first_useful_call": null,
+    "ready_useful_call": null,
+    "executable": 0,
+    "redundant": 0,
+    "inapplicable_ready": 0,
+    "false_positive": 0,
+    "cross_domain_useful": false,
+    "shortlist": [
+     {
+      "title": "Trial across target_8c7ed2d9be59 / target_9af211329b2f (shared data)",
+      "ready": false,
+      "needs": "Verify this relationship and any applicable product requirement before execution."
+     }
+    ]
+   }
+  },
+  {
+   "id": "res-negative-export-processing",
+   "kind": "negative",
+   "start_bytes": 556,
+   "agent": {
+    "calls": 2,
+    "optional_calls": 1,
+    "bytes_in": 540,
+    "bytes_out": 1213,
+    "rejected": 0,
+    "context_bytes": 307,
+    "start_fields_used": 4
+   },
+   "classification": {
+    "calls_to_classification": null,
+    "observations_to_classification": null,
+    "false_labels": []
+   },
+   "recommendations": {
+    "first_useful_call": null,
+    "ready_useful_call": null,
+    "executable": 1,
+    "redundant": 0,
+    "inapplicable_ready": 0,
+    "false_positive": 0,
+    "cross_domain_useful": false,
+    "shortlist": [
+     {
+      "title": "Export/import round trip: Export 8",
+      "ready": true,
+      "needs": null
+     }
+    ]
+   }
+  },
+  {
+   "id": "res-insufficient",
+   "kind": "unknown",
+   "start_bytes": 553,
+   "agent": {
+    "calls": 2,
+    "optional_calls": 0,
+    "bytes_in": 397,
+    "bytes_out": 784,
+    "rejected": 0,
+    "context_bytes": 25,
+    "start_fields_used": 4
+   },
+   "classification": {
+    "calls_to_classification": null,
+    "observations_to_classification": null,
+    "false_labels": []
+   },
+   "recommendations": {
+    "first_useful_call": null,
+    "ready_useful_call": null,
+    "executable": 0,
+    "redundant": 0,
+    "inapplicable_ready": 0,
+    "false_positive": 0,
+    "cross_domain_useful": false,
+    "shortlist": []
+   }
+  }
+ ]
+}

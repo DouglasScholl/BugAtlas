@@ -1,0 +1,363 @@
+{
+ "checkout": "/tmp/claude-0/s/297266614515/scratchpad/base-3307d5c",
+ "set": "dev",
+ "contract": {
+  "tools": [
+   "explore_next",
+   "finish_exploration",
+   "get_catalog_info",
+   "record_outcomes",
+   "start_exploration"
+  ],
+  "schema_bytes": 13171,
+  "required": {
+   "start_exploration": [],
+   "explore_next": [
+    "session_id"
+   ],
+   "record_outcomes": [
+    "session_id",
+    "outcomes"
+   ],
+   "finish_exploration": [
+    "session_id"
+   ]
+  }
+ },
+ "journeys": [
+  {
+   "id": "dev-mail-orphan",
+   "kind": "relation",
+   "start_bytes": 706,
+   "agent": {
+    "calls": 2,
+    "optional_calls": 3,
+    "bytes_in": 801,
+    "bytes_out": 2431,
+    "rejected": 0,
+    "context_bytes": 701,
+    "start_fields_used": 4
+   },
+   "classification": {
+    "calls_to_classification": 2,
+    "observations_to_classification": 2,
+    "false_labels": []
+   },
+   "recommendations": {
+    "first_useful_call": null,
+    "ready_useful_call": null,
+    "executable": 3,
+    "redundant": 0,
+    "inapplicable_ready": 0,
+    "false_positive": 0,
+    "cross_domain_useful": false,
+    "shortlist": [
+     {
+      "title": "Summary vs items: Mailbox list (12)",
+      "ready": true,
+      "needs": null
+     },
+     {
+      "title": "Summary vs items: User list (11)",
+      "ready": true,
+      "needs": null
+     },
+     {
+      "title": "Mailbox setting parity: Mailbox list",
+      "ready": true,
+      "needs": null
+     }
+    ]
+   }
+  },
+  {
+   "id": "dev-update-maintenance",
+   "kind": "mechanism_transfer",
+   "start_bytes": 629,
+   "agent": {
+    "calls": 2,
+    "optional_calls": 0,
+    "bytes_in": 760,
+    "bytes_out": 1182,
+    "rejected": 0,
+    "context_bytes": 347,
+    "start_fields_used": 4
+   },
+   "classification": {
+    "calls_to_classification": null,
+    "observations_to_classification": null,
+    "false_labels": []
+   },
+   "recommendations": {
+    "first_useful_call": null,
+    "ready_useful_call": null,
+    "executable": 0,
+    "redundant": 0,
+    "inapplicable_ready": 0,
+    "false_positive": 0,
+    "cross_domain_useful": false,
+    "shortlist": []
+   }
+  },
+  {
+   "id": "dev-queue-recovery",
+   "kind": "mechanism_transfer",
+   "start_bytes": 555,
+   "agent": {
+    "calls": 2,
+    "optional_calls": 1,
+    "bytes_in": 539,
+    "bytes_out": 1617,
+    "rejected": 0,
+    "context_bytes": 695,
+    "start_fields_used": 4
+   },
+   "classification": {
+    "calls_to_classification": 2,
+    "observations_to_classification": 1,
+    "false_labels": []
+   },
+   "recommendations": {
+    "first_useful_call": null,
+    "ready_useful_call": null,
+    "executable": 1,
+    "redundant": 0,
+    "inapplicable_ready": 0,
+    "false_positive": 0,
+    "cross_domain_useful": false,
+    "shortlist": [
+     {
+      "title": "Queue counter vs list: Outbox queue (14)",
+      "ready": true,
+      "needs": null
+     }
+    ]
+   }
+  },
+  {
+   "id": "dev-renewed-expired",
+   "kind": "mechanism_transfer",
+   "start_bytes": 557,
+   "agent": {
+    "calls": 2,
+    "optional_calls": 0,
+    "bytes_in": 673,
+    "bytes_out": 1069,
+    "rejected": 0,
+    "context_bytes": 306,
+    "start_fields_used": 4
+   },
+   "classification": {
+    "calls_to_classification": null,
+    "observations_to_classification": null,
+    "false_labels": []
+   },
+   "recommendations": {
+    "first_useful_call": null,
+    "ready_useful_call": null,
+    "executable": 0,
+    "redundant": 0,
+    "inapplicable_ready": 0,
+    "false_positive": 0,
+    "cross_domain_useful": false,
+    "shortlist": []
+   }
+  },
+  {
+   "id": "dev-migrated-reference",
+   "kind": "mechanism_transfer",
+   "start_bytes": 632,
+   "agent": {
+    "calls": 2,
+    "optional_calls": 0,
+    "bytes_in": 738,
+    "bytes_out": 863,
+    "rejected": 0,
+    "context_bytes": 25,
+    "start_fields_used": 4
+   },
+   "classification": {
+    "calls_to_classification": null,
+    "observations_to_classification": null,
+    "false_labels": []
+   },
+   "recommendations": {
+    "first_useful_call": null,
+    "ready_useful_call": null,
+    "executable": 0,
+    "redundant": 0,
+    "inapplicable_ready": 0,
+    "false_positive": 0,
+    "cross_domain_useful": false,
+    "shortlist": []
+   }
+  },
+  {
+   "id": "dev-hybrid-project-mail",
+   "kind": "hybrid",
+   "start_bytes": 704,
+   "agent": {
+    "calls": 2,
+    "optional_calls": 5,
+    "bytes_in": 965,
+    "bytes_out": 3488,
+    "rejected": 0,
+    "context_bytes": 1106,
+    "start_fields_used": 4
+   },
+   "classification": {
+    "calls_to_classification": 2,
+    "observations_to_classification": 3,
+    "false_labels": [
+     "saas"
+    ]
+   },
+   "recommendations": {
+    "first_useful_call": null,
+    "ready_useful_call": null,
+    "executable": 5,
+    "redundant": 0,
+    "inapplicable_ready": 0,
+    "false_positive": 0,
+    "cross_domain_useful": false,
+    "shortlist": [
+     {
+      "title": "Summary vs items: Mailbox list (4)",
+      "ready": true,
+      "needs": null
+     },
+     {
+      "title": "Sprint count vs associated items: Sprint board (9)",
+      "ready": true,
+      "needs": null
+     },
+     {
+      "title": "Summary vs items: User list (4)",
+      "ready": true,
+      "needs": null
+     },
+     {
+      "title": "Orphan reference: Task → Assignee",
+      "ready": true,
+      "needs": null
+     },
+     {
+      "title": "Mailbox setting parity: Mailbox list",
+      "ready": true,
+      "needs": null
+     }
+    ]
+   }
+  },
+  {
+   "id": "dev-negative-processing",
+   "kind": "negative",
+   "start_bytes": 556,
+   "agent": {
+    "calls": 2,
+    "optional_calls": 0,
+    "bytes_in": 547,
+    "bytes_out": 1068,
+    "rejected": 0,
+    "context_bytes": 306,
+    "start_fields_used": 4
+   },
+   "classification": {
+    "calls_to_classification": null,
+    "observations_to_classification": null,
+    "false_labels": []
+   },
+   "recommendations": {
+    "first_useful_call": null,
+    "ready_useful_call": null,
+    "executable": 0,
+    "redundant": 0,
+    "inapplicable_ready": 0,
+    "false_positive": 0,
+    "cross_domain_useful": false,
+    "shortlist": []
+   }
+  },
+  {
+   "id": "dev-negative-legit-difference",
+   "kind": "negative",
+   "start_bytes": 635,
+   "agent": {
+    "calls": 2,
+    "optional_calls": 4,
+    "bytes_in": 879,
+    "bytes_out": 3014,
+    "rejected": 0,
+    "context_bytes": 947,
+    "start_fields_used": 4
+   },
+   "classification": {
+    "calls_to_classification": 2,
+    "observations_to_classification": 3,
+    "false_labels": [
+     "financial"
+    ]
+   },
+   "recommendations": {
+    "first_useful_call": null,
+    "ready_useful_call": null,
+    "executable": 4,
+    "redundant": 0,
+    "inapplicable_ready": 0,
+    "false_positive": 0,
+    "cross_domain_useful": false,
+    "shortlist": [
+     {
+      "title": "Stock vs movements: Invoice 77 (10)",
+      "ready": true,
+      "needs": null
+     },
+     {
+      "title": "Document chain totals: Delivery 77 (8)",
+      "ready": true,
+      "needs": null
+     },
+     {
+      "title": "Document chain totals: Invoice 77 (10)",
+      "ready": true,
+      "needs": null
+     },
+     {
+      "title": "Stock vs movements: Delivery 77 (8)",
+      "ready": true,
+      "needs": null
+     }
+    ]
+   }
+  },
+  {
+   "id": "dev-unknown",
+   "kind": "unknown",
+   "start_bytes": 555,
+   "agent": {
+    "calls": 2,
+    "optional_calls": 0,
+    "bytes_in": 518,
+    "bytes_out": 786,
+    "rejected": 0,
+    "context_bytes": 25,
+    "start_fields_used": 4
+   },
+   "classification": {
+    "calls_to_classification": null,
+    "observations_to_classification": null,
+    "false_labels": []
+   },
+   "recommendations": {
+    "first_useful_call": null,
+    "ready_useful_call": null,
+    "executable": 0,
+    "redundant": 0,
+    "inapplicable_ready": 0,
+    "false_positive": 0,
+    "cross_domain_useful": false,
+    "shortlist": []
+   }
+  }
+ ]
+}

@@ -62,3 +62,15 @@ Checks: `bugatlas knowledge validate`, `uv run --locked pytest tests/unit/test_d
 then add a dev scenario and a reserved scenario to `evaluation/domain-classification`. Run
 the reserved one once, after the entry is frozen. Never write a rule that turns a label into
 permission: classification only selects knowledge, never authorizes an operation.
+
+## Transversal mechanisms (TASK-072)
+
+Mechanism knowledge lives as capabilities and rules in `universal.yaml`, which is always active,
+so it applies to any domain without a per-product rule. To add one:
+
+- reuse an existing rule when the mechanism is already covered; list the existing pattern ids in
+  `refs` (at most four, validated) instead of copying their text;
+- require `settled` when a difference may only be a delay (pending, processing, syncing,
+  maintenance, waiting): the rule then stays conditional and asks for the documented
+  completion time;
+- keep the `fact` class unique per mechanism so memory does not repeat a concluded check.

@@ -1191,7 +1191,9 @@ def _candidate_surface(
                     ),
                 )
             }
-    if getattr(candidate, "source", None) == "relationship":
+    if getattr(candidate, "source", None) == "relationship" or str(
+        getattr(candidate, "deduplication_context", "")
+    ).startswith("relation:"):
         # A relational hypothesis stays one investigation over every cited
         # surface. Any incomplete or unauthorized surface blocks it whole; the
         # primary anchor never widens the secondary surfaces' permissions.

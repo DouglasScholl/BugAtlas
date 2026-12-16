@@ -1,0 +1,498 @@
+{
+ "note": "Fictional. Written by the same author as the implementation; see README for independence limits.",
+ "scenarios": [
+  {
+   "id": "dev-mail-orphan",
+   "kind": "relation",
+   "start": {
+    "objective": "Administer a fictional mail platform: domains, mailboxes and users",
+    "environment": "Fictional lab",
+    "plan": [
+     {
+      "target": "Mailboxes",
+      "component": "data_table",
+      "operations": [
+       "read"
+      ]
+     },
+     {
+      "target": "Users",
+      "component": "data_table",
+      "operations": [
+       "read"
+      ]
+     },
+     {
+      "target": "Domains",
+      "component": "data_table",
+      "operations": [
+       "read"
+      ]
+     }
+    ],
+    "exclude": {
+     "operations": [
+      "delete",
+      "create",
+      "update",
+      "save"
+     ]
+    }
+   },
+   "steps": [
+    {
+     "observe": [
+      {
+       "text": "Mailbox list shows 12 mailboxes with an owner column",
+       "target": "Mailboxes",
+       "entity": "Mailbox list",
+       "attribute": "rows",
+       "value": "12"
+      },
+      {
+       "text": "User list shows 11 users",
+       "target": "Users",
+       "entity": "User list",
+       "attribute": "rows",
+       "value": "11"
+      }
+     ]
+    }
+   ],
+   "domains_expected": [
+    "email_collaboration"
+   ],
+   "useful": "Orphan reference: Mailbox",
+   "cross": false
+  },
+  {
+   "id": "dev-update-maintenance",
+   "kind": "mechanism_transfer",
+   "start": {
+    "objective": "Check a fictional network appliance console, read only",
+    "environment": "Fictional lab",
+    "plan": [
+     {
+      "target": "Updates",
+      "component": "data_table",
+      "operations": [
+       "read"
+      ]
+     },
+     {
+      "target": "Nodes",
+      "component": "data_table",
+      "operations": [
+       "read"
+      ]
+     }
+    ],
+    "exclude": {
+     "operations": [
+      "delete",
+      "create",
+      "update",
+      "save"
+     ]
+    }
+   },
+   "steps": [
+    {
+     "observe": [
+      {
+       "text": "Firmware update 7 shows completed in the Updates list",
+       "target": "Updates",
+       "state": "completed",
+       "entity": "Update 7",
+       "attribute": "status"
+      },
+      {
+       "text": "Node node-2 shows in maintenance in the Nodes list",
+       "target": "Nodes",
+       "state": "in maintenance",
+       "entity": "node-2",
+       "attribute": "status"
+      }
+     ]
+    }
+   ],
+   "domains_expected": [
+    "network"
+   ],
+   "useful": "Async completion gap",
+   "cross": true,
+   "not_ready_ok": true
+  },
+  {
+   "id": "dev-queue-recovery",
+   "kind": "mechanism_transfer",
+   "start": {
+    "objective": "Explore a fictional helpdesk notification service, read only",
+    "environment": "Fictional lab",
+    "plan": [
+     {
+      "target": "Outbox",
+      "component": "data_table",
+      "operations": [
+       "read"
+      ]
+     }
+    ],
+    "exclude": {
+     "operations": [
+      "delete",
+      "create",
+      "update",
+      "save"
+     ]
+    }
+   },
+   "steps": [
+    {
+     "observe": [
+      {
+       "text": "Outbound notification queue shows 14 items waiting after the mail service recovered",
+       "target": "Outbox",
+       "value": "14",
+       "entity": "Outbox queue",
+       "attribute": "waiting"
+      }
+     ]
+    }
+   ],
+   "domains_expected": [
+    "helpdesk"
+   ],
+   "useful": "Resume after recovery",
+   "cross": true
+  },
+  {
+   "id": "dev-renewed-expired",
+   "kind": "mechanism_transfer",
+   "start": {
+    "objective": "Explore a fictional billing console, read only",
+    "environment": "Fictional lab",
+    "plan": [
+     {
+      "target": "Licenses",
+      "component": "data_table",
+      "operations": [
+       "read"
+      ]
+     }
+    ],
+    "exclude": {
+     "operations": [
+      "delete",
+      "create",
+      "update",
+      "save"
+     ]
+    }
+   },
+   "steps": [
+    {
+     "observe": [
+      {
+       "text": "License L-9 renewed until 2027-01-10",
+       "target": "Licenses",
+       "entity": "License L-9",
+       "attribute": "valid until",
+       "value": "2027-01-10"
+      },
+      {
+       "text": "Licenses list shows License L-9 as expired",
+       "target": "Licenses",
+       "entity": "License L-9",
+       "attribute": "status",
+       "state": "expired"
+      }
+     ]
+    }
+   ],
+   "domains_expected": [
+    "billing_subscriptions"
+   ],
+   "useful": "Expiry state",
+   "cross": true
+  },
+  {
+   "id": "dev-migrated-reference",
+   "kind": "mechanism_transfer",
+   "start": {
+    "objective": "Explore a fictional ERP after a data migration, read only",
+    "environment": "Fictional lab",
+    "plan": [
+     {
+      "target": "Orders",
+      "component": "data_table",
+      "operations": [
+       "read"
+      ]
+     },
+     {
+      "target": "Customers",
+      "component": "data_table",
+      "operations": [
+       "read"
+      ]
+     }
+    ],
+    "exclude": {
+     "operations": [
+      "delete",
+      "create",
+      "update",
+      "save"
+     ]
+    }
+   },
+   "steps": [
+    {
+     "observe": [
+      {
+       "text": "Customer 41 was migrated from the legacy system",
+       "target": "Customers",
+       "entity": "Customer 41",
+       "attribute": "origin"
+      },
+      {
+       "text": "Order 900 of customer 41 shows no customer after the migration",
+       "target": "Orders",
+       "entity": "Order 900",
+       "attribute": "customer"
+      }
+     ]
+    }
+   ],
+   "domains_expected": [
+    "crm_erp"
+   ],
+   "useful": "Migration references",
+   "cross": true
+  },
+  {
+   "id": "dev-hybrid-project-mail",
+   "kind": "hybrid",
+   "start": {
+    "objective": "Explore a fictional workspace with projects and mail, read only",
+    "environment": "Fictional lab",
+    "plan": [
+     {
+      "target": "Board",
+      "component": "data_table",
+      "operations": [
+       "read"
+      ]
+     },
+     {
+      "target": "Mailboxes",
+      "component": "data_table",
+      "operations": [
+       "read"
+      ]
+     },
+     {
+      "target": "Users",
+      "component": "data_table",
+      "operations": [
+       "read"
+      ]
+     }
+    ],
+    "exclude": {
+     "operations": [
+      "delete",
+      "create",
+      "update",
+      "save"
+     ]
+    }
+   },
+   "steps": [
+    {
+     "observe": [
+      {
+       "text": "Board lists tasks with owners for the sprint",
+       "target": "Board",
+       "value": "9",
+       "entity": "Sprint board",
+       "attribute": "tasks"
+      },
+      {
+       "text": "Mailbox list shows 4 mailboxes with an owner column",
+       "target": "Mailboxes",
+       "value": "4",
+       "entity": "Mailbox list",
+       "attribute": "rows"
+      },
+      {
+       "text": "User list shows 4 users",
+       "target": "Users",
+       "value": "4",
+       "entity": "User list",
+       "attribute": "rows"
+      }
+     ]
+    }
+   ],
+   "domains_expected": [
+    "project_management",
+    "email_collaboration"
+   ],
+   "useful": "Orphan reference: Mailbox",
+   "cross": false
+  },
+  {
+   "id": "dev-negative-processing",
+   "kind": "negative",
+   "start": {
+    "objective": "Explore a fictional report service, read only",
+    "environment": "Fictional lab",
+    "plan": [
+     {
+      "target": "Reports",
+      "component": "data_table",
+      "operations": [
+       "read"
+      ]
+     }
+    ],
+    "exclude": {
+     "operations": [
+      "delete",
+      "create",
+      "update",
+      "save"
+     ]
+    }
+   },
+   "steps": [
+    {
+     "observe": [
+      {
+       "text": "Report run 5 shows processing since 1 minute; documentation says reports finish within 10 minutes",
+       "target": "Reports",
+       "state": "processing",
+       "entity": "Report run 5",
+       "attribute": "status"
+      }
+     ]
+    }
+   ],
+   "domains_expected": [
+    "analytics"
+   ],
+   "useful": "Async completion gap",
+   "cross": true,
+   "not_ready_ok": true,
+   "must_not_be_ready": true
+  },
+  {
+   "id": "dev-negative-legit-difference",
+   "kind": "negative",
+   "start": {
+    "objective": "Explore a fictional ERP billing view, read only",
+    "environment": "Fictional lab",
+    "plan": [
+     {
+      "target": "Invoices",
+      "component": "data_table",
+      "operations": [
+       "read"
+      ]
+     },
+     {
+      "target": "Deliveries",
+      "component": "data_table",
+      "operations": [
+       "read"
+      ]
+     }
+    ],
+    "exclude": {
+     "operations": [
+      "delete",
+      "create",
+      "update",
+      "save"
+     ]
+    }
+   },
+   "steps": [
+    {
+     "observe": [
+      {
+       "text": "Invoice 77 bills 10 units",
+       "target": "Invoices",
+       "entity": "Invoice 77",
+       "attribute": "quantity",
+       "value": "10"
+      },
+      {
+       "text": "Delivery 77 delivered 8 units",
+       "target": "Deliveries",
+       "entity": "Delivery 77",
+       "attribute": "quantity",
+       "value": "8"
+      },
+      {
+       "text": "Advance billing: an invoice may exceed deliveries while the order is open",
+       "target": "Invoices",
+       "source": "requirement"
+      }
+     ]
+    }
+   ],
+   "domains_expected": [
+    "crm_erp"
+   ],
+   "useful": "Quantity reconciliation",
+   "cross": false,
+   "asserts_defect_forbidden": true
+  },
+  {
+   "id": "dev-unknown",
+   "kind": "unknown",
+   "start": {
+    "objective": "Explore a fictional game level editor, read only",
+    "environment": "Fictional lab",
+    "plan": [
+     {
+      "target": "Levels",
+      "component": "data_table",
+      "operations": [
+       "read"
+      ]
+     }
+    ],
+    "exclude": {
+     "operations": [
+      "delete",
+      "create",
+      "update",
+      "save"
+     ]
+    }
+   },
+   "steps": [
+    {
+     "observe": [
+      {
+       "text": "Level 3 boss has 500 hit points",
+       "target": "Levels"
+      },
+      {
+       "text": "Inventory slot holds a sword",
+       "target": "Levels"
+      }
+     ]
+    }
+   ],
+   "domains_expected": [],
+   "useful": "NONE_EXPECTED",
+   "cross": false,
+   "expect_no_domain": true
+  }
+ ]
+}

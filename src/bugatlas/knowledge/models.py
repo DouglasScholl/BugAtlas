@@ -196,6 +196,7 @@ Trait = Literal[
     "state_values",  # a state or status is displayed
     "quantity",  # a number or amount is displayed
     "identity",  # the reading names the record it is about
+    "settled",  # no cited reading is still in flight (pending, processing, syncing)
 ]
 Blocker = Literal[
     "empty_collection",  # the collection shows no record
@@ -226,6 +227,9 @@ class DomainRule(KnowledgeModel):
     unless: list[Blocker] = Field(default_factory=list, max_length=4)
     operations: list[Slug] = Field(default_factory=list, max_length=6)  # changes needed
     blocked_when: Notes  # situations in which the check cannot proceed
+    # Existing catalog patterns that describe the same mechanism: the rule reuses them
+    # for retrieval and execution detail instead of restating them.
+    refs: list[PatternID] = Field(default_factory=list, max_length=4)
 
 
 class DomainCapability(KnowledgeModel):

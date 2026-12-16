@@ -227,4 +227,14 @@ def check_domains(
                         )
                     )
                 seen.setdefault(rule.id, path)
+                for ref in rule.refs:
+                    if ref not in pattern_ids:
+                        issues.append(
+                            CatalogIssue(
+                                path,
+                                f"capabilities.{capability.id}.rules.{rule.id}.refs",
+                                "unknown_pattern",
+                                ref,
+                            )
+                        )
     return issues

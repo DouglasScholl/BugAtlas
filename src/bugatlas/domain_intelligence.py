@@ -417,11 +417,45 @@ NEEDS = {
     "state_values": "Record the state shown and the states the application documents.",
     "quantity": "Record the number or amount shown.",
     "identity": "Name the record (entity) the reading is about.",
+    "settled": "A reading is still in flight (pending, processing or syncing): record the documented completion time or longest delay and read again after it before calling a difference a defect.",
 }
 BLOCKED = {
     "empty_collection": "the collection shows no record, so there is nothing to compare",
     "unsettled_read": "the only reading was taken while the view was loading",
 }
+
+
+IN_FLIGHT_WORDS = (
+    "pending",
+    "processing",
+    "in progress",
+    "queued",
+    "syncing",
+    "synchronizing",
+    "scheduled",
+    "running",
+    "updating",
+    "provisioning",
+    "maintenance",
+    "retrying",
+    "waiting",
+    "backlog",
+    "pendente",
+    "processando",
+    "em andamento",
+    "aguardando",
+    "em manutencao",
+)
+_ELAPSED = re.compile(
+    r"\b(?:after|past|beyond|exceeds?|exceeded)\b(?: \w+){0,4} "
+    r"(?:delay|window|deadline|sla|timeout|minutes|hours|expected|documented)\b"
+)
+
+
+def in_flight(record: Any, folded: str) -> bool:
+    """A reading that says work is still under way, unless it also says the wait is over."""
+    state = fold(record.observation.state or "")
+    return bool(hits(state + folded, IN_FLIGHT_WORDS)) and not _ELAPSED.search(folded)
 
 
 def traits(records: tuple[Any, ...], texts: dict[str, str]) -> frozenset[str]:
@@ -444,6 +478,8 @@ def traits(records: tuple[Any, ...], texts: dict[str, str]) -> frozenset[str]:
         found.add("quantity")
     if any(r.observation.entity_id for r in records):
         found.add("identity")
+    if not any(in_flight(r, texts[r.id]) for r in records):
+        found.add("settled")
     # A summary is a number: a count or total the surface states, not a word like "badge".
     if any(number(r.observation.value) is not None for r in records) or _SUMMARY.search(
         folded
@@ -590,8 +626,13 @@ def groundings(
                 if fact in SATISFIABLE and all(r.id in satisfied for r in cited):
                     continue
                 status, needs, reason = judge(rule, tuple(cited), texts, quality)
-                if status == "needs" and len(concepts(words)) < 2:
-                    # One generic word is too little to ask for an extra observation.
+                stated = any(
+                    hits(fold(record.observation.state or ""), rule.signals)
+                    for record in cited
+                )
+                if status == "needs" and len(concepts(words)) < 2 and not stated:
+                    # One generic word is too little to ask for an extra observation;
+                    # a state the reading itself records (not prose) is enough.
                     continue
                 # The same rule reached through two overlapping domains runs once.
                 signature = (rule.id, tuple(sorted(r.id for r in cited)))

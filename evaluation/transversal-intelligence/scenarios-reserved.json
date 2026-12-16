@@ -1,0 +1,423 @@
+{
+ "note": "Reserved: run once on the frozen model.",
+ "scenarios": [
+  {
+   "id": "res-replica-lag",
+   "kind": "mechanism_transfer",
+   "start": {
+    "objective": "Explore a fictional school portal, read only",
+    "environment": "Fictional lab",
+    "plan": [
+     {
+      "target": "Gradebook",
+      "component": "data_table",
+      "operations": [
+       "read"
+      ]
+     },
+     {
+      "target": "Portal",
+      "component": "data_table",
+      "operations": [
+       "read"
+      ]
+     }
+    ],
+    "exclude": {
+     "operations": [
+      "delete",
+      "create",
+      "update",
+      "save"
+     ]
+    }
+   },
+   "steps": [
+    {
+     "observe": [
+      {
+       "text": "Gradebook shows 30 students enrolled",
+       "target": "Gradebook",
+       "entity": "Gradebook",
+       "attribute": "students",
+       "value": "30"
+      },
+      {
+       "text": "Portal mirror shows 28 students and was last synced 2 minutes ago",
+       "target": "Portal",
+       "entity": "Portal mirror",
+       "attribute": "students",
+       "value": "28"
+      }
+     ]
+    }
+   ],
+   "domains_expected": [
+    "education"
+   ],
+   "useful": "Copy freshness",
+   "cross": true
+  },
+  {
+   "id": "res-warehouse-limit",
+   "kind": "mechanism_transfer",
+   "start": {
+    "objective": "Explore a fictional warehouse console, read only",
+    "environment": "Fictional lab",
+    "plan": [
+     {
+      "target": "Warehouse",
+      "component": "data_table",
+      "operations": [
+       "read"
+      ]
+     }
+    ],
+    "exclude": {
+     "operations": [
+      "delete",
+      "create",
+      "update",
+      "save"
+     ]
+    }
+   },
+   "steps": [
+    {
+     "observe": [
+      {
+       "text": "Warehouse A capacity limit is 500 pallets",
+       "target": "Warehouse",
+       "entity": "Warehouse A",
+       "attribute": "limit",
+       "value": "500"
+      },
+      {
+       "text": "Pallet list shows 498 pallets in Warehouse A",
+       "target": "Warehouse",
+       "entity": "Warehouse A",
+       "attribute": "pallets",
+       "value": "498"
+      }
+     ]
+    }
+   ],
+   "domains_expected": [
+    "inventory"
+   ],
+   "useful": "Limit boundary",
+   "cross": true
+  },
+  {
+   "id": "res-config-override",
+   "kind": "mechanism_transfer",
+   "start": {
+    "objective": "Explore a fictional identity console, read only",
+    "environment": "Fictional lab",
+    "plan": [
+     {
+      "target": "Global settings",
+      "component": "data_table",
+      "operations": [
+       "read"
+      ]
+     },
+     {
+      "target": "Tenant settings",
+      "component": "data_table",
+      "operations": [
+       "read"
+      ]
+     }
+    ],
+    "exclude": {
+     "operations": [
+      "delete",
+      "create",
+      "update",
+      "save"
+     ]
+    }
+   },
+   "steps": [
+    {
+     "observe": [
+      {
+       "text": "Global session timeout is 15 minutes and tenants inherit it",
+       "target": "Global settings",
+       "entity": "Session timeout",
+       "attribute": "global",
+       "value": "15"
+      },
+      {
+       "text": "Tenant settings page shows an override of 30 minutes as the effective session timeout",
+       "target": "Tenant settings",
+       "entity": "Session timeout",
+       "attribute": "effective",
+       "value": "30"
+      }
+     ]
+    }
+   ],
+   "domains_expected": [
+    "identity"
+   ],
+   "useful": "Config effect",
+   "cross": true
+  },
+  {
+   "id": "res-bulk-partial",
+   "kind": "mechanism_transfer",
+   "start": {
+    "objective": "Explore a fictional ERP import screen, read only",
+    "environment": "Fictional lab",
+    "plan": [
+     {
+      "target": "Import",
+      "component": "data_table",
+      "operations": [
+       "read"
+      ]
+     },
+     {
+      "target": "Invoices",
+      "component": "data_table",
+      "operations": [
+       "read"
+      ]
+     }
+    ],
+    "exclude": {
+     "operations": [
+      "delete",
+      "create",
+      "update",
+      "save"
+     ]
+    }
+   },
+   "steps": [
+    {
+     "observe": [
+      {
+       "text": "Bulk import of 50 invoices reports 50 imported and none skipped",
+       "target": "Import",
+       "entity": "Import 3",
+       "attribute": "imported",
+       "value": "50"
+      },
+      {
+       "text": "Invoice list shows 47 invoices from import 3",
+       "target": "Invoices",
+       "entity": "Import 3",
+       "attribute": "listed",
+       "value": "47"
+      }
+     ]
+    }
+   ],
+   "domains_expected": [
+    "crm_erp"
+   ],
+   "useful": "Partial batch outcome",
+   "cross": true
+  },
+  {
+   "id": "res-report-generating",
+   "kind": "mechanism_transfer",
+   "start": {
+    "objective": "Explore a fictional analytics console, read only",
+    "environment": "Fictional lab",
+    "plan": [
+     {
+      "target": "Runs",
+      "component": "data_table",
+      "operations": [
+       "read"
+      ]
+     },
+     {
+      "target": "Archive",
+      "component": "data_table",
+      "operations": [
+       "read"
+      ]
+     }
+    ],
+    "exclude": {
+     "operations": [
+      "delete",
+      "create",
+      "update",
+      "save"
+     ]
+    }
+   },
+   "steps": [
+    {
+     "observe": [
+      {
+       "text": "Scheduled report run 12 shows finished in the Runs list",
+       "target": "Runs",
+       "state": "finished",
+       "entity": "Run 12",
+       "attribute": "status"
+      },
+      {
+       "text": "Report archive lists run 12 as generating",
+       "target": "Archive",
+       "state": "generating",
+       "entity": "Run 12",
+       "attribute": "archive status"
+      }
+     ]
+    }
+   ],
+   "domains_expected": [
+    "analytics"
+   ],
+   "useful": "Async completion gap",
+   "cross": true,
+   "not_ready_ok": true
+  },
+  {
+   "id": "res-trial-expired",
+   "kind": "mechanism_transfer",
+   "start": {
+    "objective": "Explore a fictional SaaS account console, read only",
+    "environment": "Fictional lab",
+    "plan": [
+     {
+      "target": "Account",
+      "component": "data_table",
+      "operations": [
+       "read"
+      ]
+     },
+     {
+      "target": "Banner",
+      "component": "data_table",
+      "operations": [
+       "read"
+      ]
+     }
+    ],
+    "exclude": {
+     "operations": [
+      "delete",
+      "create",
+      "update",
+      "save"
+     ]
+    }
+   },
+   "steps": [
+    {
+     "observe": [
+      {
+       "text": "Account trial was extended to March 1",
+       "target": "Account",
+       "entity": "Trial",
+       "attribute": "valid until",
+       "value": "March 1"
+      },
+      {
+       "text": "Account banner says the trial expired",
+       "target": "Banner",
+       "entity": "Trial",
+       "attribute": "banner",
+       "state": "expired"
+      }
+     ]
+    }
+   ],
+   "domains_expected": [
+    "saas"
+   ],
+   "useful": "Expiry state",
+   "cross": true
+  },
+  {
+   "id": "res-negative-export-processing",
+   "kind": "negative",
+   "start": {
+    "objective": "Explore a fictional export service, read only",
+    "environment": "Fictional lab",
+    "plan": [
+     {
+      "target": "Exports",
+      "component": "data_table",
+      "operations": [
+       "read"
+      ]
+     }
+    ],
+    "exclude": {
+     "operations": [
+      "delete",
+      "create",
+      "update",
+      "save"
+     ]
+    }
+   },
+   "steps": [
+    {
+     "observe": [
+      {
+       "text": "Order export job 8 shows processing since 1 minute; documented completion is within 10 minutes",
+       "target": "Exports",
+       "state": "processing",
+       "entity": "Export 8",
+       "attribute": "status"
+      }
+     ]
+    }
+   ],
+   "domains_expected": [],
+   "useful": "Async completion gap",
+   "cross": true,
+   "not_ready_ok": true,
+   "must_not_be_ready": true
+  },
+  {
+   "id": "res-insufficient",
+   "kind": "unknown",
+   "start": {
+    "objective": "Explore a fictional console, read only",
+    "environment": "Fictional lab",
+    "plan": [
+     {
+      "target": "Home",
+      "component": "data_table",
+      "operations": [
+       "read"
+      ]
+     }
+    ],
+    "exclude": {
+     "operations": [
+      "delete",
+      "create",
+      "update",
+      "save"
+     ]
+    }
+   },
+   "steps": [
+    {
+     "observe": [
+      {
+       "text": "There is a user and a rule",
+       "target": "Home"
+      }
+     ]
+    }
+   ],
+   "domains_expected": [],
+   "useful": "NONE_EXPECTED",
+   "cross": false,
+   "expect_no_domain": true
+  }
+ ]
+}

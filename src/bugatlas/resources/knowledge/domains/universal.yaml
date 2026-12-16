@@ -185,6 +185,226 @@ capabilities:
         entities: [date, period]
         unless: [empty_collection]
         variations: [last day of month, daylight-saving change, user in another time zone]
+  - id: async_processing
+    label: Background and asynchronous work
+    value: Work that finishes later leaves every view in the same final state, within the documented delay.
+    signals: [queue, queued, job, jobs, worker, background, scheduled, pending, processing, in progress, running, maintenance, updating, provisioning, generating, syncing, waiting, backlog, pendente, processando, em andamento, aguardando, em manutencao]
+    discover:
+      - How long may a job, update or sync take before its result must show everywhere?
+    rules:
+      - id: UNIV-009
+        kind: state
+        title: A transitional state (pending, processing, maintenance) may outlast the work that caused it, or be a defect only because the delay has not ended.
+        mechanism: The result is written by a worker or a later refresh, so one view shows the final state while another still shows the transitional one.
+        procedure:
+          - Record the state of this item and of the job, update or run that acts on it, each in its own view, with the time of each reading.
+          - If any reading is still transitional, record the documented completion time or the longest expected delay.
+          - Read both views again after that delay and compare the final states.
+        oracle: After the documented delay every view of the job and of its target shows the same final state, or the application states why they differ.
+        unknown: Requirement unknown for how long a transitional state may last after the job reports completion.
+        risk: medium
+        affinity: read
+        short: Async completion gap
+        fact: async_completion
+        entities: [job, update, run]
+        requires: [state_values, settled]
+        signals: [pending, processing, in progress, queued, syncing, scheduled, running, updating, provisioning, maintenance, waiting, generating, retrying, pendente, processando, em andamento, aguardando, em manutencao]
+        variations: [read again after the documented delay, a job that failed instead of completing]
+        refs: [RECOV-012, RECOV-004]
+  - id: recovery_and_dependencies
+    label: Recovery after interruption and unavailable dependencies
+    value: Work interrupted by an outage resumes once, in order, when the dependency returns.
+    signals: [recovered, recovery, restored, resumed, restart, restarted, outage, unavailable, offline, degraded, interrupted, failover, retry, retried, backlog, waiting, queued, stuck, indisponivel, recuperado, restabelecido]
+    discover:
+      - What should happen to queued work when a dependency is back?
+    rules:
+      - id: UNIV-010
+        kind: dependency
+        title: Work interrupted by an outage may not resume, may resume twice, or may start after the wrong item once the dependency recovers.
+        mechanism: Retry state is kept in memory or per node, so recovery restarts nothing, replays everything or skips the checkpoint.
+        procedure:
+          - Record the items waiting, completed and failed before and after the recovery, with counts and times.
+          - Record the documented retry interval; read again after it.
+          - Compare the counts that must add up to the submitted work.
+        oracle: After the documented retry interval every waiting item is completed once, in order, and the counts add up.
+        unknown: Requirement unknown for the retry interval and ordering after recovery.
+        risk: high
+        affinity: read
+        short: Resume after recovery
+        fact: recovery_resume
+        entities: [queue, job]
+        requires: [settled]
+        signals: [recovered, restored, resumed, restarted, back online, after the outage, after recovery, failover, interrupted, outage, recuperado, restabelecido]
+        variations: [recovery during a batch, second outage during recovery]
+        refs: [RECOV-006, RECOV-007, RECOV-005]
+      - id: UNIV-011
+        kind: dependency
+        title: A temporary dependency failure may show as a permanent empty or error state, or leave a control disabled after the dependency returns.
+        mechanism: The failure is cached or stored as the result, and nothing re-evaluates it when the dependency is back.
+        procedure:
+          - Record how the surface shows the dependency being unavailable (empty list, error, disabled control).
+          - After the dependency is documented as available, read the surface again and compare.
+        oracle: A surface that depended on an unavailable service returns to its normal state once the service is back, or says what must be done.
+        unknown: Requirement unknown for how a surface must show an unavailable dependency.
+        risk: medium
+        affinity: read
+        short: Dependency outage state
+        fact: dependency_state
+        entities: [integration]
+        requires: [state_values]
+        signals: [unavailable, offline, down, degraded, unreachable, third-party, external service, indisponivel]
+        variations: [dependency slow instead of down, partial dependency failure]
+        refs: [RECOV-004, RECOV-006, RECOV-003]
+  - id: copies_and_sync
+    label: Copies, replicas and synchronization
+    value: A copy matches its source once the documented sync interval has passed.
+    signals: [sync, synced, synchronized, replica, replicated, mirror, mirrored, cache, cached, last synced, last updated, stale, eventual, sincronizado, replica]
+    discover:
+      - What is the documented delay between a change and its copy?
+    rules:
+      - id: UNIV-012
+        kind: invariant
+        title: A copy (replica, mirror, cache or synchronized view) may stay different from its source after the documented interval, or reinstate an older version.
+        mechanism: Changes reach the copy through an asynchronous path that drops, reorders or lags behind some updates.
+        procedure:
+          - Record the same item at the source and in the copy, with the last-synced or last-updated time each shows.
+          - Record the documented sync interval; read both again after it.
+          - Compare counts and values for the same filters.
+        oracle: After the documented interval the copy equals the source, or the application shows the time up to which it is current.
+        unknown: Requirement unknown for how long a copy may lag its source.
+        risk: high
+        affinity: read
+        short: Copy freshness
+        fact: copy_freshness
+        entities: [replica, cache]
+        requires: [settled]
+        signals: [replica, replicated, mirror, mirrored, cache, cached, synced, last synced, last updated, stale, eventual, sincronizado]
+        variations: [change made twice before the sync, change made in the copy]
+        refs: [SYNC-001, SYNC-005, DATA-010]
+  - id: limits_and_capacity
+    label: Limits, quotas and capacity
+    value: Behavior at and beyond a limit is the documented one on every path.
+    signals: [limit, limits, quota, capacity, maximum, at most, cap, allowance, exceeded, limite, capacidade, cota]
+    discover:
+      - What is the documented limit, and what must happen when it is reached?
+    rules:
+      - id: UNIV-013
+        kind: invariant
+        title: The behavior at, just below and just above a limit may differ between screens, imports and the API, or the limit may be counted differently from how it is shown.
+        mechanism: Each entry path checks the limit separately and counts a different unit (active, reserved, pending).
+        procedure:
+          - Record the limit and the current usage exactly as shown, with the unit.
+          - Record the documented behavior at the limit.
+          - If creation is authorized, add synthetic records up to one below, at and one above the limit, and record every path.
+        oracle: Every path rejects or accepts the same quantity at the limit, in the documented unit.
+        unknown: Requirement unknown for the unit the limit counts and the behavior beyond it.
+        risk: medium
+        affinity: any
+        short: Limit boundary
+        fact: limit_boundary
+        entities: [limit, quota]
+        requires: [quantity]
+        signals: [limit, quota, capacity, maximum, at most, cap, limite, capacidade, cota]
+        variations: [limit reached by import, limit reached by two users at once]
+  - id: expiry_and_renewal
+    label: Expiry, renewal and validity periods
+    value: Validity follows the dates the application states, on every surface.
+    signals: [expire, expires, expired, expiry, expiration, renew, renewed, renewal, valid until, trial, validity, vence, vencido, renovado, expirado]
+    discover:
+      - Which date decides whether the item is valid, and where is it shown?
+    rules:
+      - id: UNIV-014
+        kind: state
+        title: A renewed, extended or restored item may still show as expired (or an expired one as valid) because validity is derived in more than one place.
+        mechanism: The status is computed from a stored flag on one surface and from the date on another, and only one is updated by the renewal.
+        procedure:
+          - Record the validity date and the status shown for the item on every authorized surface.
+          - After a documented renewal, read every surface again and compare date and status.
+        oracle: Every surface shows the renewed date and a status consistent with it, or the application explains the difference.
+        unknown: Requirement unknown for when a renewal takes effect on each surface.
+        risk: medium
+        affinity: read
+        short: Expiry state
+        fact: expiry_state
+        entities: [license, subscription, trial]
+        requires: [state_values]
+        signals: [expire, expires, expired, expiry, expiration, renew, renewed, renewal, valid until, trial, vence, vencido, renovado, expirado]
+        variations: [renewal just before the expiry, renewal after the expiry]
+        refs: [STATE-006, STATE-013]
+  - id: migration_compatibility
+    label: Migration, import and upgrade compatibility
+    value: Records that were valid before a migration keep their references, attributes and states after it.
+    signals: [migrate, migrated, migration, legacy, upgrade, upgraded, converted, imported, version, compatibility, migrado, legado]
+    discover:
+      - Which references and attributes must survive the migration?
+    rules:
+      - id: UNIV-015
+        kind: invariant
+        title: A migrated, imported or upgraded record may lose a reference, an attribute or a state that was valid before.
+        mechanism: The migration maps fields by name or position and drops what has no equivalent, or relinks by an identifier that changed.
+        procedure:
+          - Record a migrated record and what it references, as shown now, and the source value if the source is still readable.
+          - Look every reference up in its own list under the same filters and record any that is missing.
+        oracle: Every reference and attribute valid in the source is present and resolves in the migrated record, or the migration report lists the loss.
+        unknown: Requirement unknown for which fields the migration must carry.
+        risk: high
+        affinity: read
+        short: Migration references
+        fact: migration_references
+        entities: [record]
+        signals: [migrated, migration, legacy, upgraded, converted, imported, migrado, legado]
+        variations: [record with several children, record linked from another record]
+        refs: [DATA-016, DATA-003]
+  - id: configuration_scope
+    label: Configuration scope and propagation
+    value: The value in effect is the one the settings say, wherever it is used.
+    signals: [setting, settings, configuration, override, overrides, inherited, inherit, global, default, effective, takes effect, tenant, scope, applies to, configuracao]
+    discover:
+      - Where can the same setting be set, and which one wins?
+    rules:
+      - id: UNIV-016
+        kind: dependency
+        title: A setting changed in one place may not be the value in effect where it is used (inherited, overridden or cached elsewhere).
+        mechanism: The effective value is resolved from several levels (global, group, user) and cached, so a change at one level does not reach the others.
+        procedure:
+          - Record the setting at every level that shows it and the value the feature actually uses.
+          - Compare the value in effect with the value configured, and record which level wins as the application states.
+        oracle: The value in effect equals the configured value of the level the documentation says wins.
+        unknown: Requirement unknown for the precedence between levels.
+        risk: medium
+        affinity: read
+        short: Config effect
+        fact: config_effect
+        entities: [setting]
+        signals: [override, overrides, inherited, inherit, effective, takes effect, global setting, default value, applies to all, configuracao]
+        variations: [change at the lowest level, change at the highest level]
+        refs: [STATE-003, SYNC-003]
+  - id: batch_outcomes
+    label: Bulk actions and imports
+    value: A bulk action reports exactly what it did, item by item.
+    signals: [batch, bulk, import, imported, mass, skipped, failed, rejected, lote]
+    discover:
+      - What does the application report for items a bulk action could not process?
+    rules:
+      - id: UNIV-017
+        kind: invariant
+        title: A bulk action or import may apply to some items and silently skip others while reporting overall success.
+        mechanism: Per-item errors are logged but not counted, or the summary counts submitted rows instead of processed ones.
+        procedure:
+          - Record the counts the action reports (submitted, succeeded, failed, skipped).
+          - Count the items the destination list actually shows under the same filters.
+          - Compare the reported counts with each other and with the list.
+        oracle: Succeeded, failed and skipped add up to the submitted total and the list shows exactly the succeeded items.
+        unknown: Requirement unknown for how partial success must be reported.
+        risk: high
+        affinity: read
+        short: Partial batch outcome
+        fact: partial_outcome
+        entities: [import, batch]
+        requires: [quantity]
+        signals: [bulk, batch, imported, import, skipped, failed, rejected, mass, lote]
+        variations: [one invalid item among many, all items invalid]
+        refs: [RECOV-005, DATA-001]
 relation_patterns:
   - id: dangling_reference
     kind: invariant
