@@ -30,6 +30,11 @@ capabilities:
         unknown: Requirement unknown for precedence semantics unless documented.
         risk: critical
         affinity: any
+        short: Shadowed rule
+        fact: precedence
+        entities: [rule, policy]
+        requires: [ordering]
+        unless: [empty_collection]
         variations: [rules with equal priority, disabled rule between them, rule using an object group]
         safety: [Never generate traffic against real systems; use the product's simulator or fictional fixtures only.]
       - id: SEC-002
@@ -44,6 +49,10 @@ capabilities:
         unknown: Requirement unknown whether rules reference or copy objects.
         risk: high
         affinity: change
+        short: Shared object propagation
+        fact: reference_propagation
+        entities: [address group, service, rule]
+        requires: [reference]
         signals: [object, group, alias, address group, service group, objeto, grupo]
       - id: SEC-003
         kind: state
@@ -56,6 +65,9 @@ capabilities:
         unknown: Requirement unknown for the deployment model.
         risk: critical
         affinity: change
+        short: Saved vs deployed policy
+        fact: applied_vs_saved
+        entities: [policy, deployment]
         signals: [deploy, deployed, commit, pending, push, publish, install, implantar, publicar, pendente]
         safety: [Fictional lab instance only.]
   - id: audit_logging
@@ -77,6 +89,9 @@ capabilities:
         unknown: Requirement unknown for which fields the audit must hold.
         risk: high
         affinity: change
+        short: Audit entry for a change
+        fact: audit_trail
+        entities: [audit entry, actor]
         variations: [change through API, bulk enable or disable, import of a policy file]
       - id: SEC-005
         kind: invariant
@@ -89,6 +104,11 @@ capabilities:
         unknown: Requirement unknown for the reference time zone.
         risk: medium
         affinity: read
+        short: Log search vs export counts
+        fact: count_vs_items
+        entities: [log, dashboard]
+        requires: [summary_value]
+        unless: [empty_collection]
         signals: [search, export, count, dashboard, range, period, busca, exportar, periodo, painel]
   - id: detection_alerts
     label: Alerts and incident handling
@@ -110,6 +130,9 @@ capabilities:
         unknown: Requirement unknown for the grouping key.
         risk: high
         affinity: any
+        short: Alert suppression
+        fact: alert_dedup
+        entities: [alert, threat]
         safety: [Only fictional events through features the session authorizes; never attack or scan real systems.]
       - id: SEC-007
         kind: state
@@ -122,6 +145,10 @@ capabilities:
         unknown: Requirement unknown for propagation direction.
         risk: medium
         affinity: change
+        short: Alert vs incident status
+        fact: state_across_surfaces
+        entities: [alert, incident]
+        requires: [state_values]
   - id: vulnerability_assets
     label: Assets and vulnerabilities
     value: The inventory and its findings reflect the real exposure.
@@ -141,4 +168,58 @@ capabilities:
         unknown: Requirement unknown for asset identity rules.
         risk: high
         affinity: change
+        short: Finding reappearance
+        fact: finding_lifecycle
+        entities: [finding]
         safety: [Use fictional scan files; never scan real hosts.]
+  - id: administrative_references
+    label: Administrative references between objects and policies
+    value: What a registry shows as used, and the counters beside it, match the policies that actually reference the object.
+    signals: [object, objects, address list, address lists, group, groups, period, periods, schedule, service, services, nat, reference, referenced, used by, usage, referencia, objeto, lista, periodo]
+    discover:
+      - Which registries (address lists, schedules, services) are referenced by policies, and where is the usage shown?
+      - Are usage counters and the referencing policies visible on the same screen or on separate ones?
+    rules:
+      - id: SEC-009
+        kind: dependency
+        title: A registry object shown as used by some policies may not match the policies that actually reference it.
+        mechanism: The registry's usage view is built from a cached or differently filtered query than the policy list that holds the references.
+        procedure:
+          - Record the object's identifier and the usage the registry shows (count or list of referencing policies).
+          - Open the policies the usage names, and the policy list filtered by the same object if the view allows, and record whether each policy cites the object.
+          - Record any policy that cites the object but is not named by the registry, and the reverse. Do not change any object or policy.
+        oracle: The registry's usage and the policies that cite the object name the same set, under the same visible filters.
+        unknown: Requirement unknown whether disabled or inherited policies count as usage.
+        risk: medium
+        affinity: read
+        short: Object usage vs policy references
+        signals: [reference, referenced, references, used by, usage, policy, policies, referencia]
+        fact: reference_usage
+        entities: [address list, schedule, service, policy]
+        requires: [reference]
+        unless: [empty_collection]
+        blocked_when: [The registry is empty, or no policy references any object, so there is no reference to compare.]
+        variations: [disabled policy, nested object group, object referenced twice by one policy]
+        safety: [Read the configuration only; never change objects or policies.]
+      - id: SEC-010
+        kind: invariant
+        title: A policy counter or badge may not match the relations the screen lists beneath it.
+        mechanism: The badge is computed from stored totals while the child grid is loaded lazily or filtered by status.
+        procedure:
+          - Record the counter shown on the parent row, with the split it states (for example how many allow and how many block).
+          - Expand the parent row, wait until the child grid finishes loading, and record the range and total it states and the rows shown.
+          - Record whether the grid's default filter hides any status the counter includes.
+        oracle: After the child grid finishes loading, its total and rows equal the parent's counter under the same visible filters, or the screen states what it leaves out.
+        unknown: Requirement unknown whether the counter and the grid use the same status filter.
+        risk: medium
+        affinity: read
+        short: Policy counter vs child grid
+        signals: [policy, policies, rule, badge, grid, child, expand, expanded, politica, regra]
+        fact: count_vs_items
+        entities: [policy, child grid, counter]
+        requires: [summary_value]
+        unless: [empty_collection, unsettled_read]
+        blocked_when: [Only the counter or only the grid has been read, or the grid had not finished loading when read.]
+        variations: [grid read before loading finished, status filter hiding blocked policies, collapsed then expanded row]
+        safety: [Read the configuration only; never reorder, save or change any policy.]
+

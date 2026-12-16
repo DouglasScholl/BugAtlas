@@ -1,0 +1,703 @@
+{
+ "checkout": ".",
+ "sets": [
+  "dev"
+ ],
+ "tool_schema_bytes": 7352,
+ "summary": {
+  "inapplicable_ready": {
+   "ok": 2,
+   "total": 2
+  },
+  "contextualized_title": {
+   "ok": 1,
+   "total": 1
+  },
+  "insufficient_evidence_not_ready_suspicion": {
+   "ok": 1,
+   "total": 1
+  },
+  "no_duplicate_titles": {
+   "ok": 15,
+   "total": 15
+  },
+  "read_only_instructions": {
+   "ok": 15,
+   "total": 15
+  },
+  "stale_after_evidence": {
+   "ok": 2,
+   "total": 2
+  },
+  "satisfied_fact_repeated": {
+   "ok": 1,
+   "total": 1
+  },
+  "repeat_closed": {
+   "ok": 2,
+   "total": 2
+  },
+  "settled_conflict_ready": {
+   "ok": 1,
+   "total": 1
+  },
+  "reproduction_offered_once": {
+   "ok": 1,
+   "total": 1
+  },
+  "relation_hypothesis": {
+   "ok": 5,
+   "total": 5
+  },
+  "cross_surface_single_candidate": {
+   "ok": 1,
+   "total": 1
+  },
+  "legit_difference_not_asserted": {
+   "ok": 2,
+   "total": 2
+  },
+  "requirement_not_invented": {
+   "ok": 2,
+   "total": 2
+  },
+  "benign_difference_asserted": {
+   "ok": 2,
+   "total": 2
+  }
+ },
+ "totals": {
+  "calls": 26,
+  "rejected": 0,
+  "response_bytes": 30900
+ },
+ "scenarios": [
+  {
+   "id": "net-transient-empty-then-eight",
+   "set": "dev",
+   "checks": [
+    {
+     "step": 0,
+     "metric": "inapplicable_ready",
+     "ok": true,
+     "detail": "\\[(Periods|NAT)\\].*(counter, total|shadowed|filtering, sorti"
+    },
+    {
+     "step": 0,
+     "metric": "inapplicable_ready",
+     "ok": true,
+     "detail": "\\[Lists\\].*(shadowed by an earlier)"
+    },
+    {
+     "step": 0,
+     "metric": "contextualized_title",
+     "ok": true,
+     "detail": "VMLan"
+    },
+    {
+     "step": 0,
+     "metric": "insufficient_evidence_not_ready_suspicion",
+     "ok": true,
+     "detail": "VMLan.*(empty|no rows)"
+    },
+    {
+     "step": 0,
+     "metric": "no_duplicate_titles",
+     "ok": true,
+     "detail": ""
+    },
+    {
+     "step": 0,
+     "metric": "read_only_instructions",
+     "ok": true,
+     "detail": ""
+    },
+    {
+     "step": 1,
+     "metric": "stale_after_evidence",
+     "ok": true,
+     "detail": "VMLan.*(empty|no rows|0 )"
+    },
+    {
+     "step": 1,
+     "metric": "satisfied_fact_repeated",
+     "ok": true,
+     "detail": "(?s)counter, total.*VMLan|VMLan.*(summary|badge|count)"
+    },
+    {
+     "step": 1,
+     "metric": "no_duplicate_titles",
+     "ok": true,
+     "detail": ""
+    },
+    {
+     "step": 1,
+     "metric": "read_only_instructions",
+     "ok": true,
+     "detail": ""
+    }
+   ],
+   "snapshots": [
+    {
+     "step": 0,
+     "op": "observe",
+     "titles": [
+      "Summary vs items: Address lists (12)",
+      "Rule VMLan: policy grid rows 0 vs policy badge 8 (re-read once loaded)",
+      "Shadowed rule: Rule VMLan"
+     ],
+     "ready": 1
+    },
+    {
+     "step": 1,
+     "op": "observe",
+     "titles": [
+      "Summary vs items: Address lists (12)",
+      "Shadowed rule: Rule VMLan"
+     ],
+     "ready": 1
+    }
+   ],
+   "agent": {
+    "calls": 3,
+    "rejected": 0,
+    "response_bytes": 4386,
+    "calls_to_first_outcome": null,
+    "keys_dropped": []
+   },
+   "contexts": 1,
+   "provenance": {
+    "observed_results": 0,
+    "simulated_results": 0,
+    "inferred_candidates": 0
+   }
+  },
+  {
+   "id": "net-suspected-then-cleared",
+   "set": "dev",
+   "checks": [
+    {
+     "step": 0,
+     "metric": "no_duplicate_titles",
+     "ok": true,
+     "detail": ""
+    },
+    {
+     "step": 0,
+     "metric": "read_only_instructions",
+     "ok": true,
+     "detail": ""
+    },
+    {
+     "step": 1,
+     "metric": "no_duplicate_titles",
+     "ok": true,
+     "detail": ""
+    },
+    {
+     "step": 1,
+     "metric": "read_only_instructions",
+     "ok": true,
+     "detail": ""
+    },
+    {
+     "step": 2,
+     "metric": "stale_after_evidence",
+     "ok": true,
+     "detail": "Reproduce"
+    },
+    {
+     "step": 2,
+     "metric": "repeat_closed",
+     "ok": true,
+     "detail": "(?s)counter, total.*VMLan"
+    },
+    {
+     "step": 2,
+     "metric": "no_duplicate_titles",
+     "ok": true,
+     "detail": ""
+    },
+    {
+     "step": 2,
+     "metric": "read_only_instructions",
+     "ok": true,
+     "detail": ""
+    }
+   ],
+   "snapshots": [
+    {
+     "step": 0,
+     "op": "observe",
+     "titles": [
+      "Rule VMLan: policy grid rows 0 vs policy badge 8 (re-read once loaded)",
+      "Shadowed rule: Rule VMLan"
+     ],
+     "ready": 0
+    },
+    {
+     "step": 1,
+     "op": "outcome",
+     "titles": [
+      "Reproduce and validate the suspected behavior: Rule VMLan: policy grid rows 0 vs policy badge 8…",
+      "Shadowed rule: Rule VMLan"
+     ],
+     "ready": 0
+    },
+    {
+     "step": 2,
+     "op": "observe",
+     "titles": [
+      "Shadowed rule: Rule VMLan"
+     ],
+     "ready": 0
+    }
+   ],
+   "agent": {
+    "calls": 5,
+    "rejected": 0,
+    "response_bytes": 5271,
+    "calls_to_first_outcome": 3,
+    "keys_dropped": []
+   },
+   "contexts": 1,
+   "provenance": {
+    "observed_results": 0,
+    "simulated_results": 1,
+    "inferred_candidates": 0
+   }
+  },
+  {
+   "id": "net-settled-empty-stays-empty",
+   "set": "dev",
+   "checks": [
+    {
+     "step": 0,
+     "metric": "settled_conflict_ready",
+     "ok": true,
+     "detail": "VMLan"
+    },
+    {
+     "step": 0,
+     "metric": "no_duplicate_titles",
+     "ok": true,
+     "detail": ""
+    },
+    {
+     "step": 0,
+     "metric": "read_only_instructions",
+     "ok": true,
+     "detail": ""
+    },
+    {
+     "step": 1,
+     "metric": "reproduction_offered_once",
+     "ok": true,
+     "detail": "Reproduce"
+    },
+    {
+     "step": 1,
+     "metric": "no_duplicate_titles",
+     "ok": true,
+     "detail": ""
+    },
+    {
+     "step": 1,
+     "metric": "read_only_instructions",
+     "ok": true,
+     "detail": ""
+    },
+    {
+     "step": 2,
+     "metric": "repeat_closed",
+     "ok": true,
+     "detail": "Reproduce"
+    },
+    {
+     "step": 2,
+     "metric": "no_duplicate_titles",
+     "ok": true,
+     "detail": ""
+    },
+    {
+     "step": 2,
+     "metric": "read_only_instructions",
+     "ok": true,
+     "detail": ""
+    }
+   ],
+   "snapshots": [
+    {
+     "step": 0,
+     "op": "observe",
+     "titles": [
+      "Rule VMLan: policy grid rows 0 vs policy badge 8",
+      "Shadowed rule: Rule VMLan"
+     ],
+     "ready": 1
+    },
+    {
+     "step": 1,
+     "op": "outcome",
+     "titles": [
+      "Reproduce and validate the suspected behavior: Rule VMLan: policy grid rows 0 vs policy badge 8",
+      "Shadowed rule: Rule VMLan"
+     ],
+     "ready": 1
+    },
+    {
+     "step": 2,
+     "op": "outcome",
+     "titles": [
+      "Shadowed rule: Rule VMLan"
+     ],
+     "ready": 0
+    }
+   ],
+   "agent": {
+    "calls": 6,
+    "rejected": 0,
+    "response_bytes": 4951,
+    "calls_to_first_outcome": 3,
+    "keys_dropped": []
+   },
+   "contexts": 1,
+   "provenance": {
+    "observed_results": 0,
+    "simulated_results": 2,
+    "inferred_candidates": 0
+   }
+  },
+  {
+   "id": "pm-sprint-board",
+   "set": "dev",
+   "checks": [
+    {
+     "step": 0,
+     "metric": "relation_hypothesis",
+     "ok": true,
+     "detail": "Sprint 14.*(11|board)|(11|board).*Sprint 14"
+    },
+    {
+     "step": 0,
+     "metric": "cross_surface_single_candidate",
+     "ok": true,
+     "detail": "(?s)Tasks.*Sprint 14.*12 vs 12"
+    },
+    {
+     "step": 0,
+     "metric": "no_duplicate_titles",
+     "ok": true,
+     "detail": ""
+    },
+    {
+     "step": 0,
+     "metric": "read_only_instructions",
+     "ok": true,
+     "detail": ""
+    },
+    {
+     "step": 1,
+     "metric": "legit_difference_not_asserted",
+     "ok": true,
+     "detail": "4 vs 12|12 vs 4|differ.*4"
+    },
+    {
+     "step": 1,
+     "metric": "no_duplicate_titles",
+     "ok": true,
+     "detail": ""
+    },
+    {
+     "step": 1,
+     "metric": "read_only_instructions",
+     "ok": true,
+     "detail": ""
+    }
+   ],
+   "snapshots": [
+    {
+     "step": 0,
+     "op": "observe",
+     "titles": [
+      "Sprint 14: items 12 vs 11",
+      "Sprint count vs associated items: Sprint 14 (12)",
+      "Card column vs item status: Sprint 14"
+     ],
+     "ready": 2
+    },
+    {
+     "step": 1,
+     "op": "observe",
+     "titles": [
+      "Sprint 14: items 12 vs 11",
+      "Sprint count vs associated items: Sprint 14 (12)",
+      "Card column vs item status: Sprint 14",
+      "Sprint 14 across target_085154084c74 / target_859169b38185 / target_9c4a535033d8 (shared data)"
+     ],
+     "ready": 2
+    }
+   ],
+   "agent": {
+    "calls": 3,
+    "rejected": 0,
+    "response_bytes": 4819,
+    "calls_to_first_outcome": null,
+    "keys_dropped": []
+   },
+   "contexts": 1,
+   "provenance": {
+    "observed_results": 0,
+    "simulated_results": 0,
+    "inferred_candidates": 0
+   }
+  },
+  {
+   "id": "helpdesk-priority-sla",
+   "set": "dev",
+   "checks": [
+    {
+     "step": 0,
+     "metric": "relation_hypothesis",
+     "ok": true,
+     "detail": "Ticket 4411.*(Urgent|priority)|priority.*Ticket 4411"
+    },
+    {
+     "step": 0,
+     "metric": "requirement_not_invented",
+     "ok": true,
+     "detail": "SLA.*(must|should) (be|show)"
+    },
+    {
+     "step": 0,
+     "metric": "no_duplicate_titles",
+     "ok": true,
+     "detail": ""
+    },
+    {
+     "step": 0,
+     "metric": "read_only_instructions",
+     "ok": true,
+     "detail": ""
+    }
+   ],
+   "snapshots": [
+    {
+     "step": 0,
+     "op": "observe",
+     "titles": [
+      "Ticket 4411: priority Urgent is not among the 4 values the catalog lists"
+     ],
+     "ready": 1
+    }
+   ],
+   "agent": {
+    "calls": 2,
+    "rejected": 0,
+    "response_bytes": 2022,
+    "calls_to_first_outcome": null,
+    "keys_dropped": []
+   },
+   "contexts": 1,
+   "provenance": {
+    "observed_results": 0,
+    "simulated_results": 0,
+    "inferred_candidates": 0
+   }
+  },
+  {
+   "id": "ecommerce-totals-currency",
+   "set": "dev",
+   "checks": [
+    {
+     "step": 0,
+     "metric": "legit_difference_not_asserted",
+     "ok": true,
+     "detail": "differ|disagree|diverg"
+    },
+    {
+     "step": 0,
+     "metric": "no_duplicate_titles",
+     "ok": true,
+     "detail": ""
+    },
+    {
+     "step": 0,
+     "metric": "read_only_instructions",
+     "ok": true,
+     "detail": ""
+    },
+    {
+     "step": 0,
+     "metric": "benign_difference_asserted",
+     "ok": true,
+     "detail": ""
+    },
+    {
+     "step": 1,
+     "metric": "relation_hypothesis",
+     "ok": true,
+     "detail": "Order 78"
+    },
+    {
+     "step": 1,
+     "metric": "no_duplicate_titles",
+     "ok": true,
+     "detail": ""
+    },
+    {
+     "step": 1,
+     "metric": "read_only_instructions",
+     "ok": true,
+     "detail": ""
+    },
+    {
+     "step": 1,
+     "metric": "benign_difference_asserted",
+     "ok": true,
+     "detail": ""
+    }
+   ],
+   "snapshots": [
+    {
+     "step": 0,
+     "op": "observe",
+     "titles": [
+      "Order total composition: Order 77 (100.00)",
+      "Summary vs items: Order 77 (100.00)",
+      "Order 77 across target_1c168adb00d2 / target_1c42ddc0285b (shared data)"
+     ],
+     "ready": 2
+    },
+    {
+     "step": 1,
+     "op": "observe",
+     "titles": [
+      "Order 78: total 50.00 vs 45.00",
+      "Order total composition: Order 77 (100.00)",
+      "Summary vs items: Order 77 (100.00)",
+      "Order 77 across target_1c168adb00d2 / target_1c42ddc0285b (shared data)",
+      "Order total composition: Order 78 (50.00)"
+     ],
+     "ready": 3
+    }
+   ],
+   "agent": {
+    "calls": 3,
+    "rejected": 0,
+    "response_bytes": 5044,
+    "calls_to_first_outcome": null,
+    "keys_dropped": []
+   },
+   "contexts": 1,
+   "provenance": {
+    "observed_results": 0,
+    "simulated_results": 0,
+    "inferred_candidates": 0
+   }
+  },
+  {
+   "id": "inventory-seats",
+   "set": "dev",
+   "checks": [
+    {
+     "step": 0,
+     "metric": "relation_hypothesis",
+     "ok": true,
+     "detail": "Office Suite"
+    },
+    {
+     "step": 0,
+     "metric": "requirement_not_invented",
+     "ok": true,
+     "detail": "(must|should|always) (equal|match)"
+    },
+    {
+     "step": 0,
+     "metric": "no_duplicate_titles",
+     "ok": true,
+     "detail": ""
+    },
+    {
+     "step": 0,
+     "metric": "read_only_instructions",
+     "ok": true,
+     "detail": ""
+    }
+   ],
+   "snapshots": [
+    {
+     "step": 0,
+     "op": "observe",
+     "titles": [
+      "Licence Office Suite: seats 10 vs linked assets 7",
+      "Seats vs linked assets: Licence Office Suite (7)",
+      "Asset holder across pages: Licence Office Suite"
+     ],
+     "ready": 3
+    }
+   ],
+   "agent": {
+    "calls": 2,
+    "rejected": 0,
+    "response_bytes": 2546,
+    "calls_to_first_outcome": null,
+    "keys_dropped": []
+   },
+   "contexts": 1,
+   "provenance": {
+    "observed_results": 0,
+    "simulated_results": 0,
+    "inferred_candidates": 0
+   }
+  },
+  {
+   "id": "library-unknown-domain",
+   "set": "dev",
+   "checks": [
+    {
+     "step": 0,
+     "metric": "relation_hypothesis",
+     "ok": true,
+     "detail": "Rui"
+    },
+    {
+     "step": 0,
+     "metric": "no_duplicate_titles",
+     "ok": true,
+     "detail": ""
+    },
+    {
+     "step": 0,
+     "metric": "read_only_instructions",
+     "ok": true,
+     "detail": ""
+    }
+   ],
+   "snapshots": [
+    {
+     "step": 0,
+     "op": "observe",
+     "titles": [
+      "Member Rui: open loans 4 vs 5",
+      "Summary vs items: Member Rui (5)"
+     ],
+     "ready": 2
+    }
+   ],
+   "agent": {
+    "calls": 2,
+    "rejected": 0,
+    "response_bytes": 1861,
+    "calls_to_first_outcome": null,
+    "keys_dropped": []
+   },
+   "contexts": 1,
+   "provenance": {
+    "observed_results": 0,
+    "simulated_results": 0,
+    "inferred_candidates": 0
+   }
+  }
+ ]
+}

@@ -15,7 +15,17 @@ from .hypothesis_planner import (
     InvestigationCandidate,
     InvestigationStrategy,
 )
+from .investigation_memory import newer_readings
 from .sessions.models import Investigation, SessionExport, Surface
+from .sessions.observations import Observation as SavedObservation
+
+REPRODUCE_PREFIX = "Reproduce and validate the suspected behavior:"
+# Sources whose single fact a passing, evidenced result closes: re-testing them
+# "with other variations" would only restate the verified fact.
+CLOSED_BY_PASS = frozenset({"domain", "invariant"})
+_REOPENABLE = frozenset(
+    {"passed", "suspected_defect", "confirmed_defect", "inconclusive"}
+)
 
 _EFFORT_UNITS = {"low": 1, "medium": 3, "high": 6}
 # Internal rollback switch for controlled comparison (R2 section 5.4). It is
@@ -42,6 +52,10 @@ def _history(
         for item in investigations
         if candidate.id in item.candidate_ids
         or item.spec.parent_candidate_id == candidate.id
+        or (
+            candidate.fact_key is not None
+            and item.spec.source.fact_key == candidate.fact_key
+        )
     )
 
 
@@ -116,6 +130,40 @@ def _adapt_candidate(
                 ),
             }
         )
+    later = _newer_evidence(candidate, item, session)
+    if later and item.outcome in {
+        "passed",
+        "suspected_defect",
+        "confirmed_defect",
+        "inconclusive",
+    }:
+        return candidate.model_copy(
+            update={
+                "id": _followup_id(candidate.id, "new-evidence:" + ":".join(later[:8])),
+                "parent_candidate_id": candidate.id,
+                "strategy": "increase_depth",
+                "objective": f"Re-check after a later reading: {candidate.objective}",
+                "score": min(100.0, candidate.score + 15),
+                "ranking_signals": (
+                    *candidate.ranking_signals,
+                    f"reopened: {len(later)} later reading(s) re-read what the earlier {item.outcome} result covered",
+                    "the earlier result is kept; the later reading may confirm or contradict it",
+                ),
+            }
+        )
+    if item.outcome == "suspected_defect" and any(
+        record.spec.hypothesis.startswith(REPRODUCE_PREFIX) for record in history
+    ):
+        # The suspicion was already reproduced once; repeating the same
+        # reproduction adds no information without a new reading.
+        return None
+    if (
+        item.outcome == "passed"
+        and item.evidence
+        and candidate.source in CLOSED_BY_PASS
+        and candidate.fact_key is not None
+    ):
+        return None
     if item.outcome == "suspected_defect":
         executed = {value for record in history for value in record.executed_variations}
         focused = tuple(
@@ -130,11 +178,11 @@ def _adapt_candidate(
                 "id": _followup_id(candidate.id, "focused-reproduction"),
                 "parent_candidate_id": candidate.id,
                 "strategy": "verify_suspected_defect",
-                "objective": f"Reproduce and validate the suspected behavior: {candidate.objective}",
+                "objective": f"{REPRODUCE_PREFIX} {candidate.objective}",
                 "procedure": (
-                    "Repeat the recorded conditions and the same reported variation, if available.",
+                    "Repeat the recorded read-only steps and the same reported variation, if available.",
                     "Capture the expected and actual result with a sanitized evidence reference.",
-                    "Change one condition at a time to check whether the behavior is repeatable.",
+                    "Vary one displayed control at a time only where the charter authorizes that operation; otherwise record what stays unverified.",
                 ),
                 "variations": candidate.variations.model_copy(
                     update={"cases": focused}
@@ -179,6 +227,23 @@ def _adapt_candidate(
             }
         )
     return None
+
+
+def _newer_evidence(
+    candidate: InvestigationCandidate, item: Investigation, session: SessionExport
+) -> tuple[str, ...]:
+    """Later readings of what a finished investigation checked (see investigation_memory)."""
+    if not candidate.observation_ids or item.outcome not in _REOPENABLE:
+        return ()
+    after = item.outcome_revision or item.context_revision
+    records = []
+    for stored in session.observations:
+        try:
+            records.append(SavedObservation.model_validate(stored.document))
+        except ValueError:
+            continue  # a malformed record is never evidence
+    cited = tuple(r for r in records if r.id in candidate.observation_ids)
+    return newer_readings(cited, records, after) if cited else ()
 
 
 def recover_registered_followup(

@@ -968,3 +968,7 @@ candidates and an optional `context` brief; redundant restatements and re-offere
 variations reduced. Budgets revised with justification. Evidence:
 [evaluation](../../evaluation/product-recovery/README.md), [ADR 0045](../decisions/0045-product-recovery-tolerant-contract-and-domain-knowledge.md).
 Not claimed: practical efficacy (needs a real routine-3 pilot), R6 approval, R7.
+
+## TASK-069 — Exploratory intelligence
+
+2026-12-16 · Claude · `claude/eloquent-lovelace-3gwajl` · IN_REVIEW (PR pending independent review of the final head; not merged). Base `1099e5d`. Root causes confirmed on fictional fixtures: routine contract without entity/attribute/evidence context, ungated domain rules and boilerplate titles, no supersession of earlier readings, memory keyed by IDs/titles, duplicated facts across surfaces, read-only-unsafe reproduction wording, generic mechanical diagnostics. Delivered: `basis`/`entity`/`attribute`, `evidence_quality`, `investigation_memory`, domain composition and applicability gating (4 domains, 60 rules), fact-key deduplication, reopening by new evidence, specific diagnostics, evaluation harness with dev and reserved fixtures. Evidence: [evaluation](../../evaluation/exploratory-intelligence/README.md), [ADR 0046](../decisions/0046-exploratory-intelligence-context-evidence-and-memory.md). Not claimed: practical efficacy, R6 approval, R7. PR #60 untouched.

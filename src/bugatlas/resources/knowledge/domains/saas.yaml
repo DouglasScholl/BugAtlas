@@ -1,0 +1,65 @@
+id: saas
+label: Multi-tenant software as a service
+schema_version: "1.0"
+knowledge_version: 1.0.0
+status: active
+review_status: needs_human_review
+purpose: Serve many customer accounts (tenants) from one product, keeping their data apart and their plans, quotas and seats consistent.
+signals: [tenant, tenants, workspace, organization, subscription, plan, quota, trial, seat, seats, usage, limit, api key, inquilino, organizacao, assinatura, plano, cota]
+aliases: [multi_tenant, multitenant, subscription_software, assinatura_de_software]
+related: [identity, financial]
+includes: []
+capabilities:
+  - id: tenant_scope
+    label: Tenant scope of data and counts
+    value: Every list, count and search shows only the current tenant's records, and totals say which scope they cover.
+    signals: [tenant, workspace, organization, account, scope, global, all tenants, current tenant, inquilino, escopo, global]
+    discover:
+      - Does any screen offer an all-tenants or global scope, and who may see it?
+      - Which counters are per tenant and which are platform-wide?
+    rules:
+      - id: SAAS-001
+        kind: invariant
+        title: A count or list shown for one tenant may include, or leave out, records that belong to a different scope.
+        mechanism: Some queries apply the tenant filter and others (summary, export, search) apply a different one or none.
+        procedure:
+          - Record the tenant and scope each reading states (current tenant, selected workspace, all).
+          - Compare the readings only when they state the same scope; record the scope each one declares.
+          - For readings that differ, record the stated scopes before asking whether the difference is intended.
+        oracle: Readings stated for the same tenant scope agree; readings for different scopes are not compared as a defect.
+        unknown: Requirement unknown which counters are platform-wide.
+        risk: high
+        affinity: read
+        short: Count scope per tenant
+        fact: tenant_scope
+        entities: [tenant, workspace, counter]
+        requires: [summary_value]
+        unless: [empty_collection]
+        variations: [two tenants with the same record name, user belonging to several tenants, all-tenants view for administrators]
+  - id: plan_limits
+    label: Plan limits and usage
+    value: The usage and limit a screen shows are the ones the product enforces.
+    signals: [plan, limit, quota, usage, used, remaining, seat, seats, subscription, trial, exceeded, plano, limite, cota, uso, restante, assinatura]
+    discover:
+      - Which limits exist (seats, records, API calls) and where is current usage shown?
+      - What does the product document as the behavior at and beyond the limit?
+    rules:
+      - id: SAAS-002
+        kind: invariant
+        title: Usage against a plan limit may disagree between the billing page, the settings page and the items that consume it.
+        mechanism: Usage is aggregated asynchronously, or each page counts a different unit (users, seats, active users).
+        procedure:
+          - Record the usage and the limit as each page shows them, with the unit each names.
+          - Count the consuming items the application lists (users, seats, assets) under the displayed filters.
+          - Record which unit each page uses before comparing.
+        oracle: Usage figures stated in the same unit agree across pages and with the consuming items, or the pages state the unit that differs.
+        unknown: Requirement unknown for the unit of consumption (seat, active user, invited user).
+        risk: medium
+        affinity: read
+        short: Plan usage vs consumers
+        fact: seat_consumption
+        entities: [plan, seat, consumer]
+        requires: [quantity]
+        unless: [empty_collection]
+        blocked_when: [The unit of consumption (what uses one seat) is not documented or visible.]
+        variations: [invited but inactive user, deactivated user, trial period]

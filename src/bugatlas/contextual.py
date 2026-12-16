@@ -13,6 +13,13 @@ from dataclasses import dataclass, replace
 from itertools import combinations
 from typing import Any
 
+from .evidence_quality import (
+    assess,
+    is_empty,
+    view,
+)
+from .sessions.observations import ENTITY_LINK_DESCRIPTION
+
 MAX_DIVERGENCES = 8
 VALUE_KINDS = frozenset(
     {
@@ -84,6 +91,10 @@ class Divergence:
     unknown: str
     rationale: str
     observed: bool  # every cited record is an observed fact
+    title: str = ""  # concise, names the entity and the readings; empty = objective
+    fact: str = "value_across_surfaces"  # what is being verified (memory key)
+    entities: tuple[str, ...] = ()
+    needs: tuple[str, ...] = ()  # missing condition: the check is not executable yet
 
 
 def _usable(records: tuple[Any, ...]) -> tuple[Any, ...]:
@@ -105,6 +116,10 @@ def _make(
     steps: tuple[str, ...],
     oracle: str,
     unknown: str,
+    *,
+    title: str = "",
+    fact: str = "value_across_surfaces",
+    needs: tuple[str, ...] = (),
 ) -> Divergence:
     cited = tuple(sorted(records, key=lambda item: item.id))
     return Divergence(
@@ -119,6 +134,14 @@ def _make(
         unknown=unknown,
         rationale=f"Observed: {facts(cited)}.",
         observed=all(item.observation.provenance == "observed" for item in cited),
+        title=title,
+        fact=fact,
+        entities=tuple(
+            dict.fromkeys(
+                _norm(i.observation.entity_id) for i in cited if i.observation.entity_id
+            )
+        ),
+        needs=needs,
     )
 
 
@@ -211,15 +234,161 @@ def _fold(text: str) -> str:
     )
 
 
+def _entity_title(valued: tuple[Any, ...], needs: bool) -> str:
+    """A concise title that names the entity and the readings, never the raw text."""
+    entities = {_norm(i.observation.entity_id) for i in valued}
+    if len(entities) != 1 or any(not i.observation.entity_id for i in valued):
+        return ""
+    entity = clip(valued[0].observation.entity_id, 40)
+    seen: dict[str, Any] = {}
+    for item in valued:
+        seen.setdefault(reading(item.observation.value), item)
+    rows = list(seen.values())[:3]
+    shown = [clip(r.observation.value, 14) for r in rows]
+    if len({_norm(r.observation.attribute) for r in rows}) == 1:
+        text = f"{clip(rows[0].observation.attribute or 'reading', 30)} {' vs '.join(shown)}"
+    else:
+        text = " vs ".join(
+            f"{clip(r.observation.attribute or 'reading', 24)} {v}"
+            for r, v in zip(rows, shown, strict=True)
+        )
+    suffix = " (re-read once loaded)" if needs else ""
+    return clip(f"{entity}: {text}{suffix}", 110)
+
+
+def _listed(record: Any) -> tuple[str, ...]:
+    """Values a reference list offers (a catalog or enumeration observation)."""
+    return tuple(
+        str(v)
+        for d in record.observation.dimensions
+        for v in getattr(d, "supported_values", ())
+    )
+
+
+def _is_reference(records: tuple[Any, ...]) -> bool:
+    return any(_listed(r) for r in records)
+
+
+@dataclass(frozen=True)
+class Agreement:
+    """Readings that agree under one view: a fact the saved evidence already satisfies."""
+
+    entities: tuple[str, ...]
+    observation_ids: tuple[str, ...]
+
+
+def agreements(
+    observations: tuple[Any, ...], relationships: tuple[Any, ...]
+) -> tuple[Agreement, ...]:
+    """Comparable readings of one quantity that agree, so no check is owed for them."""
+    quality = assess(observations)
+    live = quality.current(_usable(observations))
+    by_id = {item.id: item for item in live}
+    sets: list[tuple[Any, ...]] = []
+    groups: dict[tuple[str, str], list[Any]] = {}
+    for record in live:
+        item = record.observation
+        if item.attribute and item.value is not None and _norm(item.entity_id):
+            groups.setdefault(
+                (_norm(item.entity_id), _norm(item.attribute)), []
+            ).append(record)
+    sets += [tuple(group) for group in groups.values()]
+    for rel in relationships:
+        if rel.kind in VALUE_KINDS and rel.provenance != "excluded":
+            cited = tuple(by_id[i] for i in rel.observation_ids if i in by_id)
+            if not _is_reference(cited):
+                sets.append(cited)
+    found: dict[frozenset[str], Agreement] = {}
+    for records in sets:
+        parts: dict[str, list[Any]] = {}
+        for item in _values(records):
+            parts.setdefault(view(item), []).append(item)
+        for part in parts.values():
+            readings = {reading(i.observation.value) for i in part}
+            places = {(*_surface(i), _norm(i.observation.attribute)) for i in part}
+            if (
+                len(readings) == 1
+                and len(places) > 1
+                and not any(i.id in quality.transient for i in part)
+            ):
+                ids = frozenset(i.id for i in part)
+                found.setdefault(
+                    ids,
+                    Agreement(
+                        tuple(
+                            dict.fromkeys(
+                                _norm(i.observation.entity_id)
+                                for i in part
+                                if i.observation.entity_id
+                            )
+                        ),
+                        tuple(sorted(ids)),
+                    ),
+                )
+    return tuple(found.values())
+
+
+def _reference_divergences(
+    relationships: tuple[Any, ...], cited_of: Any
+) -> list[Divergence]:
+    """A value that a referencing record shows but the referenced list does not offer."""
+    found: list[Divergence] = []
+    for relationship in relationships:
+        if relationship.kind != "dependent_attribute":
+            continue
+        records = cited_of(relationship)
+        for source in (r for r in records if _listed(r)):
+            offered = {_norm(v) for v in _listed(source)}
+            for holder in (
+                r for r in records if r.observation.value is not None and not _listed(r)
+            ):
+                if _norm(holder.observation.value) in offered:
+                    continue
+                who = holder.observation.entity_id or holder.observation.subject
+                label = holder.observation.attribute or "value"
+                found.append(
+                    _make(
+                        "reference",
+                        "dependent_attribute",
+                        (holder, source),
+                        (relationship.id,),
+                        clip(
+                            f"{clip(who, 40)}: {clip(label, 24)} {clip(holder.observation.value, 20)} "
+                            f"is not among the {len(offered)} values the catalog lists",
+                            110,
+                        ),
+                        "A record may reference a value its source list does not offer, "
+                        "or the list shown is a filtered or partial view of the catalog.",
+                        (
+                            "Open the list the record refers to and read every value it offers, including pages and inactive entries the view shows.",
+                            "Compare the record's value with that list, spelling and case as displayed.",
+                            "Do not decide that the value is invalid without a stated rule; record the open question.",
+                        ),
+                        "The record's value appears in the list it refers to, or the application states why it may not (legacy value, alias, inactive entry).",
+                        "Requirement unknown: whether values outside the displayed list are allowed.",
+                        fact="reference_integrity",
+                    )
+                )
+    return found
+
+
 def find_divergences(
     observations: tuple[Any, ...], relationships: tuple[Any, ...]
 ) -> tuple[Divergence, ...]:
     """Contradictions and inconsistencies that saved records themselves show."""
     by_id = {item.id: item for item in observations}
+    quality = assess(observations)
+    live = quality.current(_usable(observations))
     relationships = tuple(
         item for item in relationships if item.provenance != "excluded"
     )
-    weak = {item.id for item in relationships if item.provenance != "observed"}
+    # An inferred link that only restates an entity ID the agent supplied is not
+    # weak evidence of identity; any other inferred link is.
+    weak = {
+        item.id
+        for item in relationships
+        if item.provenance != "observed" and item.description != ENTITY_LINK_DESCRIPTION
+    }
     found: dict[frozenset[str], Divergence] = {}
 
     def add(item: Divergence) -> None:
@@ -230,30 +399,46 @@ def find_divergences(
             found[key] = item
 
     def cited_of(relationship: Any) -> tuple[Any, ...]:
-        return _usable(
-            tuple(by_id[i] for i in relationship.observation_ids if i in by_id)
-        )
+        # A relation follows the newest reading of a quantity: a record a later
+        # capture replaced is swapped for its replacement, never cited as current.
+        mapped = {
+            quality.superseded.get(i, i): None for i in relationship.observation_ids
+        }
+        return _usable(tuple(by_id[i] for i in mapped if i in by_id))
 
     groups: dict[tuple[str, str], list[Any]] = {}
-    for record in _usable(observations):
+    for record in live:
         item = record.observation
         # No entity identity means no evidence the readings are one quantity.
         if item.attribute and item.value is not None and _norm(item.entity_id):
             groups.setdefault(
                 (_norm(item.entity_id), _norm(item.attribute)), []
             ).append(record)
+
+    def anchors(group: list[Any]) -> tuple[str, ...]:
+        """Relations that already connect two or more of the group's records."""
+        ids = {item.id for item in group}
+        return tuple(
+            rel.id
+            for rel in relationships
+            if len(ids & {quality.superseded.get(i, i) for i in rel.observation_ids})
+            >= 2
+        )
+
     candidates: list[tuple[tuple[Any, ...], tuple[str, ...]]] = [
-        (tuple(group), ()) for group in groups.values()
+        (tuple(group), anchors(group)) for group in groups.values()
     ]
     candidates += [
-        (cited_of(rel), (rel.id,)) for rel in relationships if rel.kind in VALUE_KINDS
+        (cited_of(rel), (rel.id,))
+        for rel in relationships
+        if rel.kind in VALUE_KINDS and not _is_reference(cited_of(rel))
     ]
     kinds = {rel.id: rel.kind for rel in relationships}
     # Observations that name the same identifier and the same quantity word
     # (e.g. "order 17 ... total") are compared even without a declared relation;
     # the shared identity is then a hypothesis, reported as such.
     inferred: dict[tuple[str | None, str, str], list[Any]] = {}
-    for record in _usable(observations):
+    for record in live:
         if record.observation.value is None:
             continue
         ids, quantities = _identity(record)
@@ -270,16 +455,38 @@ def find_divergences(
                     (f"identity:{ident}:{word}",),
                 )
             )
+    for item in _reference_divergences(relationships, cited_of):
+        add(item)
+    # Readings are comparable only under the same view (filters, period, currency):
+    # a filtered count and a global count are different questions.
+    partitioned: list[tuple[tuple[Any, ...], tuple[str, ...]]] = []
     for records, rels in candidates:
+        parts: dict[str, list[Any]] = {}
+        for item in records:
+            parts.setdefault(view(item), []).append(item)
+        partitioned += [(tuple(part), rels) for part in parts.values()]
+    for records, rels in partitioned:
         valued = _values(records)
         same_quantity = any(
             kinds.get(rel) in SAME_QUANTITY or rel.startswith("identity:")
             for rel in rels
         )
+        # One entity's one attribute read twice on the same surface with different
+        # values (list row vs detail panel) is as much a quantity as a declared link.
+        one_quantity = len(
+            {
+                (_norm(i.observation.entity_id), _norm(i.observation.attribute))
+                for i in valued
+            }
+        ) == 1 and bool(
+            valued
+            and valued[0].observation.entity_id
+            and valued[0].observation.attribute
+        )
         if len({reading(i.observation.value) for i in valued}) > 1 and (
             len({_surface(i) for i in valued}) > 1
             or (
-                same_quantity
+                (same_quantity or one_quantity)
                 and len({_norm(i.observation.subject) for i in valued}) > 1
             )
         ):
@@ -293,13 +500,29 @@ def find_divergences(
                 # Every differing pair already has its own, better-grounded check.
                 continue
             first, second = _pair(valued)
+            unsettled = [
+                i
+                for i in valued
+                if i.id in quality.transient
+                or (is_empty(i) and i.id not in quality.settled)
+            ]
+            needs = (
+                (
+                    "Re-read the empty or loading view after it finishes loading and record that "
+                    + "state in basis; the first reading may have been taken too early.",
+                )
+                if unsettled
+                else ()
+            )
+            title = _entity_title(valued, bool(needs))
             add(
                 _make(
                     "value",
                     "derived_calculation",
                     valued,
                     rels,
-                    f"Investigate why {first} and {second} show different values "
+                    title
+                    or f"Investigate why {first} and {second} show different values "
                     f"({clip(valued[0].observation.value, 20)} vs {clip(valued[1].observation.value, 20)}).",
                     "Two surfaces present what looks like one quantity with different values; "
                     "a different source, filter, period, rounding or refresh timing is a hypothesis, not a finding.",
@@ -311,6 +534,11 @@ def find_divergences(
                     "Both surfaces agree under the same visible criteria, or the application states why they differ. "
                     "A difference is reportable only if a stated requirement or on-screen definition says they must agree.",
                     "Requirement unknown: whether both surfaces are meant to count the same population.",
+                    title=title,
+                    fact="count_vs_items"
+                    if any(is_empty(i) for i in valued)
+                    else "value_across_surfaces",
+                    needs=needs,
                 )
                 if link is None
                 else replace(

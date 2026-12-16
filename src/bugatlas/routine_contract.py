@@ -17,6 +17,7 @@ from pydantic import (
     ConfigDict,
     Field,
     StringConstraints,
+    WrapValidator,
     model_validator,
 )
 
@@ -33,6 +34,12 @@ type Term = Annotated[
     str,
     StringConstraints(strip_whitespace=True, min_length=1, max_length=100),
     AfterValidator(sanitized),
+]
+# An optional Term that tolerates an explicit null yet publishes only the Term
+# (no anyOf/null branch): the schema grows by tens of bytes, not hundreds.
+type OptionalTerm = Annotated[
+    Term,
+    WrapValidator(lambda value, handler: None if value is None else handler(value)),
 ]
 type Short = Annotated[
     str,
@@ -84,13 +91,16 @@ class Observation(Contract):
     operation: Term | None = None
     condition: Term | None = None
     state: Term | None = None
+    entity: OptionalTerm = None  # type: ignore[assignment]
+    attribute: OptionalTerm = None  # type: ignore[assignment]
+    basis: OptionalTerm = None  # type: ignore[assignment]
     value: Annotated[str, StringConstraints(max_length=200)] | float | bool | None = (
         None
     )
     values: Annotated[tuple[Term, ...], Field(max_length=12)] = ()
     source: Literal["observed", "requirement", "inferred"] = Field(
         default="observed",
-        description="Default observed=seen executing; requirement=stated; inferred needs confidence",
+        description="Default observed; requirement=stated; inferred needs confidence",
     )
     confidence: Confidence | None = None
     absent: bool = Field(default=False, description="Looked for and not found.")
@@ -109,9 +119,7 @@ type Observations = Annotated[tuple[ObservationItem, ...], Field(max_length=30)]
 
 
 class Relation(Contract):
-    kind: Term = Field(
-        description="Any wording; e.g. shared_data, equivalent_paths, derived_calculation, depends, sequence."
-    )
+    kind: Term = Field(description="Any wording; e.g. shared_data, depends, sequence.")
     between: Annotated[
         tuple[
             Annotated[
