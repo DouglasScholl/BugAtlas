@@ -114,18 +114,56 @@ def _words(record: Any, *names: str) -> str:
     )
 
 
+COLLECTION_WORDS = (
+    "rows",
+    "row",
+    "items",
+    "entries",
+    "records",
+    "results",
+    "members",
+    "children",
+    "list",
+    "grid",
+    "table",
+    "cards",
+    "matches",
+    "count",
+    "total",
+)
+
+
 def stability(record: Any) -> str:
     """``transient``, ``settled`` or ``unspecified`` from the record's own words."""
     folded = _words(record, "basis", "state", "subject", "detail")
-    if _has(folded, TRANSIENT_PHRASES):
-        return "transient"
-    return "settled" if _has(folded, SETTLED_PHRASES) else "unspecified"
+    # The longest matching phrase wins: "finished loading" is settled although it
+    # contains the transient word "loading"; "not loaded" is transient although it
+    # contains "loaded".
+    longest = {
+        label: max(
+            (
+                len(fold(phrase).split())
+                for phrase in phrases
+                if f" {fold(phrase).strip()} " in folded
+            ),
+            default=0,
+        )
+        for label, phrases in (
+            ("transient", TRANSIENT_PHRASES),
+            ("settled", SETTLED_PHRASES),
+        )
+    }
+    if not any(longest.values()):
+        return "unspecified"
+    return "settled" if longest["settled"] > longest["transient"] else "transient"
 
 
 def is_empty(record: Any) -> bool:
     """The record reports an empty result (no rows, none listed, a zero reading)."""
-    if number(record.observation.value) == 0:
-        return True
+    item = record.observation
+    if number(item.value) == 0:
+        # A zero balance, stock or seat count is a value, not an empty collection.
+        return _has(_words(record, "attribute", "subject"), COLLECTION_WORDS)
     return _has(_words(record, "state", "subject", "detail"), EMPTY_PHRASES)
 
 
@@ -218,6 +256,9 @@ def assess(records: tuple[Any, ...]) -> Quality:
                 continue
             newer = max(later, key=lambda r: (revision(r), r.id))
             if reading_key(older) == reading_key(newer):
+                if older.id in transient and newer.id not in transient:
+                    # A stable re-read that agrees still replaces the early capture.
+                    superseded[older.id] = newer.id
                 continue
             weak = older.id in transient or (
                 older.id not in settled and is_empty(older)

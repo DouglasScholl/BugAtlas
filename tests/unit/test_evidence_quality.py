@@ -97,3 +97,28 @@ def test_newer_reading_that_differs_reopens_and_same_reading_does_not() -> None:
     changed = reading("c", 3, value="8", basis="after the response")
     assert not newer_readings((old,), (old, same), 1)
     assert "c" in newer_readings((old,), (old, same, changed), 1)
+
+
+def test_completed_loading_phrases_are_settled_and_not_loaded_is_transient() -> None:
+    assert stability(reading("a", 1, basis="finished loading")) == "settled"
+    assert stability(reading("b", 1, basis="loading finished")) == "settled"
+    assert stability(reading("c", 1, basis="not loaded yet")) == "transient"
+
+
+def test_zero_value_is_not_an_empty_collection() -> None:
+    balance = reading("a", 1, value="0", subject="Balance", attribute="closing balance")
+    rows = reading("b", 1, value="0", attribute="policy grid rows")
+    assert not is_empty(balance)
+    assert is_empty(rows)
+
+
+def test_settled_reread_with_same_value_supersedes_transient_capture() -> None:
+    early = reading("a", 1, value="0", detail="still loading")
+    late = reading("b", 2, value="0", basis="after the response")
+    assert "a" in assess((early, late)).superseded
+
+
+def test_unrelated_attribute_does_not_reopen_a_checked_count() -> None:
+    count = reading("a", 1, value="8", basis="after the response")
+    price = reading("p", 2, value="50", attribute="price", basis="after the response")
+    assert not newer_readings((count,), (count, price), 1)

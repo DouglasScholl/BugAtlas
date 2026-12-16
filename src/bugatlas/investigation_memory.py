@@ -84,7 +84,7 @@ def newer_readings(
     re-read that repeats an earlier reading adds nothing and is ignored.
     """
     cited = tuple(cited)
-    entities = {key[0] for r in cited if (key := entity_key(r))}
+    views = {(key, view(r)) for r in cited if (key := entity_key(r))}
     surfaces = {
         (
             r.observation.target,
@@ -104,7 +104,9 @@ def newer_readings(
             return False
         key = entity_key(record)
         if key is not None:
-            return key[0] in entities
+            # Same quantity under the same view: another attribute or filter is a
+            # different question and must not reopen this one.
+            return (key, view(record)) in views
         return (
             record.observation.target,
             _norm(record.observation.component),
