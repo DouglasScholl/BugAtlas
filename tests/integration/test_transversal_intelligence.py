@@ -159,3 +159,58 @@ def test_opening_note_reuses_declared_domains() -> None:
 def test_opening_note_is_silent_when_nothing_is_recognized() -> None:
     result = classify_evidence(["Explore a fictional console"], (), DOMAINS, [])
     assert opening_note(result) is None
+
+
+def _mail(owner: bool) -> tuple[Any, ...]:
+    return (
+        obs(
+            1,
+            "Mailbox list shows an owner column"
+            if owner
+            else "Mailbox list shows 12 mailboxes",
+            target="left",
+            component="list",
+            operation="read",
+            entity_id="mailboxes",
+            attribute="count",
+            value=12,
+        ),
+        obs(
+            2,
+            "User list shows 12 users",
+            target="right",
+            component="list",
+            operation="read",
+            entity_id="users",
+            attribute="count",
+            value=12,
+        ),
+        obs(
+            3,
+            "Domain shows a DKIM selector configured",
+            target="left",
+            component="list",
+            operation="read",
+        ),
+    )
+
+
+def _orphans(result: Any) -> list[Any]:
+    return [c for c in result.candidates if "Orphan reference" in c.objective]
+
+
+def test_cross_target_relation_needs_a_link_not_shared_vocabulary(
+    planner: HypothesisPlanner,  # noqa: F811
+) -> None:
+    linked = plan(planner, snapshot(_mail(True), targets=("left", "right")))
+    assert _orphans(linked), titles(linked)
+    unlinked = plan(planner, snapshot(_mail(False), targets=("left", "right")))
+    assert not _orphans(unlinked), titles(unlinked)
+
+
+def test_cross_target_relation_never_widens_the_scope(
+    planner: HypothesisPlanner,  # noqa: F811
+) -> None:
+    result = plan(planner, snapshot(_mail(True), targets=("left",)))
+    for c in _orphans(result):
+        assert c.target_id in {None, "left"}

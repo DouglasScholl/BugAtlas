@@ -41,3 +41,43 @@ the scenario marks as `cross`.
 - `scenarios-reserved.json` (8): written after the dev set. **Run once on the frozen model for
   base and head. No rule was tuned afterwards.** Both sets were authored by the same agent, so
   independence is limited: the reserved fixtures reuse the vocabulary style of the dev ones.
+
+## Results (base `3307d5c` vs head; journey = start + one `explore_next`, 2 counted calls each)
+
+| Metric | Dev base | Dev head | Reserved base | Reserved head |
+| --- | --- | --- | --- | --- |
+| Scenarios with a useful investigation | 0/7 | 7/7 | 0/6 | 6/6 |
+| ...of them ready (not only conditional) | 0 | 5 | 0 | 6 |
+| Negative / insufficient scenarios with no useful investigation | 2/2 | 2/2 | 2/2 | 2/2 |
+| Mandatory calls = total calls (9 / 8 journeys) | 18 | 18 | 16 | 16 |
+| Optional `detail` reads | 13 | 22 | 16 | 23 |
+| Mandatory start fields | 0 | 0 | 0 | 0 |
+| Calls to the first useful investigation | none | 2 | none | 2 |
+| Mechanical refusals | 0 | 0 | 0 | 0 |
+| False positives in negative scenarios | 0 | 0 | 0 | 0 |
+| Bytes sent (all journeys) | 6,420 | 6,420 | 5,398 | 5,398 |
+| Bytes received (all journeys) | 15,518 | 19,158 (+23%) | 14,442 | 16,985 (+18%) |
+
+Raw per-scenario numbers are in `results-{base,head}-{dev,reserved}.json`. Received bytes grow
+because more candidates are returned and the agent reads more of them; no token saving is claimed and none was
+measured. The number of calls does not change: the gain is in what the first call returns.
+
+### Limits and failures found (not tuned afterwards)
+
+- **Reserved set run once before one correction, once after.** The first reserved run on the
+  head was identical to the post-correction run. The correction was made because the existing
+  regression `test_exploratory_intelligence_scenarios` exposed spurious cross-target relation
+  candidates from shared vocabulary; cross-target candidates now need a link (an observed
+  relation, or a `via` word on the referring side). It is covered by
+  `tests/integration/test_transversal_intelligence.py`.
+- `res-report-generating`: the head offers the async-gap check as **ready** although the second
+  reading says "generating". "generating" is not in the lexical in-flight list. This is a
+  recorded miss, not a tuned fix.
+- `res-negative-export-processing` has 1 executable candidate that is not the mechanism
+  (not counted as useful, not a defect claim); `redundant` is 1 in two reserved scenarios.
+- Extra inferred labels (`saas`, `financial`) appear in three fixtures; they never change
+  authorization. Generic invoice/delivery candidates remain in some fixtures (pre-existing).
+- Incremental update was not implemented: full recomputation took 0.17 s (8 observations),
+  0.33 s (24), 0.47 s (48) and 0.84 s (96) in-process on this machine.
+- Both sets were authored by the same agent; independence is limited. Nothing here shows that
+  real agents find more real defects.

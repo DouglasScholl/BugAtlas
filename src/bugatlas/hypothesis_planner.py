@@ -741,6 +741,7 @@ def _relation_candidates(
     relationships: tuple[Relationship, ...] = (),
     vetoed: frozenset[str] = frozenset(),
     allowed: frozenset[str] | None = None,
+    across_targets: bool = False,
 ) -> list[InvestigationCandidate]:
     """Checks between two entities the session has already observed.
 
@@ -794,6 +795,18 @@ def _relation_candidates(
                 r.observation.provenance == "stated_requirement" for r in cited
             )
             joined = any(pair & a_ids and pair & b_ids for pair in linked)
+            # Across targets two entities are only linked by evidence: an observed relation
+            # between them or a word of the catalog's `via` in what the referring side shows (a mailbox list
+            # that shows an owner column). Sharing a vocabulary is not a link.
+            if (
+                across_targets
+                and not joined
+                and not hits(
+                    " ".join(texts[r.id] for r in first[:2] if r.id in texts),
+                    relation.via,
+                )
+            ):
+                continue
             ready = not pattern.needs_requirement or required
             read_only = read_only_surface(cited) or bool(
                 pattern.operations
@@ -2273,6 +2286,7 @@ def generate_session_hypotheses(
         frozenset(value.casefold().strip() for value in scoped_query.allowed_operations)
         if scoped_query.allowed_operations is not None
         else None,
+        across_targets=True,
     ):
         if (
             len(
