@@ -288,6 +288,7 @@ def discovery_grounding(
     evidence: tuple[str, ...],
     field: str,
     surface: Surface | None = None,
+    declared: tuple[str, ...] = (),
 ) -> tuple[Surface, tuple[str, ...]]:
     """Check that a discovery cites saved observations on one surface.
 
@@ -296,7 +297,10 @@ def discovery_grounding(
     come from an executed interaction. Without ``surface`` the first cited
     observation defines it. Evidence handles must already be attached to the
     cited executed observations; when none are supplied, those attached
-    handles are reused instead of being copied by the caller.
+    handles are reused instead of being copied by the caller. ``declared`` are
+    the handles of the outcome that cites the discovery: when the cited
+    observations carry none, they are accepted instead, since the observations
+    already pin the surface; saved observations are never rewritten.
     """
     by_id = {record.id: record for record in bundle.observations}
     cited: list[tuple[str, ObservationDraft]] = []
@@ -370,13 +374,14 @@ def discovery_grounding(
         )
     )
     if not evidence:
-        if not attached:
+        merged = tuple(dict.fromkeys((*attached, *declared)))
+        if not merged:
             raise SessionError(
                 "invalid_discovery_evidence",
-                "The cited executed observations carry no evidence handles.",
+                "The cited executed observations carry no evidence handles and the outcome cites none. Cite an evidence ref in the outcome, or save the observation with an evidence label.",
                 field=f"{field}.evidence",
             )
-        return surface, attached[:8]
+        return surface, merged[:8]
     for index, handle in enumerate(evidence):
         if handle not in attached:
             raise SessionError(
@@ -386,6 +391,33 @@ def discovery_grounding(
                 valid_references=attached[:12],
             )
     return surface, evidence
+
+
+def _followed_finding(
+    bundle: SessionExport,
+    investigations: dict[str, Investigation],
+    item: Investigation,
+    report: FindingReport,
+) -> Finding | None:
+    """The finding a follow-up would only repeat: its parent's, same class and title."""
+    parent = item.spec.parent_candidate_id
+    if parent is None:
+        return None
+    parents = {
+        other.id
+        for other in investigations.values()
+        if other.id != item.id and parent in other.candidate_ids
+    }
+    return next(
+        (
+            finding
+            for finding in bundle.findings
+            if finding.investigation_id in parents
+            and finding.report.classification == report.classification
+            and clean(finding.report.title) == clean(report.title)
+        ),
+        None,
+    )
 
 
 def evidence_targets(bundle: SessionExport) -> dict[str, set[str | None]]:
@@ -1622,10 +1654,18 @@ class SessionService:
         return item
 
     def _completed_discovery_spec(
-        self, bundle: SessionExport, discovery: SpontaneousDiscovery, field: str
+        self,
+        bundle: SessionExport,
+        discovery: SpontaneousDiscovery,
+        field: str,
+        declared: tuple[str, ...] = (),
     ) -> InvestigationSpec:
         surface, evidence = discovery_grounding(
-            bundle, discovery.observation_ids, discovery.evidence, field
+            bundle,
+            discovery.observation_ids,
+            discovery.evidence,
+            field,
+            declared=declared,
         )
         return InvestigationSpec(
             opportunity_id=opportunity_id(surface),
@@ -1801,6 +1841,7 @@ class SessionService:
                     bundle,
                     report.completed_discovery,
                     f"{field}.completed_discovery",
+                    tuple(note.reference for note in report.evidence),
                 )
                 try:
                     item = self._register_in_transaction(
@@ -1909,14 +1950,48 @@ class SessionService:
                         "duplicate_finding",
                         "This investigation already has a matching finding.",
                     )
-                finding = Finding(
-                    id=_id("FND"),
-                    investigation_id=item.id,
-                    report=report.finding,
-                    created_at=now,
+                earlier = _followed_finding(
+                    bundle, investigations, item, report.finding
                 )
-                insert_finding(db, session_id, finding)
-                finding_ids.append(finding.id)
+                if earlier is not None:
+                    # The same fact seen again by a follow-up: keep one finding and
+                    # attach a note to it. Its evidence stays tied to the investigation
+                    # that recorded it; the follow-up's own result is kept.
+                    seen = f"Seen again in {item.id}: {report.finding.actual_behavior}"[
+                        :500
+                    ]
+                    if (
+                        seen not in earlier.report.limitations
+                        and len(earlier.report.limitations) < 8
+                    ):
+                        db.execute(
+                            "UPDATE findings SET document=? WHERE session_id=? AND id=?",
+                            (
+                                earlier.model_copy(
+                                    update={
+                                        "report": earlier.report.model_copy(
+                                            update={
+                                                "limitations": (
+                                                    *earlier.report.limitations,
+                                                    seen,
+                                                )
+                                            }
+                                        )
+                                    }
+                                ).model_dump_json(),
+                                session_id,
+                                earlier.id,
+                            ),
+                        )
+                else:
+                    finding = Finding(
+                        id=_id("FND"),
+                        investigation_id=item.id,
+                        report=report.finding,
+                        created_at=now,
+                    )
+                    insert_finding(db, session_id, finding)
+                    finding_ids.append(finding.id)
             activity_outcomes.append(
                 ActivityOutcome(
                     investigation_id=item.id,

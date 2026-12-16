@@ -27,6 +27,7 @@ from typing import Any, Literal
 
 from .evidence_quality import Quality, assess, is_empty, number, stability
 from .knowledge.models import Domain, DomainCapability, DomainRule
+from .restrictions import lexicon, operation_terms, words
 
 DECLARED_PREFIX = "Declared domains:"
 MIN_SIGNALS = 2
@@ -231,6 +232,76 @@ _MUTATING = re.compile(
 def mutates(step: str) -> bool:
     """Whether a procedure step or variation asks for a change to data or state."""
     return bool(_MUTATING.search(step))
+
+
+# Operations whose absence from the authorized set removes the steps that name them.
+# Change verbs (create, update, submit) keep their own read-only handling, and
+# "remove" is ambiguous (filters, items) so only an explicit veto acts on it.
+_GATED = frozenset(
+    {"import", "export", "send", "approve", "reject", "restore", "cancel"}
+)
+_AMBIGUOUS = frozenset({"remove", "removing", "removal", "remover", "remova"})
+_BRANCH = re.compile(r"\s*[;,]?\s*\b(?:otherwise|else)\b[\s,]*", re.IGNORECASE)
+
+
+def veto_terms(keys: Iterable[str]) -> frozenset[str]:
+    """Vetoed operation keys plus the canonical operations their words name."""
+    found: set[str] = set()
+    for key in keys:
+        found.add(key.casefold().strip())
+        found |= operation_terms(key)
+    return frozenset(found)
+
+
+def _named(
+    text: str, vetoed: frozenset[str], allowed: frozenset[str] | None
+) -> set[str]:
+    """Operations a text asks for that the session does not authorize."""
+    found: set[str] = set()
+    for word in words(text):
+        term = lexicon(word)
+        if term is None:
+            continue
+        if (
+            term in vetoed
+            or word in vetoed
+            or (
+                allowed is not None
+                and term in _GATED
+                and term not in allowed
+                and word not in _AMBIGUOUS
+            )
+        ):
+            found.add(term)
+    return found
+
+
+def authorized_text(
+    text: str, vetoed: frozenset[str], allowed: frozenset[str] | None
+) -> str | None:
+    """The text without any branch that needs a vetoed or unauthorized operation.
+
+    A conditional step keeps its alternative ("... otherwise inspect the file"),
+    an enumeration loses only the unauthorized item, and anything else that still
+    names the operation is dropped (``None``). Nothing is ever added or widened.
+    """
+    if not _named(text, vetoed, allowed):
+        return text
+    branch = _BRANCH.search(text)
+    if branch is not None:
+        tail = text[branch.end() :].strip()
+        if tail and not _named(tail, vetoed, allowed):
+            return tail[0].upper() + tail[1:]
+    trimmed = text
+    for term in _named(text, vetoed, allowed):
+        for word in {w for w in words(text) if lexicon(w) == term}:
+            trimmed = re.sub(
+                rf",\s*{re.escape(word)}\w*(?=\s*[,)])",
+                "",
+                trimmed,
+                flags=re.IGNORECASE,
+            )
+    return trimmed if not _named(trimmed, vetoed, allowed) else None
 
 
 def read_only_surface(records: tuple[Any, ...]) -> bool:

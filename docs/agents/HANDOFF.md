@@ -848,3 +848,11 @@ head and merge after integration. No default or release change.
 - Validation: see the PR for the exact head (targeted tests, STDIO integration, ruff, format, mypy, package resources, full suite once). Harness results are simulated.
 - Integration: not merged; independent review of the exact head required. Supervisor records the SHA.
 - Next action: a pilot with real agents on a fictional or authorized lab application, comparing rejections, duplicate candidates, stale suspicions and the share of candidates executed. Do not rely on rollback over databases written by this version.
+
+## TASK-070 — Post-diagnosis fixes
+
+- Branch `claude/eager-wozniak-rbxjnn`; base `897cec4`.
+- Changes: `sessions/service.py` (follow-up finding dedup, discovery `declared` labels), `routine_workflow.py` (closing gap, labels passed), `domain_intelligence.py` and `hypothesis_planner.py` (`authorized_text`, `veto_terms`, relation `fact_key`, `duplicate_count`), routine skill (+ packaged copy, 2,943 B), tests `tests/unit/test_post_diagnosis_planner.py` and `tests/integration/test_post_diagnosis_stdio.py`, ADR 0047, evaluation, docs.
+- Validation: see the PR for the exact head (before/after, MCP STDIO, ruff, format, mypy, resources, budgets, full suite).
+- Integration: not merged; independent review of the exact head required. Supervisor records the SHA.
+- Next action: independent review; then a pilot on a fictional or authorized lab. The lexical veto matching is the main review point.
