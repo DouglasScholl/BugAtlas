@@ -127,3 +127,17 @@ capabilities:
         entities: [work item, board, status]
         requires: [state_values]
         variations: [status shared by two columns, item without a mapped status, recently transitioned item]
+
+entities:
+  - {id: project, label: Project, aliases: [projeto, workspace, programa]}
+  - {id: task, label: Task, aliases: [tarefa, issue, ticket item, work item, card, story, atividade]}
+  - {id: sprint, label: Sprint, aliases: [iteration, iteracao, cycle, ciclo]}
+  - {id: board, label: Board, aliases: [quadro, kanban, backlog]}
+  - {id: assignee, label: Assignee, aliases: [responsavel, owner, atribuido, assigned to]}
+  - {id: milestone, label: Milestone, aliases: [marco, release, epic, epico]}
+  - {id: transition, label: Status transition, aliases: [transicao, workflow step, status change, mudanca de status]}
+relations:
+  - {pattern: collection_membership, a: task, b: board, via: [board, quadro, backlog]}
+  - {pattern: dangling_reference, a: task, b: assignee, via: [assignee, responsavel, assigned]}
+  - {pattern: cascade_on_change, a: sprint, b: task, via: [sprint, closed, encerrado]}
+  - {pattern: state_across_views, a: task, b: task, via: [status, estado, board, list]}

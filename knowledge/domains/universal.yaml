@@ -185,3 +185,84 @@ capabilities:
         entities: [date, period]
         unless: [empty_collection]
         variations: [last day of month, daylight-saving change, user in another time zone]
+relation_patterns:
+  - id: dangling_reference
+    kind: invariant
+    title: A {a} may point to a {b} that no longer exists or never did.
+    mechanism: The reference is stored as free text or an identifier that is not checked when the {b} is removed, renamed or imported.
+    procedure:
+      - Record how the {a} list names its {b} (a column, a link or a field).
+      - Look every named {b} up in the {b} list under the same filters and record any that is missing.
+    oracle: Every {b} named by a {a} exists in the {b} list, or the application shows that the reference is broken.
+    unknown: Requirement unknown for how a removed {b} must appear on the {a}.
+    risk: high
+    short: Orphan reference
+    cues: [owner, linked, assigned, belongs, refers, references, member of, vinculado, responsavel, pertence]
+  - id: state_across_views
+    kind: state
+    title: A {a} may show one state in one view and another state in a second view.
+    mechanism: Each view derives the state from its own source or refresh cycle, so a change reaches one and not the other.
+    procedure:
+      - Record the state of one {a} in every authorized view that shows it, with the time of the reading.
+      - Reload each view once and record the state again.
+    oracle: Views of the same {a} read at the same time show the same state, or the application states why they differ.
+    unknown: Requirement unknown for how long a view may lag behind the source.
+    risk: high
+    short: State across views
+    single_entity: true
+    requires: [state_values]
+    cues: [verified, pending, status, state, active, inactive, verificado, pendente, estado]
+  - id: collection_membership
+    kind: invariant
+    title: A {a} that belongs to a {b} may be missing where that {b} lists its {a} records.
+    mechanism: The listing filters on a different field, a stale index or an archived state than the one that links the {a} to the {b}.
+    procedure:
+      - Record which {b} each observed {a} says it belongs to.
+      - Open the listing of that {b} under the displayed filters and record whether each {a} appears.
+    oracle: Each {a} that names a {b} appears in that {b}'s listing, or the listing states the filter that hides it.
+    unknown: Requirement unknown for which states the listing hides.
+    risk: medium
+    short: Missing from listing
+    requires: [reference]
+    cues: [board, list, listing, backlog, folder, queue, group, quadro, lista, fila]
+  - id: quantity_reconciliation
+    kind: business_rule
+    title: A quantity on a {a} may differ from the quantity on the related {b}.
+    mechanism: Each document is updated by a different event (billing, delivery, receipt) and partial events are rounded or counted differently.
+    procedure:
+      - Record the quantity and the unit each of the {a} and the {b} states, with the shared reference.
+      - Record any partial event the application documents before comparing.
+    oracle: The quantities agree for the same reference and unit, or the documented partial event explains the difference.
+    unknown: Requirement unknown for when the quantities may legitimately differ.
+    risk: high
+    short: Quantity reconciliation
+    needs_requirement: true
+    requires: [quantity]
+    cues: [quantity, qty, units, delivered, invoiced, received, quantidade, entregue, faturado, recebido]
+  - id: consumption_vs_links
+    kind: invariant
+    title: The usage counted for a {a} may disagree with the {b} links that consume it.
+    mechanism: Usage is aggregated by a job or counts a different unit than the links the application lists.
+    procedure:
+      - Record the usage figure and its unit as the {a} shows it.
+      - Count the {b} links the application lists under the displayed filters, with the unit of each.
+    oracle: The usage equals the number of consuming {b} links in the documented unit.
+    unknown: Requirement unknown for what consumes one unit (active, invited or reserved).
+    risk: medium
+    short: Usage vs links
+    needs_requirement: true
+    requires: [quantity]
+    cues: [used, consumed, seats, licenses, usage, usado, consumido, assentos, licencas]
+  - id: cascade_on_change
+    kind: dependency
+    title: Ending or changing a {a} may leave its related {b} unchanged.
+    mechanism: The dependent record is updated by a job or only by one screen, so another path leaves it stale.
+    procedure:
+      - Record the state of the related {b} before the authorized change to the {a}.
+      - After the change, reload and record the {b} again, and record what the application says should happen.
+    oracle: The {b} changes as the application states, or states that it stays.
+    unknown: Requirement unknown for how the {b} must follow the {a}.
+    risk: high
+    short: Change cascade
+    operations: [update, cancel, delete, approve]
+    cues: [cancel, cancelled, closed, ended, expired, removed, cancelado, encerrado, expirado, removido]

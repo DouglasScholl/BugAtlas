@@ -1,0 +1,74 @@
+id: analytics
+label: Analytics and reporting
+schema_version: "1.0"
+knowledge_version: 1.0.0
+status: active
+review_status: needs_human_review
+purpose: Turn data sources into metrics, dashboards and scheduled reports whose figures can be traced to their definition and freshness.
+signals: [dashboard, dashboards, widget, metric, metrics, report, reports, data source, scheduled report, kpi, refresh, painel, paineis, metrica, metricas, relatorio, relatorios, fonte de dados, indicador]
+aliases: [bi, reporting, dashboards, inteligencia_de_negocios, relatorios]
+related: [workflow_automation]
+includes: []
+capabilities:
+  - id: filters_and_exports
+    label: Filters, widgets and exports
+    value: A filter that is shown as applied is applied to every figure it appears to cover and to what is exported.
+    signals: [filter, filtro, widget, dimension, dimensao, period, periodo, export, exportar, drill, segment, segmento]
+    discover:
+      - Which filters are global and which belong to one widget?
+      - Do exports and schedules carry the filters shown on screen?
+    rules:
+      - id: ANA-001
+        kind: invariant
+        title: A dashboard filter may not apply to every widget, or an export or schedule may not carry the filter shown on screen.
+        mechanism: Widgets are bound to different data sets and exports rebuild the query from saved defaults.
+        procedure:
+          - Record the filters shown as active and the figure of each widget they should cover.
+          - Record the figure and the filter state in the export or scheduled version of the same view.
+        oracle: Every widget covered by a filter and its export agree on the filtered figure, or the product marks the widget as not covered.
+        unknown: Requirement unknown for which widgets a global filter covers.
+        risk: medium
+        affinity: read
+        short: Filter coverage
+        fact: filter_coverage
+        entities: [dashboard, widget, filter]
+        requires: [summary_value]
+        unless: [empty_collection]
+        variations: [filter on a date range, filter with no matching rows, widget from another data source]
+  - id: freshness
+    label: Refresh and scheduled reports
+    value: Every figure says how fresh it is, and a scheduled report uses the data it promises.
+    signals: [refresh, atualizacao, cache, cached, stale, desatualizado, schedule, agendamento, scheduled, last updated, ultima atualizacao, late data]
+    discover:
+      - Does the product show when each figure was last refreshed?
+      - Which time zone and cut-off does a scheduled report use?
+    rules:
+      - id: ANA-002
+        kind: state
+        title: A cached widget or scheduled report may show older data than it states, or use a different cut-off than the dashboard.
+        mechanism: A cache or schedule has its own refresh clock and time zone.
+        procedure:
+          - Record the last-refreshed time and the figure of one widget.
+          - Record the time, cut-off and figure of the scheduled report that covers the same view.
+        oracle: Figures state their freshness and agree when the freshness and cut-off are the same.
+        unknown: Requirement unknown for acceptable staleness.
+        risk: medium
+        affinity: read
+        short: Freshness
+        fact: figure_freshness
+        entities: [widget, report_schedule]
+        requires: [summary_value]
+        variations: [report scheduled across midnight, data loaded late, cache after a source change]
+entities:
+  - {id: dashboard, label: Dashboard, aliases: [painel, board, overview, visao geral]}
+  - {id: widget, label: Widget, aliases: [chart, grafico, tile, card, visual]}
+  - {id: metric, label: Metric, aliases: [metrica, kpi, indicador, measure, medida]}
+  - {id: filter, label: Filter, aliases: [filtro, segment, segmento, dimension, dimensao]}
+  - {id: data_source, label: Data source, aliases: [fonte de dados, dataset, connection, conexao, query]}
+  - {id: report_schedule, label: Report schedule, aliases: [agendamento, scheduled report, relatorio agendado, subscription]}
+  - {id: export_file, label: Export, aliases: [exportacao, download, csv, xlsx, pdf]}
+relations:
+  - {pattern: dangling_reference, a: widget, b: data_source, via: [source, fonte, dataset]}
+  - {pattern: state_across_views, a: metric, b: metric, via: [dashboard, report, relatorio, total]}
+  - {pattern: cascade_on_change, a: data_source, b: widget, via: [changed, alterada, removed, removida]}
+  - {pattern: quantity_reconciliation, a: widget, b: export_file, via: [total, count, contagem, rows]}

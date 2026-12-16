@@ -89,3 +89,14 @@ capabilities:
         fact: lifecycle_transition
         entities: [invoice]
         requires: [state_values]
+
+entities:
+  - {id: invoice, label: Invoice, aliases: [fatura, nota fiscal, bill, boleto]}
+  - {id: payment, label: Payment, aliases: [pagamento, receipt, recibo, transaction, transacao, settlement]}
+  - {id: ledger_entry, label: Ledger entry, aliases: [lancamento, journal, razao, ledger]}
+  - {id: account, label: Account, aliases: [conta contabil, bank account, conta bancaria, wallet]}
+  - {id: period, label: Period, aliases: [periodo, fiscal period, closing, fechamento]}
+relations:
+  - {pattern: quantity_reconciliation, a: invoice, b: payment, via: [amount, valor, paid, pago]}
+  - {pattern: cascade_on_change, a: payment, b: invoice, via: [refund, estorno, cancelled, cancelado]}
+  - {pattern: dangling_reference, a: payment, b: invoice, via: [invoice, fatura, reference]}

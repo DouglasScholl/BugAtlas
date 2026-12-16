@@ -1,0 +1,73 @@
+id: content_documents
+label: Content and document management
+schema_version: "1.0"
+knowledge_version: 1.0.0
+status: active
+review_status: needs_human_review
+purpose: Store, version, share and retire documents and content, keeping links, permissions and history intact.
+signals: [document, documents, folder, version history, share link, template, retention, wiki, page, attachment, documento, documentos, pasta, versao, versoes, compartilhamento, modelo, retencao, anexo]
+aliases: [dms, content, documents, wiki, gestao_documental, conteudo]
+related: [identity, workflow_automation]
+includes: []
+capabilities:
+  - id: versions
+    label: Versions and restore
+    value: Restoring a version brings back what the version contained, without losing newer work silently.
+    signals: [version, versao, history, historico, restore, restaurar, revert, reverter, draft, rascunho, overwrite, sobrescrever]
+    discover:
+      - What does a version contain (content, metadata, permissions)?
+      - What happens to newer edits when an older version is restored?
+    rules:
+      - id: DOC-001
+        kind: state
+        title: Restoring a version may not restore metadata, permissions or links, or may silently overwrite a newer edit.
+        mechanism: Only the body is versioned, and restore replaces the current record instead of creating a new version.
+        procedure:
+          - Record the content, metadata and sharing shown for the current and for an older version of a synthetic document.
+          - After an authorized restore, record the same fields and the version list.
+        oracle: A restore creates a new version, keeps the history and restores exactly the fields the product states it versions.
+        unknown: Requirement unknown for which fields are versioned.
+        risk: medium
+        affinity: change
+        short: Version restore
+        fact: version_restore
+        entities: [document, version]
+        operations: [update, restore]
+        variations: [restore after a rename, restore an older version twice, concurrent edit]
+  - id: sharing_structure
+    label: Folders, moves and share links
+    value: Sharing and references stay valid when content is moved, renamed or retired.
+    signals: [folder, pasta, move, mover, rename, renomear, share, compartilhar, link, permission, permissao, inherited, herdada, delete, excluir, trash, lixeira]
+    discover:
+      - How are permissions inherited between folders and documents?
+      - Which references (links, embeds) exist to a document?
+    rules:
+      - id: DOC-002
+        kind: dependency
+        title: Moving, renaming or deleting a folder or document may break share links and references, or change who can open it.
+        mechanism: Links store a path instead of an identifier, and inherited permissions are recalculated only for the moved item.
+        procedure:
+          - Record the share link, the people it allows and the references to one synthetic document.
+          - After an authorized move or rename, open the same link and record who can open it and what the references show.
+        oracle: Links and references keep working, or the product states which ones break; access after a move equals the access the product documents.
+        unknown: Requirement unknown for inheritance after a move.
+        risk: high
+        affinity: change
+        short: Move and links
+        fact: move_links
+        entities: [document, folder, share_link]
+        operations: [update, delete]
+        variations: [move to a folder with other permissions, rename, deletion and restore from trash]
+entities:
+  - {id: document, label: Document, aliases: [documento, file, arquivo, page, pagina, article]}
+  - {id: version, label: Version, aliases: [versao, revision, revisao, history]}
+  - {id: folder, label: Folder, aliases: [pasta, directory, diretorio, space, espaco]}
+  - {id: share_link, label: Share link, aliases: [link compartilhado, public link, link publico, permalink]}
+  - {id: template, label: Template, aliases: [modelo, boilerplate, blueprint]}
+  - {id: retention_policy, label: Retention policy, aliases: [retencao, retention, legal hold, arquivamento]}
+  - {id: comment, label: Comment, aliases: [comentario, annotation, anotacao, review]}
+relations:
+  - {pattern: dangling_reference, a: share_link, b: document, via: [link, points to, aponta]}
+  - {pattern: collection_membership, a: document, b: folder, via: [folder, pasta, listing]}
+  - {pattern: cascade_on_change, a: folder, b: document, via: [moved, movida, deleted, excluida]}
+  - {pattern: state_across_views, a: document, b: document, via: [status, published, publicado, draft]}

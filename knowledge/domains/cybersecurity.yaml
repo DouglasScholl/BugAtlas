@@ -222,3 +222,14 @@ capabilities:
         blocked_when: [Only the counter or only the grid has been read, or the grid had not finished loading when read.]
         variations: [grid read before loading finished, status filter hiding blocked policies, collapsed then expanded row]
         safety: [Read the configuration only; never reorder, save or change any policy.]
+
+entities:
+  - {id: audit_entry, label: Audit entry, aliases: [auditoria, log entry, event, evento, trail]}
+  - {id: alert, label: Alert, aliases: [alerta, detection, deteccao, incident, incidente]}
+  - {id: security_policy, label: Security policy, aliases: [policy, politica, control, controle, rule, regra]}
+  - {id: finding, label: Finding, aliases: [vulnerability, vulnerabilidade, scan result]}
+  - {id: asset, label: Monitored asset, aliases: [host, endpoint, device, dispositivo, ativo]}
+relations:
+  - {pattern: cascade_on_change, a: security_policy, b: audit_entry, via: [changed, alterado, audit, auditoria]}
+  - {pattern: state_across_views, a: alert, b: alert, via: [status, severity, severidade]}
+  - {pattern: dangling_reference, a: finding, b: asset, via: [asset, host, ativo]}

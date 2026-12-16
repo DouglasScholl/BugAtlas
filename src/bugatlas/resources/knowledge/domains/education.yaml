@@ -1,0 +1,74 @@
+id: education
+label: Education and learning administration
+schema_version: "1.0"
+knowledge_version: 1.0.0
+status: active
+review_status: needs_human_review
+purpose: Manage students, courses, enrollment and grades so that records agree for students, teachers and administrators.
+signals: [student, students, course, enrollment, enrolment, gradebook, grade, transcript, semester, attendance, teacher, aluno, alunos, curso, matricula, boletim, nota, notas, historico escolar, professor, frequencia]
+aliases: [school, lms, learning, educacao, escola, ensino]
+related: [identity]
+includes: []
+capabilities:
+  - id: grading
+    label: Grades and transcripts
+    value: A grade is computed one way and shown consistently to everyone who sees it.
+    signals: [grade, nota, gradebook, boletim, weight, peso, average, media, transcript, historico, rounding, arredondamento]
+    discover:
+      - How does the product compute a final grade (weights, dropped scores, rounding)?
+      - Which screens show a grade (gradebook, student view, transcript)?
+    rules:
+      - id: EDU-001
+        kind: invariant
+        title: A final grade may differ between the gradebook, the student's view and the transcript because of weights, rounding or dropped scores.
+        mechanism: Each screen recomputes the grade from raw scores with its own rounding or caches the value at an earlier time.
+        procedure:
+          - Record the raw scores, weights and final grade for one synthetic student in the gradebook.
+          - Record the final grade for the same student and course on every other authorized screen.
+        oracle: The grade is identical on every screen, or the product states how each screen rounds.
+        unknown: Requirement unknown for weights and rounding.
+        risk: high
+        affinity: read
+        short: Grade consistency
+        fact: grade_consistency
+        entities: [grade, student, course]
+        requires: [quantity]
+        variations: [score just under a rounding boundary, dropped lowest score, late submission]
+  - id: enrollment
+    label: Enrollment, capacity and prerequisites
+    value: Enrollment rules hold on every way a student can be enrolled.
+    signals: [enrollment, matricula, capacity, vagas, prerequisite, pre-requisito, waitlist, lista de espera, section, turma, term, periodo letivo]
+    discover:
+      - Which paths enroll a student (self-service, administrator, waitlist)?
+      - Which rules does the product document (capacity, prerequisites, schedule conflicts)?
+    rules:
+      - id: EDU-002
+        kind: business_rule
+        title: Capacity or prerequisite rules may hold for self-enrollment and not for administrator additions or waitlist promotion.
+        mechanism: The rule is checked in the student-facing flow and not in the shared service.
+        procedure:
+          - Record the capacity and the prerequisite the product states for one section.
+          - Record, for each authorized enrollment path, whether a synthetic student at the limit is accepted.
+        oracle: Every path applies the same documented capacity and prerequisite rules, or the product states which path may override them.
+        unknown: Requirement unknown for administrator overrides.
+        risk: high
+        affinity: change
+        short: Enrollment rules
+        fact: enrollment_rules
+        entities: [enrollment, class_section]
+        operations: [create, update]
+        variations: [section at capacity, missing prerequisite, waitlist promotion]
+entities:
+  - {id: student, label: Student, aliases: [aluno, learner, pupil, estudante]}
+  - {id: course, label: Course, aliases: [curso, subject, disciplina, module]}
+  - {id: class_section, label: Class section, aliases: [turma, section, class, classe]}
+  - {id: enrollment, label: Enrollment, aliases: [matricula, registration, inscricao]}
+  - {id: grade, label: Grade, aliases: [nota, score, mark, conceito]}
+  - {id: assessment, label: Assessment, aliases: [avaliacao, exam, prova, assignment, trabalho]}
+  - {id: teacher, label: Teacher, aliases: [professor, instructor, docente]}
+  - {id: term, label: Term, aliases: [periodo letivo, semester, semestre, year, ano letivo]}
+relations:
+  - {pattern: dangling_reference, a: enrollment, b: student, via: [student, aluno]}
+  - {pattern: consumption_vs_links, a: class_section, b: enrollment, via: [seats, vagas, capacity, enrolled, matriculados]}
+  - {pattern: state_across_views, a: grade, b: grade, via: [final, final grade, nota final, transcript]}
+  - {pattern: collection_membership, a: student, b: class_section, via: [roster, lista de chamada, turma]}

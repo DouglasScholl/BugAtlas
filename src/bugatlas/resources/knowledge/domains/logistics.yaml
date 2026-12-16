@@ -1,0 +1,73 @@
+id: logistics
+label: Logistics and delivery
+schema_version: "1.0"
+knowledge_version: 1.0.0
+status: active
+review_status: needs_human_review
+purpose: Move goods from a warehouse to a delivery address with tracking and proof of delivery.
+signals: [shipment, shipments, parcel, carrier, tracking, tracking event, route, proof of delivery, dispatch, freight, envio, envios, transportadora, rastreio, rota, frete, despacho]
+aliases: [shipping, delivery, transport, logistica, entregas]
+related: [inventory, ecommerce]
+includes: [inventory]
+capabilities:
+  - id: shipment_tracking
+    label: Shipment status and tracking events
+    value: The status and timeline a recipient or operator sees follow the real order of events.
+    signals: [tracking, rastreio, status, event, evento, timeline, delivered, entregue, in transit, em transito, scan]
+    discover:
+      - Which shipment statuses and tracking events exist and in which screens do they appear?
+      - Which time zone does the timeline use?
+    rules:
+      - id: LOG-001
+        kind: state
+        title: A shipment status may skip or reverse steps, or follow the time an event was received instead of the time it happened.
+        mechanism: Events arrive late or out of order and the status is derived from the last one received.
+        procedure:
+          - Record the status and the timeline events with their stated times for one synthetic shipment.
+          - Record whether the status equals the latest event by event time.
+        oracle: The status equals the latest event by event time and the timeline is ordered by event time.
+        unknown: Requirement unknown for how late events are ordered.
+        risk: medium
+        affinity: read
+        short: Tracking order
+        fact: tracking_order
+        entities: [shipment, tracking_event]
+        requires: [state_values]
+        variations: [event received late, two events at the same minute, event in another time zone]
+  - id: freight_rules
+    label: Freight and route rules
+    value: The freight price and route follow documented bands and zones.
+    signals: [freight, frete, weight, peso, zone, zona, band, faixa, rate, tarifa, route, rota, volume]
+    discover:
+      - Which weight, volume or zone bands does the product document?
+      - Where is the freight shown to the person who pays it?
+    rules:
+      - id: LOG-002
+        kind: business_rule
+        title: Freight or route selection may flip at a band boundary, or differ between the quote and the final shipment.
+        mechanism: Boundaries are inclusive in one calculation and exclusive in another, or weight is rounded at different steps.
+        procedure:
+          - Record the documented bands and the price each states.
+          - Record the quoted freight for synthetic parcels just below, at and just above a boundary.
+        oracle: The quoted freight follows the documented bands, including the boundary value, and the shipment keeps the quote.
+        unknown: Requirement unknown for boundary inclusion and rounding.
+        risk: medium
+        affinity: any
+        short: Freight band
+        fact: freight_band
+        entities: [parcel, carrier]
+        requires: [quantity]
+        variations: [weight exactly on the boundary, rounding of volume, zone border]
+entities:
+  - {id: shipment, label: Shipment, aliases: [envio, remessa, delivery, entrega, consignment]}
+  - {id: parcel, label: Parcel, aliases: [volume, package, pacote, caixa]}
+  - {id: tracking_event, label: Tracking event, aliases: [evento, scan, rastreio, checkpoint]}
+  - {id: carrier, label: Carrier, aliases: [transportadora, courier, freight company]}
+  - {id: route, label: Route, aliases: [rota, lane, trajeto]}
+  - {id: delivery_address, label: Delivery address, aliases: [endereco, destination, destino, address]}
+  - {id: proof_of_delivery, label: Proof of delivery, aliases: [comprovante, pod, signature, assinatura]}
+relations:
+  - {pattern: quantity_reconciliation, a: shipment, b: parcel, via: [parcels, volumes, count, quantidade]}
+  - {pattern: state_across_views, a: shipment, b: shipment, via: [status, estado, tracking, rastreio]}
+  - {pattern: dangling_reference, a: shipment, b: carrier, via: [carrier, transportadora]}
+  - {pattern: cascade_on_change, a: shipment, b: proof_of_delivery, via: [delivered, entregue]}

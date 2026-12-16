@@ -90,3 +90,15 @@ capabilities:
         requires: [quantity]
         unless: [empty_collection]
         variations: [movement between locations, cancelled receipt, adjustment without a reason]
+
+entities:
+  - {id: item, label: Item, aliases: [produto, sku, material, part, peca]}
+  - {id: stock_level, label: Stock level, aliases: [estoque, on hand, saldo, quantity on hand, disponivel]}
+  - {id: location, label: Location, aliases: [warehouse, armazem, deposito, bin, local]}
+  - {id: asset, label: Asset, aliases: [ativo, equipment, equipamento, patrimonio, device]}
+  - {id: movement, label: Stock movement, aliases: [movimentacao, transfer, transferencia, adjustment, ajuste]}
+  - {id: supplier, label: Supplier, aliases: [fornecedor, vendor]}
+relations:
+  - {pattern: quantity_reconciliation, a: stock_level, b: movement, via: [on hand, saldo, movement, movimentacao]}
+  - {pattern: dangling_reference, a: asset, b: location, via: [location, local, assigned]}
+  - {pattern: consumption_vs_links, a: location, b: item, via: [count, contagem, items]}

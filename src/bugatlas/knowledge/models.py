@@ -238,6 +238,47 @@ class DomainCapability(KnowledgeModel):
     rules: Annotated[list[DomainRule], Field(min_length=1, max_length=12)]
 
 
+class DomainEntity(KnowledgeModel):
+    """A kind of record the domain manages (mailbox, task, invoice), by its own words."""
+
+    id: Slug
+    label: Name
+    aliases: list[Signal] = Field(default_factory=list, max_length=12)
+
+
+class RelationPattern(KnowledgeModel):
+    """A transversal check between two entity types, written once and reused.
+
+    ``{a}`` and ``{b}`` in the text stand for the labels of the two entities a
+    domain relation names. A pattern that needs a documented requirement is
+    offered as a hypothesis, never as an observed defect.
+    """
+
+    id: Slug
+    kind: Literal["invariant", "business_rule", "dependency", "state", "risk"]
+    title: Text
+    mechanism: Text
+    procedure: Prompts
+    oracle: Text
+    unknown: Text
+    risk: RiskLevel
+    short: Name
+    needs_requirement: bool = False
+    single_entity: bool = False  # the two ends are one entity seen in two views
+    requires: list[Trait] = Field(default_factory=list, max_length=4)
+    cues: list[Signal] = Field(default_factory=list, max_length=12)
+    operations: list[Slug] = Field(default_factory=list, max_length=4)
+
+
+class DomainRelation(KnowledgeModel):
+    """An instance of a relation pattern between two entity types of the domain."""
+
+    pattern: Slug
+    a: Slug
+    b: Slug
+    via: list[Signal] = Field(default_factory=list, max_length=8)
+
+
 class Domain(KnowledgeModel):
     id: Slug
     label: Name
@@ -251,3 +292,10 @@ class Domain(KnowledgeModel):
     related: list[Slug] = Field(default_factory=list, max_length=8)
     includes: list[Slug] = Field(default_factory=list, max_length=6)  # composed domains
     capabilities: Annotated[list[DomainCapability], Field(min_length=1, max_length=16)]
+    # Optional structure that separates what the domain manages (entities) from
+    # how its records relate; both absent keeps a domain's earlier behavior.
+    entities: list[DomainEntity] = Field(default_factory=list, max_length=24)
+    relations: list[DomainRelation] = Field(default_factory=list, max_length=20)
+    relation_patterns: list[RelationPattern] = Field(
+        default_factory=list, max_length=10
+    )

@@ -140,3 +140,14 @@ capabilities:
         fact: alert_lifecycle
         entities: [alert, condition]
         signals: [alert, alarm, acknowledge, ack, clear, cleared, threshold, alerta, alarme, reconhecer, limite]
+
+entities:
+  - {id: firewall_rule, label: Firewall rule, aliases: [rule, regra, policy, politica, acl]}
+  - {id: address_list, label: Address list, aliases: [lista de enderecos, object group, grupo de objetos, alias]}
+  - {id: interface, label: Interface, aliases: [port, porta, vlan, zone, zona]}
+  - {id: schedule, label: Schedule, aliases: [period, periodo, time window, janela]}
+  - {id: nat_entry, label: NAT entry, aliases: [nat, port forward, redirecionamento]}
+relations:
+  - {pattern: dangling_reference, a: firewall_rule, b: address_list, via: [source, destination, origem, destino, list]}
+  - {pattern: dangling_reference, a: firewall_rule, b: schedule, via: [schedule, periodo, period]}
+  - {pattern: consumption_vs_links, a: address_list, b: firewall_rule, via: [used by, usado por, references]}

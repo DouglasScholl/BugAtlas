@@ -1,0 +1,249 @@
+{
+ "scenarios": 12,
+ "evidence": {
+  "precision": 0.857,
+  "recall": 1.0,
+  "coverage": 1.0
+ },
+ "baseline": {
+  "precision": 0.917,
+  "recall": 0.917,
+  "coverage": 0.917
+ },
+ "insufficiency_correct": 12,
+ "declared_unsupported_flagged": "0/0",
+ "recommendations": {
+  "total": 8,
+  "expected_found": 1,
+  "plausible": 1,
+  "precision_plausible": 0.125,
+  "expected_total": 1,
+  "inapplicable": 0,
+  "duplicates": 0,
+  "mutating_steps_under_veto": 0
+ },
+ "brief_bytes": {
+  "baseline": 7673,
+  "evidence": 8297
+ },
+ "rows": [
+  {
+   "id": "R01-school",
+   "kind": "basic",
+   "expected": [
+    "education"
+   ],
+   "got": [
+    "education"
+   ],
+   "baseline": [
+    "education"
+   ],
+   "insufficient_ok": true,
+   "unconfirmed": [],
+   "recommendations": [
+    "dangling_reference:enrollment:student"
+   ],
+   "wanted": []
+  },
+  {
+   "id": "R02-clinic-admin",
+   "kind": "basic",
+   "expected": [
+    "health_admin"
+   ],
+   "got": [
+    "health_admin"
+   ],
+   "baseline": [
+    "health_admin"
+   ],
+   "insufficient_ok": true,
+   "unconfirmed": [],
+   "recommendations": [],
+   "wanted": []
+  },
+  {
+   "id": "R03-helpdesk-identity-hybrid",
+   "kind": "hybrid",
+   "expected": [
+    "helpdesk",
+    "identity"
+   ],
+   "got": [
+    "helpdesk",
+    "identity"
+   ],
+   "baseline": [
+    "helpdesk",
+    "identity"
+   ],
+   "insufficient_ok": true,
+   "unconfirmed": [],
+   "recommendations": [
+    "dangling_reference:ticket:agent",
+    "dangling_reference:user:group",
+    "collection_membership:ticket:queue"
+   ],
+   "wanted": []
+  },
+  {
+   "id": "R04-procurement",
+   "kind": "basic",
+   "expected": [
+    "procurement_contracts"
+   ],
+   "got": [
+    "billing_subscriptions",
+    "inventory",
+    "procurement_contracts"
+   ],
+   "baseline": [
+    "inventory",
+    "procurement_contracts"
+   ],
+   "insufficient_ok": true,
+   "unconfirmed": [],
+   "recommendations": [
+    "dangling_reference:purchase_order:supplier"
+   ],
+   "wanted": []
+  },
+  {
+   "id": "R05-unknown-game",
+   "kind": "unknown",
+   "expected": [],
+   "got": [],
+   "baseline": [],
+   "insufficient_ok": true,
+   "unconfirmed": [],
+   "recommendations": [],
+   "wanted": []
+  },
+  {
+   "id": "R06-docs",
+   "kind": "basic",
+   "expected": [
+    "content_documents"
+   ],
+   "got": [
+    "content_documents"
+   ],
+   "baseline": [
+    "content_documents"
+   ],
+   "insufficient_ok": true,
+   "unconfirmed": [],
+   "recommendations": [],
+   "wanted": []
+  },
+  {
+   "id": "R07-analytics",
+   "kind": "basic",
+   "expected": [
+    "analytics"
+   ],
+   "got": [
+    "analytics"
+   ],
+   "baseline": [
+    "analytics"
+   ],
+   "insufficient_ok": true,
+   "unconfirmed": [],
+   "recommendations": [
+    "dangling_reference:widget:data_source"
+   ],
+   "wanted": []
+  },
+  {
+   "id": "R08-negative-single-words",
+   "kind": "negative",
+   "expected": [],
+   "got": [],
+   "baseline": [],
+   "insufficient_ok": true,
+   "unconfirmed": [],
+   "recommendations": [],
+   "wanted": []
+  },
+  {
+   "id": "R09-pt-erp",
+   "kind": "synonym",
+   "expected": [
+    "crm_erp"
+   ],
+   "got": [
+    "crm_erp",
+    "ecommerce"
+   ],
+   "baseline": [
+    "crm_erp",
+    "ecommerce"
+   ],
+   "insufficient_ok": true,
+   "unconfirmed": [],
+   "recommendations": [
+    "dangling_reference:order:customer"
+   ],
+   "wanted": []
+  },
+  {
+   "id": "R10-contradiction-state",
+   "kind": "contradictory",
+   "expected": [
+    "email_collaboration"
+   ],
+   "got": [
+    "email_collaboration"
+   ],
+   "baseline": [
+    "email_collaboration"
+   ],
+   "insufficient_ok": true,
+   "unconfirmed": [],
+   "recommendations": [
+    "state_across_views:mail_domain:mail_domain"
+   ],
+   "wanted": [
+    "state_across_views:mail_domain:mail_domain"
+   ]
+  },
+  {
+   "id": "R11-network-security-hybrid",
+   "kind": "hybrid",
+   "expected": [
+    "cybersecurity",
+    "network"
+   ],
+   "got": [
+    "cybersecurity",
+    "network"
+   ],
+   "baseline": [
+    "cybersecurity"
+   ],
+   "insufficient_ok": true,
+   "unconfirmed": [],
+   "recommendations": [],
+   "wanted": []
+  },
+  {
+   "id": "R12-saas-tenants",
+   "kind": "basic",
+   "expected": [
+    "saas"
+   ],
+   "got": [
+    "saas"
+   ],
+   "baseline": [
+    "saas"
+   ],
+   "insufficient_ok": true,
+   "unconfirmed": [],
+   "recommendations": [],
+   "wanted": []
+  }
+ ]
+}

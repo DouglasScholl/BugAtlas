@@ -162,3 +162,16 @@ capabilities:
         entities: [queue, ticket]
         requires: [summary_value]
         unless: [empty_collection]
+
+entities:
+  - {id: ticket, label: Ticket, aliases: [chamado, incident, incidente, request, solicitacao, case]}
+  - {id: requester, label: Requester, aliases: [solicitante, customer, cliente, reporter]}
+  - {id: agent, label: Agent, aliases: [atendente, assignee, technician, tecnico]}
+  - {id: queue, label: Queue, aliases: [fila, team, equipe, group]}
+  - {id: sla_timer, label: SLA timer, aliases: [sla, deadline, prazo, due date]}
+  - {id: article, label: Knowledge article, aliases: [artigo, kb, base de conhecimento, faq]}
+relations:
+  - {pattern: dangling_reference, a: ticket, b: agent, via: [assigned, atribuido, agent]}
+  - {pattern: collection_membership, a: ticket, b: queue, via: [queue, fila]}
+  - {pattern: state_across_views, a: ticket, b: ticket, via: [status, estado, portal, agent view]}
+  - {pattern: cascade_on_change, a: ticket, b: sla_timer, via: [closed, resolved, fechado, resolvido]}

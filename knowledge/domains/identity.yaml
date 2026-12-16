@@ -84,3 +84,14 @@ capabilities:
         short: Permission propagation
         fact: permission_propagation
         entities: [role, user]
+
+entities:
+  - {id: user, label: User, aliases: [usuario, account, conta, member, membro, login]}
+  - {id: role, label: Role, aliases: [perfil, papel, permission set, permissao]}
+  - {id: group, label: Group, aliases: [grupo, team, equipe]}
+  - {id: session, label: Session, aliases: [sessao, token, sign in, sign-in]}
+  - {id: credential, label: Credential, aliases: [password, senha, mfa, 2fa, api key, chave]}
+relations:
+  - {pattern: dangling_reference, a: user, b: group, via: [member of, group, grupo]}
+  - {pattern: cascade_on_change, a: role, b: session, via: [revoked, changed, alterado, revogado]}
+  - {pattern: consumption_vs_links, a: group, b: user, via: [members, membros, count]}

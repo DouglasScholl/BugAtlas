@@ -173,3 +173,15 @@ capabilities:
         fact: lifecycle_transition
         entities: [order, status]
         requires: [state_values]
+
+entities:
+  - {id: product, label: Product, aliases: [produto, sku, item, catalog item]}
+  - {id: cart, label: Cart, aliases: [carrinho, basket, checkout]}
+  - {id: order, label: Order, aliases: [pedido, purchase, compra]}
+  - {id: customer, label: Customer, aliases: [cliente, buyer, comprador, shopper]}
+  - {id: payment, label: Payment, aliases: [pagamento, transaction, transacao, charge]}
+  - {id: shipment, label: Shipment, aliases: [envio, delivery, entrega, tracking, rastreio]}
+relations:
+  - {pattern: quantity_reconciliation, a: order, b: shipment, via: [quantity, quantidade, shipped, enviado]}
+  - {pattern: dangling_reference, a: order, b: customer, via: [customer, cliente]}
+  - {pattern: cascade_on_change, a: order, b: payment, via: [cancelled, cancelado, refund, estorno]}

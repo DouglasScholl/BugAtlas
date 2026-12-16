@@ -157,6 +157,47 @@ def load_catalog(root: Path) -> Catalog:
     )
 
 
+def _check_structure(
+    path: str, domain: Domain, domains: list[tuple[str, Domain]]
+) -> list[CatalogIssue]:
+    """Entities are unique, relations name known entities and known patterns."""
+    issues: list[CatalogIssue] = []
+    own = [entity.id for entity in domain.entities]
+    if len(set(own)) != len(own):
+        issues.append(CatalogIssue(path, "entities", "duplicate_id", ", ".join(own)))
+    reachable = set(own)
+    by_id = {item.id: item for _, item in domains}
+    for included in domain.includes:
+        if included in by_id:
+            reachable |= {entity.id for entity in by_id[included].entities}
+    single_entity = {
+        pattern.id: pattern.single_entity
+        for _, item in domains
+        for pattern in item.relation_patterns
+    }
+    patterns = set(single_entity)
+    for index, relation in enumerate(domain.relations):
+        where = f"relations.{index}"
+        if relation.pattern not in patterns:
+            issues.append(
+                CatalogIssue(path, where, "unknown_relation_pattern", relation.pattern)
+            )
+        for end in (relation.a, relation.b):
+            if end not in reachable:
+                issues.append(CatalogIssue(path, where, "unknown_entity", end))
+        single = single_entity.get(relation.pattern, False)
+        if (relation.a == relation.b) != single:
+            issues.append(
+                CatalogIssue(
+                    path,
+                    where,
+                    "single_entity_mismatch",
+                    f"{relation.pattern}: {relation.a}/{relation.b}",
+                )
+            )
+    return issues
+
+
 def check_domains(
     domains: list[tuple[str, Domain]], pattern_ids: set[str]
 ) -> list[CatalogIssue]:
@@ -173,6 +214,7 @@ def check_domains(
                 issues.append(
                     CatalogIssue(path, "includes", "unknown_domain", included)
                 )
+        issues.extend(_check_structure(path, domain, domains))
         for capability in domain.capabilities:
             for rule in capability.rules:
                 if rule.id in seen or rule.id in pattern_ids:
