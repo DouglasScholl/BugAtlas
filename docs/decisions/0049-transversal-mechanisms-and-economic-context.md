@@ -25,7 +25,8 @@ reused until an observation arrived.
   flight (pending, processing, syncing, maintenance, waiting...). Otherwise it is conditional
   and states the missing condition: record the documented completion time and read again. The
   guard is released only by evidence: an explicit statement that the wait is over (deadline
-  passed, timed out, `prazo vencido`) or a stated age longer than a documented limit. A bare
+  passed, timed out, `prazo vencido`; a denied one such as "not overdue" does not count) or a stated age longer than a documented limit. Durations keep their decimals (`1,5 horas`), units (`10min`, `2h`) and parts
+  (`1 hour 30 minutes`). A bare
   duration ("after 2 minutes"), an unknown limit or an age within the limit keeps the check
   conditional; negated words ("no longer processing") do not count as in flight; a reading a
   later reading of the same entity already changed is history and does not sustain the check.

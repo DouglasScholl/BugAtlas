@@ -6,16 +6,30 @@ from types import SimpleNamespace
 
 import pytest
 
-from bugatlas.domain_intelligence import fold, in_flight, wait_elapsed
+from bugatlas.domain_intelligence import fold, in_flight, norm, wait_elapsed
 
 
 def record(text: str, state: str | None = None) -> SimpleNamespace:
-    return SimpleNamespace(observation=SimpleNamespace(state=state, subject=text))
+    fields = dict.fromkeys(
+        (
+            "detail",
+            "value",
+            "entity_id",
+            "attribute",
+            "component",
+            "operation",
+            "condition",
+        )
+    )
+    return SimpleNamespace(
+        observation=SimpleNamespace(subject=text, state=state, **fields)
+    )
 
 
 def in_flight_for(text: str, state: str | None = None, limits: str = "") -> bool:
-    folded = fold(text)
-    return in_flight(record(text, state), folded, fold(limits) if limits else folded)
+    item = record(text, state)
+    cited = (record(limits),) if limits else ()
+    return in_flight(item, fold(text), cited)
 
 
 @pytest.mark.parametrize(
@@ -83,7 +97,55 @@ def test_state_field_alone_marks_a_reading_in_flight() -> None:
 
 
 def test_wait_elapsed_needs_both_age_and_limit() -> None:
-    assert not wait_elapsed(fold("after 3 hours"), fold("after 3 hours"))
+    assert not wait_elapsed(norm("after 3 hours"), norm("after 3 hours"))
     assert not wait_elapsed(
-        fold("documented 10 minutes"), fold("documented 10 minutes")
+        norm("documented 10 minutes"), norm("documented 10 minutes")
     )
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Job processing; not overdue",
+        "Job processing; never timed out",
+        "Job processing; has not timed out",
+        "Job processing; not yet past the documented deadline",
+        "Job processando; prazo nao vencido",
+        "Job processando; nao excedeu o prazo",
+        "Job processing; the deadline has not passed",
+        "Job processing; SLA not breached",
+    ],
+)
+def test_a_denied_expiration_does_not_release_the_guard(text: str) -> None:
+    assert in_flight_for(text)
+
+
+@pytest.mark.parametrize(
+    ("text", "limits", "released"),
+    [
+        ("Job processing for 0.5 hours", "documented limit 2 hours", False),
+        ("Job processing for 2.5 hours", "documented limit 2 hours", True),
+        ("Job processing for 3 hours", "documented limit 1.5 hours", True),
+        ("Job processing for 1 hour", "documented limit 1.5 hours", False),
+        ("Job processando ha 0,5 horas", "prazo documentado de 2 horas", False),
+        ("Job processando ha 3 horas", "prazo documentado de 1,5 horas", True),
+        (
+            "Job processing for 1 hour 15 minutes",
+            "documented limit 1 hour 30 minutes",
+            False,
+        ),
+        (
+            "Job processing for 1 hour 45 minutes",
+            "documented limit 1 hour 30 minutes",
+            True,
+        ),
+        ("Job processing for 15min", "documented limit 10min", True),
+        ("Job processing for 5min", "documented limit 10min", False),
+        ("Job processing for 3h", "documented limit 2h", True),
+        ("Job processing for 90 seconds", "documented limit 1 minute", True),
+    ],
+)
+def test_durations_are_read_with_their_decimals_units_and_parts(
+    text: str, limits: str, released: bool
+) -> None:
+    assert in_flight_for(text, limits=limits) is (not released)

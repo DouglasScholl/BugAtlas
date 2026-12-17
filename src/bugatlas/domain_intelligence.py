@@ -448,7 +448,8 @@ IN_FLIGHT_WORDS = (
 )
 # A wait is over only when the text says so, or when a stated duration is longer than a
 # documented limit. A duration alone ("after 2 minutes") proves nothing: the window may be
-# ten minutes, or unknown.
+# ten minutes, or unknown. Negated statements ("not overdue") prove nothing either.
+_NEGATORS = r"(?:no longer|not|never|nao|nunca|sem|deixou de|nothing|none|yet|isn t|hasn t|wasn t|no)"
 _EXPIRED = re.compile(
     r"\b(?:timed out|timeout reached|overdue|"
     r"(?:deadline|window|sla|timeout) (?:has |have )?(?:passed|elapsed|expired|missed|exceeded|breached|closed)|"
@@ -457,33 +458,56 @@ _EXPIRED = re.compile(
     r"prazo (?:ja )?(?:vencido|expirado|excedido|estourado|esgotado|expirou|venceu|passou)|"
     r"(?:excedeu|estourou|passou d[oa]|alem d[oa]) (?:o |a )?prazo)\b"
 )
-_NEGATED = re.compile(
-    r"\b(?:no longer|not|never|nao|sem|deixou de|nothing|none)\b(?: \w+){0,2} $"
+_NEGATED = re.compile(rf"\b{_NEGATORS}\b(?: \w+){{0,2}} $")
+_UNIT = (
+    r"(?:seconds?|secs?|minutes?|mins?|hours?|hrs?|h|days?|"
+    r"segundos?|minutos?|horas?|dias?)"
 )
-_DURATION = re.compile(
-    r"(\d+(?:[.,]\d+)?) ?(seconds?|secs?|minutes?|mins?|hours?|hrs?|days?|"
-    r"segundos?|minutos?|horas?|dias?)\b"
-)
+_ONE = rf"(\d+(?:\.\d+)?) ?({_UNIT})\b"
+_DURATION = re.compile(rf"\b{_ONE}(?:(?: and | e |,? )?{_ONE})*")
+_PART = re.compile(_ONE)
 _SECONDS = {
-    "sec": 1, "second": 1, "segundo": 1, "min": 60, "minute": 60, "minuto": 60,
-    "hr": 3600, "hour": 3600, "hora": 3600, "day": 86400, "dia": 86400,
+    "s": 1, "sec": 1, "second": 1, "segundo": 1, "min": 60, "minute": 60, "minuto": 60,
+    "h": 3600, "hr": 3600, "hour": 3600, "hora": 3600, "day": 86400, "dia": 86400,
 }  # fmt: skip
 _LIMIT_CONTEXT = re.compile(
     r"(documented|expected|allowed|sla|up to|within|at most|maximum|max|typically|"
     r"limit|prazo|previsto|documentado|esperado|ate|no maximo|dentro de)\b"
 )
 _AGE_CONTEXT = re.compile(r"\b(after|for|since|ago|ha|apos|depois de|por|elapsed)\b")
+_DECIMAL = re.compile(r"(\d)[.,](\d)")
+
+
+def norm(text: object) -> str:
+    """Like `fold`, but a decimal separator stays: `0,5 horas` is half an hour."""
+    return fold(_DECIMAL.sub(r"\1decimalpoint\2", str(text or ""))).replace(
+        "decimalpoint", "."
+    )
 
 
 def _seconds(match: re.Match[str]) -> float:
-    unit = match.group(2).rstrip("s") if match.group(2) not in {"hrs"} else "hr"
-    return float(match.group(1).replace(",", ".")) * _SECONDS.get(unit, 0)
+    """Total of one duration, so `1 hour 30 minutes` is ninety minutes, not one hour."""
+    total = 0.0
+    for part in _PART.finditer(match.group(0)):
+        unit = part.group(2)
+        unit = "hr" if unit == "hrs" else unit.rstrip("s") if unit != "s" else unit
+        total += float(part.group(1)) * _SECONDS.get(unit, 0)
+    return total
+
+
+def _affirmed(pattern: re.Pattern[str], text: str) -> bool:
+    """A match whose few preceding words do not negate it."""
+    return any(
+        not _NEGATED.search(text[: m.start()].rstrip() + " ")
+        for m in pattern.finditer(text)
+    )
 
 
 def wait_elapsed(own: str, limits_text: str) -> bool:
-    """Evidence that the documented wait is over: an explicit statement, or a stated
-    age longer than every documented limit. A duration with no limit proves nothing."""
-    if _EXPIRED.search(own):
+    """Evidence that the documented wait is over: an explicit, non-negated statement, or a
+    stated age longer than every documented limit. A duration with no limit proves nothing.
+    Both texts come from `norm`."""
+    if _affirmed(_EXPIRED, own):
         return True
     limits = [
         _seconds(m)
@@ -502,8 +526,10 @@ def wait_elapsed(own: str, limits_text: str) -> bool:
     return bool(limits and ages and max(ages) > max(limits))
 
 
-def in_flight(record: Any, folded: str, limits_text: str = "") -> bool:
-    """A reading that says work is still under way, unless the wait is shown to be over."""
+def in_flight(record: Any, folded: str, cited: Iterable[Any] = ()) -> bool:
+    """A reading that says work is still under way, unless the wait is shown to be over.
+
+    `cited` are the readings cited with it: a documented limit may sit in any of them."""
     state = fold(record.observation.state or "")
     text = state + folded
     live = [
@@ -513,7 +539,11 @@ def in_flight(record: Any, folded: str, limits_text: str = "") -> bool:
             text[: text.find(f" {fold(word).strip()}")].rstrip() + " "
         )
     ]
-    return bool(live) and not wait_elapsed(folded, limits_text or folded)
+    if not live:
+        return False
+    own = norm(observation_text(record))
+    limits = norm(" ".join(observation_text(r) for r in (record, *cited)))
+    return not wait_elapsed(own, limits)
 
 
 def traits(records: tuple[Any, ...], texts: dict[str, str]) -> frozenset[str]:
@@ -536,7 +566,7 @@ def traits(records: tuple[Any, ...], texts: dict[str, str]) -> frozenset[str]:
         found.add("quantity")
     if any(r.observation.entity_id for r in records):
         found.add("identity")
-    if not any(in_flight(r, texts[r.id], folded) for r in records):
+    if not any(in_flight(r, texts[r.id], records) for r in records):
         found.add("settled")
     # A summary is a number: a count or total the surface states, not a word like "badge".
     if any(number(r.observation.value) is not None for r in records) or _SUMMARY.search(
