@@ -700,6 +700,17 @@ def _classes(operations: Sequence[str]) -> set[str]:
     return {_operation_class(op) for op in operations}
 
 
+# The change templates save or edit a fictional record: only these grant it.
+_WRITE_FAMILIES = frozenset({"create", "update"})
+_VERSION_RANK = {"same": 2, "unknown": 1, "other": 0}
+
+
+def _writes(operations: Sequence[str]) -> bool:
+    return any(
+        families(op) & _WRITE_FAMILIES or op in _WRITE_FAMILIES for op in operations
+    )
+
+
 _RANK = {
     "suspected": 7,
     "inconclusive": 6,
@@ -732,7 +743,11 @@ def _match_prior(
         prior_entity = fold(prior.entity).strip() if prior.entity else None
         if prior_entity and entity and prior_entity != entity:
             continue
-        if best is None or _RANK[prior.result] > _RANK[best.result]:
+        # Equal results: the requested version's coverage wins over another's.
+        if best is None or (_RANK[prior.result], _VERSION_RANK[prior.version]) > (
+            _RANK[best.result],
+            _VERSION_RANK[best.version],
+        ):
             best = prior
     return best, elsewhere
 
@@ -764,7 +779,9 @@ def _assess(
     goal: set[str],
 ) -> None:
     classes = _classes(operations)
-    has_read, has_change = "read" in classes, "change" in classes
+    # A change path needs an operation that saves or edits the record; delete,
+    # submit or approve alone cannot carry the save-and-compare first look.
+    has_read, has_change = "read" in classes, _writes(operations)
     if not operations:
         flow.state, flow.path = "gap", "none"
         flow.needs.append("No authorized operation is known for this area.")
@@ -777,7 +794,7 @@ def _assess(
     else:
         flow.state, flow.path = "gap", "none"
         flow.needs.append(
-            "Authorized operations are not recognizably reads or changes: "
+            "No authorized read, create or update for this flow: "
             + ", ".join(operations[:4])
         )
     if flow.kind in _CHANGE_FIRST and flow.path == "read":

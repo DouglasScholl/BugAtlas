@@ -325,3 +325,62 @@ def test_negative_controls_do_not_trigger_flows():
         )
     ]
     assert all(basic(o) for o in survey("Assess", areas).options)
+
+
+def test_current_version_coverage_wins_a_tie_with_an_older_version():
+    areas = [
+        SurveyArea(
+            id="b",
+            name="Billing",
+            allowed=READ,
+            entity="INV-1",
+            facts=[
+                "One order can have several installments",
+                "A preview and an independent summary",
+            ],
+        )
+    ]
+    kinds = kinds_of(" ".join(areas[0].facts))
+
+    def priors(*versions):
+        return [
+            Prior(
+                area="Billing",
+                kind=kind,
+                result="passed",
+                version=v,
+                entity="INV-1",
+                origin="memory",
+            )
+            for v in versions
+            for kind in kinds
+        ]
+
+    def gain(result):
+        return result.options[0].signals.split("G=", 1)[1].split()[0]
+
+    older_first = survey("Assess", areas, priors=priors("other", "same"))
+    newer_first = survey("Assess", areas, priors=priors("same", "other"))
+    assert gain(older_first) == gain(newer_first) == "0.15"
+
+
+def test_change_path_needs_a_create_or_update_grant():
+    facts = [
+        "A quantity must stay between 1 and 10",
+        "Values above the maximum are refused",
+    ]
+    delete_only = survey(
+        "Assess",
+        [SurveyArea(id="d", name="Drafts", allowed=["read", "delete"], facts=facts)],
+    )
+    for option in delete_only.options:
+        assert option.state != "ready" or "draft" not in option.first_look.lower()
+    nothing = survey(
+        "Assess", [SurveyArea(id="d", name="Drafts", allowed=["delete"], facts=facts)]
+    )
+    assert all(option.state == "gap" for option in nothing.options)
+    editable = survey(
+        "Assess",
+        [SurveyArea(id="d", name="Drafts", allowed=["read", "update"], facts=facts)],
+    )
+    assert editable.options and editable.options[0].state == "ready"
