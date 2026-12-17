@@ -370,8 +370,23 @@ A later passing retry of the same candidate does not resolve the suspicion.
   - Association is bookkeeping, not factual verification. BugAtlas never inspects
     artifact content.
 - **Discoveries**
-  - The cited observations must lie on the declared target, component, operation and
-    condition. Otherwise the discovery is rejected with `invalid_discovery_evidence`.
+  - Cite the primary surface first. Supporting observations on another surface
+    require executed readings, scope permission and an observed relationship
+    joining the two observation IDs, or the same entity on the same target.
+    Unrelated evidence fails with `invalid_discovery_evidence`. Presence in a
+    selector alone cannot establish saved use.
+- **Planning and reconciliation**
+  - A mechanism without a direct recipe can prompt evidence review on a matching
+    observed authorized pair. A conditional range does not authorize editing.
+    Guidance omitted for scope may appear under `outside_guidance_scope` in deferred counts.
+  - `finish_exploration.explored` separates `offers_investigated` and
+    `independent_discoveries`. Neither establishes who originated the idea.
+    A failed transactional outcome write can leave a digest in the offer cache.
+    While pending, `unresolved_results` reports the count and a terminal session
+    has gaps. Check receipts before retrying with corrected evidence and the
+    same identity, outcome and summary. No result is replayed automatically.
+    Missing cache data and errors before the write path may leave no marker.
+    Reconcile a separate ledger before finishing.
 
 ## Compatibility and migration
 
