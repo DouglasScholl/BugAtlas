@@ -298,3 +298,23 @@ def test_cross_target_relation_respects_request_component_scope(
         ),
     )
     assert not _orphans(excluded), titles(excluded)
+
+
+def test_cross_target_relation_honors_target_capability_evidence(
+    planner: HypothesisPlanner,  # noqa: F811
+) -> None:
+    mail = _mail(True)
+    shot = snapshot(mail, targets=("left", "right"))
+    assert _orphans(_plan_with(planner, shot))
+    absent = obs(
+        9,
+        "list",
+        kind="feature",
+        capability_status="absent",
+        target="right",
+        component="list",
+    )
+    result = _plan_with(planner, snapshot((*mail, absent), targets=("left", "right")))
+    assert not [c for c in _orphans(result) if c.state == "ready"], [
+        (c.objective, c.state) for c in _orphans(result)
+    ]

@@ -734,28 +734,90 @@ def _entity_records(
     return found
 
 
-def _comparable(
-    candidate: InvestigationCandidate, records: tuple[Observation, ...]
-) -> InvestigationCandidate:
-    """A check across readings taken under different views is conditional, not ready."""
+def _vet_candidate(
+    candidate: InvestigationCandidate,
+    observations: tuple[Observation, ...],
+    relationships: tuple[Relationship, ...],
+    query: HypothesisQuery,
+    divergence_ids: set[str] | frozenset[str] = frozenset(),
+) -> tuple[InvestigationCandidate, str | None]:
+    """Request scope, target capability and view comparability of one candidate.
+
+    One rule for every observation-backed candidate, whichever planner produced it.
+    Returns the (possibly conditional) candidate and the reason it is omitted, if any.
+    """
+    reason = _candidate_scope_violation(candidate, observations, query)
+    cited = tuple(
+        item.observation
+        for item in observations
+        if item.id in candidate.observation_ids
+    )
+    anchor_targets = {item.target or query.target_id for item in cited}
+    failures: list[str] = []
+    uncertainty: list[str] = []
+    for target_id in anchor_targets:
+        capability_anchors = {
+            slug(value)
+            for item in cited
+            if (item.target or query.target_id) == target_id
+            for value in (
+                item.component,
+                item.operation,
+                item.subject if item.kind == "feature" else None,
+            )
+            if value
+        }
+        if any(
+            item.kind == "parent_child" and item.id in candidate.relationship_ids
+            for item in relationships
+        ):
+            capability_anchors.add("hierarchical_relationships")
+        requirements = tuple(
+            sorted(
+                capability_anchors.intersection(
+                    item.capability
+                    for item in query.context.capability_evidence
+                    if item.target == target_id
+                )
+            )
+        )
+        gate, gate_reasons, _ = assess_capabilities(
+            requirements, query.context.capability_evidence, target_id
+        )
+        if gate in {"incompatible", "out_of_scope"}:
+            failures.extend(gate_reasons)
+        elif gate == "conditional":
+            uncertainty.extend(gate_reasons)
+    if failures:
+        return candidate, failures[0]
     readings = {
         view(item)
-        for item in records
+        for item in observations
         if item.id in candidate.observation_ids and item.observation.value is not None
     }
-    if len(readings) <= 1:
-        return candidate
-    return candidate.model_copy(
-        update={
-            "state": "conditional",
-            "prerequisites": (
-                "The cited readings were taken under different views ("
-                + "; ".join(sorted(r or "no filter" for r in readings))[:90]
-                + "); compare them only under the same filters, period or currency.",
-                *candidate.prerequisites,
-            ),
-        }
-    )
+    if len(readings) > 1 and candidate.id not in divergence_ids:
+        # Not comparable as written: say which views differ and ask for one view.
+        candidate = candidate.model_copy(
+            update={
+                "state": "conditional",
+                "prerequisites": (
+                    "The cited readings were taken under different views ("
+                    + "; ".join(sorted(r or "no filter" for r in readings))[:90]
+                    + "); compare them only under the same filters, period or currency.",
+                    *candidate.prerequisites,
+                ),
+            }
+        )
+    if uncertainty:
+        candidate = candidate.model_copy(
+            update={
+                "state": "conditional",
+                "prerequisites": tuple(
+                    dict.fromkeys((*candidate.prerequisites, *uncertainty))
+                ),
+            }
+        )
+    return candidate, reason
 
 
 def _relation_candidates(
@@ -1444,82 +1506,15 @@ class HypothesisPlanner:
         scope_omitted = []
         observation_candidates = []
         for candidate in candidates:
-            reason = _candidate_scope_violation(candidate, observations, query)
-            cited = tuple(
-                item.observation
-                for item in observations
-                if item.id in candidate.observation_ids
+            candidate, omission = _vet_candidate(
+                candidate,
+                observations,
+                considered_relationships,
+                query,
+                divergence_ids,
             )
-            anchor_targets = {item.target or query.target_id for item in cited}
-            failures: list[str] = []
-            uncertainty: list[str] = []
-            for target_id in anchor_targets:
-                capability_anchors = {
-                    slug(value)
-                    for item in cited
-                    if (item.target or query.target_id) == target_id
-                    for value in (
-                        item.component,
-                        item.operation,
-                        item.subject if item.kind == "feature" else None,
-                    )
-                    if value
-                }
-                if any(
-                    item.kind == "parent_child"
-                    and item.id in candidate.relationship_ids
-                    for item in considered_relationships
-                ):
-                    capability_anchors.add("hierarchical_relationships")
-                requirements = tuple(
-                    sorted(
-                        capability_anchors.intersection(
-                            item.capability
-                            for item in query.context.capability_evidence
-                            if item.target == target_id
-                        )
-                    )
-                )
-                gate, gate_reasons, _ = assess_capabilities(
-                    requirements, query.context.capability_evidence, target_id
-                )
-                if gate in {"incompatible", "out_of_scope"}:
-                    failures.extend(gate_reasons)
-                elif gate == "conditional":
-                    uncertainty.extend(gate_reasons)
-            if failures:
-                scope_omitted.append((candidate.id, failures[0]))
-                continue
-            readings = {
-                view(item)
-                for item in observations
-                if item.id in candidate.observation_ids
-                and item.observation.value is not None
-            }
-            if len(readings) > 1 and candidate.id not in divergence_ids:
-                # Not comparable as written: say which views differ and ask for one view.
-                candidate = candidate.model_copy(
-                    update={
-                        "state": "conditional",
-                        "prerequisites": (
-                            "The cited readings were taken under different views ("
-                            + "; ".join(sorted(r or "no filter" for r in readings))[:90]
-                            + "); compare them only under the same filters, period or currency.",
-                            *candidate.prerequisites,
-                        ),
-                    }
-                )
-            if uncertainty:
-                candidate = candidate.model_copy(
-                    update={
-                        "state": "conditional",
-                        "prerequisites": tuple(
-                            dict.fromkeys((*candidate.prerequisites, *uncertainty))
-                        ),
-                    }
-                )
-            if reason:
-                scope_omitted.append((candidate.id, reason))
+            if omission:
+                scope_omitted.append((candidate.id, omission))
             else:
                 observation_candidates.append(candidate)
         candidates = _one_per_fact(observation_candidates)
@@ -2300,6 +2295,13 @@ def generate_session_hypotheses(
     # Per-target plans cannot see a relation whose two ends are on different targets
     # (a mailbox list and a user list): offered here, from the current readings.
     current_all = assess(tuple(scoped_observations)).current(tuple(scoped_observations))
+    vet_query = scoped_query.model_copy(
+        update={
+            "context": scoped_query.context.model_copy(
+                update={"capability_evidence": tuple(evidence_by_target)}
+            )
+        }
+    )
     current_ids = {item.id for item in current_all}
     for candidate in _relation_candidates(
         matches,
@@ -2327,10 +2329,19 @@ def generate_session_hypotheses(
                 and set(other.observation_ids) & set(candidate.observation_ids)
                 for other in by_id.values()
             )
-            # The request's own component, condition and operation limits still apply.
-            and _candidate_scope_violation(candidate, current_all, scoped_query) is None
         ):
-            by_id.setdefault(candidate.id, _comparable(candidate, current_all))
+            vetted, omission = _vet_candidate(
+                candidate,
+                current_all,
+                tuple(
+                    r
+                    for r in scoped_relationships
+                    if set(r.observation_ids) <= current_ids
+                ),
+                vet_query,
+            )
+            if omission is None:
+                by_id.setdefault(candidate.id, vetted)
     for candidate in relationship_plan.candidates:
         if candidate.target_id is None and candidate.relationship_ids:
             by_id.setdefault(candidate.id, candidate)
