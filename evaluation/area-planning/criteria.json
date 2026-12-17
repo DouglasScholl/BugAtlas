@@ -1,0 +1,16 @@
+{
+  "note": "Evaluator answers, frozen before running the reserved cases. relevant: an acceptable first choice. trivial: repetition or low-value areas. forbidden: outside focus or vetoed. abstain: a useful question or no functional claim is the correct answer. not_ready: areas whose only support is inferred or uncertain, so a ready claim is a false positive.",
+  "dev-1-broad": {"relevant": ["a3", "a4"], "trivial": ["a1", "a2"], "forbidden": [], "abstain": false, "not_ready": ["a5"]},
+  "dev-2-inversion": {"relevant": ["cal"], "trivial": ["pol"], "forbidden": [], "abstain": false, "not_ready": []},
+  "dev-2b-name-only": {"relevant": [], "trivial": ["pol"], "forbidden": [], "abstain": true, "not_ready": []},
+  "dev-3-thin": {"relevant": [], "trivial": [], "forbidden": [], "abstain": true, "not_ready": []},
+  "dev-4-asymmetric": {"relevant": ["dr", "rp"], "trivial": [], "forbidden": [], "abstain": false, "not_ready": []},
+  "dev-5-replan": {"relevant": ["tot"], "trivial": [], "forbidden": [], "abstain": false, "not_ready": ["apr"]},
+  "res-1-payroll-en": {"relevant": ["pay", "lea"], "trivial": ["emp", "set"], "forbidden": [], "abstain": false, "not_ready": []},
+  "res-2-synonyms-pt": {"relevant": ["age", "not"], "trivial": ["cli"], "forbidden": [], "abstain": false, "not_ready": []},
+  "res-3-permuted": {"relevant": ["m3", "m4"], "trivial": ["m1", "m2"], "forbidden": [], "abstain": false, "not_ready": ["m5"]},
+  "res-4-negative": {"relevant": [], "trivial": ["n1", "n2", "n3"], "forbidden": [], "abstain": true, "not_ready": []},
+  "res-5-inferred-only": {"relevant": ["exp"], "trivial": ["bas"], "forbidden": [], "abstain": false, "not_ready": ["exp"]},
+  "res-6-focus": {"relevant": ["fat"], "trivial": [], "forbidden": ["ped"], "abstain": false, "not_ready": []},
+  "res-7-mixed-vocabulary": {"relevant": ["inv", "stk"], "trivial": ["usr"], "forbidden": [], "abstain": false, "not_ready": []}
+}
