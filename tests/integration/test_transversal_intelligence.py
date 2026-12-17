@@ -18,6 +18,7 @@ from test_relation_review_fixes import (
     snapshot,
 )
 
+from bugatlas.context import Query
 from bugatlas.domain_classification import classify_evidence, opening_note
 from bugatlas.hypothesis_planner import HypothesisPlanner
 from bugatlas.knowledge.catalog import check_domains
@@ -220,6 +221,7 @@ def _plan_with(
     planner: HypothesisPlanner,  # noqa: F811
     shot: Any,
     exclude: frozenset[str] = frozenset(),
+    **query_fields: Any,
 ) -> Any:
     from bugatlas.context import Query
     from bugatlas.hypothesis_models import HypothesisQuery
@@ -236,6 +238,8 @@ def _plan_with(
         limit=10,
         detail="detailed",
     )
+    if query_fields:
+        query = query.model_copy(update=query_fields)
     return generate_session_hypotheses(
         planner, Reader(), "synthetic", query, exclude_candidate_ids=exclude
     )
@@ -277,3 +281,20 @@ def test_excluded_cross_target_candidate_is_not_offered_again(
     ids = frozenset(c.id for c in first)
     again = _plan_with(planner, shot, ids)
     assert not [c for c in again.candidates if c.id in ids]
+
+
+def test_cross_target_relation_respects_request_component_scope(
+    planner: HypothesisPlanner,  # noqa: F811
+) -> None:
+    shot = snapshot(_mail(True), targets=("left", "right"))
+    assert _orphans(_plan_with(planner, shot))
+    outside = _plan_with(planner, shot, allowed_components=("form",))
+    assert not _orphans(outside), titles(outside)
+    excluded = _plan_with(
+        planner,
+        shot,
+        context=Query(
+            components=("list",), operations=("read",), excluded_components=("list",)
+        ),
+    )
+    assert not _orphans(excluded), titles(excluded)

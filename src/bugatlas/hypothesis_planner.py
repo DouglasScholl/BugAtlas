@@ -2327,6 +2327,8 @@ def generate_session_hypotheses(
                 and set(other.observation_ids) & set(candidate.observation_ids)
                 for other in by_id.values()
             )
+            # The request's own component, condition and operation limits still apply.
+            and _candidate_scope_violation(candidate, current_all, scoped_query) is None
         ):
             by_id.setdefault(candidate.id, _comparable(candidate, current_all))
     for candidate in relationship_plan.candidates:
