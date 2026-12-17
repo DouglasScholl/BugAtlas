@@ -105,6 +105,12 @@ environment overrides and explicit store arguments. Spell out profile flags.
 Choose the profile explicitly if the existing entry already enables a routine server. For manual setups follow
 the [separate path procedure](ROUTINE_MCP_CONTRACT.md#start-with-routine-3-opt-in).
 
+The area survey and coverage memory are separate opt-ins on a `routine-3` server
+(`--area-survey`, `--coverage-memory PATH`, or `BUGATLAS_AREA_SURVEY=1` and
+`BUGATLAS_COVERAGE_MEMORY`). The installer does not enable them; add the arguments to the
+server entry only with the operator's consent. Removing them is the rollback; the memory file
+can be deleted at any time.
+
 Before downgrading, finish or export v3 work with its matching CLI. Switch
 back to the original profile, restart and verify the catalog before resuming.
 Keep both v3 files for future use. The installer never converts sessions.

@@ -4,9 +4,11 @@ Use returned IDs in place of examples. Check the selected profile and contract b
 
 ## Start on routine-3 only
 
-Use the example in [the adapter](../SKILL.md). Prefer catalog keys or aliases; other words are kept as exact grants or vetoes and reported in `notes` (a veto is never dropped, and a grant that matches a veto is rejected as `authorization_conflict`: remove the grant). Give each target one row per component with its exact operations. Omit forbidden pairs locally. Preserve global vetoes in `exclude.targets`, `exclude.operations` and `exclude.conditions`. Repeat identical conditions and discovery flags across each target's rows. Discovery defaults off. Neither discovery flag adds operations. A listed condition alone cannot enforce a prerequisite.
+Use the example in [the adapter](../SKILL.md). Prefer catalog keys or aliases; other words are kept as exact grants or vetoes and listed in `notes` (a veto is never dropped; a grant matching a veto is `authorization_conflict`: remove the grant). Give each target one row per component with its exact operations; omit forbidden pairs. Keep global vetoes in `exclude.targets`, `exclude.operations` and `exclude.conditions`. Repeat identical conditions and discovery flags across a target's rows. Discovery defaults off and adds no operations. A listed condition cannot enforce a prerequisite.
 
-For identical plans only, `also_targets` names up to seven more targets receiving **every** row of the one named target. Never combine differing plans. If only a subset is safe, narrow the work and report gaps. If none is safe, clarify before writing. Resume with `session_id` and `authorization_digest`.
+`also_targets` is optional (schema presence is only a capability check): omit it unless copying the one named target's **every** row to up to seven more targets; never send `[]`. If only a subset is safe, narrow and report gaps; if none is, clarify. Resume with `session_id` and `authorization_digest`. A custom operation (`apply_network`) neither grants nor vetoes `apply`; a textual condition does not prove isolation.
+
+With `area_survey`, `survey_areas` ranks described areas (facts, `allowed`, vetoes, links, `focus`, `intent`) and grants nothing. Its `memory` key, also on `finish_exploration`, recalls or stores sanitized coverage.
 
 ## Start on routine-2 only
 
@@ -31,7 +33,7 @@ Keep every permission and prohibition in one `scope.statement` line. Replace lin
 - `environment` is a short label of at most 100 characters. No URL, path or secret in any text field.
 - `restrictions` is required; each `text` is the same clause as in `statement`.
 - Exact pairs are all that is allowed. `discover_components` and `discover_conditions` add no operations.
-- The response gives `session_id`, `targets` (label to ID) and the authorization digest. When the full authorization does not fit, `authorization.partial` is true with `counts` and the digest, and `targets` may list only some labels. What it omits is neither permitted nor denied: page the exact scope with `scope_offset` (see `explore_next`).
+- The response gives `session_id`, `targets` (label to ID) and the digest. When the authorization does not fit, `authorization.partial` is true with `counts`, and `targets` may list some labels only; what it omits is neither permitted nor denied: page the scope with `scope_offset`.
 
 ## Shared cycle on both contracts
 
@@ -58,13 +60,11 @@ Keep every permission and prohibition in one `scope.statement` line. Replace lin
 {"session_id": "SES-00000000000000000000000000000000", "scope_offset": 0}
 ```
 
-- For all limits start at offset zero. Follow `next` until absent, checking the digest throughout. Each item sets path `p` to `v`, appending string and list pieces. Only the complete document verifies the scope digest.
-- On v3 only, add `focus` with a target label or ID to each page request for just that target and the global limits. Check `target_id` and `full_digest` against the saved session. Never use this subset to infer permissions elsewhere.
-- A plain string is a note with unknown provenance.
-- With several targets each observation must name its `target`.
+- Start at offset zero and follow `next` until absent, checking the digest. Each item sets path `p` to `v`, appending string and list pieces. Only the complete document verifies the digest.
+- On v3, add `focus` (target label or ID) to page one target with the global limits. Check `target_id` and `full_digest` against the saved session; never infer permissions elsewhere from it.
+- A plain string is a note of unknown provenance. With several targets each observation names its `target`.
 - `inferred` needs `confidence`; `absent: true` records something looked for and not found.
-- `deferred` in the response counts candidates not shown.
-- Relation `kind` takes any wording (`equivalent_paths`, `depends on`); unknown wording becomes `related`. `between` takes keys from this or earlier batches or OBS- IDs; an unresolvable reference is listed in `saved.skipped` while the rest is saved.
+- Relation `kind` takes any wording (unknown becomes `related`). `between` takes keys from this or earlier batches or OBS- IDs; an unresolvable one is listed in `saved.skipped`, the rest is saved.
 - After a save, `context` may list active domains, `seen` capabilities (facts) and `unknown`/`discover` questions. Questions are not requirements.
 - In `record_outcomes`, `variations` may cite case IDs from `detail` so only unexecuted cases are offered again. A `blocked` outcome keeps its evidence and is counted as blocked.
 
@@ -100,9 +100,9 @@ Status is `completed`, `completed_with_gaps` or `active_work_pending`. `acknowle
 
 ## Fallback text
 
-The text block leaves out null members, `replayed`/`over_budget` when false, `note` and a
-follow-up's `follows` (it equals the outcome's `candidate`). A missing member means null or
-false. `structuredContent` always has everything. Evidence status is label association only.
+The text block omits null members, false `replayed`/`over_budget`, `note` and a follow-up's
+`follows` (the outcome's `candidate`); missing means null or false. `structuredContent` has
+everything. Evidence status is label association only.
 A validation error keeps its first diagnostic and gives `details_omitted` for the rest.
 
 ## Rejections
@@ -111,4 +111,4 @@ Errors have a class (`authorization`, `integrity`, `mechanical`), a `fix` and `v
 
 ### Reconciliation
 
-Before offers, log the intended test and origin privately. Keep A (agent) or B (documentation) for prior ideas. Use C (Atlas) or D (Atlas with documentation) only for new choices. Separate requirements from observations with the same entity and attribute. Link supporting reads via observed relations. For discoveries cite the primary action first, label each view and include `variations`. Use `exclude` for irrelevant offers. Check receipts before closing. Retry lost responses identically. Retry rejected items separately if needed. Keep the surface, expectation, source and distinct case IDs in `variations` stable. Report `explored.unresolved_results` as gaps.
+Before offers, log the intended test and origin privately: A (agent) or B (documentation) for prior ideas, C (Atlas) or D (Atlas with documentation) only for new choices. Separate requirements from observations with the same entity and attribute. For a discovery cite every step, the primary action first; give them the same `entity` or observed relations, label each view and include `variations`. Decline offers with `exclude`, never by recording them. Check receipts before closing. Retry lost responses identically and rejected items separately. Keep the surface, expectation, source and distinct case IDs in `variations` stable. Report `explored.unresolved_results` as gaps.

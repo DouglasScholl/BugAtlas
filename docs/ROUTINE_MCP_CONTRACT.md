@@ -48,7 +48,8 @@ derives an idempotency key from the tool, the session and the payload.
 Run `bugatlas mcp serve --tool-profile routine-3` or set
 `BUGATLAS_TOOL_PROFILE=routine-3`. Use a client that checks both
 `tool_profile` and `contract` for `routine-3` before writes. Stop on a
-mismatch. The shared adapter also checks for `also_targets` before using S4 features.
+mismatch. The installer checks that the start schema offers `also_targets`; a start
+omits it unless it copies one target's plan.
 [Managed activation](INSTALLATION.md#choosing-the-server-profile-and-skills) remains opt-in.
 
 ```json
@@ -64,7 +65,8 @@ from the plan. Keep v2 where the original statement or lexical checks are requir
 - Supply one row per target and component, up to eight targets and sixteen
   components each. Use catalog keys or explicit aliases. List only the
   operations allowed on that component. Omit a pair to deny it locally.
-- For identical limits only, add `"also_targets":["Orders","Bookings"]` to
+- `also_targets` is optional and normally omitted; never send `[]`. For
+  identical limits only, add `"also_targets":["Orders","Bookings"]` to
   a one-target create. This repeats **every** pair, condition and discovery
   flag on each named target. Global vetoes apply everywhere. Supply explicit
   rows instead when any limit differs. Never infer common grants.
@@ -325,6 +327,27 @@ A later passing retry of the same candidate does not resolve the suspicion.
 - `detail.variations` shows each case's comparison; cite case IDs in
   `record_outcomes.variations`.
 - `blocked` outcomes report `blocked`; finish adds `explored` and drops `content_inspected`.
+
+### TASK-074 additions (routine-3, opt-in)
+
+- `--area-survey` (or `BUGATLAS_AREA_SURVEY=1`) adds the read-only `survey_areas` tool and lists
+  `area_survey` in `get_catalog_info.capabilities`. It ranks the areas the agent describes
+  (facts with sources, the operator's allowed operations, vetoes, links, focus, prior `intent`,
+  budget) and returns up to five options with flow, consequence, `basis`, expectation, first
+  observation, what would change the decision, `deferred` areas and a `question` when the
+  inventory is too thin. It creates no session and grants nothing. With `session_id` the saved
+  plan is authoritative and an option outside it is reported, never added.
+- `--coverage-memory PATH` (or `BUGATLAS_COVERAGE_MEMORY`, requires the survey; no default path) keeps a local
+  owner-only SQLite memory. `finish_exploration` accepts `memory` (project, product,
+  environment, version) to store a sanitized summary of a completed, non-synthetic session and
+  reports it in `memory`; `survey_areas` accepts the same key to recall it. Replays add
+  nothing; entries expire after 180 days.
+- In every routine-3 server: a finished cross-view agreement check suppresses rewordings of the
+  same question for the same entity on targets it read, until a later reading differs (listed
+  values compare as a multiset); a rejected multi-step citation names the missing link; a
+  read-only target's `detail` shows no step that changes data. `explored.offers_investigated`
+  counts offers with any recorded result (blocked included); `executed` counts finished
+  investigations; a declined offer is simply not recorded and stays `offered_not_executed`.
 
 ## Guarantees
 

@@ -65,6 +65,7 @@ Allocate sequential IDs such as `TASK-001` in coordination with task owners. Use
 | [TASK-063](#task-063--routine-adapter) | S4 adapter and rollback | High | `REVIEW` | Codex | `feat/s4-adapter` | 2026-12-14 |
 | [TASK-057](#task-057--routine-start-recovery) | Routine start recovery | High | `REVIEW` | Codex | PR #64 | 2026-12-14 |
 | [TASK-073](#task-073--exploration-recovery) | Exploration recovery | High | `REVIEW` | Codex | `fix/073-exploration-recovery` | 2026-12-17 |
+| [TASK-074](#task-074--where-to-investigate) | Where to investigate | High | `REVIEW` | Claude | `claude/gallant-bohr-9dvrgy` | 2026-12-17 |
 
 ## TASK-001 — Repository bootstrap
 
@@ -1002,3 +1003,21 @@ Not claimed: practical efficacy (needs a real routine-3 pilot), R6 approval, R7.
 - [x] Isolate expectations and prioritize grounded mechanisms under equivalent wording.
 - [x] Audit catalog routes and reject unmatched pilot arms.
 - [ ] Independent review and practical acceptance with matched agents.
+
+## TASK-074 — Where to investigate
+
+- Description — Help the agent choose which areas and flows deserve investigation before the plan is closed, keep coverage across pilots with consent and isolation, and fix the second pilot's evidence, vocabulary and coverage defects. Fictional data only.
+- Priority — High
+- Status — `REVIEW`
+- Owner — Claude
+- Branch and worktree — `claude/gallant-bohr-9dvrgy`, BugAtlas, from `a136e3f`
+- Updated — 2026-12-17
+- Related files and validation — [ADR 0051](../decisions/0051-area-choice-before-the-plan.md), [checkpoint](CHECKPOINTS.md#task-074--where-to-investigate), [evaluation](../../evaluation/area-planning/README.md)
+
+### Acceptance criteria
+
+- [x] Opt-in, read-only `survey_areas` ranks areas before a session; authorization stays with the plan; focus, vetoes and thin inventories are respected.
+- [x] Opt-in coverage memory with explicit key, isolation by project, product, environment and version, replay, expiry and no synthetic sessions.
+- [x] `also_targets`, multi-step citations, read-only details, single-phrase domain inference and reworded checks fixed with before/after controls.
+- [x] Default profile, its five tools and budgets unchanged.
+- [ ] Independent review and a tool-assisted pilot.

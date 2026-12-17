@@ -768,3 +768,12 @@ use temporary installation fixtures. Exact head checks belong in the PR.
 - A synthetic STDIO replay preserved the revision and returned replayed=true. Conversion tests cover 68 relation declarations. End-to-end coverage samples representative relations. No authenticated pilot or rollout.
 - PR #87 review follow-up from `0b09f13` — reproduced one stale rejection after a corrected observation ID. Matched stable cases and valid readings separately from payload idempotency. The new STDIO control failed before the fix and passed afterward, including changed title, summary, combined corrections and independent controls. A split retry cannot consume a sibling on receipt replay after restart.
 - Local verification — 29 focused integration tests across recovery, post-diagnosis, routine skills, STDIO and context budget passed. Five additional review, restart and repetition tests passed. Legacy digest smoke check, Ruff, mypy, skill validation, resource synchronization and template validation passed. Awaiting review on the updated branch.
+
+## TASK-074 — Where to investigate
+
+- Base `a136e3f`, branch `claude/gallant-bohr-9dvrgy`. Fixtures and evaluator criteria frozen in `cb4649d` before the reserved cases ran. See [evaluation](../../evaluation/area-planning/README.md) and [ADR 0051](../decisions/0051-area-choice-before-the-plan.md).
+- Linux Python 3.12, fictional data, temporary stores only. No appliance, pilot, private Vault or third-party installation was touched.
+- Unit suite 525 passed. Integration block (recovery, relevance, routine-3, relational, unanchored, transversal, post-diagnosis, diagnostics, contextual) 123 passed with one reference-budget violation; the adapter reference was shortened to 7,964 B (limit 8,000 B unchanged) and the budget, skill-contract, installation-profile and survey STDIO tests then passed (49). New tests: area planning (14), coverage memory (9), domain inference support (7), semantic coverage STDIO (5), area survey STDIO (5), opt-in budget (1).
+- Before/after on the baseline worktree: domain inference 2 failures → 0, semantic coverage 3 → 0, `also_targets`/multi-step/read-only 3 → 0. Area choice: top-1 relevant 4/10 → 10/10, calls 26 → 13. First reserved run padded options with basic checks; fixed and both runs kept.
+- Ruff, format, strict mypy, template, resources, knowledge, rules, skills and `evaluate-recovery.py` passed; catalog fingerprint unchanged.
+
