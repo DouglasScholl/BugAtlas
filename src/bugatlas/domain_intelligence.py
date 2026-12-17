@@ -446,16 +446,74 @@ IN_FLIGHT_WORDS = (
     "aguardando",
     "em manutencao",
 )
-_ELAPSED = re.compile(
-    r"\b(?:after|past|beyond|exceeds?|exceeded)\b(?: \w+){0,4} "
-    r"(?:delay|window|deadline|sla|timeout|minutes|hours|expected|documented)\b"
+# A wait is over only when the text says so, or when a stated duration is longer than a
+# documented limit. A duration alone ("after 2 minutes") proves nothing: the window may be
+# ten minutes, or unknown.
+_EXPIRED = re.compile(
+    r"\b(?:timed out|timeout reached|overdue|"
+    r"(?:deadline|window|sla|timeout) (?:has |have )?(?:passed|elapsed|expired|missed|exceeded|breached|closed)|"
+    r"(?:exceeded|past|beyond) (?:the |its )?(?:documented |expected |allowed |maximum |max )?"
+    r"(?:delay|window|deadline|sla|timeout|limit)|"
+    r"prazo (?:ja )?(?:vencido|expirado|excedido|estourado|esgotado|expirou|venceu|passou)|"
+    r"(?:excedeu|estourou|passou d[oa]|alem d[oa]) (?:o |a )?prazo)\b"
 )
+_NEGATED = re.compile(
+    r"\b(?:no longer|not|never|nao|sem|deixou de|nothing|none)\b(?: \w+){0,2} $"
+)
+_DURATION = re.compile(
+    r"(\d+(?:[.,]\d+)?) ?(seconds?|secs?|minutes?|mins?|hours?|hrs?|days?|"
+    r"segundos?|minutos?|horas?|dias?)\b"
+)
+_SECONDS = {
+    "sec": 1, "second": 1, "segundo": 1, "min": 60, "minute": 60, "minuto": 60,
+    "hr": 3600, "hour": 3600, "hora": 3600, "day": 86400, "dia": 86400,
+}  # fmt: skip
+_LIMIT_CONTEXT = re.compile(
+    r"(documented|expected|allowed|sla|up to|within|at most|maximum|max|typically|"
+    r"limit|prazo|previsto|documentado|esperado|ate|no maximo|dentro de)\b"
+)
+_AGE_CONTEXT = re.compile(r"\b(after|for|since|ago|ha|apos|depois de|por|elapsed)\b")
 
 
-def in_flight(record: Any, folded: str) -> bool:
-    """A reading that says work is still under way, unless it also says the wait is over."""
+def _seconds(match: re.Match[str]) -> float:
+    unit = match.group(2).rstrip("s") if match.group(2) not in {"hrs"} else "hr"
+    return float(match.group(1).replace(",", ".")) * _SECONDS.get(unit, 0)
+
+
+def wait_elapsed(own: str, limits_text: str) -> bool:
+    """Evidence that the documented wait is over: an explicit statement, or a stated
+    age longer than every documented limit. A duration with no limit proves nothing."""
+    if _EXPIRED.search(own):
+        return True
+    limits = [
+        _seconds(m)
+        for m in _DURATION.finditer(limits_text)
+        if (c := _LIMIT_CONTEXT.search(limits_text[max(0, m.start() - 24) : m.start()]))
+        and not _AGE_CONTEXT.search(
+            limits_text[max(0, m.start() - 24) + c.end() : m.start()]
+        )
+    ]
+    ages = [
+        _seconds(m)
+        for m in _DURATION.finditer(own)
+        if _AGE_CONTEXT.search(own[max(0, m.start() - 24) : m.start()])
+        and not _LIMIT_CONTEXT.search(own[max(0, m.start() - 12) : m.start()])
+    ]
+    return bool(limits and ages and max(ages) > max(limits))
+
+
+def in_flight(record: Any, folded: str, limits_text: str = "") -> bool:
+    """A reading that says work is still under way, unless the wait is shown to be over."""
     state = fold(record.observation.state or "")
-    return bool(hits(state + folded, IN_FLIGHT_WORDS)) and not _ELAPSED.search(folded)
+    text = state + folded
+    live = [
+        word
+        for word in hits(text, IN_FLIGHT_WORDS)
+        if not _NEGATED.search(
+            text[: text.find(f" {fold(word).strip()}")].rstrip() + " "
+        )
+    ]
+    return bool(live) and not wait_elapsed(folded, limits_text or folded)
 
 
 def traits(records: tuple[Any, ...], texts: dict[str, str]) -> frozenset[str]:
@@ -478,7 +536,7 @@ def traits(records: tuple[Any, ...], texts: dict[str, str]) -> frozenset[str]:
         found.add("quantity")
     if any(r.observation.entity_id for r in records):
         found.add("identity")
-    if not any(in_flight(r, texts[r.id]) for r in records):
+    if not any(in_flight(r, texts[r.id], folded) for r in records):
         found.add("settled")
     # A summary is a number: a count or total the surface states, not a word like "badge".
     if any(number(r.observation.value) is not None for r in records) or _SUMMARY.search(
@@ -567,6 +625,7 @@ def groundings(
     """
     quality = assess(records)
     records = quality.current(records)
+    replaced = frozenset(older for older, _ in quality.changed)
     texts = {record.id: fold(observation_text(record)) for record in records}
     found: list[Grounding] = []
     seen: set[tuple[str, tuple[str, ...]]] = set()
@@ -583,7 +642,10 @@ def groundings(
                 pool = [
                     record
                     for record in relevant
-                    if not rule.signals or hits(texts[record.id], rule.signals)
+                    if (not rule.signals or hits(texts[record.id], rule.signals))
+                    # A wait that a later reading of the same entity already ended is history,
+                    # not a state to read again.
+                    and not ("settled" in rule.requires and record.id in replaced)
                 ]
                 if not pool:
                     continue

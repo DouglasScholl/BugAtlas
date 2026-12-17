@@ -1477,7 +1477,7 @@ class HypothesisPlanner:
         candidates.extend(
             _domain_candidates(
                 domain_matches,
-                observations,
+                current,
                 query.target_id or None,
                 considered_relationships,
                 covered,

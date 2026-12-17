@@ -23,11 +23,19 @@ reused until an observation arrived.
   validated); the applicability rationale cites them. No rule is per product.
 - **`settled` trait.** A rule requiring `settled` is only ready when no cited reading is in
   flight (pending, processing, syncing, maintenance, waiting...). Otherwise it is conditional
-  and states the missing condition: record the documented completion time and read again. A
-  text saying the wait elapsed releases it. A state-field hit alone is enough to ground a rule.
+  and states the missing condition: record the documented completion time and read again. The
+  guard is released only by evidence: an explicit statement that the wait is over (deadline
+  passed, timed out, `prazo vencido`) or a stated age longer than a documented limit. A bare
+  duration ("after 2 minutes"), an unknown limit or an age within the limit keeps the check
+  conditional; negated words ("no longer processing") do not count as in flight; a reading a
+  later reading of the same entity already changed is history and does not sustain the check.
+  A state-field hit alone is enough to ground a rule.
 - **Cross-target relations.** `generate_session_hypotheses` also builds relation candidates
   across targets from the current readings. `_candidate_surface` anchors them on all cited
-  surfaces and every surface must be authorized; they never widen permissions. A stated
+  surfaces and every surface must be authorized; they never widen permissions. They pass
+  the same `_vet_candidate` as per-target candidates (request scope, target capability
+  evidence, view comparability) and respect `exclude_candidate_ids`; only the caller's own
+  component restriction applies there, because observations are already authorized per target. A stated
   requirement that allows a difference is cited as the oracle. Relation candidates rank above
   generic domain rules (`relational_grounding`), and generic paging is skipped when any
   grounded candidate exists.

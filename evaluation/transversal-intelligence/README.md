@@ -70,6 +70,14 @@ measured. The number of calls does not change: the gain is in what the first cal
   candidates from shared vocabulary; cross-target candidates now need a link (an observed
   relation, or a `via` word on the referring side). It is covered by
   `tests/integration/test_transversal_intelligence.py`.
+- Review cycle on PR #85 (Codex, six P2 on the same family): cross-target relations skipped
+  comparability, exclusions, request scope, capability evidence and discovered components, and
+  the elapsed-wait heuristic accepted a bare duration. They are fixed with regressions
+  (`tests/integration/test_transversal_intelligence.py`, `test_transversal_audit.py`,
+  `tests/unit/test_wait_elapsed.py`); the dev and reserved recommendations did not change.
+- Residual risk: the in-flight word list and duration/limit parsing are lexical (English and
+  Portuguese, minutes to days); other languages and phrasings ("generating", "uploading")
+  are not recognized, so such a reading can produce a ready check.
 - `res-report-generating`: the head offers the async-gap check as **ready** although the second
   reading says "generating". "generating" is not in the lexical in-flight list. This is a
   recorded miss, not a tuned fix.
