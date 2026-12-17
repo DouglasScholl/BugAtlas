@@ -2295,11 +2295,14 @@ def generate_session_hypotheses(
     # Per-target plans cannot see a relation whose two ends are on different targets
     # (a mailbox list and a user list): offered here, from the current readings.
     current_all = assess(tuple(scoped_observations)).current(tuple(scoped_observations))
+    # The merged observations were already authorized per target (discovery included), so
+    # only the caller's own component restriction applies here, not the seed lists.
     vet_query = scoped_query.model_copy(
         update={
+            "allowed_components": query.allowed_components,
             "context": scoped_query.context.model_copy(
                 update={"capability_evidence": tuple(evidence_by_target)}
-            )
+            ),
         }
     )
     current_ids = {item.id for item in current_all}

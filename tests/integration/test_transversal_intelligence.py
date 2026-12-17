@@ -318,3 +318,34 @@ def test_cross_target_relation_honors_target_capability_evidence(
     assert not [c for c in _orphans(result) if c.state == "ready"], [
         (c.objective, c.state) for c in _orphans(result)
     ]
+
+
+def test_cross_target_relation_on_a_discovered_component_is_kept(
+    planner: HypothesisPlanner,  # noqa: F811
+) -> None:
+    shot = snapshot(
+        tuple(
+            o.model_copy(
+                update={
+                    "observation": o.observation.model_copy(
+                        update={"component": "grid"}
+                    )
+                }
+            )
+            for o in _mail(True)
+        ),
+        targets=("left", "right"),
+    )
+    scope = shot.scope.model_copy(
+        update={
+            "targets": tuple(
+                t.model_copy(update={"discover_components": True})
+                for t in shot.scope.targets
+            )
+        }
+    )
+    shot = shot.model_copy(update={"scope": scope})
+    result = _plan_with(planner, shot)
+    assert _orphans(result), titles(result)
+    # An explicit request restriction still wins over discovery.
+    assert not _orphans(_plan_with(planner, shot, allowed_components=("form",)))
