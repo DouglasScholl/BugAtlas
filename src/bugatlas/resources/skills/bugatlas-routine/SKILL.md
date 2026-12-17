@@ -16,7 +16,7 @@ Check `get_catalog_info` once per connection before writing. State the loaded pr
 ```
 
 - `routine` profile and `routine-2` contract require `scope.statement`, exact pairs and literal prohibition clauses. Follow the [v2 start and shared examples](references/routine-contract.md).
-- On v3, own words for components, operations, vetoes and relation kinds are kept exactly and listed in `notes`; optional `domains` only guides suggestions.
+- On v3, own words for components, operations, vetoes and relation kinds are kept exactly and listed in `notes`; a short system description in `objective` and `domains` guide suggestions; `notes` echoes them.
 - Call `start_exploration` once. Save session ID, exact plan, digest and revision together. Resume with ID and saved digest on the same profile and store. Partial summaries grant nothing. For a known v3 session, read one target with `scope_offset` and `focus` or recover the whole scope if unsure.
 
 ## Follow the evidence

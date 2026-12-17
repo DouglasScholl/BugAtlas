@@ -634,6 +634,8 @@ _DOMAIN_SCORE = {"critical": 80.0, "high": 72.0, "medium": 60.0, "low": 50.0}
 
 DOMAIN_PER_DOMAIN = 3
 DOMAIN_TOTAL = 6
+UNIVERSAL_LIMIT = 2
+GENERIC_FACTS = frozenset({"paging_stability"})
 
 
 def _domain_candidates(
@@ -665,6 +667,7 @@ def _domain_candidates(
         key=lambda item: (
             item.status != "ready",
             not item.observed,
+            item.rule.fact in GENERIC_FACTS,
             item.domain.id == "universal",
             rank.get(item.rule.risk, 4),
             -len(item.signals),
@@ -675,8 +678,11 @@ def _domain_candidates(
     result: list[InvestigationCandidate] = []
     checked: set[tuple[str, tuple[str, ...]]] = set()
     for item in ordered:
-        limit = 1 if item.domain.id == "universal" else DOMAIN_PER_DOMAIN
+        limit = UNIVERSAL_LIMIT if item.domain.id == "universal" else DOMAIN_PER_DOMAIN
         if per_domain.get(item.domain.id, 0) >= limit or len(result) >= DOMAIN_TOTAL:
+            continue
+        # A generic check (paging) is not offered once evidence-backed ones exist.
+        if item.rule.fact in GENERIC_FACTS and result:
             continue
         cited_ids = {record.id for record in item.records}
         # A comparison a detected divergence already formulates is not repeated as
@@ -728,6 +734,92 @@ def _entity_records(
     return found
 
 
+def _vet_candidate(
+    candidate: InvestigationCandidate,
+    observations: tuple[Observation, ...],
+    relationships: tuple[Relationship, ...],
+    query: HypothesisQuery,
+    divergence_ids: set[str] | frozenset[str] = frozenset(),
+) -> tuple[InvestigationCandidate, str | None]:
+    """Request scope, target capability and view comparability of one candidate.
+
+    One rule for every observation-backed candidate, whichever planner produced it.
+    Returns the (possibly conditional) candidate and the reason it is omitted, if any.
+    """
+    reason = _candidate_scope_violation(candidate, observations, query)
+    cited = tuple(
+        item.observation
+        for item in observations
+        if item.id in candidate.observation_ids
+    )
+    anchor_targets = {item.target or query.target_id for item in cited}
+    failures: list[str] = []
+    uncertainty: list[str] = []
+    for target_id in anchor_targets:
+        capability_anchors = {
+            slug(value)
+            for item in cited
+            if (item.target or query.target_id) == target_id
+            for value in (
+                item.component,
+                item.operation,
+                item.subject if item.kind == "feature" else None,
+            )
+            if value
+        }
+        if any(
+            item.kind == "parent_child" and item.id in candidate.relationship_ids
+            for item in relationships
+        ):
+            capability_anchors.add("hierarchical_relationships")
+        requirements = tuple(
+            sorted(
+                capability_anchors.intersection(
+                    item.capability
+                    for item in query.context.capability_evidence
+                    if item.target == target_id
+                )
+            )
+        )
+        gate, gate_reasons, _ = assess_capabilities(
+            requirements, query.context.capability_evidence, target_id
+        )
+        if gate in {"incompatible", "out_of_scope"}:
+            failures.extend(gate_reasons)
+        elif gate == "conditional":
+            uncertainty.extend(gate_reasons)
+    if failures:
+        return candidate, failures[0]
+    readings = {
+        view(item)
+        for item in observations
+        if item.id in candidate.observation_ids and item.observation.value is not None
+    }
+    if len(readings) > 1 and candidate.id not in divergence_ids:
+        # Not comparable as written: say which views differ and ask for one view.
+        candidate = candidate.model_copy(
+            update={
+                "state": "conditional",
+                "prerequisites": (
+                    "The cited readings were taken under different views ("
+                    + "; ".join(sorted(r or "no filter" for r in readings))[:90]
+                    + "); compare them only under the same filters, period or currency.",
+                    *candidate.prerequisites,
+                ),
+            }
+        )
+    if uncertainty:
+        candidate = candidate.model_copy(
+            update={
+                "state": "conditional",
+                "prerequisites": tuple(
+                    dict.fromkeys((*candidate.prerequisites, *uncertainty))
+                ),
+            }
+        )
+    return candidate, reason
+
+
 def _relation_candidates(
     matches: tuple[DomainMatch, ...],
     observations: tuple[Observation, ...],
@@ -735,6 +827,7 @@ def _relation_candidates(
     relationships: tuple[Relationship, ...] = (),
     vetoed: frozenset[str] = frozenset(),
     allowed: frozenset[str] | None = None,
+    across_targets: bool = False,
 ) -> list[InvestigationCandidate]:
     """Checks between two entities the session has already observed.
 
@@ -788,6 +881,18 @@ def _relation_candidates(
                 r.observation.provenance == "stated_requirement" for r in cited
             )
             joined = any(pair & a_ids and pair & b_ids for pair in linked)
+            # Across targets two entities are only linked by evidence: an observed relation
+            # between them or a word of the catalog's `via` in what the referring side shows (a mailbox list
+            # that shows an owner column). Sharing a vocabulary is not a link.
+            if (
+                across_targets
+                and not joined
+                and not hits(
+                    " ".join(texts[r.id] for r in first[:2] if r.id in texts),
+                    relation.via,
+                )
+            ):
+                continue
             ready = not pattern.needs_requirement or required
             read_only = read_only_surface(cited) or bool(
                 pattern.operations
@@ -837,9 +942,8 @@ def _relation_candidates(
                     "relation", fact, (), tuple(sorted(r.id for r in cited))
                 ),
                 source="domain",
-                target_id=next(iter({r.observation.target for r in cited}))
-                if len({r.observation.target for r in cited}) == 1
-                else target_id,
+                # A check across two targets starts on the surface of its first end.
+                target_id=first[0].observation.target or target_id,
                 state="ready" if ready else "conditional",
                 objective=f"{pattern.short}: {base}"
                 if not pattern.single_entity
@@ -885,7 +989,17 @@ def _relation_candidates(
                 expected_relationship=pattern.unknown.replace("{a}", a_label).replace(
                     "{b}", b_label
                 ),
-                oracle=pattern.oracle.replace("{a}", a_label).replace("{b}", b_label),
+                oracle=(
+                    "The documented requirement decides: "
+                    + next(
+                        r.observation.subject
+                        for r in cited
+                        if r.observation.provenance == "stated_requirement"
+                    )[:140]
+                    + ". A difference it allows is not a defect."
+                    if required
+                    else pattern.oracle.replace("{a}", a_label).replace("{b}", b_label)
+                ),
                 oracle_provenance="stated_requirement"
                 if pattern.needs_requirement and required
                 else "observed_relationship"
@@ -1045,6 +1159,11 @@ def _domain_candidate(
             f"{item.domain.label} / {item.capability.label} ({rule.id}, {rule.kind}); "
             f"{rule.title} "
             f"observed words: {signals}. Observed: {facts(cited)}."
+            + (
+                f" Related catalog patterns: {', '.join(rule.refs)}."
+                if rule.refs
+                else ""
+            )
             + (
                 f" {item.elsewhere} more matching observation(s) on other surfaces."
                 if item.elsewhere
@@ -1358,7 +1477,7 @@ class HypothesisPlanner:
         candidates.extend(
             _domain_candidates(
                 domain_matches,
-                observations,
+                current,
                 query.target_id or None,
                 considered_relationships,
                 covered,
@@ -1387,82 +1506,15 @@ class HypothesisPlanner:
         scope_omitted = []
         observation_candidates = []
         for candidate in candidates:
-            reason = _candidate_scope_violation(candidate, observations, query)
-            cited = tuple(
-                item.observation
-                for item in observations
-                if item.id in candidate.observation_ids
+            candidate, omission = _vet_candidate(
+                candidate,
+                observations,
+                considered_relationships,
+                query,
+                divergence_ids,
             )
-            anchor_targets = {item.target or query.target_id for item in cited}
-            failures: list[str] = []
-            uncertainty: list[str] = []
-            for target_id in anchor_targets:
-                capability_anchors = {
-                    slug(value)
-                    for item in cited
-                    if (item.target or query.target_id) == target_id
-                    for value in (
-                        item.component,
-                        item.operation,
-                        item.subject if item.kind == "feature" else None,
-                    )
-                    if value
-                }
-                if any(
-                    item.kind == "parent_child"
-                    and item.id in candidate.relationship_ids
-                    for item in considered_relationships
-                ):
-                    capability_anchors.add("hierarchical_relationships")
-                requirements = tuple(
-                    sorted(
-                        capability_anchors.intersection(
-                            item.capability
-                            for item in query.context.capability_evidence
-                            if item.target == target_id
-                        )
-                    )
-                )
-                gate, gate_reasons, _ = assess_capabilities(
-                    requirements, query.context.capability_evidence, target_id
-                )
-                if gate in {"incompatible", "out_of_scope"}:
-                    failures.extend(gate_reasons)
-                elif gate == "conditional":
-                    uncertainty.extend(gate_reasons)
-            if failures:
-                scope_omitted.append((candidate.id, failures[0]))
-                continue
-            readings = {
-                view(item)
-                for item in observations
-                if item.id in candidate.observation_ids
-                and item.observation.value is not None
-            }
-            if len(readings) > 1 and candidate.id not in divergence_ids:
-                # Not comparable as written: say which views differ and ask for one view.
-                candidate = candidate.model_copy(
-                    update={
-                        "state": "conditional",
-                        "prerequisites": (
-                            "The cited readings were taken under different views ("
-                            + "; ".join(sorted(r or "no filter" for r in readings))[:90]
-                            + "); compare them only under the same filters, period or currency.",
-                            *candidate.prerequisites,
-                        ),
-                    }
-                )
-            if uncertainty:
-                candidate = candidate.model_copy(
-                    update={
-                        "state": "conditional",
-                        "prerequisites": tuple(
-                            dict.fromkeys((*candidate.prerequisites, *uncertainty))
-                        ),
-                    }
-                )
-            if reason:
-                scope_omitted.append((candidate.id, reason))
+            if omission:
+                scope_omitted.append((candidate.id, omission))
             else:
                 observation_candidates.append(candidate)
         candidates = _one_per_fact(observation_candidates)
@@ -2240,9 +2292,64 @@ def generate_session_hypotheses(
         exclude_candidate_ids=exclude_candidate_ids,
     )
     by_id = {item.id: item for plan in plans for item in plan.candidates}
+    # Per-target plans cannot see a relation whose two ends are on different targets
+    # (a mailbox list and a user list): offered here, from the current readings.
+    current_all = assess(tuple(scoped_observations)).current(tuple(scoped_observations))
+    # The merged observations were already authorized per target (discovery included), so
+    # only the caller's own component restriction applies here, not the seed lists.
+    vet_query = scoped_query.model_copy(
+        update={
+            "allowed_components": query.allowed_components,
+            "context": scoped_query.context.model_copy(
+                update={"capability_evidence": tuple(evidence_by_target)}
+            ),
+        }
+    )
+    current_ids = {item.id for item in current_all}
+    for candidate in _relation_candidates(
+        matches,
+        current_all,
+        None,
+        tuple(r for r in scoped_relationships if set(r.observation_ids) <= current_ids),
+        veto_terms(scoped_query.context.excluded_operations),
+        frozenset(value.casefold().strip() for value in scoped_query.allowed_operations)
+        if scoped_query.allowed_operations is not None
+        else None,
+        across_targets=True,
+    ):
+        if (
+            len(
+                {
+                    r.observation.target
+                    for r in current_all
+                    if r.id in candidate.observation_ids
+                }
+            )
+            > 1
+            # Not again when a per-target plan already offers this check on the same readings.
+            and not any(
+                other.deduplication_context == candidate.deduplication_context
+                and set(other.observation_ids) & set(candidate.observation_ids)
+                for other in by_id.values()
+            )
+        ):
+            vetted, omission = _vet_candidate(
+                candidate,
+                current_all,
+                tuple(
+                    r
+                    for r in scoped_relationships
+                    if set(r.observation_ids) <= current_ids
+                ),
+                vet_query,
+            )
+            if omission is None:
+                by_id.setdefault(candidate.id, vetted)
     for candidate in relationship_plan.candidates:
         if candidate.target_id is None and candidate.relationship_ids:
             by_id.setdefault(candidate.id, candidate)
+    if exclude_candidate_ids:
+        by_id = {k: v for k, v in by_id.items() if k not in exclude_candidate_ids}
     # Per-target plans cannot see each other: collapse what verifies one fact.
     by_id = {item.id: item for item in _one_per_fact(list(by_id.values()))}
     ranked = sorted(

@@ -394,6 +394,9 @@ def relational_grounding(candidate: InvestigationCandidate) -> float:
     if candidate.source == "relationship":
         return 0.8
     if candidate.source == "domain":
+        if candidate.deduplication_context.startswith("relation:"):
+            # A relation between two entities the session itself observed.
+            return 0.9 if candidate.state == "ready" else 0.7
         # Grounded in the session's own observations of the capability.
         return 0.7 if candidate.state == "ready" else 0.5
     return 0.5 if candidate.rule_id else 0.3

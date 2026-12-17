@@ -417,11 +417,133 @@ NEEDS = {
     "state_values": "Record the state shown and the states the application documents.",
     "quantity": "Record the number or amount shown.",
     "identity": "Name the record (entity) the reading is about.",
+    "settled": "A reading is still in flight (pending, processing or syncing): record the documented completion time or longest delay and read again after it before calling a difference a defect.",
 }
 BLOCKED = {
     "empty_collection": "the collection shows no record, so there is nothing to compare",
     "unsettled_read": "the only reading was taken while the view was loading",
 }
+
+
+IN_FLIGHT_WORDS = (
+    "pending",
+    "processing",
+    "in progress",
+    "queued",
+    "syncing",
+    "synchronizing",
+    "scheduled",
+    "running",
+    "updating",
+    "provisioning",
+    "maintenance",
+    "retrying",
+    "waiting",
+    "backlog",
+    "pendente",
+    "processando",
+    "em andamento",
+    "aguardando",
+    "em manutencao",
+)
+# A wait is over only when the text says so, or when a stated duration is longer than a
+# documented limit. A duration alone ("after 2 minutes") proves nothing: the window may be
+# ten minutes, or unknown. Negated statements ("not overdue") prove nothing either.
+_NEGATORS = r"(?:no longer|not|never|nao|nunca|sem|deixou de|nothing|none|yet|isn t|hasn t|wasn t|no)"
+_EXPIRED = re.compile(
+    r"\b(?:timed out|timeout reached|overdue|"
+    r"(?:deadline|window|sla|timeout) (?:has |have )?(?:passed|elapsed|expired|missed|exceeded|breached|closed)|"
+    r"(?:exceeded|past|beyond) (?:the |its )?(?:documented |expected |allowed |maximum |max )?"
+    r"(?:delay|window|deadline|sla|timeout|limit)|"
+    r"prazo (?:ja )?(?:vencido|expirado|excedido|estourado|esgotado|expirou|venceu|passou)|"
+    r"(?:excedeu|estourou|passou d[oa]|alem d[oa]) (?:o |a )?prazo)\b"
+)
+_NEGATED = re.compile(rf"\b{_NEGATORS}\b(?: \w+){{0,2}} $")
+_UNIT = (
+    r"(?:seconds?|secs?|minutes?|mins?|hours?|hrs?|h|days?|"
+    r"segundos?|minutos?|horas?|dias?)"
+)
+_ONE = rf"(\d+(?:\.\d+)?) ?({_UNIT})\b"
+_DURATION = re.compile(rf"\b{_ONE}(?:(?: and | e |,? )?{_ONE})*")
+_PART = re.compile(_ONE)
+_SECONDS = {
+    "s": 1, "sec": 1, "second": 1, "segundo": 1, "min": 60, "minute": 60, "minuto": 60,
+    "h": 3600, "hr": 3600, "hour": 3600, "hora": 3600, "day": 86400, "dia": 86400,
+}  # fmt: skip
+_LIMIT_CONTEXT = re.compile(
+    r"(documented|expected|allowed|sla|up to|within|at most|maximum|max|typically|"
+    r"limit|prazo|previsto|documentado|esperado|ate|no maximo|dentro de)\b"
+)
+_AGE_CONTEXT = re.compile(r"\b(after|for|since|ago|ha|apos|depois de|por|elapsed)\b")
+_DECIMAL = re.compile(r"(\d)[.,](\d)")
+
+
+def norm(text: object) -> str:
+    """Like `fold`, but a decimal separator stays: `0,5 horas` is half an hour."""
+    return fold(_DECIMAL.sub(r"\1decimalpoint\2", str(text or ""))).replace(
+        "decimalpoint", "."
+    )
+
+
+def _seconds(match: re.Match[str]) -> float:
+    """Total of one duration, so `1 hour 30 minutes` is ninety minutes, not one hour."""
+    total = 0.0
+    for part in _PART.finditer(match.group(0)):
+        unit = part.group(2)
+        unit = "hr" if unit == "hrs" else unit.rstrip("s") if unit != "s" else unit
+        total += float(part.group(1)) * _SECONDS.get(unit, 0)
+    return total
+
+
+def _affirmed(pattern: re.Pattern[str], text: str) -> bool:
+    """A match whose few preceding words do not negate it."""
+    return any(
+        not _NEGATED.search(text[: m.start()].rstrip() + " ")
+        for m in pattern.finditer(text)
+    )
+
+
+def wait_elapsed(own: str, limits_text: str) -> bool:
+    """Evidence that the documented wait is over: an explicit, non-negated statement, or a
+    stated age longer than every documented limit. A duration with no limit proves nothing.
+    Both texts come from `norm`."""
+    if _affirmed(_EXPIRED, own):
+        return True
+    limits = [
+        _seconds(m)
+        for m in _DURATION.finditer(limits_text)
+        if (c := _LIMIT_CONTEXT.search(limits_text[max(0, m.start() - 24) : m.start()]))
+        and not _AGE_CONTEXT.search(
+            limits_text[max(0, m.start() - 24) + c.end() : m.start()]
+        )
+    ]
+    ages = [
+        _seconds(m)
+        for m in _DURATION.finditer(own)
+        if _AGE_CONTEXT.search(own[max(0, m.start() - 24) : m.start()])
+        and not _LIMIT_CONTEXT.search(own[max(0, m.start() - 12) : m.start()])
+    ]
+    return bool(limits and ages and max(ages) > max(limits))
+
+
+def in_flight(record: Any, folded: str, cited: Iterable[Any] = ()) -> bool:
+    """A reading that says work is still under way, unless the wait is shown to be over.
+
+    `cited` are the readings cited with it: a documented limit may sit in any of them."""
+    state = fold(record.observation.state or "")
+    text = state + folded
+    live = [
+        word
+        for word in hits(text, IN_FLIGHT_WORDS)
+        if not _NEGATED.search(
+            text[: text.find(f" {fold(word).strip()}")].rstrip() + " "
+        )
+    ]
+    if not live:
+        return False
+    own = norm(observation_text(record))
+    limits = norm(" ".join(observation_text(r) for r in (record, *cited)))
+    return not wait_elapsed(own, limits)
 
 
 def traits(records: tuple[Any, ...], texts: dict[str, str]) -> frozenset[str]:
@@ -444,6 +566,8 @@ def traits(records: tuple[Any, ...], texts: dict[str, str]) -> frozenset[str]:
         found.add("quantity")
     if any(r.observation.entity_id for r in records):
         found.add("identity")
+    if not any(in_flight(r, texts[r.id], records) for r in records):
+        found.add("settled")
     # A summary is a number: a count or total the surface states, not a word like "badge".
     if any(number(r.observation.value) is not None for r in records) or _SUMMARY.search(
         folded
@@ -531,6 +655,7 @@ def groundings(
     """
     quality = assess(records)
     records = quality.current(records)
+    replaced = frozenset(older for older, _ in quality.changed)
     texts = {record.id: fold(observation_text(record)) for record in records}
     found: list[Grounding] = []
     seen: set[tuple[str, tuple[str, ...]]] = set()
@@ -547,7 +672,10 @@ def groundings(
                 pool = [
                     record
                     for record in relevant
-                    if not rule.signals or hits(texts[record.id], rule.signals)
+                    if (not rule.signals or hits(texts[record.id], rule.signals))
+                    # A wait that a later reading of the same entity already ended is history,
+                    # not a state to read again.
+                    and not ("settled" in rule.requires and record.id in replaced)
                 ]
                 if not pool:
                     continue
@@ -590,8 +718,13 @@ def groundings(
                 if fact in SATISFIABLE and all(r.id in satisfied for r in cited):
                     continue
                 status, needs, reason = judge(rule, tuple(cited), texts, quality)
-                if status == "needs" and len(concepts(words)) < 2:
-                    # One generic word is too little to ask for an extra observation.
+                stated = any(
+                    hits(fold(record.observation.state or ""), rule.signals)
+                    for record in cited
+                )
+                if status == "needs" and len(concepts(words)) < 2 and not stated:
+                    # One generic word is too little to ask for an extra observation;
+                    # a state the reading itself records (not prose) is enough.
                     continue
                 # The same rule reached through two overlapping domains runs once.
                 signature = (rule.id, tuple(sorted(r.id for r in cited)))

@@ -339,3 +339,23 @@ def changes(
         for key in sorted(old.keys() | new.keys())
         if old.get(key) != new.get(key)
     }
+
+
+def opening_note(result: Classification, limit: int = 230) -> str | None:
+    """One line for the start of a session: what the description already tells.
+
+    Nothing is observed yet, so every label is declared or tentative; the line says
+    which capabilities to observe first and claims nothing about the product.
+    """
+    specific = [m for m in result.matches if m.origin in {"declared", "inferred"}]
+    if not specific:
+        return None
+    labels = ", ".join(
+        f"{m.domain.id} ({m.origin if m.origin == 'declared' else m.confidence})"
+        for m in specific[:3]
+    )
+    first = [c.label.lower() for c in specific[0].domain.capabilities[:2]]
+    text = f"Understood from your description: {labels}."
+    if first:
+        text += f" Observe first: {'; '.join(first)}."
+    return text if len(text) <= limit else text[: limit - 1].rstrip() + "\u2026"
