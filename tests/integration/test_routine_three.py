@@ -590,3 +590,34 @@ def test_skill_example_and_default_store_rollback(tmp_path, monkeypatch):
             )
 
     asyncio.run(exercise())
+
+
+def test_opt_in_area_survey_cost_and_default_unchanged(tmp_path):
+    """TASK-074: the survey is opt-in; its schemas have their own ceiling."""
+
+    def size(node):
+        return len(json.dumps(node, separators=(",", ":"), ensure_ascii=False).encode())
+
+    async def measure(**flags):
+        app = create_server(config(tmp_path).model_copy(update=flags))
+        async with create_connected_server_and_client_session(app) as client:
+            tools = (await client.list_tools()).tools
+            cost = {
+                t.name: size(t.inputSchema) + len(t.description.encode()) for t in tools
+            }
+            return cost, sum(size(t.outputSchema) for t in tools), app
+
+    async def exercise():
+        default, _, _ = await measure()
+        assert "survey_areas" not in default and len(default) == 5
+        cost, outputs, app = await measure(
+            area_survey=True, coverage_memory=tmp_path / "memory.sqlite3"
+        )
+        assert set(cost) - set(default) == {"survey_areas"}
+        assert all(value <= 2900 for value in cost.values())
+        assert sum(cost.values()) <= 11600 and outputs <= 7000
+        assert len(app.instructions.encode()) <= 600
+        for name in ("start_exploration", "explore_next", "record_outcomes"):
+            assert cost[name] == default[name]
+
+    asyncio.run(exercise())

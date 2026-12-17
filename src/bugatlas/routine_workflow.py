@@ -13,7 +13,7 @@ import json
 import logging
 import re
 import sqlite3
-from collections.abc import Callable, Iterator
+from collections.abc import Callable, Iterable, Iterator
 from contextlib import contextmanager, nullcontext
 from datetime import datetime
 from functools import cache
@@ -25,16 +25,23 @@ from pydantic import Field, ValidationError
 
 from . import recommendation, vocabulary
 from .adaptive_planning import _adapt_candidate
+from .area_survey_tools import register_area_survey
 from .context import slug
+from .coverage_memory import CoverageMemory, Identity, summarize, synthetic
 from .diagnostics import rejection_class, routine_diagnostic, tool_error_message
 from .domain_classification import classify_evidence, opening_note
 from .domain_intelligence import (
+    CHANGE_OPERATIONS,
     DECLARED_PREFIX,
     authorized_text,
+    mutates,
     resolve_domain,
     veto_terms,
 )
 from .domain_intelligence import brief as domain_brief
+from .exploration_workflow import (
+    READ as READ_ONLY_TOOL,
+)
 from .exploration_workflow import (
     WRITE,
     ObservationInput,
@@ -66,7 +73,9 @@ from .routine_contract import (
     ExploreResult,
     FindingLine,
     FinishResult,
+    FinishWithMemory,
     Gaps,
+    MemoryKey,
     Observation,
     ObservationItem,
     Observations,
@@ -669,7 +678,8 @@ def planning_scope(
         if len(groups) != 1:
             raise SessionError(
                 "invalid_scope",
-                "Repeat only one target's exact plan.",
+                "also_targets copies a one-target plan. With several plan targets, "
+                "omit also_targets and give each target its own rows.",
                 field="also_targets",
             )
         original = next(iter(groups))
@@ -1091,16 +1101,63 @@ def oracle_source(candidate: InvestigationCandidate) -> str | None:
     return None
 
 
+_QUOTED = re.compile(r"\"[^\"]*\"|«[^»]*»|“[^”]*”")
+
+
+def changes_data(text: str) -> bool:
+    """A step asks for a change; quoted facts and open questions do not count."""
+    if text.lower().startswith("open question"):
+        return False
+    return mutates(_QUOTED.sub(" ", text))
+
+
+def scoped_lines(
+    lines: Iterable[str], scope: SessionScope | None, target_id: str | None
+) -> tuple[str, ...]:
+    """Steps and variations within the saved authorization of the target.
+
+    Vetoed or unauthorized operations leave the text (a conditional step keeps its
+    authorized alternative); on a target without any change operation no step that
+    changes data is shown, whatever the candidate's source.
+    """
+    lines = tuple(lines)
+    if scope is None:
+        return lines
+    target = next((t for t in scope.targets if t.id == target_id), None)
+    allowed = (
+        frozenset(target.operations)
+        if target is not None
+        else frozenset(op for t in scope.targets for op in t.operations)
+    ) - set(scope.excluded_operations)
+    vetoed = veto_terms(scope.excluded_operations)
+    read_only = not (allowed & CHANGE_OPERATIONS)
+    kept: list[str] = []
+    for line in lines:
+        text = authorized_text(line, vetoed, allowed)
+        if text is None or (read_only and changes_data(text)):
+            continue
+        kept.append(text)
+    return tuple(kept)
+
+
 def detail_of(
-    candidate: InvestigationCandidate, surface: Surface | None, multi: bool
+    candidate: InvestigationCandidate,
+    surface: Surface | None,
+    multi: bool,
+    scope: SessionScope | None = None,
 ) -> Detail:
+    target_id = surface.target if surface else candidate.target_id
     return Detail(
         id=candidate.id,
         title=candidate.objective,
         area=_area(candidate, surface, multi),
-        procedure=candidate.procedure,
+        procedure=scoped_lines(candidate.procedure, scope, target_id),
         prerequisites=candidate.prerequisites,
-        variations=tuple(case_line(case) for case in candidate.variations.cases[:8]),
+        variations=tuple(
+            case_line(case)
+            for case in candidate.variations.cases
+            if scoped_lines((case.comparison or "x",), scope, target_id)
+        )[:8],
         oracle=candidate.oracle,
         oracle_basis=candidate.oracle_provenance,
         oracle_source=oracle_source(candidate),
@@ -1242,6 +1299,8 @@ def register_routine_tools(
     telemetry: TelemetryStore | None = None,
     *,
     planning_taxonomy: Taxonomy | None = None,
+    area_survey: bool = False,
+    memory_factory: Callable[[], CoverageMemory | None] | None = None,
 ) -> None:
     flat = planning_taxonomy is not None
 
@@ -1633,7 +1692,7 @@ def register_routine_tools(
         request_id: RequestKey | None = None,
         domains: Annotated[tuple[Term, ...], Field(max_length=4)] = (),
     ) -> StartResult:
-        """also_targets repeats one target’s entire plan. domains (optional, any words, e.g. ecommerce, helpdesk) only guide suggestions; never scope."""
+        """Omit also_targets unless copying a one-target plan to other targets. domains (optional, any words) only guide suggestions; never scope."""
         notes: list[str] = []
         context: str | None = None
         with configured("start_exploration"):
@@ -2007,7 +2066,9 @@ def register_routine_tools(
                     candidates=()
                     if detail
                     else tuple(brief(c, s, multi) for c, s in picked),
-                    detail=detail_of(*picked[0], multi) if detail else None,
+                    detail=detail_of(*picked[0], multi, bundle.session.scope)
+                    if detail
+                    else None,
                     deferred=deferred,
                     budget=budget_view(bundle, sessions.clock()),
                     stop=stop,
@@ -2403,7 +2464,6 @@ def register_routine_tools(
                     note=EVIDENCE_NOTE,
                 )
 
-    @app.tool(annotations=WRITE)
     def finish_exploration(
         session_id: SessionRef,
         summary: Short | None = None,
@@ -2457,6 +2517,66 @@ def register_routine_tools(
                         sessions, offer_store(), bundle, acknowledge_active
                     )
             return finish_report(sessions, offer_store(), bundle, acknowledge_active)
+
+    def finish_remembering(
+        session_id: SessionRef,
+        summary: Short | None = None,
+        revision: Revision | None = None,
+        acknowledge_active: bool = False,
+        memory: MemoryKey | None = None,
+    ) -> FinishWithMemory:
+        """Complete the session and report gaps. Planned or in-progress work blocks completion unless acknowledge_active is true; it then stays open and is reported as a gap, not closed. memory (only with the operator's consent) saves a sanitized coverage summary for later survey_areas; no evidence, text or permission is kept."""
+        result = finish_exploration(session_id, summary, revision, acknowledge_active)
+        note = None
+        if memory is not None:
+            with configured("finish_exploration", session_id) as sessions:
+                bundle = sessions.validate(session_id)
+                store = memory_factory() if memory_factory else None
+                if store is None:
+                    note = "Not remembered: coverage memory is not enabled."
+                elif bundle.session.status not in TERMINAL:
+                    note = "Not remembered: the session is not completed."
+                elif synthetic(bundle):
+                    note = "Not remembered: preflight or synthetic sessions are not coverage."
+                else:
+                    offers = offer_store()
+                    documents = [
+                        found.document
+                        for cid in offers.offered_ids(session_id)
+                        if (found := offers.latest(session_id, cid)) is not None
+                    ]
+                    entries = summarize(bundle, documents)
+                    added = store.remember(
+                        Identity(
+                            memory.project,
+                            memory.product,
+                            memory.environment,
+                            memory.version,
+                        ),
+                        session_id,
+                        entries,
+                    )
+                    note = (
+                        f"Remembered {added} coverage entries."
+                        if added
+                        else "Already remembered; nothing added."
+                    )
+        return FinishWithMemory(**result.model_dump(), memory=note)
+
+    app.tool(name="finish_exploration", annotations=WRITE)(
+        finish_remembering if area_survey else finish_exploration
+    )
+    if area_survey:
+        assert planning_taxonomy is not None
+        register_area_survey(
+            app,
+            configured,
+            offer_store,
+            planning_taxonomy,
+            domain_catalog,
+            memory_factory or (lambda: None),
+            READ_ONLY_TOOL,
+        )
 
 
 def finish_report(
