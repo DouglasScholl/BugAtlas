@@ -1005,7 +1005,9 @@ def oracle_source(candidate: InvestigationCandidate) -> str | None:
         candidate.oracle_provenance == "stated_requirement"
         and candidate.observation_ids
     ):
-        return "stated_requirement:" + ",".join(candidate.observation_ids)
+        return "stated_requirement:" + ",".join(
+            candidate.requirement_ids or candidate.observation_ids
+        )
     return None
 
 
@@ -1109,7 +1111,7 @@ def spec_from_offer(
         source=HypothesisSource(
             kind="generated",
             hypothesis_id=candidate.id,
-            knowledge_ids=(*candidate.pattern_ids, *candidate.heuristic_guidance)[:12],
+            knowledge_ids=candidate.knowledge_ids,
             catalog_fingerprint=catalog_fingerprint,
             fact_key=candidate.fact_key,
         ),
@@ -1391,14 +1393,15 @@ def register_routine_tools(
 
     def offer(
         session_id: str,
-        revision: int,
+        bundle: SessionExport,
         pairs: list[tuple[InvestigationCandidate, Surface]],
     ) -> None:
         store = offer_store()
         for candidate, surface in pairs:
-            store.offer(
-                session_id, candidate.id, revision, offer_document(candidate, surface)
-            )
+            document = offer_document(candidate, surface)
+            # The server must be able to register every offer before exposing it.
+            spec_from_offer(document, bundle.session.catalog_fingerprint, None)
+            store.offer(session_id, candidate.id, bundle.session.revision, document)
 
     def write_observations(
         sessions: SessionService,
@@ -1880,7 +1883,7 @@ def register_routine_tools(
                         else "No current anchored candidate has this ID; request a fresh shortlist.",
                         field="detail",
                     )
-                offer(session_id, bundle.session.revision, picked)
+                offer(session_id, bundle, picked)
                 multi = len(bundle.session.scope.targets) > 1
                 shown_context = (
                     domain_context(session_id, sessions)
@@ -1950,11 +1953,20 @@ def register_routine_tools(
                     )
                     spec: InvestigationSpec | None = None
                     if index in offers:
-                        spec = spec_from_offer(
-                            offers[index],
-                            bundle.session.catalog_fingerprint,
-                            item.oracle_source,
-                        )
+                        try:
+                            spec = spec_from_offer(
+                                offers[index],
+                                bundle.session.catalog_fingerprint,
+                                item.oracle_source,
+                            )
+                        except SessionError:
+                            raise
+                        except (ValueError, IndexError) as error:
+                            raise SessionError(
+                                "invalid_offer",
+                                f"Cannot register {item.candidate}. No outcomes saved. Retry independent items separately.",
+                                field=f"{field}.candidate",
+                            ) from error
                         candidate = InvestigationCandidate.model_validate(
                             offers[index]["candidate"]
                         )
@@ -2230,7 +2242,7 @@ def register_routine_tools(
                         )
                     )
                 if new_offers:
-                    offer(session_id, bundle.session.revision, new_offers)
+                    offer(session_id, bundle, new_offers)
                 budget = budget_for(bundle, sessions.clock())
                 declared = bundle.session.budget.investigations
                 return RecordResult(

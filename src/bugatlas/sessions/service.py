@@ -290,11 +290,10 @@ def discovery_grounding(
     surface: Surface | None = None,
     declared: tuple[str, ...] = (),
 ) -> tuple[Surface, tuple[str, ...]]:
-    """Check that a discovery cites saved observations on one surface.
+    """Check an executed primary surface and explicitly linked supporting reads.
 
-    Every cited observation must be an observed fact or stated requirement on
-    the same target, component, operation and condition, and at least one must
-    come from an executed interaction. Without ``surface`` the first cited
+    A second authorized surface requires an observed link to the primary
+    observation, or a matching entity within the same target. Without ``surface`` the first cited
     observation defines it. Evidence handles must already be attached to the
     cited executed observations; when none are supplied, those attached
     handles are reused instead of being copied by the caller. ``declared`` are
@@ -339,6 +338,34 @@ def discovery_grounding(
         key(surface.operation, "operations"),
         key(surface.condition, "conditions"),
     )
+    primary_id, primary = cited[0]
+
+    def supports(index: int, item: ObservationDraft) -> bool:
+        if not index or not _executed(primary) or not _executed(item):
+            return False
+        if not (item.target and item.component and item.operation):
+            return False
+        support = Surface(
+            target=item.target,
+            component=item.component,
+            operation=item.operation,
+            condition=item.condition,
+        )
+        if not bundle.session.scope.permits(support):
+            return False
+        if (
+            primary.target == item.target
+            and primary.entity_id
+            and primary.entity_id == item.entity_id
+        ):
+            return True
+        return any(
+            primary_id in link.observation_ids
+            and cited[index][0] in link.observation_ids
+            and link.document.get("provenance") == "observed"
+            for link in bundle.relationships
+        )
+
     off_surface = [
         index
         for index, (_, item) in enumerate(cited)
@@ -351,11 +378,12 @@ def discovery_grounding(
             key(item.condition, "conditions"),
         )
         != coordinates
+        and not supports(index, item)
     ]
     if off_surface or not any(_executed(item) for _, item in cited):
         raise SessionError(
             "invalid_discovery_evidence",
-            "Cite at least one observation from an executed interaction, all on the same authorized surface.",
+            "Cite the executed primary surface first. Link supporting observations by an observed relation or the same entity on that target.",
             field=f"{field}.observation_ids"
             + (f".{off_surface[0]}" if off_surface else ""),
             valid_references=tuple(
@@ -442,6 +470,8 @@ def related_targets(bundle: SessionExport, item: Investigation) -> frozenset[str
         if relationship.id in ids
         for observation in relationship.observation_ids
     }
+    if item.spec.spontaneous_discovery:
+        cited.update(item.spec.spontaneous_discovery.observation_ids)
     return frozenset(
         target
         for record in bundle.observations
@@ -2338,18 +2368,7 @@ class SessionService:
                         )[:400],
                         "opportunity_id": opportunity_id(surface),
                         "hypothesis_id": candidate.id,
-                        "knowledge_ids": tuple(
-                            dict.fromkeys(
-                                (
-                                    *candidate.pattern_ids,
-                                    *(
-                                        (candidate.rule_id,)
-                                        if candidate.rule_id
-                                        else ()
-                                    ),
-                                )
-                            )
-                        )[:12],
+                        "knowledge_ids": candidate.knowledge_ids,
                         "cost": candidate.effort,
                         "estimated_interactions": ESTIMATED_INTERACTIONS[
                             candidate.effort

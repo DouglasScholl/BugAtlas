@@ -99,6 +99,30 @@ class InvestigationCandidate(BaseModel):
     relationship_ids: tuple[str, ...] = ()
     catalog_hypothesis_id: str | None = None
     pattern_ids: tuple[str, ...] = ()
+    requirement_ids: tuple[str, ...] = ()
+
+    @property
+    def knowledge_ids(self) -> tuple[str, ...]:
+        """Translate current and pre-recovery relation offers without losing identity."""
+        if (
+            self.deduplication_context.startswith("relation:")
+            and self.source == "domain"
+        ):
+            domain, pattern = self.pattern_ids[0].split(":")
+            _, mechanism, left, right = self.deduplication_context.split(":")
+            if mechanism != pattern:
+                raise ValueError("Inconsistent relation source")
+            return (f"relation:{domain}:{mechanism}:{left}:{right}",)
+        return tuple(
+            dict.fromkeys(
+                (
+                    *self.pattern_ids,
+                    *((self.rule_id,) if self.rule_id else ()),
+                    *self.heuristic_guidance,
+                )
+            )
+        )[:12]
+
     rule_id: str | None = None
     heuristic_guidance: dict[str, str] = Field(default_factory=dict)
     required_capabilities: tuple[str, ...] = ()
@@ -724,8 +748,7 @@ def _entity_records(
         cited = tuple(
             record
             for record in observations
-            if record.observation.provenance
-            in {"observed", "stated_requirement", "inferred"}
+            if record.observation.provenance == "observed"
             and record.observation.capability_status not in {"absent", "out_of_scope"}
             and hits(fold(observation_text(record)), words)
         )
@@ -842,7 +865,6 @@ def _relation_candidates(
         for match in matches
         for pattern in match.domain.relation_patterns
     }
-    linked = [frozenset(item.observation_ids) for item in relationships]
     ranked: list[tuple[tuple[object, ...], InvestigationCandidate]] = []
     seen: set[tuple[str, str, str]] = set()
     # One check per pattern and footprint of cited observations, however many overlapping
@@ -877,10 +899,63 @@ def _relation_candidates(
                 for name, old_a, old_b in checked
             ):
                 continue
-            required = any(
-                r.observation.provenance == "stated_requirement" for r in cited
-            )
-            joined = any(pair & a_ids and pair & b_ids for pair in linked)
+            # A requirement is not an observed endpoint. Only a statement about
+            # the measured relation can establish its expected value.
+            requirements = {
+                fold(r.observation.subject): r
+                for r in observations
+                if pattern.needs_requirement
+                and r.observation.provenance == "stated_requirement"
+                and r.observation.capability_status not in {"absent", "out_of_scope"}
+                and any(
+                    r.observation.target == end.observation.target
+                    and (
+                        not r.observation.entity_id
+                        or r.observation.entity_id == end.observation.entity_id
+                    )
+                    and (
+                        not r.observation.condition
+                        or r.observation.condition == end.observation.condition
+                    )
+                    and (
+                        not r.observation.state
+                        or r.observation.state == end.observation.state
+                    )
+                    and (
+                        not r.observation.attribute
+                        or r.observation.attribute == end.observation.attribute
+                    )
+                    for end in cited
+                )
+                and hits(fold(r.observation.subject), pattern.cues)
+                and any(
+                    hits(fold(r.observation.subject), (entity.label, *entity.aliases))
+                    for entity in match.domain.entities
+                    if entity.id in {relation.a, relation.b}
+                )
+                and (
+                    hits(fold(r.observation.subject), relation.via)
+                    or all(
+                        hits(
+                            fold(r.observation.subject), (entity.label, *entity.aliases)
+                        )
+                        for entity in match.domain.entities
+                        if entity.id in {relation.a, relation.b}
+                    )
+                )
+            }
+            required = len(requirements) == 1
+            rule_record = next(iter(requirements.values())) if required else None
+            rule_ids = (rule_record.id,) if rule_record else ()
+            linked_ids = tuple(
+                link.id
+                for link in relationships
+                if link.provenance == "observed"
+                and set(link.observation_ids) & a_ids
+                and set(link.observation_ids) & b_ids
+                and set(link.observation_ids) <= {r.id for r in cited}
+            )[:12]
+            joined = bool(linked_ids)
             # Across targets two entities are only linked by evidence: an observed relation
             # between them or a word of the catalog's `via` in what the referring side shows (a mailbox list
             # that shows an owner column). Sharing a vocabulary is not a link.
@@ -939,7 +1014,7 @@ def _relation_candidates(
             )
             candidate = InvestigationCandidate(
                 id=_identifier(
-                    "relation", fact, (), tuple(sorted(r.id for r in cited))
+                    "relation", fact, rule_ids, tuple(sorted(r.id for r in cited))
                 ),
                 source="domain",
                 # A check across two targets starts on the surface of its first end.
@@ -948,7 +1023,9 @@ def _relation_candidates(
                 objective=f"{pattern.short}: {base}"
                 if not pattern.single_entity
                 else f"{pattern.short}: {a_label}",
-                observation_ids=tuple(sorted(r.id for r in cited)),
+                observation_ids=(*sorted(r.id for r in cited), *rule_ids),
+                requirement_ids=rule_ids,
+                relationship_ids=linked_ids,
                 fact_key=fact,
                 pattern_ids=(f"{match.domain.id}:{pattern.id}",),
                 invariant_family=f"relation_{pattern.kind}",
@@ -991,13 +1068,9 @@ def _relation_candidates(
                 ),
                 oracle=(
                     "The documented requirement decides: "
-                    + next(
-                        r.observation.subject
-                        for r in cited
-                        if r.observation.provenance == "stated_requirement"
-                    )[:140]
+                    + rule_record.observation.subject[:300]
                     + ". A difference it allows is not a defect."
-                    if required
+                    if rule_record
                     else pattern.oracle.replace("{a}", a_label).replace("{b}", b_label)
                 ),
                 oracle_provenance="stated_requirement"
@@ -1144,7 +1217,7 @@ def _domain_candidate(
         and not (read_only and mutates(kept))
     )
     return InvestigationCandidate(
-        id=_identifier("domain", rule.id, (), (target or "",)),
+        id=_identifier("domain", rule.id, tuple(r.id for r in cited), (target or "",)),
         source="domain",
         target_id=target,
         state="ready" if observed else "conditional",
