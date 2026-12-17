@@ -9,7 +9,7 @@ import sys
 from collections.abc import Callable
 from pathlib import Path
 
-from ..paths import skills_dir
+from ..skills import DEFAULT_PROFILE, PROFILES
 from . import codex_config, lifecycle, system
 from .verify import VerificationError, mcp_probe
 
@@ -56,12 +56,22 @@ def installation_checks(record: Record) -> None:
             f"{launcher}"
             + (f"; `bugatlas` on PATH runs {found}" if found else "; not on PATH yet"),
         )
-        _skills_check(record, Path(state["skills_dir"]))
+        _skills_check(record, Path(state["skills_dir"]), state.get("tool_profile"))
     _codex_check(record, state, root)
 
 
-def _skills_check(record: Record, destination: Path) -> None:
-    names = sorted(p.name for p in skills_dir().iterdir() if p.is_dir())
+def _skills_check(record: Record, destination: Path, profile: object = None) -> None:
+    """Check the Skills of the recorded profile; other profiles' Skills are retired."""
+    chosen = DEFAULT_PROFILE if profile is None else profile
+    if not isinstance(chosen, str) or chosen not in PROFILES:
+        record(
+            "agent_skills",
+            "error",
+            f"unknown tool profile {chosen!r} recorded; expected one of "
+            f"{sorted(PROFILES)} - switch with `bugatlas profile set <profile>`",
+        )
+        return
+    names = sorted(PROFILES[chosen])
     missing, foreign = [], []
     for name in names:
         marker = destination / name / ".bugatlas-managed.json"
@@ -82,7 +92,7 @@ def _skills_check(record: Record, destination: Path) -> None:
         record(
             "agent_skills",
             "ok",
-            f"{len(names)} BugAtlas Skills managed in {destination}",
+            f"{len(names)} BugAtlas Skills ({chosen} profile) managed in {destination}",
         )
 
 

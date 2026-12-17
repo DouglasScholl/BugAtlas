@@ -4,6 +4,7 @@ Use the [handoff template](../../templates/HANDOFF.md) to record a transfer. Kee
 
 | Task | Latest handoff | Git reference | Date |
 | --- | --- | --- | --- |
+| TASK-075 | [Doctor checks the active Skill profile](#task-075--doctor-checks-the-active-skill-profile) | `claude/hopeful-albattani-rg82hy` | 2026-12-17 |
 | TASK-073 | [Exploration recovery](#task-073--exploration-recovery) | `fix/073-exploration-recovery` | 2026-12-17 |
 | TASK-068 | [Product recovery](#task-068--product-recovery) | `51d1ac17aa9d44a6122f6c0fc00d2a411f00b06d` (PR #79) | 2026-12-15 |
 | TASK-001 | [Repository bootstrap](#task-001--repository-bootstrap) | `d72f632331b2c9783149d02bd0fa0760b2957a38` | 2026-11-30 |
@@ -887,3 +888,10 @@ PR #87 follow-up — Verify corrected observation IDs, titles and summaries, iso
 ## TASK-074 — Where to investigate
 
 Claude hands off `claude/gallant-bohr-9dvrgy` from `a136e3f` for independent review. See [checkpoint](CHECKPOINTS.md#task-074--where-to-investigate), [ADR 0051](../decisions/0051-area-choice-before-the-plan.md) and [evaluation](../../evaluation/area-planning/README.md). Review the survey's lexical cues against unseen wordings (one reserved synonym case is a known miss), the memory isolation and consent path, and the equivalence rule (agreement facts only, never counts). Next action: preflight the capability on the operator's server without product access, then run a tool-assisted pilot with the neutral prompt and score it with `evaluation/area-planning/pilot-evaluation.md`. Pending integration by the supervisor.
+
+## TASK-075 — Doctor checks the active Skill profile
+
+- Changes — `_skills_check` takes the recorded `tool_profile` and expects `PROFILES[profile]` (legacy when unrecorded); an unknown profile yields an `agent_skills` error naming it. Skills retired by profile switches are no longer counted as missing.
+- Evidence — `uv run pytest --no-cov tests/unit`: 538 passed, including 11 new cases in `tests/unit/test_health_skills.py`. Ruff check and format pass; mypy reports no new errors in `health.py`.
+- Limitations — Not exercised against a real installer update; the original report came from a clean Linux update.
+- Next action — Independent review of the PR head, then run `bugatlas doctor` after an installer update on legacy and routine profiles.

@@ -66,6 +66,7 @@ Allocate sequential IDs such as `TASK-001` in coordination with task owners. Use
 | [TASK-057](#task-057--routine-start-recovery) | Routine start recovery | High | `REVIEW` | Codex | PR #64 | 2026-12-14 |
 | [TASK-073](#task-073--exploration-recovery) | Exploration recovery | High | `REVIEW` | Codex | `fix/073-exploration-recovery` | 2026-12-17 |
 | [TASK-074](#task-074--where-to-investigate) | Where to investigate | High | `REVIEW` | Claude | `claude/gallant-bohr-9dvrgy` | 2026-12-17 |
+| [TASK-075](#task-075--doctor-checks-the-active-skill-profile) | Doctor checks the active Skill profile | High | `REVIEW` | Claude | `claude/hopeful-albattani-rg82hy` | 2026-12-17 |
 
 ## TASK-001 — Repository bootstrap
 
@@ -1021,3 +1022,19 @@ Not claimed: practical efficacy (needs a real routine-3 pilot), R6 approval, R7.
 - [x] `also_targets`, multi-step citations, read-only details, single-phrase domain inference and reworded checks fixed with before/after controls.
 - [x] Default profile, its five tools and budgets unchanged.
 - [ ] Independent review and a tool-assisted pilot.
+
+## TASK-075 — Doctor checks the active Skill profile
+
+- Description — `bugatlas doctor` expected all eight bundled Skills, so a clean legacy install reported `6/8 managed` and routine profiles would report `2/8`. The `agent_skills` check now expects only the recorded profile's Skills (`PROFILES`, default legacy) and reports an unknown recorded profile instead of guessing.
+- Priority — High
+- Status — `REVIEW`
+- Owner — Claude
+- Branch and worktree — `claude/hopeful-albattani-rg82hy`, BugAtlas, from `fcc7c1b`
+- Updated — 2026-12-17
+- Related files and validation — `src/bugatlas/installation/health.py`, `tests/unit/test_health_skills.py`; [handoff](HANDOFF.md#task-075--doctor-checks-the-active-skill-profile)
+
+### Acceptance criteria
+
+- [x] Legacy, routine and routine-3 states pass with only their own set marked managed.
+- [x] A missing or foreign Skill from the active set still errors; an unknown profile is reported.
+- [ ] Independent review and a `doctor` run on a real installer update.
