@@ -214,3 +214,66 @@ def test_cross_target_relation_never_widens_the_scope(
     result = plan(planner, snapshot(_mail(True), targets=("left",)))
     for c in _orphans(result):
         assert c.target_id in {None, "left"}
+
+
+def _plan_with(
+    planner: HypothesisPlanner,  # noqa: F811
+    shot: Any,
+    exclude: frozenset[str] = frozenset(),
+) -> Any:
+    from bugatlas.context import Query
+    from bugatlas.hypothesis_models import HypothesisQuery
+    from bugatlas.hypothesis_planner import generate_session_hypotheses
+
+    class Reader:
+        def observation_snapshot(self, session_id: str) -> Any:
+            return shot
+
+    query = HypothesisQuery(
+        objective="Explore the mail console.",
+        context=Query(components=("list",), operations=("read",)),
+        allowed_operations=("read",),
+        limit=10,
+        detail="detailed",
+    )
+    return generate_session_hypotheses(
+        planner, Reader(), "synthetic", query, exclude_candidate_ids=exclude
+    )
+
+
+def test_cross_target_relation_with_different_views_is_conditional(
+    planner: HypothesisPlanner,  # noqa: F811
+) -> None:
+    left, right, third = _mail(True)
+    left = left.model_copy(
+        update={
+            "observation": left.observation.model_copy(update={"basis": "active only"})
+        }
+    )
+    right = right.model_copy(
+        update={
+            "observation": right.observation.model_copy(
+                update={"basis": "archived only"}
+            )
+        }
+    )
+    result = _plan_with(
+        planner, snapshot((left, right, third), targets=("left", "right"))
+    )
+    found = _orphans(result)
+    assert found
+    assert all(c.state != "ready" for c in found), [
+        (c.objective, c.state) for c in found
+    ]
+    assert all(any("different views" in p for p in c.prerequisites) for c in found)
+
+
+def test_excluded_cross_target_candidate_is_not_offered_again(
+    planner: HypothesisPlanner,  # noqa: F811
+) -> None:
+    shot = snapshot(_mail(True), targets=("left", "right"))
+    first = _orphans(_plan_with(planner, shot))
+    assert first
+    ids = frozenset(c.id for c in first)
+    again = _plan_with(planner, shot, ids)
+    assert not [c for c in again.candidates if c.id in ids]

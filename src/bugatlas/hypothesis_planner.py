@@ -734,6 +734,30 @@ def _entity_records(
     return found
 
 
+def _comparable(
+    candidate: InvestigationCandidate, records: tuple[Observation, ...]
+) -> InvestigationCandidate:
+    """A check across readings taken under different views is conditional, not ready."""
+    readings = {
+        view(item)
+        for item in records
+        if item.id in candidate.observation_ids and item.observation.value is not None
+    }
+    if len(readings) <= 1:
+        return candidate
+    return candidate.model_copy(
+        update={
+            "state": "conditional",
+            "prerequisites": (
+                "The cited readings were taken under different views ("
+                + "; ".join(sorted(r or "no filter" for r in readings))[:90]
+                + "); compare them only under the same filters, period or currency.",
+                *candidate.prerequisites,
+            ),
+        }
+    )
+
+
 def _relation_candidates(
     matches: tuple[DomainMatch, ...],
     observations: tuple[Observation, ...],
@@ -2304,10 +2328,12 @@ def generate_session_hypotheses(
                 for other in by_id.values()
             )
         ):
-            by_id.setdefault(candidate.id, candidate)
+            by_id.setdefault(candidate.id, _comparable(candidate, current_all))
     for candidate in relationship_plan.candidates:
         if candidate.target_id is None and candidate.relationship_ids:
             by_id.setdefault(candidate.id, candidate)
+    if exclude_candidate_ids:
+        by_id = {k: v for k, v in by_id.items() if k not in exclude_candidate_ids}
     # Per-target plans cannot see each other: collapse what verifies one fact.
     by_id = {item.id: item for item in _one_per_fact(list(by_id.values()))}
     ranked = sorted(
