@@ -1,0 +1,408 @@
+{
+ "before_explore": {
+  "totals": {
+   "cases": 13,
+   "relevant_cases": 10,
+   "top1_relevant": 4,
+   "abstain_cases": 3,
+   "correct_abstentions": 2,
+   "trivial_in_top3": 2,
+   "top3_slots": 10,
+   "false_positives": 1,
+   "refusals": 0,
+   "calls": 26,
+   "bytes": 23338,
+   "distinct_areas_top3": 0.54,
+   "max_share_one_area": 0.44,
+   "cases_with_a_relevant_area_in_top3": 4,
+   "calls_to_first_useful_suggestion_mean": 2.0
+  },
+  "cases": {
+   "dev-1-broad": {
+    "top3": [],
+    "top1_relevant": false,
+    "false_positives": 0,
+    "calls": 2,
+    "bytes": 2430
+   },
+   "dev-2-inversion": {
+    "top3": [
+     "pol"
+    ],
+    "top1_relevant": false,
+    "false_positives": 0,
+    "calls": 2,
+    "bytes": 1972
+   },
+   "dev-2b-name-only": {
+    "top3": [
+     "pol"
+    ],
+    "top1_relevant": false,
+    "false_positives": 1,
+    "calls": 2,
+    "bytes": 1906
+   },
+   "dev-3-thin": {
+    "top3": [],
+    "top1_relevant": false,
+    "false_positives": 0,
+    "calls": 2,
+    "bytes": 1040
+   },
+   "dev-4-asymmetric": {
+    "top3": [
+     "rp"
+    ],
+    "top1_relevant": true,
+    "false_positives": 0,
+    "calls": 2,
+    "bytes": 1463
+   },
+   "dev-5-replan": {
+    "top3": [
+     "tot"
+    ],
+    "top1_relevant": true,
+    "false_positives": 0,
+    "calls": 2,
+    "bytes": 1414
+   },
+   "res-1-payroll-en": {
+    "top3": [],
+    "top1_relevant": false,
+    "false_positives": 0,
+    "calls": 2,
+    "bytes": 1349
+   },
+   "res-2-synonyms-pt": {
+    "top3": [
+     "not",
+     "not",
+     "age"
+    ],
+    "top1_relevant": true,
+    "false_positives": 0,
+    "calls": 2,
+    "bytes": 2460
+   },
+   "res-3-permuted": {
+    "top3": [],
+    "top1_relevant": false,
+    "false_positives": 0,
+    "calls": 2,
+    "bytes": 2000
+   },
+   "res-4-negative": {
+    "top3": [],
+    "top1_relevant": false,
+    "false_positives": 0,
+    "calls": 2,
+    "bytes": 1201
+   },
+   "res-5-inferred-only": {
+    "top3": [],
+    "top1_relevant": false,
+    "false_positives": 0,
+    "calls": 2,
+    "bytes": 1158
+   },
+   "res-6-focus": {
+    "top3": [],
+    "top1_relevant": false,
+    "false_positives": 0,
+    "calls": 2,
+    "bytes": 1940
+   },
+   "res-7-mixed-vocabulary": {
+    "top3": [
+     "stk",
+     "stk",
+     "stk"
+    ],
+    "top1_relevant": true,
+    "false_positives": 0,
+    "calls": 2,
+    "bytes": 3005
+   }
+  }
+ },
+ "after_explore": {
+  "totals": {
+   "cases": 13,
+   "relevant_cases": 10,
+   "top1_relevant": 4,
+   "abstain_cases": 3,
+   "correct_abstentions": 2,
+   "trivial_in_top3": 2,
+   "top3_slots": 10,
+   "false_positives": 1,
+   "refusals": 0,
+   "calls": 26,
+   "bytes": 23330,
+   "distinct_areas_top3": 0.54,
+   "max_share_one_area": 0.44,
+   "cases_with_a_relevant_area_in_top3": 4,
+   "calls_to_first_useful_suggestion_mean": 2.0
+  },
+  "cases": {
+   "dev-1-broad": {
+    "top3": [],
+    "top1_relevant": false,
+    "false_positives": 0,
+    "calls": 2,
+    "bytes": 2432
+   },
+   "dev-2-inversion": {
+    "top3": [
+     "pol"
+    ],
+    "top1_relevant": false,
+    "false_positives": 0,
+    "calls": 2,
+    "bytes": 1974
+   },
+   "dev-2b-name-only": {
+    "top3": [
+     "pol"
+    ],
+    "top1_relevant": false,
+    "false_positives": 1,
+    "calls": 2,
+    "bytes": 1908
+   },
+   "dev-3-thin": {
+    "top3": [],
+    "top1_relevant": false,
+    "false_positives": 0,
+    "calls": 2,
+    "bytes": 1040
+   },
+   "dev-4-asymmetric": {
+    "top3": [
+     "rp"
+    ],
+    "top1_relevant": true,
+    "false_positives": 0,
+    "calls": 2,
+    "bytes": 1463
+   },
+   "dev-5-replan": {
+    "top3": [
+     "tot"
+    ],
+    "top1_relevant": true,
+    "false_positives": 0,
+    "calls": 2,
+    "bytes": 1414
+   },
+   "res-1-payroll-en": {
+    "top3": [],
+    "top1_relevant": false,
+    "false_positives": 0,
+    "calls": 2,
+    "bytes": 1349
+   },
+   "res-2-synonyms-pt": {
+    "top3": [
+     "not",
+     "not",
+     "age"
+    ],
+    "top1_relevant": true,
+    "false_positives": 0,
+    "calls": 2,
+    "bytes": 2460
+   },
+   "res-3-permuted": {
+    "top3": [],
+    "top1_relevant": false,
+    "false_positives": 0,
+    "calls": 2,
+    "bytes": 2000
+   },
+   "res-4-negative": {
+    "top3": [],
+    "top1_relevant": false,
+    "false_positives": 0,
+    "calls": 2,
+    "bytes": 1201
+   },
+   "res-5-inferred-only": {
+    "top3": [],
+    "top1_relevant": false,
+    "false_positives": 0,
+    "calls": 2,
+    "bytes": 1158
+   },
+   "res-6-focus": {
+    "top3": [],
+    "top1_relevant": false,
+    "false_positives": 0,
+    "calls": 2,
+    "bytes": 1945
+   },
+   "res-7-mixed-vocabulary": {
+    "top3": [
+     "stk",
+     "stk",
+     "stk"
+    ],
+    "top1_relevant": true,
+    "false_positives": 0,
+    "calls": 2,
+    "bytes": 2986
+   }
+  }
+ },
+ "after_survey": {
+  "totals": {
+   "cases": 13,
+   "relevant_cases": 10,
+   "top1_relevant": 10,
+   "abstain_cases": 3,
+   "correct_abstentions": 3,
+   "trivial_in_top3": 1,
+   "top3_slots": 25,
+   "false_positives": 0,
+   "refusals": 0,
+   "calls": 13,
+   "bytes": 26357,
+   "distinct_areas_top3": 1.54,
+   "max_share_one_area": 0.81,
+   "cases_with_a_relevant_area_in_top3": 10,
+   "calls_to_first_useful_suggestion_mean": 1.0
+  },
+  "cases": {
+   "dev-1-broad": {
+    "top3": [
+     "a4",
+     "a3",
+     "a5"
+    ],
+    "top1_relevant": true,
+    "false_positives": 0,
+    "calls": 1,
+    "bytes": 3337
+   },
+   "dev-2-inversion": {
+    "top3": [
+     "cal"
+    ],
+    "top1_relevant": true,
+    "false_positives": 0,
+    "calls": 1,
+    "bytes": 1297
+   },
+   "dev-2b-name-only": {
+    "top3": [
+     "cal"
+    ],
+    "top1_relevant": false,
+    "false_positives": 0,
+    "calls": 1,
+    "bytes": 1122
+   },
+   "dev-3-thin": {
+    "top3": [
+     "cfg"
+    ],
+    "top1_relevant": false,
+    "false_positives": 0,
+    "calls": 1,
+    "bytes": 976
+   },
+   "dev-4-asymmetric": {
+    "top3": [
+     "rp",
+     "dr",
+     "rp"
+    ],
+    "top1_relevant": true,
+    "false_positives": 0,
+    "calls": 1,
+    "bytes": 2724
+   },
+   "dev-5-replan": {
+    "top3": [
+     "tot",
+     "tot"
+    ],
+    "top1_relevant": true,
+    "false_positives": 0,
+    "calls": 1,
+    "bytes": 2103
+   },
+   "res-1-payroll-en": {
+    "top3": [
+     "lea",
+     "pay"
+    ],
+    "top1_relevant": true,
+    "false_positives": 0,
+    "calls": 1,
+    "bytes": 2179
+   },
+   "res-2-synonyms-pt": {
+    "top3": [
+     "not"
+    ],
+    "top1_relevant": true,
+    "false_positives": 0,
+    "calls": 1,
+    "bytes": 1203
+   },
+   "res-3-permuted": {
+    "top3": [
+     "m4",
+     "m3",
+     "m5"
+    ],
+    "top1_relevant": true,
+    "false_positives": 0,
+    "calls": 1,
+    "bytes": 3298
+   },
+   "res-4-negative": {
+    "top3": [
+     "n1"
+    ],
+    "top1_relevant": false,
+    "false_positives": 0,
+    "calls": 1,
+    "bytes": 1222
+   },
+   "res-5-inferred-only": {
+    "top3": [
+     "exp",
+     "exp"
+    ],
+    "top1_relevant": true,
+    "false_positives": 0,
+    "calls": 1,
+    "bytes": 2164
+   },
+   "res-6-focus": {
+    "top3": [
+     "fat",
+     "fat"
+    ],
+    "top1_relevant": true,
+    "false_positives": 0,
+    "calls": 1,
+    "bytes": 1864
+   },
+   "res-7-mixed-vocabulary": {
+    "top3": [
+     "inv",
+     "stk",
+     "inv"
+    ],
+    "top1_relevant": true,
+    "false_positives": 0,
+    "calls": 1,
+    "bytes": 2868
+   }
+  }
+ }
+}
