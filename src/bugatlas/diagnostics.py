@@ -89,6 +89,11 @@ _VALIDATION_GUIDANCE: dict[str, tuple[str, str, bool]] = {
     ),
 }
 
+ALSO_TARGETS_OPTIONAL = (
+    "also_targets is optional: omit it for a normal start. Use it only to copy a "
+    "one-target plan to up to seven other targets; never send [] or invent targets."
+)
+
 _SANITIZED_DIAGNOSTICS: dict[str, tuple[str, str, str]] = {
     "url": (
         "prohibited_url",
@@ -421,7 +426,7 @@ _ROUTINE_CROSS: tuple[tuple[str, str, str, str, str, str], ...] = (
         "An inferred relation needs a confidence level.",
         ".confidence",
         "low, medium or high",
-        'Add "confidence", e.g. {"kind":"shared_data","between":["a","b"],"source":"inferred","confidence":"low"}.',
+        'source defaults to inferred. If you saw the link in the application, set "source":"observed"; otherwise add "confidence" (low, medium or high). Only an observed link can support a discovery citation.',
     ),
     (
         "A severity requires severity_rationale",
@@ -847,7 +852,11 @@ def validation_diagnostic(
                 reason = "The identifier does not match the required format."
                 suggestion = "Retrieve a current identifier from this session's response and use it unchanged."
         if flat_start:
-            if _leaf(location) == "environment":
+            if location[:1] == ["also_targets"] and (
+                kind == "too_short" or issue.get("input") is None
+            ):
+                suggestion = ALSO_TARGETS_OPTIONAL
+            elif _leaf(location) == "environment":
                 suggestion = "Use an environment label of at most 100 characters without URLs or secrets."
             elif kind == "extra_forbidden":
                 suggestion = "Keep all limits in plan and exclude. Clarify unrepresentable limits before retrying."
@@ -1365,7 +1374,7 @@ _ROUTINE_FIX = {
     "candidate_unknown": "Call example.obtained_by, then set the field to an id from its candidates; do not reuse an ID from another session.",
     "evidence_surface_mismatch": "Use a different evidence label for this surface, or attach the label to an observation on this surface.",
     "oracle_source_mismatch": "Omit oracle_source; the candidate's saved source is used.",
-    "invalid_discovery_evidence": "Include an observed observation with target, component, operation and evidence in the item, or cite saved OBS- IDs.",
+    "invalid_discovery_evidence": "Keep citations of steps that happened: give them the primary's entity on the same target, or link each to the primary with an observed relation in explore_next, then resend. Drop only a citation that is not part of this result.",
     "revision_conflict": "Omit revision, or resend with current_revision after reviewing the change.",
 }
 

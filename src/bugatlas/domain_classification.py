@@ -162,7 +162,10 @@ def _score(
         a, b = by_entity.get(relation.a), by_entity.get(relation.b)
         if not a or not b:
             continue
-        proof = set(a & b)
+        # Two entities named in one sentence are co-occurrence, not a relation:
+        # ambiguous words ("page", "space") would otherwise prove one. A relation
+        # needs the pair in two records or an observed link between records.
+        proof = set(a & b) if len(a & b) >= 2 else set()
         for pair in linked:
             if pair & a and pair & b:
                 proof |= pair & (a | b)
@@ -247,6 +250,17 @@ def classify_evidence(
     def concepts(entry: tuple[float, float, tuple[Evidence, ...]]) -> int:
         return len(entry[2])
 
+    def independent(evidence: tuple[Evidence, ...]) -> bool:
+        """An inference that changes offers needs independent support: two
+        records (the framing text counts as one), or three distinct concepts."""
+        sources = {r for e in evidence for r in e.records} | (
+            {"<frame>"} if any(not e.records for e in evidence) else set()
+        )
+        phrases = {p for e in evidence for p in e.phrases} | {
+            e.label for e in evidence if e.kind == "relation"
+        }
+        return len(sources) >= 2 or len(phrases) >= 3
+
     active: list[DomainMatch] = []
     unknown: list[str] = []
     for name in declared:
@@ -269,6 +283,7 @@ def classify_evidence(
                 evidence,
             )
         )
+    declared_ids = {m.domain.id for m in active}
     inferred = sorted(
         (-(entry[0] + entry[1]), domain.id)
         for domain in domains
@@ -276,6 +291,7 @@ def classify_evidence(
         and all(m.domain.id != domain.id for m in active)
         and concepts(entry) >= MIN_SIGNALS
         and entry[0] + entry[1] >= THRESHOLD
+        and (independent(entry[2]) or not declared_ids)
     )
     by_id = {domain.id: domain for domain in domains}
     for _, domain_id in inferred[:MAX_INFERRED]:
@@ -285,7 +301,9 @@ def classify_evidence(
                 by_id[domain_id],
                 "inferred",
                 tuple(e.label for e in evidence[:3]),
-                _confidence(observed, framed, evidence),
+                _confidence(observed, framed, evidence)
+                if independent(evidence)
+                else "unconfirmed",
                 evidence,
             )
         )

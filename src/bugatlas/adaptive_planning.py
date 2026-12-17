@@ -10,6 +10,7 @@ from dataclasses import replace
 from typing import Literal
 
 from . import value_model
+from .evidence_quality import entity_key
 from .hypothesis_planner import (
     HypothesisPlan,
     InvestigationCandidate,
@@ -246,6 +247,79 @@ def _newer_evidence(
     return newer_readings(cited, records, after) if cited else ()
 
 
+_EQUIVALENT_OUTCOMES = frozenset({"passed", "suspected_defect", "confirmed_defect"})
+
+
+def _records(session: SessionExport) -> dict[str, SavedObservation]:
+    records: dict[str, SavedObservation] = {}
+    for stored in session.observations:
+        try:
+            record = SavedObservation.model_validate(stored.document)
+        except ValueError:
+            continue  # a malformed record is never evidence
+        records[record.id] = record
+    return records
+
+
+def _covered_views(
+    item: Investigation,
+    cited: dict[str, tuple[str, ...]],
+    records: dict[str, SavedObservation],
+) -> dict[object, set[str]]:
+    """Targets an executed check actually read, per entity.
+
+    The readings are those its candidate cited plus those its evidence names.
+    """
+    ids = {value for key in item.candidate_ids for value in cited.get(key, ())}
+    refs = {note.reference for note in (*item.evidence, *item.partial_evidence)}
+    covered: dict[object, set[str]] = {}
+    for record in records.values():
+        draft = record.observation
+        if record.id not in ids and not refs.intersection(draft.evidence):
+            continue
+        key = entity_key(record)
+        if key and draft.target:
+            covered.setdefault(key, set()).add(draft.target)
+    return covered
+
+
+def equivalent_check(
+    candidate: InvestigationCandidate,
+    plan: HypothesisPlan,
+    session: SessionExport,
+    records: dict[str, SavedObservation] | None = None,
+) -> Investigation | None:
+    """A finished check, under another title, that already read the same views.
+
+    It applies when every reading the candidate cites names one entity and a
+    target that a finished cross-view check (two or more targets of that same
+    entity) already read. Two routes to one source are one target, so they never
+    stand in for an independent consumer.
+    """
+    if candidate.id not in plan.agreement:
+        return None
+    records = _records(session) if records is None else records
+    cited = [records[value] for value in candidate.observation_ids if value in records]
+    keys = {entity_key(record) for record in cited}
+    targets = {record.observation.target for record in cited}
+    if not cited or len(keys) != 1 or None in keys or None in targets:
+        return None
+    (key,) = keys
+    by_candidate = {item.id: item.observation_ids for item in plan.candidates}
+    found: list[Investigation] = []
+    for item in session.investigations:
+        if (
+            item.outcome not in _EQUIVALENT_OUTCOMES
+            or candidate.id in item.candidate_ids
+            or not any(key in plan.agreement for key in item.candidate_ids)
+        ):
+            continue
+        views = _covered_views(item, by_candidate, records).get(key, set())
+        if len(views) >= 2 and targets <= views:
+            found.append(item)
+    return max(found, key=lambda item: (item.updated_at, item.id)) if found else None
+
+
 def recover_registered_followup(
     plan: HypothesisPlan, session: SessionExport, candidate_id: str
 ) -> InvestigationCandidate | None:
@@ -390,6 +464,7 @@ def adapt_plan_v2(
         session, focus=focus, surface_of=surface_of
     )
     diagnostics = set(plan.diagnostics)
+    records = _records(session)
     candidates: list[InvestigationCandidate] = []
     unanchored: list[InvestigationCandidate] = []
     for original in plan.candidates:
@@ -402,6 +477,25 @@ def adapt_plan_v2(
             else None
         )
         candidate = _adapt_candidate(original, history, session)
+        twin = (
+            equivalent_check(original, plan, session, records)
+            if candidate is not None and not history
+            else None
+        )
+        if twin is not None and candidate is not None:
+            later = _newer_evidence(candidate, twin, session)
+            candidate = (
+                candidate.model_copy(
+                    update={
+                        "ranking_signals": (
+                            *candidate.ranking_signals,
+                            f"reopened: {len(later)} later reading(s) changed what an equivalent {twin.outcome} check read",
+                        )
+                    }
+                )
+                if later
+                else None
+            )
         if candidate is None:
             diagnostics.add("previously_investigated")
             continue

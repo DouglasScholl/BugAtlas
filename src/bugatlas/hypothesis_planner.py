@@ -162,6 +162,9 @@ class HypothesisPlan(BaseModel):
 
     candidates: tuple[InvestigationCandidate, ...]
     session_revision: int | None = None
+    # Candidates asking whether one entity's value reads the same on several
+    # views (never a count): a finished one covers its rewordings (ranking only).
+    agreement: tuple[str, ...] = ()
     ready: tuple[str, ...]
     conditional: tuple[str, ...]
     context_discovery: tuple[str, ...]
@@ -661,6 +664,19 @@ DOMAIN_PER_DOMAIN = 3
 DOMAIN_TOTAL = 6
 UNIVERSAL_LIMIT = 2
 GENERIC_FACTS = frozenset({"paging_stability"})
+# Facts that compare one entity's value or set across views. Counts are left
+# out on purpose: equal counts can hide different sets.
+AGREEMENT_FACTS = frozenset(
+    {
+        "interval_membership",
+        "value_across_surfaces",
+        "state_across_surfaces",
+        "applied_vs_saved",
+        "roundtrip",
+        "propagation",
+        "reference_propagation",
+    }
+)
 
 
 def _domain_candidates(
@@ -671,6 +687,7 @@ def _domain_candidates(
     covered: tuple[frozenset[str], ...] = (),
     vetoed: frozenset[str] = frozenset(),
     allowed: frozenset[str] | None = None,
+    agreement: set[str] | None = None,
 ) -> list[InvestigationCandidate]:
     """Domain rules grounded in this target's own observations (never invented).
 
@@ -732,6 +749,8 @@ def _domain_candidates(
         if candidate is None:
             continue
         checked.add((item.fact, who))
+        if agreement is not None and item.fact in AGREEMENT_FACTS:
+            agreement.add(candidate.id)
         per_domain[item.domain.id] = per_domain.get(item.domain.id, 0) + 1
         result.append(candidate)
     return result
@@ -1627,6 +1646,7 @@ class HypothesisPlanner:
             for item in agreements(observations, considered_relationships)
         )
         invariant_evaluation = evaluate_invariants(current, live_relationships)
+        agreement: set[str] = set()
         candidates = [
             item
             for item in _relationship_candidates(current, live_relationships)
@@ -1666,6 +1686,7 @@ class HypothesisPlanner:
                 )
                 if query.allowed_operations is not None
                 else None,
+                agreement,
             )
         )
         candidates.extend(
@@ -2033,6 +2054,15 @@ class HypothesisPlanner:
             diagnostics=tuple(sorted(diagnostics)),
             candidates=selected,
             session_revision=session_revision,
+            agreement=tuple(
+                item.id
+                for item in selected
+                if item.id in agreement
+                or (
+                    item.source == "relationship"
+                    and item.deduplication_context == "shared_data"
+                )
+            ),
             ready=tuple(item.id for item in selected if item.state == "ready"),
             conditional=tuple(
                 item.id for item in selected if item.state == "conditional"
@@ -2580,6 +2610,19 @@ def generate_session_hypotheses(
         ),
         candidates=candidates,
         session_revision=snapshot.session_revision,
+        agreement=tuple(
+            dict.fromkeys(
+                (
+                    *(item for plan in plans for item in plan.agreement),
+                    *(
+                        item.id
+                        for item in candidates
+                        if item.source == "relationship"
+                        and item.deduplication_context == "shared_data"
+                    ),
+                )
+            )
+        ),
         ready=tuple(item.id for item in candidates if item.state == "ready"),
         conditional=tuple(
             item.id for item in candidates if item.state == "conditional"

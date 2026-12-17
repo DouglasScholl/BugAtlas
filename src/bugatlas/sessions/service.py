@@ -381,9 +381,14 @@ def discovery_grounding(
         and not supports(index, item)
     ]
     if off_surface or not any(_executed(item) for _, item in cited):
+        reason = (
+            _unsupported(bundle, cited, off_surface[0])
+            if off_surface
+            else "no cited observation is an executed interaction"
+        )
         raise SessionError(
             "invalid_discovery_evidence",
-            "Cite the executed primary surface first. Link supporting observations by an observed relation or the same entity on that target.",
+            f"Cite the executed primary surface first; {reason}. Link supporting observations by an observed relation or the same entity on that target.",
             field=f"{field}.observation_ids"
             + (f".{off_surface[0]}" if off_surface else ""),
             valid_references=tuple(
@@ -419,6 +424,48 @@ def discovery_grounding(
                 valid_references=attached[:12],
             )
     return surface, evidence
+
+
+def _unsupported(
+    bundle: SessionExport,
+    cited: list[tuple[str, ObservationDraft]],
+    index: int,
+) -> str:
+    """Why citation ``index`` does not support the primary (first) citation."""
+    primary_id, primary = cited[0]
+    observation_id, item = cited[index]
+    where = f"citation {index} ({item.operation or 'no operation'})"
+    if item.provenance == "stated_requirement":
+        return f"{where} is a requirement, not an execution on another surface"
+    if item.provenance != "observed" or item.capability_status not in {
+        None,
+        "observed",
+    }:
+        return f"{where} is not an observed interaction"
+    if index == 0 or not _executed(primary):
+        return "the first citation must be the executed primary interaction"
+    if not (item.target and item.component and item.operation):
+        return f"{where} names no target, component and operation"
+    support = Surface(
+        target=item.target,
+        component=item.component,
+        operation=item.operation,
+        condition=item.condition,
+    )
+    if not bundle.session.scope.permits(support):
+        return f"{where} is outside the authorized pairs"
+    links = [
+        link
+        for link in bundle.relationships
+        if primary_id in link.observation_ids and observation_id in link.observation_ids
+    ]
+    if links:
+        return f"{where} is linked to the primary only by an inferred relation"
+    if primary.target != item.target:
+        return f"{where} is on another target with no observed relation to the primary"
+    if not primary.entity_id or not item.entity_id:
+        return f"{where} and the primary do not both name an entity, and no observed relation links them"
+    return f"{where} names another entity than the primary"
 
 
 def _followed_finding(

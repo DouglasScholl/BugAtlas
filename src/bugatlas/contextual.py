@@ -528,7 +528,9 @@ def find_divergences(
                     "a different source, filter, period, rounding or refresh timing is a hypothesis, not a finding.",
                     (
                         "Record the criteria, filters, period and refresh state each surface shows, using only what the application displays.",
-                        "Re-read both surfaces and compare the criteria, filters and period each one displays, without changing any control. Vary one displayed control at a time only if the charter authorizes that operation on that target and condition and no exclusion applies. Add synthetic records whose expected count is known by construction only if the charter authorizes an operation that creates data; otherwise stay read-only and record what stays unverified.",
+                        "Re-read both surfaces and compare the criteria, filters and period each one displays, without changing any control.",
+                        "Vary one displayed control at a time only if the charter authorizes that operation on that target and condition and no exclusion applies.",
+                        "Add synthetic records whose expected count is known by construction only if the charter authorizes an operation that creates data; otherwise stay read-only and record what stays unverified.",
                         "Do not decide which value is correct without a stated requirement; record the open question.",
                     ),
                     "Both surfaces agree under the same visible criteria, or the application states why they differ. "
