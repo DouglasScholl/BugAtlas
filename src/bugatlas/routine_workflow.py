@@ -28,7 +28,12 @@ from .adaptive_planning import _adapt_candidate
 from .context import slug
 from .diagnostics import rejection_class, routine_diagnostic, tool_error_message
 from .domain_classification import classify_evidence, opening_note
-from .domain_intelligence import DECLARED_PREFIX, resolve_domain
+from .domain_intelligence import (
+    DECLARED_PREFIX,
+    authorized_text,
+    resolve_domain,
+    veto_terms,
+)
 from .domain_intelligence import brief as domain_brief
 from .exploration_workflow import (
     WRITE,
@@ -980,6 +985,40 @@ def _area(
     return f"{surface.target}:{area}" if multi else area
 
 
+def in_scope_guidance(text: str | None, scope: SessionScope) -> bool:
+    """Check generated advice against vetoes, including hashed target names."""
+    if not text:
+        return True
+    denied = veto_terms(scope.excluded_operations)
+    if denied and authorized_text(text, denied, None) != text:
+        return False
+    if not scope.excluded_targets and not scope.excluded_conditions:
+        return True
+    tokens = re.findall(r"[^\W_]+", text.casefold())
+    for i in range(len(tokens)):
+        for size in range(1, min(6, len(tokens) - i) + 1):
+            phrase = "_".join(tokens[i : i + size])
+            for form in (phrase, phrase.removesuffix("s")):
+                if form and (
+                    canonical_target_id(form) in scope.excluded_targets
+                    or form in scope.excluded_conditions
+                ):
+                    return False
+    return True
+
+
+def scoped_brief(context: dict[str, Any], scope: SessionScope) -> dict[str, Any]:
+    result: dict[str, Any] = {}
+    for name, value in context.items():
+        if isinstance(value, list):
+            value = [s for s in value if in_scope_guidance(s, scope)]
+        elif not in_scope_guidance(value, scope):
+            continue
+        if value:
+            result[name] = value
+    return result
+
+
 def brief(
     candidate: InvestigationCandidate, surface: Surface | None, multi: bool
 ) -> Brief:
@@ -1206,9 +1245,21 @@ def register_routine_tools(
             if earlier.observations
             else None
         )
+        current = scoped_brief(
+            domain_brief(matches, unknown, snapshot.observations), snapshot.scope
+        )
         if before == {(m.domain.id, m.confidence) for m in matches}:
-            return None
-        return domain_brief(matches, unknown, snapshot.observations)
+            prior = scoped_brief(
+                domain_brief(matches, unknown, earlier.observations), snapshot.scope
+            )
+            if prior == current:
+                return None
+            for name in ("unknown", "discover"):
+                if name in current:
+                    current[name] = [
+                        q for q in current[name] if q not in prior.get(name, ())
+                    ]
+        return current or None
 
     @contextmanager
     def configured(
@@ -1284,10 +1335,28 @@ def register_routine_tools(
             ).interactions.remaining,
         )
         bundle = planned.bundle
+        scope = bundle.session.scope
+        omitted = len(anchored)
+        if scope.excluded_targets or scope.excluded_conditions:
+            target_scope = scope.model_copy(update={"excluded_operations": ()})
+            anchored = [
+                (c, surface)
+                for c, surface in anchored
+                if all(
+                    in_scope_guidance(line, target_scope)
+                    for line in (
+                        c.objective,
+                        c.oracle,
+                        *c.procedure,
+                        *(case.comparison for case in c.variations.cases),
+                    )
+                )
+            ]
         deferred = {
             key: value
             for key, value in (
                 ("unanchored", unanchored),
+                ("outside_guidance_scope", omitted - len(anchored)),
                 ("more", max(0, len(anchored) - limit)),
                 (
                     "basic_checks",
@@ -1591,7 +1660,7 @@ def register_routine_tools(
                             known,
                         )
                     )
-                    if heard:
+                    if heard and in_scope_guidance(heard, scope):
                         notes.append(heard)
         return start(
             objective,
@@ -2143,10 +2212,36 @@ def register_routine_tools(
                     registered=tuple(registered),
                 )
 
-            receipt, replayed = sessions.routine_write(
-                session_id, key, payload, revision, "outcomes_recorded", apply
+            fingerprints = tuple(
+                _digest(
+                    (
+                        session_id,
+                        (
+                            item.discovery.title,
+                            sorted(item.discovery.observation_ids),
+                        )
+                        if item.discovery
+                        else item.candidate,
+                        item.outcome,
+                        item.summary,
+                    )
+                )
+                for item in outcomes
             )
+            try:
+                receipt, replayed = sessions.routine_write(
+                    session_id, key, payload, revision, "outcomes_recorded", apply
+                )
+            except (SessionError, ValidationError):
+                # No session write committed. Keep a separate warning for the
+                # whole atomic batch until each independent item is retried.
+                try:
+                    offer_store().reconcile(session_id, fingerprints, rejected=True)
+                except SessionError:
+                    LOG.warning("Could not retain rejected batch diagnostics")
+                raise
             with after_commit(receipt.revision):
+                offer_store().reconcile(session_id, fingerprints, rejected=False)
                 bundle = sessions.snapshot(session_id)
                 owners = _bound_labels(bundle)
                 by_id = {item.id: item for item in bundle.investigations}
@@ -2400,7 +2495,14 @@ def finish_report(
         offered_not_executed=len(offered - executed_ids),
         areas_untouched=tuple(shorten(gap, 100) for gap in lifecycle.known_gaps[:10]),
     )
-    totals = (len(active), len(blocked), len(suspected), len(lifecycle.known_gaps))
+    unresolved = store.pending_count(header.id)
+    totals = (
+        len(active),
+        len(blocked),
+        len(suspected),
+        len(lifecycle.known_gaps),
+        unresolved,
+    )
     status = (
         "active_work_pending"
         if header.status not in TERMINAL
@@ -2431,14 +2533,20 @@ def finish_report(
             "observations": len(bundle.observations),
             "relations": len(bundle.relationships),
             "offered": len(offered),
-            "offers_investigated": len(executed_ids & offered)
-            + sum(
+            **({"unresolved_results": unresolved} if unresolved else {}),
+            "offers_investigated": len(executed_ids & offered),
+            "independent_discoveries": sum(
                 1 for item in bundle.investigations if item.spec.spontaneous_discovery
             ),
         },
         authorization_digest=manifest.digest if manifest else None,
         report=(
-            f"Totals: {len(active)} active, {len(blocked)} blocked, {len(suspected)} suspected, "
+            (
+                f"{unresolved} rejected outcome(s) not reconciled. Totals only include saved work. "
+                if unresolved
+                else ""
+            )
+            + f"Totals: {len(active)} active, {len(blocked)} blocked, {len(suspected)} suspected, "
             f"{len(lifecycle.known_gaps)} untouched areas, {len(bundle.findings)} findings. "
             "Evidence counts are label associations; artifacts are never opened. "
             + (

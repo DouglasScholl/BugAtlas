@@ -220,6 +220,7 @@ class DomainRule(KnowledgeModel):
     variations: Notes
     safety: Notes
     # Applicability and memory (all optional; absent keeps the rule's earlier behavior).
+    signal_groups: list[Signals] = Field(default_factory=list, max_length=6)
     short: Name | None = None  # concise handle used in titles, e.g. "Summary vs items"
     fact: Slug | None = None  # what is verified; rules sharing it are one investigation
     entities: list[Name] = Field(default_factory=list, max_length=8)  # entity types

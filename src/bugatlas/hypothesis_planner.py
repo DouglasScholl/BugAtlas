@@ -9,6 +9,7 @@ from typing import Literal, Protocol
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from .catalog_discovery import discovery_recipe
 from .context import (
     ALIASES,
     CapabilityEvidence,
@@ -689,9 +690,11 @@ def _domain_candidates(
             if g.status != "blocked"
         ),
         key=lambda item: (
+            item.interval is None,
             item.status != "ready",
             not item.observed,
             item.rule.fact in GENERIC_FACTS,
+            not item.rule.signal_groups,
             item.domain.id == "universal",
             rank.get(item.rule.risk, 4),
             -len(item.signals),
@@ -901,49 +904,58 @@ def _relation_candidates(
                 continue
             # A requirement is not an observed endpoint. Only a statement about
             # the measured relation can establish its expected value.
-            requirements = {
-                fold(r.observation.subject): r
-                for r in observations
-                if pattern.needs_requirement
-                and r.observation.provenance == "stated_requirement"
-                and r.observation.capability_status not in {"absent", "out_of_scope"}
-                and any(
-                    r.observation.target == end.observation.target
-                    and (
-                        not r.observation.entity_id
-                        or r.observation.entity_id == end.observation.entity_id
-                    )
-                    and (
-                        not r.observation.condition
-                        or r.observation.condition == end.observation.condition
-                    )
-                    and (
-                        not r.observation.state
-                        or r.observation.state == end.observation.state
-                    )
-                    and (
-                        not r.observation.attribute
-                        or r.observation.attribute == end.observation.attribute
-                    )
-                    for end in cited
-                )
-                and hits(fold(r.observation.subject), pattern.cues)
-                and any(
-                    hits(fold(r.observation.subject), (entity.label, *entity.aliases))
+            requirements = {}
+            if pattern.needs_requirement:
+                endpoints = [
+                    entity
                     for entity in match.domain.entities
                     if entity.id in {relation.a, relation.b}
-                )
-                and (
-                    hits(fold(r.observation.subject), relation.via)
-                    or all(
-                        hits(
-                            fold(r.observation.subject), (entity.label, *entity.aliases)
+                ]
+                for record in observations:
+                    rule = record.observation
+                    if (
+                        rule.provenance != "stated_requirement"
+                        or rule.capability_status in {"absent", "out_of_scope"}
+                    ):
+                        continue
+                    statement = fold(rule.detail or rule.subject)
+                    if not hits(statement, pattern.cues):
+                        continue
+                    if not any(
+                        rule.target == end.observation.target
+                        and all(
+                            not getattr(rule, key_name)
+                            or getattr(rule, key_name)
+                            == getattr(end.observation, key_name)
+                            for key_name in (
+                                "entity_id",
+                                "condition",
+                                "state",
+                                "attribute",
+                                "basis",
+                            )
                         )
-                        for entity in match.domain.entities
-                        if entity.id in {relation.a, relation.b}
-                    )
-                )
-            }
+                        for end in cited
+                    ):
+                        continue
+                    # A measurement word alone ("quantity") is not a link. Allow
+                    # the referring verb ("delivered") when the other side uses it.
+                    named = {
+                        e.id
+                        for e in endpoints
+                        if hits(statement, (e.label, *e.aliases))
+                    }
+                    verbs = {
+                        word
+                        for word in hits(statement, relation.via)
+                        if word.endswith(("ed", "ado", "ada", "ido", "ida"))
+                        or word == "entregue"
+                    }
+                    if len(named) == 2 or (
+                        relation.a in named
+                        and any(hits(texts[r.id], verbs) for r in (second or ())[:2])
+                    ):
+                        requirements[statement] = record
             required = len(requirements) == 1
             rule_record = next(iter(requirements.values())) if required else None
             rule_ids = (rule_record.id,) if rule_record else ()
@@ -993,6 +1005,41 @@ def _relation_candidates(
             )
             if not steps:
                 continue
+            selector = (
+                pattern.id == "dangling_reference"
+                and any(
+                    hits(text, ("selector", "dropdown", "options", "seletor", "opcoes"))
+                    for text in texts.values()
+                )
+                and not any(
+                    hits(
+                        text,
+                        (
+                            "persisted",
+                            "saved",
+                            "gravado",
+                            "salvo",
+                            "linked",
+                            "vinculado",
+                        ),
+                    )
+                    for text in texts.values()
+                )
+            )
+            if selector:
+                steps = (
+                    f"Compare available {b_label} options with eligible records under identical filters.",
+                    "Distinguish available options from selected and persisted references. Record any missing eligibility rule.",
+                )
+                pattern = pattern.model_copy(
+                    update={
+                        "short": "Selector membership",
+                        "oracle": "Only options meeting the documented eligibility criteria should appear. An option alone does not establish a saved reference.",
+                        "unknown": "Which records are eligible, and is there evidence of a persisted reference?",
+                        "mechanism": "A selector may use a stale or differently filtered registry.",
+                        "title": "Selector membership may differ from the eligible set.",
+                    }
+                )
             checked.append((pattern.id, a_ids, b_ids))
             base = f"{a_label} \u2192 {b_label}"
             handle = f"relation:{pattern.id}:{relation.a}:{relation.b}"
@@ -1000,6 +1047,7 @@ def _relation_candidates(
             # on another target is another check, the same one reached twice is one.
             fact = make_fact_key(
                 handle
+                + (":options" if selector else "")
                 + "@"
                 + ",".join(sorted({str(r.observation.target or "") for r in cited})),
                 cited,
@@ -1068,7 +1116,10 @@ def _relation_candidates(
                 ),
                 oracle=(
                     "The documented requirement decides: "
-                    + rule_record.observation.subject[:300]
+                    + (
+                        rule_record.observation.detail
+                        or rule_record.observation.subject
+                    )[:300]
                     + ". A difference it allows is not a defect."
                     if rule_record
                     else pattern.oracle.replace("{a}", a_label).replace("{b}", b_label)
@@ -1178,6 +1229,24 @@ def _domain_candidate(
     """
     rule = item.rule
     cited = item.records
+    interval = item.interval
+    if interval:
+        lo, hi, unit = interval
+        values = sorted({max(0, lo - 1), lo, lo + 1, hi - 1, hi, hi + 1})
+        rule = rule.model_copy(
+            update={
+                "short": f"Limit boundary {lo}–{hi} {unit}",
+                "oracle": f"Documented range {lo}–{hi} {unit}. "
+                + cited[0].observation.subject,
+                "unknown": "Confirm endpoint inclusion, validation stage and the counting unit.",
+                "procedure": [
+                    "Verify the visible constraints and the count of distinct valid entries.",
+                    "If authorized, edit only a disposable draft. Hold all other values fixed and compare both endpoints with their neighbors.",
+                    "Check that rejection preserves previously valid entries.",
+                ],
+                "variations": [f"{v} {unit}" for v in values],
+            }
+        )
     read_only = read_only_surface(cited) or bool(
         rule.operations
         and not {slug(r.observation.operation or "") for r in cited}
@@ -1205,6 +1274,9 @@ def _domain_candidate(
     targets = {record.observation.target for record in cited}
     target = next(iter(targets)) if len(targets) == 1 else target_id
     observed = item.observed and item.status == "ready"
+    if interval and (operation not in {"create", "update", "edit_draft"} or read_only):
+        observed = False
+        guard = "Identify an authorized disposable editor for this count. This reading alone cannot test enforcement."
     signals = ", ".join(item.signals[:4]) or "capability words"
     cases = tuple(
         VariationCase(
@@ -1221,10 +1293,19 @@ def _domain_candidate(
         source="domain",
         target_id=target,
         state="ready" if observed else "conditional",
-        objective=_domain_title(item),
+        objective=(
+            f"{rule.short}: {cited[0].observation.entity_id or interval[2]}"
+            if interval
+            else _domain_title(item)
+        ),
+        requirement_ids=(cited[0].id,) if interval else (),
         observation_ids=tuple(sorted(record.id for record in cited)),
-        fact_key=make_fact_key(item.fact, cited, by_view=False),
-        pattern_ids=(rule.id,),
+        fact_key=make_fact_key(
+            item.fact + (f":{interval}" if interval else ""),
+            cited,
+            by_view=bool(interval),
+        ),
+        pattern_ids=(rule.id, *rule.refs),
         invariant_family=f"domain_{rule.kind}",
         deduplication_context=f"domain:{rule.id}",
         failure_mechanism=rule.mechanism,
@@ -1267,7 +1348,7 @@ def _domain_candidate(
         ),
         expected_relationship=rule.unknown,
         oracle=rule.oracle,
-        oracle_provenance="domain_knowledge",
+        oracle_provenance="stated_requirement" if interval else "domain_knowledge",
         oracle_uncertainty=(
             f"{rule.unknown} Domain knowledge describes common practice, not this "
             "product's requirement; a difference is a question unless a stated "
@@ -1320,6 +1401,14 @@ def _catalog_direct_candidates(
     for pattern in engine.retrieval.catalog.patterns:
         app = pattern.applicability
         recipe = app.direct
+        discovery = None
+        if recipe is None and pattern.status == "active":
+            discovery = discovery_recipe(pattern, observations, query.target_id)
+            if discovery is None:
+                if pattern.id in pattern_scores:
+                    diagnostics.add("no_matching_pattern_evidence")
+                continue
+            recipe, anchor = discovery
         if (
             pattern.status != "active"
             or recipe is None
@@ -1361,7 +1450,8 @@ def _catalog_direct_candidates(
             continue
         if missing:
             diagnostics.add("missing_application_context")
-            continue
+            if discovery is None:
+                continue
 
         referenced = tuple(
             item
@@ -1371,6 +1461,8 @@ def _catalog_direct_candidates(
             and item.observation.component == recipe.component
             and item.observation.operation in recipe.operations
         )
+        if discovery is not None:
+            referenced = (anchor,)
         has_observed_path = (
             any(item.observation.provenance == "observed" for item in referenced)
             or query.context.origins.get("operations") == "observed"
@@ -1379,7 +1471,13 @@ def _catalog_direct_candidates(
         state: CandidateState = (
             "ready" if has_observed_path and not missing_operations else "conditional"
         )
+        if discovery is not None:
+            state = "context_discovery"
         prerequisites = (
+            *(
+                f"Verify the missing capability {term} from authorized evidence."
+                for term in missing
+            ),
             *app.applies_when,
             *(
                 f"Stop if this exception applies: {item}"
@@ -1415,7 +1513,13 @@ def _catalog_direct_candidates(
         relevance = pattern_scores.get(pattern.id, 0.0)
         candidates.append(
             InvestigationCandidate(
-                id=_identifier("pattern", pattern.id, (), (query.target_id,)),
+                id=_identifier(
+                    "pattern",
+                    pattern.id,
+                    (anchor.id,) if discovery else (),
+                    (query.target_id,),
+                ),
+                fact_key=make_fact_key(pattern.id, referenced) if discovery else None,
                 source="catalog",
                 target_id=query.target_id or None,
                 state=state,
@@ -1470,7 +1574,9 @@ def _catalog_direct_candidates(
                 ),
                 score=min(92.0, (62 if state == "ready" else 42) + relevance * 0.26),
                 ranking_signals=(
-                    "direct catalog pattern matched structured target context",
+                    "catalog mechanism requires applicability review"
+                    if discovery
+                    else "direct catalog pattern matched structured target context",
                     f"retrieval relevance={relevance:.1f}",
                 ),
             )
@@ -1641,7 +1747,7 @@ class HypothesisPlanner:
             if catalog_query.context.components and catalog_query.context.operations:
                 matches = self.catalog.retrieve_context(catalog_query)
                 direct, direct_diagnostics = _catalog_direct_candidates(
-                    self.catalog, catalog_query, matches, observations
+                    self.catalog, catalog_query, matches, current
                 )
                 candidates.extend(direct)
                 diagnostics.update(direct_diagnostics)

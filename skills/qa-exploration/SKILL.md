@@ -30,3 +30,9 @@ Name the oracle before acting. Cite a requirement, documented rule or a valid co
 - **Inconclusive** records conflicting or unexplained results.
 
 Stop on request, loss of permission, exhausted budget, a blocking dependency or low remaining value. Report tested variations, evidence, unresolved suspicions, blockers, untested areas and why you stopped. Never claim full coverage. See [outcomes and stopping](references/outcomes-and-stopping.md).
+
+## Choosing depth
+
+Write down the most consequential next test before reading recommendations. Check that the cited requirement actually covers the attribute, state, version and scope under test. Record which recommendation changed the plan and why. A familiar title adds no coverage by itself.
+
+After a basic pass, vary the dimension that could break a business rule. Compare both neighbors of a documented limit. For a shared record, compare individual children and their multiplicity in an authorized consumer view. Separate options from saved links and saved state from effective behavior. For a derived value, compare a clean initial view with the same state reached through a different sequence. If a needed action is outside scope, mark that branch blocked and explore another authorized risk. Reconcile all recorded results and unresolved observations before closing.

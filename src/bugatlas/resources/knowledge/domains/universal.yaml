@@ -1,7 +1,7 @@
 id: universal
 label: Universal application behavior
 schema_version: "1.0"
-knowledge_version: 1.0.0
+knowledge_version: 1.1.0
 status: active
 review_status: needs_human_review
 purpose: Behaviors most record-keeping applications promise, whatever their business.
@@ -180,6 +180,7 @@ capabilities:
         unknown: Requirement unknown for the reference time zone.
         risk: medium
         affinity: read
+        signal_groups: [[date, deadline, due, expiry, expires, timezone, time zone, midnight, month, prazo, vencimento, agendamento, fuso, data de inicio, data final]]
         short: Date boundary
         fact: date_boundary
         entities: [date, period]
@@ -301,6 +302,7 @@ capabilities:
         risk: medium
         affinity: any
         short: Limit boundary
+        refs: [INPUT-004]
         fact: limit_boundary
         entities: [limit, quota]
         requires: [quantity]
@@ -405,6 +407,125 @@ capabilities:
         signals: [bulk, batch, imported, import, skipped, failed, rejected, mass, lote]
         variations: [one invalid item among many, all items invalid]
         refs: [RECOV-005, DATA-001]
+  - id: structured_inputs
+    label: Multi-part records and dependent fields
+    value: Related views preserve each entry and only the active inputs determine a derived answer.
+    signals: [schedule, period, periodo, horario, faixa, interval, time slot, risk, risco, score, mode, modo, modalidade, dependent, dependente, redirect, redirecionamento, blur, focus, ao sair, perder o foco, clicar fora, shortcut, modal, embedded, nested, atalho, seletor, outra tela]
+    discover:
+      - Which other view consumes this record and shows its individual parts?
+      - Which values are authoritative when this form is incomplete?
+    rules:
+      - id: UNIV-018
+        kind: dependency
+        short: Schedule interval preservation
+        fact: interval_membership
+        title: A consumer may silently retain only one interval or duplicate the same time slot.
+        mechanism: A one-to-many mapping collapses entries by parent key or multiplies them through a join.
+        signal_groups:
+          - [schedule, period, periodo, agendamento]
+          - [faixa, horario, interval, time slot]
+        procedure:
+          - Identify one record with at least two distinct intervals. Note day, start and end for each interval.
+          - Look for an authorized consumer preview of that same record and compare the multiset of intervals, including duplicates and missing days.
+          - If only names are visible, record that content and effective state remain unverified.
+        oracle: Each interval has the same multiplicity under the same time basis unless the documented contract merges or splits intervals.
+        unknown: Does the consumer show the full intervals or just a label? Check normalization and time zones first.
+        risk: high
+        affinity: read
+        variations: [second interval missing, same interval twice, adjacent days]
+        refs: [DATA-001, INPUT-006]
+      - id: UNIV-019
+        kind: state
+        short: Derived result with incomplete inputs
+        fact: incomplete_derivation
+        title: An incomplete form may show a stale derived result.
+        mechanism: The derived field retains a previous value or uses an implicit default before all inputs are available.
+        signal_groups:
+          - [risk, risco, score, pontuacao]
+          - [empty, blank, missing, incomplete, vazio, vazia, em branco, sem parametros, faltam, incompleto]
+        procedure:
+          - Record the initial visible values, implicit defaults and the explanation after loading finishes.
+          - Compare the same empty state across fresh views. Distinguish an intentional default from a result carried over from a prior reading.
+          - Confirm that the documented calculation covers the blank form and this version before reporting a defect.
+        oracle: Equivalent initial states give the same explanation. A nonempty result alone is insufficient without a rule for missing inputs.
+        unknown: Does the documented rule cover an incomplete draft or only a persisted record?
+        risk: high
+        affinity: read
+        variations: [initial value versus reopened value, explicit default versus missing value]
+        refs: [INPUT-003, INPUT-007]
+      - id: UNIV-020
+        kind: state
+        short: Inactive field after mode switch
+        fact: inactive_field
+        title: A field from the previous mode may remain effective after a mode change.
+        mechanism: The editor hides a control but keeps its stale value in derived output.
+        signal_groups:
+          - [mode, modo, modalidade, tipo]
+          - [changed, switched, previous, alterado, alterada, trocar, troca, anterior]
+        procedure:
+          - Compare the active fields and preview in the destination mode with a fresh draft already in that mode.
+          - Separate a retained value for later reuse from one that still affects the current result.
+        oracle: An inactive input must not affect the current result unless the documented rule explicitly carries it forward.
+        unknown: Which fields still apply after the mode transition?
+        risk: high
+        affinity: any
+        variations: [fresh draft versus switched mode, return to initial mode]
+        refs: [INPUT-002, STATE-003]
+      - id: UNIV-021
+        kind: invariant
+        short: Explanation attribution
+        fact: explanation_attribution
+        title: Identical explanations may hide which input triggered each part of a derived assessment.
+        mechanism: Reasons are keyed by message text instead of the input and condition that produced them.
+        signal_groups:
+          - [risk, score, assessment, risco, pontuacao]
+          - [message, reason, explanation, mensagem, motivo, explicacao]
+          - [repeated, duplicate, identical, repetida, duplicada, igual, mesma]
+        procedure:
+          - Identify the inputs present in each cited reading and which reason belongs to which field.
+          - Compare explanations for single-field and combined cases if separately available. Check field labels before concluding a reason is duplicated.
+        oracle: Each reason must be attributable under the documented explanation policy. Two inputs can legitimately have the same reason.
+        unknown: Are reasons per field or aggregated for the whole record?
+        risk: medium
+        affinity: read
+        variations: [one matching input, two independent matching inputs]
+      - id: UNIV-022
+        kind: business_rule
+        short: Explicit value versus suggested default
+        fact: explicit_value_normalization
+        title: Normalization when focus moves may overwrite an explicit choice with a default.
+        mechanism: A default is computed from one field without checking whether a companion value was already supplied.
+        signal_groups:
+          - [blur, focus, ao sair, perder o foco, clicar fora]
+          - [default, mask, automatic, automatically, normalized, mascara, padrao, automaticamente, sugerida]
+        procedure:
+          - Distinguish explicitly entered values from defaults in the available before and after readings.
+          - Compare a value with the companion omitted and the same value with the companion supplied, if authorized evidence exists.
+          - Verify whether any visible normalization preserves the intended meaning.
+        oracle: A suggested default follows the documented conditions. A formatting difference alone does not establish loss of an explicit value.
+        unknown: Does the default apply only to missing values or is canonicalization mandatory?
+        risk: high
+        affinity: any
+        variations: [implicit default, explicit nondefault, repeated focus change]
+        refs: [INPUT-007]
+      - id: UNIV-023
+        kind: dependency
+        short: Alternate entry point consistency
+        fact: alternate_entry_point
+        title: A nested editor may still point to an older version of the same registry.
+        mechanism: An indirect entry point retains a previous editor or validation contract after migration.
+        signal_groups:
+          - [editor, form, registry, cadastro, formulario, tela]
+          - [shortcut, modal, embedded, nested, atalho, seletor, outra tela]
+        procedure:
+          - Identify the same record type, version, permissions and operation on the direct and indirect paths.
+          - Compare available fields, limits and required labels. Distinguish a deliberately reduced view from a stale editor.
+        oracle: Equivalent entry points implement the same documented rules for the same record type unless the product specifies different contracts.
+        unknown: Is the indirect path intended to offer a limited subset of fields?
+        risk: medium
+        affinity: read
+        variations: [direct editor, editor reached from a selector]
+        refs: [INPUT-005]
 relation_patterns:
   - id: dangling_reference
     kind: invariant

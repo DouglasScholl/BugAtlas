@@ -127,6 +127,38 @@ class OfferStore:
                 "storage_error", "Check the offer cache integrity."
             ) from error
 
+    def reconcile(
+        self, session_id: str, fingerprints: tuple[str, ...], *, rejected: bool
+    ) -> None:
+        """Track rejected items separately from immutable offers and session coverage.
+
+        Only opaque item digests are recorded, never observations or finding text.
+        A successful retry can be a smaller batch with corrected evidence.
+        """
+        with self._transaction(write=True) as db:
+            db.execute(
+                "CREATE TABLE IF NOT EXISTS unresolved_results (session_id TEXT, item TEXT, PRIMARY KEY(session_id, item))"
+            )
+            sql = (
+                "INSERT OR IGNORE INTO unresolved_results VALUES (?, ?)"
+                if rejected
+                else "DELETE FROM unresolved_results WHERE session_id=? AND item=?"
+            )
+            db.executemany(sql, ((session_id, digest) for digest in fingerprints))
+
+    def pending_count(self, session_id: str) -> int:
+        with self._transaction() as db:
+            if not db.execute(
+                "SELECT 1 FROM sqlite_master WHERE type='table' AND name='unresolved_results'"
+            ).fetchone():
+                return 0
+            return int(
+                db.execute(
+                    "SELECT COUNT(*) FROM unresolved_results WHERE session_id=?",
+                    (session_id,),
+                ).fetchone()[0]
+            )
+
     def offer(
         self,
         session_id: str,

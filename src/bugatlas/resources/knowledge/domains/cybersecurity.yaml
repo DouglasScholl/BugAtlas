@@ -1,12 +1,12 @@
 id: cybersecurity
 label: Defensive security management
 schema_version: "1.0"
-knowledge_version: 1.0.0
+knowledge_version: 1.1.0
 status: active
 review_status: needs_human_review
 purpose: Define and enforce protective policies, record what happened and surface threats to defenders (firewall and policy managers, SIEM, vulnerability and alert consoles).
 signals: [firewall, policy, policies, rule, rules, acl, allow, deny, block, siem, alert, alerts, incident, vulnerability, cve, audit, log, logs, threat, ids, ips, waf, quarantine, regra, regras, politica, bloquear, permitir, vulnerabilidade, auditoria, ameaca]
-aliases: [security, cyber, defensive_security, seguranca, siem, firewall_management]
+aliases: [security, cyber, defensive_security, seguranca, siem, firewall_management, firewall, utm]
 related: [network, identity]
 capabilities:
   - id: policy_rules
@@ -73,7 +73,7 @@ capabilities:
   - id: audit_logging
     label: Audit trail and logs
     value: Every security-relevant change and event can be reconstructed later.
-    signals: [audit, log, logs, history, event, events, trail, actor, timestamp, export, retention, auditoria, historico, evento, registro, retencao]
+    signals: [audit, log, logs, history, event, events, trail, actor, timestamp, export, retention, auditoria, historico, evento, registro de auditoria, retencao]
     discover:
       - Which actions produce audit entries (create, edit, reorder, disable, login)?
       - Do entries show actor, time, before and after values?
@@ -104,6 +104,10 @@ capabilities:
         unknown: Requirement unknown for the reference time zone.
         risk: medium
         affinity: read
+        signal_groups:
+          - [log, audit, auditoria, event, evento]
+          - [export, exportar, exportacao]
+          - [search, dashboard, busca, painel]
         short: Log search vs export counts
         fact: count_vs_items
         entities: [log, dashboard]
@@ -130,6 +134,7 @@ capabilities:
         unknown: Requirement unknown for the grouping key.
         risk: high
         affinity: any
+        signal_groups: [[alert, incident, alerta, incidente, threat, ameaca]]
         short: Alert suppression
         fact: alert_dedup
         entities: [alert, threat]
@@ -175,7 +180,7 @@ capabilities:
   - id: administrative_references
     label: Administrative references between objects and policies
     value: What a registry shows as used, and the counters beside it, match the policies that actually reference the object.
-    signals: [object, objects, address list, address lists, group, groups, period, periods, schedule, service, services, nat, reference, referenced, used by, usage, referencia, objeto, lista, periodo]
+    signals: [object, objects, address list, address lists, group, groups, period, periods, schedule, service, services, nat, reference, referenced, used by, usage, referencia, objeto, lista, periodo, utilizacao, usada em, usado em]
     discover:
       - Which registries (address lists, schedules, services) are referenced by policies, and where is the usage shown?
       - Are usage counters and the referencing policies visible on the same screen or on separate ones?
@@ -193,7 +198,7 @@ capabilities:
         risk: medium
         affinity: read
         short: Object usage vs policy references
-        signals: [reference, referenced, references, used by, usage, policy, policies, referencia]
+        signals: [reference, referenced, references, used by, usage, policy, policies, referencia, utilizacao, usada em, usado em, vinculada]
         fact: reference_usage
         entities: [address list, schedule, service, policy]
         requires: [reference]

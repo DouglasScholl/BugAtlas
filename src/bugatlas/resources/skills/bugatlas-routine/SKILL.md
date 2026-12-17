@@ -16,14 +16,14 @@ Check `get_catalog_info` once per connection before writing. State the loaded pr
 ```
 
 - `routine` profile and `routine-2` contract require `scope.statement`, exact pairs and literal prohibition clauses. Follow the [v2 start and shared examples](references/routine-contract.md).
-- On v3, own words for components, operations, vetoes and relation kinds are kept exactly and listed in `notes`; a short system description in `objective` and `domains` guide suggestions; `notes` echoes them.
+- On v3, own words for components, operations, vetoes and relation kinds are kept exactly and listed in `notes`; use `objective` and `domains` for context.
 - Call `start_exploration` once. Save session ID, exact plan, digest and revision together. Resume with ID and saved digest on the same profile and store. Partial summaries grant nothing. For a known v3 session, read one target with `scope_offset` and `focus` or recover the whole scope if unsure.
 
 ## Follow the evidence
 
-1. Send one concrete observation to `explore_next`. Batch related facts and link their keys with `relations`. Prefer a ready hypothesis that challenges a consequential invariant. Request `detail` only for needed steps or oracle. In `context`, `seen` lists facts; `unknown` and `discover` are questions, never requirements. Offers register nothing.
+1. Send one concrete observation to `explore_next`. Batch related facts and link their keys with `relations`. Log your prior choice. Prefer a consequential invariant over a trivial ready check. Request `detail` only for needed steps or oracle. In `context`, `seen` lists facts; `unknown` and `discover` are questions, never requirements. Offers register nothing.
 2. Check the original limits, saved pairs and vetoes. Use an authorized interaction tool. Stop the action on host or tool denial. Discovery grants no new operations.
-3. Batch actual results in `record_outcomes` using returned candidate IDs or a discovery grounded in observed IDs. Include variations and evidence labels with what each shows. Association alone proves nothing. A discovery needs a label on its outcome or a cited observation; one bound to another component is an error, an unowned one stays unverified. Follow a consequential discrepancy or move to uncovered risk.
-4. Call `finish_exploration`. Report evidence, active work, blockers and gaps. Acknowledge active work only deliberately.
+3. Batch actual results in `record_outcomes` using returned candidate IDs or a discovery grounded in observed IDs. Include variations and evidence labels with what each shows. For discoveries cite the executed surface first and link supporting reads explicitly. Label each view separately. Unbound labels stay unverified. Follow a consequential discrepancy or move to uncovered risk.
+4. Reconcile receipts before `finish_exploration`. Report evidence, active work, blockers and gaps. Acknowledge active work only deliberately.
 
 Use one-line sanitized text without URLs, paths or secrets. Omit optional fields instead of null. Retry a lost response identically. Stop on integrity or authorization conflicts. Never weaken limits to resolve an error.

@@ -108,3 +108,7 @@ A validation error keeps its first diagnostic and gives `details_omitted` for th
 ## Rejections
 
 Errors have a class (`authorization`, `integrity`, `mechanical`), a `fix` and `valid_references`. A rejected request changes nothing (`state_changed: false`). A `partial_response` means a write committed: resend the identical request to read the result.
+
+### Reconciliation
+
+Before offers, log the intended test and origin privately. Keep A (agent) or B (documentation) for prior ideas. Use C (Atlas) or D (Atlas with documentation) only for new choices. Separate requirements from observations with the same entity and attribute. Link supporting reads via observed relations. For discoveries cite the primary action first, label each view and include `variations`. Use `exclude` for irrelevant offers. Check receipts before closing. Retry lost responses identically. Correct rejected batches or retry independent items separately with the same summaries. Report `explored.unresolved_results` as gaps.

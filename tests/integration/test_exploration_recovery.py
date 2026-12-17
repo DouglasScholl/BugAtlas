@@ -143,6 +143,7 @@ def test_mixed_batch_with_relation_survives_restart_and_replay(tmp_path):
                             "schedule",
                         ),
                         ("Schedule list shows period P", "observed", "period", "name"),
+                        ("Risco médio no formulário vazio", "observed", "rule", "risk"),
                     ]
                 )
             ]
