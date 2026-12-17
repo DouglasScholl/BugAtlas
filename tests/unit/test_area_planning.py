@@ -384,3 +384,17 @@ def test_change_path_needs_a_create_or_update_grant():
         [SurveyArea(id="d", name="Drafts", allowed=["read", "update"], facts=facts)],
     )
     assert editable.options and editable.options[0].state == "ready"
+
+
+def test_vetoes_also_narrow_the_saved_plan():
+    facts = [
+        "A quantity must stay between 1 and 10",
+        "Values above the maximum are refused",
+    ]
+    areas = [SurveyArea(id="d", name="Drafts", allowed=["read"], facts=facts)]
+    vetoed = survey(
+        "Assess", areas, vetoes=["create"], plan={"Drafts": ("read", "create")}
+    )
+    free = survey("Assess", areas, plan={"Drafts": ("read", "create")})
+    assert free.options[0].state == "ready"
+    assert vetoed.options[0].state != "ready"

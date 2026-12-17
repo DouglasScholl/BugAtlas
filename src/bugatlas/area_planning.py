@@ -1129,10 +1129,9 @@ def survey(
             continue
         flows = _flows(area, groups[area.id], all_facts[area.id], area.id in linked)
         saved = plan_index.get(fold(area.name).strip())
-        operations = (
-            saved
-            if saved is not None
-            else effective_operations(area.allowed, vetoes, canonical, notes)
+        # The saved plan is the ceiling; vetoes still narrow it, never widen it.
+        operations = effective_operations(
+            saved if saved is not None else area.allowed, vetoes, canonical, notes
         )
         for flow in flows:
             flow.area_facts = all_facts[area.id]
