@@ -233,3 +233,12 @@ The added bytes are `notes`, `saved.skipped`, `context`, `explored` and the `var
 hint. In the scripted journeys each removed rejection saved one call and its retry
 (see [evaluation](../evaluation/product-recovery/README.md)); bytes are not tokens.
 
+
+## TASK-074 revision
+
+Default routine-3 inputs 8,165 B (8,171 before; start 1,967 B), outputs 5,825 B, unchanged
+tools. Opt-in `--area-survey --coverage-memory`: six tools, inputs 11,491 B (`survey_areas`
+2,806 B, `finish_exploration` 977 B, `get_catalog_info` 106 B), outputs 6,854 B. The opt-in
+ceilings are 2,900 B per tool, 11,600 B in total and 7,000 B of outputs
+(`test_opt_in_area_survey_cost_and_default_unchanged`). A three-option survey answer is
+about 2.7 to 3.3 KB. See [ADR 0051](decisions/0051-area-choice-before-the-plan.md).

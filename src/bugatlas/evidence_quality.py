@@ -203,11 +203,20 @@ def revision(record: Any) -> int:
     return int(max(record.created_revision, record.updated_revision))
 
 
-def reading_key(record: Any) -> tuple[str, str]:
+def reading_key(record: Any) -> tuple[str, ...]:
+    """What a record read; listed members count, so equal counts of other sets differ."""
     item = record.observation
     value = number(item.value)
     shown = repr(value) if value is not None else _norm(item.value)
-    return shown + _unit(item.value), _norm(item.state)
+    # A multiset: a repeated member that disappears is a different reading.
+    members = tuple(
+        sorted(
+            _norm(member)
+            for dimension in getattr(item, "dimensions", ())
+            for member in dimension.supported_values
+        )
+    )
+    return (shown + _unit(item.value), _norm(item.state), *members)
 
 
 def _unit(value: object) -> str:

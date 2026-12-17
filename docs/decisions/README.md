@@ -60,3 +60,4 @@ Keep historical ADRs. Link old and new records when replacing a decision and upd
 - [ADR 0048 — Evidence-based domain classification and relation planning](0048-evidence-based-domain-classification-and-relation-planning.md)
 - [ADR 0049 — Transversal failure mechanisms and economic context](0049-transversal-mechanisms-and-economic-context.md)
 - [ADR 0050 — Exploration recovery and matched evaluation](0050-exploration-recovery.md)
+- [ADR 0051 — Area choice before the plan, coverage memory and equivalent checks](0051-area-choice-before-the-plan.md)

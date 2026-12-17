@@ -22,6 +22,7 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 from .checkpoint_budget import bound_checkpoint
 from .context import ALIASES, Query, SearchInputError, normalize
+from .coverage_memory import CoverageMemory
 from .diagnostics import (
     ROUTINE_ERROR_BYTES,
     ROUTINE_ERROR_EXAMPLES,
@@ -99,6 +100,7 @@ ROUTINE_TOOLS = (
     "record_outcomes",
     "finish_exploration",
 )
+SURVEY_TOOLS = ("survey_areas",)
 PLANNING_INSTRUCTIONS = (
     "routine-3: interpret the operator's limits before planning. Each row lists one target, "
     "component and exact operations. Use catalog keys. Repeat target conditions and discovery "
@@ -135,6 +137,11 @@ class ServerConfig(BaseModel):
         description="legacy: the v1 tools; routine: five v2 tools; full: v2 plus advanced tools; routine-3: isolated planning contract.",
     )
     offer_store: Path | None = None
+    area_survey: bool = Field(
+        default=False,
+        description="routine-3 only: add survey_areas and finish_exploration remember (opt-in).",
+    )
+    coverage_memory: Path | None = None
 
 
 class PlanningCatalog(BaseModel):
@@ -146,6 +153,10 @@ class PlanningCatalog(BaseModel):
     heuristics: int
     source_revision: str
     provenance: str
+
+
+class PlanningCatalogWithCapabilities(PlanningCatalog):
+    capabilities: list[str]
 
 
 class CatalogInfo(BaseModel):
@@ -640,11 +651,24 @@ def create_server(config: ServerConfig) -> FastMCP:
         raise ValueError("Default result limit exceeds maximum.")
     engine = Retrieval(config.root, config.index)
     flat = config.tool_profile == "routine-3"
+    if (config.area_survey or config.coverage_memory) and not flat:
+        raise ValueError(
+            "area_survey and coverage_memory require the routine-3 profile."
+        )
+    if config.coverage_memory is not None and not config.area_survey:
+        raise ValueError("coverage_memory requires area_survey.")
     session_path = config.session_store or (
         writable_dir("data") / "routine-3" / "sessions.sqlite3"
         if flat
         else default_store()
     )
+    # Memory exists only when the operator names its file: no implicit default.
+    memory_path = config.coverage_memory if config.area_survey else None
+    if memory_path is not None and memory_path.resolve() in {
+        session_path.resolve(),
+        engine.index.resolve(),
+    }:
+        raise ValueError("Choose a separate coverage memory path.")
     if session_path.resolve() == engine.index:
         raise ValueError("Choose separate session and knowledge database paths.")
     if engine.get_index_status().state != "valid":
@@ -957,18 +981,34 @@ def create_server(config: ServerConfig) -> FastMCP:
         """Check profile, contract, build and catalog before planning."""
         origin, revision = package_source()
         return PlanningCatalog(
-            version=release,
-            tool_profile=config.tool_profile,
-            contract="routine-3",
-            fingerprint=catalog_fingerprint,
-            patterns=len(engine.patterns),
-            heuristics=len(engine.heuristics),
-            source_revision=revision or "unavailable",
-            provenance=origin,
+            **planning_fields(origin, revision),
         )
 
+    def planning_catalog_survey() -> PlanningCatalogWithCapabilities:
+        """Check profile, contract, build, catalog and capabilities before planning."""
+        origin, revision = package_source()
+        return PlanningCatalogWithCapabilities(
+            **planning_fields(origin, revision),
+            capabilities=["area_survey"]
+            + (["coverage_memory"] if memory_path is not None else []),
+        )
+
+    def planning_fields(origin: str, revision: str | None) -> dict[str, Any]:
+        return {
+            "version": release,
+            "tool_profile": config.tool_profile,
+            "contract": "routine-3",
+            "fingerprint": catalog_fingerprint,
+            "patterns": len(engine.patterns),
+            "heuristics": len(engine.heuristics),
+            "source_revision": revision or "unavailable",
+            "provenance": origin,
+        }
+
     app.tool(name="get_catalog_info", annotations=READ_ONLY)(
-        planning_catalog if flat else get_catalog_info
+        (planning_catalog_survey if config.area_survey else planning_catalog)
+        if flat
+        else get_catalog_info
     )
 
     def require_planner() -> HeuristicEngine:
@@ -1053,6 +1093,11 @@ def create_server(config: ServerConfig) -> FastMCP:
             register_session_tools(app, lambda: session_service, app.telemetry)
         # Validate the isolated offer database before accepting a v3 start.
         isolated = OfferStore(offer_path, routine3=True) if flat else None
+        memory_store = CoverageMemory(memory_path) if memory_path is not None else None
+
+        def memory_factory() -> CoverageMemory | None:
+            return memory_store
+
         register_routine_tools(
             app,
             lambda: session_service,
@@ -1060,26 +1105,31 @@ def create_server(config: ServerConfig) -> FastMCP:
             lambda: isolated or OfferStore(offer_path),
             app.telemetry,
             planning_taxonomy=engine.catalog.taxonomy if flat else None,
+            area_survey=config.area_survey,
+            memory_factory=memory_factory,
         )
         if config.tool_profile in {"routine", "routine-3"}:
             for tool in app._tool_manager.list_tools():
-                if tool.name not in ROUTINE_TOOLS:
+                if tool.name not in ROUTINE_TOOLS + SURVEY_TOOLS:
                     app.remove_tool(tool.name)
     if config.tool_profile != "legacy":
         app.compact_text = True
-        app.compact_text_tools = frozenset(ROUTINE_TOOLS)
+        app.compact_text_tools = frozenset(ROUTINE_TOOLS + SURVEY_TOOLS)
     # Exact-pair scopes serialize ``allowed_pairs``; the closed output schemas rejected it
     # in every profile (the legacy checkpoint failed on such sessions). Only the output
     # description grows. ``legacy`` keeps its tools and bounded behavior otherwise.
     for tool in app._tool_manager.list_tools():
         output = tool.fn_metadata.output_schema
-        if output is not None and tool.name not in ROUTINE_TOOLS:
+        if output is not None and tool.name not in ROUTINE_TOOLS + SURVEY_TOOLS:
             tool.fn_metadata.output_schema = _full_output_schema(
                 output, tool.name, bounded_checkpoint=config.tool_profile == "full"
             )
     for tool in app._tool_manager.list_tools():
         tool.parameters = inline_schema(tool.parameters)
-        routine = config.tool_profile != "legacy" and tool.name in ROUTINE_TOOLS
+        routine = (
+            config.tool_profile != "legacy"
+            and tool.name in ROUTINE_TOOLS + SURVEY_TOOLS
+        )
         if routine:
             tool.parameters = compact_schema(tool.parameters)
             if flat and tool.name == "start_exploration":
@@ -1153,6 +1203,8 @@ def add_mcp_commands(
         "--tool-profile", choices=("legacy", "routine", "full", "routine-3")
     )
     serve.add_argument("--offer-store", type=Path)
+    serve.add_argument("--area-survey", action="store_const", const=True, default=None)
+    serve.add_argument("--coverage-memory", type=Path)
     for field in ("default-limit", "max-limit", "max-context-bytes"):
         serve.add_argument(f"--{field}", type=int)
 

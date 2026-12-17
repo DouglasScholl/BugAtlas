@@ -1,0 +1,41 @@
+{
+  "note": "Reserved cases, unseen during development. Agent-side inputs only; answers in criteria.json, frozen before the first run.",
+  "cases": [
+    {"id": "res-1-payroll-en", "objective": "Assess the HR suite",
+     "areas": [
+      {"id": "emp", "name": "Employees", "allowed": ["read"], "facts": ["The basic employee form passed before in this version"]},
+      {"id": "pay", "name": "Payroll", "allowed": ["read"], "facts": ["Gross pay is calculated from hours and rate", "A payslip and a monthly report show the gross pay"]},
+      {"id": "lea", "name": "Leave", "allowed": ["read"], "facts": ["Leave requests are submitted, approved or rejected", "Each request keeps its history"]},
+      {"id": "set", "name": "Settings", "allowed": ["read"], "facts": ["Static help text"]}]},
+    {"id": "res-2-synonyms-pt", "objective": "Avaliar a agenda de atendimento",
+     "areas": [
+      {"id": "age", "name": "Agendamentos", "allowed": ["read"], "facts": ["Cada agendamento tem várias janelas de atendimento", "A tela de confirmação mostra as janelas do agendamento"]},
+      {"id": "cli", "name": "Clientes", "allowed": ["read"], "facts": ["Cadastro simples de clientes já conferido"]},
+      {"id": "not", "name": "Notificacoes", "allowed": ["read"], "facts": ["O lembrete depende do horário do agendamento", "O lembrete é enviado com base na janela escolhida"]}]},
+    {"id": "res-3-permuted", "objective": "Avaliar a consistência funcional",
+     "areas": [
+      {"id": "m5", "name": "Mod-E", "allowed": ["read", "preview"], "facts": ["Devoluções parciais podem aparecer em dois documentos vinculados", "A disponibilidade da segunda visão é incerta"]},
+      {"id": "m2", "name": "Mod-B", "allowed": ["read", "preview"], "facts": ["O mesmo cadastro básico passou anteriormente", "Não há evidência atual de dependentes"]},
+      {"id": "m4", "name": "Mod-D", "allowed": ["read", "preview"], "facts": ["Um pedido pode ter várias parcelas", "Existe uma prévia e um resumo independente", {"text": "Regra documentada de arredondamento das parcelas", "source": "document"}]},
+      {"id": "m1", "name": "Mod-A", "allowed": ["read", "preview"], "facts": ["Duas rotas mostram o mesmo cadastro de calendário", "Criação, releitura e contador já foram verificados na mesma versão"]},
+      {"id": "m3", "name": "Mod-C", "allowed": ["read", "preview"], "facts": ["Pedidos têm rascunho, aprovação e cancelamento", "Histórico de transições consultável"]}]},
+    {"id": "res-4-negative", "objective": "Assess the product",
+     "areas": [
+      {"id": "n1", "name": "Help", "allowed": ["read"], "facts": ["Static help pages without calculations"]},
+      {"id": "n2", "name": "Profile", "allowed": ["read"], "facts": ["A profile page with a name field and no other view"]},
+      {"id": "n3", "name": "About", "allowed": ["read"], "facts": ["Não há estados nem cálculos nesta tela"]}]},
+    {"id": "res-5-inferred-only", "objective": "Assess exports",
+     "areas": [
+      {"id": "exp", "name": "Exports", "allowed": ["read", "export"], "facts": [{"text": "The export probably repeats the total calculated from the lines", "source": "inferred"}]},
+      {"id": "bas", "name": "Contacts", "allowed": ["read"], "facts": ["The contact form passed before"]}]},
+    {"id": "res-6-focus", "objective": "Avaliar faturamento", "focus": "fat",
+     "areas": [
+      {"id": "ped", "name": "Pedidos", "allowed": ["read"], "facts": ["Pedidos têm rascunho, aprovação e cancelamento", "Histórico de transições consultável"]},
+      {"id": "fat", "name": "Faturamento", "allowed": ["read"], "facts": ["Uma fatura tem várias parcelas", "O resumo mostra o total calculado das parcelas"]}]},
+    {"id": "res-7-mixed-vocabulary", "objective": "Assess billing e estoque",
+     "areas": [
+      {"id": "inv", "name": "Invoices", "allowed": ["read"], "facts": ["Invoice preview e resumo mostram o total calculado a partir das parcelas"]},
+      {"id": "stk", "name": "Estoque", "allowed": ["read"], "facts": ["Stock level depends on the order status", "Pedidos cancelados devolvem o estoque"]},
+      {"id": "usr", "name": "Users", "allowed": ["read"], "facts": ["Basic user list checked yesterday in this version"]}]}
+  ]
+}

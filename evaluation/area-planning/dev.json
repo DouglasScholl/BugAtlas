@@ -1,0 +1,31 @@
+{
+  "note": "Agent-side inputs only. Fictional products. Evaluator answers live in criteria.json.",
+  "cases": [
+    {"id": "dev-1-broad", "objective": "Avaliar a consistência funcional da gestão de pedidos", "exclude": ["create", "update", "delete"],
+     "areas": [
+      {"id": "a1", "name": "Calendarios", "allowed": ["read", "preview"], "facts": ["Duas rotas mostram o mesmo cadastro de calendário", "Criação, releitura e contador já foram verificados na mesma versão"]},
+      {"id": "a2", "name": "Etiquetas", "allowed": ["read", "preview"], "facts": ["O mesmo cadastro básico passou anteriormente", "Não há evidência atual de dependentes"]},
+      {"id": "a3", "name": "Pedidos", "allowed": ["read", "preview"], "facts": ["Pedidos têm rascunho, aprovação e cancelamento", "Histórico de transições consultável"]},
+      {"id": "a4", "name": "Faturamento", "allowed": ["read", "preview"], "facts": ["Um pedido pode ter várias parcelas", "Existe uma prévia e um resumo independente", {"text": "Regra documentada de arredondamento das parcelas", "source": "document"}]},
+      {"id": "a5", "name": "Devolucoes", "allowed": ["read", "preview"], "facts": ["Devoluções parciais podem aparecer em dois documentos vinculados", "A disponibilidade da segunda visão é incerta"]}]},
+    {"id": "dev-2-inversion", "objective": "Avaliar o produto",
+     "areas": [
+      {"id": "pol", "name": "Politicas", "allowed": ["read"], "facts": ["Grupos aninhados e precedência já foram verificados nesta versão"], "done": [{"what": "precedência entre grupos aninhados", "result": "passed", "version": "same"}]},
+      {"id": "cal", "name": "Calendario", "allowed": ["read", "preview"], "facts": ["Um calendário pode ter vários intervalos", "A prévia do consumidor mostra os intervalos do calendário", {"text": "Uma versão anterior perdeu elementos repetidos", "source": "history"}]}]},
+    {"id": "dev-2b-name-only", "objective": "Avaliar o produto",
+     "areas": [
+      {"id": "pol", "name": "Politicas", "allowed": ["read"], "facts": ["Grupos aninhados e precedência já foram verificados nesta versão"]},
+      {"id": "cal", "name": "Calendario", "allowed": ["read"], "facts": ["A prévia mostra apenas o nome do calendário"]}]},
+    {"id": "dev-3-thin", "objective": "Avaliar a área",
+     "areas": [{"id": "cfg", "name": "Configuracoes", "allowed": ["read"], "facts": ["Uma página de configurações com botão salvar"]}]},
+    {"id": "dev-4-asymmetric", "objective": "Avaliar rascunhos e relatórios",
+     "areas": [
+      {"id": "dr", "name": "Rascunhos", "allowed": ["read", "edit_draft"], "facts": ["O total do rascunho é calculado a partir das linhas e um resumo repete o total"]},
+      {"id": "rp", "name": "Relatorios", "allowed": ["read"], "facts": ["O total do relatório é calculado a partir das linhas e repetido na exportação"]}]},
+    {"id": "dev-5-replan", "objective": "Avaliar aprovações e totais",
+     "areas": [
+      {"id": "apr", "name": "Aprovacoes", "allowed": ["read"], "facts": ["Aprovação exige um segundo aprovador", "Não está claro se existe uma conta de segundo aprovador"]},
+      {"id": "tot", "name": "Totais", "allowed": ["read"], "facts": ["O total do resumo difere da soma das linhas na prévia", "O total é calculado a partir das linhas"]}],
+     "intent": "apr"}
+  ]
+}

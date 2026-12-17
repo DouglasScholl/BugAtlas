@@ -298,6 +298,84 @@ class Outcome(Contract):
 type Outcomes = Annotated[tuple[Outcome, ...], Field(min_length=1, max_length=10)]
 
 
+# ------------------------------------------------- area survey (opt-in, TASK-074)
+
+type AreaKey = Annotated[
+    str, StringConstraints(strip_whitespace=True, pattern=r"^[A-Za-z0-9_.-]{1,40}$")
+]
+type CoverageResult = Literal[
+    "passed", "confirmed", "suspected", "inconclusive", "blocked", "partial", "offered"
+]
+
+
+class SurveyFact(Contract):
+    text: Short
+    source: Literal["observed", "document", "operator", "history", "inferred"] = (
+        "observed"
+    )
+
+
+class SurveyCoverage(Contract):
+    what: Short
+    result: CoverageResult
+    version: Literal["same", "other", "unknown"] = "unknown"
+
+
+class SurveyArea(Contract):
+    id: AreaKey
+    name: Term
+    facts: Annotated[tuple[Short | SurveyFact, ...], Field(max_length=8)] = ()
+    allowed: Annotated[tuple[Term, ...], Field(max_length=16)] = Field(
+        default=(), description="Operations the operator allowed here; [] if unknown"
+    )
+    entity: OptionalTerm = None  # type: ignore[assignment]
+    done: Annotated[tuple[SurveyCoverage, ...], Field(max_length=8)] = ()
+
+
+class SurveyLink(Contract):
+    between: Annotated[tuple[AreaKey, AreaKey], Field()]
+    kind: Term = Field(description="Any words: same record, feeds, depends on")
+
+
+class MemoryKey(Contract):
+    project: Term
+    product: Term
+    environment: Term
+    version: Term
+
+
+class AreaOption(Contract):
+    area: str
+    name: str
+    flow: str
+    state: Literal["ready", "conditional", "gap"]
+    why: str
+    consequence: str
+    basis: tuple[str, ...]
+    hypothesis: str
+    expected: str
+    first_look: str
+    would_change: str
+    needs: str | None = None
+    in_plan: bool | None = None
+    prior: bool = False
+    signals: str
+
+
+class AreaDeferral(Contract):
+    area: str
+    why: str
+    revisit: str
+
+
+class SurveyResult(Contract):
+    options: tuple[AreaOption, ...]
+    deferred: tuple[AreaDeferral, ...] = ()
+    question: str | None = None
+    notes: tuple[str, ...] = ()
+    grants: str
+
+
 # ---------------------------------------------------------------- responses
 
 
@@ -480,3 +558,9 @@ def compact_schema(schema: dict[str, Any]) -> dict[str, Any]:
 
     compacted: dict[str, Any] = walk(schema)
     return compacted
+
+
+class FinishWithMemory(FinishResult):
+    """finish_exploration result when the area survey capability is enabled."""
+
+    memory: str | None = None
