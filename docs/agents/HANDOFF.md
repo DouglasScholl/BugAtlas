@@ -4,6 +4,7 @@ Use the [handoff template](../../templates/HANDOFF.md) to record a transfer. Kee
 
 | Task | Latest handoff | Git reference | Date |
 | --- | --- | --- | --- |
+| TASK-073 | [Exploration recovery](#task-073--exploration-recovery) | `fix/073-exploration-recovery` | 2026-12-17 |
 | TASK-068 | [Product recovery](#task-068--product-recovery) | `51d1ac17aa9d44a6122f6c0fc00d2a411f00b06d` (PR #79) | 2026-12-15 |
 | TASK-001 | [Repository bootstrap](#task-001--repository-bootstrap) | `d72f632331b2c9783149d02bd0fa0760b2957a38` | 2026-11-30 |
 | TASK-002 | [Knowledge foundation](#task-002--knowledge-foundation) | `fix/knowledge-foundation-remediation` | 2026-11-30 |
@@ -876,3 +877,9 @@ head and merge after integration. No default or release change.
 - Known limits: lexical in-flight words (reserved case "generating" yields a ready candidate), extra inferred labels (`saas`, `financial`) in two hybrid fixtures, generic domain candidates still appear in some invoice/delivery fixtures. Not tuned after the reserved run.
 - Integration: `DONE`. PR #85 merged at `a44df0bddb84456e932408b8e1a7eb9edea3d122`; reviewed head `185bd37141e9e077a54b60868ad5bb31e85afc8c`.
 - Next action: none for this task. Draft #60 still lacks the TASK-070/071/072 records. A pilot with real agents on a fictional or authorized lab is not part of this task. Main review points: the lexical in-flight words and duration parsing in `domain_intelligence.py`, and `_vet_candidate` shared by both planners.
+
+## TASK-073 — Exploration recovery
+
+Codex hands off `fix/073-exploration-recovery` from `a44df0b` for independent review. See [checkpoint](CHECKPOINTS.md#task-073--exploration-recovery) and [ADR 0050](../decisions/0050-exploration-recovery.md). Review linked evidence authorization, expectation binding, cache reconciliation and false positives on unseen wordings. Run the [matched pilot](../../evaluation/recovery/README.md) with approved access and isolated agents. Preserve the prior default and rollout gates. Pending integration by the supervisor.
+
+PR #87 follow-up — Verify corrected observation IDs, titles and summaries, isolated sibling results and replay after restart. See the TASK-073 checkpoint. Existing opaque digests can only match exact legacy identities.

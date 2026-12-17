@@ -369,6 +369,10 @@ REFERENCE_WORDS = (
     "vinculado",
     "membro",
     "referencia",
+    "utilizacao",
+    "usada em",
+    "usado em",
+    "vinculada",
     "pai",
     "filho",
 )
@@ -628,6 +632,7 @@ class Grounding:
     status: Literal["ready", "needs", "blocked"] = "ready"
     needs: tuple[str, ...] = ()  # the condition that is missing, in concrete words
     reason: str = ""  # why a blocked rule does not apply to this evidence
+    interval: tuple[int, int, str] | None = None
 
     @property
     def observed(self) -> bool:
@@ -639,6 +644,32 @@ class Grounding:
 
 
 SATISFIABLE = frozenset({"count_vs_items", "value_across_surfaces"})
+
+
+# Only explicit, integral count intervals, never dates, decimal ranges or addresses.
+_COUNT_INTERVAL = re.compile(
+    r"(?<![\d./,:-])([0-9]{1,6})\s+(?:a|ate|to|through)\s+([0-9]{1,6})\s+([a-z]{2,40})\b"
+)
+
+
+def count_interval(record: Any) -> tuple[int, int, str] | None:
+    item = record.observation
+    if item.provenance != "stated_requirement" or not item.attribute:
+        return None
+    text = item.detail or item.subject
+    if re.search(r"\b(?:not|no longer|except|nao|exceto)\b", fold(text)):
+        return None
+    matches = _COUNT_INTERVAL.findall(
+        unicodedata.normalize("NFKD", text.lower()).encode("ascii", "ignore").decode()
+    )
+    if len(matches) != 1:
+        return None
+    lo, hi, unit = matches[0]
+    if int(lo) >= int(hi) or not hits(
+        fold(item.attribute), (unit, unit.removesuffix("s"))
+    ):
+        return None
+    return int(lo), int(hi), unit
 
 
 def groundings(
@@ -657,10 +688,49 @@ def groundings(
     records = quality.current(records)
     replaced = frozenset(older for older, _ in quality.changed)
     texts = {record.id: fold(observation_text(record)) for record in records}
+    intervals = {
+        record.id: bounds for record in records if (bounds := count_interval(record))
+    }
     found: list[Grounding] = []
     seen: set[tuple[str, tuple[str, ...]]] = set()
     for match in matches:
         for capability in match.domain.capabilities:
+            if capability.id == "limits_and_capacity" and intervals:
+                for rule in capability.rules:
+                    if rule.fact != "limit_boundary":
+                        continue
+                    for record in records:
+                        if record.id not in intervals or not _anchored(record):
+                            continue
+                        item = record.observation
+                        same = [
+                            other
+                            for other in records
+                            if _triple(other) == _triple(record)
+                            and other.observation.entity_id == item.entity_id
+                            and other.observation.attribute == item.attribute
+                            and other.observation.state == item.state
+                            and other.observation.basis == item.basis
+                        ]
+                        if (
+                            len({intervals[o.id] for o in same if o.id in intervals})
+                            != 1
+                        ):
+                            continue
+                        actual = [
+                            o for o in same if o.observation.provenance == "observed"
+                        ]
+                        found.append(
+                            Grounding(
+                                match.domain,
+                                capability,
+                                rule,
+                                (record, *actual[-1:]),
+                                (intervals[record.id][2],),
+                                0,
+                                interval=intervals[record.id],
+                            )
+                        )
             relevant = [
                 record
                 for record in records
@@ -673,6 +743,9 @@ def groundings(
                     record
                     for record in relevant
                     if (not rule.signals or hits(texts[record.id], rule.signals))
+                    and all(
+                        hits(texts[record.id], group) for group in rule.signal_groups
+                    )
                     # A wait that a later reading of the same entity already ended is history,
                     # not a state to read again.
                     and not ("settled" in rule.requires and record.id in replaced)
@@ -700,50 +773,60 @@ def groundings(
                     )
                     return (-int(fits), -len(items), -latest, "|".join(surface))
 
-                surface, cited = min(by_surface.items(), key=rank)
-                cited = sorted(
-                    cited,
-                    key=lambda r: (-max(r.created_revision, r.updated_revision), r.id),
-                )[:3]
-                words = tuple(
-                    dict.fromkeys(
-                        signal
-                        for record in cited
-                        for signal in hits(
-                            texts[record.id], (*rule.signals, *capability.signals)
+                # A second entity on the same screen is a new question. Preserve
+                # entity-local readings, even when another entity was already tested.
+                surface, chosen = min(by_surface.items(), key=rank)
+                per_entity: dict[str, list[Any]] = {}
+                for reading in chosen:
+                    identity = reading.observation.entity_id or ""
+                    per_entity.setdefault(identity, []).append(reading)
+                for cited in per_entity.values():
+                    cited = sorted(
+                        cited,
+                        key=lambda r: (
+                            -max(r.created_revision, r.updated_revision),
+                            r.id,
+                        ),
+                    )[:3]
+                    words = tuple(
+                        dict.fromkeys(
+                            signal
+                            for record in cited
+                            for signal in hits(
+                                texts[record.id], (*rule.signals, *capability.signals)
+                            )
                         )
                     )
-                )
-                fact = rule.fact or rule.id
-                if fact in SATISFIABLE and all(r.id in satisfied for r in cited):
-                    continue
-                status, needs, reason = judge(rule, tuple(cited), texts, quality)
-                stated = any(
-                    hits(fold(record.observation.state or ""), rule.signals)
-                    for record in cited
-                )
-                if status == "needs" and len(concepts(words)) < 2 and not stated:
-                    # One generic word is too little to ask for an extra observation;
-                    # a state the reading itself records (not prose) is enough.
-                    continue
-                # The same rule reached through two overlapping domains runs once.
-                signature = (rule.id, tuple(sorted(r.id for r in cited)))
-                if signature in seen:
-                    continue
-                seen.add(signature)
-                found.append(
-                    Grounding(
-                        match.domain,
-                        capability,
-                        rule,
-                        tuple(cited),
-                        words,
-                        len(pool) - len(by_surface[surface]),
-                        status,
-                        needs,
-                        reason,
+                    fact = rule.fact or rule.id
+                    if fact in SATISFIABLE and all(r.id in satisfied for r in cited):
+                        continue
+                    status, needs, reason = judge(rule, tuple(cited), texts, quality)
+                    stated = any(
+                        hits(fold(record.observation.state or ""), rule.signals)
+                        for record in cited
                     )
-                )
+                    if status == "needs" and len(concepts(words)) < 2 and not stated:
+                        # One generic word is too little to ask for an extra observation;
+                        # a state the reading itself records (not prose) is enough.
+                        continue
+                    # The same rule reached through two overlapping domains runs once.
+                    signature = (rule.id, tuple(sorted(r.id for r in cited)))
+                    if signature in seen:
+                        continue
+                    seen.add(signature)
+                    found.append(
+                        Grounding(
+                            match.domain,
+                            capability,
+                            rule,
+                            tuple(cited),
+                            words,
+                            len(pool) - len(by_surface[surface]),
+                            status,
+                            needs,
+                            reason,
+                        )
+                    )
     return tuple(found)
 
 

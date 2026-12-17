@@ -193,6 +193,11 @@ def _family(area: Area) -> tuple[str, str]:
 
 def is_basic(candidate: InvestigationCandidate, surface: Surface | None = None) -> bool:
     """A direct catalog recipe that only reads or presents data."""
+    if candidate.source == "domain" and candidate.pattern_ids[:1] in {
+        ("UNIV-003",),
+        ("UNIV-004",),
+    }:
+        return True
     if candidate.source != "catalog" or candidate.rule_id:
         return False
     operations = tuple(candidate.operation_scope) or (
@@ -478,6 +483,8 @@ def valuate(candidate: InvestigationCandidate, context: RankingContext) -> Valua
     }
     value = sum(WEIGHTS[key] * factors[key] for key in WEIGHTS)
     priority = 100.0 * value * EFFORT_MULTIPLIER[candidate.effort]
+    if candidate.source == "domain" and is_basic(candidate):
+        priority *= 0.55
     surface = context.surface_of(candidate) if context.surface_of else None
     return Valuation(
         round(priority, 4),

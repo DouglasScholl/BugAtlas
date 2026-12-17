@@ -2207,7 +2207,7 @@ def register_exploration_tools(
                         if item.id == investigation_id
                     )
                 if existing is None:
-                    source_ids = candidate.observation_ids
+                    source_ids = candidate.requirement_ids or candidate.observation_ids
                     source_ref = (
                         "stated_requirement:" + ",".join(source_ids)
                         if candidate.oracle_provenance == "stated_requirement"
@@ -2223,10 +2223,7 @@ def register_exploration_tools(
                             source=HypothesisSource(
                                 kind="generated",
                                 hypothesis_id=candidate.id,
-                                knowledge_ids=(
-                                    *candidate.pattern_ids,
-                                    *candidate.heuristic_guidance,
-                                )[:12],
+                                knowledge_ids=candidate.knowledge_ids,
                                 catalog_fingerprint=latest.session.catalog_fingerprint,
                             ),
                             oracle=candidate.oracle,

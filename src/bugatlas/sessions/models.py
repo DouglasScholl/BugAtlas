@@ -142,7 +142,13 @@ CounterValue = Annotated[int, Field(strict=True, ge=0, le=100_000)]
 PageLimit = Annotated[int, Field(strict=True, ge=1, le=20)]
 PageOffset = Annotated[int, Field(strict=True, ge=0, le=500)]
 Notes = Annotated[tuple[Text, ...], Field(max_length=8)]
+# Relation keys are distinct from traditional catalog IDs. Keep the latter
+# strict, including single pattern_id fields, and preserve both endpoint types.
+RelationID = Annotated[
+    str, StringConstraints(pattern=r"^relation(:[a-z][a-z0-9_]*){4}$", max_length=512)
+]
 KnowledgeIDs = Annotated[tuple[KnowledgeID, ...], Field(max_length=12)]
+SourceIDs = Annotated[tuple[KnowledgeID | RelationID, ...], Field(max_length=12)]
 Keys = Annotated[tuple[Key, ...], Field(max_length=16)]
 SessionStatus = Literal[
     "created", "active", "paused", "blocked", "completed", "cancelled"
@@ -669,7 +675,7 @@ class HypothesisSource(Record):
     kind: Literal["manual", "pattern", "generated"] = "manual"
     hypothesis_id: HypothesisID | None = None
     pattern_id: KnowledgeID | None = None
-    knowledge_ids: KnowledgeIDs = ()
+    knowledge_ids: SourceIDs = ()
     catalog_fingerprint: Fingerprint | None = None
     # What the investigation verifies (see investigation_memory.fact_key). Absent on
     # records saved before it existed; those keep matching by candidate ID only.
@@ -1162,7 +1168,7 @@ class Recommendation(Record):
     opportunity_id: OpportunityID | None = None
     investigation_id: InvestigationID | None = None
     hypothesis_id: HypothesisID | None = None
-    knowledge_ids: KnowledgeIDs = ()
+    knowledge_ids: SourceIDs = ()
     cost: Cost = "unknown"
     estimated_interactions: Annotated[int, Field(ge=1, le=12)] | None = None
     impact: RiskLevel | None = None

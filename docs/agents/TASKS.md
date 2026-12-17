@@ -64,6 +64,7 @@ Allocate sequential IDs such as `TASK-001` in coordination with task owners. Use
 | [TASK-062](#task-062--progressive-discovery) | S4 server and measurements | High | `DONE` | Codex | `feat/s4-progressive` | 2026-12-14 |
 | [TASK-063](#task-063--routine-adapter) | S4 adapter and rollback | High | `REVIEW` | Codex | `feat/s4-adapter` | 2026-12-14 |
 | [TASK-057](#task-057--routine-start-recovery) | Routine start recovery | High | `REVIEW` | Codex | PR #64 | 2026-12-14 |
+| [TASK-073](#task-073--exploration-recovery) | Exploration recovery | High | `REVIEW` | Codex | `fix/073-exploration-recovery` | 2026-12-17 |
 
 ## TASK-001 — Repository bootstrap
 
@@ -984,3 +985,20 @@ Not claimed: practical efficacy (needs a real routine-3 pilot), R6 approval, R7.
 ## TASK-072 — Transversal intelligence and economic recognition
 
 2026-12-16 · Claude · `claude/eager-wozniak-rbxjnn` · `DONE` (integrated by PR #85 at `a44df0bddb84456e932408b8e1a7eb9edea3d122`; reviewed head `185bd37141e9e077a54b60868ad5bb31e85afc8c`; independent Codex review of the final head without findings after eight P2 fixes; full suite 895 + 52 knowledge integration = 947 collected). Base `3307d5c`. Nine transversal mechanism rules in `universal.yaml` with `refs` and a `settled` trait, cross-target relation candidates, opening-context note in `start_exploration` `notes`, STDIO journey harness with dev and reserved sets (base vs head). The five tools and their schemas are unchanged. Evidence: [evaluation](../../evaluation/transversal-intelligence/README.md), [ADR 0049](../decisions/0049-transversal-mechanisms-and-economic-context.md). Real environments and pilots were not used. Not claimed: practical efficacy, R6 approval, R7.
+
+## TASK-073 — Exploration recovery
+
+- Description — Recover registration and relevance across the routine exploration journey after TASK-072. Keep private fixtures external.
+- Priority — High
+- Status — `REVIEW`
+- Owner — Codex
+- Branch and worktree — `fix/073-exploration-recovery`, BugAtlas
+- Updated — 2026-12-17
+- Related files and validation — [ADR 0050](../decisions/0050-exploration-recovery.md), [checkpoint](CHECKPOINTS.md#task-073--exploration-recovery), [evaluation](../../evaluation/recovery/README.md)
+
+### Acceptance criteria
+
+- [x] Preserve relation sources through registration and replay in the mixed batch fixture.
+- [x] Isolate expectations and prioritize grounded mechanisms under equivalent wording.
+- [x] Audit catalog routes and reject unmatched pilot arms.
+- [ ] Independent review and practical acceptance with matched agents.

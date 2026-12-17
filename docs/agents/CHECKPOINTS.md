@@ -760,3 +760,11 @@ use temporary installation fixtures. Exact head checks belong in the PR.
 
 - Base `1099e5d`; branch `claude/eloquent-lovelace-3gwajl`. Stage 1: contract, evidence quality, memory, domains, planner. Stage 2: evaluation, tests, docs. Resume from Git; before/after JSON in `evaluation/exploratory-intelligence/`.
 - Integration — `PENDING`. No merge, no approval recorded.
+
+## TASK-073 — Exploration recovery
+
+- Base `a44df0b`, branch `fix/073-exploration-recovery`. Commits `8246a32` and `6f9b09a` cover the contract and planner. See [evaluation](../../evaluation/recovery/README.md).
+- Linux Python 3.12. Unit and end-to-end block passed 492 tests after clarifying the audit fixture. Integration block passed 457 tests with one reference budget violation. Shortened both reference copies and reran the failing test successfully. Seven additional relevance tests passed. Validation used separate runs.
+- A synthetic STDIO replay preserved the revision and returned replayed=true. Conversion tests cover 68 relation declarations. End-to-end coverage samples representative relations. No authenticated pilot or rollout.
+- PR #87 review follow-up from `0b09f13` — reproduced one stale rejection after a corrected observation ID. Matched stable cases and valid readings separately from payload idempotency. The new STDIO control failed before the fix and passed afterward, including changed title, summary, combined corrections and independent controls. A split retry cannot consume a sibling on receipt replay after restart.
+- Local verification — 29 focused integration tests across recovery, post-diagnosis, routine skills, STDIO and context budget passed. Five additional review, restart and repetition tests passed. Legacy digest smoke check, Ruff, mypy, skill validation, resource synchronization and template validation passed. Awaiting review on the updated branch.

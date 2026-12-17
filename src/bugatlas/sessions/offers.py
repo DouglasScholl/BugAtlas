@@ -127,6 +127,57 @@ class OfferStore:
                 "storage_error", "Check the offer cache integrity."
             ) from error
 
+    def reconcile(
+        self,
+        session_id: str,
+        keys: tuple[tuple[str, ...], ...],
+        *,
+        committed_revision: int | None = None,
+    ) -> None:
+        """Match one pending item per result, most specific key first.
+
+        Store only digests. A receipt can reconcile once even after a restart.
+        """
+        with self._transaction(write=True) as db:
+            db.execute(
+                "CREATE TABLE IF NOT EXISTS unresolved_results (session_id TEXT, item TEXT, PRIMARY KEY(session_id, item))"
+            )
+            if committed_revision is not None:
+                db.execute(
+                    "CREATE TABLE IF NOT EXISTS reconciled_batches (session_id TEXT, revision INTEGER, PRIMARY KEY(session_id, revision))"
+                )
+                if not db.execute(
+                    "INSERT OR IGNORE INTO reconciled_batches VALUES (?, ?)",
+                    (session_id, committed_revision),
+                ).rowcount:
+                    return
+            for alternatives in keys:
+                for digest in alternatives:
+                    if db.execute(
+                        "DELETE FROM unresolved_results WHERE session_id=? AND item=?",
+                        (session_id, digest),
+                    ).rowcount:
+                        break
+            if committed_revision is None:
+                # Delay inserts so a sibling cannot consume a newly created key.
+                db.executemany(
+                    "INSERT OR IGNORE INTO unresolved_results VALUES (?, ?)",
+                    ((session_id, alternatives[0]) for alternatives in keys),
+                )
+
+    def pending_count(self, session_id: str) -> int:
+        with self._transaction() as db:
+            if not db.execute(
+                "SELECT 1 FROM sqlite_master WHERE type='table' AND name='unresolved_results'"
+            ).fetchone():
+                return 0
+            return int(
+                db.execute(
+                    "SELECT COUNT(*) FROM unresolved_results WHERE session_id=?",
+                    (session_id,),
+                ).fetchone()[0]
+            )
+
     def offer(
         self,
         session_id: str,

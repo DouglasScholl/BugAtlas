@@ -28,7 +28,12 @@ from .adaptive_planning import _adapt_candidate
 from .context import slug
 from .diagnostics import rejection_class, routine_diagnostic, tool_error_message
 from .domain_classification import classify_evidence, opening_note
-from .domain_intelligence import DECLARED_PREFIX, resolve_domain
+from .domain_intelligence import (
+    DECLARED_PREFIX,
+    authorized_text,
+    resolve_domain,
+    veto_terms,
+)
 from .domain_intelligence import brief as domain_brief
 from .exploration_workflow import (
     WRITE,
@@ -65,6 +70,7 @@ from .routine_contract import (
     Observation,
     ObservationItem,
     Observations,
+    Outcome,
     Outcomes,
     Plan,
     PlanTerm,
@@ -149,6 +155,46 @@ _SOURCE = {
 def _digest(value: object) -> str:
     payload = json.dumps(value, sort_keys=True, ensure_ascii=False, default=str)
     return hashlib.sha256(payload.encode()).hexdigest()
+
+
+def _result_keys(
+    session_id: str, item: Outcome, *, invalid_reading: bool = False
+) -> tuple[str, ...]:
+    """Ordered reconciliation keys, independent of write idempotency.
+
+    Valid readings distinguish repeated checks on different entities. A rejected
+    reading cannot anchor an investigation, so allow a corrected reading to
+    resolve its case key. Retain the old digest for exact pre-upgrade retries.
+    """
+    discovery = item.discovery
+    legacy = _digest(
+        (
+            session_id,
+            (discovery.title, sorted(discovery.observation_ids))
+            if discovery
+            else item.candidate,
+            item.outcome,
+            item.summary,
+        )
+    )
+    if not discovery:
+        return (_digest((session_id, "offer", item.candidate, item.variations)), legacy)
+    case = _digest(
+        (
+            session_id,
+            "discovery",
+            discovery.target,
+            discovery.component,
+            discovery.operation,
+            discovery.condition,
+            discovery.expected,
+            discovery.expected_source,
+            item.variations,
+        )
+    )
+    if invalid_reading:
+        return (case, legacy)
+    return (_digest((case, sorted(discovery.observation_ids))), case, legacy)
 
 
 def request_key(tool: str, session_id: str, payload: object) -> str:
@@ -980,6 +1026,40 @@ def _area(
     return f"{surface.target}:{area}" if multi else area
 
 
+def in_scope_guidance(text: str | None, scope: SessionScope) -> bool:
+    """Check generated advice against vetoes, including hashed target names."""
+    if not text:
+        return True
+    denied = veto_terms(scope.excluded_operations)
+    if denied and authorized_text(text, denied, None) != text:
+        return False
+    if not scope.excluded_targets and not scope.excluded_conditions:
+        return True
+    tokens = re.findall(r"[^\W_]+", text.casefold())
+    for i in range(len(tokens)):
+        for size in range(1, min(6, len(tokens) - i) + 1):
+            phrase = "_".join(tokens[i : i + size])
+            for form in (phrase, phrase.removesuffix("s")):
+                if form and (
+                    canonical_target_id(form) in scope.excluded_targets
+                    or form in scope.excluded_conditions
+                ):
+                    return False
+    return True
+
+
+def scoped_brief(context: dict[str, Any], scope: SessionScope) -> dict[str, Any]:
+    result: dict[str, Any] = {}
+    for name, value in context.items():
+        if isinstance(value, list):
+            value = [s for s in value if in_scope_guidance(s, scope)]
+        elif not in_scope_guidance(value, scope):
+            continue
+        if value:
+            result[name] = value
+    return result
+
+
 def brief(
     candidate: InvestigationCandidate, surface: Surface | None, multi: bool
 ) -> Brief:
@@ -1005,7 +1085,9 @@ def oracle_source(candidate: InvestigationCandidate) -> str | None:
         candidate.oracle_provenance == "stated_requirement"
         and candidate.observation_ids
     ):
-        return "stated_requirement:" + ",".join(candidate.observation_ids)
+        return "stated_requirement:" + ",".join(
+            candidate.requirement_ids or candidate.observation_ids
+        )
     return None
 
 
@@ -1109,7 +1191,7 @@ def spec_from_offer(
         source=HypothesisSource(
             kind="generated",
             hypothesis_id=candidate.id,
-            knowledge_ids=(*candidate.pattern_ids, *candidate.heuristic_guidance)[:12],
+            knowledge_ids=candidate.knowledge_ids,
             catalog_fingerprint=catalog_fingerprint,
             fact_key=candidate.fact_key,
         ),
@@ -1204,9 +1286,21 @@ def register_routine_tools(
             if earlier.observations
             else None
         )
+        current = scoped_brief(
+            domain_brief(matches, unknown, snapshot.observations), snapshot.scope
+        )
         if before == {(m.domain.id, m.confidence) for m in matches}:
-            return None
-        return domain_brief(matches, unknown, snapshot.observations)
+            prior = scoped_brief(
+                domain_brief(matches, unknown, earlier.observations), snapshot.scope
+            )
+            if prior == current:
+                return None
+            for name in ("unknown", "discover"):
+                if name in current:
+                    current[name] = [
+                        q for q in current[name] if q not in prior.get(name, ())
+                    ]
+        return current or None
 
     @contextmanager
     def configured(
@@ -1282,10 +1376,28 @@ def register_routine_tools(
             ).interactions.remaining,
         )
         bundle = planned.bundle
+        scope = bundle.session.scope
+        omitted = len(anchored)
+        if scope.excluded_targets or scope.excluded_conditions:
+            target_scope = scope.model_copy(update={"excluded_operations": ()})
+            anchored = [
+                (c, surface)
+                for c, surface in anchored
+                if all(
+                    in_scope_guidance(line, target_scope)
+                    for line in (
+                        c.objective,
+                        c.oracle,
+                        *c.procedure,
+                        *(case.comparison for case in c.variations.cases),
+                    )
+                )
+            ]
         deferred = {
             key: value
             for key, value in (
                 ("unanchored", unanchored),
+                ("outside_guidance_scope", omitted - len(anchored)),
                 ("more", max(0, len(anchored) - limit)),
                 (
                     "basic_checks",
@@ -1391,14 +1503,15 @@ def register_routine_tools(
 
     def offer(
         session_id: str,
-        revision: int,
+        bundle: SessionExport,
         pairs: list[tuple[InvestigationCandidate, Surface]],
     ) -> None:
         store = offer_store()
         for candidate, surface in pairs:
-            store.offer(
-                session_id, candidate.id, revision, offer_document(candidate, surface)
-            )
+            document = offer_document(candidate, surface)
+            # The server must be able to register every offer before exposing it.
+            spec_from_offer(document, bundle.session.catalog_fingerprint, None)
+            store.offer(session_id, candidate.id, bundle.session.revision, document)
 
     def write_observations(
         sessions: SessionService,
@@ -1588,7 +1701,7 @@ def register_routine_tools(
                             known,
                         )
                     )
-                    if heard:
+                    if heard and in_scope_guidance(heard, scope):
                         notes.append(heard)
         return start(
             objective,
@@ -1880,7 +1993,7 @@ def register_routine_tools(
                         else "No current anchored candidate has this ID; request a fresh shortlist.",
                         field="detail",
                     )
-                offer(session_id, bundle.session.revision, picked)
+                offer(session_id, bundle, picked)
                 multi = len(bundle.session.scope.targets) > 1
                 shown_context = (
                     domain_context(session_id, sessions)
@@ -1922,6 +2035,7 @@ def register_routine_tools(
                             field=f"outcomes.{index}.candidate",
                         )
                     offers[index] = found.document
+            missing_readings: set[int] = set()
             payload = [item.model_dump(mode="json") for item in outcomes]
             key = write_key(
                 request_id or request_key("record_outcomes", session_id, payload)
@@ -1933,6 +2047,14 @@ def register_routine_tools(
                 now: datetime,
                 next_revision: int,
             ) -> RoutineChange:
+                # Atomic rejection also affects items after the first error.
+                saved_ids = {record.id for record in bundle.observations}
+                missing_readings.update(
+                    i
+                    for i, item in enumerate(outcomes)
+                    if item.discovery
+                    and not saved_ids.issuperset(item.discovery.observation_ids)
+                )
                 owners = _bound_labels(bundle)
                 reports: list[InvestigationOutcome] = []
                 registered: list[tuple[str, str | None]] = []
@@ -1950,11 +2072,20 @@ def register_routine_tools(
                     )
                     spec: InvestigationSpec | None = None
                     if index in offers:
-                        spec = spec_from_offer(
-                            offers[index],
-                            bundle.session.catalog_fingerprint,
-                            item.oracle_source,
-                        )
+                        try:
+                            spec = spec_from_offer(
+                                offers[index],
+                                bundle.session.catalog_fingerprint,
+                                item.oracle_source,
+                            )
+                        except SessionError:
+                            raise
+                        except (ValueError, IndexError) as error:
+                            raise SessionError(
+                                "invalid_offer",
+                                f"Cannot register {item.candidate}. No outcomes saved. Retry independent items separately.",
+                                field=f"{field}.candidate",
+                            ) from error
                         candidate = InvestigationCandidate.model_validate(
                             offers[index]["candidate"]
                         )
@@ -2131,10 +2262,38 @@ def register_routine_tools(
                     registered=tuple(registered),
                 )
 
-            receipt, replayed = sessions.routine_write(
-                session_id, key, payload, revision, "outcomes_recorded", apply
-            )
+            try:
+                receipt, replayed = sessions.routine_write(
+                    session_id, key, payload, revision, "outcomes_recorded", apply
+                )
+            except (SessionError, ValidationError) as failure:
+                # No session write committed. Keep a separate warning for the
+                # whole atomic batch until each independent item is retried.
+                try:
+                    field = failure.field if isinstance(failure, SessionError) else None
+                    keys = tuple(
+                        _result_keys(
+                            session_id,
+                            item,
+                            invalid_reading=(
+                                index in missing_readings
+                                or (field or "").startswith(
+                                    f"outcomes.{index}.discovery.observation_ids"
+                                )
+                            ),
+                        )
+                        for index, item in enumerate(outcomes)
+                    )
+                    offer_store().reconcile(session_id, keys)
+                except SessionError:
+                    LOG.warning("Could not retain rejected batch diagnostics")
+                raise
             with after_commit(receipt.revision):
+                offer_store().reconcile(
+                    session_id,
+                    tuple(_result_keys(session_id, item) for item in outcomes),
+                    committed_revision=receipt.revision,
+                )
                 bundle = sessions.snapshot(session_id)
                 owners = _bound_labels(bundle)
                 by_id = {item.id: item for item in bundle.investigations}
@@ -2230,7 +2389,7 @@ def register_routine_tools(
                         )
                     )
                 if new_offers:
-                    offer(session_id, bundle.session.revision, new_offers)
+                    offer(session_id, bundle, new_offers)
                 budget = budget_for(bundle, sessions.clock())
                 declared = bundle.session.budget.investigations
                 return RecordResult(
@@ -2388,7 +2547,14 @@ def finish_report(
         offered_not_executed=len(offered - executed_ids),
         areas_untouched=tuple(shorten(gap, 100) for gap in lifecycle.known_gaps[:10]),
     )
-    totals = (len(active), len(blocked), len(suspected), len(lifecycle.known_gaps))
+    unresolved = store.pending_count(header.id)
+    totals = (
+        len(active),
+        len(blocked),
+        len(suspected),
+        len(lifecycle.known_gaps),
+        unresolved,
+    )
     status = (
         "active_work_pending"
         if header.status not in TERMINAL
@@ -2419,14 +2585,20 @@ def finish_report(
             "observations": len(bundle.observations),
             "relations": len(bundle.relationships),
             "offered": len(offered),
-            "offers_investigated": len(executed_ids & offered)
-            + sum(
+            **({"unresolved_results": unresolved} if unresolved else {}),
+            "offers_investigated": len(executed_ids & offered),
+            "independent_discoveries": sum(
                 1 for item in bundle.investigations if item.spec.spontaneous_discovery
             ),
         },
         authorization_digest=manifest.digest if manifest else None,
         report=(
-            f"Totals: {len(active)} active, {len(blocked)} blocked, {len(suspected)} suspected, "
+            (
+                f"{unresolved} rejected outcome(s) not reconciled. Totals only include saved work. "
+                if unresolved
+                else ""
+            )
+            + f"Totals: {len(active)} active, {len(blocked)} blocked, {len(suspected)} suspected, "
             f"{len(lifecycle.known_gaps)} untouched areas, {len(bundle.findings)} findings. "
             "Evidence counts are label associations; artifacts are never opened. "
             + (

@@ -93,7 +93,7 @@ def test_audit_offer_has_no_import_variation_on_a_change_surface(domains):
     cited = (
         record(
             "OBS-1",
-            "Registro duplicado e rejeitado",
+            "Registro de auditoria duplicado e rejeitado",
             component="form",
             operation="create",
         ),
