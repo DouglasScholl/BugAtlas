@@ -70,6 +70,7 @@ from .routine_contract import (
     Observation,
     ObservationItem,
     Observations,
+    Outcome,
     Outcomes,
     Plan,
     PlanTerm,
@@ -154,6 +155,46 @@ _SOURCE = {
 def _digest(value: object) -> str:
     payload = json.dumps(value, sort_keys=True, ensure_ascii=False, default=str)
     return hashlib.sha256(payload.encode()).hexdigest()
+
+
+def _result_keys(
+    session_id: str, item: Outcome, *, invalid_reading: bool = False
+) -> tuple[str, ...]:
+    """Ordered reconciliation keys, independent of write idempotency.
+
+    Valid readings distinguish repeated checks on different entities. A rejected
+    reading cannot anchor an investigation, so allow a corrected reading to
+    resolve its case key. Retain the old digest for exact pre-upgrade retries.
+    """
+    discovery = item.discovery
+    legacy = _digest(
+        (
+            session_id,
+            (discovery.title, sorted(discovery.observation_ids))
+            if discovery
+            else item.candidate,
+            item.outcome,
+            item.summary,
+        )
+    )
+    if not discovery:
+        return (_digest((session_id, "offer", item.candidate, item.variations)), legacy)
+    case = _digest(
+        (
+            session_id,
+            "discovery",
+            discovery.target,
+            discovery.component,
+            discovery.operation,
+            discovery.condition,
+            discovery.expected,
+            discovery.expected_source,
+            item.variations,
+        )
+    )
+    if invalid_reading:
+        return (case, legacy)
+    return (_digest((case, sorted(discovery.observation_ids))), case, legacy)
 
 
 def request_key(tool: str, session_id: str, payload: object) -> str:
@@ -1994,6 +2035,7 @@ def register_routine_tools(
                             field=f"outcomes.{index}.candidate",
                         )
                     offers[index] = found.document
+            missing_readings: set[int] = set()
             payload = [item.model_dump(mode="json") for item in outcomes]
             key = write_key(
                 request_id or request_key("record_outcomes", session_id, payload)
@@ -2005,6 +2047,14 @@ def register_routine_tools(
                 now: datetime,
                 next_revision: int,
             ) -> RoutineChange:
+                # Atomic rejection also affects items after the first error.
+                saved_ids = {record.id for record in bundle.observations}
+                missing_readings.update(
+                    i
+                    for i, item in enumerate(outcomes)
+                    if item.discovery
+                    and not saved_ids.issuperset(item.discovery.observation_ids)
+                )
                 owners = _bound_labels(bundle)
                 reports: list[InvestigationOutcome] = []
                 registered: list[tuple[str, str | None]] = []
@@ -2212,36 +2262,38 @@ def register_routine_tools(
                     registered=tuple(registered),
                 )
 
-            fingerprints = tuple(
-                _digest(
-                    (
-                        session_id,
-                        (
-                            item.discovery.title,
-                            sorted(item.discovery.observation_ids),
-                        )
-                        if item.discovery
-                        else item.candidate,
-                        item.outcome,
-                        item.summary,
-                    )
-                )
-                for item in outcomes
-            )
             try:
                 receipt, replayed = sessions.routine_write(
                     session_id, key, payload, revision, "outcomes_recorded", apply
                 )
-            except (SessionError, ValidationError):
+            except (SessionError, ValidationError) as failure:
                 # No session write committed. Keep a separate warning for the
                 # whole atomic batch until each independent item is retried.
                 try:
-                    offer_store().reconcile(session_id, fingerprints, rejected=True)
+                    field = failure.field if isinstance(failure, SessionError) else None
+                    keys = tuple(
+                        _result_keys(
+                            session_id,
+                            item,
+                            invalid_reading=(
+                                index in missing_readings
+                                or (field or "").startswith(
+                                    f"outcomes.{index}.discovery.observation_ids"
+                                )
+                            ),
+                        )
+                        for index, item in enumerate(outcomes)
+                    )
+                    offer_store().reconcile(session_id, keys)
                 except SessionError:
                     LOG.warning("Could not retain rejected batch diagnostics")
                 raise
             with after_commit(receipt.revision):
-                offer_store().reconcile(session_id, fingerprints, rejected=False)
+                offer_store().reconcile(
+                    session_id,
+                    tuple(_result_keys(session_id, item) for item in outcomes),
+                    committed_revision=receipt.revision,
+                )
                 bundle = sessions.snapshot(session_id)
                 owners = _bound_labels(bundle)
                 by_id = {item.id: item for item in bundle.investigations}

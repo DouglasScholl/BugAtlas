@@ -383,8 +383,14 @@ A later passing retry of the same candidate does not resolve the suspicion.
     `independent_discoveries`. Neither establishes who originated the idea.
     A failed transactional outcome write can leave a digest in the offer cache.
     While pending, `unresolved_results` reports the count and a terminal session
-    has gaps. Check receipts before retrying with corrected evidence and the
-    same identity, outcome and summary. No result is replayed automatically.
+    has gaps. Check receipts before correcting rejected items. Keep the
+    candidate or discovery surface, expected behavior, expected source and
+    ordered `variations` stable. Use distinct case identifiers in `variations`
+    for different investigations, especially when their readings are invalid.
+    Valid observation sets distinguish separate readings. Missing or rejected
+    observation IDs can be replaced. Title, summary and evidence can change.
+    Each committed revision reconciles at most once, including after restart.
+    Older cache digests support exact retries only. No result is replayed automatically.
     Missing cache data and errors before the write path may leave no marker.
     Reconcile a separate ledger before finishing.
 

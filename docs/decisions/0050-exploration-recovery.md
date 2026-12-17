@@ -13,6 +13,10 @@ Keep the five routine tools. Canonicalize relation sources at the candidate boun
 
 Use compound signals, entity-specific memory and conditional limits. Treat a matched catalog mechanism without a direct recipe as an evidence question on an observed authorized pair. Preserve known exclusions and do not derive permissions from descriptive text. Maintain private historical mappings outside distributed resources.
 
+## Reconciliation after review
+
+PR #87 exposed a false pending result when corrected observations changed the digest. Use the investigation case and valid readings for matching. A missing or rejected reading falls back to the case. Prefer the specific match and reconcile each committed revision once in the same cache transaction. Keep request idempotency tied to the full payload. Different cases with identical expectations and no valid readings need distinct variation identifiers.
+
 ## Consequences
 
 Text recognition can miss paraphrases or admit unrelated phrases. Review both positive and negative cases. Losing the auxiliary cache can lose rejection warnings. Keep an independent ledger. Static reach, ranked relevance, successful recording and incremental confirmed discoveries require different evidence. See the [protocol](../../evaluation/recovery/README.md). The default profile and rollout gates stay unchanged.

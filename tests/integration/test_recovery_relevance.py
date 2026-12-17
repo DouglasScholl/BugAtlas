@@ -9,6 +9,7 @@ from bugatlas.domain_classification import classify_evidence
 from bugatlas.domain_intelligence import count_interval
 from bugatlas.hypothesis_planner import _domain_candidates
 from bugatlas.knowledge.catalog import load_catalog
+from bugatlas.sessions.offers import OfferStore
 from tests.integration.test_post_diagnosis_stdio import (
     START,
     discovery_batch,
@@ -308,3 +309,81 @@ def test_conditional_discovery_requires_matching_evidence_and_granted_pair(tmp_p
             assert "cited reading only" in str(detail["procedure"])
 
     asyncio.run(run())
+
+
+def test_corrected_result_identity_and_independent_pending_work(tmp_path):
+    async def run():
+        async with AsyncExitStack() as stack:
+            client = await connect(stack, tmp_path, "routine-3")
+            for change in (
+                "ids",
+                "title",
+                "summary",
+                "all",
+                "other_read",
+                "other_case",
+            ):
+                start = await client.call(
+                    "start_exploration", {**START, "request_id": f"repair-{change}"}
+                )
+                sid = start["session_id"]
+                listed = await saved_ids(
+                    client,
+                    sid,
+                    start["revision"],
+                    ["Page two stays after a filter", "Filter on page three"],
+                )
+                first, second = stored_ids(tmp_path, sid)
+                revision = listed["revision"]
+                bad_id = first[:-1] + ("0" if first[-1] != "0" else "1")
+                wrong = change in ("ids", "all", "other_case")
+                rejected = discovery_batch(
+                    sid,
+                    revision,
+                    [bad_id if wrong else first],
+                    "tag.png" if wrong else None,
+                )
+                error = await client.call("record_outcomes", rejected, error=True)
+                if wrong:
+                    assert error["error"] == "observation_not_found"
+                corrected = discovery_batch(
+                    sid,
+                    revision,
+                    [second if change == "other_read" else first],
+                    "tag.png",
+                )
+                item = corrected["outcomes"][0]
+                if change in ("title", "all"):
+                    item["discovery"]["title"] = "Updated title"
+                if change in ("summary", "all"):
+                    item["summary"] = "Page one was shown"
+                if change == "other_case":
+                    item["variations"] = ["A different filter"]
+                await client.call("record_outcomes", corrected)
+                replay = await client.call("record_outcomes", corrected)
+                assert replay["replayed"]
+                report = await client.call("finish_exploration", {"session_id": sid})
+                assert report["explored"]["independent_discoveries"] == 1
+                assert report["explored"].get("unresolved_results", 0) == int(
+                    change.startswith("other")
+                ), change
+
+    asyncio.run(run())
+
+
+def test_split_retry_and_replay_cannot_consume_a_sibling_after_restart(tmp_path):
+    path = tmp_path / "offers.db"
+    cache = OfferStore(path, routine3=True)
+    incomplete = ("case", "old-incomplete")
+    grounded = ("specific", "case", "old-specific")
+    cache.reconcile("session", (incomplete, grounded))
+    assert cache.pending_count("session") == 2
+    cache.reconcile("session", (grounded,), committed_revision=7)
+    assert cache.pending_count("session") == 1
+    restarted = OfferStore(path, routine3=True)
+    restarted.reconcile("session", (grounded,), committed_revision=7)
+    assert restarted.pending_count("session") == 1
+    restarted.reconcile(
+        "session", (("corrected", "case", "old"),), committed_revision=9
+    )
+    assert restarted.pending_count("session") == 0

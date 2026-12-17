@@ -128,23 +128,42 @@ class OfferStore:
             ) from error
 
     def reconcile(
-        self, session_id: str, fingerprints: tuple[str, ...], *, rejected: bool
+        self,
+        session_id: str,
+        keys: tuple[tuple[str, ...], ...],
+        *,
+        committed_revision: int | None = None,
     ) -> None:
-        """Track rejected items separately from immutable offers and session coverage.
+        """Match one pending item per result, most specific key first.
 
-        Only opaque item digests are recorded, never observations or finding text.
-        A successful retry can be a smaller batch with corrected evidence.
+        Store only digests. A receipt can reconcile once even after a restart.
         """
         with self._transaction(write=True) as db:
             db.execute(
                 "CREATE TABLE IF NOT EXISTS unresolved_results (session_id TEXT, item TEXT, PRIMARY KEY(session_id, item))"
             )
-            sql = (
-                "INSERT OR IGNORE INTO unresolved_results VALUES (?, ?)"
-                if rejected
-                else "DELETE FROM unresolved_results WHERE session_id=? AND item=?"
-            )
-            db.executemany(sql, ((session_id, digest) for digest in fingerprints))
+            if committed_revision is not None:
+                db.execute(
+                    "CREATE TABLE IF NOT EXISTS reconciled_batches (session_id TEXT, revision INTEGER, PRIMARY KEY(session_id, revision))"
+                )
+                if not db.execute(
+                    "INSERT OR IGNORE INTO reconciled_batches VALUES (?, ?)",
+                    (session_id, committed_revision),
+                ).rowcount:
+                    return
+            for alternatives in keys:
+                for digest in alternatives:
+                    if db.execute(
+                        "DELETE FROM unresolved_results WHERE session_id=? AND item=?",
+                        (session_id, digest),
+                    ).rowcount:
+                        break
+            if committed_revision is None:
+                # Delay inserts so a sibling cannot consume a newly created key.
+                db.executemany(
+                    "INSERT OR IGNORE INTO unresolved_results VALUES (?, ?)",
+                    ((session_id, alternatives[0]) for alternatives in keys),
+                )
 
     def pending_count(self, session_id: str) -> int:
         with self._transaction() as db:

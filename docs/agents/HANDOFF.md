@@ -881,3 +881,5 @@ head and merge after integration. No default or release change.
 ## TASK-073 — Exploration recovery
 
 Codex hands off `fix/073-exploration-recovery` from `a44df0b` for independent review. See [checkpoint](CHECKPOINTS.md#task-073--exploration-recovery) and [ADR 0050](../decisions/0050-exploration-recovery.md). Review linked evidence authorization, expectation binding, cache reconciliation and false positives on unseen wordings. Run the [matched pilot](../../evaluation/recovery/README.md) with approved access and isolated agents. Preserve the prior default and rollout gates. Pending integration by the supervisor.
+
+PR #87 follow-up — Verify corrected observation IDs, titles and summaries, isolated sibling results and replay after restart. See the TASK-073 checkpoint. Existing opaque digests can only match exact legacy identities.
