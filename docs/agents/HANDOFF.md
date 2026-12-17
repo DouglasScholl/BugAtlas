@@ -887,3 +887,5 @@ PR #87 follow-up — Verify corrected observation IDs, titles and summaries, iso
 ## TASK-074 — Where to investigate
 
 Claude hands off `claude/gallant-bohr-9dvrgy` from `a136e3f` for independent review. See [checkpoint](CHECKPOINTS.md#task-074--where-to-investigate), [ADR 0051](../decisions/0051-area-choice-before-the-plan.md) and [evaluation](../../evaluation/area-planning/README.md). Review the survey's lexical cues against unseen wordings (one reserved synonym case is a known miss), the memory isolation and consent path, and the equivalence rule (agreement facts only, never counts). Next action: preflight the capability on the operator's server without product access, then run a tool-assisted pilot with the neutral prompt and score it with `evaluation/area-planning/pilot-evaluation.md`. Pending integration by the supervisor.
+
+Integrated: PR #88 merged at `fcc7c1b` (head `8b42abd`, Codex review without findings). Next action unchanged: preflight on the operator's server with `--area-survey`, then the tool-assisted pilot.
