@@ -135,7 +135,7 @@ def register_area_survey(
         intent: AreaKey | None = None,
         limit: Annotated[int, Field(ge=1, le=5)] = 3,
     ) -> SurveyResult:
-        """Before start_exploration, or with session_id to re-focus: rank known areas by functional value. Read-only: saves and grants nothing. allowed: operator's operations per area; exclude: vetoed operations; focus: the only area to compare; intent: your prior choice; budget: investigations."""
+        """Before start_exploration, or with session_id to re-focus: rank known areas by functional value; advisory, any authorized area may be chosen. Read-only: saves and grants nothing. allowed: operator's operations per area; exclude: vetoed operations; focus: the only area to compare; intent: your prior choice; budget: investigations."""
         with configured(SURVEY_TOOL, session_id) as sessions:
             ids = [a.id for a in areas]
             if len(set(ids)) != len(ids):

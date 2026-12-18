@@ -1,6 +1,6 @@
 # Routine quick reference
 
-Use returned IDs in place of examples. Check the selected profile and contract before writes. Keep labels short. Omit URLs, secrets, paths and control characters.
+Use returned IDs in place of examples. Check the profile and contract before writes. Keep labels short; omit URLs, secrets, paths and control characters.
 
 ## Start on routine-3 only
 
@@ -62,7 +62,7 @@ Keep every permission and prohibition in one `scope.statement` line. Replace lin
 
 - Start at offset zero and follow `next` until absent, checking the digest. Each item sets path `p` to `v`, appending string and list pieces. Only the complete document verifies the digest.
 - On v3, add `focus` (target label or ID) to page one target with the global limits. Check `target_id` and `full_digest` against the saved session; never infer permissions elsewhere from it.
-- A plain string is a note of unknown provenance. With several targets each observation names its `target`.
+- `limit: 0` saves and offers nothing. A plain string is a note of unknown provenance. With several targets each observation names its `target`.
 - `inferred` needs `confidence`; `absent: true` records something looked for and not found.
 - Relation `kind` takes any wording (unknown becomes `related`). `between` takes keys from this or earlier batches or OBS- IDs; an unresolvable one is listed in `saved.skipped`, the rest is saved.
 - After a save, `context` may list active domains, `seen` capabilities (facts) and `unknown`/`discover` questions. Questions are not requirements.
@@ -96,7 +96,7 @@ Keep every permission and prohibition in one `scope.statement` line. Replace lin
 {"session_id": "SES-00000000000000000000000000000000", "summary": "Filter and totals explored; edit blocked"}
 ```
 
-Status is `completed`, `completed_with_gaps` or `active_work_pending`. `acknowledge_active: true` completes anyway and keeps active work listed as a gap.
+Status is `completed`, `completed_with_gaps` or `active_work_pending`. Unexecuted offers alone are not a gap. `acknowledge_active: true` completes anyway and keeps active work listed as a gap.
 
 ## Fallback text
 
@@ -111,4 +111,4 @@ Errors have a class (`authorization`, `integrity`, `mechanical`), a `fix` and `v
 
 ### Reconciliation
 
-Before offers, log the intended test and origin privately: A (agent) or B (documentation) for prior ideas, C (Atlas) or D (Atlas with documentation) only for new choices. Separate requirements from observations with the same entity and attribute. For a discovery cite every step, the primary action first; give them the same `entity` or observed relations, label each view and include `variations`. Decline offers with `exclude`, never by recording them. Check receipts before closing. Retry lost responses identically and rejected items separately. Keep the surface, expectation, source and distinct case IDs in `variations` stable. Report `explored.unresolved_results` as gaps.
+Note each test's origin for the operator: yours, suggested, complemented, adapted or unknown ([own tests](own-tests.md)). Separate requirements from observations with the same entity and attribute. For a discovery cite every step, the primary action first; give them the same `entity` or observed relations, label each view and include `variations`. A skipped offer needs no record; never record one you did not run. Check receipts before closing. Retry lost responses identically and rejected items separately. Keep the surface, expectation, source and distinct case IDs in `variations` stable. Report `explored.unresolved_results` as gaps.

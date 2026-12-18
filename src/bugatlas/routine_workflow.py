@@ -1482,7 +1482,7 @@ def register_routine_tools(
                 bundle, coverage_for(bundle), budget_for(bundle, sessions.clock())
             )
             stop = (
-                "No anchored candidate. Record observations with target, component and operation on allowed pairs"
+                "No anchored suggestion. Your own in-scope tests remain valid; observations with target, component and operation may anchor suggestions"
                 + (
                     f" ({lifecycle.termination_reason})."
                     if lifecycle.termination_reason
@@ -1637,11 +1637,19 @@ def register_routine_tools(
         receipt, replayed = sessions.routine_write(
             session_id, key, payload, revision, "observations_recorded", apply
         )
-        ids = {
-            name: value
-            for name, value in observation_ids(session_id, drafts).items()
-            if not name.isdigit()
-        }
+        positions = observation_ids(session_id, drafts)
+        ids = {name: value for name, value in positions.items() if not name.isdigit()}
+        # An unkeyed executed interaction can anchor the agent's own discovery: list its
+        # ID by position (after the keys) so it is never lost. Notes stay unlisted.
+        ids.update(
+            (name, positions[name])
+            for name, draft in zip(positions, drafts, strict=True)
+            if name.isdigit()
+            and draft.component
+            and draft.operation
+            and draft.provenance == "observed"
+            and draft.capability_status in {None, "observed"}
+        )
         new = counts.get("new", 0)
         return (
             Saved(
@@ -1909,7 +1917,7 @@ def register_routine_tools(
                             detected,
                         ),
                         notes=notes[:6],
-                        next="Send one observation to explore_next."
+                        next="Explore in scope; explore_next offers optional suggestions."
                         if flat
                         else "Observe the authorized targets, then send observations to explore_next for candidates.",
                     ),
@@ -1933,7 +1941,7 @@ def register_routine_tools(
         request_id: RequestKey | None = None,
         scope_offset: Annotated[int, Field(ge=0)] | None = None,
     ) -> ExploreResult:
-        """Add observations; get a ranked shortlist. Registers nothing.
+        """Save observations; optional suggestions (limit 0: none). Registers nothing.
 
         detail: one candidate's procedure and oracle_source (alone). "blocked": top surfaceless candidate, read-only; exclude skips read ones.
         scope_offset alone pages the saved scope.
@@ -1991,8 +1999,8 @@ def register_routine_tools(
                         field="scope_offset",
                     )
                 return ExploreResult(revision=held.revision, scope_view=shown)
-            if not 1 <= limit <= 5:
-                raise SessionError("invalid_limit", "limit is 1 to 5.", field="limit")
+            if not 0 <= limit <= 5:
+                raise SessionError("invalid_limit", "limit is 0 to 5.", field="limit")
             if len(exclude) > 30:
                 raise SessionError(
                     "invalid_limit", "exclude holds at most 30 IDs.", field="exclude"
@@ -2024,6 +2032,19 @@ def register_routine_tools(
                     current_revision=current,
                     state_changed=False,
                 )
+            if limit == 0 and detail is None:
+                # Save only: the agent follows its own line; nothing is offered.
+                with after_commit(current) if saved is not None else nullcontext():
+                    kept = sessions.snapshot(session_id)
+                    return ExploreResult(
+                        revision=kept.session.revision,
+                        replayed=replayed,
+                        saved=saved,
+                        budget=budget_view(kept, sessions.clock()),
+                        context=domain_context(session_id, sessions)
+                        if saved is not None and not replayed and flat
+                        else None,
+                    )
             with after_commit(current) if saved is not None else nullcontext():
                 picked, deferred, bundle, stop = shortlist(
                     sessions,
@@ -2082,7 +2103,7 @@ def register_routine_tools(
         revision: Revision | None = None,
         request_id: RequestKey | None = None,
     ) -> RecordResult:
-        """Record executed work atomically. Candidates are registered and closed here; discoveries cite saved observations."""
+        """Record executed work only, atomically. Offered candidate, or your own test as discovery citing saved observations."""
         with configured("record_outcomes", session_id) as sessions:
             sessions.show(session_id)
             offers: dict[int, dict[str, Any]] = {}
@@ -2470,7 +2491,7 @@ def register_routine_tools(
         revision: Revision | None = None,
         acknowledge_active: bool = False,
     ) -> FinishResult:
-        """Complete the session and report gaps. Planned or in-progress work blocks completion unless acknowledge_active is true; it then stays open and is reported as a gap, not closed."""
+        """Complete the session; report gaps. Unexecuted offers are optional, not gaps. Planned or in-progress work blocks completion unless acknowledge_active; it stays open as a gap."""
         with configured("finish_exploration") as sessions:
             for _ in range(3):
                 bundle = sessions.validate(session_id)
@@ -2525,7 +2546,7 @@ def register_routine_tools(
         acknowledge_active: bool = False,
         memory: MemoryKey | None = None,
     ) -> FinishWithMemory:
-        """Complete the session and report gaps. Planned or in-progress work blocks completion unless acknowledge_active is true; it then stays open and is reported as a gap, not closed. memory (only with the operator's consent) saves a sanitized coverage summary for later survey_areas; no evidence, text or permission is kept."""
+        """Complete the session; report gaps. Unexecuted offers are optional, not gaps. Planned or in-progress work blocks completion unless acknowledge_active; it stays open as a gap. memory (only with the operator's consent) saves a sanitized coverage summary for later survey_areas; no evidence, text or permission is kept."""
         result = finish_exploration(session_id, summary, revision, acknowledge_active)
         note = None
         if memory is not None:
@@ -2675,13 +2696,16 @@ def finish_report(
         len(lifecycle.known_gaps),
         unresolved,
     )
+    # Offers are optional suggestions: leaving some unexecuted is a choice, not a gap.
+    # It stays counted (gaps.offered_not_executed) and is named apart in the report.
     status = (
         "active_work_pending"
         if header.status not in TERMINAL
         else "completed_with_gaps"
-        if any(totals) or gaps.offered_not_executed
+        if any(totals)
         else "completed"
     )
+    optional = gaps.offered_not_executed
     manifest = header.authorization_manifest
     return FinishResult(
         status=status,  # type: ignore[arg-type]
@@ -2720,7 +2744,12 @@ def finish_report(
             )
             + f"Totals: {len(active)} active, {len(blocked)} blocked, {len(suspected)} suspected, "
             f"{len(lifecycle.known_gaps)} untouched areas, {len(bundle.findings)} findings. "
-            "Evidence counts are label associations; artifacts are never opened. "
+            + (
+                f"{optional} optional offer(s) not executed: suggestions, not pending work. "
+                if optional
+                else ""
+            )
+            + "Evidence counts are label associations; artifacts are never opened. "
             + (
                 f"Full report: `bugatlas sessions --store V3_DB report {header.id} --detail detailed`."
                 if header.planning_contract
