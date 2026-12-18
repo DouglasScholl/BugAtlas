@@ -121,7 +121,17 @@ def _make(
     fact: str = "value_across_surfaces",
     needs: tuple[str, ...] = (),
 ) -> Divergence:
-    cited = tuple(sorted(records, key=lambda item: item.id))
+    # Saved order by content, not by session-specific IDs.
+    cited = tuple(
+        sorted(
+            records,
+            key=lambda item: (
+                getattr(item, "created_revision", 0),
+                getattr(item, "fingerprint", "") or "",
+                item.id,
+            ),
+        )
+    )
     return Divergence(
         kind=kind,
         family=family,

@@ -860,3 +860,21 @@ def test_g07_older_offer_stores_still_read(tmp_path):
     reopened = OfferStore(path, routine3=True)
     assert reopened.pending("SES-x") == ("result abcdef12",)
     assert reopened.pending_count("SES-x") == 1
+
+
+@pytest.mark.parametrize("name", ["D", "E"])
+def test_same_facts_give_the_same_shortlist_in_every_session(tmp_path, name):
+    # Candidate IDs hash session-specific observation IDs; ties in ranking must
+    # not depend on them, or identical facts would yield different suggestions.
+    async def body(agent):
+        shown = []
+        for n in range(6):
+            start = {**FIXTURES[name]["start"]}
+            start["objective"] = f"{start['objective']} (run {n})"
+            sid = (await agent("start_exploration", start))["session_id"]
+            answer = await save(agent, sid, name, 5)
+            shown.append([c["title"] for c in answer["candidates"]])
+        return shown
+
+    shown = run(tmp_path, body)
+    assert shown[0] and all(item == shown[0] for item in shown)

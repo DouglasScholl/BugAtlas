@@ -815,9 +815,10 @@ def groundings(
                 for cited in per_entity.values():
                     cited = sorted(
                         cited,
+                        # Ties by content, not by session-specific IDs.
                         key=lambda r: (
                             -max(r.created_revision, r.updated_revision),
-                            r.id,
+                            r.fingerprint,
                         ),
                     )[:3]
                     words = tuple(

@@ -716,6 +716,12 @@ def _domain_candidates(
             rank.get(item.rule.risk, 4),
             -len(item.signals),
             item.rule.id,
+            # Ties are settled by the evidence itself (oldest first, then its
+            # content), never by observation IDs, which differ between sessions:
+            # the same facts must select the same candidates every time.
+            tuple(
+                (record.created_revision, record.fingerprint) for record in item.records
+            ),
         ),
     )
     per_domain: dict[str, int] = {}
@@ -1946,7 +1952,12 @@ class HypothesisPlanner:
                 unique[key] = candidate
             else:
                 duplicates += 1
-                if (candidate.score, candidate.id) > (prior.score, prior.id):
+                # Equal scores: keep the same duplicate in every session.
+                if (candidate.score, candidate.objective, candidate.id) > (
+                    prior.score,
+                    prior.objective,
+                    prior.id,
+                ):
                     unique[key] = candidate
         ordered = sorted(
             unique.values(),
@@ -1954,6 +1965,7 @@ class HypothesisPlanner:
                 -item.score,
                 item.source,
                 item.failure_mechanism.casefold(),
+                item.objective,
                 item.id,
             ),
         )

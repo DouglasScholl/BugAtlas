@@ -36,7 +36,7 @@ Offers with `limit: 1`, before (origin/main 1df4a83) and after TASK-078, same ca
 | --- | --- | --- |
 | A | Limit boundary 1–10 time | Limit boundary 1–10 time slots (oracle adds `Seen: 1; untested: 0, 2, 9, 10, 11`) |
 | A2 | Concurrent edit | Limit boundary 1–10 time |
-| A3 | Concurrent edit | Concurrent edit (a note is never read as a requirement) |
+| A3 | Concurrent edit | Change propagation (a note is never read as a requirement; a generic rule either way) |
 | B | person P7: title Analyst vs Lead (false conflict: it was the edit) | person P7 across Staff (operation sequence) |
 | C | none (0 generated) | none (0 generated) |
 | D | label Temp-QA across target_8bf7… / target_d772… | label Temp-QA across Assets / Labels |
@@ -50,8 +50,14 @@ D 688 → 487, E 1341 → 807, G 423 → 233. A `limit: 1` answer costs 921 → 
 1739 → 1722 for E.
 
 No commerce candidate is offered for E in either version. Among E's generated candidates,
-"Automation firing count: rule AR-1 (8443)" reads a port as a count (domain misclassification,
-a catalog-curation finding, left unchanged here).
+"Automation firing count: rule AR-1" is offered for a network rule whose only number is a port
+(8443): the automation domain is matched in an admin console (domain misclassification, a
+catalog-curation finding, left unchanged here).
+
+Ties between equally scored candidates used to follow candidate IDs, which hash
+session-specific observation IDs, so the same facts could give different shortlists (and a
+different "(8443)" suffix) in different sessions. Ties now follow the facts themselves; the
+"after" column is the stable result.
 
 ## Flows over STDIO (fictional data, temporary stores)
 
