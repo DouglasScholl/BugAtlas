@@ -50,7 +50,9 @@ def test_observability_guidance_does_not_treat_status_as_proof() -> None:
     assert "do not modify, replay or rewrite requests" in text
 
 
-def interpret(status: int, body: dict | None, visible_success: bool, persisted: bool) -> str:
+def interpret(
+    status: int, body: dict | None, visible_success: bool, persisted: bool
+) -> str:
     """Controlled interpretation used by the lab checks, not an agent run."""
     if status in {400, 422} and not visible_success:
         return "expected_validation"
@@ -71,9 +73,9 @@ def interpret(status: int, body: dict | None, visible_success: bool, persisted: 
 
 def test_interpretation_distinguishes_lab_outcomes() -> None:
     assert interpret(200, {"ok": True}, True, True) == "success"
-    assert interpret(200, {"ok": False, "error": "functional failure"}, True, False) == (
-        "functional_failure"
-    )
+    assert interpret(
+        200, {"ok": False, "error": "functional failure"}, True, False
+    ) == ("functional_failure")
     assert interpret(202, {"state": "pending"}, False, False) == "pending"
     assert interpret(204, None, True, True) == "success"
     assert interpret(422, {"error": "name is required"}, False, False) == (
