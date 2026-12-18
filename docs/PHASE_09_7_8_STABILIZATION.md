@@ -1,8 +1,8 @@
 # Phase 09.7.8 — Product stabilization and simplification
 
 Baseline: `main` at `eef8d8caa0338c2b2107da288e737f5c8d867a23`. Task:
-[TASK-050](agents/TASKS.md#task-050--product-stabilization-and-simplification). Decision:
-[ADR 0038](decisions/0038-stabilized-contract-and-evidence-association.md).
+TASK-050. Decision:
+ADR 0038.
 
 Feature development is frozen. No tool, Skill, catalog entry, heuristic, retrieval or
 ranking change, persistence table, subsystem or installer change is included.

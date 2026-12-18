@@ -1,9 +1,7 @@
 # Routine MCP contract (`routine-2` and opt-in `routine-3`)
 
 The routine profile lets an agent investigate an application without administering
-BugAtlas. It has five tools. Decisions are recorded in
-[ADR 0039](decisions/0039-routine-mcp-profile-and-flat-contracts.md) and
-[ADR 0040](decisions/0040-candidate-offer-lifecycle.md).
+BugAtlas. It has five tools.
 
 ## Profiles and activation
 
@@ -436,8 +434,7 @@ A later passing retry of the same candidate does not resolve the suspicion.
   the server. Verify the selected pair on connection. Return with
   `--profile legacy`. Owned, unmodified Skills of the other profile are backed up and
   retired; edited or unrelated ones are kept. Mismatched Skill and server profiles are
-  unsupported. The default server profile stays `legacy` until the R6 gate in
-  [ADR 0042](decisions/0042-methodology-skill-and-routine-adapter.md).
+  unsupported. The default server profile stays `legacy` until real-agent validation and coordinated rollback checks pass.
 - **Untested hosts.** The compact output schemas were validated with the MCP Python SDK
   1.30 client only. Codex, Claude Code, Cursor and other hosts are untested.
 - **Explicit null and defaults.** Optional fields are advertised without null branches

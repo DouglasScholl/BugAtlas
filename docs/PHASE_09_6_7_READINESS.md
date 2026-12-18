@@ -16,7 +16,7 @@ python scripts/validate-distributions.py
 python scripts/smoke-distributions.py
 ```
 
-O último comando instala cada arquivo em ambientes virtuais localizados fora do checkout e roda os smokes do pacote, inclusive o handshake MCP com o SDK oficial. A instalação e reinstalação isoladas via uv passaram no Linux; o `doctor` passou com caminhos temporários graváveis; a simulação, instalação e reinstalação das seis Skills passaram em destino temporário. Os demais comandos e resultados exatos constam em [TASK-046](agents/TASKS.md#task-046--integrated-validation-and-practical-readiness).
+O último comando instala cada arquivo em ambientes virtuais localizados fora do checkout e roda os smokes do pacote, inclusive o handshake MCP com o SDK oficial. A instalação e reinstalação isoladas via uv passaram no Linux; o `doctor` passou com caminhos temporários graváveis; a simulação, instalação e reinstalação das seis Skills passaram em destino temporário.
 
 Esses testes comprovam o protocolo do servidor, não o comportamento do cliente. A configuração MCP ainda precisa ser verificada em uma instalação real do Codex Desktop.
 

@@ -102,7 +102,7 @@ Response byte counts are reported as serialized size only. They do not establish
 
 ## Validation
 
-The final command outcomes are recorded in [TASK-044](agents/TASKS.md#task-044--phase-0965-catalog-integration-and-validation) and its checkpoint. Coverage includes the Pydantic-backed catalog loader/validator, taxonomy and references, unique IDs, retrieval index/regression tests, hypothesis planner regression, official MCP SDK STDIO regression, full pytest suite, Ruff lint and format, strict Mypy, template validation, package-resource synchronization and wheel/sdist validation and outside-checkout smoke.
+TASK-044 covered the Pydantic-backed catalog loader/validator, taxonomy and references, unique IDs, retrieval index/regression tests, hypothesis planner regression, official MCP SDK STDIO regression, full pytest suite, Ruff lint and format, strict Mypy, template validation, package-resource synchronization and wheel/sdist validation and outside-checkout smoke.
 
 Pilot 05 remains pending and the formal comparative benchmark remains NO-GO. No real-world discovery claim is made.
 

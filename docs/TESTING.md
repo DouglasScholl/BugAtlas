@@ -40,7 +40,7 @@ python scripts/smoke-distributions.py
 - [End-to-end tests](../tests/e2e) will cover supported entry points in controlled environments using documented setup and scope.
 - [Benchmarks](../benchmarks/README.md) will measure exploratory testing outcomes with pinned fixtures, configurations and budgets.
 
-Record commands, environment, Git reference, actual results and open checks in task or checkpoint records. Phase 02 targets at least 80% line coverage of the Python knowledge layer. Apply the independent human review rubric to evaluate the substance of the entries. [Knowledge review](KNOWLEDGE_REVIEW.md)
+Record commands, environment, Git reference, actual results and open checks in the external task record. Phase 02 targets at least 80% line coverage of the Python knowledge layer. Apply the independent human review rubric to evaluate the substance of the entries. [Knowledge review](KNOWLEDGE_REVIEW.md)
 
 Phase 05 tests exercise standalone skill directories, CLI exit statuses, the finding JSON
 Schema, deterministic evaluation reports and documented tool inputs against live BugAtlas
@@ -94,5 +94,5 @@ fictional development and held-out comparisons; its results do not claim defect 
 
 1. Meet the task's observable acceptance criteria and keep changes within scope.
 2. Pass relevant local and GitHub checks. Record the reason for any pending check. Preserve failure evidence while remediation is in progress.
-3. Update affected documentation, task state, decisions and handoff. Ensure a successor can recover the work from the referenced commit.
+3. Update affected product documentation. Record task state, decisions and handoff outside the repository. Ensure a successor can recover the work from the referenced commit.
 4. Integrate through the authorized review process and mark the task `DONE` after confirming the merge. See [Contributing](../CONTRIBUTING.md#commits-and-pull-requests).

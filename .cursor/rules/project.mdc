@@ -3,4 +3,4 @@ description: Entry point for BugAtlas agent instructions
 alwaysApply: true
 ---
 
-Read and follow @AGENTS.md at the repository root. Load the referenced documents that apply to the current task.
+Follow @AGENTS.md.

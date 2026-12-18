@@ -1,6 +1,6 @@
 # Phase 05 agent skills
 
-The suite supplies methodology for functional QA. The agent owns the charter, evidence and tool decisions. BugAtlas reads knowledge and Playwright MCP handles authorized browser interaction. The host makes each capability available independently. The six skill directories under [skills](../skills/README.md) contain `SKILL.md` and their own `references/` or `assets/`. The development CLI validates these source files independently of host installation. The [decision record](decisions/0007-portable-agent-skills.md) describes the architectural boundary.
+The suite supplies methodology for functional QA. The agent owns the charter, evidence and tool decisions. BugAtlas reads knowledge and Playwright MCP handles authorized browser interaction. The host makes each capability available independently. The six skill directories under [skills](../skills/README.md) contain `SKILL.md` and their own `references/` or `assets/`. The development CLI validates these source files independently of host installation.
 
 | Reference reviewed | Principle used |
 | --- | --- |
@@ -134,4 +134,4 @@ The suite was author-reviewed for activation overlap, provenance, scope, tool fa
 
 ## Routine profile Skills (R5)
 
-`qa-exploration` teaches the method without naming any tool: functional significance, relationships and invariants, purposeful variation, depth, oracles and evidence, honest outcomes and stopping. `bugatlas-routine` maps it to the five `routine-2` tools. The six Skills above remain the `legacy` profile, unchanged. Choose with `bugatlas skills install --profile`; see [ADR 0042](decisions/0042-methodology-skill-and-routine-adapter.md) and the [byte measurements](../evaluation/phase-r5/README.md).
+`qa-exploration` teaches the method without naming any tool: functional significance, relationships and invariants, purposeful variation, depth, oracles and evidence, honest outcomes and stopping. `bugatlas-routine` maps it to the five `routine-2` tools. The six Skills above remain the `legacy` profile, unchanged. Choose with `bugatlas skills install --profile`; see the [byte measurements](../evaluation/phase-r5/README.md).

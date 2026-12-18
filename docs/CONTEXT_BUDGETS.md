@@ -2,8 +2,7 @@
 
 These are the authoritative R2 section 7 criteria for the routine profile and its Skills, as
 supplied by the maintainer during R5 (the original R2 document is not in the repository, so this
-page is their canonical copy). Decisions are in
-[ADR 0042](decisions/0042-methodology-skill-and-routine-adapter.md); measurements are in
+page is their canonical copy). Measurements are in
 [evaluation/phase-r5](../evaluation/phase-r5/README.md); the contract is
 [ROUTINE_MCP_CONTRACT.md](ROUTINE_MCP_CONTRACT.md).
 
@@ -14,7 +13,7 @@ All limits are UTF-8 bytes of compact JSON unless stated. Tokens are not a unit 
 | Area | Limit |
 | --- | --- |
 | Five tools, input schemas plus descriptions (R3/R4 accounting) | total ≤ 9,000; each tool ≤ 2,900 (2,800 before TASK-068); `get_catalog_info` ≤ 300 |
-| Output schemas | ≤ 6,400 (6,000 before TASK-068; see [ADR 0045](decisions/0045-product-recovery-tolerant-contract-and-domain-knowledge.md)) |
+| Output schemas | ≤ 6,400 (6,000 before TASK-068) |
 | Server instructions | ≤ 600 |
 | `qa-exploration` `SKILL.md` | ≤ 6,000 |
 | `bugatlas-routine` `SKILL.md` | ≤ 3,000 |
@@ -241,4 +240,4 @@ tools. Opt-in `--area-survey --coverage-memory`: six tools, inputs 11,491 B (`su
 2,806 B, `finish_exploration` 977 B, `get_catalog_info` 106 B), outputs 6,854 B. The opt-in
 ceilings are 2,900 B per tool, 11,600 B in total and 7,000 B of outputs
 (`test_opt_in_area_survey_cost_and_default_unchanged`). A three-option survey answer is
-about 2.7 to 3.3 KB. See [ADR 0051](decisions/0051-area-choice-before-the-plan.md).
+about 2.7 to 3.3 KB.

@@ -1,8 +1,8 @@
 # Phase 09.7.6 — Frictionless Installation and Updates
 
 Base: `main` at `543ea7105dcb3edeae27570f1aa8a43e34c69fd1` (verified). Task:
-[TASK-048](agents/TASKS.md#task-048--frictionless-installation-and-updates). Decision:
-[ADR 0036](decisions/0036-frictionless-installation.md). User guide:
+TASK-048. Decision:
+ADR 0036. User guide:
 [INSTALLATION.md](INSTALLATION.md).
 
 ## What a user does now

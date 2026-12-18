@@ -44,7 +44,7 @@ Não há instalação pelo PyPI ou outro registro público. Checkout do código-
 
 ## Documentação e avaliação
 
-[Arquitetura](docs/ARCHITECTURE.md) · [MCP](docs/MCP.md) · [Agent Skills](docs/AGENT_SKILLS.md) · [Sessões](docs/SESSIONS.md) · [Avaliação de recuperação](docs/RETRIEVAL_EVALUATION.md) · [Roteiro](docs/ROADMAP.md) · [Contribuição](CONTRIBUTING.md)
+[Arquitetura](docs/ARCHITECTURE.md) · [MCP](docs/MCP.md) · [Agent Skills](docs/AGENT_SKILLS.md) · [Sessões](docs/SESSIONS.md) · [Avaliação de recuperação](docs/RETRIEVAL_EVALUATION.md) · [Contribuição](CONTRIBUTING.md)
 
 As avaliações incluídas são verificações locais e cenários escritos para o projeto; ainda não são um benchmark público da eficácia de agentes. O catálogo também precisa de revisão humana independente.
 

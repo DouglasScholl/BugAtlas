@@ -325,8 +325,7 @@ deterministically; arbitrary facts are not silently coerced.
 
 ### Phase 09.7.8 contract simplifications
 
-See the [stabilization report](PHASE_09_7_8_STABILIZATION.md) and
-[ADR 0038](decisions/0038-stabilized-contract-and-evidence-association.md).
+See the [stabilization report](PHASE_09_7_8_STABILIZATION.md).
 
 - **Self-contained input schemas.** Every published tool input schema is inlined: no
   `$ref` or `$defs`, so each property, including `request`, `subject` and `evidence`,
