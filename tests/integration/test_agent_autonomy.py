@@ -842,6 +842,7 @@ def test_f06_skill_install_ships_the_new_reference(tmp_path):
         "bugatlas-routine/references/own-tests.md",
         "bugatlas-routine/SKILL.md",
         "qa-exploration/SKILL.md",
+        "qa-exploration/references/functional-observability.md",
     ):
         assert (dest / relative).read_bytes() == (
             ROOT / "skills" / relative

@@ -25,7 +25,7 @@ Adjust depth after each result. Follow a surprising interaction, verify persiste
 
 ## Decide from evidence
 
-Name the oracle before acting. Cite a requirement, documented rule or a valid comparison inside the application. Check plausible explanations such as setup, cache, timing or intended behavior. Reproduce only when permitted. Keep a short observation and a sanitized evidence label with what it shows. Never invent steps, evidence, requirements or causes. See [oracles and evidence](references/oracles-and-evidence.md).
+Name the oracle before acting. Cite a requirement, documented rule or a valid comparison inside the application. Check plausible explanations such as setup, cache, timing or intended behavior. Reproduce only when permitted. Keep a short observation and a sanitized evidence label with what it shows. Never invent steps, evidence, requirements or causes. See [oracles and evidence](references/oracles-and-evidence.md). When a meaningful operation can change saved state, compare the visible result, the operation outcome if the host can show it safely, and a later authorized read. Inspect network or console signals only for those operations or for a surprise. A status, toast or console line is a lead, not a defect. If those tools are missing, keep exploring and record the limit. See [functional observability](references/functional-observability.md).
 
 - **Passed** covers the exact case observed.
 - **Suspected** marks a contradiction with uncertain reproduction or oracle.

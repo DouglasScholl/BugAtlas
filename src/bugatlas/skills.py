@@ -57,6 +57,7 @@ REQUIRED_FILES = {
         "references/variation-and-depth.md",
         "references/oracles-and-evidence.md",
         "references/outcomes-and-stopping.md",
+        "references/functional-observability.md",
     ),
     "bugatlas-routine": ("references/routine-contract.md", "references/own-tests.md"),
 }
