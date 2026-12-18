@@ -166,5 +166,4 @@ Backlog items for later work:
 - Clearer authorization for synthetic state-changing operations, including setup and
   cleanup boundaries, before recommending or invoking them.
 
-See [ADR 0014](decisions/0014-observation-relationship-engine.md),
-[sessions](SESSIONS.md) and the [roadmap](ROADMAP.md).
+See [sessions](SESSIONS.md).

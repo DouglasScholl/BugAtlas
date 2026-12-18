@@ -1,8 +1,8 @@
 # Phase 09.7.7 — Contract usability and target resolution
 
 Baseline: `main` at `0580f63b21c46c6c781745412685735ef5d40581`. Task:
-[TASK-049](agents/TASKS.md#task-049--contract-usability-and-target-resolution). Decision:
-[ADR 0037](decisions/0037-shared-target-reference-resolution.md).
+TASK-049. Decision:
+ADR 0037.
 
 The exploratory engine, catalog, retrieval and ranking are unchanged. This phase fixes the
 contract between an agent and the existing runtime.

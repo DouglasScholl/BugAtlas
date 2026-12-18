@@ -68,7 +68,7 @@ The Python package validates YAML and provides CLI, retrieval, hypothesis, and M
 The installers set up BugAtlas, its six Agent Skills and the Codex MCP entry; see the
 [installation guide](docs/INSTALLATION.md). No public package is published.
 
-Phase 02 provides 100 original defect patterns across 12 categories and 25 reusable testing heuristics. The catalog records applicability, expected behavior, observations, test oracles, uncertainty, evidence and false positives. Its versioned YAML is validated with Pydantic and checked for taxonomy and cross-reference consistency. All initial entries are marked for independent human QA review. [Catalog guide](knowledge/README.md) · [Project state](docs/PROJECT_STATE.md)
+Phase 02 provides 100 original defect patterns across 12 categories and 25 reusable testing heuristics. The catalog records applicability, expected behavior, observations, test oracles, uncertainty, evidence and false positives. Its versioned YAML is validated with Pydantic and checked for taxonomy and cross-reference consistency. All initial entries are marked for independent human QA review. [Catalog guide](knowledge/README.md)
 
 ## Features
 
@@ -141,13 +141,13 @@ The repository contains offline retrieval, hypothesis, session, and skill fixtur
 - [Agent integration guides](docs/agents/README.md) · [Almost Works demo](docs/almost-works.md) · [Troubleshooting](docs/troubleshooting.md)
 - [Exploratory testing](docs/EXPLORATORY_TESTING.md) · [MCP](docs/MCP.md) · [Agent Skills](docs/AGENT_SKILLS.md) · [Sessions](docs/SESSIONS.md)
 - [Retrieval evaluation](docs/RETRIEVAL_EVALUATION.md) · [Hypothesis evaluation](evaluation/hypotheses/README.md) · [Session evaluation](evaluation/sessions/README.md)
-- [Project state](docs/PROJECT_STATE.md) · [Roadmap](docs/ROADMAP.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
+- [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
 - [GitHub settings and social preview steps](docs/GITHUB_SETTINGS.md) · [Demonstration evidence notes](docs/DEMO.md)
 
 
 ## Contributing
 
-QA professionals can propose knowledge without writing Python using the [knowledge contribution form](.github/ISSUE_TEMPLATE/knowledge.yml). Report software issues with the [defect form](.github/ISSUE_TEMPLATE/bug.yml) or propose a feature with the [feature form](.github/ISSUE_TEMPLATE/feature.yml). Skill and evaluation scenario contributions are also welcome. Read [Contributing](CONTRIBUTING.md), [AGENTS.md](AGENTS.md), and the current [project state](docs/PROJECT_STATE.md). Use authorized test systems, synthetic data, and evidence-based reports.
+QA professionals can propose knowledge without writing Python using the [knowledge contribution form](.github/ISSUE_TEMPLATE/knowledge.yml). Report software issues with the [defect form](.github/ISSUE_TEMPLATE/bug.yml) or propose a feature with the [feature form](.github/ISSUE_TEMPLATE/feature.yml). Skill and evaluation scenario contributions are also welcome. Read [Contributing](CONTRIBUTING.md). Use authorized test systems, synthetic data, and evidence-based reports.
 
 
 ## License

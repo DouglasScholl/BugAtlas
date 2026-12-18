@@ -138,8 +138,7 @@ representation and historical initialization arguments remain unavailable; these
 measurements do not confirm that Codex caused the pilot failures or establish
 autonomous initialization reliability. See
 `test_start_schema_is_flat_and_runtime_preserves_start_resume_rules` and the
-[MCP examples](MCP.md#initialization-examples). The decision is recorded in
-[ADR 0026](decisions/0026-compact-mcp-initialization-schemas.md).
+[MCP examples](MCP.md#initialization-examples).
 
 ## IMP-036 — Authorized condition discovery schema measurement
 
@@ -446,8 +445,7 @@ per invocation, including rejected calls. SDK validation envelopes created befor
 dispatch have request byte counts but no observable serialized result size; their
 response measurement stays unavailable as `sdk_error_envelope_outside_dispatch_boundary`.
 Successful result sizes count compact JSON of the structured tool result, not MCP
-protocol or transport bytes. See [telemetry definitions](TELEMETRY.md) and
-[ADR 0031](decisions/0031-telemetry-measurement-boundaries.md).
+protocol or transport bytes. See [telemetry definitions](TELEMETRY.md).
 
 The synthetic official-SDK STDIO journey uses temporary SQLite and an external test
 counter. Ten physical invocations reconcile to ten persisted events: seven accepted,

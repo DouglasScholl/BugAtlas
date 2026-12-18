@@ -291,7 +291,7 @@ current revision. For example, use `delete SESSION_ID --revision REVISION --conf
 after selecting the store. SQLite removes linked rows and receipts. Backups and allocated
 filesystem remnants have separate retention rules.
 
-[Executed recovery demonstration and deterministic evaluation](../evaluation/sessions/README.md) · [ADR 0009](decisions/0009-durable-exploration-sessions.md)
+[Executed recovery demonstration and deterministic evaluation](../evaluation/sessions/README.md)
 
 Coverage reports preserve the original opportunity metrics and add independent evidence
 dimensions with denominators, applicability, evidence, limitations, and explicit unknown

@@ -3,7 +3,7 @@
 Offline, deterministic evaluation of session ranking over **fictional** applications.
 It compares the preserved baseline (`v1`) with the R4 value model (`v2`) on the same
 candidate pools. Scores are ranking signals, not defect probabilities, and nothing here
-measures real-agent productivity. See [ADR 0041](../../docs/decisions/0041-exploratory-value-model-and-single-recommendation-path.md).
+measures real-agent productivity.
 
 ## Method
 

@@ -100,6 +100,5 @@ a governance follow-up. The behavioral report is unreviewed, catalog and authore
 evaluation labels still need semantic review, and browser visibility root cause remains
 unresolved. No pilot, formal benchmark, package publication or Phase 09.4.7 work occurred.
 
-See [the task record](agents/TASKS.md#task-020--integration-and-validation),
-[the checkpoint](agents/CHECKPOINTS.md#task-020--integration-validation), and [the pilot
+See [the pilot
 protocol](THIRD_PILOT.md).

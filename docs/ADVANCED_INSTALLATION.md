@@ -373,5 +373,4 @@ On Windows add `--keep-directory` to the bundle command and compile
 `packaging/windows/BugAtlas.iss` with Inno Setup 6 (`ISCC.exe /DAppVersion=... /DSourceCommit=...
 /DBundleDir=out\bugatlas-bundle /DOutputDir=out`). The bundle runtime is CPython
 (`packaging/python-version`) from python-build-standalone, downloaded and checksum-verified by
-the pinned uv, with the locked runtime dependencies installed by hash. See
-[ADR 0036](decisions/0036-frictionless-installation.md).
+the pinned uv, with the locked runtime dependencies installed by hash. See [installation](INSTALLATION.md).
