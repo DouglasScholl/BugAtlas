@@ -1,0 +1,262 @@
+"""Shared domain and context gates for retrieval and session planning.
+
+A missing or unrecognized domain is not permission to recommend specialized
+knowledge. Specialized entries stay available when the query names a compatible
+domain or when observed text carries a distinctive fact for that mechanism.
+Transversal ``generic_web`` knowledge remains reachable without a domain.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Iterable
+
+from .context import Query, slug, tokens
+from .knowledge.models import DefectPattern, Heuristic, Taxonomy
+
+UNIVERSAL_DOMAINS = frozenset({"generic_web"})
+
+# Words that describe an ordinary exploration and do not, by themselves,
+# identify a failure mechanism.
+GENERIC_TOKENS = frozenset(
+    {
+        "a",
+        "about",
+        "admin",
+        "administrative",
+        "an",
+        "and",
+        "app",
+        "application",
+        "cancel",
+        "change",
+        "check",
+        "configuration",
+        "explore",
+        "for",
+        "form",
+        "from",
+        "in",
+        "list",
+        "look",
+        "of",
+        "on",
+        "or",
+        "page",
+        "pending",
+        "policy",
+        "product",
+        "read",
+        "record",
+        "records",
+        "rule",
+        "rules",
+        "screen",
+        "settings",
+        "system",
+        "test",
+        "the",
+        "this",
+        "to",
+        "with",
+        "workflow",
+        "order",
+        "editor",
+        "current",
+        "present",
+        "version",
+        "display",
+        "after",
+        "rather",
+        "than",
+        "using",
+        "default",
+        "amount",
+        "effective",
+        "previously",
+        "finalized",
+        "changes",
+        "editing",
+        "filter",
+        "query",
+        "result",
+        "results",
+        "value",
+        "values",
+        "field",
+        "fields",
+        "item",
+        "items",
+        "state",
+        "status",
+        "action",
+        "actions",
+    }
+)
+
+SHORT_DISTINCTIVE = frozenset({"cart", "fee", "sku", "tax"})
+
+# Query words that name a commercial capability rather than a generic action.
+COMMERCE_QUERY_CUES = frozenset(
+    {
+        "cart",
+        "checkout",
+        "discount",
+        "invoice",
+        "payment",
+        "pricing",
+        "refund",
+        "reversal",
+        "settlement",
+        "shipping",
+        "sku",
+        "tax",
+    }
+)
+
+# Single overlapping tokens that identify a mechanism rather than ordinary wording.
+MECHANISM_CUES = frozenset(
+    {
+        "discount",
+        "exchange",
+        "facet",
+        "marginal",
+        "pricing",
+        "recurrence",
+        "refund",
+        "reprices",
+        "reversal",
+        "rounding",
+        "settlement",
+        "timezone",
+        "utc",
+    }
+)
+
+# Domain-intelligence ids that correspond to retrieval taxonomy domains.
+TAXONOMY_DOMAINS = {
+    "content_documents": ("document_management",),
+    "crm": ("crm",),
+    "crm_erp": ("crm", "erp"),
+    "document_management": ("document_management",),
+    "ecommerce": ("ecommerce",),
+    "erp": ("erp",),
+    "generic_web": ("generic_web",),
+    "helpdesk": ("helpdesk",),
+    "inventory": ("inventory",),
+    "saas": ("saas",),
+    "scheduling": ("scheduling",),
+}
+
+Entry = DefectPattern | Heuristic
+
+
+def unresolved_domains(query: Query, taxonomy: Taxonomy) -> tuple[str, ...]:
+    """Return declared domain words that the retrieval taxonomy does not know."""
+    allowed = taxonomy.domains
+    unknown: list[str] = []
+    for raw in query.domains:
+        value = slug(raw)
+        if value and value not in allowed and value not in unknown:
+            unknown.append(value)
+    return tuple(unknown)
+
+
+def specialized(domains: Iterable[str]) -> bool:
+    values = tuple(domains)
+    return bool(values) and not set(values).intersection(UNIVERSAL_DOMAINS)
+
+
+def distinctive_tokens(text: str) -> frozenset[str]:
+    kept: set[str] = set()
+    for token in tokens(text):
+        if token in GENERIC_TOKENS:
+            continue
+        if len(token) >= 4 or token in SHORT_DISTINCTIVE:
+            kept.add(token)
+    return frozenset(kept)
+
+
+def query_text(query: Query) -> str:
+    return " ".join(
+        (
+            query.text,
+            query.application.description,
+            query.state,
+            *query.observations,
+            *query.workflow,
+            *query.constraints,
+        )
+    )
+
+
+def entry_text(entry: Entry) -> str:
+    if isinstance(entry, DefectPattern):
+        return " ".join(
+            (
+                entry.name,
+                entry.description,
+                entry.failure_mechanism,
+                *entry.signals,
+                *entry.applicability.applies_when,
+                *entry.hypotheses,
+            )
+        )
+    return " ".join(
+        (
+            entry.name,
+            entry.description,
+            entry.reasoning_principle,
+            *entry.applicability,
+            *entry.exploration_questions,
+        )
+    )
+
+
+def distinctive_support(query: Query, entry: Entry) -> bool:
+    """True when the query names a fact specific to this mechanism."""
+    query_tokens = distinctive_tokens(query_text(query))
+    overlap = query_tokens & distinctive_tokens(entry_text(entry))
+    if len(overlap) >= 2 or overlap & MECHANISM_CUES:
+        return True
+    domains = getattr(getattr(entry, "applicability", None), "domains", ())
+    return bool(query_tokens & COMMERCE_QUERY_CUES and "ecommerce" in domains)
+
+
+def domain_blocks(
+    query: Query,
+    entry: Entry,
+    wanted_domains: Iterable[str],
+    available_domains: Iterable[str],
+    taxonomy: Taxonomy,
+) -> bool:
+    """Whether a specialized entry is incompatible with the query domain context."""
+    available = tuple(available_domains)
+    if not specialized(available):
+        return False
+    wanted = tuple(wanted_domains)
+    if wanted:
+        return not set(wanted).intersection(available)
+    # Absent domain, or only unrecognized domain words: require a distinctive fact.
+    if unresolved_domains(query, taxonomy) or not query.domains:
+        return not distinctive_support(query, entry)
+    return False
+
+
+def insufficient_query(query: Query, taxonomy: Taxonomy) -> bool:
+    """True when the query has no usable facet and no distinctive wording."""
+    if query.components or query.operations or query.conditions or query.categories:
+        return False
+    if query.domains and not unresolved_domains(query, taxonomy):
+        return False
+    if unresolved_domains(query, taxonomy) and distinctive_tokens(query_text(query)):
+        return False
+    return not distinctive_tokens(query_text(query))
+
+
+def taxonomy_domains(domain_ids: Iterable[str]) -> tuple[str, ...]:
+    mapped: list[str] = []
+    for domain_id in domain_ids:
+        for item in TAXONOMY_DOMAINS.get(domain_id, ()):
+            if item not in mapped:
+                mapped.append(item)
+    return tuple(mapped)

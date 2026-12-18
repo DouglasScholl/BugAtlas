@@ -20,6 +20,7 @@ from .adaptive_planning import (
     resolve_ranking_model,
 )
 from .context import Application, Query
+from .domain_intelligence import declared_in
 from .hypothesis_models import HypothesisQuery
 from .hypothesis_planner import (
     HypothesisPlan,
@@ -62,10 +63,12 @@ class PlanningSessions(SessionObservationReader, Protocol):
 
 def session_query(snapshot: ObservationSnapshot, focus: str | None) -> HypothesisQuery:
     objective = focus or snapshot.charter
+    declared = declared_in((snapshot.context_summary or "",))
     return HypothesisQuery(
         objective=objective[:400],
         context=Query(
             application=Application(description=snapshot.context_summary or ""),
+            domains=declared,
             text=focus or "",
             limit=50,
         ),
