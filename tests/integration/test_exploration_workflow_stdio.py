@@ -994,17 +994,24 @@ def test_complete_workflow_survives_restart_and_batch_retry(tmp_path: Path) -> N
             finished_candidate_ids
             & {item["id"] for item in next_shortlist["candidates"]}
         )
+        # The first finished outcome, in response order: picking from the set
+        # made the run depend on string-hash ordering.
+        historical_id = next(
+            item["candidate_id"]
+            for item in outcome["outcomes"]
+            if item["candidate_id"] in finished_candidate_ids
+        )
         historical_detail = await _call(
             client,
             "explore_next",
             {
                 "request": {
                     "session_id": session_id,
-                    "detail_candidate_id": next(iter(finished_candidate_ids)),
+                    "detail_candidate_id": historical_id,
                 }
             },
         )
-        assert historical_detail["detail"]["id"] in finished_candidate_ids
+        assert historical_detail["detail"]["id"] == historical_id
         assert historical_detail["detail_investigation_id"]
         finish = await _call(
             client,

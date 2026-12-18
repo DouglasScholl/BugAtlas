@@ -716,6 +716,13 @@ def _domain_candidates(
             rank.get(item.rule.risk, 4),
             -len(item.signals),
             item.rule.id,
+            # Ties are settled by the evidence itself (oldest first, then its
+            # content), never by observation IDs, which differ between sessions:
+            # the same facts must select the same candidates every time.
+            tuple(
+                (record.created_revision, getattr(record, "fingerprint", "") or "")
+                for record in item.records
+            ),
         ),
     )
     per_domain: dict[str, int] = {}
@@ -1251,11 +1258,23 @@ def _domain_candidate(
     interval = item.interval
     if interval:
         lo, hi, unit = interval
-        values = sorted({max(0, lo - 1), lo, lo + 1, hi - 1, hi, hi + 1})
+        # Values already observed for this count need no new test; when every
+        # boundary value was seen, the stated range is covered.
+        values = sorted(
+            {max(0, lo - 1), lo, lo + 1, hi - 1, hi, hi + 1} - set(item.exercised)
+        )
+        if not values:
+            return None
+        seen = (
+            f" Seen: {', '.join(map(str, item.exercised[:6]))}; untested: "
+            f"{', '.join(map(str, values))}."
+            if item.exercised
+            else ""
+        )
         rule = rule.model_copy(
             update={
                 "short": f"Limit boundary {lo}–{hi} {unit}",
-                "oracle": f"Documented range {lo}–{hi} {unit}. "
+                "oracle": f"Documented range {lo}–{hi} {unit}.{seen} "
                 + cited[0].observation.subject,
                 "unknown": "Confirm endpoint inclusion, validation stage and the counting unit.",
                 "procedure": [
@@ -1934,7 +1953,12 @@ class HypothesisPlanner:
                 unique[key] = candidate
             else:
                 duplicates += 1
-                if (candidate.score, candidate.id) > (prior.score, prior.id):
+                # Equal scores: keep the same duplicate in every session.
+                if (candidate.score, candidate.objective, candidate.id) > (
+                    prior.score,
+                    prior.objective,
+                    prior.id,
+                ):
                     unique[key] = candidate
         ordered = sorted(
             unique.values(),
@@ -1942,6 +1966,7 @@ class HypothesisPlanner:
                 -item.score,
                 item.source,
                 item.failure_mechanism.casefold(),
+                item.objective,
                 item.id,
             ),
         )

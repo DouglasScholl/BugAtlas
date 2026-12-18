@@ -372,6 +372,46 @@ the saved plan, exclusions and vetoes bind every outcome, suggested or not.
   rejections and untouched areas still produce `completed_with_gaps`.
 - `survey_areas.grants` states that the ranking is advisory and grants nothing.
 
+### Contextual contribution (routine-2 and routine-3, TASK-078)
+
+Consulting is part of the flow, evaluating a suggestion is encouraged, running it stays
+optional. Nothing here changes authorization, the catalog or the default profile.
+
+- `limit: 1` on a save the agent makes anyway returns at most one suggestion grounded on the
+  session's facts, with no extra call. `limit: 0` still returns no offer and, since TASK-078,
+  no `context.unknown` / `context.discover` questions either (only `domains` / `seen`).
+- A candidate's `detail` lists `cites`: the saved IDs it starts from, requirements first.
+- A stated requirement (`source: requirement`) giving an integral range ("1 to 10 time
+  slots") yields a boundary suggestion even without `attribute`; with `attribute` it must
+  agree with the unit and names it. Counts already observed for that entity and attribute are
+  shown as `Seen: …; untested: …` and not asked again; an own discovery that cites the
+  requirement and passes closes it. A plain observed note is never read as a requirement.
+- A value written by an observed change and read back afterwards is not offered as a
+  conflict; a later reading that disagrees is still flagged as a stale display.
+- Titles name targets by label, never by internal target ID.
+- Citations: an observation saved with `absent: true`, `entity`, target, component and
+  operation is a verified absence and can support a result (for example the read after a
+  delete); `absent` without those coordinates still only records a missing capability. A
+  stated requirement is cited on its own operation, never as an executed step. Refusals name the citation at fault, what the result needs, and
+  `valid_references` lists saved interaction IDs on the result's surface.
+- A discovery may omit `target` when its first citation names one.
+- A batch refused for authorization lists every item outside the recorded scope ("Observation(s)
+  1, 2 …; nothing was saved", `state_changed: false`) and `valid_references` gives that
+  target's allowed `component: operations` pairs.
+- `start_exploration` lists as many targets as fit the start budget when the scope is partial
+  (previously one); a custom veto sharing a family with planned work gets one note per veto.
+- `finish_exploration.gaps.unresolved_results` names unreconciled rejected results by title and
+  error; `areas_untouched` reads `OPP-…: Target/component operation unexplored: N
+  observation(s), no recorded test` (or `not observed`). `explored` adds `queries`,
+  `queries_empty`, `save_only`, `rejected_calls` and `rejected_results` when non-zero (scope
+  pages and detail reads stay read-only and uncounted): counts only, stored with the offers, no content, no
+  external telemetry. A session that never asked differs from one whose questions found
+  nothing.
+- Persistence: two tables in the offer store (`unresolved_labels`, `consultations`) are created
+  on demand; older stores keep working without migration.
+
+Fixtures and flows: `evaluation/phase-contribution/` (synthetic; not evidence of agent behavior).
+
 Recording `candidate` or `discovery` is bookkeeping of the path used, not proof of who had the
 idea. The agent reports the origin it knows (own, suggested, complemented, adapted, unknown).
 Examples: `skills/bugatlas-routine/references/own-tests.md`.

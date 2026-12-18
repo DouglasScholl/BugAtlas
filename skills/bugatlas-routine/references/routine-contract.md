@@ -30,7 +30,7 @@ Keep every permission and prohibition in one `scope.statement` line. Replace lin
  "effort": {"investigations": 4}}
 ```
 
-- `environment` is a short label of at most 100 characters. No URL, path or secret in any text field.
+- `environment` is a label of at most 100 characters. No URL, path or secret in any text.
 - `restrictions` is required; each `text` is the same clause as in `statement`.
 - Exact pairs are all that is allowed. `discover_components` and `discover_conditions` add no operations.
 - The response gives `session_id`, `targets` (label to ID) and the digest. When the authorization does not fit, `authorization.partial` is true with `counts`, and `targets` may list some labels only; what it omits is neither permitted nor denied: page the scope with `scope_offset`.
@@ -62,10 +62,10 @@ Keep every permission and prohibition in one `scope.statement` line. Replace lin
 
 - Start at offset zero and follow `next` until absent, checking the digest. Each item sets path `p` to `v`, appending string and list pieces. Only the complete document verifies the digest.
 - On v3, add `focus` (target label or ID) to page one target with the global limits. Check `target_id` and `full_digest` against the saved session; never infer permissions elsewhere from it.
-- `limit: 0` saves and offers nothing. A plain string is a note of unknown provenance. With several targets each observation names its `target`.
-- `inferred` needs `confidence`; `absent: true` records something looked for and not found.
+- `limit: 1` asks for one suggestion; `limit: 0` saves and offers nothing. A plain string is a note of unknown provenance. With several targets each observation names its `target`.
+- `inferred` needs `confidence`. `absent: true` with `entity`, `target`, `component` and `operation` is a record looked for and not found (citable); without them, a missing capability.
 - Relation `kind` takes any wording (unknown becomes `related`). `between` takes keys from this or earlier batches or OBS- IDs; an unresolvable one is listed in `saved.skipped`, the rest is saved.
-- After a save, `context` may list active domains, `seen` capabilities (facts) and `unknown`/`discover` questions. Questions are not requirements.
+- After a save, `context` may list active domains, `seen` capabilities (facts) and, unless `limit: 0`, `unknown`/`discover` questions, which are not requirements.
 - In `record_outcomes`, `variations` may cite case IDs from `detail` so only unexecuted cases are offered again. A `blocked` outcome keeps its evidence and is counted as blocked.
 
 ### record_outcomes
@@ -88,7 +88,7 @@ Keep every permission and prohibition in one `scope.statement` line. Replace lin
 - At most 10 outcomes per call, each candidate at most once per call; the batch is all-or-nothing.
 - A blocked item is `{"candidate": "HYP-…", "outcome": "blocked", "summary": "…", "blocked_reason": "…"}`.
 - `confirmed_defect` needs `evidence` and a `finding` with `reproducibility`.
-- Each result returns the investigation, evidence status and, for a suspicion, a `follow_up` candidate.
+- Each result returns the investigation, evidence status and, for a suspicion, a `follow_up`.
 
 ### finish_exploration
 
@@ -101,8 +101,8 @@ Status is `completed`, `completed_with_gaps` or `active_work_pending`. Unexecute
 ## Fallback text
 
 The text block omits null members, false `replayed`/`over_budget`, `note` and a follow-up's
-`follows` (the outcome's `candidate`); missing means null or false. `structuredContent` has
-everything. Evidence status is label association only.
+`follows`; missing means null or false. `structuredContent` has everything. Evidence status
+is label association only.
 A validation error keeps its first diagnostic and gives `details_omitted` for the rest.
 
 ## Rejections
@@ -111,4 +111,4 @@ Errors have a class (`authorization`, `integrity`, `mechanical`), a `fix` and `v
 
 ### Reconciliation
 
-Note each test's origin for the operator: yours, suggested, complemented, adapted or unknown ([own tests](own-tests.md)). Separate requirements from observations with the same entity and attribute. For a discovery cite every step, the primary action first; give them the same `entity` or observed relations, label each view and include `variations`. A skipped offer needs no record; never record one you did not run. Check receipts before closing. Retry lost responses identically and rejected items separately. Keep the surface, expectation, source and distinct case IDs in `variations` stable. Report `explored.unresolved_results` as gaps.
+Note each test's origin: yours, suggested, complemented, adapted or unknown ([own tests](own-tests.md)). Separate requirements from observations with the same entity and attribute. For a discovery cite every step, the primary action first, with the same `entity` or observed relations, and include `variations`. Never record an offer you did not run. Check receipts before closing. Retry lost responses identically and rejected items separately; keep surface, expectation, source and case IDs stable. Report `gaps.unresolved_results` as gaps.

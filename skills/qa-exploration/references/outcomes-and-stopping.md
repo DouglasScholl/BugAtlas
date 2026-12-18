@@ -36,7 +36,7 @@ These are prompts, not quotas for actions, scenarios or bugs.
 
 Separate these facts: the session ended, planned work is resolved, suggestions are exhausted, discovery is incomplete, budget remains, and why you stopped. An empty list of ideas does not mean the product is explored. Unused suggestions are not pending work and are no reason to continue.
 
-Stop when asked, when authorization ends, when the budget is spent, or when a blocker prevents progress. Pause on unexpected redirects or side effects and ask before resuming. Finish early when the objective is reasonably met or remaining work has little value, with gaps stated. Unknown external telemetry is unknown, not zero. When the budget is spent, summarize with existing evidence and list follow-ups instead of spending more actions.
+Stop when asked, when authorization ends, when the budget is spent, or when a blocker prevents progress. Pause on unexpected redirects or side effects and ask before resuming. Finish early when the objective is reasonably met or remaining work has little value, with gaps stated. With budget left and new facts since your last look, one compact review of remaining gaps may change that decision; skip it when restoration needs the budget, nothing changed, or the operator asked to stop. Unknown external telemetry is unknown, not zero. When the budget is spent, summarize with existing evidence and list follow-ups instead of spending more actions.
 
 ## Coverage language
 

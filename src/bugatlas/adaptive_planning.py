@@ -57,6 +57,18 @@ def _history(
             candidate.fact_key is not None
             and item.spec.source.fact_key == candidate.fact_key
         )
+        # The agent's own test that cited the candidate's stated requirement on
+        # the same target already investigated that requirement.
+        or (
+            bool(candidate.requirement_ids)
+            and item.spec.spontaneous_discovery is not None
+            and (
+                candidate.target_id is None
+                or item.surface.target == candidate.target_id
+            )
+            and set(candidate.requirement_ids)
+            <= set(item.spec.spontaneous_discovery.observation_ids)
+        )
     )
 
 
@@ -320,6 +332,15 @@ def equivalent_check(
     return max(found, key=lambda item: (item.updated_at, item.id)) if found else None
 
 
+def _tie(item: InvestigationCandidate) -> tuple[str, str, str]:
+    """Order for equal scores that the same facts reproduce in every session.
+
+    Candidate IDs hash session-specific observation IDs, so ordering ties by ID
+    alone made the shortlist differ between sessions with identical facts.
+    """
+    return (item.objective, item.failure_mechanism, item.id)
+
+
 def recover_registered_followup(
     plan: HypothesisPlan, session: SessionExport, candidate_id: str
 ) -> InvestigationCandidate | None:
@@ -538,7 +559,7 @@ def adapt_plan_v2(
         }
     priority = {key: value.priority for key, value in values.items()}
     promoted: dict[str, str] = {}
-    for gated in sorted(candidates, key=lambda item: (-priority[item.id], item.id)):
+    for gated in sorted(candidates, key=lambda item: (-priority[item.id], _tie(item))):
         if gated.state != "conditional":
             continue
         # One prerequisite-discovery step per conditional candidate: the
@@ -552,7 +573,7 @@ def adapt_plan_v2(
             and value_model.gates(check, gated, context)
         ]
         if links:
-            check = min(links, key=lambda item: (-priority[item.id], item.id))
+            check = min(links, key=lambda item: (-priority[item.id], _tie(item)))
             priority[check.id] = priority[gated.id]
             promoted[check.id] = gated.id
     only_low = (
@@ -564,7 +585,7 @@ def adapt_plan_v2(
     selected: list[InvestigationCandidate] = []
     adjusted_scores: dict[str, float] = {}
     deferred_basic: list[str] = []
-    pool = sorted(candidates, key=lambda item: (-priority[item.id], item.id))
+    pool = sorted(candidates, key=lambda item: (-priority[item.id], _tie(item)))
     while pool and len(selected) < limit:
         tier = min(_tier(item) for item in pool)
         family_counts = Counter(values[item.id].family for item in selected)
@@ -595,7 +616,7 @@ def adapt_plan_v2(
                     item.id for item in held if item.id not in deferred_basic
                 )
                 eligible = [item for item in eligible if item not in held] or eligible
-        chosen = min(eligible, key=lambda item: (-adjusted(item), item.id))
+        chosen = min(eligible, key=lambda item: (-adjusted(item), _tie(item)))
         prerequisite = next(
             (item for item in pool if promoted.get(item.id) == chosen.id), None
         )
@@ -657,7 +678,7 @@ def adapt_plan_v2(
                 }
             )
         )
-    for candidate in sorted(unanchored, key=lambda item: (-item.score, item.id)):
+    for candidate in sorted(unanchored, key=lambda item: (-item.score, _tie(item))):
         if len(ranked) >= limit:
             break
         ranked.append(
@@ -789,20 +810,22 @@ def adapt_plan_v1(
     # Greedy source/relationship diversification prevents a cheap single family
     # from taking every slot when several useful areas have comparable value.
     selected: list[InvestigationCandidate] = []
-    remaining = sorted(candidates, key=lambda item: (-item.score, item.id))
+    remaining = sorted(candidates, key=lambda item: (-item.score, _tie(item)))
     spent_estimate = 0
     while remaining and len(selected) < max(1, min(candidate_limit, 20)):
 
-        def adjusted(item: InvestigationCandidate) -> tuple[float, str]:
+        def adjusted(
+            item: InvestigationCandidate,
+        ) -> tuple[float, tuple[str, str, str]]:
             repeated_source = any(prior.source == item.source for prior in selected)
             repeated_rel = any(
                 set(prior.relationship_ids) & set(item.relationship_ids)
                 for prior in selected
             )
             diversity = (5 if repeated_source else 0) + (4 if repeated_rel else 0)
-            return item.score - diversity, item.id
+            return item.score - diversity, _tie(item)
 
-        chosen = min(remaining, key=lambda item: (-adjusted(item)[0], item.id))
+        chosen = min(remaining, key=lambda item: (-adjusted(item)[0], _tie(item)))
         remaining.remove(chosen)
         estimated_effort = _EFFORT_UNITS.get(chosen.effort, 3)
         if (

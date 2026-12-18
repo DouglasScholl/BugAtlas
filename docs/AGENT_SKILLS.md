@@ -145,8 +145,10 @@ Two short examples of the intended use:
 - **Own hypothesis first.** After renaming a record, the agent expects every view of it to show the new name. It saves the rename and the reloaded list (`limit: 0`), compares them and records the result as a `discovery`. No offer was needed.
 - **Complementary contribution.** The agent is checking a rename; an offer suggests repeating it with a trailing space. The agent adds that variation to its own check and reports the origin as *complemented*. If it runs the offered check itself, it records the offer's `candidate`.
 
+- **Contextual look (TASK-078).** Once a feature's facts are saved, the agent uses that save with `limit: 1` even though it already knows its next test; a suggestion matters most when it names what the agent had not considered. It asks again on a new requirement, relation, surprise or area and before closing with budget left, not on a fixed count. `limit: 0` keeps a save silent while it deepens. Asking and running are separate choices: an unused suggestion is not work. [`own-tests.md`](../skills/bugatlas-routine/references/own-tests.md) shows a hybrid session.
+
 ### Updating a checkout installation
 
 Skills copied by hand from a checkout do not update themselves. After `git pull`, reinstall the routine Skills with `uv run --locked bugatlas skills install --client <client> --profile routine-3 --destination <skills dir>` (owned, unedited copies are replaced; edited ones are preserved and reported), or copy `skills/qa-exploration` and `skills/bugatlas-routine` over their owned counterparts after reviewing the diff. Restart the client so it reloads both the Skills and the MCP server. `uv run --locked bugatlas skills validate --skill <skills dir>/bugatlas-routine` (and the same for `qa-exploration`) checks each copy.
 
-Whether these instructions change what real agents do is not yet measured; see [the autonomy evaluation plan](../evaluation/phase-autonomy/README.md).
+Whether these instructions change what real agents do is not yet measured; see [the autonomy evaluation plan](../evaluation/phase-autonomy/README.md) and [the contribution plan](../evaluation/phase-contribution/README.md) (Pilot 07).

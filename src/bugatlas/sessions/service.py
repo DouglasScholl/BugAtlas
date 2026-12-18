@@ -282,6 +282,29 @@ def _executed(item: ObservationDraft) -> bool:
     }
 
 
+def verified_absence(item: ObservationDraft) -> bool:
+    """A named record looked for on a named surface and not found.
+
+    ``absent`` alone still means a capability the application lacks. Only an
+    observed absence that names the entity, target, component and operation is
+    the result of an interaction (a reload, a search, a selector opened) and may
+    be cited like one. A load failure, a missing permission or a search that was
+    not made is not recorded this way, so it cannot become evidence of absence.
+    """
+    return bool(
+        item.provenance == "observed"
+        and item.capability_status == "absent"
+        and item.entity_id
+        and item.target
+        and item.component
+        and item.operation
+    )
+
+
+def _interaction(item: ObservationDraft) -> bool:
+    return _executed(item) or verified_absence(item)
+
+
 def discovery_grounding(
     bundle: SessionExport,
     observation_ids: tuple[str, ...],
@@ -341,7 +364,7 @@ def discovery_grounding(
     primary_id, primary = cited[0]
 
     def supports(index: int, item: ObservationDraft) -> bool:
-        if not index or not _executed(primary) or not _executed(item):
+        if not index or not _interaction(primary) or not _interaction(item):
             return False
         if not (item.target and item.component and item.operation):
             return False
@@ -369,29 +392,39 @@ def discovery_grounding(
     off_surface = [
         index
         for index, (_, item) in enumerate(cited)
-        if item.provenance not in {"observed", "stated_requirement"}
-        or item.capability_status not in {None, "observed", "documented"}
-        or (
-            item.target,
-            key(item.component, "components"),
-            key(item.operation, "operations"),
-            key(item.condition, "conditions"),
+        if (
+            item.provenance not in {"observed", "stated_requirement"}
+            or (
+                item.capability_status not in {None, "observed", "documented"}
+                and not verified_absence(item)
+            )
+            or (
+                item.target,
+                key(item.component, "components"),
+                key(item.operation, "operations"),
+                key(item.condition, "conditions"),
+            )
+            != coordinates
+            and not supports(index, item)
         )
-        != coordinates
-        and not supports(index, item)
     ]
-    if off_surface or not any(_executed(item) for _, item in cited):
+    if off_surface or not any(_interaction(item) for _, item in cited):
         reason = (
-            _unsupported(bundle, cited, off_surface[0])
+            _unsupported(bundle, cited, off_surface[0], surface)
             if off_surface
             else "no cited observation is an executed interaction"
         )
+        primary_off = not off_surface or off_surface[0] == 0
         raise SessionError(
             "invalid_discovery_evidence",
-            f"Cite the executed primary surface first; {reason}. Link supporting observations by an observed relation or the same entity on that target.",
+            f"{reason}.",
             field=f"{field}.observation_ids"
             + (f".{off_surface[0]}" if off_surface else ""),
-            valid_references=tuple(
+            # A wrong primary is fixed by citing one of the saved steps on the
+            # result's surface first; otherwise the citations that did fit remain valid.
+            valid_references=_on_surface(bundle, coordinates, key)
+            if primary_off
+            else tuple(
                 observation_id
                 for index, (observation_id, _) in enumerate(cited)
                 if index not in off_surface
@@ -401,7 +434,7 @@ def discovery_grounding(
         dict.fromkeys(
             handle
             for _, item in cited
-            if _executed(item)
+            if _interaction(item)
             for handle in item.evidence
             if _EVIDENCE_HANDLE.fullmatch(handle)
         )
@@ -426,23 +459,65 @@ def discovery_grounding(
     return surface, evidence
 
 
+def _on_surface(
+    bundle: SessionExport,
+    coordinates: tuple[str | None, ...],
+    key: Callable[[str | None, str], str | None],
+) -> tuple[str, ...]:
+    """Saved executed steps on the result's surface, newest first (at most 3)."""
+    found = []
+    for record in reversed(bundle.observations):
+        item = Observation.model_validate(record.document).observation
+        if (
+            _interaction(item)
+            and (
+                item.target,
+                key(item.component, "components"),
+                key(item.operation, "operations"),
+                key(item.condition, "conditions"),
+            )
+            == coordinates
+        ):
+            found.append(record.id)
+        if len(found) == 3:
+            break
+    return tuple(found)
+
+
 def _unsupported(
     bundle: SessionExport,
     cited: list[tuple[str, ObservationDraft]],
     index: int,
+    surface: Surface,
 ) -> str:
-    """Why citation ``index`` does not support the primary (first) citation."""
+    """Why citation ``index`` does not support the result, in concrete words."""
     primary_id, primary = cited[0]
     observation_id, item = cited[index]
-    where = f"citation {index} ({item.operation or 'no operation'})"
+    where = f"citation {index} ({item.component or 'no component'} {item.operation or 'no operation'})"
     if item.provenance == "stated_requirement":
-        return f"{where} is a requirement, not an execution on another surface"
+        return (
+            f"{where} is a requirement: cite it after an executed step, never first"
+            if index == 0
+            else f"{where} is a requirement on another surface; cite requirements of the result's surface only"
+        )
+    if item.capability_status == "absent" and not verified_absence(item):
+        return (
+            f"{where} records a missing capability; to cite a record you looked for and did "
+            "not find, save it with absent, entity, target, component and operation"
+        )
     if item.provenance != "observed" or item.capability_status not in {
         None,
         "observed",
+        "absent",
     }:
-        return f"{where} is not an observed interaction"
-    if index == 0 or not _executed(primary):
+        return f"{where} is not an observed interaction (source {item.provenance})"
+    if index == 0:
+        return (
+            f"citation 0 is {item.component or '?'} {item.operation or '?'} but the result is "
+            f"{surface.component} {surface.operation}; cite the step that performed "
+            f"{surface.operation} first (valid_references lists saved ones)"
+        )
+    if not _interaction(primary):
         return "the first citation must be the executed primary interaction"
     if not (item.target and item.component and item.operation):
         return f"{where} names no target, component and operation"
@@ -460,12 +535,15 @@ def _unsupported(
         if primary_id in link.observation_ids and observation_id in link.observation_ids
     ]
     if links:
-        return f"{where} is linked to the primary only by an inferred relation"
+        return f"{where} is linked to the primary only by an inferred relation; resave the link with source observed if you saw it"
     if primary.target != item.target:
-        return f"{where} is on another target with no observed relation to the primary"
+        return f"{where} is on another target with no observed relation to the primary; link them in explore_next (relations, source observed)"
     if not primary.entity_id or not item.entity_id:
         return f"{where} and the primary do not both name an entity, and no observed relation links them"
-    return f"{where} names another entity than the primary"
+    return (
+        f"{where} names another entity ('{item.entity_id[:40]}') than the primary "
+        f"('{primary.entity_id[:40]}'); cite steps on the primary's entity or link them with an observed relation"
+    )
 
 
 def _followed_finding(
@@ -1080,9 +1158,35 @@ class SessionService:
                     code = "authorization_component_outside_scope"
                 else:
                     code = "authorization_component_outside_scope"
+                # Atomic batch: nothing is saved. Name every item that is out of
+                # scope at once so one corrected resend is enough.
+                outside = [
+                    position
+                    for position, other in enumerate(data.observations)
+                    if not _observation_in_scope(bundle.session.scope, other)
+                ]
+                target = next(
+                    (t for t in bundle.session.scope.targets if t.id == draft.target),
+                    None,
+                )
+                grants: dict[str, list[str]] = {}
+                for component, operation in (
+                    target.allowed_pairs if target is not None else ()
+                ) or (
+                    (c, o)
+                    for c in (target.components if target is not None else ())
+                    for o in target.operations  # type: ignore[union-attr]
+                ):
+                    grants.setdefault(component, []).append(operation)
                 raise SessionError(
                     code,
-                    "The observation is outside the recorded authorization. Check its structured diagnostic and saved scope; exclusions prevail, and discovery cannot add targets or operations.",
+                    f"Observation(s) {', '.join(map(str, outside[:12]))} of this batch are outside the "
+                    "recorded authorization; nothing was saved. Drop or correct them and resend the rest. "
+                    "Exclusions prevail, and discovery cannot add targets or operations.",
+                    valid_references=tuple(
+                        f"{component}: {', '.join(operations)}"
+                        for component, operations in list(grants.items())[:8]
+                    ),
                     field=f"{prefix}."
                     + {
                         "target_not_authorized": "target",

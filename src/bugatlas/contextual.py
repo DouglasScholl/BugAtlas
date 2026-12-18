@@ -121,7 +121,17 @@ def _make(
     fact: str = "value_across_surfaces",
     needs: tuple[str, ...] = (),
 ) -> Divergence:
-    cited = tuple(sorted(records, key=lambda item: item.id))
+    # Saved order by content, not by session-specific IDs.
+    cited = tuple(
+        sorted(
+            records,
+            key=lambda item: (
+                getattr(item, "created_revision", 0),
+                getattr(item, "fingerprint", "") or "",
+                item.id,
+            ),
+        )
+    )
     return Divergence(
         kind=kind,
         family=family,
@@ -147,6 +157,57 @@ def _make(
 
 def _values(records: tuple[Any, ...]) -> tuple[Any, ...]:
     return tuple(item for item in records if item.observation.value is not None)
+
+
+# Operations that change a record: a value read before one and a value read
+# after one are expected to differ.
+_CHANGES = frozenset(
+    {"create", "update", "edit", "edit_draft", "delete", "import", "restore", "apply"}
+)
+
+
+def _changed_between(valued: tuple[Any, ...], live: tuple[Any, ...]) -> bool:
+    """True when a saved change of the same entity may explain the difference.
+
+    A difference read across a change (an edit between two readings, or the
+    entered value of a later change) is the change, not an inconsistency. Two
+    readings that are both saved after the entity's latest change still compare;
+    when the order is unknown (same save), nothing is asserted.
+    """
+    entities = {_norm(item.observation.entity_id) for item in valued}
+    if len(entities) != 1 or not next(iter(entities)):
+        return False
+    entity = next(iter(entities))
+    # Only a change of the quantity compared, on a target where it was read,
+    # explains the difference; editing another field of the record does not.
+    attributes = {_norm(item.observation.attribute or "") for item in valued}
+    targets = {item.observation.target for item in valued}
+    changes = [
+        item
+        for item in live
+        if _norm(item.observation.entity_id) == entity
+        and _norm(item.observation.operation or "") in _CHANGES
+        and _norm(item.observation.attribute or "") in attributes
+        and item.observation.target in targets
+    ]
+    if not changes:
+        return False
+    latest = max(item.created_revision for item in changes)
+    readings = [
+        item
+        for item in valued
+        if _norm(item.observation.operation or "") not in _CHANGES
+    ]
+    after = [item for item in readings if item.created_revision > latest]
+    written = [
+        item
+        for item in changes
+        if item.created_revision == latest and item.observation.value is not None
+    ]
+    # A reading saved after the latest change that disagrees with another later
+    # reading or with the written value is still a question (stale display).
+    compared = {reading(item.observation.value) for item in (*after, *written)}
+    return not (after and len(compared) > 1)
 
 
 _NUMERIC = re.compile(
@@ -483,7 +544,10 @@ def find_divergences(
             and valued[0].observation.entity_id
             and valued[0].observation.attribute
         )
-        if len({reading(i.observation.value) for i in valued}) > 1 and (
+        if (
+            len({reading(i.observation.value) for i in valued}) > 1
+            and not _changed_between(valued, live)
+        ) and (
             len({_surface(i) for i in valued}) > 1
             or (
                 (same_quantity or one_quantity)
