@@ -346,6 +346,56 @@ def test_b_edit_between_readings_is_not_a_conflict_but_stale_display_is(tmp_path
     )
 
 
+def test_b_edit_of_another_field_does_not_explain_a_divergence(tmp_path):
+    start = FIXTURES["B"]["start"]
+    readings = [
+        obs(
+            "Title Analyst",
+            "Staff",
+            "form",
+            "read",
+            entity="P7",
+            attribute="title",
+            value="Analyst",
+            label="one",
+        ),
+        obs(
+            "Title Lead",
+            "Staff",
+            "form",
+            "read",
+            entity="P7",
+            attribute="title",
+            value="Lead",
+            label="two",
+        ),
+    ]
+    phone = [
+        obs(
+            "Saved phone 4411",
+            "Staff",
+            "form",
+            "update",
+            entity="P7",
+            attribute="phone",
+            value="4411",
+            label="phone",
+        ),
+    ]
+
+    async def body(agent):
+        sid = (await agent("start_exploration", start))["session_id"]
+        await agent(
+            "explore_next", {"session_id": sid, "observations": readings, "limit": 0}
+        )
+        return await agent(
+            "explore_next", {"session_id": sid, "observations": phone, "limit": 5}
+        )
+
+    titles = [c["title"] for c in run(tmp_path, body)["candidates"]]
+    assert any("Lead" in t and "Analyst" in t for t in titles)
+
+
 def test_b06_d05_other_entity_stays_refused_with_names(tmp_path):
     async def body(agent):
         sid = await opened(agent, "D")

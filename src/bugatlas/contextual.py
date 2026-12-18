@@ -168,11 +168,17 @@ def _changed_between(valued: tuple[Any, ...], live: tuple[Any, ...]) -> bool:
     if len(entities) != 1 or not next(iter(entities)):
         return False
     entity = next(iter(entities))
+    # Only a change of the quantity compared, on a target where it was read,
+    # explains the difference; editing another field of the record does not.
+    attributes = {_norm(item.observation.attribute or "") for item in valued}
+    targets = {item.observation.target for item in valued}
     changes = [
         item
         for item in live
         if _norm(item.observation.entity_id) == entity
         and _norm(item.observation.operation or "") in _CHANGES
+        and _norm(item.observation.attribute or "") in attributes
+        and item.observation.target in targets
     ]
     if not changes:
         return False
