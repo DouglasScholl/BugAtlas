@@ -173,11 +173,44 @@ Catalog after this change: 130 patterns, 26 heuristics, taxonomy `1.0.0`. Histor
 | RP-0056 | New TIME-010 |
 | RP-0060 | New TIME-011, scheduling only. |
 
-## Group B and C
+## Group B
 
-Group B items were applied as enrichments of the named existing patterns when the mechanism already matched: DATA-014, DATA-008, TIME-007, FILE-003, RULE-005, DATA-003, DATA-004, DATA-001, DATA-010, TIME-006, SEARCH-006, RACE-001, INPUT-002. Items already covered without a wording change stayed KEEP: DATA-002, INPUT-003, TIME-001, DATA-006, RACE-005.
+Each of the 22 group B candidates was reviewed against the named catalog record. Enrichment was applied only when the existing mechanism matched. A KEEP decision means the current record already covered the candidate.
 
-Group C: RP-0007 stayed with TIME-004 rather than a new monthly-recurrence ID. RP-0039 stayed with specialized RULE-008. RP-0049 is the SEARCH-007 generalization. RP-0053 stayed with RULE-005 and inventory wording. RP-0054 stayed with ecommerce RULE-002.
+| Candidate | Catalog | Decision |
+| --- | --- | --- |
+| RP-0001 | DATA-014 | IMPROVE. Parent lifecycle wording covers residual dependents. |
+| RP-0003 | DATA-008 | IMPROVE. Clone wording includes internal references after reopen. |
+| RP-0009 | TIME-007 | IMPROVE. All-day and civil-date exclusions tightened. |
+| RP-0010 | FILE-003 | IMPROVE. Export and reimport identity cycle added. |
+| RP-0011 | RULE-005 | GENERALIZE. Effective population is no longer erp-only. |
+| RP-0014 | DATA-003 | IMPROVE. Restore child-link investigation tightened. DATA-009 already covers promised metadata. |
+| RP-0017 | STATE-010 | GENERALIZE. Cancel leaving downstream work is no longer saas-only. |
+| RP-0018 | DATA-004 | IMPROVE. Stale derived total trigger rewritten. |
+| RP-0019 | DATA-001 | IMPROVE. Partial persistence wording covers form and server divergence. |
+| RP-0021 | DATA-002 | KEEP. Partial update already preserves omitted fields. |
+| RP-0026 | RULE-005 | GENERALIZE. Cancelled or reopened rows stay inside the population rule. |
+| RP-0030 | INPUT-002 | IMPROVE. Dependent field now asks for a durable reread. Hidden conditional submit stays with this record. |
+| RP-0031 | SEARCH-006 | IMPROVE. Bulk selection after a filter change was already the mechanism and was enriched. |
+| RP-0032 | INPUT-003 | KEEP. Null and zero already remain distinct. |
+| RP-0033 | TIME-001 | GENERALIZE. Local-day filter now includes generic_web. |
+| RP-0034 | DATA-010 | IMPROVE. Snapshot comparison across views tightened. |
+| RP-0036 | DATA-006 | IMPROVE. History label investigation now asks for the event-time value. |
+| RP-0040 | TIME-006 | IMPROVE. Localized decimal parsing wording improved. |
+| RP-0046 | none | Deferred. Preview changing state or showing a stale version had no matching record and was not given a new ID in this change. |
+| RP-0050 | RACE-001 | IMPROVE. Late response wording covers a newer result replaced by an older one. |
+| RP-0051 | RACE-005 | KEEP. Overlapping job runs already cover an exceeded active-run limit. |
+| RP-0052 | DATA-010 | IMPROVE. Displayed state versus executor state stays a snapshot comparison. |
+
+## Group C
+
+| Candidate | Decision |
+| --- | --- |
+| RP-0007 | Stayed with TIME-004. TIME-004 investigation was tightened; no monthly-recurrence ID was added. |
+| RP-0039 | Stayed with specialized RULE-008. Conversion direction remains specialized. |
+| RP-0049 | Implemented as the SEARCH-007 generalization. |
+| RP-0053 | Stayed with RULE-005. Inventory wording was not split into a new ID. |
+| RP-0054 | Stayed with ecommerce RULE-002. The generalized precedence record still covers the mechanism when commerce facts are present. |
 
 Group E conventional checks were not added as new patterns. Group F holds were not implemented: RP-0004, RP-0006, RP-0025, RP-0028, RP-0037, RP-0044, RP-0045, RP-0055, RP-0058, RP-0059.
 
