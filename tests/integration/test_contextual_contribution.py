@@ -237,7 +237,7 @@ def test_b03_own_test_citing_the_requirement_closes_the_equivalent_offer(tmp_pat
                     own(
                         None,
                         "form",
-                        "update",
+                        "create",
                         [ids["ten"], ids["eleven"], ids["req"]],
                         "Slot count boundary",
                         variations=["10 slots", "11 slots"],

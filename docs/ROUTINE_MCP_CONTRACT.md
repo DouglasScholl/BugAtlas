@@ -392,8 +392,7 @@ optional. Nothing here changes authorization, the catalog or the default profile
 - Citations: an observation saved with `absent: true`, `entity`, target, component and
   operation is a verified absence and can support a result (for example the read after a
   delete); `absent` without those coordinates still only records a missing capability. A
-  stated requirement on the same target and component may support a result on another
-  operation. Refusals name the citation at fault, what the result needs, and
+  stated requirement is cited on its own operation, never as an executed step. Refusals name the citation at fault, what the result needs, and
   `valid_references` lists saved interaction IDs on the result's surface.
 - A discovery may omit `target` when its first citation names one.
 - A batch refused for authorization lists every item outside the recorded scope ("Observation(s)

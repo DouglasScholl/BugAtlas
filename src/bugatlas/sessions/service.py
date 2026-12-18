@@ -389,22 +389,10 @@ def discovery_grounding(
             for link in bundle.relationships
         )
 
-    def rule_of_surface(index: int, item: ObservationDraft) -> bool:
-        """A stated requirement of the result's target and component is its
-        oracle, whatever operation it was saved under; it never counts as an
-        execution."""
-        return bool(
-            index
-            and item.provenance == "stated_requirement"
-            and item.target == coordinates[0]
-            and key(item.component, "components") == coordinates[1]
-        )
-
     off_surface = [
         index
         for index, (_, item) in enumerate(cited)
-        if not rule_of_surface(index, item)
-        and (
+        if (
             item.provenance not in {"observed", "stated_requirement"}
             or (
                 item.capability_status not in {None, "observed", "documented"}
@@ -553,8 +541,8 @@ def _unsupported(
     if not primary.entity_id or not item.entity_id:
         return f"{where} and the primary do not both name an entity, and no observed relation links them"
     return (
-        f"{where} names entity '{item.entity_id[:40]}', the primary names "
-        f"'{primary.entity_id[:40]}'; cite steps on the primary's entity or link them with an observed relation"
+        f"{where} names another entity ('{item.entity_id[:40]}') than the primary "
+        f"('{primary.entity_id[:40]}'); cite steps on the primary's entity or link them with an observed relation"
     )
 
 

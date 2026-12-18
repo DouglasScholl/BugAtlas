@@ -414,7 +414,7 @@ FIXTURES["F"] = {
                 "Rule R1 saved with ten time slots",
                 "Booking rules",
                 "form",
-                "update",
+                "create",
                 entity="rule R1",
                 attribute="time slots",
                 value=10,
@@ -424,7 +424,7 @@ FIXTURES["F"] = {
                 "Eleventh slot rejected: maximum 10 time slots",
                 "Booking rules",
                 "form",
-                "update",
+                "create",
                 entity="rule R1",
                 attribute="time slots",
                 value=11,
@@ -433,7 +433,7 @@ FIXTURES["F"] = {
         ]
     ],
     "own_test": {
-        "on": ("form", "update"),
+        "on": ("form", "create"),
         "keys": ("ten", "eleven", "req"),
         "variations": ["10 slots", "11 slots", "1 slot"],
     },
