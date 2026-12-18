@@ -133,14 +133,21 @@ class OfferStore:
         keys: tuple[tuple[str, ...], ...],
         *,
         committed_revision: int | None = None,
+        labels: tuple[str, ...] = (),
     ) -> None:
         """Match one pending item per result, most specific key first.
 
-        Store only digests. A receipt can reconcile once even after a restart.
+        Store digests and, for a rejection, one short agent-written label per item
+        (its title or candidate ID and the rejection code) so a later report can
+        name what is still unresolved. A receipt can reconcile once even after a
+        restart.
         """
         with self._transaction(write=True) as db:
             db.execute(
                 "CREATE TABLE IF NOT EXISTS unresolved_results (session_id TEXT, item TEXT, PRIMARY KEY(session_id, item))"
+            )
+            db.execute(
+                "CREATE TABLE IF NOT EXISTS unresolved_labels (session_id TEXT, item TEXT, label TEXT, PRIMARY KEY(session_id, item))"
             )
             if committed_revision is not None:
                 db.execute(
@@ -164,6 +171,13 @@ class OfferStore:
                     "INSERT OR IGNORE INTO unresolved_results VALUES (?, ?)",
                     ((session_id, alternatives[0]) for alternatives in keys),
                 )
+                db.executemany(
+                    "INSERT OR REPLACE INTO unresolved_labels VALUES (?, ?, ?)",
+                    (
+                        (session_id, alternatives[0], label[:120])
+                        for alternatives, label in zip(keys, labels, strict=False)
+                    ),
+                )
 
     def pending_count(self, session_id: str) -> int:
         with self._transaction() as db:
@@ -177,6 +191,62 @@ class OfferStore:
                     (session_id,),
                 ).fetchone()[0]
             )
+
+    def pending(self, session_id: str, limit: int = 5) -> tuple[str, ...]:
+        """Short labels of unresolved rejected results, oldest first.
+
+        Stores written before labels existed name the item by a digest prefix.
+        """
+        with self._transaction() as db:
+            tables = {
+                row[0]
+                for row in db.execute(
+                    "SELECT name FROM sqlite_master WHERE type='table'"
+                )
+            }
+            if "unresolved_results" not in tables:
+                return ()
+            join = (
+                "LEFT JOIN unresolved_labels l ON l.session_id=u.session_id AND l.item=u.item"
+                if "unresolved_labels" in tables
+                else ""
+            )
+            label = "l.label" if join else "NULL"
+            rows = db.execute(
+                f"SELECT u.item, {label} FROM unresolved_results u {join} "
+                "WHERE u.session_id=? ORDER BY u.rowid LIMIT ?",
+                (session_id, limit),
+            ).fetchall()
+        return tuple(text or f"result {item[:8]}" for item, text in rows)
+
+    def count_use(
+        self, session_id: str, mode: str, *, calls: int = 1, empty: bool = False
+    ) -> None:
+        """Count how the agent used the tools: counts only, never content."""
+        with self._transaction(write=True) as db:
+            db.execute(
+                "CREATE TABLE IF NOT EXISTS consultations (session_id TEXT, mode TEXT, calls INTEGER NOT NULL, empty INTEGER NOT NULL, PRIMARY KEY(session_id, mode))"
+            )
+            db.execute(
+                "INSERT INTO consultations VALUES (?, ?, ?, ?) ON CONFLICT(session_id, mode) "
+                "DO UPDATE SET calls = calls + excluded.calls, empty = empty + excluded.empty",
+                (session_id, mode, calls, int(empty)),
+            )
+
+    def use(self, session_id: str) -> dict[str, tuple[int, int]]:
+        """Per mode: (calls, calls that returned nothing)."""
+        with self._transaction() as db:
+            if not db.execute(
+                "SELECT 1 FROM sqlite_master WHERE type='table' AND name='consultations'"
+            ).fetchone():
+                return {}
+            return {
+                mode: (calls, empty)
+                for mode, calls, empty in db.execute(
+                    "SELECT mode, calls, empty FROM consultations WHERE session_id=?",
+                    (session_id,),
+                )
+            }
 
     def offer(
         self,

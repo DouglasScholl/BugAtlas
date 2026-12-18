@@ -633,6 +633,7 @@ class Grounding:
     needs: tuple[str, ...] = ()  # the condition that is missing, in concrete words
     reason: str = ""  # why a blocked rule does not apply to this evidence
     interval: tuple[int, int, str] | None = None
+    exercised: tuple[int, ...] = ()  # counts already observed for the interval
 
     @property
     def observed(self) -> bool:
@@ -653,8 +654,14 @@ _COUNT_INTERVAL = re.compile(
 
 
 def count_interval(record: Any) -> tuple[int, int, str] | None:
+    """An explicit integral range a stated requirement gives for a count.
+
+    Only a stated requirement qualifies (what the application or a document
+    says), never an inference. The counted unit comes from the text; when an
+    attribute is named it must agree with that unit, and it names the unit shown.
+    """
     item = record.observation
-    if item.provenance != "stated_requirement" or not item.attribute:
+    if item.provenance != "stated_requirement":
         return None
     text = item.detail or item.subject
     if re.search(r"\b(?:not|no longer|except|nao|exceto)\b", fold(text)):
@@ -665,10 +672,12 @@ def count_interval(record: Any) -> tuple[int, int, str] | None:
     if len(matches) != 1:
         return None
     lo, hi, unit = matches[0]
-    if int(lo) >= int(hi) or not hits(
-        fold(item.attribute), (unit, unit.removesuffix("s"))
-    ):
+    if int(lo) >= int(hi):
         return None
+    if item.attribute:
+        if not hits(fold(item.attribute), (unit, unit.removesuffix("s"))):
+            return None
+        unit = fold(item.attribute).strip()[:40]
     return int(lo), int(hi), unit
 
 
@@ -708,7 +717,12 @@ def groundings(
                             for other in records
                             if _triple(other) == _triple(record)
                             and other.observation.entity_id == item.entity_id
-                            and other.observation.attribute == item.attribute
+                            and (
+                                other.observation.attribute == item.attribute
+                                # a requirement naming no attribute speaks for
+                                # every reading of that entity on its surface
+                                or not item.attribute
+                            )
                             and other.observation.state == item.state
                             and other.observation.basis == item.basis
                         ]
@@ -720,6 +734,23 @@ def groundings(
                         actual = [
                             o for o in same if o.observation.provenance == "observed"
                         ]
+                        # Counts already read for this entity's attribute on any
+                        # surface of the target: those values need no new test.
+                        exercised = sorted(
+                            {
+                                int(value)
+                                for other in records
+                                if other.observation.provenance == "observed"
+                                and other.observation.target == item.target
+                                and other.observation.entity_id == item.entity_id
+                                and fold(other.observation.attribute or "")
+                                == fold(item.attribute or "")
+                                and item.attribute
+                                and (value := number(other.observation.value))
+                                is not None
+                                and value == int(value)
+                            }
+                        )
                         found.append(
                             Grounding(
                                 match.domain,
@@ -729,6 +760,7 @@ def groundings(
                                 (intervals[record.id][2],),
                                 0,
                                 interval=intervals[record.id],
+                                exercised=tuple(exercised),
                             )
                         )
             relevant = [

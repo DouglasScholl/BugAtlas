@@ -57,6 +57,18 @@ def _history(
             candidate.fact_key is not None
             and item.spec.source.fact_key == candidate.fact_key
         )
+        # The agent's own test that cited the candidate's stated requirement on
+        # the same target already investigated that requirement.
+        or (
+            bool(candidate.requirement_ids)
+            and item.spec.spontaneous_discovery is not None
+            and (
+                candidate.target_id is None
+                or item.surface.target == candidate.target_id
+            )
+            and set(candidate.requirement_ids)
+            <= set(item.spec.spontaneous_discovery.observation_ids)
+        )
     )
 
 

@@ -2,6 +2,23 @@
 
 Fictional examples on `routine-3`. Replace every ID with one this session returned. Your judgment chooses the next test; offers are optional input.
 
+## Asking for a suggestion
+
+Asking is cheap when it rides on a save you make anyway: `limit: 1` returns at most one suggestion, `limit: 0` none. Ask after a feature's facts are saved even if you already know your next test; a suggestion matters most when it names what you had not considered. Its `detail` `cites` the saved facts it starts from. A query that returns nothing is an answer too: the session's facts did not support a suggestion.
+
+## A hybrid session
+
+1. You suspect a rename does not reach the list: your own hypothesis.
+2. Save the form facts, including the rule the form states, with `limit: 1`: `{"text":"Form allows 2 to 20 participants","source":"requirement","attribute":"participants",...}`.
+3. The suggestion checks the stated 2–20 boundary; it cites the requirement.
+4. You keep your rename test first. Save its steps with `limit: 0`.
+5. The list shows a related record with a different total: a new relation.
+6. Save it with `limit: 1`: the suggestion compares the two surfaces.
+7. You adapt it: same comparison, but on the record you created. Record it as your `discovery`; record the boundary offer only if you ran it.
+8. Close. Unexecuted suggestions stay optional.
+
+This shows possibilities, not a required order.
+
 ## Choosing
 
 - **Use a useful offer**: run it, then record it with its `candidate` ID.
@@ -21,11 +38,13 @@ Save the executed steps without asking for offers. Give each step the same `enti
 {"session_id":"SES-00000000000000000000000000000000","limit":0,"observations":[{"text":"Renamed tag Alpha to Beta and saved","target":"Projects","component":"form","operation":"update","entity":"tag-1","evidence":["tag-edit.png"],"key":"rename"},{"text":"List reloaded still shows Alpha","target":"Projects","component":"data_table","operation":"read","entity":"tag-1","evidence":["tag-list.png"],"key":"list"}]}
 ```
 
-Record the result as a `discovery`: cite the primary executed step first, give the variations you ran and an evidence label. No candidate ID is needed or allowed.
+Record the result as a `discovery`: cite the primary executed step first, give the variations you ran and an evidence label. No candidate ID is needed or allowed; `target` may be omitted when the first citation names it.
 
 ```json record_outcomes
 {"session_id":"SES-00000000000000000000000000000000","outcomes":[{"discovery":{"component":"form","operation":"update","title":"Renamed tag keeps old name in list","expected":"The list shows the saved name","expected_source":"Same record in editor and list","observation_ids":["OBS-000000000000000000000000","OBS-000000000000000000000001"]},"outcome":"suspected_defect","summary":"Editor shows Beta; list shows Alpha after reload","variations":["rename then reload list"],"confidence":"medium","evidence":[{"ref":"tag-list.png","shows":"Old name after reload"}]}]}
 ```
+
+Cite the step that performed the result's operation first (an update for an update result), then reads of the same `entity` or steps linked by an observed relation, then a rule the same form states. A deletion checked elsewhere: save each later look as `"absent":true` with the deleted record's `entity`, `target`, `component` and an `operation` such as `read`; that is an observed interaction. A failed load, a missing permission or a search you did not run is not an absence: save it as a plain note.
 
 A passing own test uses the same shape with `"outcome":"passed"`. A discovery cannot be `blocked`: if your own attempt was prevented, save that as an observation and name it in the closing summary. Never record an idea you did not run.
 
@@ -35,8 +54,8 @@ A passing own test uses the same shape with `"outcome":"passed"`. A discovery ca
 {"session_id":"SES-00000000000000000000000000000000","summary":"Tag rename explored in depth; remaining offers judged low value"}
 ```
 
-`completed` means no real gap remains. `completed_with_gaps` lists active, blocked or unverified work, unreconciled rejections and untouched areas. Unexecuted offers alone never cause it. State why you stopped: objective met, budget, low remaining value, a limit or the operator's decision.
+`completed` means no real gap remains. `completed_with_gaps` lists active, blocked or unverified work, unreconciled rejections (by title and error) and untouched areas (target, component, operation and whether it was observed). Unexecuted offers alone never cause it. `explored` counts queries, empty queries and silent saves, so a session that never asked differs from one whose questions found nothing. State why you stopped: objective met, budget, low remaining value, a limit or the operator's decision.
 
 ## Rejections
 
-A rejection changes nothing. Read `field` and `fix`, correct only that part and resend. `observation_not_found`: cite IDs from `saved.ids`. `invalid_discovery_evidence`: cite the executed step first, link steps by `entity` or an observed relation, and add an evidence label. `out_of_scope`: the surface is not authorized; do not reword it into an allowed one.
+A rejection changes nothing. Read `field`, `detail` and `valid_references`, correct only that part and resend. `observation_not_found`: cite IDs from `saved.ids`. `invalid_discovery_evidence`: the detail names the citation, the operation expected and the one cited; `valid_references` lists saved steps that fit. A refused batch of observations names every item outside scope; resend the rest once. `out_of_scope`: the surface is not authorized; do not reword it into an allowed one. A corrected resend of the same result clears its rejection; an abandoned one stays listed at closing.

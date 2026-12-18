@@ -405,6 +405,7 @@ class Detail(Contract):
     authorization_constraints: tuple[str, ...]
     uncertainty: str
     blocked: dict[str, str] | None = None
+    cites: tuple[str, ...] = ()
 
 
 class Saved(Contract):
@@ -494,6 +495,7 @@ class Gaps(Contract):
     suspected_unverified: tuple[str, ...] = ()
     offered_not_executed: int = 0
     areas_untouched: tuple[str, ...] = ()
+    unresolved_results: tuple[str, ...] = ()
 
 
 class FindingLine(Contract):

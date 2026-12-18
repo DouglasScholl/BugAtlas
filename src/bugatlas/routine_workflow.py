@@ -142,7 +142,12 @@ from .sessions.references import (
     normalized_reference,
     reference_collisions,
 )
-from .sessions.service import RoutineChange, SessionService, discovery_grounding
+from .sessions.service import (
+    RoutineChange,
+    SessionService,
+    discovery_grounding,
+    verified_absence,
+)
 from .sessions.store import SessionError
 from .telemetry import TelemetryStore
 from .value_model import is_basic
@@ -738,6 +743,7 @@ def planning_scope(
             veto(c, taxonomy.conditions, "conditions") for c in exclude.conditions
         )
     )
+    shared: dict[tuple[str, str], list[str]] = {}
     granted = {
         (target.label, component, operation)
         for target in targets
@@ -773,10 +779,8 @@ def planning_scope(
                     field="exclude.operations",
                 )
             if family and item.custom:
-                report.append(
-                    f"Veto '{item.key}' kept as written; it shares the '{min(family)}' "
-                    f"family with planned '{operation}' on {shorten(label, 30)}/{component} "
-                    "but names something else. Never use it there."
+                shared.setdefault((item.key, min(family)), []).append(
+                    f"{shorten(label, 30)}/{component} '{operation}'"
                 )
     for item in denied_conditions:
         for target in targets:
@@ -801,10 +805,17 @@ def planning_scope(
             + ", ".join(custom[:8])
             + "."
         )
+    # One note per custom veto that shares a family with planned operations.
+    for (veto_key, veto_family), places in shared.items():
+        report.append(
+            f"Veto '{veto_key}' kept as written and enforced; it shares the '{veto_family}' family "
+            f"with planned {', '.join(dict.fromkeys(places[:4]))} but names something else. "
+            "Never use it there."
+        )
     for found in (*denied_ops, *denied_conditions):
         if found.resolution in ("alias", "inflection") and slug(found.raw) != found.key:
             report.append(f"Veto '{shorten(found.raw, 30)}' read as '{found.key}'.")
-        elif found.custom:
+        elif found.custom and not any(key == found.key for key, _ in shared):
             report.append(f"Veto '{found.key}' kept as written and enforced as given.")
     scope = SessionScope(
         environment=environment,
@@ -989,11 +1000,10 @@ def fit_start(result: StartResult, scope: SessionScope) -> StartResult:
         + len(scope.excluded_conditions),
     }
     listed = list(result.targets.items())
-    # For a large v3 scope a single example reference suffices. Label lookup
-    # and focused pages remain available even for unlisted targets.
+    # List as many target references as fit (a small plan lists them all, so the
+    # agent never pages just to learn the targets). Label lookup and focused
+    # pages remain available for any unlisted target.
     flat = result.authorization.restrictions is None
-    if flat:
-        listed = listed[:1]
     trial = result
     for shown in range(len(listed), -1, -1):
         trial = result.model_copy(
@@ -1071,11 +1081,17 @@ def scoped_brief(context: dict[str, Any], scope: SessionScope) -> dict[str, Any]
 
 
 def brief(
-    candidate: InvestigationCandidate, surface: Surface | None, multi: bool
+    candidate: InvestigationCandidate,
+    surface: Surface | None,
+    multi: bool,
+    labels: dict[str, str] | None = None,
 ) -> Brief:
+    title = candidate.objective
+    for target_id, label in (labels or {}).items():
+        title = title.replace(target_id, label)
     return Brief(
         id=candidate.id,
-        title=shorten(candidate.objective, 105),
+        title=shorten(title, 105),
         area=_area(candidate, surface, multi),
         ready=candidate.state == "ready",
         effort=candidate.effort,
@@ -1164,6 +1180,10 @@ def detail_of(
         expected_evidence=candidate.expected_evidence[:4],
         authorization_constraints=candidate.authorization_constraints[:4],
         uncertainty=candidate.oracle_uncertainty,
+        # The saved facts this suggestion starts from (requirements first).
+        cites=tuple(
+            dict.fromkeys((*candidate.requirement_ids, *candidate.observation_ids))
+        )[:4],
     )
 
 
@@ -1316,12 +1336,13 @@ def register_routine_tools(
         return tuple(getattr(getattr(retrieval, "catalog", None), "domains", ()))
 
     def domain_context(
-        session_id: str, sessions: SessionService
+        session_id: str, sessions: SessionService, *, questions: bool = True
     ) -> dict[str, Any] | None:
         """Application context after a save: shown when the active domains change.
 
         Facts (``seen``) come from saved observations; ``unknown`` and ``discover``
-        are questions, never asserted requirements.
+        are questions, never asserted requirements. A save-only call (limit 0)
+        asked for no suggestions, so it gets the facts without the questions.
         """
         known = domain_catalog()
         if not known:
@@ -1359,7 +1380,17 @@ def register_routine_tools(
                     current[name] = [
                         q for q in current[name] if q not in prior.get(name, ())
                     ]
-        return current or None
+        if not questions:
+            current.pop("unknown", None)
+            current.pop("discover", None)
+        return {key: value for key, value in current.items() if value} or None
+
+    def count_use(session_id: str, mode: str, *, empty: bool = False) -> None:
+        """Usage counters for the finish report; a counting failure never fails a call."""
+        try:
+            offer_store().count_use(session_id, mode, empty=empty)
+        except SessionError:
+            LOG.warning("Could not count %s use", mode)
 
     @contextmanager
     def configured(
@@ -1648,7 +1679,9 @@ def register_routine_tools(
             and draft.component
             and draft.operation
             and draft.provenance == "observed"
-            and draft.capability_status in {None, "observed"}
+            and (
+                draft.capability_status in {None, "observed"} or verified_absence(draft)
+            )
         )
         new = counts.get("new", 0)
         return (
@@ -2033,15 +2066,17 @@ def register_routine_tools(
                     state_changed=False,
                 )
             if limit == 0 and detail is None:
-                # Save only: the agent follows its own line; nothing is offered.
+                # Save only: the agent follows its own line; nothing is offered,
+                # and the context keeps facts but drops its open questions.
                 with after_commit(current) if saved is not None else nullcontext():
                     kept = sessions.snapshot(session_id)
+                    count_use(session_id, "save_only")
                     return ExploreResult(
                         revision=kept.session.revision,
                         replayed=replayed,
                         saved=saved,
                         budget=budget_view(kept, sessions.clock()),
-                        context=domain_context(session_id, sessions)
+                        context=domain_context(session_id, sessions, questions=False)
                         if saved is not None and not replayed and flat
                         else None,
                     )
@@ -2074,6 +2109,9 @@ def register_routine_tools(
                         field="detail",
                     )
                 offer(session_id, bundle, picked)
+                if not detail:
+                    # Scope pages and detail reads stay read-only: not counted.
+                    count_use(session_id, "query", empty=not picked)
                 multi = len(bundle.session.scope.targets) > 1
                 shown_context = (
                     domain_context(session_id, sessions)
@@ -2086,7 +2124,15 @@ def register_routine_tools(
                     saved=saved,
                     candidates=()
                     if detail
-                    else tuple(brief(c, s, multi) for c, s in picked),
+                    else tuple(
+                        brief(
+                            c,
+                            s,
+                            multi,
+                            {t.id: t.label for t in bundle.session.scope.targets},
+                        )
+                        for c, s in picked
+                    ),
                     detail=detail_of(*picked[0], multi, bundle.session.scope)
                     if detail
                     else None,
@@ -2220,6 +2266,24 @@ def register_routine_tools(
                         discovery = item.discovery
                         cited = discovery.observation_ids
                         scope = bundle.session.scope
+                        # The first citation is the executed primary step: its saved
+                        # target names the discovery's target when the agent omits it.
+                        first = next(
+                            (
+                                SavedObservation.model_validate(
+                                    record.document
+                                ).observation.target
+                                for record in bundle.observations
+                                if cited and record.id == cited[0]
+                            ),
+                            None,
+                        )
+                        if (
+                            discovery.target is None
+                            and first
+                            and len(scope.targets) != 1
+                        ):
+                            discovery = discovery.model_copy(update={"target": first})
                         if discovery.target is None and len(scope.targets) != 1:
                             raise SessionError(
                                 "authorization_ambiguous_target",
@@ -2366,7 +2430,17 @@ def register_routine_tools(
                         )
                         for index, item in enumerate(outcomes)
                     )
-                    offer_store().reconcile(session_id, keys)
+                    code = getattr(failure, "code", "invalid_value")
+                    offer_store().reconcile(
+                        session_id,
+                        keys,
+                        labels=tuple(
+                            f"{shorten(item.discovery.title if item.discovery else item.candidate or 'result', 70)} ({code})"
+                            for item in outcomes
+                        ),
+                    )
+                    count_use(session_id, "rejected_batch")
+                    offer_store().count_use(session_id, "rejected", calls=len(outcomes))
                 except SessionError:
                     LOG.warning("Could not retain rejected batch diagnostics")
                 raise
@@ -2600,6 +2674,51 @@ def register_routine_tools(
         )
 
 
+_OPPORTUNITY_GAP = re.compile(r"^(OPP-[0-9a-f]+): registered opportunity is (\w+)$")
+
+
+def described_gaps(
+    bundle: SessionExport, gaps: tuple[str, ...], limit: int = 10
+) -> tuple[str, ...]:
+    """Name each untouched opportunity by its target label, component and operation.
+
+    Only the saved scope and saved observations are used: the count of readings on
+    the same surface tells an observed-but-untested pair from one never visited.
+    """
+    labels = {target.id: target.label for target in bundle.session.scope.targets}
+    opportunities = {item.id: item for item in coverage_for(bundle).opportunities}
+    seen: dict[tuple[str | None, str | None, str | None], int] = {}
+    for record in bundle.observations:
+        item = SavedObservation.model_validate(record.document).observation
+        coordinates = (
+            item.target,
+            canonical_term(item.component, "components") if item.component else None,
+            canonical_term(item.operation, "operations") if item.operation else None,
+        )
+        seen[coordinates] = seen.get(coordinates, 0) + 1
+    described = []
+    for gap in gaps[:limit]:
+        match = _OPPORTUNITY_GAP.match(gap)
+        found = opportunities.get(match.group(1)) if match else None
+        if match is None or found is None:
+            described.append(gap)
+            continue
+        surface = found.surface
+        readings = seen.get((surface.target, surface.component, surface.operation), 0)
+        described.append(
+            f"{found.id}: {labels.get(surface.target, surface.target)}/"
+            f"{surface.component} {surface.operation}"
+            + (f" [{surface.condition}]" if surface.condition else "")
+            + f" {match.group(2)}: "
+            + (
+                f"{readings} observation(s), no recorded test"
+                if readings
+                else "not observed"
+            )
+        )
+    return tuple(described)
+
+
 def finish_report(
     sessions: SessionService,
     store: OfferStore,
@@ -2686,9 +2805,13 @@ def finish_report(
         ),
         suspected_unverified=tuple(item.id for item in suspected[:10]),
         offered_not_executed=len(offered - executed_ids),
-        areas_untouched=tuple(shorten(gap, 100) for gap in lifecycle.known_gaps[:10]),
+        areas_untouched=tuple(
+            shorten(gap, 110) for gap in described_gaps(bundle, lifecycle.known_gaps)
+        ),
+        unresolved_results=store.pending(header.id),
     )
     unresolved = store.pending_count(header.id)
+    use = store.use(header.id)
     totals = (
         len(active),
         len(blocked),
@@ -2734,6 +2857,19 @@ def finish_report(
             "independent_discoveries": sum(
                 1 for item in bundle.investigations if item.spec.spontaneous_discovery
             ),
+            # How explore_next was used (call counts, never content): a session
+            # that never asked differs from one whose questions found nothing.
+            **{
+                name: value
+                for name, value in (
+                    ("queries", use.get("query", (0, 0))[0]),
+                    ("queries_empty", use.get("query", (0, 0))[1]),
+                    ("save_only", use.get("save_only", (0, 0))[0]),
+                    ("rejected_calls", use.get("rejected_batch", (0, 0))[0]),
+                    ("rejected_results", use.get("rejected", (0, 0))[0]),
+                )
+                if value
+            },
         },
         authorization_digest=manifest.digest if manifest else None,
         report=(
