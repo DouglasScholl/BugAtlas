@@ -58,7 +58,7 @@ REQUIRED_FILES = {
         "references/oracles-and-evidence.md",
         "references/outcomes-and-stopping.md",
     ),
-    "bugatlas-routine": ("references/routine-contract.md",),
+    "bugatlas-routine": ("references/routine-contract.md", "references/own-tests.md"),
 }
 SKILL_NAME = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
 ALLOWED_FIELDS = {

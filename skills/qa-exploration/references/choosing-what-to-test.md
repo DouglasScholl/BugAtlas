@@ -16,7 +16,7 @@ For each candidate ask:
 6. Is the effort reasonable for the remaining budget?
 7. Is it fully authorized, with no new permission needed?
 
-Scores or rankings from any tool are signals, not defect probabilities.
+Scores or rankings from any tool are signals, not defect probabilities or orders. A lower rank is not a prohibition and a higher one grants nothing.
 
 ## Pick a diverse small set
 
@@ -24,7 +24,7 @@ Choose a few tests that ask distinct questions rather than many near-copies. For
 
 ## When nothing is suggested
 
-Observe and map more of the authorized functionality, then plan again from the new facts. Do not ask again with unchanged information. Do not invent behavior. Missing prerequisites mean a bounded discovery step, not a guessed test.
+Your own grounded tests need no suggestion. Observe and map more of the authorized functionality, then plan again from the new facts. Do not ask again with unchanged information. Do not invent behavior. Missing prerequisites mean a bounded discovery step, not a guessed test.
 
 ## Adapt
 

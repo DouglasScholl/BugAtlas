@@ -45,8 +45,9 @@ Result = Literal[
     "passed", "confirmed", "suspected", "inconclusive", "blocked", "partial", "offered"
 ]
 GRANTS = (
-    "Planning only: nothing was saved and no permission was granted. "
-    "start_exploration's plan remains the only authorization."
+    "Advisory ranking: any authorized area, deferred ones included, may be chosen. "
+    "Nothing was saved and no permission was granted; start_exploration's plan is "
+    "the only authorization."
 )
 MAX_TEXT = 160
 

@@ -7,6 +7,10 @@ description: Find meaningful functional defects during an authorized exploration
 
 Start with the operator's objective, permitted targets, data, actions, environment, exclusions and budget. Preserve every veto. If a rule cannot be enforced, omit the affected work or clarify. Use only authorized interaction tools. Stop the affected action if the host or tool refuses. Seeing a control grants no permission.
 
+## Your judgment leads
+
+You are the investigator. Build a working model of what you observe: entities, states, rules and where the same data reappears. Form your own hypotheses, weigh rival explanations for a surprise and predict the result before acting. Suggestions, rankings and checklists from any source are optional input: use one that fits this application, adapt or combine it with your idea, defer or ignore it. A test needs no prior suggestion, and an unused suggestion is not unfinished work. Follow an unexpected state change while it stays informative and reprioritize when evidence changes. Keep notes concise and observable: hypothesis, expected result, key observation, why a priority changed, evidence and outcome. Autonomy covers what to test, never what is permitted.
+
 ## Learn just enough
 
 Begin with one observable fact. Separate observed behavior, a stated requirement, an inference and an unknown. A label or a missing control alone cannot prove a business rule. Add context as it changes the next decision.
@@ -33,6 +37,6 @@ Stop on request, loss of permission, exhausted budget, a blocking dependency or 
 
 ## Choosing depth
 
-Write down the most consequential next test before reading recommendations. Check that the cited requirement actually covers the attribute, state, version and scope under test. Record which recommendation changed the plan and why. A familiar title adds no coverage by itself.
+Decide your most consequential next test before reading suggestions, then compare; keep yours unless one is better for this application. Check that the cited requirement actually covers the attribute, state, version and scope under test. Note when a suggestion changed the plan and why. A familiar title adds no coverage by itself.
 
 After a basic pass, vary the dimension that could break a business rule. Compare both neighbors of a documented limit. For a shared record, compare individual children and their multiplicity in an authorized consumer view. Separate options from saved links and saved state from effective behavior. For a derived value, compare a clean initial view with the same state reached through a different sequence. If a needed action is outside scope, mark that branch blocked and explore another authorized risk. Reconcile all recorded results and unresolved observations before closing.

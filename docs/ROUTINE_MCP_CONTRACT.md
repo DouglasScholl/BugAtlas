@@ -226,7 +226,7 @@ bugatlas sessions --store V3_DB export SESSION_ID --file lab-export.json
 - With a single authorized target, the target is derived from the scope. With several
   targets, the observation must name one; otherwise it is rejected with
   `authorization_ambiguous_target`, together with `valid_references`.
-- `saved.ids` maps each `key` to its observation ID.
+- `saved.ids` maps each `key` to its observation ID (and unkeyed executed steps by position; see Agent autonomy).
 - Optional `entity`, `attribute` and `basis` (TASK-069). `entity` and `attribute` name what the
   value is about ("Rule VMLan", "policy grid rows"); record a re-read of the same thing under the
   same entity and attribute so a later capture can replace an earlier one. `basis` carries the
@@ -346,6 +346,35 @@ A later passing retry of the same candidate does not resolve the suspicion.
   read-only target's `detail` shows no step that changes data. `explored.offers_investigated`
   counts offers with any recorded result (blocked included); `executed` counts finished
   investigations; a declined offer is simply not recorded and stays `offered_not_executed`.
+
+### Agent autonomy (routine-2 and routine-3)
+
+Every functional suggestion is advisory: `survey_areas` ranks, `explore_next` candidates,
+`follow_up` candidates and `context` questions. The agent may run, adapt, combine, defer or
+ignore them, and may test its own in-scope hypotheses first. Authorization does not change:
+the saved plan, exclusions and vetoes bind every outcome, suggested or not.
+
+- `explore_next` accepts `limit: 0`: observations and relations are saved and nothing is
+  offered (`candidates` is empty and no offer is stored). Use it while following an own line of
+  investigation; ask for offers only when a fresh view may help.
+- `saved.ids` maps each `key` to its observation ID, and also lists the ID of every
+  *unkeyed* executed step (a structured observed observation with component and operation)
+  under its position in the batch (`"0"`, `"1"`, …), after the keys. Plain notes stay unlisted.
+  A replay returns the same IDs.
+- An own test is recorded as a `discovery` citing saved observed IDs (no candidate ID). It
+  needs `variations` and an evidence label (on the outcome or on the cited steps) and cannot be
+  `blocked`; supporting steps on another surface need the same `entity` or an observed
+  relation. A skipped offer is never recorded.
+- `finish_exploration` keeps `gaps.offered_not_executed` and `explored.offered` /
+  `offers_investigated` / `independent_discoveries`, but unexecuted offers alone no longer
+  make the status `completed_with_gaps`; the report names them as "optional offer(s) not
+  executed: suggestions, not pending work". Active, blocked or unverified work, unreconciled
+  rejections and untouched areas still produce `completed_with_gaps`.
+- `survey_areas.grants` states that the ranking is advisory and grants nothing.
+
+Recording `candidate` or `discovery` is bookkeeping of the path used, not proof of who had the
+idea. The agent reports the origin it knows (own, suggested, complemented, adapted, unknown).
+Examples: `skills/bugatlas-routine/references/own-tests.md`.
 
 ## Guarantees
 

@@ -135,3 +135,18 @@ The suite was author-reviewed for activation overlap, provenance, scope, tool fa
 ## Routine profile Skills (R5)
 
 `qa-exploration` teaches the method without naming any tool: functional significance, relationships and invariants, purposeful variation, depth, oracles and evidence, honest outcomes and stopping. `bugatlas-routine` maps it to the five `routine-2` tools. The six Skills above remain the `legacy` profile, unchanged. Choose with `bugatlas skills install --profile`; see the [byte measurements](../evaluation/phase-r5/README.md).
+
+## Agent autonomy in the routine Skills
+
+The agent leads the exploration. `qa-exploration` ("Your judgment leads") asks it to build a working model, form its own hypotheses, weigh rival explanations, predict results and follow informative surprises, treating any suggestion, ranking or checklist as optional input. It still works alone, with only a browser tool. `bugatlas-routine` states that area ranks, offers and follow-ups are suggestions, not tasks; that `explore_next` with `limit: 0` saves observations without offers; that an own test is recorded as a `discovery` without a candidate ID; and that unexecuted offers are not gaps. Limits, vetoes, budget and evidence rules apply unchanged to every test. [`own-tests.md`](../skills/bugatlas-routine/references/own-tests.md) holds short fictional examples: a useful offer, an own hypothesis, a deferral, a surprise followed without new offers, a priority change and a close with offers left unexecuted.
+
+Two short examples of the intended use:
+
+- **Own hypothesis first.** After renaming a record, the agent expects every view of it to show the new name. It saves the rename and the reloaded list (`limit: 0`), compares them and records the result as a `discovery`. No offer was needed.
+- **Complementary contribution.** The agent is checking a rename; an offer suggests repeating it with a trailing space. The agent adds that variation to its own check and reports the origin as *complemented*. If it runs the offered check itself, it records the offer's `candidate`.
+
+### Updating a checkout installation
+
+Skills copied by hand from a checkout do not update themselves. After `git pull`, reinstall the routine Skills with `uv run --locked bugatlas skills install --client <client> --profile routine-3 --destination <skills dir>` (owned, unedited copies are replaced; edited ones are preserved and reported), or copy `skills/qa-exploration` and `skills/bugatlas-routine` over their owned counterparts after reviewing the diff. Restart the client so it reloads both the Skills and the MCP server. `uv run --locked bugatlas skills validate --skill <skills dir>/bugatlas-routine` (and the same for `qa-exploration`) checks each copy.
+
+Whether these instructions change what real agents do is not yet measured; see [the autonomy evaluation plan](../evaluation/phase-autonomy/README.md).
