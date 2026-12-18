@@ -141,6 +141,7 @@ The repository contains offline retrieval, hypothesis, session, and skill fixtur
 - [Agent integration guides](docs/agents/README.md) · [Almost Works demo](docs/almost-works.md) · [Troubleshooting](docs/troubleshooting.md)
 - [Exploratory testing](docs/EXPLORATORY_TESTING.md) · [MCP](docs/MCP.md) · [Agent Skills](docs/AGENT_SKILLS.md) · [Sessions](docs/SESSIONS.md)
 - [Retrieval evaluation](docs/RETRIEVAL_EVALUATION.md) · [Hypothesis evaluation](evaluation/hypotheses/README.md) · [Session evaluation](evaluation/sessions/README.md)
+- [TASK-080 catalog decisions](docs/KNOWLEDGE_TASK_080.md) · [Pilot 07 preparation](docs/PILOT_07_PREPARATION.md)
 - [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
 - [GitHub settings and social preview steps](docs/GITHUB_SETTINGS.md) · [Demonstration evidence notes](docs/DEMO.md)
 

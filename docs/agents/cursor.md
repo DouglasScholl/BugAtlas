@@ -11,7 +11,26 @@ mkdir -p /path/to/your-app/.cursor/skills
 cp -R skills/* /path/to/your-app/.cursor/skills/
 ```
 
-The current documented user skill directory can also be `~/.agents/skills/`. Keep the nested skill directory and its references/assets. Validate a destination that contains just the BugAtlas set with `uv run --locked bugatlas skills validate --root <skills-parent>`.
+The current documented user skill directory can also be `~/.agents/skills/` or `~/.cursor/skills/`. Keep the nested skill directory and its references/assets. Validate a destination that contains just the BugAtlas set with `uv run --locked bugatlas skills validate --root <skills-parent>`.
+
+## Update a Linux checkout used by Cursor
+
+These commands match the supported checkout workflow. They keep other MCP servers and edited Skills.
+
+```sh
+cd ~/Tools/BugAtlas
+git pull --ff-only
+uv sync --locked
+uv run --locked bugatlas skills install --client cursor --profile routine-3 --destination ~/.cursor/skills --dry-run
+uv run --locked bugatlas skills install --client cursor --profile routine-3 --destination ~/.cursor/skills
+uv run --locked bugatlas knowledge validate
+uv run --locked bugatlas skills validate --skill ~/.cursor/skills/qa-exploration
+uv run --locked bugatlas skills validate --skill ~/.cursor/skills/bugatlas-routine
+```
+
+Keep the existing `~/.cursor/mcp.json` entries. The BugAtlas server command for `routine-3` is `uv run --locked bugatlas mcp serve --transport stdio --tool-profile routine-3 --area-survey` from the checkout. Restart Cursor after the Skills and server files change. Confirm `get_catalog_info` reports the loaded catalog fingerprint and that `survey_areas` is listed.
+
+To reverse the update, check out the previous revision, run `uv sync --locked`, reinstall the `routine-3` Skills with the same install command, and restart Cursor. Do not delete unrelated MCP servers or edited Skill files.
 
 ## Register MCP servers
 

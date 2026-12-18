@@ -84,6 +84,8 @@ agent will ask, nor that a suggestion improves its exploration.
 
 ## Pilot 07 (not run yet)
 
+The current preparation notes, including selective observability and the 120-call budget, are in [Pilot 07 preparation](../../docs/PILOT_07_PREPARATION.md). The procedure below remains the TASK-078 baseline.
+
 Run after integration, on the same kind of authorized lab application as Pilot 06, with the
 updated Skills installed (`routine-3`, Survey Areas on, Coverage Memory off). Keep it an
 exploratory pilot, not a benchmark.

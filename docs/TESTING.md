@@ -17,6 +17,8 @@ Run from the repository root with Python 3.12 or newer and uv installed.
 | `uv run ruff format --check .` | Validate formatting. |
 | `uv run mypy src` | Check source types using Python 3.12 compatibility settings. |
 | `python3 -I scripts/validate-template.py` | Check template files, documentation structure and local links. |
+| `uv run --locked pytest tests/integration/test_local_lab.py` | Exercise the loopback lab controls, defect variants and reset. |
+| `uv run --locked python scripts/evaluate-task080-retrieval.py` | Replay the fixed TASK-080 retrieval contexts. |
 
 GitHub Actions is currently disabled, so the workflows below do not run and produce no Actions results. Check what the PR actually shows; other providers may report checks. Run the commands above locally and record the head SHA, commands, environment and observed results in the PR ([evidence without hosted checks](../CONTRIBUTING.md#evidence-without-hosted-checks)). Local results do not replace required hosted checks. They do not authorize a bypass.
 
