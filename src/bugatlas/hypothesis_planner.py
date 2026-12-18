@@ -720,7 +720,8 @@ def _domain_candidates(
             # content), never by observation IDs, which differ between sessions:
             # the same facts must select the same candidates every time.
             tuple(
-                (record.created_revision, record.fingerprint) for record in item.records
+                (record.created_revision, getattr(record, "fingerprint", "") or "")
+                for record in item.records
             ),
         ),
     )

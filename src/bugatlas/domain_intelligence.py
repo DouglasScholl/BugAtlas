@@ -818,7 +818,8 @@ def groundings(
                         # Ties by content, not by session-specific IDs.
                         key=lambda r: (
                             -max(r.created_revision, r.updated_revision),
-                            r.fingerprint,
+                            getattr(r, "fingerprint", "") or "",
+                            r.id,
                         ),
                     )[:3]
                     words = tuple(
