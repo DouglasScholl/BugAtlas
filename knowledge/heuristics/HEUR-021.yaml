@@ -1,10 +1,11 @@
 id: HEUR-021
 name: Prioritize by contextual risk
 schema_version: '1.0'
-knowledge_version: 1.0.0
+knowledge_version: 1.1.0
 status: active
 review_status: needs_human_review
-description: Choose a test based on consequences, likelihood and available evidence in this application.
+description: Choose a test based on consequences, likelihood and available evidence in this
+  application.
 reasoning_principle: Equal-looking deviations can have very different costs or exposure.
 applicability:
 - Exploration time is limited and there are multiple plausible problems.
@@ -24,9 +25,11 @@ operations:
 - read
 - restore
 examples:
-- Investigate silent truncation before a cosmetic layout variance when the fixture represents record retention.
+- Investigate silent truncation before a cosmetic layout variance when the fixture represents
+  record retention.
 limitations:
 - Catalog defaults are triage hints and need application-specific adjustment.
+- Risk ranking does not require recording every idea; unexecuted suggestions remain optional.
 references:
 - istqb
 - sbtm

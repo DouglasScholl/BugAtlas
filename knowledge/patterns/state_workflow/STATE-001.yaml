@@ -1,7 +1,7 @@
 id: STATE-001
 name: Approval Allowed From Terminal State
 schema_version: '1.0'
-knowledge_version: 1.0.0
+knowledge_version: 1.1.0
 status: active
 review_status: needs_human_review
 category: state_workflow
@@ -35,8 +35,8 @@ hypotheses:
 - The action applies against a cached phase.
 exploration:
 - Open the same disposable request in two authorized views.
-- Close it through the documented action in one, then observe the still-open review view and attempt only
-  its ordinary approve action if offered.
+- Close it through the documented action in one, then observe the still-open review view and
+  attempt only its ordinary approve action if offered.
 oracles:
 - basis: documented_contract
   check: Compare the final phase and audit events with the allowed transition table.
@@ -57,5 +57,6 @@ related_heuristics:
 - HEUR-016
 tags:
 - approval_allowed_from_terminal_state
+- lower_priority
 references:
 - istqb

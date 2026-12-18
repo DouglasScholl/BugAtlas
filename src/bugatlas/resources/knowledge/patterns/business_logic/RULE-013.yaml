@@ -1,0 +1,65 @@
+id: RULE-013
+name: Manual Override Reset by a Later Recalculation
+schema_version: '1.0'
+knowledge_version: 1.0.0
+status: active
+review_status: needs_human_review
+category: business_logic
+secondary_categories:
+- data_integrity
+description: A value edited by hand is replaced when a later recalculation runs.
+failure_mechanism: The recalculation writes the computed value over a stored manual override.
+impact: An intentional correction can disappear after an unrelated field change.
+risk:
+  default: high
+  rationale: Losing a manual override can silently restore a value the user had replaced.
+applicability:
+  applies_when:
+  - The product allows a normally calculated value to be overridden by hand.
+  does_not_apply_when:
+  - The product documents that any later recalculation replaces manual overrides.
+  components:
+  - form
+  - numeric_input
+  operations:
+  - update
+  - read
+  conditions:
+  - dependent_values
+  - configuration_change
+  domains:
+  - generic_web
+signals:
+- After a field that triggers recalculation changes, the manual value returns to the computed
+  value.
+hypotheses:
+- Recalculation does not check whether the current value was overridden.
+exploration:
+- Edit a normally calculated value by hand, change the field that triggers recalculation,
+  and reread the override.
+oracles:
+- basis: documented_contract
+  check: A permitted manual override remains until the user clears it, unless replacement
+    is declared.
+  uncertainty: Confirm whether the edited field is documented as always computed.
+expected_behavior: A manual override survives a later recalculation unless the product declares
+  replacement.
+evidence:
+- Computed value
+- Manual override
+- Value after the triggering change
+false_positives:
+- The product may declare that overrides last only until the next calculation.
+safety:
+- Use only authorized test environments and synthetic records. Retain sanitized evidence.
+related_patterns:
+- DATA-004
+- DATA-002
+related_heuristics:
+- HEUR-014
+- HEUR-005
+tags:
+- manual_override_reset_by_a_later_recalculation
+references:
+- oracles
+- crud

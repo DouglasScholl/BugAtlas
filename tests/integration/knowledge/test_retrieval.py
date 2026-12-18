@@ -30,7 +30,7 @@ def test_index_lifecycle(engine: Retrieval) -> None:
     with pytest.raises(IndexError, match="index build"):
         engine.validate_index()
     assert fingerprint(engine.catalog) == fingerprint(Retrieval(ROOT).catalog)
-    assert engine.build_index().entry_count == 140
+    assert engine.build_index().entry_count == 156
     assert engine.validate_index().state == "valid"
     for key, output in (("fingerprint", "stale"), ("format", "incompatible")):
         with closing(sqlite3.connect(engine.index)) as db, db:

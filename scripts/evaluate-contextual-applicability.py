@@ -216,7 +216,7 @@ def _scale(pattern_count: int, base: Path, folder: Path) -> dict[str, object]:
     shutil.copytree(base, root)
     template = next((root / "patterns" / "input_validation").glob("INPUT-001.yaml"))
     source = template.read_text(encoding="utf-8")
-    for index in range(10_000, 10_000 + pattern_count - 114):
+    for index in range(10_000, 10_000 + pattern_count - 130):
         identifier = f"INPUT-{index}"
         duplicate = source.replace("id: INPUT-001", f"id: {identifier}", 1)
         (root / "patterns" / "input_validation" / f"{identifier}.yaml").write_text(

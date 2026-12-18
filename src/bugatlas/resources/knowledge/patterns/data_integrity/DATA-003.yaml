@@ -1,14 +1,15 @@
 id: DATA-003
 name: Restore Reassigns Child Links
 schema_version: '1.0'
-knowledge_version: 1.0.0
+knowledge_version: 1.1.0
 status: active
 review_status: needs_human_review
 category: data_integrity
 secondary_categories:
 - state_workflow
 description: A restored parent has different children than its retained identity requires.
-failure_mechanism: Restoration rebuilds links using a reused display name instead of stable IDs.
+failure_mechanism: Restoration rebuilds links using a reused display name instead of stable
+  IDs.
 impact: Restoration can associate documents or children with the wrong record.
 risk:
   default: high
@@ -37,6 +38,8 @@ exploration:
 - Archive one disposable record with marked children.
 - Create a second allowed record with the same label.
 - Restore the first and compare identities and links.
+- If restore promises the previous path or metadata, compare those fields after restoring
+  a child whose parent was also removed.
 oracles:
 - basis: state_invariant
   check: Children remain attached to the documented durable identity through archive and restore.

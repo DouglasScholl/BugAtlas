@@ -1,13 +1,14 @@
 id: RULE-003
 name: Tier Change Uses Whole Quantity Instead of Marginal Quantity
 schema_version: '1.0'
-knowledge_version: 1.0.0
+knowledge_version: 1.1.0
 status: active
 review_status: needs_human_review
 category: business_logic
 secondary_categories:
 - data_integrity
-description: A tier threshold causes the new rate to apply to all units despite a marginal pricing rule.
+description: A tier threshold causes the new rate to apply to all units despite a marginal
+  pricing rule.
 failure_mechanism: A single selected rate replaces a calculation over quantity bands.
 impact: A single extra unit can radically change the computed charge.
 risk:
@@ -18,6 +19,7 @@ applicability:
   - Pricing defines a marginal tier schedule and a measurable boundary.
   does_not_apply_when:
   - Whole-quantity volume pricing is the documented rule.
+  - The product has no documented tier or band schedule.
   components:
   - numeric_input
   - form
@@ -32,7 +34,8 @@ applicability:
 signals:
 - The first unit in the next tier reprices prior units unexpectedly.
 hypotheses:
-- The implementation finds a tier from total quantity and multiplies that rate by the full quantity.
+- The implementation finds a tier from total quantity and multiplies that rate by the full
+  quantity.
 exploration:
 - Build synthetic quantities just below, at and above one threshold.
 - Independently calculate band allocations and compare the total difference.

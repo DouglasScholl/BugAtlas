@@ -1,14 +1,15 @@
 id: UI-007
 name: Selection State Conveyed Only by Color
 schema_version: '1.0'
-knowledge_version: 1.0.0
+knowledge_version: 1.1.0
 status: active
 review_status: needs_human_review
 category: ui_accessibility
 secondary_categories:
 - input_validation
 description: Selection feedback relies only on a color difference.
-failure_mechanism: Custom rendering updates highlight color without a second visual cue or semantic state.
+failure_mechanism: Custom rendering updates highlight color without a second visual cue or
+  semantic state.
 impact: Users can misread which items will be acted on.
 risk:
   default: medium
@@ -38,9 +39,11 @@ exploration:
 - Compare selected and unselected states with visual color removed and inspect semantic state.
 oracles:
 - basis: accessibility_standard
-  check: Apply WCAG Use of Color and relevant programmatic-state criteria to the actual selection cue.
+  check: Apply WCAG Use of Color and relevant programmatic-state criteria to the actual selection
+    cue.
   uncertainty: A visible shape or text change can provide an independent cue.
-expected_behavior: Selection can be understood without relying solely on color and is exposed as required.
+expected_behavior: Selection can be understood without relying solely on color and is exposed
+  as required.
 evidence:
 - Both visual states
 - Noncolor cues
@@ -57,6 +60,7 @@ related_heuristics:
 - HEUR-019
 tags:
 - selection_state_conveyed_only_by_color
+- lower_priority
 references:
 - wcag
 - oracles

@@ -1,7 +1,7 @@
 id: DATA-006
 name: History Attributed to Current Label
 schema_version: '1.0'
-knowledge_version: 1.0.0
+knowledge_version: 1.1.0
 status: active
 review_status: needs_human_review
 category: data_integrity
@@ -37,6 +37,8 @@ exploration:
 - Create an event under a labeled fixture.
 - Rename that fixture.
 - Reopen the event and compare its display against recorded event-time values.
+- Create an event under a labeled fixture, rename the fixture, and reopen the earlier history
+  entry.
 oracles:
 - basis: documented_contract
   check: Fields promised as historical snapshots display their event-time values.

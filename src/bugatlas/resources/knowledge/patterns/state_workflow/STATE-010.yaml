@@ -1,7 +1,7 @@
 id: STATE-010
 name: Cancel Leaves Downstream Work Scheduled
 schema_version: '1.0'
-knowledge_version: 1.0.0
+knowledge_version: 1.1.0
 status: active
 review_status: needs_human_review
 category: state_workflow
@@ -9,7 +9,7 @@ secondary_categories:
 - resilience
 description: A cancellation is recorded but a scheduled child action remains eligible to run.
 failure_mechanism: Cancellation marks the parent without withdrawing a queued child.
-impact: A canceled fixture can still produce charges, messages or other unwanted effects.
+impact: A canceled fixture can still produce messages, jobs or other unwanted effects.
 risk:
   default: high
   rationale: The scenario can silently compromise a durable result or block an important task.
@@ -28,7 +28,7 @@ applicability:
   - partial_completion
   - interrupted_operation
   domains:
-  - saas
+  - generic_web
 signals:
 - The parent reports canceled while a test job remains pending.
 hypotheses:

@@ -1,28 +1,31 @@
 id: DATA-013
 name: Audited Change Has No History Event
 schema_version: '1.0'
-knowledge_version: 1.0.0
+knowledge_version: 1.1.0
 status: active
 review_status: needs_human_review
 category: data_integrity
 secondary_categories:
 - state_workflow
-description: A change explicitly covered by an audit policy completes, but its event or actor attribution
-  is absent from ordinary history after the documented publication point.
-failure_mechanism: Event capture, publication, or actor attribution may omit a contractually covered change.
+description: A change explicitly covered by an audit policy completes, but its event or actor
+  attribution is absent from ordinary history after the documented publication point.
+failure_mechanism: Event capture, publication, or actor attribution may omit a contractually
+  covered change.
 impact: Reviewers may be unable to establish who performed a change or what happened.
 risk:
   default: medium
-  rationale: Missing audit information can weaken review of a consequential change; assess severity against
-    the explicit audit policy and impact.
+  rationale: Missing audit information can weaken review of a consequential change; assess
+    severity against the explicit audit policy and impact.
 applicability:
   applies_when:
-  - The applicable policy explicitly requires an event and actor attribution for the action under test.
-  - The ordinary history view is documented as covering that action after a defined publication point.
+  - The applicable policy explicitly requires an event and actor attribution for the action
+    under test.
+  - The ordinary history view is documented as covering that action after a defined publication
+    point.
   does_not_apply_when:
   - The action or field is explicitly excluded from auditing.
-  - The event remains within a documented asynchronous publication interval or is outside the view's retention/filter
-    scope.
+  - The event remains within a documented asynchronous publication interval or is outside
+    the view's retention/filter scope.
   components:
   - workflow
   - data_table
@@ -36,30 +39,29 @@ applicability:
   - generic_web
   required_capabilities:
   - audit_history
-
 signals:
-- An authorized change is visible in an ordinary read, but the required event or actor is absent from
-  history after the documented publication point.
+- An authorized change is visible in an ordinary read, but the required event or actor is
+  absent from history after the documented publication point.
 - The event appears without a required actor or action attribution.
 hypotheses:
 - The state change and its audit event may be captured or published through separate paths.
 exploration:
-- Select one action that the written audit policy explicitly covers and apply it to a synthetic record
-  through the ordinary authorized workflow.
-- After the documented publication point, inspect only the ordinary permitted history view for the event,
-  actor, action, and required state summary.
+- Select one action that the written audit policy explicitly covers and apply it to a synthetic
+  record through the ordinary authorized workflow.
+- After the documented publication point, inspect only the ordinary permitted history view
+  for the event, actor, action, and required state summary.
 - Compare the history result with the policy and an ordinary read of the synthetic record.
 oracles:
 - basis: documented_contract
-  check: Compare the event and attribution in ordinary history with the audit policy for the action and
-    record class.
-  uncertainty: Resolve event exclusions, retention, view filters, system-actor rules, and asynchronous
-    publication before classifying absence.
-expected_behavior: Every action covered by the audit policy appears in ordinary history with the attribution
-  the policy requires after its documented publication point.
+  check: Compare the event and attribution in ordinary history with the audit policy for the
+    action and record class.
+  uncertainty: Resolve event exclusions, retention, view filters, system-actor rules, and
+    asynchronous publication before classifying absence.
+expected_behavior: Every action covered by the audit policy appears in ordinary history with
+  the attribution the policy requires after its documented publication point.
 evidence:
-- Record the policy reference, fictional record alias, authorized action and time, sanitized before/after
-  state, and whether required history fields appeared.
+- Record the policy reference, fictional record alias, authorized action and time, sanitized
+  before/after state, and whether required history fields appeared.
 - Do not retain raw logs, customer data, or a mapping to source reports.
 false_positives:
 - The policy may exclude the action, field, or record class.
@@ -77,6 +79,7 @@ related_heuristics:
 - HEUR-019
 tags:
 - audited_change_missing_from_history
+- lower_priority
 references:
 - oracles
 - sbtm

@@ -1,0 +1,64 @@
+id: RECOV-013
+name: Read Operation Writes a Side Effect
+schema_version: '1.0'
+knowledge_version: 1.0.0
+status: active
+review_status: needs_human_review
+category: resilience
+secondary_categories:
+- data_integrity
+description: Opening or reading a record changes stored fields even though no save was requested.
+failure_mechanism: The read path writes last-viewed, assignment or derived markers as if the
+  user had edited the record.
+impact: A later reader can see changed ownership, flags or history caused only by viewing.
+risk:
+  default: medium
+  rationale: An unexpected write on read can change workflow state without an edit.
+applicability:
+  applies_when:
+  - A record can be opened and left without saving, and durable fields can be reread afterwards.
+  does_not_apply_when:
+  - The product documents that opening the record records a view, assignment or read receipt.
+  components:
+  - form
+  - data_table
+  operations:
+  - read
+  conditions:
+  - stale_state
+  - historical_data
+  domains:
+  - generic_web
+signals:
+- Owner, flags or history change after a read that included no save.
+hypotheses:
+- The detail view persists derived or tracking fields during load.
+exploration:
+- Note the stored state, open the record, leave without saving, and reread owner, flags and
+  history.
+oracles:
+- basis: documented_contract
+  check: A read without save leaves durable business fields unchanged, except documented view
+    receipts.
+  uncertainty: A documented read receipt is not a defect.
+expected_behavior: Reading a record does not change business state unless the product declares
+  that side effect.
+evidence:
+- State before open
+- Actions taken
+- State after leaving without save
+false_positives:
+- A documented last-viewed timestamp can correctly change on open.
+safety:
+- Use only authorized test environments and synthetic records. Retain sanitized evidence.
+related_patterns:
+- DATA-001
+- RECOV-009
+related_heuristics:
+- HEUR-005
+- HEUR-006
+tags:
+- read_operation_writes_a_side_effect
+references:
+- oracles
+- crud

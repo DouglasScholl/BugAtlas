@@ -1,7 +1,7 @@
 id: INPUT-004
 name: Wrong Boundary Inclusivity
 schema_version: '1.0'
-knowledge_version: 1.0.0
+knowledge_version: 1.1.0
 status: active
 review_status: needs_human_review
 category: input_validation
@@ -32,8 +32,8 @@ signals:
 hypotheses:
 - An exclusive comparison has replaced an inclusive check at one end.
 exploration:
-- Submit values at the endpoint and one supported increment to each side while holding all other fields
-  constant.
+- Submit values at the endpoint and one supported increment to each side while holding all
+  other fields constant.
 oracles:
 - basis: documented_contract
   check: Compare each outcome with the documented comparisons in the same units.
@@ -54,5 +54,6 @@ related_heuristics:
 - HEUR-007
 tags:
 - wrong_boundary_inclusivity
+- lower_priority
 references:
 - istqb

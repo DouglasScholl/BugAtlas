@@ -1,27 +1,30 @@
 id: INPUT-011
 name: Invalid Request Produces Server Failure
 schema_version: '1.0'
-knowledge_version: 1.0.0
+knowledge_version: 1.1.0
 status: active
 review_status: needs_human_review
 category: input_validation
 secondary_categories:
 - resilience
-description: An input that violates a documented constraint produces an internal failure instead of the
-  contract's validation outcome.
-failure_mechanism: Server-side validation may be absent, incomplete, or mapped after a lower-level failure.
-impact: Users receive no defined validation result and may be uncertain whether the operation changed
-  state.
+description: An input that violates a documented constraint produces an internal failure instead
+  of the contract's validation outcome.
+failure_mechanism: Server-side validation may be absent, incomplete, or mapped after a lower-level
+  failure.
+impact: Users receive no defined validation result and may be uncertain whether the operation
+  changed state.
 risk:
   default: medium
-  rationale: An internal failure can obscure whether a write occurred; severity depends on the affected
-    operation and its impact.
+  rationale: An internal failure can obscure whether a write occurred; severity depends on
+    the affected operation and its impact.
 applicability:
   applies_when:
-  - The applicable contract explicitly defines requiredness, type, range, or length before the operation.
+  - The applicable contract explicitly defines requiredness, type, range, or length before
+    the operation.
   - A supported request path is within the authorized test scope.
   does_not_apply_when:
-  - The contract permits the value, defines a default, or accepts the request for asynchronous processing.
+  - The contract permits the value, defines a default, or accepts the request for asynchronous
+    processing.
   - The expected result is a documented conflict or another non-validation outcome.
   components:
   - text_input
@@ -36,29 +39,29 @@ applicability:
   - generic_web
   required_capabilities:
   - invalid_input_handling
-
 signals:
-- A value known from the contract to be invalid ends in an internal failure rather than the defined validation
-  result.
+- A value known from the contract to be invalid ends in an internal failure rather than the
+  defined validation result.
 - The failure leaves uncertainty about whether any part of the operation took effect.
 hypotheses:
 - A lower-level failure escapes the documented server-side validation path.
 exploration:
-- Use synthetic values that are missing, malformed, and just below, at, and above a documented boundary.
+- Use synthetic values that are missing, malformed, and just below, at, and above a documented
+  boundary.
 - Exercise only supported authorized paths and compare the result with the contract.
-- After the documented completion point, use an ordinary permitted read to check for unintended effects
-  before considering any retry.
+- After the documented completion point, use an ordinary permitted read to check for unintended
+  effects before considering any retry.
 oracles:
 - basis: documented_contract
-  check: Compare the response and resulting state with the validation outcome and side-effect rules stated
-    by the applicable contract.
-  uncertainty: Resolve the expected status, defaulting behavior, and completion point from the contract;
-    do not assume one HTTP status for every API.
-expected_behavior: Inputs violating documented constraints receive the defined validation result without
-  unintended state changes.
+  check: Compare the response and resulting state with the validation outcome and side-effect
+    rules stated by the applicable contract.
+  uncertainty: Resolve the expected status, defaulting behavior, and completion point from
+    the contract; do not assume one HTTP status for every API.
+expected_behavior: Inputs violating documented constraints receive the defined validation
+  result without unintended state changes.
 evidence:
-- Record the applicable constraint, synthetic value class, sanitized response category, completion point,
-  and permitted before/after state.
+- Record the applicable constraint, synthetic value class, sanitized response category, completion
+  point, and permitted before/after state.
 - Use fictional record aliases and do not retain request bodies, credentials, or source mappings.
 false_positives:
 - The contract may intentionally supply a default for an omitted value.
@@ -76,6 +79,7 @@ related_heuristics:
 - HEUR-007
 tags:
 - server_side_validation_failure
+- lower_priority
 references:
 - istqb
 - oracles

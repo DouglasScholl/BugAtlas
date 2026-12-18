@@ -1,7 +1,7 @@
 id: UI-001
 name: Modal Close Loses Focus Context
 schema_version: '1.0'
-knowledge_version: 1.0.0
+knowledge_version: 1.1.0
 status: active
 review_status: needs_human_review
 category: ui_accessibility
@@ -38,8 +38,8 @@ exploration:
 - Cancel it and inspect the focused item and next tab stop.
 oracles:
 - basis: accessibility_standard
-  check: Evaluate whether the post-close focus sequence preserves meaning and operability under WCAG focus
-    order guidance.
+  check: Evaluate whether the post-close focus sequence preserves meaning and operability
+    under WCAG focus order guidance.
   uncertainty: Confirm the relevant standard and whether the original control still exists.
 expected_behavior: Focus returns to the invoker or an appropriate location for the next task.
 evidence:
@@ -58,6 +58,7 @@ related_heuristics:
 - HEUR-023
 tags:
 - modal_close_loses_focus_context
+- lower_priority
 references:
 - wcag
 - sfdpot

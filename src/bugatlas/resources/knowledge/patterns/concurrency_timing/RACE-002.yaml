@@ -1,18 +1,20 @@
 id: RACE-002
 name: Duplicate Creation From Repeated Submit
 schema_version: '1.0'
-knowledge_version: 1.1.0
+knowledge_version: 1.2.0
 status: active
 review_status: needs_human_review
 category: concurrency_timing
 secondary_categories:
 - data_integrity
 description: Two rapid activations of one pending submission create separate records.
-failure_mechanism: The front end or write boundary treats pending invocations as separate intentions.
+failure_mechanism: The front end or write boundary treats pending invocations as separate
+  intentions.
 impact: A single intended request can create two billable or operational items.
 risk:
   default: high
-  rationale: Two pending activations for one intent can create extra durable records and downstream work.
+  rationale: Two pending activations for one intent can create extra durable records and downstream
+    work.
 applicability:
   applies_when:
   - The user action is documented as producing one item per form intent.
@@ -39,7 +41,8 @@ exploration:
 oracles:
 - basis: documented_contract
   check: One identified intent yields the number of records specified by the submission contract.
-  uncertainty: Distinguish a deliberately repeated new intent from a repeated action while pending.
+  uncertainty: Distinguish a deliberately repeated new intent from a repeated action while
+    pending.
 expected_behavior: The same pending intent yields a single creation where promised.
 evidence:
 - Action timing
@@ -47,6 +50,8 @@ evidence:
 - Resulting unique IDs
 false_positives:
 - The product may expose a clearly separate create-another action.
+- A retry after a lost acknowledgment is a different mechanism from two activations while
+  the first submit is still pending.
 safety:
 - Use only authorized test environments and synthetic records. Retain sanitized evidence.
 - Bound activity to the fixture described. Use approved test controls for timing or failure.

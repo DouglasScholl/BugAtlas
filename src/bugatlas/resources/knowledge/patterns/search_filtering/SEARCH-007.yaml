@@ -1,14 +1,16 @@
 id: SEARCH-007
 name: Facet Counts Use Different Eligibility
 schema_version: '1.0'
-knowledge_version: 1.0.0
+knowledge_version: 1.1.0
 status: active
 review_status: needs_human_review
 category: search_filtering
 secondary_categories:
 - business_logic
-description: Facet counts use a different record population than their documented meaning.
-failure_mechanism: The count query omits a visibility, availability or base criterion applied to hits.
+description: Facet or group counts use a different record population than their documented
+  meaning.
+failure_mechanism: The count query omits a visibility, availability or base criterion applied
+  to hits.
 impact: Users can choose a suggested filter that unexpectedly returns no eligible results.
 risk:
   default: medium
@@ -28,7 +30,7 @@ applicability:
   - dependent_values
   - partial_completion
   domains:
-  - ecommerce
+  - generic_web
   direct:
     component: search_field
     operations:
@@ -37,11 +39,10 @@ applicability:
     effort: medium
     procedure:
     - Record a documented facet count before applying the criterion.
-    - Apply it to existing rows and compare the reported count and matches under the same base
-      criteria.
+    - Apply it to existing rows and compare the reported count and matches under the same
+      base criteria.
   required_capabilities:
   - facet_counts
-
 signals:
 - A fixture facet promises several matches but selecting it produces none.
 hypotheses:
@@ -51,7 +52,8 @@ exploration:
 - Record its count and apply that facet under a stable base query.
 oracles:
 - basis: independent_calculation
-  check: Derive the facet count using its documented population and compare to eligible fixture membership.
+  check: Derive the facet count using its documented population and compare to eligible fixture
+    membership.
   uncertainty: Disjunctive facets can deliberately ignore their own current filter.
 expected_behavior: Counts reflect the population represented by the facet contract.
 evidence:

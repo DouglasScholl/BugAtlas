@@ -1,7 +1,7 @@
 id: RULE-002
 name: Overlapping Rules Apply in Wrong Precedence
 schema_version: '1.0'
-knowledge_version: 1.0.0
+knowledge_version: 1.1.0
 status: active
 review_status: needs_human_review
 category: business_logic
@@ -9,7 +9,7 @@ secondary_categories:
 - state_workflow
 description: The selected rule differs from the precedence defined for a feasible combination.
 failure_mechanism: Evaluation follows declaration order instead of business priority.
-impact: A request can receive the wrong price, status or eligibility under overlapping conditions.
+impact: A request can receive the wrong status, eligibility or amount under overlapping conditions.
 risk:
   default: high
   rationale: The scenario can silently compromise a durable result or block an important task.
@@ -18,6 +18,7 @@ applicability:
   - At least two active rules have documented precedence and can both match.
   does_not_apply_when:
   - The policy intentionally allows matching rules to stack.
+  - Only one rule can match the observed case.
   components:
   - workflow
   - form
@@ -28,7 +29,7 @@ applicability:
   - dependent_values
   - configuration_change
   domains:
-  - ecommerce
+  - generic_web
 signals:
 - Single-match cases work, while the double match takes the lower-priority action.
 hypotheses:

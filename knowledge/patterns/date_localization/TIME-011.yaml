@@ -1,0 +1,65 @@
+id: TIME-011
+name: Historical Zone Rule Shifts Stored Events
+schema_version: '1.0'
+knowledge_version: 1.0.0
+status: active
+review_status: needs_human_review
+category: date_localization
+secondary_categories:
+- data_integrity
+description: Events on either side of a known time-zone rule change are displayed with one
+  current offset.
+failure_mechanism: Readback applies today's zone rule to every stored instant instead of the
+  rule in force on the event date.
+impact: Historical or future events can appear at the wrong local hour.
+risk:
+  default: medium
+  rationale: A wrong local hour can put an event on the wrong side of a working boundary.
+applicability:
+  applies_when:
+  - The product stores zoned events and the configured zone has a known historical or future
+    rule change.
+  does_not_apply_when:
+  - The product documents that every event is shown in the current offset only.
+  components:
+  - date_picker
+  - workflow
+  operations:
+  - create
+  - read
+  conditions:
+  - timezone_variation
+  - historical_data
+  domains:
+  - scheduling
+signals:
+- Events on opposite sides of the rule change show the same offset even though their local
+  hours should differ.
+hypotheses:
+- Display converts every instant with the zone's current rule.
+exploration:
+- Create events on both sides of a known zone-rule change and reread the local hours.
+oracles:
+- basis: independent_calculation
+  check: Each event uses the zone rule in force on that event's date.
+  uncertainty: Confirm which zone the product says governs display.
+expected_behavior: Local hours follow the zone rule that applied on each event date.
+evidence:
+- Zone and rule-change date
+- Stored instants
+- Displayed local hours
+false_positives:
+- A product may intentionally display every event in the current offset.
+safety:
+- Use only authorized test environments and synthetic records. Retain sanitized evidence.
+related_patterns:
+- TIME-004
+- TIME-001
+related_heuristics:
+- HEUR-007
+- HEUR-023
+tags:
+- historical_zone_rule_shifts_stored_events
+references:
+- oracles
+- metamorphic

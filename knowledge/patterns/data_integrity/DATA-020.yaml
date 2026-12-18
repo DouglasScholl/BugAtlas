@@ -1,0 +1,66 @@
+id: DATA-020
+name: Removing a Middle Row Shifts Remaining Values
+schema_version: '1.0'
+knowledge_version: 1.0.0
+status: active
+review_status: needs_human_review
+category: data_integrity
+secondary_categories:
+- input_validation
+description: Deleting one row in an editable collection leaves later rows with another row's
+  values.
+failure_mechanism: The collection is stored by position, so removing an index slides later
+  values onto the wrong rows.
+impact: Saved lines can keep the wrong amounts, labels or associations.
+risk:
+  default: high
+  rationale: A shifted collection can persist the wrong values under the remaining identities.
+applicability:
+  applies_when:
+  - A form or table lets the user edit several rows and remove a row before save.
+  does_not_apply_when:
+  - Rows have no independent values and only represent a repeated blank template.
+  components:
+  - form
+  - data_table
+  operations:
+  - update
+  - delete
+  - read
+  conditions:
+  - dependent_values
+  - identity_change
+  domains:
+  - generic_web
+signals:
+- After removing the middle row, the last row shows the removed or neighboring values.
+hypotheses:
+- Row widgets keep values by index after the collection shrinks.
+exploration:
+- Give three rows distinct values, remove the middle row, and confirm the remaining rows keep
+  their own values before and after save.
+oracles:
+- basis: state_invariant
+  check: Each remaining row keeps the values assigned to that row, not the values of a neighbor.
+  uncertainty: A reorder control is a different operation from deletion and should be checked
+    separately.
+expected_behavior: Removing one row leaves the other rows' values attached to those rows.
+evidence:
+- Values assigned to each row
+- Removed row
+- Remaining values before and after save
+false_positives:
+- A documented compacting display can renumber rows while keeping each row's values.
+safety:
+- Use only authorized test environments and synthetic records. Retain sanitized evidence.
+related_patterns:
+- DATA-001
+- SEARCH-006
+related_heuristics:
+- HEUR-011
+- HEUR-005
+tags:
+- removing_a_middle_row_shifts_remaining_values
+references:
+- crud
+- oracles

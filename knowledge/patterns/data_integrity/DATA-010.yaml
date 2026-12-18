@@ -1,7 +1,7 @@
 id: DATA-010
 name: Summary Uses Inconsistent Snapshot
 schema_version: '1.0'
-knowledge_version: 1.0.0
+knowledge_version: 1.1.0
 status: active
 review_status: needs_human_review
 category: data_integrity
@@ -36,6 +36,8 @@ hypotheses:
 exploration:
 - Use a controlled fixture to publish a record change between two known read stages.
 - Compare the rendered report's version and contents.
+- With one filter, compare table, chart or summary card values that claim to represent the
+  same snapshot.
 oracles:
 - basis: state_invariant
   check: All fields in a promised snapshot refer to the same logical cut.

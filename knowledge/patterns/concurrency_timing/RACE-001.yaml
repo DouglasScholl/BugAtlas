@@ -1,15 +1,15 @@
 id: RACE-001
 name: Late Search Response Replaces New Results
 schema_version: '1.0'
-knowledge_version: 1.0.0
+knowledge_version: 1.1.0
 status: active
 review_status: needs_human_review
 category: concurrency_timing
 secondary_categories:
 - search_filtering
 description: A slow response for an older search overwrites a newer result set.
-failure_mechanism: The client applies completions in arrival order without binding them to the current
-  request.
+failure_mechanism: The client applies completions in arrival order without binding them to
+  the current request.
 impact: Users can choose results for an earlier query while reading the latest query as context.
 risk:
   default: medium
@@ -37,6 +37,8 @@ hypotheses:
 exploration:
 - Use a local fixture to delay A and complete B first.
 - Release A and compare the visible query, results and loading state.
+- Start a save, change the same displayed name before the earlier response returns, then reread
+  after both complete.
 oracles:
 - basis: state_invariant
   check: Visible results correspond to the declared active query once it has settled.

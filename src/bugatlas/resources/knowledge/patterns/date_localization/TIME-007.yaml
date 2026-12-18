@@ -1,7 +1,7 @@
 id: TIME-007
 name: All Day Date Moves After Zone Change
 schema_version: '1.0'
-knowledge_version: 1.0.0
+knowledge_version: 1.1.0
 status: active
 review_status: needs_human_review
 category: date_localization
@@ -15,7 +15,8 @@ risk:
   rationale: The mismatch can materially change a user decision or require rework.
 applicability:
   applies_when:
-  - The event is explicitly an all-day date intended to remain invariant across supported views.
+  - The event is explicitly an all-day date intended to remain invariant across supported
+    views.
   does_not_apply_when:
   - The item is an instant showing a date localized for each viewer.
   components:
@@ -34,12 +35,16 @@ signals:
 hypotheses:
 - Readback treats the plain date as UTC midnight and localizes it.
 exploration:
-- Create one fictitious all-day date and compare normal views using zones on both sides of UTC.
+- Create one fictitious all-day date and compare normal views using zones on both sides of
+  UTC.
 - Include a timed fixture as a control.
+- Save a date without a time, reopen it, and if a zone control exists change only the presentation
+  zone.
 oracles:
 - basis: documented_contract
   check: The all-day date retains the declared calendar date where semantics are date-only.
-  uncertainty: Some shared calendars intentionally anchor all-day events to one organizer zone.
+  uncertainty: Some shared calendars intentionally anchor all-day events to one organizer
+    zone.
 expected_behavior: Date-only values remain stable under the declared display policy.
 evidence:
 - Event kind

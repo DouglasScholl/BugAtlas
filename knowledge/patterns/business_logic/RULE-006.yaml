@@ -1,23 +1,26 @@
 id: RULE-006
 name: Configuration Change Reprices Historical Records
 schema_version: '1.0'
-knowledge_version: 1.0.0
+knowledge_version: 1.1.0
 status: active
 review_status: needs_human_review
 category: business_logic
 secondary_categories:
 - date_localization
 description: A historical record is recalculated using a current default policy.
-failure_mechanism: Price display retrieves policy by present date rather than effective record version.
+failure_mechanism: Price display retrieves policy by present date rather than effective record
+  version.
 impact: Past transactions can appear to change after an unrelated new policy.
 risk:
   default: high
   rationale: The scenario can silently compromise a durable result or block an important task.
 applicability:
   applies_when:
-  - Finalized records promise to retain their agreed terms.
+  - Finalized records promise to retain their agreed amounts after a later pricing or policy
+    change.
   does_not_apply_when:
   - The product documents retroactive recalculation or restatement.
+  - The change is an ordinary settings edit with no finalized historical amount.
   components:
   - form
   - dashboard
@@ -34,11 +37,13 @@ signals:
 hypotheses:
 - The historical read does not resolve the saved policy version.
 exploration:
-- Finalize one synthetic transaction, change a pricing setting, then create a second identical fixture.
+- Finalize one synthetic transaction, change a pricing setting, then create a second identical
+  fixture.
 - Compare both with their applicable policies.
 oracles:
 - basis: documented_contract
-  check: Each finalized amount uses the policy applicable to its transaction under effective-date rules.
+  check: Each finalized amount uses the policy applicable to its transaction under effective-date
+    rules.
   uncertainty: Determine whether viewing, re-estimating and amending have different contracts.
 expected_behavior: Historical and new records use their prescribed policy versions.
 evidence:

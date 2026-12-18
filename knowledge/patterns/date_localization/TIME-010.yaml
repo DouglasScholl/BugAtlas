@@ -1,0 +1,66 @@
+id: TIME-010
+name: Accepting One Occurrence Accepts the Series
+schema_version: '1.0'
+knowledge_version: 1.0.0
+status: active
+review_status: needs_human_review
+category: date_localization
+secondary_categories:
+- state_workflow
+description: Accepting or editing one exceptional occurrence also changes the other occurrences
+  in the series.
+failure_mechanism: The action is applied to the series identity rather than the selected occurrence.
+impact: Neighboring occurrences can change when the user intended to act on one exception.
+risk:
+  default: high
+  rationale: A series-wide write can move or accept work the user did not select.
+applicability:
+  applies_when:
+  - A recurring series allows an action on one occurrence, and neighboring occurrences can
+    be reread.
+  does_not_apply_when:
+  - The user explicitly chose to apply the action to the whole series.
+  components:
+  - date_picker
+  - workflow
+  operations:
+  - update
+  - approve
+  - read
+  conditions:
+  - repeated_interaction
+  - dependent_values
+  domains:
+  - scheduling
+  - generic_web
+signals:
+- Neighboring occurrences change after an action that named only the exceptional occurrence.
+hypotheses:
+- The handler uses the series identifier and ignores the occurrence scope.
+exploration:
+- In a series, accept or edit only the exceptional occurrence. Reread the neighbors.
+- If the interface asks for scope, choose only this occurrence.
+oracles:
+- basis: documented_contract
+  check: An action scoped to one occurrence leaves neighboring occurrences unchanged.
+  uncertainty: Confirm the chosen scope if the product asks.
+expected_behavior: An occurrence-scoped action changes only that occurrence.
+evidence:
+- Selected occurrence
+- Chosen scope
+- Neighbor values after the action
+false_positives:
+- The user may have chosen to apply the action to the series.
+safety:
+- Use only authorized test environments and synthetic records. Retain sanitized evidence.
+related_patterns:
+- TIME-009
+- TIME-004
+related_heuristics:
+- HEUR-010
+- HEUR-003
+tags:
+- accepting_one_occurrence_accepts_the_series
+references:
+- oracles
+- sbtm

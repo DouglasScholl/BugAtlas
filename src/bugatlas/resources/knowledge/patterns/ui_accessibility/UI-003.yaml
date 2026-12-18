@@ -1,7 +1,7 @@
 id: UI-003
 name: Accessible Name Conflicts With Visible Label
 schema_version: '1.0'
-knowledge_version: 1.0.0
+knowledge_version: 1.1.0
 status: active
 review_status: needs_human_review
 category: ui_accessibility
@@ -38,9 +38,11 @@ exploration:
 - Use the normal keyboard action to confirm their meaning.
 oracles:
 - basis: accessibility_standard
-  check: Compare the name and visible text under applicable WCAG Label in Name and Name, Role, Value criteria.
+  check: Compare the name and visible text under applicable WCAG Label in Name and Name, Role,
+    Value criteria.
   uncertainty: Icon-only controls need a meaningful name but may lack visible label text.
-expected_behavior: The accessible name conveys the same action and includes the visible label where required.
+expected_behavior: The accessible name conveys the same action and includes the visible label
+  where required.
 evidence:
 - Role
 - Visible label
@@ -57,6 +59,7 @@ related_heuristics:
 - HEUR-019
 tags:
 - accessible_name_conflicts_with_visible_label
+- lower_priority
 references:
 - wcag
 - oracles

@@ -1,7 +1,7 @@
 id: SEARCH-004
 name: Combination Uses Union Instead of Intersection
 schema_version: '1.0'
-knowledge_version: 1.0.0
+knowledge_version: 1.1.0
 status: active
 review_status: needs_human_review
 category: search_filtering
@@ -41,7 +41,6 @@ applicability:
       grouping and repeat in reverse order if supported.
   required_capabilities:
   - filter_combination
-
 signals:
 - Each filter works alone while the combination is too broad.
 hypotheses:
@@ -70,6 +69,7 @@ related_heuristics:
 - HEUR-016
 tags:
 - combination_uses_union_instead_of_intersection
+- lower_priority
 references:
 - nist
 - istqb

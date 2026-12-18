@@ -1,22 +1,22 @@
 id: RULE-001
 name: Rounding Happens at Wrong Calculation Stage
 schema_version: '1.0'
-knowledge_version: 1.0.0
+knowledge_version: 1.1.0
 status: active
 review_status: needs_human_review
 category: business_logic
 secondary_categories:
 - data_integrity
 description: A total differs because intermediate values are rounded at the wrong stage.
-failure_mechanism: The calculation rounds each line where the specification requires rounding the sum,
-  or the reverse.
-impact: A small line-level difference can accumulate into a financial mismatch.
+failure_mechanism: The calculation rounds each line where the specification requires rounding
+  the sum, or the reverse.
+impact: A small line-level difference can accumulate into a mismatched total.
 risk:
   default: high
   rationale: The scenario can silently compromise a durable result or block an important task.
 applicability:
   applies_when:
-  - The contract fixes rounding precision, mode and stage.
+  - The contract fixes rounding precision, mode and stage for a computed total.
   does_not_apply_when:
   - The only rule is rounding whatever total the upstream system supplied.
   components:
@@ -29,7 +29,7 @@ applicability:
   - boundary_values
   - dependent_values
   domains:
-  - ecommerce
+  - generic_web
 signals:
 - Displayed totals differ by the smallest currency unit on fractional lines.
 hypotheses:

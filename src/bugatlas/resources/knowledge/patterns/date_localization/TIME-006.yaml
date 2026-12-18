@@ -1,7 +1,7 @@
 id: TIME-006
 name: Localized Decimal Is Parsed With Different Separators
 schema_version: '1.0'
-knowledge_version: 1.0.0
+knowledge_version: 1.1.0
 status: active
 review_status: needs_human_review
 category: date_localization
@@ -36,9 +36,12 @@ hypotheses:
 exploration:
 - Use a small fractional fixture value and the documented equivalent localized strings.
 - Save each through the matching configured locale and compare canonical amounts.
+- Import an ambiguous decimal and, if offered, an existing record under the visible skip or
+  update mode.
 oracles:
 - basis: equivalent_operation
-  check: Strings representing the same amount under each supported format lead to the same domain quantity.
+  check: Strings representing the same amount under each supported format lead to the same
+    domain quantity.
   uncertainty: Some ambiguous or individually unsupported forms should be rejected.
 expected_behavior: Each supported localized input maps to its intended numeric value.
 evidence:

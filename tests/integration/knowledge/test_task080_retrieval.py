@@ -12,7 +12,7 @@ from bugatlas.sessions.models import SessionScope
 from bugatlas.sessions.observations import ObservationSnapshot
 
 ROOT = Path(__file__).resolve().parents[3] / "knowledge"
-COMMERCE = {"RULE-001", "RULE-002", "RULE-003", "RULE-006", "RULE-009", "SEARCH-007"}
+COMMERCE = {"RULE-003", "RULE-006", "RULE-009"}
 
 
 def engine(tmp_path: Path) -> Retrieval:
@@ -184,6 +184,35 @@ def test_lexical_refund_still_recovers_commerce_knowledge(tmp_path: Path) -> Non
         item.id for item in result.results if item.applicability != "incompatible"
     }
     assert offered & COMMERCE
+
+
+def test_new_parent_reopen_pattern_is_retrievable(tmp_path: Path) -> None:
+    retrieval = engine(tmp_path)
+    ids = top_ids(
+        retrieval,
+        Query(
+            components=("workflow", "data_table"),
+            operations=("update", "restore", "read"),
+            text="reopen a parent after closing one child independently",
+            limit=5,
+        ),
+    )
+    assert ids[0] == "STATE-014"
+
+
+def test_generic_facet_query_recovers_generalized_counts(tmp_path: Path) -> None:
+    retrieval = engine(tmp_path)
+    ids = top_ids(
+        retrieval,
+        Query(
+            domains=("generic_web",),
+            components=("search_field", "data_table"),
+            operations=("filter", "read"),
+            text="filter the configuration list and read the counts",
+            limit=5,
+        ),
+    )
+    assert "SEARCH-007" in ids
 
 
 def test_session_query_carries_declared_domains() -> None:

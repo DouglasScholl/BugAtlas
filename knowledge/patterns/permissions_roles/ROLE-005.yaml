@@ -1,14 +1,15 @@
 id: ROLE-005
 name: Role View Applies Denial Instead of Field Redaction
 schema_version: '1.0'
-knowledge_version: 1.0.0
+knowledge_version: 1.1.0
 status: active
 review_status: needs_human_review
 category: permissions_roles
 secondary_categories:
 - ui_accessibility
 description: A role loses access to a view when its contract only hides specified fields.
-failure_mechanism: View authorization is derived from a field-level decision instead of the row capability.
+failure_mechanism: View authorization is derived from a field-level decision instead of the
+  row capability.
 impact: Roles entitled to a summary cannot complete routine lookup.
 risk:
   default: medium
@@ -18,6 +19,7 @@ applicability:
   - The matrix explicitly grants a limited projection to an assigned fixture role.
   does_not_apply_when:
   - The record requires all fields to be visible for this action.
+  - The current view is documented as showing every field.
   components:
   - data_table
   - authentication_session
@@ -35,7 +37,8 @@ hypotheses:
 - A single sensitive-field exclusion becomes whole-view denial.
 exploration:
 - Use a synthetic role assigned to the limited summary.
-- Open the summary through its permitted route and compare required visible fields with the fixture matrix.
+- Open the summary through its permitted route and compare required visible fields with the
+  fixture matrix.
 oracles:
 - basis: documented_contract
   check: Required summary fields are available and prohibited fields are omitted per the matrix.
