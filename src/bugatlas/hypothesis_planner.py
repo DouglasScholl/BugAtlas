@@ -9,7 +9,7 @@ from typing import Literal, Protocol
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from .applicability import domain_blocks, taxonomy_domains
+from .applicability import domain_blocks, locale_blocks, taxonomy_domains
 from .catalog_discovery import discovery_recipe
 from .context import (
     ALIASES,
@@ -1469,7 +1469,7 @@ def _catalog_direct_candidates(
             facets.get("domains", ()),
             app.domains,
             taxonomy,
-        ):
+        ) or locale_blocks(query.context, pattern):
             diagnostics.add("incompatible_capabilities")
             continue
         explicit_coordinates = {recipe.component, *recipe.operations}.intersection(

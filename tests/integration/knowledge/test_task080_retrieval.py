@@ -215,6 +215,72 @@ def test_generic_facet_query_recovers_generalized_counts(tmp_path: Path) -> None
     assert "SEARCH-007" in ids
 
 
+def test_admin_cancel_does_not_offer_locale_relation_pattern(tmp_path: Path) -> None:
+    retrieval = engine(tmp_path)
+    ids = top_ids(
+        retrieval,
+        Query(
+            components=("form", "workflow"),
+            operations=("cancel", "read"),
+            text="cancel a pending configuration change",
+            limit=5,
+        ),
+    )
+    assert "DATA-021" not in ids
+    assert ids[0] == "STATE-010"
+
+
+def test_language_facts_recover_shared_relation_pattern(tmp_path: Path) -> None:
+    retrieval = engine(tmp_path)
+    ids = top_ids(
+        retrieval,
+        Query(
+            components=("form",),
+            operations=("update", "read"),
+            conditions=("locale_variation",),
+            text="save the second language of a multilingual record",
+            limit=5,
+        ),
+    )
+    assert ids[0] == "DATA-021"
+
+
+def test_scheduling_today_filter_keeps_local_day_pattern(tmp_path: Path) -> None:
+    retrieval = engine(tmp_path)
+    lexical = top_ids(
+        retrieval,
+        Query(domains=("scheduling",), text="show records for today", limit=5),
+    )
+    assert "TIME-001" in lexical
+    assert lexical[0] != "TIME-011"
+    structured = top_ids(
+        retrieval,
+        Query(
+            domains=("scheduling",),
+            components=("date_picker", "search_field"),
+            operations=("filter", "read"),
+            text="show records for today",
+            limit=5,
+        ),
+    )
+    assert structured[0] == "TIME-001"
+
+
+def test_reused_form_query_ranks_residual_state_first(tmp_path: Path) -> None:
+    retrieval = engine(tmp_path)
+    ids = top_ids(
+        retrieval,
+        Query(
+            components=("form",),
+            operations=("update", "read"),
+            conditions=("stale_state", "identity_change"),
+            text="reused form previous record residue",
+            limit=5,
+        ),
+    )
+    assert ids[0] == "UI-009"
+
+
 def test_session_query_carries_declared_domains() -> None:
     snapshot = ObservationSnapshot(
         session_revision=1,

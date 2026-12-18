@@ -9,8 +9,8 @@ secondary_categories:
 - data_integrity
 description: Events on either side of a known time-zone rule change are displayed with one
   current offset.
-failure_mechanism: Readback applies today's zone rule to every stored instant instead of the
-  rule in force on the event date.
+failure_mechanism: Readback applies the current zone rule to every stored instant instead of
+  the rule in force on the event date.
 impact: Historical or future events can appear at the wrong local hour.
 risk:
   default: medium

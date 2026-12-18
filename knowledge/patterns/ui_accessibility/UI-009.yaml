@@ -34,6 +34,7 @@ applicability:
 signals:
 - The reused form for the second record shows a value that belongs only to the first
   record.
+- Opening another record in the same form leaves residue from the previous record.
 hypotheses:
 - Unmentioned fields keep the previous record's widget state.
 exploration:

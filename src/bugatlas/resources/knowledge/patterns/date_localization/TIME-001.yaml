@@ -32,6 +32,7 @@ applicability:
   - scheduling
 signals:
 - An item displayed just after local midnight appears under the previous selected date.
+- A filter for today includes a record from the previous local evening.
 hypotheses:
 - Bounds are built from UTC midnight instead of local midnight converted to an instant.
 exploration:

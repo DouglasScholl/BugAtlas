@@ -7,7 +7,12 @@ from typing import Literal
 
 from pydantic import BaseModel, Field
 
-from .applicability import domain_blocks, insufficient_query, unresolved_domains
+from .applicability import (
+    domain_blocks,
+    insufficient_query,
+    locale_blocks,
+    unresolved_domains,
+)
 from .context import (
     DIMENSIONS,
     CapabilityEvidence,
@@ -431,7 +436,7 @@ class Retrieval:
             wanted.get("domains", ()),
             available.get("domains", ()),
             self.catalog.taxonomy,
-        ):
+        ) or locale_blocks(query, entry):
             incompatible = True
         status: Applicability = "insufficient_context"
         if positives or lexical is not None:

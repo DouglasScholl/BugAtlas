@@ -113,6 +113,23 @@ COMMERCE_QUERY_CUES = frozenset(
     }
 )
 
+# Query words that name a locale or language capability.
+LOCALE_QUERY_CUES = frozenset(
+    {
+        "decimal",
+        "encoding",
+        "language",
+        "languages",
+        "locale",
+        "localized",
+        "multilingual",
+        "separator",
+        "separators",
+        "translation",
+        "translations",
+    }
+)
+
 # Single overlapping tokens that identify a mechanism rather than ordinary wording.
 MECHANISM_CUES = frozenset(
     {
@@ -220,6 +237,16 @@ def distinctive_support(query: Query, entry: Entry) -> bool:
         return True
     domains = getattr(getattr(entry, "applicability", None), "domains", ())
     return bool(query_tokens & COMMERCE_QUERY_CUES and "ecommerce" in domains)
+
+
+def locale_blocks(query: Query, entry: Entry) -> bool:
+    """Locale-specific entries need a locale fact, not only a generic form."""
+    conditions = getattr(getattr(entry, "applicability", None), "conditions", ())
+    if "locale_variation" not in conditions:
+        return False
+    if "locale_variation" in query.conditions:
+        return False
+    return not (distinctive_tokens(query_text(query)) & LOCALE_QUERY_CUES)
 
 
 def domain_blocks(
