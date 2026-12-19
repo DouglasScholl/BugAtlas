@@ -1,0 +1,69 @@
+id: UI-010
+name: Row Action Uses a Stale Position
+schema_version: '1.0'
+knowledge_version: 1.0.0
+status: active
+review_status: needs_human_review
+category: ui_accessibility
+secondary_categories:
+- data_integrity
+description: After sort, pagination or refresh, a row action or confirmation affects a different
+  record from the one shown.
+failure_mechanism: The action is bound to a visual index or recycled row rather than the record
+  identity.
+impact: The wrong record can be edited, confirmed or deleted.
+risk:
+  default: high
+  rationale: Acting on the wrong record can cause silent data loss or an unintended change.
+applicability:
+  applies_when:
+  - A list can be reordered, paged or refreshed, and a row action or confirmation names a
+    record.
+  does_not_apply_when:
+  - The action is documented as applying to the current selection rather than the named row.
+  components:
+  - data_table
+  - modal
+  operations:
+  - sort
+  - update
+  - delete
+  conditions:
+  - reordered_events
+  - stale_state
+  domains:
+  - generic_web
+signals:
+- The confirmation or result names or changes a record other than the one shown on the chosen
+  row.
+hypotheses:
+- The handler keeps the earlier row index after the list identity changed.
+exploration:
+- Sort or change page, invoke the row action on a visible synthetic record, and confirm the
+  affected identity matches that row.
+- If a confirmation stays open while the list changes, read the name in the dialog before
+  any destructive confirm, and confirm only when the target is unambiguous.
+oracles:
+- basis: state_invariant
+  check: The record affected by the action is the record identified on the chosen row or confirmation.
+  uncertainty: If the target is uncertain, do not confirm a destructive action.
+expected_behavior: Row actions and confirmations stay bound to the record shown to the user.
+evidence:
+- Visible row identity
+- List change
+- Affected record identity
+false_positives:
+- A bulk action can correctly apply to a previously declared selection.
+safety:
+- Use only authorized test environments and synthetic records. Retain sanitized evidence.
+related_patterns:
+- SEARCH-006
+- DATA-020
+related_heuristics:
+- HEUR-011
+- HEUR-005
+tags:
+- row_action_uses_a_stale_position
+references:
+- oracles
+- sbtm

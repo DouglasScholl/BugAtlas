@@ -8,6 +8,7 @@ from datetime import datetime
 from typing import Literal, cast
 
 from ..context import CapabilityEvidence, CapabilityStatus, Query, slug
+from ..domain_intelligence import declared_in
 from ..heuristic_engine import HeuristicEngine
 from ..hypothesis_models import HypothesisQuery
 from ..knowledge.models import Cost, RiskLevel
@@ -680,10 +681,13 @@ def _catalog_signals(
                         provenance=str(observation.get("provenance", "")),
                     )
                 )
+            summary = context.summary
             query = Query(
                 components=components,
                 operations=operations,
                 conditions=conditions,
+                domains=declared_in((summary,)),
+                text=summary,
                 capability_evidence=tuple(capability_evidence),
                 target=target,
                 limit=5,

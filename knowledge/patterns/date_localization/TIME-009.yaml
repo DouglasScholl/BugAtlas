@@ -1,0 +1,67 @@
+id: TIME-009
+name: Series Edit Moves an Existing Exception
+schema_version: '1.0'
+knowledge_version: 1.0.0
+status: active
+review_status: needs_human_review
+category: date_localization
+secondary_categories:
+- state_workflow
+description: Editing a recurring series shifts an occurrence that had already been changed
+  on its own.
+failure_mechanism: The series rewrite regenerates exceptions from the new rule instead of
+  preserving the stored exception.
+impact: A previously adjusted occurrence can move or lose its exception values.
+risk:
+  default: medium
+  rationale: A silent exception shift can put work on the wrong day or time.
+applicability:
+  applies_when:
+  - A recurring series allows one occurrence to be edited independently of the series.
+  does_not_apply_when:
+  - The product documents that editing the series replaces existing exceptions.
+  components:
+  - date_picker
+  - workflow
+  operations:
+  - update
+  - read
+  conditions:
+  - historical_data
+  - configuration_change
+  domains:
+  - scheduling
+  - generic_web
+signals:
+- An exception occurrence changes after a later series edit that did not name that occurrence.
+hypotheses:
+- Series regeneration drops or recalculates stored exception rows.
+exploration:
+- Create a series, change the time of one occurrence, then edit the series.
+- Reread the exception and one ordinary occurrence.
+oracles:
+- basis: documented_contract
+  check: The exception keeps its own values unless the product declares that a series edit
+    replaces exceptions.
+  uncertainty: Confirm whether the series edit was defined as replacing future exceptions.
+expected_behavior: An existing exception remains intact after a series edit, unless replacement
+  is declared.
+evidence:
+- Original exception values
+- Series edit
+- Exception and neighbor after the edit
+false_positives:
+- The product may declare that series edits rewrite future exceptions.
+safety:
+- Use only authorized test environments and synthetic records. Retain sanitized evidence.
+related_patterns:
+- TIME-004
+- STATE-013
+related_heuristics:
+- HEUR-010
+- HEUR-017
+tags:
+- series_edit_moves_an_existing_exception
+references:
+- oracles
+- istqb

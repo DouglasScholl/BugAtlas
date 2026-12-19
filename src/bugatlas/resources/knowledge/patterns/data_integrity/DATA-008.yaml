@@ -1,7 +1,7 @@
 id: DATA-008
 name: Clone Shares Mutable Child Records
 schema_version: '1.0'
-knowledge_version: 1.0.0
+knowledge_version: 1.1.0
 status: active
 review_status: needs_human_review
 category: data_integrity
@@ -36,6 +36,8 @@ hypotheses:
 exploration:
 - Clone a disposable record with one owned and one shared fixture child.
 - Edit the owned child in the copy and reread both records.
+- If the copy contains an internal filter or link, apply it from the copy and confirm it uses
+  the copied children.
 oracles:
 - basis: state_invariant
   check: Children specified as owned copies can change independently.

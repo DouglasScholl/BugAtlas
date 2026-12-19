@@ -1,0 +1,67 @@
+id: DATA-019
+name: Rename or Move Leaves a Stale Internal Reference
+schema_version: '1.0'
+knowledge_version: 1.0.0
+status: active
+review_status: needs_human_review
+category: data_integrity
+secondary_categories:
+- search_filtering
+description: An internal link or lookup still uses the previous name or path after a rename
+  or move.
+failure_mechanism: Dependent references store a display path and are not rewritten when the
+  target identity moves.
+impact: A later reader can open the wrong record or find nothing.
+risk:
+  default: high
+  rationale: A stale internal reference can break navigation or attach work to the wrong record.
+applicability:
+  applies_when:
+  - Records can be renamed or moved, and other records can link to them by an internal reference.
+  does_not_apply_when:
+  - The product documents that existing links keep the historical path.
+  components:
+  - navigation
+  - search_field
+  operations:
+  - update
+  - read
+  - search
+  conditions:
+  - identity_change
+  - stale_state
+  domains:
+  - generic_web
+signals:
+- Following the original internal link fails or opens the old location after the rename or
+  move.
+hypotheses:
+- The stored reference is the old path rather than the stable identity.
+exploration:
+- Create an internal link, rename or move the target, and follow the link from the source.
+- Also search for the new name.
+oracles:
+- basis: state_invariant
+  check: Internal references still resolve to the same target after a rename or move, unless
+    historical paths are declared.
+  uncertainty: Search indexing may lag within a documented interval.
+expected_behavior: Internal references follow the renamed or moved target.
+evidence:
+- Original and new name or path
+- Link outcome
+- Search result for the new name
+false_positives:
+- A historical citation may intentionally keep the old path.
+safety:
+- Use only authorized test environments and synthetic records. Retain sanitized evidence.
+related_patterns:
+- DATA-003
+- DATA-006
+related_heuristics:
+- HEUR-001
+- HEUR-010
+tags:
+- rename_or_move_leaves_a_stale_internal_reference
+references:
+- crud
+- oracles

@@ -98,6 +98,16 @@ is a small signal; a domain-specific record cannot outrank a strong generic matc
 name alone. Product-specific criteria and restrictions still need confirmation. The
 service uses no external classification or execution of retrieved prose.
 
+An absent or unrecognized domain is not permission to recommend specialized knowledge.
+`generic_web` remains transversal. A specialized entry stays available when the query names
+a compatible domain, or when the observed text carries a distinctive fact for that
+mechanism. Ordinary words such as cancel, policy or configuration do not unlock commerce
+or other specialized entries. Locale-specific entries likewise need a locale fact or the
+`locale_variation` condition. A query with no usable facet and no distinctive wording
+returns no recommendation and the diagnostic `Insufficient context for a recommendation.`
+The engine does not fill `limit` with unrelated leads. `limit: 0` still saves observations
+without an offer. Covered IDs stay suppressed. Ties remain independent of session IDs.
+
 The score uses fixed query-side evidence weights: component 25, operation 25, condition
 15, lexical 15, domain 5 and risk 5. For each supplied dimension, a candidate receives
 the weight times the fraction of supplied values it matches; a candidate with no values

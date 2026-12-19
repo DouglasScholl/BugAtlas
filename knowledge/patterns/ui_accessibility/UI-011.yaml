@@ -1,0 +1,64 @@
+id: UI-011
+name: Nested Dialog Escape Discards the Parent Draft
+schema_version: '1.0'
+knowledge_version: 1.0.0
+status: active
+review_status: needs_human_review
+category: ui_accessibility
+secondary_categories:
+- state_workflow
+description: Closing the upper dialog also closes the dialog beneath it and drops the draft
+  written there.
+failure_mechanism: Escape or close is handled by the page rather than by the topmost dialog.
+impact: Work entered in the parent dialog can disappear after dismissing a nested prompt.
+risk:
+  default: medium
+  rationale: Losing the parent draft can force the user to re-enter a completed form.
+applicability:
+  applies_when:
+  - A dialog can open a second dialog above it, and the lower dialog can hold unsaved input.
+  does_not_apply_when:
+  - The product documents that dismissing the upper dialog cancels the whole stack.
+  components:
+  - modal
+  - form
+  operations:
+  - discard_draft
+  - update
+  conditions:
+  - unexpected_navigation
+  - stale_state
+  domains:
+  - generic_web
+signals:
+- After one Escape, both dialogs are gone and the lower draft is empty.
+hypotheses:
+- The close handler clears every open dialog instead of only the topmost one.
+exploration:
+- Open a dialog, enter a value, open a second dialog above it, and press Escape once.
+- Confirm the first dialog remains with the entered value.
+oracles:
+- basis: documented_contract
+  check: One dismiss action closes only the topmost dialog unless the product declares a full-stack
+    cancel.
+  uncertainty: Some products bind Escape to cancel the whole task; check the declared behavior.
+expected_behavior: Dismissing the upper dialog leaves the lower dialog and its draft intact.
+evidence:
+- Lower dialog value
+- Dismiss action
+- Remaining dialog and value
+false_positives:
+- A declared full-stack cancel can correctly close both dialogs.
+safety:
+- Use only authorized test environments and synthetic records. Retain sanitized evidence.
+related_patterns:
+- STATE-011
+- UI-001
+related_heuristics:
+- HEUR-008
+- HEUR-003
+tags:
+- nested_dialog_escape_discards_the_parent_draft
+references:
+- oracles
+- wcag

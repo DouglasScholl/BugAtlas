@@ -1,19 +1,21 @@
 id: DATA-001
 name: Silent Partial Persistence
 schema_version: '1.0'
-knowledge_version: 1.2.0
+knowledge_version: 1.3.0
 status: active
 review_status: needs_human_review
 category: data_integrity
 secondary_categories:
 - resilience
 description: A write acknowledges success while only some required changes are durable.
-failure_mechanism: Related writes can finalize independently while acknowledgment reflects only the first
-  result.
-impact: A success message can hide missing changes and lead users to discard their original data.
+failure_mechanism: Related writes can finalize independently while acknowledgment reflects
+  only the first result.
+impact: A success message can hide missing changes and lead users to discard their original
+  data.
 risk:
   default: high
-  rationale: A successful atomic save can hide a missing field after the user discards the source data.
+  rationale: A successful atomic save can hide a missing field after the user discards the
+    source data.
 applicability:
   applies_when:
   - One operation promises to persist several supplied values together.
@@ -38,23 +40,28 @@ exploration:
 - Save two related fixture values with distinct markers.
 - Record the contract's final completion signal and any documented read lag.
 - After that point, compare both submitted values against an authoritative fresh read.
-- For a bounded synthetic batch, first establish whether the contract is atomic or per-item, then read
-  back each item before any retry.
+- For a bounded synthetic batch, first establish whether the contract is atomic or per-item,
+  then read back each item before any retry.
+- If a derived field is shown before save, compare the form value, the acknowledgment and
+  a fresh read.
 oracles:
 - basis: documented_contract
   check: Every field covered by the successful operation is present after reopening.
-  uncertainty: If durability cannot be observed after the documented completion point, retain an uncertain
-    finding.
-expected_behavior: Under an atomic save contract the full update persists or the interface reports failure.
+  uncertainty: If durability cannot be observed after the documented completion point, retain
+    an uncertain finding.
+expected_behavior: Under an atomic save contract the full update persists or the interface
+  reports failure.
 evidence:
 - Submitted field markers
 - Success state and completion time
 - Reopened values
 false_positives:
 - A read before the final completion signal or within documented read lag can show stale values.
-- Computed values, normalization and intentionally excluded draft fields can legitimately differ.
-- A reported batch failure can still include documented per-item successes; compare each outcome with
-  the operation contract.
+- Computed values, normalization and intentionally excluded draft fields can legitimately
+  differ.
+- A reported batch failure can still include documented per-item successes; compare each outcome
+  with the operation contract.
+- A batch contract may apply some items and report the failed ones separately.
 safety:
 - Use only authorized test environments and synthetic records. Retain sanitized evidence.
 related_patterns:

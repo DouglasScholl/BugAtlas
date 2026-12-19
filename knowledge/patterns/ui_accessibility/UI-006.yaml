@@ -1,13 +1,14 @@
 id: UI-006
 name: Zoom Conceals Primary Action
 schema_version: '1.0'
-knowledge_version: 1.1.0
+knowledge_version: 1.2.0
 status: active
 review_status: needs_human_review
 category: ui_accessibility
 secondary_categories:
 - state_workflow
-description: A required action becomes unreachable at a supported narrow viewport or zoom level.
+description: A required action becomes unreachable at a supported narrow viewport or zoom
+  level.
 failure_mechanism: A fixed container clips lower content without providing scrolling or reflow.
 impact: Users who magnify content can be unable to finish the workflow.
 risk:
@@ -36,13 +37,14 @@ hypotheses:
 exploration:
 - Open a disposable form at the stated supported viewport and zoom.
 - Use normal scrolling and keyboard navigation to reach all required fields and actions.
-- At a supported narrow viewport, verify essential navigation, the final visible records, and required
-  actions remain reachable through supported scrolling or reflow.
+- At a supported narrow viewport, verify essential navigation, the final visible records,
+  and required actions remain reachable through supported scrolling or reflow.
 oracles:
 - basis: accessibility_standard
   check: Evaluate loss of information or functionality against relevant WCAG Reflow conditions.
   uncertainty: Record viewport and zoom conditions, including any essential layout exception.
-expected_behavior: Required actions remain reachable via supported presentation and input modes.
+expected_behavior: Required actions remain reachable via supported presentation and input
+  modes.
 evidence:
 - Viewport and zoom
 - Layout and scroll state
@@ -60,6 +62,7 @@ related_heuristics:
 - HEUR-023
 tags:
 - zoom_conceals_primary_action
+- lower_priority
 references:
 - wcag
 - sfdpot

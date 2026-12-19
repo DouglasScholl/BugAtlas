@@ -1,7 +1,7 @@
 id: FILE-003
 name: Export Converts Text Identifiers Into Numbers
 schema_version: '1.0'
-knowledge_version: 1.0.0
+knowledge_version: 1.1.0
 status: active
 review_status: needs_human_review
 category: file_handling
@@ -30,12 +30,16 @@ applicability:
   domains:
   - inventory
 signals:
-- Raw exported identifiers differ from canonical fixture codes before any viewer opens the file.
+- Raw exported identifiers differ from canonical fixture codes before any viewer opens the
+  file.
 hypotheses:
 - The exporter uses numeric formatting for values whose schema declares text.
 exploration:
-- Export a few fixture codes with leading zeros and compare raw cells using the specified format reader.
+- Export a few fixture codes with leading zeros and compare raw cells using the specified
+  format reader.
 - Open in a viewer separately if needed to isolate the conversion stage.
+- Export records with a text code and a civil date, re-import the same file, and compare those
+  fields without opening the file in a rewriting editor.
 oracles:
 - basis: documented_contract
   check: Compare the raw text code or declared cell type against the export contract.

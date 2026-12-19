@@ -29,12 +29,14 @@ applicability:
   - stale_state
   domains:
   - helpdesk
+  - generic_web
 signals:
 - A changed reopen can complete while its new review is untouched.
 hypotheses:
 - Decision identity omits the review iteration.
 exploration:
-- Approve a disposable version, reopen and make a change that mandates reapproval.
+- Where the workflow documents a new decision after a material change, approve a disposable
+  item, reopen it, make that change and read whether the old approval still counts.
 - Inspect the current decision indicators and allowed progression.
 oracles:
 - basis: state_invariant

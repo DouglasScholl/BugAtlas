@@ -1,28 +1,29 @@
 id: DATA-016
 name: Configuration Resets Across a Supported Upgrade
 schema_version: '1.0'
-knowledge_version: 1.0.0
+knowledge_version: 1.1.0
 status: active
 review_status: needs_human_review
 category: data_integrity
 secondary_categories:
 - state_workflow
-description: A supported software update may replace an explicitly configured nondefault setting with
-  a default or omit it after the update completes.
-failure_mechanism: The update or migration path may not preserve a setting that the compatibility contract
-  says remains in effect.
-impact: Users may unknowingly operate with different behavior after an update and may need to restore
-  configuration.
+description: A supported software update may replace an explicitly configured nondefault setting
+  with a default or omit it after the update completes.
+failure_mechanism: The update or migration path may not preserve a setting that the compatibility
+  contract says remains in effect.
+impact: Users may unknowingly operate with different behavior after an update and may need
+  to restore configuration.
 risk:
   default: medium
-  rationale: A changed setting can alter later behavior; assess its operational impact and whether the
-    change is visible or reversible.
+  rationale: A changed setting can alter later behavior; assess its operational impact and
+    whether the change is visible or reversible.
 applicability:
   applies_when:
   - The supported upgrade contract says the selected setting is preserved or migrated.
   - A synthetic environment can exercise the documented version transition.
   does_not_apply_when:
-  - The setting is deprecated, renamed with a documented migration, or explicitly reset by policy.
+  - The setting is deprecated, renamed with a documented migration, or explicitly reset by
+    policy.
   - The test is a fresh installation rather than an upgrade of configured state.
   components:
   - settings_page
@@ -37,30 +38,31 @@ applicability:
   - generic_web
   required_capabilities:
   - supported_configuration_upgrade
-
 signals:
-- A nondefault synthetic setting differs from its pre-update value after the documented upgrade completion
-  point without a declared migration.
+- A nondefault synthetic setting differs from its pre-update value after the documented upgrade
+  completion point without a declared migration.
 - A setting is absent or silently replaced by its default after a supported update.
 hypotheses:
-- The update path may not migrate or retain a configured value covered by the compatibility contract.
+- The update path may not migrate or retain a configured value covered by the compatibility
+  contract.
 exploration:
-- In an isolated fixture, set a supported nondefault value and record it through an ordinary permitted
-  read.
+- In an isolated fixture, set a supported nondefault value and record it through an ordinary
+  permitted read.
 - Apply one documented upgrade path with a reversible snapshot or test image.
-- After the update is complete, read the setting again and compare it with the migration contract and
-  expected renamed or transformed value.
+- After the update is complete, read the setting again and compare it with the migration contract
+  and expected renamed or transformed value.
 - Include a fresh-install control only when it helps distinguish defaults from upgrade preservation.
 oracles:
 - basis: documented_contract
-  check: Compare the post-update setting with the supported upgrade and migration rules for that setting.
-  uncertainty: Resolve deprecation, security resets, renamed settings, and delayed migration before classifying
-    a change as a defect.
-expected_behavior: Settings explicitly covered by the upgrade compatibility contract retain or transform
-  their values according to the documented migration.
+  check: Compare the post-update setting with the supported upgrade and migration rules for
+    that setting.
+  uncertainty: Resolve deprecation, security resets, renamed settings, and delayed migration
+    before classifying a change as a defect.
+expected_behavior: Settings explicitly covered by the upgrade compatibility contract retain
+  or transform their values according to the documented migration.
 evidence:
-- Use a fictional setting alias, pre-update marker, supported version transition, post-update value, and
-  completion point.
+- Use a fictional setting alias, pre-update marker, supported version transition, post-update
+  value, and completion point.
 - Do not retain proprietary configuration, source mappings, or real environment details.
 false_positives:
 - A security or compatibility migration may intentionally reset or rename the setting.
@@ -76,6 +78,7 @@ related_heuristics:
 tags:
 - upgrade_migration
 - configuration_persistence
+- lower_priority
 references:
 - oracles
 - sbtm

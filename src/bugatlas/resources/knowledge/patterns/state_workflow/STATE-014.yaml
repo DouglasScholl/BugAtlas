@@ -1,0 +1,73 @@
+id: STATE-014
+name: Parent Reopen Restores Independently Closed Children
+schema_version: '1.0'
+knowledge_version: 1.0.0
+status: active
+review_status: needs_human_review
+category: state_workflow
+secondary_categories:
+- data_integrity
+description: Reopening a parent restores children that had already been closed on their own.
+failure_mechanism: Reopen treats every closed child as an effect of the parent cascade and
+  does not keep close provenance.
+impact: An independently completed child can return to an active state after the parent is
+  reopened.
+risk:
+  default: high
+  rationale: The scenario can silently reverse a completed child transition.
+applicability:
+  applies_when:
+  - Parent and child records have their own states, a child can close independently, and the
+    parent can be reopened.
+  does_not_apply_when:
+  - The product documents that reopening the parent reopens every child, including those closed
+    earlier.
+  components:
+  - workflow
+  - data_table
+  operations:
+  - update
+  - restore
+  - read
+  conditions:
+  - dependent_values
+  - historical_data
+  domains:
+  - generic_web
+  required_capabilities:
+  - parent_lifecycle_operation
+  - hierarchical_relationships
+signals:
+- A child closed before the parent close becomes open again after the parent is reopened.
+hypotheses:
+- Reopen reapplies a cascade without distinguishing an earlier independent close.
+exploration:
+- Use two synthetic children. Close only the first, then close the parent, then reopen the
+  parent.
+- Reread both children and compare them with the declared cascade or retention policy.
+oracles:
+- basis: documented_contract
+  check: Reopening the parent undoes only the child changes produced by the parent close,
+    unless the product declares a full-tree reopen.
+  uncertainty: Confirm the cascade policy before treating a reopened child as a defect.
+expected_behavior: An independently closed child stays closed after the parent is reopened,
+  unless the product declares otherwise.
+evidence:
+- Child states before the parent close
+- Child states after parent reopen
+- Declared cascade or reopen policy
+false_positives:
+- A documented full-tree reopen can correctly restore every child.
+safety:
+- Use only authorized test environments and synthetic records. Retain sanitized evidence.
+related_patterns:
+- DATA-014
+- STATE-007
+related_heuristics:
+- HEUR-003
+- HEUR-017
+tags:
+- parent_reopen_restores_independently_closed_children
+references:
+- oracles
+- sbtm

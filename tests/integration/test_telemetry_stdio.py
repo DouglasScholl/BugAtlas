@@ -592,7 +592,7 @@ def test_stdio_tool_execution_survives_telemetry_initialization_failure(
             await client.initialize()
             result = await client.call_tool("get_catalog_info", {})
             assert not result.isError, result.content
-            assert result.structuredContent["patterns"] == 114
+            assert result.structuredContent["patterns"] == 130
         finally:
             await client.__aexit__(None, None, None)
             await transport.__aexit__(None, None, None)

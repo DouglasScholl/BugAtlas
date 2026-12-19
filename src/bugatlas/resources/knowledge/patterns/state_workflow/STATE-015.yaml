@@ -1,0 +1,68 @@
+id: STATE-015
+name: Scheduled Transition Uses the Wrong Revision
+schema_version: '1.0'
+knowledge_version: 1.0.0
+status: active
+review_status: needs_human_review
+category: state_workflow
+secondary_categories:
+- concurrency_timing
+description: A scheduled publish or transition acts on an older revision and ignores a later
+  draft.
+failure_mechanism: The timed trigger resolves the currently published revision instead of
+  the revision bound to the schedule.
+impact: The public or effective view can keep stale content after the scheduled time.
+risk:
+  default: high
+  rationale: A missed revision can leave the wrong content in force after an automatic transition.
+applicability:
+  applies_when:
+  - The product has a published revision, a later distinct draft, and a scheduled publish
+    or state transition.
+  does_not_apply_when:
+  - The delay is still inside a documented scheduler interval.
+  - The product documents that the schedule uses the revision current at trigger time.
+  components:
+  - workflow
+  - background_job
+  operations:
+  - update
+  - submit
+  - read
+  conditions:
+  - stale_state
+  - historical_data
+  domains:
+  - generic_web
+signals:
+- After the scheduled time, the public view still shows the earlier revision.
+hypotheses:
+- The job loads the published revision rather than the draft associated with the schedule.
+exploration:
+- Publish one revision, create a distinct draft, and schedule publication.
+- After the trigger, compare the public or effective view with the draft and the earlier revision.
+oracles:
+- basis: documented_contract
+  check: After the documented trigger, the effective view matches the revision the schedule
+    promised to apply.
+  uncertainty: Wait for the documented scheduler delay before judging the result.
+expected_behavior: The scheduled transition applies the revision named by the schedule contract.
+evidence:
+- Published and draft markers
+- Scheduled time and observed completion
+- Effective view after the trigger
+false_positives:
+- A queue may still be inside its documented delay.
+safety:
+- Use only authorized test environments and synthetic records. Retain sanitized evidence.
+related_patterns:
+- STATE-006
+- STATE-010
+related_heuristics:
+- HEUR-008
+- HEUR-013
+tags:
+- scheduled_transition_uses_the_wrong_revision
+references:
+- oracles
+- sbtm

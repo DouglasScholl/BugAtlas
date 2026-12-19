@@ -1,13 +1,14 @@
 id: TIME-004
 name: Weekly Recurrence Drifts After Offset Change
 schema_version: '1.0'
-knowledge_version: 1.0.0
+knowledge_version: 1.1.0
 status: active
 review_status: needs_human_review
 category: date_localization
 secondary_categories:
 - business_logic
-description: Calendar recurrence preserves elapsed UTC duration instead of a promised local clock time.
+description: Calendar recurrence preserves elapsed UTC duration instead of a promised local
+  clock time.
 failure_mechanism: The series is advanced by fixed instant intervals.
 impact: A recurring fixture appointment can move an hour relative to participants' schedule.
 risk:
@@ -16,6 +17,7 @@ risk:
 applicability:
   applies_when:
   - The schedule specifies the same local time in a zone with an offset transition.
+  - A monthly series can fall on a day that does not exist in every month.
   does_not_apply_when:
   - The repeat rule intentionally uses a fixed interval of elapsed time.
   components:
@@ -36,9 +38,12 @@ hypotheses:
 exploration:
 - Generate a small synthetic weekly series crossing a known offset transition.
 - Compare expected local times and corresponding offsets.
+- Create a monthly series on day 31 and list February and a 30-day month against the declared
+  missing-day rule.
 oracles:
 - basis: independent_calculation
-  check: Build each occurrence from the local calendar rule in its named zone before comparing instants.
+  check: Build each occurrence from the local calendar rule in its named zone before comparing
+    instants.
   uncertainty: An occurrence during a gap can follow a documented adjustment policy.
 expected_behavior: Calendar recurrence follows the stated wall-clock rule across offset changes.
 evidence:

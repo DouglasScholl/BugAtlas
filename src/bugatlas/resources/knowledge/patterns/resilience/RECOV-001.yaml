@@ -1,18 +1,20 @@
 id: RECOV-001
 name: Retry After Lost Acknowledgment Creates Duplicate
 schema_version: '1.0'
-knowledge_version: 1.1.0
+knowledge_version: 1.2.0
 status: active
 review_status: needs_human_review
 category: resilience
 secondary_categories:
 - data_integrity
-description: Retry creates another effect when the first effect committed but its receipt was lost.
+description: Retry creates another effect when the first effect committed but its receipt
+  was lost.
 failure_mechanism: Recovery does not preserve the identity of the original operation.
 impact: Recovery can create a second durable item after the first succeeds.
 risk:
   default: high
-  rationale: A retry after a committed write can repeat its effect while the user believes they are resuming it.
+  rationale: A retry after a committed write can repeat its effect while the user believes
+    they are resuming it.
 applicability:
   applies_when:
   - The service provides a retry intended to resume one operation.
@@ -38,15 +40,19 @@ exploration:
 - Use the official retry once and check the durable fixture effects.
 oracles:
 - basis: documented_contract
-  check: The retry reconciles the same intent according to the stated duplicate-prevention rule.
+  check: The retry reconciles the same intent according to the stated duplicate-prevention
+    rule.
   uncertainty: Distinguish a lost acknowledgment from work rejected before acceptance.
-expected_behavior: Recovery confirms or resumes the original intent without additional effects where promised.
+expected_behavior: Recovery confirms or resumes the original intent without additional effects
+  where promised.
 evidence:
 - Operation IDs
 - Lost response point
 - Final effects
 false_positives:
 - A new submission may be correct when the user explicitly chose to start again.
+- Two rapid submits before any acknowledgment are a different mechanism from a retry after
+  a lost receipt.
 safety:
 - Use only authorized test environments and synthetic records. Retain sanitized evidence.
 - Bound activity to the fixture described. Use approved test controls for timing or failure.

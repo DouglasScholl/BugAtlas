@@ -1,14 +1,15 @@
 id: SEARCH-001
 name: Displayed Filters Diverge From Applied Query
 schema_version: '1.0'
-knowledge_version: 1.0.0
+knowledge_version: 1.1.0
 status: active
 review_status: needs_human_review
 category: search_filtering
 secondary_categories:
 - ui_accessibility
 description: Visible filter indicators disagree with the query that actually ran.
-failure_mechanism: State restoration updates indicators without restoring the active filter object.
+failure_mechanism: State restoration updates indicators without restoring the active filter
+  object.
 impact: Users can act on records outside their intended scope.
 risk:
   default: medium
@@ -36,9 +37,8 @@ applicability:
     effort: low
     procedure:
     - Using existing authorized rows, apply a filter with identifiable matches and nonmatches.
-    - Compare the active criterion with returned rows, then clear it and verify the baseline returns
-      after settling.
-
+    - Compare the active criterion with returned rows, then clear it and verify the baseline
+      returns after settling.
 signals:
 - Rows fail a predicate shown as active after navigation.
 hypotheses:
@@ -67,6 +67,7 @@ related_heuristics:
 - HEUR-013
 tags:
 - displayed_filters_diverge_from_applied_query
+- lower_priority
 references:
 - metamorphic
 - oracles

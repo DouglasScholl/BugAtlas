@@ -1,7 +1,7 @@
 id: DATA-004
 name: Derived Total Remains at Old Revision
 schema_version: '1.0'
-knowledge_version: 1.0.0
+knowledge_version: 1.1.0
 status: active
 review_status: needs_human_review
 category: data_integrity
@@ -15,7 +15,7 @@ risk:
   rationale: The scenario can silently compromise a durable result or block an important task.
 applicability:
   applies_when:
-  - A summary has a defined freshness point and includes the edited row.
+  - A summary has a defined freshness point and includes the edited or removed row.
   does_not_apply_when:
   - The summary intentionally tracks a frozen reporting period.
   components:
@@ -37,11 +37,15 @@ exploration:
 - Record a small fixture total.
 - Edit an eligible line and wait for the promised freshness signal.
 - Recompute from the eligible detail and compare.
+- Change an input that feeds a derived field and read the derived value before and after save.
 oracles:
 - basis: independent_calculation
-  check: Calculate the total from the authoritative eligible rows using the documented aggregation rule.
-  uncertainty: If the refresh deadline is unknown, record the gap and its observation time as uncertain.
-expected_behavior: At the defined freshness point the total reflects the eligible current data.
+  check: Calculate the total from the authoritative eligible rows using the documented aggregation
+    rule.
+  uncertainty: If the refresh deadline is unknown, record the gap and its observation time
+    as uncertain.
+expected_behavior: At the defined freshness point the total reflects the eligible current
+  data.
 evidence:
 - Before and after row versions
 - Recalculation

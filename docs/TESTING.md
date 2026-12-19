@@ -17,6 +17,12 @@ Run from the repository root with Python 3.12 or newer and uv installed.
 | `uv run ruff format --check .` | Validate formatting. |
 | `uv run mypy src` | Check source types using Python 3.12 compatibility settings. |
 | `python3 -I scripts/validate-template.py` | Check template files, documentation structure and local links. |
+| `uv run --locked pytest tests/integration/test_local_lab.py` | Exercise the loopback lab controls, defect variants and reset. |
+| `uv run --locked python scripts/evaluate-task080-retrieval.py` | Replay the pre-registered TASK-080B retrieval cases (historical, dev, holdout) and the legacy TASK-080 aggregate. `--summary` prints rates with numerators and denominators. |
+| `uv run --locked pytest tests/integration/test_blind_lab.py` | Exercise the blind lab: both configurations, controls on a separate port, no answer key in pages or network. |
+| `NODE_PATH=<global node_modules> node evaluation/local_lab/browser/blind-lab.cjs` | Drive the six blind-lab flows in a real Chromium with Node Playwright (optional, local only). |
+| `uv run --locked python evaluation/task080b/capture_routine3.py` | Capture what an agent receives from routine-3 over stdio for fixed synthetic contexts. |
+| `uv run --locked python evaluation/task080b/measure_budgets.py` | Measure routine-3 schema, payload and Skill sizes in UTF-8 bytes. |
 
 GitHub Actions is currently disabled, so the workflows below do not run and produce no Actions results. Check what the PR actually shows; other providers may report checks. Run the commands above locally and record the head SHA, commands, environment and observed results in the PR ([evidence without hosted checks](../CONTRIBUTING.md#evidence-without-hosted-checks)). Local results do not replace required hosted checks. They do not authorize a bypass.
 

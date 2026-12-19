@@ -1,0 +1,69 @@
+id: DATA-018
+name: Derived Value Recalculated Before the Rule Is Removed
+schema_version: '1.0'
+knowledge_version: 1.0.0
+status: active
+review_status: needs_human_review
+category: data_integrity
+secondary_categories:
+- business_logic
+description: Removing an override or rule leaves the derived total at the value computed while
+  the rule still existed.
+failure_mechanism: Recalculation runs before the rule deletion is visible to the aggregate.
+impact: A score, total or quota can remain shifted after the causing rule is gone.
+risk:
+  default: high
+  rationale: A stale derived value can drive the next decision after the rule was removed.
+applicability:
+  applies_when:
+  - A derived total or score changes when a rule or override is present and is expected to
+    refresh after that rule is removed.
+  does_not_apply_when:
+  - The derived value is a frozen snapshot for a documented period.
+  components:
+  - dashboard
+  - form
+  operations:
+  - update
+  - delete
+  - read
+  conditions:
+  - dependent_values
+  - stale_state
+  domains:
+  - generic_web
+signals:
+- After the override is removed and the view settles, the derived value still includes the
+  override.
+hypotheses:
+- The aggregate is rebuilt from a rule set read before the deletion committed.
+exploration:
+- Create an override that changes a total or score, remove the override, and reread the derived
+  value after it settles.
+- Recompute from the remaining rules.
+oracles:
+- basis: independent_calculation
+  check: After the documented freshness point, the derived value matches a calculation that
+    excludes the removed rule.
+  uncertainty: Confirm the freshness point before treating a brief stale value as durable.
+expected_behavior: Removing the rule restores the derived value computed from the remaining
+  rules.
+evidence:
+- Override identity
+- Derived value before and after removal
+- Independent recomputation
+false_positives:
+- A frozen reporting period can correctly keep the earlier derived value.
+safety:
+- Use only authorized test environments and synthetic records. Retain sanitized evidence.
+related_patterns:
+- DATA-004
+- RULE-005
+related_heuristics:
+- HEUR-013
+- HEUR-019
+tags:
+- derived_value_recalculated_before_the_rule_is_removed
+references:
+- oracles
+- sbtm

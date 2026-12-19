@@ -1,30 +1,32 @@
 id: ROLE-007
 name: Stored Secret Is Revealed When Reopening an Editor
 schema_version: '1.0'
-knowledge_version: 1.0.0
+knowledge_version: 1.1.0
 status: active
 review_status: needs_human_review
 category: permissions_roles
 secondary_categories:
 - data_integrity
-description: A stored secret may be rendered as a recoverable value when an ordinary editor is reopened
-  despite a documented policy that masks it or allows replacement without readback.
-failure_mechanism: The edit view may hydrate a protected field with the stored secret instead of a masked
-  or non-recoverable representation.
-impact: A person with ordinary edit access may learn or expose a secret that the field policy says should
-  remain hidden.
+description: A stored secret may be rendered as a recoverable value when an ordinary editor
+  is reopened despite a documented policy that masks it or allows replacement without readback.
+failure_mechanism: The edit view may hydrate a protected field with the stored secret instead
+  of a masked or non-recoverable representation.
+impact: A person with ordinary edit access may learn or expose a secret that the field policy
+  says should remain hidden.
 risk:
   default: high
   rationale: Secret disclosure can enable unauthorized use; assess the secret’s purpose, permissions,
     and exposure surface.
 applicability:
   applies_when:
-  - A documented secret-field policy requires masking or replacement without readback in the ordinary
-    editor.
+  - A documented secret-field policy requires masking or replacement without readback in the
+    ordinary editor.
   does_not_apply_when:
-  - A separate explicit reveal action is authorized for the current role and records the disclosure as
-    required.
-  - The displayed placeholder is a non-secret marker that does not contain or reveal the stored value.
+  - A separate explicit reveal action is authorized for the current role and records the disclosure
+    as required.
+  - The displayed placeholder is a non-secret marker that does not contain or reveal the stored
+    value.
+  - The field is not documented as a secret, token or non-recoverable credential.
   components:
   - form
   - settings_page
@@ -37,33 +39,32 @@ applicability:
   - generic_web
   required_capabilities:
   - protected_configuration_fields
-
 signals:
-- Reopening an ordinary editor visibly exposes the previously saved synthetic secret despite a masking
-  requirement.
-- A protected value appears in ordinary field labels or rendered content when the policy permits only
-  a mask or replacement.
+- Reopening an ordinary editor visibly exposes the previously saved synthetic secret despite
+  a masking requirement.
+- A protected value appears in ordinary field labels or rendered content when the policy permits
+  only a mask or replacement.
 hypotheses:
 - The editor may render the stored value rather than a non-recoverable secret-field state.
 exploration:
 - Use an isolated test configuration and a synthetic canary value that is not a real credential.
-- Save it through the supported workflow, close the editor, and reopen it through the ordinary authorized
-  view.
-- Check only whether a protected value is visibly revealed or properly masked; verify replacement behavior
-  without copying the canary into retained evidence.
-- If an explicit reveal flow exists, test it only when authorized and compare its policy and confirmation
-  behavior.
+- Save it through the supported workflow, close the editor, and reopen it through the ordinary
+  authorized view.
+- Check only whether a protected value is visibly revealed or properly masked; verify replacement
+  behavior without copying the canary into retained evidence.
+- If an explicit reveal flow exists, test it only when authorized and compare its policy and
+  confirmation behavior.
 oracles:
 - basis: documented_contract
-  check: Compare the ordinary editor’s visible secret-field state with the documented masking, replacement,
-    and role policy.
-  uncertainty: Confirm whether the view is an explicitly authorized reveal action or uses a non-secret
-    placeholder before classifying disclosure.
-expected_behavior: Ordinary edit views mask or omit stored secrets when the documented policy prohibits
-  readback, while still permitting the supported replacement workflow.
+  check: Compare the ordinary editor’s visible secret-field state with the documented masking,
+    replacement, and role policy.
+  uncertainty: Confirm whether the view is an explicitly authorized reveal action or uses
+    a non-secret placeholder before classifying disclosure.
+expected_behavior: Ordinary edit views mask or omit stored secrets when the documented policy
+  prohibits readback, while still permitting the supported replacement workflow.
 evidence:
-- Record only the policy reference, fictional field alias, editor state, and whether a value was visibly
-  revealed.
+- Record only the policy reference, fictional field alias, editor state, and whether a value
+  was visibly revealed.
 - Never retain the canary value, real credentials, raw payloads, or source mappings.
 false_positives:
 - A visible placeholder may not be the stored secret.

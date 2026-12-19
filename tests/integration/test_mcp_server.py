@@ -162,7 +162,7 @@ def test_mcp_tools(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
                 assert response.structuredContent is not None
                 return response.structuredContent
 
-            assert (await call("get_catalog_info"))["patterns"] == 114
+            assert (await call("get_catalog_info"))["patterns"] == 130
             taxonomy = await call(
                 "get_taxonomy", {"dimensions": ["risk", "categories", "aliases"]}
             )
@@ -455,7 +455,7 @@ def test_legacy_catalog_with_no_combination_rules(tmp_path: Path) -> None:
             catalog = await session.call_tool("get_catalog_info")
             assert (
                 catalog.structuredContent
-                and catalog.structuredContent["patterns"] == 114
+                and catalog.structuredContent["patterns"] == 130
             )
             unavailable = await session.call_tool(
                 "generate_test_hypotheses", {"query": {"objective": "Functional QA"}}

@@ -1,0 +1,66 @@
+id: DATA-021
+name: Language Save Clears a Shared Relation
+schema_version: '1.0'
+knowledge_version: 1.0.0
+status: active
+review_status: needs_human_review
+category: data_integrity
+secondary_categories:
+- date_localization
+description: Saving one language of a record clears a relation that is shared across languages.
+failure_mechanism: The localized write replaces the shared relation with the empty local payload
+  of the language being saved.
+impact: The original language can lose a link that the editor did not intend to change.
+risk:
+  default: high
+  rationale: A shared relation can disappear after an unrelated translation save.
+applicability:
+  applies_when:
+  - A record has more than one language, and at least one relation is shared across languages.
+  does_not_apply_when:
+  - The relation is documented as local to each language.
+  components:
+  - form
+  - workflow
+  operations:
+  - update
+  - read
+  conditions:
+  - locale_variation
+  - dependent_values
+  domains:
+  - generic_web
+signals:
+- After saving the second language without editing the relation, the first language no longer
+  shows the link.
+hypotheses:
+- The localized save writes an empty relation because that language did not load the shared
+  link.
+exploration:
+- Link a record to another entity in the source language, open the other language, save without
+  changing the relation, and reread the source language.
+oracles:
+- basis: state_invariant
+  check: A shared relation remains after a save in another language that did not edit that
+    relation.
+  uncertainty: Confirm whether the relation is shared or local before judging the result.
+expected_behavior: Saving one language leaves shared relations unchanged.
+evidence:
+- Source-language relation
+- Second-language save
+- Source-language relation after the save
+false_positives:
+- A local relation can correctly be empty in a language that never set it.
+safety:
+- Use only authorized test environments and synthetic records. Retain sanitized evidence.
+related_patterns:
+- DATA-001
+- DATA-008
+related_heuristics:
+- HEUR-009
+- HEUR-023
+tags:
+- language_save_clears_a_shared_relation
+references:
+- oracles
+- crud

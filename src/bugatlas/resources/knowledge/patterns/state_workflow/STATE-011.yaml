@@ -1,14 +1,15 @@
 id: STATE-011
 name: Navigation Guard Forgets Nested Dirty Edits
 schema_version: '1.0'
-knowledge_version: 1.1.0
+knowledge_version: 1.2.0
 status: active
 review_status: needs_human_review
 category: state_workflow
 secondary_categories:
 - ui_accessibility
 description: Leaving a form with only a changed child fails to trigger the promised warning.
-failure_mechanism: Dirty tracking observes the parent reference but ignores edits inside a child.
+failure_mechanism: Dirty tracking observes the parent reference but ignores edits inside a
+  child.
 impact: Unsaved child changes may be lost silently.
 risk:
   default: medium
@@ -36,8 +37,10 @@ hypotheses:
 exploration:
 - Edit only a nested field on one fixture draft and a top-level field on another.
 - Use the same internal navigation action and observe recovery or warnings.
-- Exercise the documented unsaved-change safeguard through cancel with a dirty form, then use an unchanged
-  form as a negative control.
+- Exercise the documented unsaved-change safeguard through cancel with a dirty form, then
+  use an unchanged form as a negative control.
+- Leave the dirty form through the internal back control and, separately, through browser
+  history, then compare warning and recovered values.
 oracles:
 - basis: documented_contract
   check: Every dirty scope named by the safeguard triggers its documented protection.

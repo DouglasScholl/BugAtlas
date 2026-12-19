@@ -1,0 +1,67 @@
+id: UI-009
+name: Reused Form Keeps the Previous Record
+schema_version: '1.0'
+knowledge_version: 1.0.0
+status: active
+review_status: needs_human_review
+category: ui_accessibility
+secondary_categories:
+- data_integrity
+description: Opening a second record in the same reused form leaves values, selections
+  or validation from the previous record.
+failure_mechanism: The form is reused without resetting fields that the new record does not
+  overwrite.
+impact: Saving can copy the previous record's data onto the newly opened record.
+risk:
+  default: high
+  rationale: Residual form state can silently overwrite the wrong record.
+applicability:
+  applies_when:
+  - The same form is reused to edit different records.
+  does_not_apply_when:
+  - The product documents that the form is a draft pad independent of the opened record.
+  components:
+  - form
+  - data_table
+  operations:
+  - update
+  - read
+  conditions:
+  - stale_state
+  - identity_change
+  domains:
+  - generic_web
+signals:
+- The reused form for the second record shows a value that belongs only to the first
+  record.
+- Opening another record in the same form leaves residue from the previous record.
+hypotheses:
+- Unmentioned fields keep the previous record's widget state.
+exploration:
+- Open one record, close it, open a different record in the same form, and compare the fields
+  with the second record before saving.
+oracles:
+- basis: state_invariant
+  check: The reused form shows the opened record's stored values before any edit.
+  uncertainty: A documented shared draft can intentionally keep unsaved values.
+expected_behavior: Opening another record loads that record's values, not the previous record's
+  residue.
+evidence:
+- First record values
+- Second record stored values
+- Form values after opening the second record
+false_positives:
+- An unsaved shared draft can correctly remain until discarded.
+safety:
+- Use only authorized test environments and synthetic records. Retain sanitized evidence.
+related_patterns:
+- INPUT-002
+- DATA-005
+related_heuristics:
+- HEUR-005
+- HEUR-009
+tags:
+- reused_form_keeps_the_previous_record
+references:
+- oracles
+- crud

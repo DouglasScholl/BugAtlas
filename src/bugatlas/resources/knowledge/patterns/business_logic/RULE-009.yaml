@@ -1,23 +1,25 @@
 id: RULE-009
 name: Reversal Uses Current Rather Than Original Terms
 schema_version: '1.0'
-knowledge_version: 1.0.0
+knowledge_version: 1.1.0
 status: active
 review_status: needs_human_review
 category: business_logic
 secondary_categories:
 - data_integrity
 description: A full reversal is computed using today's exchange, tax or discount terms.
-failure_mechanism: The reversal recomputes original components rather than referencing the settled amounts.
+failure_mechanism: The reversal recomputes original components rather than referencing the
+  settled amounts.
 impact: Reversing a transaction can leave an unexplained balance.
 risk:
   default: high
   rationale: The scenario can silently compromise a durable result or block an important task.
 applicability:
   applies_when:
-  - A full reversal promises to negate the original components.
+  - A full reversal or refund promises to negate the original settled components.
   does_not_apply_when:
   - Cancellation is intentionally priced as a new event with its own terms.
+  - The action only discards an unsaved configuration or draft.
   components:
   - workflow
   - data_table
@@ -34,12 +36,13 @@ signals:
 hypotheses:
 - The reversal reads mutable configuration rather than the original settlement.
 exploration:
-- Create a disposable transaction, modify a test configuration and exercise a full reversal in a sandbox
-  with no external effects.
+- Create a disposable transaction, modify a test configuration and exercise a full reversal
+  in a sandbox with no external effects.
 - Reconcile the relevant component pairs.
 oracles:
 - basis: independent_calculation
-  check: Net the original and reversal using the prescribed valuation basis and any documented fee.
+  check: Net the original and reversal using the prescribed valuation basis and any documented
+    fee.
   uncertainty: Check settlement currency and separate cancellation fees before concluding.
 expected_behavior: The net agrees with the reversal policy for the specific components.
 evidence:

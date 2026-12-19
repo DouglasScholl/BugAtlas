@@ -1,13 +1,14 @@
 id: SEARCH-006
 name: Bulk Selection Escapes Changed Filter Scope
 schema_version: '1.0'
-knowledge_version: 1.0.0
+knowledge_version: 1.1.0
 status: active
 review_status: needs_human_review
 category: search_filtering
 secondary_categories:
 - state_workflow
-description: The effective selection includes records excluded by a changed filter without promised disclosure.
+description: The effective selection includes records excluded by a changed filter without
+  promised disclosure.
 failure_mechanism: A selection mode retains IDs independently of the active scope and count.
 impact: A batch can act on fixtures outside the scope the user understands.
 risk:
@@ -37,9 +38,12 @@ exploration:
 - Select all under filter A on disposable data.
 - Change to disjoint filter B.
 - Inspect selection count and preview using a reversible fixture action if needed.
+- Select rows under one filter, switch to a disjoint filter, and read the selection count
+  before any bulk action.
 oracles:
 - basis: documented_contract
-  check: Effective action targets follow the selection and disclosure contract after a filter change.
+  check: Effective action targets follow the selection and disclosure contract after a filter
+    change.
   uncertainty: Some interfaces deliberately preserve selected IDs across filter changes.
 expected_behavior: The interface accurately represents the action's intended selection scope.
 evidence:

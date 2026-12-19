@@ -1,0 +1,56 @@
+{
+  "routine-3": {
+    "tools": [
+      "explore_next",
+      "finish_exploration",
+      "get_catalog_info",
+      "record_outcomes",
+      "start_exploration"
+    ],
+    "input_cost_per_tool": {
+      "get_catalog_info": 92,
+      "start_exploration": 1967,
+      "explore_next": 2832,
+      "record_outcomes": 2838,
+      "finish_exploration": 469
+    },
+    "input_cost_total": 8198,
+    "output_schema_total": 5940,
+    "instructions": 598
+  },
+  "routine-3+area_survey": {
+    "tools": [
+      "explore_next",
+      "finish_exploration",
+      "get_catalog_info",
+      "record_outcomes",
+      "start_exploration",
+      "survey_areas"
+    ],
+    "input_cost_per_tool": {
+      "get_catalog_info": 106,
+      "start_exploration": 1967,
+      "explore_next": 2832,
+      "record_outcomes": 2838,
+      "finish_exploration": 975,
+      "survey_areas": 2851
+    },
+    "input_cost_total": 11569,
+    "output_schema_total": 6969,
+    "instructions": 598
+  },
+  "payloads": {
+    "get_catalog_info": 273,
+    "survey_areas_12_areas": 2270,
+    "start_exploration": 544,
+    "explore_next_empty_limit0": 61,
+    "explore_next_30_facts_limit5": 494,
+    "explore_next_limit1_long_session": 237,
+    "record_outcomes_diagnostic_error": 648,
+    "finish_exploration_long": 838
+  },
+  "skills": {
+    "qa-exploration/SKILL.md": 4927,
+    "bugatlas-routine/SKILL.md": 2866
+  }
+}

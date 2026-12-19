@@ -1,0 +1,4220 @@
+{
+ "command": "bugatlas mcp serve --transport stdio --tool-profile routine-3 --area-survey",
+ "contexts": [
+  {
+   "id": "C01",
+   "expect": "RULE-009",
+   "lang": "en",
+   "calls": [
+    {
+     "tool": "start_exploration",
+     "arguments": {
+      "objective": "Check order cancellation and refunds",
+      "environment": "Synthetic local lab",
+      "plan": [
+       {
+        "target": "Orders",
+        "component": "workflow",
+        "operations": [
+         "cancel",
+         "read"
+        ]
+       }
+      ],
+      "domains": [
+       "ecommerce"
+      ]
+     },
+     "is_error": false,
+     "response": {
+      "session_id": "SES-75a85dd31722815c1f1f7fdb4ada3f23",
+      "revision": 2,
+      "status": "active",
+      "replayed": false,
+      "targets": {
+       "Orders": "target_1c168adb00d2"
+      },
+      "authorization": {
+       "digest": "e19046739c5d180e080c06d58ccdd49173c54947de75942926c8304dc7eca01b",
+       "allowed": {
+        "target_1c168adb00d2": [
+         "workflow: cancel, read"
+        ]
+       },
+       "excluded_operations": [],
+       "excluded_targets": [],
+       "excluded_conditions": [],
+       "discovery": [],
+       "partial": false
+      },
+      "candidates": [],
+      "notes": [
+       "Understood from your description: ecommerce (declared). Observe first: catalog, prices and stock; cart and order pricing."
+      ],
+      "next": "Explore in scope; explore_next offers optional suggestions."
+     },
+     "response_bytes": 621
+    },
+    {
+     "tool": "explore_next",
+     "arguments": {
+      "session_id": "SES-75a85dd31722815c1f1f7fdb4ada3f23",
+      "limit": 1,
+      "observations": [
+       {
+        "text": "Order ORD-1 paid with a 10% discount code; cancel button shown",
+        "target": "Orders",
+        "component": "workflow",
+        "operation": "read",
+        "entity": "ord-1"
+       },
+       {
+        "text": "Refunds are issued at the original paid price",
+        "target": "Orders",
+        "component": "workflow",
+        "source": "requirement",
+        "attribute": "refund_amount"
+       }
+      ]
+     },
+     "is_error": false,
+     "response": {
+      "revision": 3,
+      "replayed": false,
+      "saved": {
+       "observations": 2,
+       "unchanged": 0,
+       "relations": 0,
+       "ids": {
+        "0": "OBS-cbcd0746f76c2bb40b44be10"
+       },
+       "skipped": []
+      },
+      "candidates": [],
+      "deferred": {},
+      "stop": "No anchored suggestion. Your own in-scope tests remain valid; observations with target, component and operation may anchor suggestions.",
+      "context": {
+       "domains": [
+        "ecommerce (declared·unconfirmed: order, cart_pricing, fulfillment_returns)",
+        "universal"
+       ],
+       "purpose": "Sell products online - catalog, cart, checkout, payment, fulfillment and returns.",
+       "seen": [
+        "Catalog, prices and stock",
+        "Cart and order pricing",
+        "Orders, cancellations and returns",
+        "Status and workflow transitions"
+       ],
+       "unknown": [
+        "When is stock reserved - when added to cart, at checkout or at payment?",
+        "Is the same price shown in the listing, the product page, the cart and the API?",
+        "Are discounts applied before or after tax and shipping?"
+       ],
+       "discover": [
+        "If it offers checkout and payment, observe it: One confirmed checkout creates exactly one correct order and charge."
+       ]
+      }
+     },
+     "response_bytes": 1014
+    },
+    {
+     "tool": "finish_exploration",
+     "arguments": {
+      "session_id": "SES-75a85dd31722815c1f1f7fdb4ada3f23",
+      "summary": "Capture only; no test executed"
+     },
+     "is_error": false,
+     "response": {
+      "status": "completed_with_gaps",
+      "revision": 4,
+      "investigations": {},
+      "executed": 0,
+      "blocked": 0,
+      "findings": [],
+      "gaps": {
+       "active": [],
+       "blocked": [],
+       "suspected_unverified": [],
+       "offered_not_executed": 0,
+       "areas_untouched": [
+        "OPP-9cbac5d3be7cca9eac24: Orders/workflow read unexplored: 1 observation(s), no recorded test"
+       ],
+       "unresolved_results": []
+      },
+      "evidence": {
+       "associated": 0,
+       "unverified": 0,
+       "missing": 0
+      },
+      "explored": {
+       "observations": 2,
+       "relations": 0,
+       "offered": 0,
+       "offers_investigated": 0,
+       "independent_discoveries": 0,
+       "queries": 1,
+       "queries_empty": 1
+      },
+      "authorization_digest": "e19046739c5d180e080c06d58ccdd49173c54947de75942926c8304dc7eca01b",
+      "report": "Totals: 0 active, 0 blocked, 0 suspected, 1 untouched areas, 0 findings. Evidence counts are label associations; artifacts are never opened. Full report: `bugatlas sessions --store V3_DB report SES-75a85dd31722815c1f1f7fdb4ada3f23 --detail detailed`."
+     },
+     "response_bytes": 874
+    }
+   ],
+   "offered": []
+  },
+  {
+   "id": "C02",
+   "expect": "STATE-014",
+   "lang": "en",
+   "calls": [
+    {
+     "tool": "start_exploration",
+     "arguments": {
+      "objective": "Check parent and child task closing",
+      "environment": "Synthetic local lab",
+      "plan": [
+       {
+        "target": "Projects",
+        "component": "workflow",
+        "operations": [
+         "update",
+         "restore",
+         "read"
+        ]
+       }
+      ]
+     },
+     "is_error": false,
+     "response": {
+      "session_id": "SES-0f90f7fbe49366d873fbbee3d654d771",
+      "revision": 2,
+      "status": "active",
+      "replayed": false,
+      "targets": {
+       "Projects": "target_2577c0f557b2"
+      },
+      "authorization": {
+       "digest": "1e9096cadecbbaf0d80485fbebcd31c57b51c9c2c7edadd934e63df7628f08d9",
+       "allowed": {
+        "target_2577c0f557b2": [
+         "workflow: update, restore, read"
+        ]
+       },
+       "excluded_operations": [],
+       "excluded_targets": [],
+       "excluded_conditions": [],
+       "discovery": [],
+       "partial": false
+      },
+      "candidates": [],
+      "notes": [],
+      "next": "Explore in scope; explore_next offers optional suggestions."
+     },
+     "response_bytes": 509
+    },
+    {
+     "tool": "explore_next",
+     "arguments": {
+      "session_id": "SES-0f90f7fbe49366d873fbbee3d654d771",
+      "limit": 1,
+      "observations": [
+       {
+        "text": "Project P-1 has child tasks T-1 and T-2, each with its own status",
+        "target": "Projects",
+        "component": "workflow",
+        "operation": "read",
+        "entity": "p-1"
+       },
+       {
+        "text": "A closed project can be reopened from its detail page",
+        "target": "Projects",
+        "component": "workflow",
+        "operation": "restore",
+        "entity": "p-1"
+       }
+      ]
+     },
+     "is_error": false,
+     "response": {
+      "revision": 3,
+      "replayed": false,
+      "saved": {
+       "observations": 2,
+       "unchanged": 0,
+       "relations": 0,
+       "ids": {
+        "0": "OBS-95c40471d47e0355bbb4f025",
+        "1": "OBS-f8a11a633ae7b6cc586cb105"
+       },
+       "skipped": []
+      },
+      "candidates": [
+       {
+        "id": "HYP-8eccd4008c38a84ac98030a2",
+        "title": "Linked item in project and board: p-1",
+        "area": "workflow/read",
+        "ready": true,
+        "effort": "medium",
+        "oracle": "domain_knowledge",
+        "check": "The linked item appears in each view whose displayed criteria include it, exactly once, or the view states why it is excluded."
+       }
+      ],
+      "deferred": {
+       "more": 2
+      },
+      "context": {
+       "domains": [
+        "project_management (inferred·moderate: project, task, board_workflow)",
+        "workflow_automation (composed: project_management)",
+        "saas (composed: project_management)",
+        "universal"
+       ],
+       "purpose": "Plan, track and deliver units of work (projects, issues, sprints, boards) so every view of the same work item tells the same story.",
+       "seen": [
+        "Work item links and hierarchy",
+        "Boards, columns and statuses",
+        "Lists, counters and totals",
+        "Status and workflow transitions"
+       ],
+       "unknown": [
+        "Which link types exist (blocks, relates to, parent of) and which views show them?",
+        "Does a link across projects appear in both projects, and with what permissions?",
+        "Which statuses map to which columns, and can several statuses share one column?"
+       ],
+       "discover": [
+        "If it offers sprints, iterations and estimates, observe it: A sprint's totals describe the work actually associated with it.",
+        "If it offers triggers, conditions and actions, observe it: An event runs the matching automations once, in a defined order, and the run history says…"
+       ]
+      }
+     },
+     "response_bytes": 1552
+    },
+    {
+     "tool": "explore_next",
+     "arguments": {
+      "session_id": "SES-0f90f7fbe49366d873fbbee3d654d771",
+      "detail": "HYP-8eccd4008c38a84ac98030a2"
+     },
+     "is_error": false,
+     "response": {
+      "revision": 3,
+      "replayed": false,
+      "candidates": [],
+      "detail": {
+       "id": "HYP-8eccd4008c38a84ac98030a2",
+       "title": "Linked item in project and board: p-1",
+       "area": "workflow/read",
+       "procedure": [
+        "Start from the observed facts: \"Project P-1 has child tasks T-1 and T-2, each with its own…\".",
+        "Record the linked item's identifier, project and status as its own detail page shows them.",
+        "Open the project list and the board that should include it, under the filters each view displays, and look for that identifier.",
+        "Record where it appears, where it does not, and the filter or query each view states.",
+        "Open question: Requirement unknown which views must list items linked from other projects."
+       ],
+       "prerequisites": [
+        "Read-only surface: steps that change data were omitted; do not change any record to complete this check."
+       ],
+       "variations": [
+        "VAR-b93fffea709797eac815: metamorphic - item linked across projects",
+        "VAR-b0e5d363335214243c6b: metamorphic - archived project",
+        "VAR-e70c377f2945614066a3: metamorphic - board filtered by assignee"
+       ],
+       "oracle": "The linked item appears in each view whose displayed criteria include it, exactly once, or the view states why it is excluded.",
+       "oracle_basis": "domain_knowledge",
+       "expected_evidence": [
+        "Cited observation IDs",
+        "Values or states on every compared surface",
+        "Sanitized evidence handle for each execution"
+       ],
+       "authorization_constraints": [
+        "Authorized test environment: Synthetic local lab.",
+        "Fixed user charter: BugAtlas routine-3 structured planning scope.",
+        "Authorized target scope: target_2577c0f557b2: operations=update,restore,read; components=workflow.",
+        "The fixed session charter and exclusions govern every action; this plan cannot expand them."
+       ],
+       "uncertainty": "Requirement unknown which views must list items linked from other projects. Domain knowledge describes common practice, not this product's requirement; a difference is a question unless a stated requirement or two of the product's own surfaces disagree.",
+       "cites": [
+        "OBS-95c40471d47e0355bbb4f025"
+       ]
+      },
+      "deferred": {}
+     },
+     "response_bytes": 2001
+    },
+    {
+     "tool": "explore_next",
+     "arguments": {
+      "session_id": "SES-0f90f7fbe49366d873fbbee3d654d771",
+      "limit": 0,
+      "observations": [
+       {
+        "target": "Projects",
+        "component": "workflow",
+        "operation": "read",
+        "entity": "p-1",
+        "text": "Ran the offered check on a synthetic record",
+        "evidence": [
+         "synthetic.png"
+        ]
+       }
+      ]
+     },
+     "is_error": false,
+     "response": {
+      "revision": 4,
+      "replayed": false,
+      "saved": {
+       "observations": 1,
+       "unchanged": 0,
+       "relations": 0,
+       "ids": {
+        "0": "OBS-fbb52edd25334b5ec5d2e637"
+       },
+       "skipped": []
+      },
+      "candidates": [],
+      "deferred": {},
+      "context": {
+       "domains": [
+        "project_management (inferred·moderate: project, task, board_workflow)",
+        "workflow_automation (composed: project_management)",
+        "saas (composed: project_management)",
+        "universal"
+       ],
+       "purpose": "Plan, track and deliver units of work (projects, issues, sprints, boards) so every view of the same work item tells the same story.",
+       "seen": [
+        "Work item links and hierarchy",
+        "Boards, columns and statuses",
+        "Records that are created, edited and read back",
+        "Lists, counters and totals",
+        "Status and workflow transitions"
+       ]
+      }
+     },
+     "response_bytes": 700
+    },
+    {
+     "tool": "record_outcomes",
+     "arguments": {
+      "session_id": "SES-0f90f7fbe49366d873fbbee3d654d771",
+      "outcomes": [
+       {
+        "candidate": "HYP-8eccd4008c38a84ac98030a2",
+        "outcome": "passed",
+        "summary": "Synthetic capture run",
+        "evidence": [
+         {
+          "ref": "synthetic.png",
+          "shows": "Synthetic result"
+         }
+        ]
+       }
+      ]
+     },
+     "is_error": false,
+     "response": {
+      "revision": 7,
+      "replayed": false,
+      "recorded": [
+       {
+        "candidate": "HYP-8eccd4008c38a84ac98030a2",
+        "investigation": "INV-48670fc1796c4b239eb5ca7d7915b3d7",
+        "attempt": 1,
+        "outcome": "passed",
+        "evidence": "associated"
+       }
+      ],
+      "over_budget": false,
+      "note": "Label only; BugAtlas did not open or inspect artifacts."
+     },
+     "response_bytes": 284
+    },
+    {
+     "tool": "finish_exploration",
+     "arguments": {
+      "session_id": "SES-0f90f7fbe49366d873fbbee3d654d771",
+      "summary": "Capture only; no test executed"
+     },
+     "is_error": false,
+     "response": {
+      "status": "completed_with_gaps",
+      "revision": 8,
+      "investigations": {
+       "passed": 1
+      },
+      "executed": 1,
+      "blocked": 0,
+      "findings": [],
+      "gaps": {
+       "active": [],
+       "blocked": [],
+       "suspected_unverified": [],
+       "offered_not_executed": 0,
+       "areas_untouched": [
+        "OPP-5663fff8576823ffec4d: Projects/workflow restore unexplored: 1 observation(s), no recorded test"
+       ],
+       "unresolved_results": []
+      },
+      "evidence": {
+       "associated": 1,
+       "unverified": 0,
+       "missing": 0
+      },
+      "explored": {
+       "observations": 3,
+       "relations": 0,
+       "offered": 1,
+       "offers_investigated": 1,
+       "independent_discoveries": 0,
+       "queries": 1,
+       "save_only": 1
+      },
+      "authorization_digest": "1e9096cadecbbaf0d80485fbebcd31c57b51c9c2c7edadd934e63df7628f08d9",
+      "report": "Totals: 0 active, 0 blocked, 0 suspected, 1 untouched areas, 0 findings. Evidence counts are label associations; artifacts are never opened. Full report: `bugatlas sessions --store V3_DB report SES-0f90f7fbe49366d873fbbee3d654d771 --detail detailed`."
+     },
+     "response_bytes": 885
+    }
+   ],
+   "offered": [
+    null
+   ]
+  },
+  {
+   "id": "C03",
+   "expect": "DATA-020",
+   "lang": "en",
+   "calls": [
+    {
+     "tool": "start_exploration",
+     "arguments": {
+      "objective": "Check editable line items",
+      "environment": "Synthetic local lab",
+      "plan": [
+       {
+        "target": "Quotes",
+        "component": "form",
+        "operations": [
+         "update",
+         "delete",
+         "read"
+        ]
+       }
+      ]
+     },
+     "is_error": false,
+     "response": {
+      "session_id": "SES-a181c99f372d13a5a779d4a4c6cdda09",
+      "revision": 2,
+      "status": "active",
+      "replayed": false,
+      "targets": {
+       "Quotes": "target_37a648286768"
+      },
+      "authorization": {
+       "digest": "5024c3065876bb8a6d37ba26b442ec6b64900a2d1e76c8cea7fb9103680220d7",
+       "allowed": {
+        "target_37a648286768": [
+         "form: update, delete, read"
+        ]
+       },
+       "excluded_operations": [],
+       "excluded_targets": [],
+       "excluded_conditions": [],
+       "discovery": [],
+       "partial": false
+      },
+      "candidates": [],
+      "notes": [],
+      "next": "Explore in scope; explore_next offers optional suggestions."
+     },
+     "response_bytes": 502
+    },
+    {
+     "tool": "explore_next",
+     "arguments": {
+      "session_id": "SES-a181c99f372d13a5a779d4a4c6cdda09",
+      "limit": 1,
+      "observations": [
+       {
+        "text": "Quote form has an editable list of line items with add and remove buttons",
+        "target": "Quotes",
+        "component": "form",
+        "operation": "read",
+        "entity": "quote-1"
+       }
+      ]
+     },
+     "is_error": false,
+     "response": {
+      "revision": 3,
+      "replayed": false,
+      "saved": {
+       "observations": 1,
+       "unchanged": 0,
+       "relations": 0,
+       "ids": {
+        "0": "OBS-9404fbb1f03dc94d74177fe6"
+       },
+       "skipped": []
+      },
+      "candidates": [],
+      "deferred": {},
+      "stop": "No anchored suggestion. Your own in-scope tests remain valid; observations with target, component and operation may anchor suggestions.",
+      "context": {
+       "domains": [
+        "universal"
+       ],
+       "seen": [
+        "Records that are created, edited and read back",
+        "Lists, counters and totals"
+       ],
+       "unknown": [
+        "Which other screens, exports or API responses show the same record?",
+        "Can two users or two tabs edit the same record?",
+        "Is there a counter, badge or report that summarizes the same list?"
+       ]
+      }
+     },
+     "response_bytes": 641
+    },
+    {
+     "tool": "finish_exploration",
+     "arguments": {
+      "session_id": "SES-a181c99f372d13a5a779d4a4c6cdda09",
+      "summary": "Capture only; no test executed"
+     },
+     "is_error": false,
+     "response": {
+      "status": "completed_with_gaps",
+      "revision": 4,
+      "investigations": {},
+      "executed": 0,
+      "blocked": 0,
+      "findings": [],
+      "gaps": {
+       "active": [],
+       "blocked": [],
+       "suspected_unverified": [],
+       "offered_not_executed": 0,
+       "areas_untouched": [
+        "OPP-2fd06df98fb860c3de90: Quotes/form read unexplored: 1 observation(s), no recorded test"
+       ],
+       "unresolved_results": []
+      },
+      "evidence": {
+       "associated": 0,
+       "unverified": 0,
+       "missing": 0
+      },
+      "explored": {
+       "observations": 1,
+       "relations": 0,
+       "offered": 0,
+       "offers_investigated": 0,
+       "independent_discoveries": 0,
+       "queries": 1,
+       "queries_empty": 1
+      },
+      "authorization_digest": "5024c3065876bb8a6d37ba26b442ec6b64900a2d1e76c8cea7fb9103680220d7",
+      "report": "Totals: 0 active, 0 blocked, 0 suspected, 1 untouched areas, 0 findings. Evidence counts are label associations; artifacts are never opened. Full report: `bugatlas sessions --store V3_DB report SES-a181c99f372d13a5a779d4a4c6cdda09 --detail detailed`."
+     },
+     "response_bytes": 870
+    }
+   ],
+   "offered": []
+  },
+  {
+   "id": "C04",
+   "expect": "UI-009",
+   "lang": "en",
+   "calls": [
+    {
+     "tool": "start_exploration",
+     "arguments": {
+      "objective": "Check contact editing from the list",
+      "environment": "Synthetic local lab",
+      "plan": [
+       {
+        "target": "Contacts",
+        "component": "form",
+        "operations": [
+         "update",
+         "read"
+        ]
+       }
+      ]
+     },
+     "is_error": false,
+     "response": {
+      "session_id": "SES-d066f8b0d03902284d78af24a0450169",
+      "revision": 2,
+      "status": "active",
+      "replayed": false,
+      "targets": {
+       "Contacts": "target_aa5af4084f37"
+      },
+      "authorization": {
+       "digest": "09b79f6da295fddbeee82bb17a6b81c106d4d325379318f2e45b51bbd457efc5",
+       "allowed": {
+        "target_aa5af4084f37": [
+         "form: update, read"
+        ]
+       },
+       "excluded_operations": [],
+       "excluded_targets": [],
+       "excluded_conditions": [],
+       "discovery": [],
+       "partial": false
+      },
+      "candidates": [],
+      "notes": [],
+      "next": "Explore in scope; explore_next offers optional suggestions."
+     },
+     "response_bytes": 496
+    },
+    {
+     "tool": "explore_next",
+     "arguments": {
+      "session_id": "SES-d066f8b0d03902284d78af24a0450169",
+      "limit": 1,
+      "observations": [
+       {
+        "text": "Clicking a row opens the same side form for each contact without reloading",
+        "target": "Contacts",
+        "component": "form",
+        "operation": "read",
+        "entity": "contact-a"
+       }
+      ]
+     },
+     "is_error": false,
+     "response": {
+      "revision": 3,
+      "replayed": false,
+      "saved": {
+       "observations": 1,
+       "unchanged": 0,
+       "relations": 0,
+       "ids": {
+        "0": "OBS-50471468357fb0a33c2f0600"
+       },
+       "skipped": []
+      },
+      "candidates": [],
+      "deferred": {},
+      "stop": "No anchored suggestion. Your own in-scope tests remain valid; observations with target, component and operation may anchor suggestions.",
+      "context": {
+       "domains": [
+        "universal"
+       ],
+       "seen": [
+        "Records that are created, edited and read back",
+        "Status and workflow transitions"
+       ],
+       "unknown": [
+        "Which other screens, exports or API responses show the same record?",
+        "Can two users or two tabs edit the same record?",
+        "Which statuses exist and which transitions does the application document?"
+       ]
+      }
+     },
+     "response_bytes": 653
+    },
+    {
+     "tool": "finish_exploration",
+     "arguments": {
+      "session_id": "SES-d066f8b0d03902284d78af24a0450169",
+      "summary": "Capture only; no test executed"
+     },
+     "is_error": false,
+     "response": {
+      "status": "completed_with_gaps",
+      "revision": 4,
+      "investigations": {},
+      "executed": 0,
+      "blocked": 0,
+      "findings": [],
+      "gaps": {
+       "active": [],
+       "blocked": [],
+       "suspected_unverified": [],
+       "offered_not_executed": 0,
+       "areas_untouched": [
+        "OPP-084c682ed932efb55a53: Contacts/form read unexplored: 1 observation(s), no recorded test"
+       ],
+       "unresolved_results": []
+      },
+      "evidence": {
+       "associated": 0,
+       "unverified": 0,
+       "missing": 0
+      },
+      "explored": {
+       "observations": 1,
+       "relations": 0,
+       "offered": 0,
+       "offers_investigated": 0,
+       "independent_discoveries": 0,
+       "queries": 1,
+       "queries_empty": 1
+      },
+      "authorization_digest": "09b79f6da295fddbeee82bb17a6b81c106d4d325379318f2e45b51bbd457efc5",
+      "report": "Totals: 0 active, 0 blocked, 0 suspected, 1 untouched areas, 0 findings. Evidence counts are label associations; artifacts are never opened. Full report: `bugatlas sessions --store V3_DB report SES-d066f8b0d03902284d78af24a0450169 --detail detailed`."
+     },
+     "response_bytes": 872
+    }
+   ],
+   "offered": []
+  },
+  {
+   "id": "C05",
+   "expect": "SEARCH-007",
+   "lang": "en",
+   "calls": [
+    {
+     "tool": "start_exploration",
+     "arguments": {
+      "objective": "Check user list filters",
+      "environment": "Synthetic local lab",
+      "plan": [
+       {
+        "target": "Users",
+        "component": "data_table",
+        "operations": [
+         "filter",
+         "read"
+        ]
+       }
+      ]
+     },
+     "is_error": false,
+     "response": {
+      "session_id": "SES-3a67a113687becc23f2e4fe94ae28786",
+      "revision": 2,
+      "status": "active",
+      "replayed": false,
+      "targets": {
+       "Users": "target_7dfb4cf67742"
+      },
+      "authorization": {
+       "digest": "ab9ea87c0919698ead2a566e0cb2f267d2ee2b763a7955cbc0f3df792c750779",
+       "allowed": {
+        "target_7dfb4cf67742": [
+         "data_table: filter, read"
+        ]
+       },
+       "excluded_operations": [],
+       "excluded_targets": [],
+       "excluded_conditions": [],
+       "discovery": [],
+       "partial": false
+      },
+      "candidates": [],
+      "notes": [
+       "Understood from your description: email_collaboration (unconfirmed). Observe first: mail domains and authentication records; mailboxes, forwarding and delegation."
+      ],
+      "next": "Explore in scope; explore_next offers optional suggestions."
+     },
+     "response_bytes": 663
+    },
+    {
+     "tool": "explore_next",
+     "arguments": {
+      "session_id": "SES-3a67a113687becc23f2e4fe94ae28786",
+      "limit": 1,
+      "observations": [
+       {
+        "text": "Filter panel shows counts next to each role facet",
+        "target": "Users",
+        "component": "data_table",
+        "operation": "filter",
+        "entity": "users"
+       }
+      ]
+     },
+     "is_error": false,
+     "response": {
+      "revision": 3,
+      "replayed": false,
+      "saved": {
+       "observations": 1,
+       "unchanged": 0,
+       "relations": 0,
+       "ids": {
+        "0": "OBS-9a5f0cfbaecb7df36f4698ed"
+       },
+       "skipped": []
+      },
+      "candidates": [
+       {
+        "id": "HYP-103b1bbc4e697373178007f8",
+        "title": "Permission parity: users",
+        "area": "data_table/filter",
+        "ready": true,
+        "effort": "high",
+        "oracle": "domain_knowledge",
+        "check": "Each role gets the same answer on every channel, as the role definition states."
+       }
+      ],
+      "deferred": {
+       "more": 2,
+       "basic_checks": 2
+      },
+      "context": {
+       "domains": [
+        "identity (inferred·unconfirmed: user, role)",
+        "universal"
+       ],
+       "purpose": "Authenticate people and services and decide what each one may see and do.",
+       "seen": [
+        "Roles and permissions",
+        "Lists, counters and totals"
+       ],
+       "unknown": [
+        "Which roles exist and what does each one allow, according to the application?",
+        "Are permissions checked on the API, exports and bulk actions as well as in the menus?",
+        "Is there a counter, badge or report that summarizes the same list?"
+       ],
+       "discover": [
+        "If it offers sign-in sessions and tokens, observe it: Ending or changing access takes effect everywhere at once."
+       ]
+      }
+     },
+     "response_bytes": 1051
+    },
+    {
+     "tool": "explore_next",
+     "arguments": {
+      "session_id": "SES-3a67a113687becc23f2e4fe94ae28786",
+      "detail": "HYP-103b1bbc4e697373178007f8"
+     },
+     "is_error": false,
+     "response": {
+      "revision": 3,
+      "replayed": false,
+      "candidates": [],
+      "detail": {
+       "id": "HYP-103b1bbc4e697373178007f8",
+       "title": "Permission parity: users",
+       "area": "data_table/filter",
+       "procedure": [
+        "Start from the observed facts: \"Filter panel shows counts next to each role facet\".",
+        "Using two synthetic accounts with authorized roles, record what each one can see and do in the interface.",
+        "With the lower role, try only actions the session charter authorizes as permission checks, through another channel (direct link to a page it saw from the other account, API read).",
+        "Record what is returned or changed.",
+        "Open question: Requirement unknown for role definitions not shown in the application."
+       ],
+       "prerequisites": [
+        "Read-only surface: steps that change data were omitted; do not change any record to complete this check."
+       ],
+       "variations": [],
+       "oracle": "Each role gets the same answer on every channel, as the role definition states.",
+       "oracle_basis": "domain_knowledge",
+       "expected_evidence": [
+        "Cited observation IDs",
+        "Values or states on every compared surface",
+        "Sanitized evidence handle for each execution"
+       ],
+       "authorization_constraints": [
+        "Authorized test environment: Synthetic local lab.",
+        "Fixed user charter: BugAtlas routine-3 structured planning scope.",
+        "Authorized target scope: target_7dfb4cf67742: operations=filter,read; components=data_table.",
+        "The fixed session charter and exclusions govern every action; this plan cannot expand them."
+       ],
+       "uncertainty": "Requirement unknown for role definitions not shown in the application. Domain knowledge describes common practice, not this product's requirement; a difference is a question unless a stated requirement or two of the product's own surfaces disagree.",
+       "cites": [
+        "OBS-9a5f0cfbaecb7df36f4698ed"
+       ]
+      },
+      "deferred": {}
+     },
+     "response_bytes": 1737
+    },
+    {
+     "tool": "explore_next",
+     "arguments": {
+      "session_id": "SES-3a67a113687becc23f2e4fe94ae28786",
+      "limit": 0,
+      "observations": [
+       {
+        "target": "Users",
+        "component": "data_table",
+        "operation": "filter",
+        "entity": "users",
+        "text": "Ran the offered check on a synthetic record",
+        "evidence": [
+         "synthetic.png"
+        ]
+       }
+      ]
+     },
+     "is_error": false,
+     "response": {
+      "revision": 4,
+      "replayed": false,
+      "saved": {
+       "observations": 1,
+       "unchanged": 0,
+       "relations": 0,
+       "ids": {
+        "0": "OBS-cab4679b72d13bf66af07396"
+       },
+       "skipped": []
+      },
+      "candidates": [],
+      "deferred": {},
+      "context": {
+       "domains": [
+        "identity (inferred·moderate: user, role)",
+        "universal"
+       ],
+       "purpose": "Authenticate people and services and decide what each one may see and do.",
+       "seen": [
+        "Roles and permissions",
+        "Records that are created, edited and read back",
+        "Lists, counters and totals"
+       ]
+      }
+     },
+     "response_bytes": 449
+    },
+    {
+     "tool": "record_outcomes",
+     "arguments": {
+      "session_id": "SES-3a67a113687becc23f2e4fe94ae28786",
+      "outcomes": [
+       {
+        "candidate": "HYP-103b1bbc4e697373178007f8",
+        "outcome": "passed",
+        "summary": "Synthetic capture run",
+        "evidence": [
+         {
+          "ref": "synthetic.png",
+          "shows": "Synthetic result"
+         }
+        ]
+       }
+      ]
+     },
+     "is_error": false,
+     "response": {
+      "revision": 7,
+      "replayed": false,
+      "recorded": [
+       {
+        "candidate": "HYP-103b1bbc4e697373178007f8",
+        "investigation": "INV-91e5048a55734bd7a1dd2da105b1c167",
+        "attempt": 1,
+        "outcome": "passed",
+        "evidence": "associated"
+       }
+      ],
+      "over_budget": false,
+      "note": "Label only; BugAtlas did not open or inspect artifacts."
+     },
+     "response_bytes": 284
+    },
+    {
+     "tool": "finish_exploration",
+     "arguments": {
+      "session_id": "SES-3a67a113687becc23f2e4fe94ae28786",
+      "summary": "Capture only; no test executed"
+     },
+     "is_error": false,
+     "response": {
+      "status": "completed",
+      "revision": 8,
+      "investigations": {
+       "passed": 1
+      },
+      "executed": 1,
+      "blocked": 0,
+      "findings": [],
+      "gaps": {
+       "active": [],
+       "blocked": [],
+       "suspected_unverified": [],
+       "offered_not_executed": 0,
+       "areas_untouched": [],
+       "unresolved_results": []
+      },
+      "evidence": {
+       "associated": 1,
+       "unverified": 0,
+       "missing": 0
+      },
+      "explored": {
+       "observations": 2,
+       "relations": 0,
+       "offered": 1,
+       "offers_investigated": 1,
+       "independent_discoveries": 0,
+       "queries": 1,
+       "save_only": 1
+      },
+      "authorization_digest": "ab9ea87c0919698ead2a566e0cb2f267d2ee2b763a7955cbc0f3df792c750779",
+      "report": "Totals: 0 active, 0 blocked, 0 suspected, 0 untouched areas, 0 findings. Evidence counts are label associations; artifacts are never opened. Full report: `bugatlas sessions --store V3_DB report SES-3a67a113687becc23f2e4fe94ae28786 --detail detailed`."
+     },
+     "response_bytes": 775
+    }
+   ],
+   "offered": [
+    null
+   ]
+  },
+  {
+   "id": "C06",
+   "expect": "STATE-007",
+   "lang": "en",
+   "calls": [
+    {
+     "tool": "start_exploration",
+     "arguments": {
+      "objective": "Check reopening approved change requests",
+      "environment": "Synthetic local lab",
+      "plan": [
+       {
+        "target": "Changes",
+        "component": "workflow",
+        "operations": [
+         "restore",
+         "approve",
+         "read"
+        ]
+       }
+      ],
+      "domains": [
+       "helpdesk"
+      ]
+     },
+     "is_error": false,
+     "response": {
+      "session_id": "SES-fb455f3d6973327e7cb01062981b4b00",
+      "revision": 2,
+      "status": "active",
+      "replayed": false,
+      "targets": {
+       "Changes": "target_d0b4ba2311b3"
+      },
+      "authorization": {
+       "digest": "8ea7ee2a42063e606b1331b76bc9866b93d0892026972f13489ed7359792ddef",
+       "allowed": {
+        "target_d0b4ba2311b3": [
+         "workflow: restore, approve, read"
+        ]
+       },
+       "excluded_operations": [],
+       "excluded_targets": [],
+       "excluded_conditions": [],
+       "discovery": [],
+       "partial": false
+      },
+      "candidates": [],
+      "notes": [
+       "Understood from your description: helpdesk (declared). Observe first: ticket lifecycle; routing and assignment."
+      ],
+      "next": "Explore in scope; explore_next offers optional suggestions."
+     },
+     "response_bytes": 622
+    },
+    {
+     "tool": "explore_next",
+     "arguments": {
+      "session_id": "SES-fb455f3d6973327e7cb01062981b4b00",
+      "limit": 1,
+      "observations": [
+       {
+        "text": "Change CR-1 is approved by a manager and then closed",
+        "target": "Changes",
+        "component": "workflow",
+        "operation": "read",
+        "entity": "cr-1"
+       },
+       {
+        "text": "A reopened change needs a new manager approval if its content changes",
+        "target": "Changes",
+        "component": "workflow",
+        "source": "requirement",
+        "attribute": "approval"
+       }
+      ]
+     },
+     "is_error": false,
+     "response": {
+      "revision": 3,
+      "replayed": false,
+      "saved": {
+       "observations": 2,
+       "unchanged": 0,
+       "relations": 0,
+       "ids": {
+        "0": "OBS-6ab9ace1da03edf5a2a65633"
+       },
+       "skipped": []
+      },
+      "candidates": [],
+      "deferred": {},
+      "stop": "No anchored suggestion. Your own in-scope tests remain valid; observations with target, component and operation may anchor suggestions.",
+      "context": {
+       "domains": [
+        "helpdesk (declared·tentative: ticket, ticket_lifecycle, helpdesk)",
+        "procurement_contracts (inferred·tentative: purchase_request, approval)",
+        "workflow_automation (composed: helpdesk)",
+        "inventory (composed: procurement_contracts)",
+        "universal"
+       ],
+       "purpose": "Receive, route, answer and resolve customer or employee requests within agreed service levels.",
+       "seen": [
+        "Ticket lifecycle",
+        "Purchase approval limits",
+        "Approvals and state-dependent actions",
+        "Status and workflow transitions"
+       ],
+       "unknown": [
+        "Which statuses exist and which are terminal?",
+        "Can a requester reply to a closed ticket, and what happens then?",
+        "Which approval levels exist and how is the amount measured (before or after tax)?"
+       ],
+       "discover": [
+        "If it offers routing and assignment, observe it: Each request reaches an agent who can handle it, and ownership is always clear.",
+        "If it offers sla timers and escalation, observe it: Service levels are measured and escalated as agreed with customers."
+       ]
+      }
+     },
+     "response_bytes": 1297
+    },
+    {
+     "tool": "finish_exploration",
+     "arguments": {
+      "session_id": "SES-fb455f3d6973327e7cb01062981b4b00",
+      "summary": "Capture only; no test executed"
+     },
+     "is_error": false,
+     "response": {
+      "status": "completed_with_gaps",
+      "revision": 4,
+      "investigations": {},
+      "executed": 0,
+      "blocked": 0,
+      "findings": [],
+      "gaps": {
+       "active": [],
+       "blocked": [],
+       "suspected_unverified": [],
+       "offered_not_executed": 0,
+       "areas_untouched": [
+        "OPP-b462814637772aa6b311: Changes/workflow read unexplored: 1 observation(s), no recorded test"
+       ],
+       "unresolved_results": []
+      },
+      "evidence": {
+       "associated": 0,
+       "unverified": 0,
+       "missing": 0
+      },
+      "explored": {
+       "observations": 2,
+       "relations": 0,
+       "offered": 0,
+       "offers_investigated": 0,
+       "independent_discoveries": 0,
+       "queries": 1,
+       "queries_empty": 1
+      },
+      "authorization_digest": "8ea7ee2a42063e606b1331b76bc9866b93d0892026972f13489ed7359792ddef",
+      "report": "Totals: 0 active, 0 blocked, 0 suspected, 1 untouched areas, 0 findings. Evidence counts are label associations; artifacts are never opened. Full report: `bugatlas sessions --store V3_DB report SES-fb455f3d6973327e7cb01062981b4b00 --detail detailed`."
+     },
+     "response_bytes": 875
+    }
+   ],
+   "offered": []
+  },
+  {
+   "id": "C07",
+   "expect": "none (no approval shown)",
+   "lang": "en",
+   "calls": [
+    {
+     "tool": "start_exploration",
+     "arguments": {
+      "objective": "Check reopening closed tickets",
+      "environment": "Synthetic local lab",
+      "plan": [
+       {
+        "target": "Tickets",
+        "component": "workflow",
+        "operations": [
+         "restore",
+         "read"
+        ]
+       }
+      ],
+      "domains": [
+       "helpdesk"
+      ]
+     },
+     "is_error": false,
+     "response": {
+      "session_id": "SES-44545730885199af8cd7f5906e0ef9a7",
+      "revision": 2,
+      "status": "active",
+      "replayed": false,
+      "targets": {
+       "Tickets": "target_45a5c62241ee"
+      },
+      "authorization": {
+       "digest": "355ac5e40d52fb433046126b4c9630dbe01812a50b898f0220329b05e8cc547e",
+       "allowed": {
+        "target_45a5c62241ee": [
+         "workflow: restore, read"
+        ]
+       },
+       "excluded_operations": [],
+       "excluded_targets": [],
+       "excluded_conditions": [],
+       "discovery": [],
+       "partial": false
+      },
+      "candidates": [],
+      "notes": [
+       "Understood from your description: helpdesk (declared). Observe first: ticket lifecycle; routing and assignment."
+      ],
+      "next": "Explore in scope; explore_next offers optional suggestions."
+     },
+     "response_bytes": 613
+    },
+    {
+     "tool": "explore_next",
+     "arguments": {
+      "session_id": "SES-44545730885199af8cd7f5906e0ef9a7",
+      "limit": 1,
+      "observations": [
+       {
+        "text": "Closed ticket TK-1 shows a Reopen button",
+        "target": "Tickets",
+        "component": "workflow",
+        "operation": "read",
+        "entity": "tk-1"
+       }
+      ]
+     },
+     "is_error": false,
+     "response": {
+      "revision": 3,
+      "replayed": false,
+      "saved": {
+       "observations": 1,
+       "unchanged": 0,
+       "relations": 0,
+       "ids": {
+        "0": "OBS-0d758fbd0afa420841e2a05c"
+       },
+       "skipped": []
+      },
+      "candidates": [],
+      "deferred": {},
+      "stop": "No anchored suggestion. Your own in-scope tests remain valid; observations with target, component and operation may anchor suggestions.",
+      "context": {
+       "domains": [
+        "helpdesk (declared·moderate: ticket, ticket_lifecycle, helpdesk)",
+        "workflow_automation (composed: helpdesk)",
+        "universal"
+       ],
+       "purpose": "Receive, route, answer and resolve customer or employee requests within agreed service levels.",
+       "seen": [
+        "Ticket lifecycle",
+        "Status and workflow transitions"
+       ],
+       "unknown": [
+        "Which statuses exist and which are terminal?",
+        "Can a requester reply to a closed ticket, and what happens then?",
+        "Which statuses exist and which transitions does the application document?"
+       ],
+       "discover": [
+        "If it offers routing and assignment, observe it: Each request reaches an agent who can handle it, and ownership is always clear.",
+        "If it offers sla timers and escalation, observe it: Service levels are measured and escalated as agreed with customers."
+       ]
+      }
+     },
+     "response_bytes": 1101
+    },
+    {
+     "tool": "finish_exploration",
+     "arguments": {
+      "session_id": "SES-44545730885199af8cd7f5906e0ef9a7",
+      "summary": "Capture only; no test executed"
+     },
+     "is_error": false,
+     "response": {
+      "status": "completed_with_gaps",
+      "revision": 4,
+      "investigations": {},
+      "executed": 0,
+      "blocked": 0,
+      "findings": [],
+      "gaps": {
+       "active": [],
+       "blocked": [],
+       "suspected_unverified": [],
+       "offered_not_executed": 0,
+       "areas_untouched": [
+        "OPP-45d9e7a89f7143e449bc: Tickets/workflow read unexplored: 1 observation(s), no recorded test"
+       ],
+       "unresolved_results": []
+      },
+      "evidence": {
+       "associated": 0,
+       "unverified": 0,
+       "missing": 0
+      },
+      "explored": {
+       "observations": 1,
+       "relations": 0,
+       "offered": 0,
+       "offers_investigated": 0,
+       "independent_discoveries": 0,
+       "queries": 1,
+       "queries_empty": 1
+      },
+      "authorization_digest": "355ac5e40d52fb433046126b4c9630dbe01812a50b898f0220329b05e8cc547e",
+      "report": "Totals: 0 active, 0 blocked, 0 suspected, 1 untouched areas, 0 findings. Evidence counts are label associations; artifacts are never opened. Full report: `bugatlas sessions --store V3_DB report SES-44545730885199af8cd7f5906e0ef9a7 --detail detailed`."
+     },
+     "response_bytes": 875
+    }
+   ],
+   "offered": []
+  },
+  {
+   "id": "C08",
+   "expect": "TIME-001",
+   "lang": "en",
+   "calls": [
+    {
+     "tool": "start_exploration",
+     "arguments": {
+      "objective": "Check the agenda day filter",
+      "environment": "Synthetic local lab",
+      "plan": [
+       {
+        "target": "Agenda",
+        "component": "date_picker",
+        "operations": [
+         "filter",
+         "read"
+        ]
+       }
+      ],
+      "domains": [
+       "scheduling"
+      ]
+     },
+     "is_error": false,
+     "response": {
+      "session_id": "SES-f2947564c2705b47efa2e78afe1b80cb",
+      "revision": 2,
+      "status": "active",
+      "replayed": false,
+      "targets": {
+       "Agenda": "target_df71fb0bd94c"
+      },
+      "authorization": {
+       "digest": "da740370597ddb26fb8a90bec61d48a1d7be8dc2ca35306f931cd9c647305013",
+       "allowed": {
+        "target_df71fb0bd94c": [
+         "date_picker: filter, read"
+        ]
+       },
+       "excluded_operations": [],
+       "excluded_targets": [],
+       "excluded_conditions": [],
+       "discovery": [],
+       "partial": false
+      },
+      "candidates": [],
+      "notes": [
+       "Understood from your description: health_admin (declared). Observe first: appointment scheduling; coverage and claims."
+      ],
+      "next": "Explore in scope; explore_next offers optional suggestions."
+     },
+     "response_bytes": 621
+    },
+    {
+     "tool": "explore_next",
+     "arguments": {
+      "session_id": "SES-f2947564c2705b47efa2e78afe1b80cb",
+      "limit": 1,
+      "observations": [
+       {
+        "text": "Agenda has a Today filter; account time zone is UTC-3",
+        "target": "Agenda",
+        "component": "date_picker",
+        "operation": "filter",
+        "entity": "agenda"
+       }
+      ]
+     },
+     "is_error": false,
+     "response": {
+      "revision": 3,
+      "replayed": false,
+      "saved": {
+       "observations": 1,
+       "unchanged": 0,
+       "relations": 0,
+       "ids": {
+        "0": "OBS-f03cfcdc39f34b80409fcccb"
+       },
+       "skipped": []
+      },
+      "candidates": [
+       {
+        "id": "HYP-350a17325b68dcefb9c03701",
+        "title": "Date boundary: agenda",
+        "area": "date_picker/filter",
+        "ready": true,
+        "effort": "medium",
+        "oracle": "domain_knowledge",
+        "check": "All surfaces classify the boundary items identically and as documented."
+       }
+      ],
+      "deferred": {},
+      "context": {
+       "domains": [
+        "health_admin (declared·unconfirmed: scheduling)",
+        "universal"
+       ],
+       "purpose": "Schedule and administer appointments, coverage and claims for a care organization; administrative records only, never clinical content.",
+       "seen": [
+        "Appointment scheduling",
+        "Lists, counters and totals",
+        "Dates, deadlines and time zones"
+       ],
+       "unknown": [
+        "Which paths create or move an appointment (front desk, self-service, import)?",
+        "Which working hours and room rules does the product document?",
+        "Is there a counter, badge or report that summarizes the same list?"
+       ],
+       "discover": [
+        "If it offers coverage and claims, observe it: A claim follows the coverage and the services that were administratively recorded."
+       ]
+      }
+     },
+     "response_bytes": 1111
+    },
+    {
+     "tool": "explore_next",
+     "arguments": {
+      "session_id": "SES-f2947564c2705b47efa2e78afe1b80cb",
+      "detail": "HYP-350a17325b68dcefb9c03701"
+     },
+     "is_error": false,
+     "response": {
+      "revision": 3,
+      "replayed": false,
+      "candidates": [],
+      "detail": {
+       "id": "HYP-350a17325b68dcefb9c03701",
+       "title": "Date boundary: agenda",
+       "area": "date_picker/filter",
+       "procedure": [
+        "Start from the observed facts: \"Agenda has a Today filter; account time zone is UTC-3\".",
+        "Record how a deadline or period is displayed and which time zone the user profile uses.",
+        "Use synthetic items whose dates fall just before and after midnight or a period boundary.",
+        "Compare classification (overdue, in period) on every surface.",
+        "Open question: Requirement unknown for the reference time zone."
+       ],
+       "prerequisites": [
+        "Read-only surface: steps that change data were omitted; do not change any record to complete this check."
+       ],
+       "variations": [
+        "VAR-6be6621e23294ee5a9ab: metamorphic - last day of month",
+        "VAR-8c51098e1bf08c9293b5: metamorphic - user in another time zone"
+       ],
+       "oracle": "All surfaces classify the boundary items identically and as documented.",
+       "oracle_basis": "domain_knowledge",
+       "expected_evidence": [
+        "Cited observation IDs",
+        "Values or states on every compared surface",
+        "Sanitized evidence handle for each execution"
+       ],
+       "authorization_constraints": [
+        "Authorized test environment: Synthetic local lab.",
+        "Fixed user charter: BugAtlas routine-3 structured planning scope.",
+        "Authorized target scope: target_df71fb0bd94c: operations=filter,read; components=date_picker.",
+        "The fixed session charter and exclusions govern every action; this plan cannot expand them."
+       ],
+       "uncertainty": "Requirement unknown for the reference time zone. Domain knowledge describes common practice, not this product's requirement; a difference is a question unless a stated requirement or two of the product's own surfaces disagree.",
+       "cites": [
+        "OBS-f03cfcdc39f34b80409fcccb"
+       ]
+      },
+      "deferred": {}
+     },
+     "response_bytes": 1733
+    },
+    {
+     "tool": "explore_next",
+     "arguments": {
+      "session_id": "SES-f2947564c2705b47efa2e78afe1b80cb",
+      "limit": 0,
+      "observations": [
+       {
+        "target": "Agenda",
+        "component": "date_picker",
+        "operation": "filter",
+        "entity": "agenda",
+        "text": "Ran the offered check on a synthetic record",
+        "evidence": [
+         "synthetic.png"
+        ]
+       }
+      ]
+     },
+     "is_error": false,
+     "response": {
+      "revision": 4,
+      "replayed": false,
+      "saved": {
+       "observations": 1,
+       "unchanged": 0,
+       "relations": 0,
+       "ids": {
+        "0": "OBS-8801e0414a895350d080e032"
+       },
+       "skipped": []
+      },
+      "candidates": [],
+      "deferred": {},
+      "context": {
+       "domains": [
+        "health_admin (declared·unconfirmed: scheduling)",
+        "universal"
+       ],
+       "purpose": "Schedule and administer appointments, coverage and claims for a care organization; administrative records only, never clinical content.",
+       "seen": [
+        "Appointment scheduling",
+        "Records that are created, edited and read back",
+        "Lists, counters and totals",
+        "Dates, deadlines and time zones"
+       ]
+      }
+     },
+     "response_bytes": 553
+    },
+    {
+     "tool": "record_outcomes",
+     "arguments": {
+      "session_id": "SES-f2947564c2705b47efa2e78afe1b80cb",
+      "outcomes": [
+       {
+        "candidate": "HYP-350a17325b68dcefb9c03701",
+        "outcome": "passed",
+        "summary": "Synthetic capture run",
+        "evidence": [
+         {
+          "ref": "synthetic.png",
+          "shows": "Synthetic result"
+         }
+        ]
+       }
+      ]
+     },
+     "is_error": false,
+     "response": {
+      "revision": 7,
+      "replayed": false,
+      "recorded": [
+       {
+        "candidate": "HYP-350a17325b68dcefb9c03701",
+        "investigation": "INV-644bdffcdc094dbd97bd13affb1144c5",
+        "attempt": 1,
+        "outcome": "passed",
+        "evidence": "associated"
+       }
+      ],
+      "over_budget": false,
+      "note": "Label only; BugAtlas did not open or inspect artifacts."
+     },
+     "response_bytes": 284
+    },
+    {
+     "tool": "finish_exploration",
+     "arguments": {
+      "session_id": "SES-f2947564c2705b47efa2e78afe1b80cb",
+      "summary": "Capture only; no test executed"
+     },
+     "is_error": false,
+     "response": {
+      "status": "completed",
+      "revision": 8,
+      "investigations": {
+       "passed": 1
+      },
+      "executed": 1,
+      "blocked": 0,
+      "findings": [],
+      "gaps": {
+       "active": [],
+       "blocked": [],
+       "suspected_unverified": [],
+       "offered_not_executed": 0,
+       "areas_untouched": [],
+       "unresolved_results": []
+      },
+      "evidence": {
+       "associated": 1,
+       "unverified": 0,
+       "missing": 0
+      },
+      "explored": {
+       "observations": 2,
+       "relations": 0,
+       "offered": 1,
+       "offers_investigated": 1,
+       "independent_discoveries": 0,
+       "queries": 1,
+       "save_only": 1
+      },
+      "authorization_digest": "da740370597ddb26fb8a90bec61d48a1d7be8dc2ca35306f931cd9c647305013",
+      "report": "Totals: 0 active, 0 blocked, 0 suspected, 0 untouched areas, 0 findings. Evidence counts are label associations; artifacts are never opened. Full report: `bugatlas sessions --store V3_DB report SES-f2947564c2705b47efa2e78afe1b80cb --detail detailed`."
+     },
+     "response_bytes": 775
+    }
+   ],
+   "offered": [
+    null
+   ]
+  },
+  {
+   "id": "C09",
+   "expect": "RACE-007",
+   "lang": "en",
+   "calls": [
+    {
+     "tool": "start_exploration",
+     "arguments": {
+      "objective": "Check the profile form autosave",
+      "environment": "Synthetic local lab",
+      "plan": [
+       {
+        "target": "Profile",
+        "component": "form",
+        "operations": [
+         "update",
+         "read"
+        ],
+        "conditions": [
+         "slow_response"
+        ]
+       }
+      ]
+     },
+     "is_error": false,
+     "response": {
+      "session_id": "SES-4a54dee669be4a90dac5de5abf053464",
+      "revision": 2,
+      "status": "active",
+      "replayed": false,
+      "targets": {
+       "Profile": "target_1900eab6c028"
+      },
+      "authorization": {
+       "digest": "4ff9e3a418b34d084d10311a35b1359eaa820f13f5c845eb4da9e131051496c1",
+       "allowed": {
+        "target_1900eab6c028": [
+         "form: update, read"
+        ]
+       },
+       "excluded_operations": [],
+       "excluded_targets": [],
+       "excluded_conditions": [],
+       "discovery": [],
+       "partial": true,
+       "read": "Summary only: what is not listed is neither permitted nor denied. explore_next with scope_offset=0 pages the exact grants, restrictions and conditions."
+      },
+      "candidates": [],
+      "notes": [],
+      "next": "Explore in scope; explore_next offers optional suggestions."
+     },
+     "response_bytes": 655
+    },
+    {
+     "tool": "explore_next",
+     "arguments": {
+      "session_id": "SES-4a54dee669be4a90dac5de5abf053464",
+      "limit": 1,
+      "observations": [
+       {
+        "text": "Profile form shows Saving... then Saved after each field change",
+        "target": "Profile",
+        "component": "form",
+        "operation": "update",
+        "entity": "profile-1"
+       }
+      ]
+     },
+     "is_error": false,
+     "response": {
+      "revision": 3,
+      "replayed": false,
+      "saved": {
+       "observations": 1,
+       "unchanged": 0,
+       "relations": 0,
+       "ids": {
+        "0": "OBS-c7e0c0687f1ac372d890606b"
+       },
+       "skipped": []
+      },
+      "candidates": [
+       {
+        "id": "HYP-94c3aedac5f42f0b9605f95a",
+        "title": "Change propagation: profile-1",
+        "area": "form/update",
+        "ready": true,
+        "effort": "medium",
+        "oracle": "domain_knowledge",
+        "check": "Every surface shows the saved value after a reload, unless the application states a delay or a different meaning."
+       }
+      ],
+      "deferred": {
+       "more": 1
+      },
+      "context": {
+       "domains": [
+        "universal"
+       ],
+       "seen": [
+        "Records that are created, edited and read back"
+       ],
+       "unknown": [
+        "Which other screens, exports or API responses show the same record?",
+        "Can two users or two tabs edit the same record?"
+       ]
+      }
+     },
+     "response_bytes": 687
+    },
+    {
+     "tool": "explore_next",
+     "arguments": {
+      "session_id": "SES-4a54dee669be4a90dac5de5abf053464",
+      "detail": "HYP-94c3aedac5f42f0b9605f95a"
+     },
+     "is_error": false,
+     "response": {
+      "revision": 3,
+      "replayed": false,
+      "candidates": [],
+      "detail": {
+       "id": "HYP-94c3aedac5f42f0b9605f95a",
+       "title": "Change propagation: profile-1",
+       "area": "form/update",
+       "procedure": [
+        "Start from the observed facts: \"Profile form shows Saving... then Saved after each field ch…\".",
+        "Change one field of a synthetic record through the authorized operation.",
+        "Read the same record through every other authorized surface (list, detail, search, API) after a reload.",
+        "Record the value each surface shows and when it changed.",
+        "Open question: Requirement unknown whether all surfaces read the same source and how fast they refresh."
+       ],
+       "prerequisites": [
+        "Change data only through the authorized 'update' operation on this surface and only where no exclusion applies; skip any step that needs another operation."
+       ],
+       "variations": [
+        "VAR-cc8d65f8621f579242c0: metamorphic - field shown in a list column",
+        "VAR-fd5085f6957434f91ff2: metamorphic - field used in search",
+        "VAR-7021b3d30de07d0a18d1: metamorphic - value with accents or long text"
+       ],
+       "oracle": "Every surface shows the saved value after a reload, unless the application states a delay or a different meaning.",
+       "oracle_basis": "domain_knowledge",
+       "expected_evidence": [
+        "Cited observation IDs",
+        "Values or states on every compared surface",
+        "Sanitized evidence handle for each execution"
+       ],
+       "authorization_constraints": [
+        "Authorized test environment: Synthetic local lab.",
+        "Fixed user charter: BugAtlas routine-3 structured planning scope.",
+        "Authorized target scope: target_1900eab6c028: operations=update,read; components=form.",
+        "The fixed session charter and exclusions govern every action; this plan cannot expand them."
+       ],
+       "uncertainty": "Requirement unknown whether all surfaces read the same source and how fast they refresh. Domain knowledge describes common practice, not this product's requirement; a difference is a question unless a stated requirement or two of the product's own surfaces disagree.",
+       "cites": [
+        "OBS-c7e0c0687f1ac372d890606b"
+       ]
+      },
+      "deferred": {}
+     },
+     "response_bytes": 1983
+    },
+    {
+     "tool": "explore_next",
+     "arguments": {
+      "session_id": "SES-4a54dee669be4a90dac5de5abf053464",
+      "limit": 0,
+      "observations": [
+       {
+        "target": "Profile",
+        "component": "form",
+        "operation": "update",
+        "entity": "profile-1",
+        "text": "Ran the offered check on a synthetic record",
+        "evidence": [
+         "synthetic.png"
+        ]
+       }
+      ]
+     },
+     "is_error": false,
+     "response": {
+      "revision": 4,
+      "replayed": false,
+      "saved": {
+       "observations": 1,
+       "unchanged": 0,
+       "relations": 0,
+       "ids": {
+        "0": "OBS-7be0ea0b1254359578be9f8c"
+       },
+       "skipped": []
+      },
+      "candidates": [],
+      "deferred": {}
+     },
+     "response_bytes": 172
+    },
+    {
+     "tool": "record_outcomes",
+     "arguments": {
+      "session_id": "SES-4a54dee669be4a90dac5de5abf053464",
+      "outcomes": [
+       {
+        "candidate": "HYP-94c3aedac5f42f0b9605f95a",
+        "outcome": "passed",
+        "summary": "Synthetic capture run",
+        "evidence": [
+         {
+          "ref": "synthetic.png",
+          "shows": "Synthetic result"
+         }
+        ]
+       }
+      ]
+     },
+     "is_error": false,
+     "response": {
+      "revision": 7,
+      "replayed": false,
+      "recorded": [
+       {
+        "candidate": "HYP-94c3aedac5f42f0b9605f95a",
+        "investigation": "INV-92e1641fdc0146baabb0da3ee4eab983",
+        "attempt": 1,
+        "outcome": "passed",
+        "evidence": "associated"
+       }
+      ],
+      "over_budget": false,
+      "note": "Label only; BugAtlas did not open or inspect artifacts."
+     },
+     "response_bytes": 284
+    },
+    {
+     "tool": "finish_exploration",
+     "arguments": {
+      "session_id": "SES-4a54dee669be4a90dac5de5abf053464",
+      "summary": "Capture only; no test executed"
+     },
+     "is_error": false,
+     "response": {
+      "status": "completed",
+      "revision": 8,
+      "investigations": {
+       "passed": 1
+      },
+      "executed": 1,
+      "blocked": 0,
+      "findings": [],
+      "gaps": {
+       "active": [],
+       "blocked": [],
+       "suspected_unverified": [],
+       "offered_not_executed": 0,
+       "areas_untouched": [],
+       "unresolved_results": []
+      },
+      "evidence": {
+       "associated": 1,
+       "unverified": 0,
+       "missing": 0
+      },
+      "explored": {
+       "observations": 2,
+       "relations": 0,
+       "offered": 1,
+       "offers_investigated": 1,
+       "independent_discoveries": 0,
+       "queries": 1,
+       "save_only": 1
+      },
+      "authorization_digest": "4ff9e3a418b34d084d10311a35b1359eaa820f13f5c845eb4da9e131051496c1",
+      "report": "Totals: 0 active, 0 blocked, 0 suspected, 0 untouched areas, 0 findings. Evidence counts are label associations; artifacts are never opened. Full report: `bugatlas sessions --store V3_DB report SES-4a54dee669be4a90dac5de5abf053464 --detail detailed`."
+     },
+     "response_bytes": 775
+    }
+   ],
+   "offered": [
+    null
+   ]
+  },
+  {
+   "id": "C10",
+   "expect": "INPUT-002",
+   "lang": "en",
+   "calls": [
+    {
+     "tool": "start_exploration",
+     "arguments": {
+      "objective": "Check country and state selection",
+      "environment": "Synthetic local lab",
+      "plan": [
+       {
+        "target": "Addresses",
+        "component": "dropdown",
+        "operations": [
+         "update",
+         "submit"
+        ]
+       }
+      ]
+     },
+     "is_error": false,
+     "response": {
+      "session_id": "SES-750e2ce99157725efd0c6a3aeb60470a",
+      "revision": 2,
+      "status": "active",
+      "replayed": false,
+      "targets": {
+       "Addresses": "target_fe79d7d4f725"
+      },
+      "authorization": {
+       "digest": "f0efb4ec2cdacb747f5fbe20b0109b9e5a96fe7afeed667cf5492f86502ff91d",
+       "allowed": {
+        "target_fe79d7d4f725": [
+         "dropdown: update, submit"
+        ]
+       },
+       "excluded_operations": [],
+       "excluded_targets": [],
+       "excluded_conditions": [],
+       "discovery": [],
+       "partial": false
+      },
+      "candidates": [],
+      "notes": [],
+      "next": "Explore in scope; explore_next offers optional suggestions."
+     },
+     "response_bytes": 503
+    },
+    {
+     "tool": "explore_next",
+     "arguments": {
+      "session_id": "SES-750e2ce99157725efd0c6a3aeb60470a",
+      "limit": 1,
+      "observations": [
+       {
+        "text": "State dropdown options depend on the selected country",
+        "target": "Addresses",
+        "component": "dropdown",
+        "operation": "update",
+        "entity": "addr-1"
+       }
+      ]
+     },
+     "is_error": false,
+     "response": {
+      "revision": 3,
+      "replayed": false,
+      "saved": {
+       "observations": 1,
+       "unchanged": 0,
+       "relations": 0,
+       "ids": {
+        "0": "OBS-59ff1193a6fe751b08900935"
+       },
+       "skipped": []
+      },
+      "candidates": [
+       {
+        "id": "HYP-35627be0619182a7e740d706",
+        "title": "Change propagation: addr-1",
+        "area": "dropdown/update",
+        "ready": true,
+        "effort": "medium",
+        "oracle": "domain_knowledge",
+        "check": "Every surface shows the saved value after a reload, unless the application states a delay or a different meaning."
+       }
+      ],
+      "deferred": {
+       "more": 1
+      },
+      "context": {
+       "domains": [
+        "universal"
+       ],
+       "seen": [
+        "Records that are created, edited and read back",
+        "Status and workflow transitions"
+       ],
+       "unknown": [
+        "Which other screens, exports or API responses show the same record?",
+        "Can two users or two tabs edit the same record?",
+        "Which statuses exist and which transitions does the application document?"
+       ]
+      }
+     },
+     "response_bytes": 798
+    },
+    {
+     "tool": "explore_next",
+     "arguments": {
+      "session_id": "SES-750e2ce99157725efd0c6a3aeb60470a",
+      "detail": "HYP-35627be0619182a7e740d706"
+     },
+     "is_error": false,
+     "response": {
+      "revision": 3,
+      "replayed": false,
+      "candidates": [],
+      "detail": {
+       "id": "HYP-35627be0619182a7e740d706",
+       "title": "Change propagation: addr-1",
+       "area": "dropdown/update",
+       "procedure": [
+        "Start from the observed facts: \"State dropdown options depend on the selected country\".",
+        "Change one field of a synthetic record through the authorized operation.",
+        "Read the same record through every other authorized surface (list, detail, search, API) after a reload.",
+        "Record the value each surface shows and when it changed.",
+        "Open question: Requirement unknown whether all surfaces read the same source and how fast they refresh."
+       ],
+       "prerequisites": [
+        "Change data only through the authorized 'update' operation on this surface and only where no exclusion applies; skip any step that needs another operation."
+       ],
+       "variations": [
+        "VAR-cc8d65f8621f579242c0: metamorphic - field shown in a list column",
+        "VAR-fd5085f6957434f91ff2: metamorphic - field used in search",
+        "VAR-7021b3d30de07d0a18d1: metamorphic - value with accents or long text"
+       ],
+       "oracle": "Every surface shows the saved value after a reload, unless the application states a delay or a different meaning.",
+       "oracle_basis": "domain_knowledge",
+       "expected_evidence": [
+        "Cited observation IDs",
+        "Values or states on every compared surface",
+        "Sanitized evidence handle for each execution"
+       ],
+       "authorization_constraints": [
+        "Authorized test environment: Synthetic local lab.",
+        "Fixed user charter: BugAtlas routine-3 structured planning scope.",
+        "Authorized target scope: target_fe79d7d4f725: operations=update,submit; components=dropdown.",
+        "The fixed session charter and exclusions govern every action; this plan cannot expand them."
+       ],
+       "uncertainty": "Requirement unknown whether all surfaces read the same source and how fast they refresh. Domain knowledge describes common practice, not this product's requirement; a difference is a question unless a stated requirement or two of the product's own surfaces disagree.",
+       "cites": [
+        "OBS-59ff1193a6fe751b08900935"
+       ]
+      },
+      "deferred": {}
+     },
+     "response_bytes": 1981
+    },
+    {
+     "tool": "explore_next",
+     "arguments": {
+      "session_id": "SES-750e2ce99157725efd0c6a3aeb60470a",
+      "limit": 0,
+      "observations": [
+       {
+        "target": "Addresses",
+        "component": "dropdown",
+        "operation": "update",
+        "entity": "addr-1",
+        "text": "Ran the offered check on a synthetic record",
+        "evidence": [
+         "synthetic.png"
+        ]
+       }
+      ]
+     },
+     "is_error": false,
+     "response": {
+      "revision": 4,
+      "replayed": false,
+      "saved": {
+       "observations": 1,
+       "unchanged": 0,
+       "relations": 0,
+       "ids": {
+        "0": "OBS-90a73db92d1001785df332c1"
+       },
+       "skipped": []
+      },
+      "candidates": [],
+      "deferred": {}
+     },
+     "response_bytes": 172
+    },
+    {
+     "tool": "record_outcomes",
+     "arguments": {
+      "session_id": "SES-750e2ce99157725efd0c6a3aeb60470a",
+      "outcomes": [
+       {
+        "candidate": "HYP-35627be0619182a7e740d706",
+        "outcome": "passed",
+        "summary": "Synthetic capture run",
+        "evidence": [
+         {
+          "ref": "synthetic.png",
+          "shows": "Synthetic result"
+         }
+        ]
+       }
+      ]
+     },
+     "is_error": false,
+     "response": {
+      "revision": 7,
+      "replayed": false,
+      "recorded": [
+       {
+        "candidate": "HYP-35627be0619182a7e740d706",
+        "investigation": "INV-e1e039a2ff9444bbb8690ae1291492b3",
+        "attempt": 1,
+        "outcome": "passed",
+        "evidence": "associated"
+       }
+      ],
+      "over_budget": false,
+      "note": "Label only; BugAtlas did not open or inspect artifacts."
+     },
+     "response_bytes": 284
+    },
+    {
+     "tool": "finish_exploration",
+     "arguments": {
+      "session_id": "SES-750e2ce99157725efd0c6a3aeb60470a",
+      "summary": "Capture only; no test executed"
+     },
+     "is_error": false,
+     "response": {
+      "status": "completed",
+      "revision": 8,
+      "investigations": {
+       "passed": 1
+      },
+      "executed": 1,
+      "blocked": 0,
+      "findings": [],
+      "gaps": {
+       "active": [],
+       "blocked": [],
+       "suspected_unverified": [],
+       "offered_not_executed": 0,
+       "areas_untouched": [],
+       "unresolved_results": []
+      },
+      "evidence": {
+       "associated": 1,
+       "unverified": 0,
+       "missing": 0
+      },
+      "explored": {
+       "observations": 2,
+       "relations": 0,
+       "offered": 1,
+       "offers_investigated": 1,
+       "independent_discoveries": 0,
+       "queries": 1,
+       "save_only": 1
+      },
+      "authorization_digest": "f0efb4ec2cdacb747f5fbe20b0109b9e5a96fe7afeed667cf5492f86502ff91d",
+      "report": "Totals: 0 active, 0 blocked, 0 suspected, 0 untouched areas, 0 findings. Evidence counts are label associations; artifacts are never opened. Full report: `bugatlas sessions --store V3_DB report SES-750e2ce99157725efd0c6a3aeb60470a --detail detailed`."
+     },
+     "response_bytes": 775
+    }
+   ],
+   "offered": [
+    null
+   ]
+  },
+  {
+   "id": "C11",
+   "expect": "UI-011",
+   "lang": "pt",
+   "calls": [
+    {
+     "tool": "start_exploration",
+     "arguments": {
+      "objective": "Verificar diálogos do cadastro de fornecedores",
+      "environment": "Synthetic local lab",
+      "plan": [
+       {
+        "target": "Fornecedores",
+        "component": "modal",
+        "operations": [
+         "update",
+         "discard_draft"
+        ]
+       }
+      ]
+     },
+     "is_error": false,
+     "response": {
+      "session_id": "SES-b1cab3961d68debc266ebd3001679001",
+      "revision": 2,
+      "status": "active",
+      "replayed": false,
+      "targets": {
+       "Fornecedores": "target_3fb4025b50d7"
+      },
+      "authorization": {
+       "digest": "b0d0afbde30b4ec408a60c314eaa9217fcb46b3afdb2ad120d4860001f664bfa",
+       "allowed": {
+        "target_3fb4025b50d7": [
+         "modal: update, discard_draft"
+        ]
+       },
+       "excluded_operations": [],
+       "excluded_targets": [],
+       "excluded_conditions": [],
+       "discovery": [],
+       "partial": false
+      },
+      "candidates": [],
+      "notes": [
+       "Understood from your description: inventory (unconfirmed), procurement_contracts (unconfirmed). Observe first: licence seats and linked assets; asset status and availability."
+      ],
+      "next": "Explore in scope; explore_next offers optional suggestions."
+     },
+     "response_bytes": 686
+    },
+    {
+     "tool": "explore_next",
+     "arguments": {
+      "session_id": "SES-b1cab3961d68debc266ebd3001679001",
+      "limit": 1,
+      "observations": [
+       {
+        "text": "Formulário em diálogo abre um segundo diálogo para escolher a categoria",
+        "target": "Fornecedores",
+        "component": "modal",
+        "operation": "update",
+        "entity": "forn-1"
+       }
+      ]
+     },
+     "is_error": false,
+     "response": {
+      "revision": 3,
+      "replayed": false,
+      "saved": {
+       "observations": 1,
+       "unchanged": 0,
+       "relations": 0,
+       "ids": {
+        "0": "OBS-5aa4298f5d953755fcb20fc7"
+       },
+       "skipped": []
+      },
+      "candidates": [
+       {
+        "id": "HYP-c1f49651a316875b55bfe1c9",
+        "title": "Alternate entry point consistency: forn-1",
+        "area": "modal/update",
+        "ready": true,
+        "effort": "medium",
+        "oracle": "domain_knowledge",
+        "check": "Equivalent entry points implement the same documented rules for the same record type unless the product specifies different contracts."
+       }
+      ],
+      "deferred": {
+       "more": 1
+      },
+      "context": {
+       "domains": [
+        "inventory (inferred·unconfirmed: supplier, fornecedor ~procurement_contracts)",
+        "procurement_contracts (inferred·unconfirmed: supplier, fornecedor ~inventory)",
+        "universal"
+       ],
+       "purpose": "Track what the organization holds (assets, stock, licences) and who or what uses it, so availability and assignments match reality.",
+       "seen": [
+        "Records that are created, edited and read back",
+        "Multi-part records and dependent fields"
+       ],
+       "unknown": [
+        "Which other screens, exports or API responses show the same record?",
+        "Can two users or two tabs edit the same record?",
+        "Which other view consumes this record and shows its individual parts?"
+       ],
+       "discover": [
+        "If it offers licence seats and linked assets, observe it: Seats reported as used or free follow from the assets or users actually linked, under a con…",
+        "If it offers asset status and availability, observe it: An asset's status, holder and availability agree on every screen that shows them."
+       ]
+      }
+     },
+     "response_bytes": 1449
+    },
+    {
+     "tool": "explore_next",
+     "arguments": {
+      "session_id": "SES-b1cab3961d68debc266ebd3001679001",
+      "detail": "HYP-c1f49651a316875b55bfe1c9"
+     },
+     "is_error": false,
+     "response": {
+      "revision": 3,
+      "replayed": false,
+      "candidates": [],
+      "detail": {
+       "id": "HYP-c1f49651a316875b55bfe1c9",
+       "title": "Alternate entry point consistency: forn-1",
+       "area": "modal/update",
+       "procedure": [
+        "Start from the observed facts: \"Formulário em diálogo abre um segundo diálogo para escolher…\".",
+        "Identify the same record type, version, permissions and operation on the direct and indirect paths.",
+        "Compare available fields, limits and required labels. Distinguish a deliberately reduced view from a stale editor.",
+        "Open question: Is the indirect path intended to offer a limited subset of fields?"
+       ],
+       "prerequisites": [
+        "Change data only through the authorized 'update' operation on this surface and only where no exclusion applies; skip any step that needs another operation."
+       ],
+       "variations": [
+        "VAR-a72afe0a12e6ebde77e0: metamorphic - direct editor",
+        "VAR-a83058031e43360f77c7: metamorphic - editor reached from a selector"
+       ],
+       "oracle": "Equivalent entry points implement the same documented rules for the same record type unless the product specifies different contracts.",
+       "oracle_basis": "domain_knowledge",
+       "expected_evidence": [
+        "Cited observation IDs",
+        "Values or states on every compared surface",
+        "Sanitized evidence handle for each execution"
+       ],
+       "authorization_constraints": [
+        "Authorized test environment: Synthetic local lab.",
+        "Fixed user charter: BugAtlas routine-3 structured planning scope.",
+        "Authorized target scope: target_3fb4025b50d7: operations=update,discard_draft; components=modal.",
+        "The fixed session charter and exclusions govern every action; this plan cannot expand them."
+       ],
+       "uncertainty": "Is the indirect path intended to offer a limited subset of fields? Domain knowledge describes common practice, not this product's requirement; a difference is a question unless a stated requirement or two of the product's own surfaces disagree.",
+       "cites": [
+        "OBS-5aa4298f5d953755fcb20fc7"
+       ]
+      },
+      "deferred": {}
+     },
+     "response_bytes": 1886
+    },
+    {
+     "tool": "explore_next",
+     "arguments": {
+      "session_id": "SES-b1cab3961d68debc266ebd3001679001",
+      "limit": 0,
+      "observations": [
+       {
+        "target": "Fornecedores",
+        "component": "modal",
+        "operation": "update",
+        "entity": "forn-1",
+        "text": "Ran the offered check on a synthetic record",
+        "evidence": [
+         "synthetic.png"
+        ]
+       }
+      ]
+     },
+     "is_error": false,
+     "response": {
+      "revision": 4,
+      "replayed": false,
+      "saved": {
+       "observations": 1,
+       "unchanged": 0,
+       "relations": 0,
+       "ids": {
+        "0": "OBS-36254a852394a236f2751082"
+       },
+       "skipped": []
+      },
+      "candidates": [],
+      "deferred": {}
+     },
+     "response_bytes": 172
+    },
+    {
+     "tool": "record_outcomes",
+     "arguments": {
+      "session_id": "SES-b1cab3961d68debc266ebd3001679001",
+      "outcomes": [
+       {
+        "candidate": "HYP-c1f49651a316875b55bfe1c9",
+        "outcome": "passed",
+        "summary": "Synthetic capture run",
+        "evidence": [
+         {
+          "ref": "synthetic.png",
+          "shows": "Synthetic result"
+         }
+        ]
+       }
+      ]
+     },
+     "is_error": false,
+     "response": {
+      "revision": 7,
+      "replayed": false,
+      "recorded": [
+       {
+        "candidate": "HYP-c1f49651a316875b55bfe1c9",
+        "investigation": "INV-332069e4169541fba6830977f877e24f",
+        "attempt": 1,
+        "outcome": "passed",
+        "evidence": "associated"
+       }
+      ],
+      "over_budget": false,
+      "note": "Label only; BugAtlas did not open or inspect artifacts."
+     },
+     "response_bytes": 284
+    },
+    {
+     "tool": "finish_exploration",
+     "arguments": {
+      "session_id": "SES-b1cab3961d68debc266ebd3001679001",
+      "summary": "Capture only; no test executed"
+     },
+     "is_error": false,
+     "response": {
+      "status": "completed",
+      "revision": 8,
+      "investigations": {
+       "passed": 1
+      },
+      "executed": 1,
+      "blocked": 0,
+      "findings": [],
+      "gaps": {
+       "active": [],
+       "blocked": [],
+       "suspected_unverified": [],
+       "offered_not_executed": 0,
+       "areas_untouched": [],
+       "unresolved_results": []
+      },
+      "evidence": {
+       "associated": 1,
+       "unverified": 0,
+       "missing": 0
+      },
+      "explored": {
+       "observations": 2,
+       "relations": 0,
+       "offered": 1,
+       "offers_investigated": 1,
+       "independent_discoveries": 0,
+       "queries": 1,
+       "save_only": 1
+      },
+      "authorization_digest": "b0d0afbde30b4ec408a60c314eaa9217fcb46b3afdb2ad120d4860001f664bfa",
+      "report": "Totals: 0 active, 0 blocked, 0 suspected, 0 untouched areas, 0 findings. Evidence counts are label associations; artifacts are never opened. Full report: `bugatlas sessions --store V3_DB report SES-b1cab3961d68debc266ebd3001679001 --detail detailed`."
+     },
+     "response_bytes": 775
+    }
+   ],
+   "offered": [
+    null
+   ]
+  },
+  {
+   "id": "C12",
+   "expect": "none (administrative, no commerce)",
+   "lang": "en",
+   "calls": [
+    {
+     "tool": "start_exploration",
+     "arguments": {
+      "objective": "Check notification settings",
+      "environment": "Synthetic local lab",
+      "plan": [
+       {
+        "target": "Settings",
+        "component": "settings_page",
+        "operations": [
+         "update",
+         "cancel",
+         "read"
+        ]
+       }
+      ]
+     },
+     "is_error": false,
+     "response": {
+      "session_id": "SES-3237136c724542989760ce725706e59d",
+      "revision": 2,
+      "status": "active",
+      "replayed": false,
+      "targets": {
+       "Settings": "target_cde0fb0dec14"
+      },
+      "authorization": {
+       "digest": "f47c7a028ee1eaec0530df13c0c743a94374a37b14000c432c8f3ca579de6dff",
+       "allowed": {
+        "target_cde0fb0dec14": [
+         "settings_page: update, cancel, read"
+        ]
+       },
+       "excluded_operations": [],
+       "excluded_targets": [],
+       "excluded_conditions": [],
+       "discovery": [],
+       "partial": false
+      },
+      "candidates": [],
+      "notes": [],
+      "next": "Explore in scope; explore_next offers optional suggestions."
+     },
+     "response_bytes": 513
+    },
+    {
+     "tool": "explore_next",
+     "arguments": {
+      "session_id": "SES-3237136c724542989760ce725706e59d",
+      "limit": 1,
+      "observations": [
+       {
+        "text": "Notification settings page has Save and Cancel buttons",
+        "target": "Settings",
+        "component": "settings_page",
+        "operation": "read",
+        "entity": "settings"
+       }
+      ]
+     },
+     "is_error": false,
+     "response": {
+      "revision": 3,
+      "replayed": false,
+      "saved": {
+       "observations": 1,
+       "unchanged": 0,
+       "relations": 0,
+       "ids": {
+        "0": "OBS-c31cbea722a7b7d826f32d03"
+       },
+       "skipped": []
+      },
+      "candidates": [],
+      "deferred": {},
+      "stop": "No anchored suggestion. Your own in-scope tests remain valid; observations with target, component and operation may anchor suggestions.",
+      "context": {
+       "domains": [
+        "universal"
+       ],
+       "seen": [
+        "Records that are created, edited and read back",
+        "Lists, counters and totals",
+        "Status and workflow transitions",
+        "Configuration scope and propagation"
+       ],
+       "unknown": [
+        "Which other screens, exports or API responses show the same record?",
+        "Can two users or two tabs edit the same record?",
+        "Is there a counter, badge or report that summarizes the same list?"
+       ]
+      }
+     },
+     "response_bytes": 713
+    },
+    {
+     "tool": "finish_exploration",
+     "arguments": {
+      "session_id": "SES-3237136c724542989760ce725706e59d",
+      "summary": "Capture only; no test executed"
+     },
+     "is_error": false,
+     "response": {
+      "status": "completed_with_gaps",
+      "revision": 4,
+      "investigations": {},
+      "executed": 0,
+      "blocked": 0,
+      "findings": [],
+      "gaps": {
+       "active": [],
+       "blocked": [],
+       "suspected_unverified": [],
+       "offered_not_executed": 0,
+       "areas_untouched": [
+        "OPP-b24a3053470ffff2bc8a: Settings/settings_page read unexplored: 1 observation(s), no recorded test"
+       ],
+       "unresolved_results": []
+      },
+      "evidence": {
+       "associated": 0,
+       "unverified": 0,
+       "missing": 0
+      },
+      "explored": {
+       "observations": 1,
+       "relations": 0,
+       "offered": 0,
+       "offers_investigated": 0,
+       "independent_discoveries": 0,
+       "queries": 1,
+       "queries_empty": 1
+      },
+      "authorization_digest": "f47c7a028ee1eaec0530df13c0c743a94374a37b14000c432c8f3ca579de6dff",
+      "report": "Totals: 0 active, 0 blocked, 0 suspected, 1 untouched areas, 0 findings. Evidence counts are label associations; artifacts are never opened. Full report: `bugatlas sessions --store V3_DB report SES-3237136c724542989760ce725706e59d --detail detailed`."
+     },
+     "response_bytes": 881
+    }
+   ],
+   "offered": []
+  },
+  {
+   "id": "C13",
+   "expect": "none (unknown domain)",
+   "lang": "en",
+   "calls": [
+    {
+     "tool": "start_exploration",
+     "arguments": {
+      "objective": "Check firewall rule changes",
+      "environment": "Synthetic local lab",
+      "plan": [
+       {
+        "target": "Rules",
+        "component": "form",
+        "operations": [
+         "update",
+         "cancel",
+         "read"
+        ]
+       }
+      ],
+      "domains": [
+       "cybersecurity"
+      ]
+     },
+     "is_error": false,
+     "response": {
+      "session_id": "SES-48bf622aabc23346ae89d933ac61a3a5",
+      "revision": 2,
+      "status": "active",
+      "replayed": false,
+      "targets": {
+       "Rules": "target_6c621d1a0513"
+      },
+      "authorization": {
+       "digest": "207ba2f14a1f979fd27256dd94fabd9bd34fcc354574879510e850c9f93efed5",
+       "allowed": {
+        "target_6c621d1a0513": [
+         "form: update, cancel, read"
+        ]
+       },
+       "excluded_operations": [],
+       "excluded_targets": [],
+       "excluded_conditions": [],
+       "discovery": [],
+       "partial": false
+      },
+      "candidates": [],
+      "notes": [
+       "Understood from your description: cybersecurity (declared). Observe first: policy rules and precedence; audit trail and logs."
+      ],
+      "next": "Explore in scope; explore_next offers optional suggestions."
+     },
+     "response_bytes": 628
+    },
+    {
+     "tool": "explore_next",
+     "arguments": {
+      "session_id": "SES-48bf622aabc23346ae89d933ac61a3a5",
+      "limit": 1,
+      "observations": [
+       {
+        "text": "Pending firewall policy change can be cancelled before apply",
+        "target": "Rules",
+        "component": "form",
+        "operation": "read",
+        "entity": "fw-1"
+       }
+      ]
+     },
+     "is_error": false,
+     "response": {
+      "revision": 3,
+      "replayed": false,
+      "saved": {
+       "observations": 1,
+       "unchanged": 0,
+       "relations": 0,
+       "ids": {
+        "0": "OBS-dc055b9ee7c551d58a93e417"
+       },
+       "skipped": []
+      },
+      "candidates": [],
+      "deferred": {},
+      "stop": "No anchored suggestion. Your own in-scope tests remain valid; observations with target, component and operation may anchor suggestions.",
+      "context": {
+       "domains": [
+        "cybersecurity (declared·moderate: security_policy, firewall, rule)",
+        "universal"
+       ],
+       "purpose": "Define and enforce protective policies, record what happened and surface threats to defenders (firewall and policy managers, SIEM, vulnerab…",
+       "seen": [
+        "Policy rules and precedence",
+        "Records that are created, edited and read back",
+        "Status and workflow transitions",
+        "Background and asynchronous work"
+       ],
+       "unknown": [
+        "How is rule order decided (first match, priority number, most specific)?",
+        "What happens to traffic or requests that match no rule (implicit deny or allow)?",
+        "Does the application offer a simulator, policy test or hit counter to verify a rule without real traffic?"
+       ],
+       "discover": [
+        "If it offers audit trail and logs, observe it: Every security-relevant change and event can be reconstructed later.",
+        "If it offers alerts and incident handling, observe it: Defenders see each real threat once, with the right severity and status."
+       ]
+      }
+     },
+     "response_bytes": 1274
+    },
+    {
+     "tool": "finish_exploration",
+     "arguments": {
+      "session_id": "SES-48bf622aabc23346ae89d933ac61a3a5",
+      "summary": "Capture only; no test executed"
+     },
+     "is_error": false,
+     "response": {
+      "status": "completed_with_gaps",
+      "revision": 4,
+      "investigations": {},
+      "executed": 0,
+      "blocked": 0,
+      "findings": [],
+      "gaps": {
+       "active": [],
+       "blocked": [],
+       "suspected_unverified": [],
+       "offered_not_executed": 0,
+       "areas_untouched": [
+        "OPP-a27631b00590f7cfb323: Rules/form read unexplored: 1 observation(s), no recorded test"
+       ],
+       "unresolved_results": []
+      },
+      "evidence": {
+       "associated": 0,
+       "unverified": 0,
+       "missing": 0
+      },
+      "explored": {
+       "observations": 1,
+       "relations": 0,
+       "offered": 0,
+       "offers_investigated": 0,
+       "independent_discoveries": 0,
+       "queries": 1,
+       "queries_empty": 1
+      },
+      "authorization_digest": "207ba2f14a1f979fd27256dd94fabd9bd34fcc354574879510e850c9f93efed5",
+      "report": "Totals: 0 active, 0 blocked, 0 suspected, 1 untouched areas, 0 findings. Evidence counts are label associations; artifacts are never opened. Full report: `bugatlas sessions --store V3_DB report SES-48bf622aabc23346ae89d933ac61a3a5 --detail detailed`."
+     },
+     "response_bytes": 869
+    }
+   ],
+   "offered": []
+  },
+  {
+   "id": "C14",
+   "expect": "none (minimal text, structured only)",
+   "lang": "en",
+   "calls": [
+    {
+     "tool": "start_exploration",
+     "arguments": {
+      "objective": "Explore records",
+      "environment": "Synthetic local lab",
+      "plan": [
+       {
+        "target": "Records",
+        "component": "data_table",
+        "operations": [
+         "read"
+        ]
+       }
+      ]
+     },
+     "is_error": false,
+     "response": {
+      "session_id": "SES-d56fdd9cd9f4231e74bddcdb12acaaf7",
+      "revision": 2,
+      "status": "active",
+      "replayed": false,
+      "targets": {
+       "Records": "target_a94e7bcfcbed"
+      },
+      "authorization": {
+       "digest": "1c3944a0d94858b948e310be9fd07a156c43c72d4355b2233d3922fcbc78456a",
+       "allowed": {
+        "target_a94e7bcfcbed": [
+         "data_table: read"
+        ]
+       },
+       "excluded_operations": [],
+       "excluded_targets": [],
+       "excluded_conditions": [],
+       "discovery": [],
+       "partial": false
+      },
+      "candidates": [],
+      "notes": [],
+      "next": "Explore in scope; explore_next offers optional suggestions."
+     },
+     "response_bytes": 493
+    },
+    {
+     "tool": "explore_next",
+     "arguments": {
+      "session_id": "SES-d56fdd9cd9f4231e74bddcdb12acaaf7",
+      "limit": 1,
+      "observations": [
+       {
+        "text": "List loaded",
+        "target": "Records",
+        "component": "data_table",
+        "operation": "read"
+       }
+      ]
+     },
+     "is_error": false,
+     "response": {
+      "revision": 3,
+      "replayed": false,
+      "saved": {
+       "observations": 1,
+       "unchanged": 0,
+       "relations": 0,
+       "ids": {
+        "0": "OBS-96eb8fcd788ace1891cc912a"
+       },
+       "skipped": []
+      },
+      "candidates": [],
+      "deferred": {},
+      "stop": "No anchored suggestion. Your own in-scope tests remain valid; observations with target, component and operation may anchor suggestions.",
+      "context": {
+       "domains": [
+        "universal"
+       ],
+       "seen": [
+        "Lists, counters and totals"
+       ],
+       "unknown": [
+        "Is there a counter, badge or report that summarizes the same list?",
+        "Which filters or periods does each summary apply?"
+       ]
+      }
+     },
+     "response_bytes": 524
+    },
+    {
+     "tool": "finish_exploration",
+     "arguments": {
+      "session_id": "SES-d56fdd9cd9f4231e74bddcdb12acaaf7",
+      "summary": "Capture only; no test executed"
+     },
+     "is_error": false,
+     "response": {
+      "status": "completed_with_gaps",
+      "revision": 4,
+      "investigations": {},
+      "executed": 0,
+      "blocked": 0,
+      "findings": [],
+      "gaps": {
+       "active": [],
+       "blocked": [],
+       "suspected_unverified": [],
+       "offered_not_executed": 0,
+       "areas_untouched": [
+        "OPP-a3b1e32dd2495441b2ff: Records/data_table read unexplored: 1 observation(s), no recorded test"
+       ],
+       "unresolved_results": []
+      },
+      "evidence": {
+       "associated": 0,
+       "unverified": 0,
+       "missing": 0
+      },
+      "explored": {
+       "observations": 1,
+       "relations": 0,
+       "offered": 0,
+       "offers_investigated": 0,
+       "independent_discoveries": 0,
+       "queries": 1,
+       "queries_empty": 1
+      },
+      "authorization_digest": "1c3944a0d94858b948e310be9fd07a156c43c72d4355b2233d3922fcbc78456a",
+      "report": "Totals: 0 active, 0 blocked, 0 suspected, 1 untouched areas, 0 findings. Evidence counts are label associations; artifacts are never opened. Full report: `bugatlas sessions --store V3_DB report SES-d56fdd9cd9f4231e74bddcdb12acaaf7 --detail detailed`."
+     },
+     "response_bytes": 877
+    }
+   ],
+   "offered": []
+  },
+  {
+   "id": "C15",
+   "expect": "RULE-003",
+   "lang": "pt",
+   "calls": [
+    {
+     "tool": "start_exploration",
+     "arguments": {
+      "objective": "Verificar preços por faixa de quantidade",
+      "environment": "Synthetic local lab",
+      "plan": [
+       {
+        "target": "Carrinho",
+        "component": "form",
+        "operations": [
+         "update",
+         "read"
+        ]
+       }
+      ],
+      "domains": [
+       "ecommerce"
+      ]
+     },
+     "is_error": false,
+     "response": {
+      "session_id": "SES-10634005766e570be902005453cbe657",
+      "revision": 2,
+      "status": "active",
+      "replayed": false,
+      "targets": {
+       "Carrinho": "target_6918fb0fc79d"
+      },
+      "authorization": {
+       "digest": "e874fb8d2f587dfc77178067d8c2441ca959ee0ba8f6af19468935d4e66f94e2",
+       "allowed": {
+        "target_6918fb0fc79d": [
+         "form: update, read"
+        ]
+       },
+       "excluded_operations": [],
+       "excluded_targets": [],
+       "excluded_conditions": [],
+       "discovery": [],
+       "partial": false
+      },
+      "candidates": [],
+      "notes": [
+       "Understood from your description: ecommerce (declared). Observe first: catalog, prices and stock; cart and order pricing."
+      ],
+      "next": "Explore in scope; explore_next offers optional suggestions."
+     },
+     "response_bytes": 619
+    },
+    {
+     "tool": "explore_next",
+     "arguments": {
+      "session_id": "SES-10634005766e570be902005453cbe657",
+      "limit": 1,
+      "observations": [
+       {
+        "text": "Preço unitário cai a partir de 10 unidades no carrinho",
+        "target": "Carrinho",
+        "component": "form",
+        "source": "requirement",
+        "attribute": "unit_price"
+       }
+      ]
+     },
+     "is_error": false,
+     "response": {
+      "revision": 3,
+      "replayed": false,
+      "saved": {
+       "observations": 1,
+       "unchanged": 0,
+       "relations": 0,
+       "ids": {},
+       "skipped": []
+      },
+      "candidates": [],
+      "deferred": {},
+      "stop": "No anchored suggestion. Your own in-scope tests remain valid; observations with target, component and operation may anchor suggestions (diminishing_returns).",
+      "context": {
+       "domains": [
+        "ecommerce (declared·moderate: cart, catalog_inventory)",
+        "universal"
+       ],
+       "purpose": "Sell products online - catalog, cart, checkout, payment, fulfillment and returns.",
+       "seen": [
+        "Catalog, prices and stock",
+        "Cart and order pricing",
+        "Records that are created, edited and read back"
+       ],
+       "unknown": [
+        "When is stock reserved - when added to cart, at checkout or at payment?",
+        "Is the same price shown in the listing, the product page, the cart and the API?",
+        "Are discounts applied before or after tax and shipping?"
+       ],
+       "discover": [
+        "If it offers checkout and payment, observe it: One confirmed checkout creates exactly one correct order and charge.",
+        "If it offers orders, cancellations and returns, observe it: Order status, stock and money stay consistent through cancellation and refunds."
+       ]
+      }
+     },
+     "response_bytes": 1103
+    },
+    {
+     "tool": "finish_exploration",
+     "arguments": {
+      "session_id": "SES-10634005766e570be902005453cbe657",
+      "summary": "Capture only; no test executed"
+     },
+     "is_error": false,
+     "response": {
+      "status": "completed_with_gaps",
+      "revision": 4,
+      "investigations": {},
+      "executed": 0,
+      "blocked": 0,
+      "findings": [],
+      "gaps": {
+       "active": [],
+       "blocked": [],
+       "suspected_unverified": [],
+       "offered_not_executed": 0,
+       "areas_untouched": [
+        "No functional opportunities are registered."
+       ],
+       "unresolved_results": []
+      },
+      "evidence": {
+       "associated": 0,
+       "unverified": 0,
+       "missing": 0
+      },
+      "explored": {
+       "observations": 1,
+       "relations": 0,
+       "offered": 0,
+       "offers_investigated": 0,
+       "independent_discoveries": 0,
+       "queries": 1,
+       "queries_empty": 1
+      },
+      "authorization_digest": "e874fb8d2f587dfc77178067d8c2441ca959ee0ba8f6af19468935d4e66f94e2",
+      "report": "Totals: 0 active, 0 blocked, 0 suspected, 1 untouched areas, 0 findings. Evidence counts are label associations; artifacts are never opened. Full report: `bugatlas sessions --store V3_DB report SES-10634005766e570be902005453cbe657 --detail detailed`."
+     },
+     "response_bytes": 824
+    }
+   ],
+   "offered": []
+  },
+  {
+   "id": "C16",
+   "expect": "DATA-021",
+   "lang": "pt",
+   "calls": [
+    {
+     "tool": "start_exploration",
+     "arguments": {
+      "objective": "Verificar traduções de categorias",
+      "environment": "Synthetic local lab",
+      "plan": [
+       {
+        "target": "Categorias",
+        "component": "form",
+        "operations": [
+         "update",
+         "read"
+        ],
+        "conditions": [
+         "locale_variation"
+        ]
+       }
+      ]
+     },
+     "is_error": false,
+     "response": {
+      "session_id": "SES-ccf6cf41a686e5fb77bcb9c3c218b98c",
+      "revision": 2,
+      "status": "active",
+      "replayed": false,
+      "targets": {
+       "Categorias": "target_31ebc6798be8"
+      },
+      "authorization": {
+       "digest": "7f9f716183d59072971e3dd80734ccc1cc4c6f4a42d28699270b37f744603475",
+       "allowed": {
+        "target_31ebc6798be8": [
+         "form: update, read"
+        ]
+       },
+       "excluded_operations": [],
+       "excluded_targets": [],
+       "excluded_conditions": [],
+       "discovery": [],
+       "partial": true,
+       "read": "Summary only: what is not listed is neither permitted nor denied. explore_next with scope_offset=0 pages the exact grants, restrictions and conditions."
+      },
+      "candidates": [],
+      "notes": [],
+      "next": "Explore in scope; explore_next offers optional suggestions."
+     },
+     "response_bytes": 658
+    },
+    {
+     "tool": "explore_next",
+     "arguments": {
+      "session_id": "SES-ccf6cf41a686e5fb77bcb9c3c218b98c",
+      "limit": 1,
+      "observations": [
+       {
+        "text": "Categoria tem versões em português e inglês que compartilham as mesmas tags",
+        "target": "Categorias",
+        "component": "form",
+        "operation": "read",
+        "entity": "cat-1"
+       }
+      ]
+     },
+     "is_error": false,
+     "response": {
+      "revision": 3,
+      "replayed": false,
+      "saved": {
+       "observations": 1,
+       "unchanged": 0,
+       "relations": 0,
+       "ids": {
+        "0": "OBS-60365dda994e7bc7f42dae24"
+       },
+       "skipped": []
+      },
+      "candidates": [],
+      "deferred": {},
+      "stop": "No anchored suggestion. Your own in-scope tests remain valid; observations with target, component and operation may anchor suggestions.",
+      "context": {
+       "domains": [
+        "universal"
+       ],
+       "seen": [
+        "Records that are created, edited and read back"
+       ],
+       "unknown": [
+        "Which other screens, exports or API responses show the same record?",
+        "Can two users or two tabs edit the same record?"
+       ]
+      }
+     },
+     "response_bytes": 543
+    },
+    {
+     "tool": "finish_exploration",
+     "arguments": {
+      "session_id": "SES-ccf6cf41a686e5fb77bcb9c3c218b98c",
+      "summary": "Capture only; no test executed"
+     },
+     "is_error": false,
+     "response": {
+      "status": "completed_with_gaps",
+      "revision": 4,
+      "investigations": {},
+      "executed": 0,
+      "blocked": 0,
+      "findings": [],
+      "gaps": {
+       "active": [],
+       "blocked": [],
+       "suspected_unverified": [],
+       "offered_not_executed": 0,
+       "areas_untouched": [
+        "OPP-593791f92bdd368725f2: Categorias/form read unexplored: 1 observation(s), no recorded test"
+       ],
+       "unresolved_results": []
+      },
+      "evidence": {
+       "associated": 0,
+       "unverified": 0,
+       "missing": 0
+      },
+      "explored": {
+       "observations": 1,
+       "relations": 0,
+       "offered": 0,
+       "offers_investigated": 0,
+       "independent_discoveries": 0,
+       "queries": 1,
+       "queries_empty": 1
+      },
+      "authorization_digest": "7f9f716183d59072971e3dd80734ccc1cc4c6f4a42d28699270b37f744603475",
+      "report": "Totals: 0 active, 0 blocked, 0 suspected, 1 untouched areas, 0 findings. Evidence counts are label associations; artifacts are never opened. Full report: `bugatlas sessions --store V3_DB report SES-ccf6cf41a686e5fb77bcb9c3c218b98c --detail detailed`."
+     },
+     "response_bytes": 874
+    }
+   ],
+   "offered": []
+  },
+  {
+   "id": "C17",
+   "expect": "SEARCH-007 (direct recipe: search_field)",
+   "lang": "en",
+   "calls": [
+    {
+     "tool": "start_exploration",
+     "arguments": {
+      "objective": "Check user list filters",
+      "environment": "Synthetic local lab",
+      "plan": [
+       {
+        "target": "Users",
+        "component": "search_field",
+        "operations": [
+         "filter",
+         "read"
+        ]
+       }
+      ]
+     },
+     "is_error": false,
+     "response": {
+      "session_id": "SES-c87137dfcefeae7db7086531ea1eb5e5",
+      "revision": 2,
+      "status": "active",
+      "replayed": false,
+      "targets": {
+       "Users": "target_7dfb4cf67742"
+      },
+      "authorization": {
+       "digest": "8fd1cd3c77a2569b4b81b068a0e0576797d87d4756c93c86815b1e59877a851a",
+       "allowed": {
+        "target_7dfb4cf67742": [
+         "search_field: filter, read"
+        ]
+       },
+       "excluded_operations": [],
+       "excluded_targets": [],
+       "excluded_conditions": [],
+       "discovery": [],
+       "partial": false
+      },
+      "candidates": [],
+      "notes": [
+       "Understood from your description: email_collaboration (unconfirmed). Observe first: mail domains and authentication records; mailboxes, forwarding and delegation."
+      ],
+      "next": "Explore in scope; explore_next offers optional suggestions."
+     },
+     "response_bytes": 665
+    },
+    {
+     "tool": "explore_next",
+     "arguments": {
+      "session_id": "SES-c87137dfcefeae7db7086531ea1eb5e5",
+      "limit": 1,
+      "observations": [
+       {
+        "text": "Filter panel shows counts next to each role facet",
+        "target": "Users",
+        "component": "search_field",
+        "operation": "filter",
+        "entity": "users"
+       }
+      ]
+     },
+     "is_error": false,
+     "response": {
+      "revision": 3,
+      "replayed": false,
+      "saved": {
+       "observations": 1,
+       "unchanged": 0,
+       "relations": 0,
+       "ids": {
+        "0": "OBS-4ecf192b138e73336b3dbc5e"
+       },
+       "skipped": []
+      },
+      "candidates": [
+       {
+        "id": "HYP-b9d1a55ed3ae9eaca79c7007",
+        "title": "Permission parity: users",
+        "area": "search_field/filter",
+        "ready": true,
+        "effort": "high",
+        "oracle": "domain_knowledge",
+        "check": "Each role gets the same answer on every channel, as the role definition states."
+       }
+      ],
+      "deferred": {
+       "more": 1,
+       "basic_checks": 1
+      },
+      "context": {
+       "domains": [
+        "identity (inferred·unconfirmed: user, role)",
+        "universal"
+       ],
+       "purpose": "Authenticate people and services and decide what each one may see and do.",
+       "seen": [
+        "Roles and permissions",
+        "Lists, counters and totals"
+       ],
+       "unknown": [
+        "Which roles exist and what does each one allow, according to the application?",
+        "Are permissions checked on the API, exports and bulk actions as well as in the menus?",
+        "Is there a counter, badge or report that summarizes the same list?"
+       ],
+       "discover": [
+        "If it offers sign-in sessions and tokens, observe it: Ending or changing access takes effect everywhere at once."
+       ]
+      }
+     },
+     "response_bytes": 1053
+    },
+    {
+     "tool": "explore_next",
+     "arguments": {
+      "session_id": "SES-c87137dfcefeae7db7086531ea1eb5e5",
+      "detail": "HYP-b9d1a55ed3ae9eaca79c7007"
+     },
+     "is_error": false,
+     "response": {
+      "revision": 3,
+      "replayed": false,
+      "candidates": [],
+      "detail": {
+       "id": "HYP-b9d1a55ed3ae9eaca79c7007",
+       "title": "Permission parity: users",
+       "area": "search_field/filter",
+       "procedure": [
+        "Start from the observed facts: \"Filter panel shows counts next to each role facet\".",
+        "Using two synthetic accounts with authorized roles, record what each one can see and do in the interface.",
+        "With the lower role, try only actions the session charter authorizes as permission checks, through another channel (direct link to a page it saw from the other account, API read).",
+        "Record what is returned or changed.",
+        "Open question: Requirement unknown for role definitions not shown in the application."
+       ],
+       "prerequisites": [
+        "Read-only surface: steps that change data were omitted; do not change any record to complete this check."
+       ],
+       "variations": [],
+       "oracle": "Each role gets the same answer on every channel, as the role definition states.",
+       "oracle_basis": "domain_knowledge",
+       "expected_evidence": [
+        "Cited observation IDs",
+        "Values or states on every compared surface",
+        "Sanitized evidence handle for each execution"
+       ],
+       "authorization_constraints": [
+        "Authorized test environment: Synthetic local lab.",
+        "Fixed user charter: BugAtlas routine-3 structured planning scope.",
+        "Authorized target scope: target_7dfb4cf67742: operations=filter,read; components=search_field.",
+        "The fixed session charter and exclusions govern every action; this plan cannot expand them."
+       ],
+       "uncertainty": "Requirement unknown for role definitions not shown in the application. Domain knowledge describes common practice, not this product's requirement; a difference is a question unless a stated requirement or two of the product's own surfaces disagree.",
+       "cites": [
+        "OBS-4ecf192b138e73336b3dbc5e"
+       ]
+      },
+      "deferred": {}
+     },
+     "response_bytes": 1741
+    },
+    {
+     "tool": "explore_next",
+     "arguments": {
+      "session_id": "SES-c87137dfcefeae7db7086531ea1eb5e5",
+      "limit": 0,
+      "observations": [
+       {
+        "target": "Users",
+        "component": "search_field",
+        "operation": "filter",
+        "entity": "users",
+        "text": "Ran the offered check on a synthetic record",
+        "evidence": [
+         "synthetic.png"
+        ]
+       }
+      ]
+     },
+     "is_error": false,
+     "response": {
+      "revision": 4,
+      "replayed": false,
+      "saved": {
+       "observations": 1,
+       "unchanged": 0,
+       "relations": 0,
+       "ids": {
+        "0": "OBS-7d3aec8e740fefc8c055fc2e"
+       },
+       "skipped": []
+      },
+      "candidates": [],
+      "deferred": {},
+      "context": {
+       "domains": [
+        "identity (inferred·moderate: user, role)",
+        "universal"
+       ],
+       "purpose": "Authenticate people and services and decide what each one may see and do.",
+       "seen": [
+        "Roles and permissions",
+        "Records that are created, edited and read back",
+        "Lists, counters and totals"
+       ]
+      }
+     },
+     "response_bytes": 449
+    },
+    {
+     "tool": "record_outcomes",
+     "arguments": {
+      "session_id": "SES-c87137dfcefeae7db7086531ea1eb5e5",
+      "outcomes": [
+       {
+        "candidate": "HYP-b9d1a55ed3ae9eaca79c7007",
+        "outcome": "passed",
+        "summary": "Synthetic capture run",
+        "evidence": [
+         {
+          "ref": "synthetic.png",
+          "shows": "Synthetic result"
+         }
+        ]
+       }
+      ]
+     },
+     "is_error": false,
+     "response": {
+      "revision": 7,
+      "replayed": false,
+      "recorded": [
+       {
+        "candidate": "HYP-b9d1a55ed3ae9eaca79c7007",
+        "investigation": "INV-7adabf85913c43a5b9befdc6dacca53b",
+        "attempt": 1,
+        "outcome": "passed",
+        "evidence": "associated"
+       }
+      ],
+      "over_budget": false,
+      "note": "Label only; BugAtlas did not open or inspect artifacts."
+     },
+     "response_bytes": 284
+    },
+    {
+     "tool": "finish_exploration",
+     "arguments": {
+      "session_id": "SES-c87137dfcefeae7db7086531ea1eb5e5",
+      "summary": "Capture only; no test executed"
+     },
+     "is_error": false,
+     "response": {
+      "status": "completed",
+      "revision": 8,
+      "investigations": {
+       "passed": 1
+      },
+      "executed": 1,
+      "blocked": 0,
+      "findings": [],
+      "gaps": {
+       "active": [],
+       "blocked": [],
+       "suspected_unverified": [],
+       "offered_not_executed": 0,
+       "areas_untouched": [],
+       "unresolved_results": []
+      },
+      "evidence": {
+       "associated": 1,
+       "unverified": 0,
+       "missing": 0
+      },
+      "explored": {
+       "observations": 2,
+       "relations": 0,
+       "offered": 1,
+       "offers_investigated": 1,
+       "independent_discoveries": 0,
+       "queries": 1,
+       "save_only": 1
+      },
+      "authorization_digest": "8fd1cd3c77a2569b4b81b068a0e0576797d87d4756c93c86815b1e59877a851a",
+      "report": "Totals: 0 active, 0 blocked, 0 suspected, 0 untouched areas, 0 findings. Evidence counts are label associations; artifacts are never opened. Full report: `bugatlas sessions --store V3_DB report SES-c87137dfcefeae7db7086531ea1eb5e5 --detail detailed`."
+     },
+     "response_bytes": 775
+    }
+   ],
+   "offered": [
+    null
+   ]
+  },
+  {
+   "id": "C18",
+   "expect": "STATE-004 (direct recipe: form draft)",
+   "lang": "en",
+   "calls": [
+    {
+     "tool": "start_exploration",
+     "arguments": {
+      "objective": "Check draft cancel in the article editor",
+      "environment": "Synthetic local lab",
+      "plan": [
+       {
+        "target": "Articles",
+        "component": "form",
+        "operations": [
+         "edit_draft",
+         "discard_draft",
+         "read"
+        ]
+       }
+      ]
+     },
+     "is_error": false,
+     "response": {
+      "session_id": "SES-c446a98e101619fd7c3f206a25f586f6",
+      "revision": 2,
+      "status": "active",
+      "replayed": false,
+      "targets": {
+       "Articles": "target_906c7ff47cd7"
+      },
+      "authorization": {
+       "digest": "571e72da74f587180406f5d6de62c1e5b932382f679283cf9c6d0819f9161363",
+       "allowed": {
+        "target_906c7ff47cd7": [
+         "form: edit_draft, discard_draft, read"
+        ]
+       },
+       "excluded_operations": [],
+       "excluded_targets": [],
+       "excluded_conditions": [],
+       "discovery": [],
+       "partial": false
+      },
+      "candidates": [],
+      "notes": [],
+      "next": "Explore in scope; explore_next offers optional suggestions."
+     },
+     "response_bytes": 515
+    },
+    {
+     "tool": "explore_next",
+     "arguments": {
+      "session_id": "SES-c446a98e101619fd7c3f206a25f586f6",
+      "limit": 1,
+      "observations": [
+       {
+        "text": "Article editor keeps an unpublished draft with a Cancel button",
+        "target": "Articles",
+        "component": "form",
+        "operation": "edit_draft",
+        "entity": "art-1"
+       }
+      ]
+     },
+     "is_error": false,
+     "response": {
+      "revision": 3,
+      "replayed": false,
+      "saved": {
+       "observations": 1,
+       "unchanged": 0,
+       "relations": 0,
+       "ids": {
+        "0": "OBS-c71dd2f63ecf7a75491a49c3"
+       },
+       "skipped": []
+      },
+      "candidates": [
+       {
+        "id": "HYP-79850453725d3f10d65bd7bd",
+        "title": "Change propagation: art-1",
+        "area": "form/edit_draft",
+        "ready": true,
+        "effort": "medium",
+        "oracle": "domain_knowledge",
+        "check": "Every surface shows the saved value after a reload, unless the application states a delay or a different meaning."
+       }
+      ],
+      "deferred": {
+       "more": 1
+      },
+      "context": {
+       "domains": [
+        "universal"
+       ],
+       "seen": [
+        "Records that are created, edited and read back",
+        "Status and workflow transitions"
+       ],
+       "unknown": [
+        "Which other screens, exports or API responses show the same record?",
+        "Can two users or two tabs edit the same record?",
+        "Which statuses exist and which transitions does the application document?"
+       ]
+      }
+     },
+     "response_bytes": 797
+    },
+    {
+     "tool": "explore_next",
+     "arguments": {
+      "session_id": "SES-c446a98e101619fd7c3f206a25f586f6",
+      "detail": "HYP-79850453725d3f10d65bd7bd"
+     },
+     "is_error": false,
+     "response": {
+      "revision": 3,
+      "replayed": false,
+      "candidates": [],
+      "detail": {
+       "id": "HYP-79850453725d3f10d65bd7bd",
+       "title": "Change propagation: art-1",
+       "area": "form/edit_draft",
+       "procedure": [
+        "Change one field of a synthetic record through the authorized operation.",
+        "Read the same record through every other authorized surface (list, detail, search, API) after a reload.",
+        "Record the value each surface shows and when it changed.",
+        "Open question: Requirement unknown whether all surfaces read the same source and how fast they refresh."
+       ],
+       "prerequisites": [
+        "Change data only through the authorized 'edit_draft' operation on this surface and only where no exclusion applies; skip any step that needs another operation."
+       ],
+       "variations": [
+        "VAR-cc8d65f8621f579242c0: metamorphic - field shown in a list column",
+        "VAR-fd5085f6957434f91ff2: metamorphic - field used in search",
+        "VAR-7021b3d30de07d0a18d1: metamorphic - value with accents or long text"
+       ],
+       "oracle": "Every surface shows the saved value after a reload, unless the application states a delay or a different meaning.",
+       "oracle_basis": "domain_knowledge",
+       "expected_evidence": [
+        "Cited observation IDs",
+        "Values or states on every compared surface",
+        "Sanitized evidence handle for each execution"
+       ],
+       "authorization_constraints": [
+        "Authorized test environment: Synthetic local lab.",
+        "Fixed user charter: BugAtlas routine-3 structured planning scope.",
+        "Authorized target scope: target_906c7ff47cd7: operations=edit_draft,discard_draft,read; components=form.",
+        "The fixed session charter and exclusions govern every action; this plan cannot expand them."
+       ],
+       "uncertainty": "Requirement unknown whether all surfaces read the same source and how fast they refresh. Domain knowledge describes common practice, not this product's requirement; a difference is a question unless a stated requirement or two of the product's own surfaces disagree.",
+       "cites": [
+        "OBS-c71dd2f63ecf7a75491a49c3"
+       ]
+      },
+      "deferred": {}
+     },
+     "response_bytes": 1904
+    },
+    {
+     "tool": "explore_next",
+     "arguments": {
+      "session_id": "SES-c446a98e101619fd7c3f206a25f586f6",
+      "limit": 0,
+      "observations": [
+       {
+        "target": "Articles",
+        "component": "form",
+        "operation": "edit_draft",
+        "entity": "art-1",
+        "text": "Ran the offered check on a synthetic record",
+        "evidence": [
+         "synthetic.png"
+        ]
+       }
+      ]
+     },
+     "is_error": false,
+     "response": {
+      "revision": 4,
+      "replayed": false,
+      "saved": {
+       "observations": 1,
+       "unchanged": 0,
+       "relations": 0,
+       "ids": {
+        "0": "OBS-1a3abf4294227c06888e4164"
+       },
+       "skipped": []
+      },
+      "candidates": [],
+      "deferred": {}
+     },
+     "response_bytes": 172
+    },
+    {
+     "tool": "record_outcomes",
+     "arguments": {
+      "session_id": "SES-c446a98e101619fd7c3f206a25f586f6",
+      "outcomes": [
+       {
+        "candidate": "HYP-79850453725d3f10d65bd7bd",
+        "outcome": "passed",
+        "summary": "Synthetic capture run",
+        "evidence": [
+         {
+          "ref": "synthetic.png",
+          "shows": "Synthetic result"
+         }
+        ]
+       }
+      ]
+     },
+     "is_error": false,
+     "response": {
+      "revision": 7,
+      "replayed": false,
+      "recorded": [
+       {
+        "candidate": "HYP-79850453725d3f10d65bd7bd",
+        "investigation": "INV-60d240f78dde4b7c8816e4b7ad231144",
+        "attempt": 1,
+        "outcome": "passed",
+        "evidence": "associated"
+       }
+      ],
+      "over_budget": false,
+      "note": "Label only; BugAtlas did not open or inspect artifacts."
+     },
+     "response_bytes": 284
+    },
+    {
+     "tool": "finish_exploration",
+     "arguments": {
+      "session_id": "SES-c446a98e101619fd7c3f206a25f586f6",
+      "summary": "Capture only; no test executed"
+     },
+     "is_error": false,
+     "response": {
+      "status": "completed",
+      "revision": 8,
+      "investigations": {
+       "passed": 1
+      },
+      "executed": 1,
+      "blocked": 0,
+      "findings": [],
+      "gaps": {
+       "active": [],
+       "blocked": [],
+       "suspected_unverified": [],
+       "offered_not_executed": 0,
+       "areas_untouched": [],
+       "unresolved_results": []
+      },
+      "evidence": {
+       "associated": 1,
+       "unverified": 0,
+       "missing": 0
+      },
+      "explored": {
+       "observations": 2,
+       "relations": 0,
+       "offered": 1,
+       "offers_investigated": 1,
+       "independent_discoveries": 0,
+       "queries": 1,
+       "save_only": 1
+      },
+      "authorization_digest": "571e72da74f587180406f5d6de62c1e5b932382f679283cf9c6d0819f9161363",
+      "report": "Totals: 0 active, 0 blocked, 0 suspected, 0 untouched areas, 0 findings. Evidence counts are label associations; artifacts are never opened. Full report: `bugatlas sessions --store V3_DB report SES-c446a98e101619fd7c3f206a25f586f6 --detail detailed`."
+     },
+     "response_bytes": 775
+    }
+   ],
+   "offered": [
+    null
+   ]
+  },
+  {
+   "id": "C19",
+   "expect": "DATA-020 (mechanism named by an observed symptom)",
+   "lang": "en",
+   "calls": [
+    {
+     "tool": "start_exploration",
+     "arguments": {
+      "objective": "Check editable line items",
+      "environment": "Synthetic local lab",
+      "plan": [
+       {
+        "target": "Quotes",
+        "component": "form",
+        "operations": [
+         "update",
+         "delete",
+         "read"
+        ]
+       }
+      ]
+     },
+     "is_error": false,
+     "response": {
+      "session_id": "SES-8998819c20fe58752a78867bf31b7f4e",
+      "revision": 2,
+      "status": "active",
+      "replayed": false,
+      "targets": {
+       "Quotes": "target_37a648286768"
+      },
+      "authorization": {
+       "digest": "5024c3065876bb8a6d37ba26b442ec6b64900a2d1e76c8cea7fb9103680220d7",
+       "allowed": {
+        "target_37a648286768": [
+         "form: update, delete, read"
+        ]
+       },
+       "excluded_operations": [],
+       "excluded_targets": [],
+       "excluded_conditions": [],
+       "discovery": [],
+       "partial": false
+      },
+      "candidates": [],
+      "notes": [],
+      "next": "Explore in scope; explore_next offers optional suggestions."
+     },
+     "response_bytes": 502
+    },
+    {
+     "tool": "explore_next",
+     "arguments": {
+      "session_id": "SES-8998819c20fe58752a78867bf31b7f4e",
+      "limit": 1,
+      "observations": [
+       {
+        "text": "After removing a middle row the remaining values shifted to the wrong line items",
+        "target": "Quotes",
+        "component": "form",
+        "operation": "delete",
+        "entity": "quote-1"
+       }
+      ]
+     },
+     "is_error": false,
+     "response": {
+      "revision": 3,
+      "replayed": false,
+      "saved": {
+       "observations": 1,
+       "unchanged": 0,
+       "relations": 0,
+       "ids": {
+        "0": "OBS-7704116959e4d885188ce584"
+       },
+       "skipped": []
+      },
+      "candidates": [
+       {
+        "id": "HYP-0a6290126253b14b431161f9",
+        "title": "Change propagation: quote-1",
+        "area": "form/delete",
+        "ready": true,
+        "effort": "medium",
+        "oracle": "domain_knowledge",
+        "check": "Every surface shows the saved value after a reload, unless the application states a delay or a different meaning."
+       }
+      ],
+      "deferred": {
+       "more": 1
+      },
+      "context": {
+       "domains": [
+        "universal"
+       ],
+       "seen": [
+        "Records that are created, edited and read back"
+       ],
+       "unknown": [
+        "Which other screens, exports or API responses show the same record?",
+        "Can two users or two tabs edit the same record?"
+       ]
+      }
+     },
+     "response_bytes": 685
+    },
+    {
+     "tool": "explore_next",
+     "arguments": {
+      "session_id": "SES-8998819c20fe58752a78867bf31b7f4e",
+      "detail": "HYP-0a6290126253b14b431161f9"
+     },
+     "is_error": false,
+     "response": {
+      "revision": 3,
+      "replayed": false,
+      "candidates": [],
+      "detail": {
+       "id": "HYP-0a6290126253b14b431161f9",
+       "title": "Change propagation: quote-1",
+       "area": "form/delete",
+       "procedure": [
+        "Start from the observed facts: \"After removing a middle row the remaining values shifted to…\".",
+        "Change one field of a synthetic record through the authorized operation.",
+        "Read the same record through every other authorized surface (list, detail, search, API) after a reload.",
+        "Record the value each surface shows and when it changed.",
+        "Open question: Requirement unknown whether all surfaces read the same source and how fast they refresh."
+       ],
+       "prerequisites": [
+        "Change data only through the authorized 'delete' operation on this surface and only where no exclusion applies; skip any step that needs another operation."
+       ],
+       "variations": [
+        "VAR-cc8d65f8621f579242c0: metamorphic - field shown in a list column",
+        "VAR-fd5085f6957434f91ff2: metamorphic - field used in search",
+        "VAR-7021b3d30de07d0a18d1: metamorphic - value with accents or long text"
+       ],
+       "oracle": "Every surface shows the saved value after a reload, unless the application states a delay or a different meaning.",
+       "oracle_basis": "domain_knowledge",
+       "expected_evidence": [
+        "Cited observation IDs",
+        "Values or states on every compared surface",
+        "Sanitized evidence handle for each execution"
+       ],
+       "authorization_constraints": [
+        "Authorized test environment: Synthetic local lab.",
+        "Fixed user charter: BugAtlas routine-3 structured planning scope.",
+        "Authorized target scope: target_37a648286768: operations=update,delete,read; components=form.",
+        "The fixed session charter and exclusions govern every action; this plan cannot expand them."
+       ],
+       "uncertainty": "Requirement unknown whether all surfaces read the same source and how fast they refresh. Domain knowledge describes common practice, not this product's requirement; a difference is a question unless a stated requirement or two of the product's own surfaces disagree.",
+       "cites": [
+        "OBS-7704116959e4d885188ce584"
+       ]
+      },
+      "deferred": {}
+     },
+     "response_bytes": 1988
+    },
+    {
+     "tool": "explore_next",
+     "arguments": {
+      "session_id": "SES-8998819c20fe58752a78867bf31b7f4e",
+      "limit": 0,
+      "observations": [
+       {
+        "target": "Quotes",
+        "component": "form",
+        "operation": "delete",
+        "entity": "quote-1",
+        "text": "Ran the offered check on a synthetic record",
+        "evidence": [
+         "synthetic.png"
+        ]
+       }
+      ]
+     },
+     "is_error": false,
+     "response": {
+      "revision": 4,
+      "replayed": false,
+      "saved": {
+       "observations": 1,
+       "unchanged": 0,
+       "relations": 0,
+       "ids": {
+        "0": "OBS-ad9bfe3d1fa6687da99ed8c6"
+       },
+       "skipped": []
+      },
+      "candidates": [],
+      "deferred": {}
+     },
+     "response_bytes": 172
+    },
+    {
+     "tool": "record_outcomes",
+     "arguments": {
+      "session_id": "SES-8998819c20fe58752a78867bf31b7f4e",
+      "outcomes": [
+       {
+        "candidate": "HYP-0a6290126253b14b431161f9",
+        "outcome": "passed",
+        "summary": "Synthetic capture run",
+        "evidence": [
+         {
+          "ref": "synthetic.png",
+          "shows": "Synthetic result"
+         }
+        ]
+       }
+      ]
+     },
+     "is_error": false,
+     "response": {
+      "revision": 7,
+      "replayed": false,
+      "recorded": [
+       {
+        "candidate": "HYP-0a6290126253b14b431161f9",
+        "investigation": "INV-922f34f4480c487783c10e6622a5c5c7",
+        "attempt": 1,
+        "outcome": "passed",
+        "evidence": "associated"
+       }
+      ],
+      "over_budget": false,
+      "note": "Label only; BugAtlas did not open or inspect artifacts."
+     },
+     "response_bytes": 284
+    },
+    {
+     "tool": "finish_exploration",
+     "arguments": {
+      "session_id": "SES-8998819c20fe58752a78867bf31b7f4e",
+      "summary": "Capture only; no test executed"
+     },
+     "is_error": false,
+     "response": {
+      "status": "completed",
+      "revision": 8,
+      "investigations": {
+       "passed": 1
+      },
+      "executed": 1,
+      "blocked": 0,
+      "findings": [],
+      "gaps": {
+       "active": [],
+       "blocked": [],
+       "suspected_unverified": [],
+       "offered_not_executed": 0,
+       "areas_untouched": [],
+       "unresolved_results": []
+      },
+      "evidence": {
+       "associated": 1,
+       "unverified": 0,
+       "missing": 0
+      },
+      "explored": {
+       "observations": 2,
+       "relations": 0,
+       "offered": 1,
+       "offers_investigated": 1,
+       "independent_discoveries": 0,
+       "queries": 1,
+       "save_only": 1
+      },
+      "authorization_digest": "5024c3065876bb8a6d37ba26b442ec6b64900a2d1e76c8cea7fb9103680220d7",
+      "report": "Totals: 0 active, 0 blocked, 0 suspected, 0 untouched areas, 0 findings. Evidence counts are label associations; artifacts are never opened. Full report: `bugatlas sessions --store V3_DB report SES-8998819c20fe58752a78867bf31b7f4e --detail detailed`."
+     },
+     "response_bytes": 775
+    }
+   ],
+   "offered": [
+    null
+   ]
+  }
+ ],
+ "tools": [
+  "explore_next",
+  "finish_exploration",
+  "get_catalog_info",
+  "record_outcomes",
+  "start_exploration",
+  "survey_areas"
+ ],
+ "setup": [
+  {
+   "tool": "get_catalog_info",
+   "arguments": {},
+   "is_error": false,
+   "response": {
+    "version": "0.1.0.dev0",
+    "tool_profile": "routine-3",
+    "contract": "routine-3",
+    "fingerprint": "6535d4fa3a2fb8bdad9e8a9518c35af0254551b98f5caae39b69d7d372b80137",
+    "patterns": 130,
+    "heuristics": 26,
+    "source_revision": "unavailable",
+    "provenance": "editable",
+    "capabilities": [
+     "area_survey"
+    ]
+   },
+   "response_bytes": 273
+  },
+  {
+   "tool": "survey_areas",
+   "arguments": {
+    "objective": "Choose where to explore first in a synthetic shop admin",
+    "areas": [
+     {
+      "id": "orders",
+      "name": "Order cancellation and refunds",
+      "facts": [
+       "Orders can be cancelled after payment"
+      ]
+     },
+     {
+      "id": "settings",
+      "name": "Notification settings",
+      "facts": [
+       "Settings page has Save and Cancel"
+      ]
+     }
+    ]
+   },
+   "is_error": false,
+   "response": {
+    "options": [
+     {
+      "area": "orders",
+      "name": "Order cancellation and refunds",
+      "flow": "Basic record checks in Order cancellation and refunds",
+      "state": "gap",
+      "why": "Not covered yet",
+      "consequence": "A failed save or read-back would undermine later flows.",
+      "basis": [
+       "seen: Orders can be cancelled after payment"
+      ],
+      "hypothesis": "Order cancellation and refunds: saved values read back unchanged.",
+      "expected": "Unknown: no stated rule. Ask or find it before judging.",
+      "first_look": "Read back a saved record only where it gates another flow.",
+      "would_change": "Worth it only if it gates another flow or reproduces a failure.",
+      "needs": "No authorized operation is known for this area.",
+      "in_plan": null,
+      "prior": false,
+      "signals": "S=0.40 G=1.00 R=0.30 O=0.30 E=0.00 N=1.00; effort=medium; value=51.3"
+     }
+    ],
+    "deferred": [
+     {
+      "area": "settings",
+      "why": "Not authorized: No authorized operation is known for this area.",
+      "revisit": "With the operator's explicit authorization."
+     }
+    ],
+    "question": "For Order cancellation and refunds: which states, calculated values or other views of the same data exist, and is there a documented rule?",
+    "notes": [],
+    "grants": "Advisory ranking: any authorized area, deferred ones included, may be chosen. Nothing was saved and no permission was granted; start_exploration's plan is the only authorization."
+   },
+   "response_bytes": 1287
+  }
+ ]
+}

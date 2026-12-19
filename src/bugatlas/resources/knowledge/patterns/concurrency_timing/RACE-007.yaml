@@ -1,7 +1,7 @@
 id: RACE-007
 name: Older Autosave Overwrites Newer Draft
 schema_version: '1.0'
-knowledge_version: 1.0.0
+knowledge_version: 1.1.0
 status: active
 review_status: needs_human_review
 category: concurrency_timing
@@ -34,8 +34,11 @@ signals:
 hypotheses:
 - An older completion overwrites a newer draft payload.
 exploration:
-- Delay the first fixture autosave and complete the second containing a new marker.
-- Release the first and use the documented recovery flow.
+- Where autosave is observable, change one field and, while its save is still pending, change a
+  second field. After the saves settle, reopen the record and reread both values.
+- Only where the environment lets you hold a save (a test fixture or slow network setting), hold
+  the first, let the second finish, release the first and use the documented recovery flow.
+- If a pending save cannot be reached, record the check as not exercised rather than passed.
 oracles:
 - basis: state_invariant
   check: Recovery selects the newest eligible revision under the draft policy.

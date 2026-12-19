@@ -1,7 +1,7 @@
 id: HEUR-007
 name: Explore boundaries
 schema_version: '1.0'
-knowledge_version: 1.1.0
+knowledge_version: 1.2.0
 status: active
 review_status: needs_human_review
 description: Sample just below, at and just above a limit in the application's units.
@@ -26,10 +26,12 @@ operations:
 - import
 examples:
 - Use 9, 10 and 11 items around a documented limit of 10.
-- For a documented request-size limit, use bounded synthetic payloads just below, at, and above the limit,
-  then check for effects before any retry.
+- For a documented request-size limit, use bounded synthetic payloads just below, at, and
+  above the limit, then check for effects before any retry.
 limitations:
 - Safety and fixture budgets can make some boundaries inappropriate to exercise.
 - Do not infer a universal size limit or retry policy where the contract is silent.
+- A limit already observed in this session can be tested directly without waiting for a catalog
+  suggestion.
 references:
 - istqb

@@ -1,0 +1,66 @@
+id: DATA-017
+name: Cached View Omits an Argument That Changes the Result
+schema_version: '1.0'
+knowledge_version: 1.0.0
+status: active
+review_status: needs_human_review
+category: data_integrity
+secondary_categories:
+- search_filtering
+description: A repeated view returns an earlier result after an argument that should change
+  the result has changed.
+failure_mechanism: The cache key omits a parameter that participates in the documented result.
+impact: Users can act on a stale list, total or detail after a meaningful argument change.
+risk:
+  default: high
+  rationale: A stale cached result can hide a completed change or show the wrong population.
+applicability:
+  applies_when:
+  - The same view can be requested with two arguments that the product says change the result.
+  does_not_apply_when:
+  - The product documents a freshness interval that has not yet elapsed.
+  components:
+  - dashboard
+  - data_table
+  operations:
+  - read
+  - refresh
+  conditions:
+  - stale_state
+  - dependent_values
+  domains:
+  - generic_web
+signals:
+- The second request repeats the first result even though the changed argument should alter
+  it.
+hypotheses:
+- The cache key ignores one result-changing argument.
+exploration:
+- Request the same view with two arguments that should change the result, in both orders.
+- Compare each response with an uncached or freshly reopened read.
+oracles:
+- basis: equivalent_operation
+  check: Each argument combination returns the result documented for that combination after
+    the freshness point.
+  uncertainty: A declared cache interval can delay the new result.
+expected_behavior: Changing a result-bearing argument changes the view, subject to any declared
+  freshness interval.
+evidence:
+- Both argument values
+- Request order
+- Returned markers
+false_positives:
+- A documented cache TTL can keep the earlier result for a bounded time.
+safety:
+- Use only authorized test environments and synthetic records. Retain sanitized evidence.
+related_patterns:
+- DATA-004
+- DATA-010
+related_heuristics:
+- HEUR-005
+- HEUR-013
+tags:
+- cached_view_omits_an_argument_that_changes_the_result
+references:
+- oracles
+- metamorphic

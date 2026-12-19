@@ -1,7 +1,7 @@
 id: RULE-008
 name: Quantity Conversion Applies Wrong Direction
 schema_version: '1.0'
-knowledge_version: 1.0.0
+knowledge_version: 1.1.0
 status: active
 review_status: needs_human_review
 category: business_logic
@@ -15,7 +15,7 @@ risk:
   rationale: The scenario can silently compromise a durable result or block an important task.
 applicability:
   applies_when:
-  - An item has a documented exact factor between supported units.
+  - An item has a documented exact factor between supported units or currencies.
   does_not_apply_when:
   - One unit denotes an estimate with variable conversion.
   components:
@@ -28,6 +28,7 @@ applicability:
   - equivalent_paths
   - dependent_values
   domains:
+  - generic_web
   - inventory
 signals:
 - One pack and its documented component count yield different fixture totals.

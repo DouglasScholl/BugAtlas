@@ -7,6 +7,13 @@ from typing import Literal
 
 from pydantic import BaseModel, Field
 
+from .applicability import (
+    domain_blocks,
+    insufficient_query,
+    locale_blocks,
+    presumption_blocks,
+    unresolved_domains,
+)
 from .context import (
     DIMENSIONS,
     CapabilityEvidence,
@@ -44,7 +51,6 @@ WEIGHTS = {
     "domains": 5,
     "risk": 5,
 }
-UNIVERSAL_DOMAINS = {"generic_web"}
 
 
 class EntryNotFoundError(LookupError):
@@ -107,6 +113,10 @@ class Retrieval:
         self.patterns = {entry.id: entry for entry in self.catalog.patterns}
         self.heuristics = {entry.id: entry for entry in self.catalog.heuristics}
         self.entries: dict[str, Entry] = {**self.patterns, **self.heuristics}
+        # Tags have no taxonomy list; a tag is usable when some entry declares it.
+        self.known_tags = frozenset(
+            tag for entry in self.entries.values() for tag in getattr(entry, "tags", ())
+        )
         self.weights = dict(WEIGHTS if weights is None else weights)
         if self.weights.keys() != WEIGHTS.keys() or any(
             weight <= 0 for weight in self.weights.values()
@@ -212,6 +222,21 @@ class Retrieval:
     def _search(self, query: Query, kind: Kind) -> Results:
         self.validate_index()
         wanted, excluded, diagnostics = normalize(query, self.catalog.taxonomy)
+        unknown_domains = unresolved_domains(query, self.catalog.taxonomy)
+        if unknown_domains:
+            diagnostics = (
+                *diagnostics,
+                "domains: unrecognized values stay constraints: "
+                + ", ".join(unknown_domains),
+            )
+        if insufficient_query(query, wanted, self.known_tags):
+            return Results(
+                results=[],
+                diagnostics=(
+                    *diagnostics,
+                    "Insufficient context for a recommendation.",
+                ),
+            )
         lexical_terms = tokens(
             " ".join(
                 (
@@ -410,12 +435,15 @@ class Retrieval:
             and not matched.get(dimension)
             for dimension in ("components", "operations")
         )
-        if (
-            wanted.get("domains")
-            and available.get("domains")
-            and not set(wanted["domains"]).intersection(available["domains"])
-            and not set(available["domains"]).intersection(UNIVERSAL_DOMAINS)
-        ):
+        if domain_blocks(
+            query,
+            entry,
+            wanted.get("domains", ()),
+            available.get("domains", ()),
+            self.catalog.taxonomy,
+        ) or locale_blocks(query, entry):
+            incompatible = True
+        if presumption_blocks(query, entry, wanted.get("operations", ())):
             incompatible = True
         status: Applicability = "insufficient_context"
         if positives or lexical is not None:
@@ -458,6 +486,12 @@ class Retrieval:
             adjusted += 1
         if entry.id in {item.strip().upper() for item in query.investigated}:
             adjusted -= 8
+        if (
+            isinstance(entry, DefectPattern)
+            and "lower_priority" in entry.tags
+            and "lower_priority" not in query.tags
+        ):
+            adjusted -= 12
         contributions["adjustments"] = min(100, max(0, adjusted)) - raw
         return status, contributions
 

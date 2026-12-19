@@ -1,0 +1,67 @@
+id: SEARCH-009
+name: Persistent Filter Leaks Into Another Context
+schema_version: '1.0'
+knowledge_version: 1.0.0
+status: active
+review_status: needs_human_review
+category: search_filtering
+secondary_categories:
+- permissions_roles
+description: A saved or sticky filter continues to constrain a later view that should start
+  from a different context.
+failure_mechanism: Filter state is stored on a shared key rather than on the user, workspace
+  or view that set it.
+impact: A later view can hide eligible records or show the wrong population.
+risk:
+  default: medium
+  rationale: A leaked filter can make records appear missing.
+applicability:
+  applies_when:
+  - A filter can persist, and a second authorized user, workspace or fresh view of the same
+    list is available.
+  does_not_apply_when:
+  - The product documents that the filter is shared across those contexts.
+  components:
+  - search_field
+  - data_table
+  operations:
+  - filter
+  - read
+  conditions:
+  - stale_state
+  - multiple_sessions
+  domains:
+  - generic_web
+signals:
+- The second context opens with the first context's filter already applied.
+hypotheses:
+- The persisted predicate is keyed without the current user or workspace.
+exploration:
+- Apply a persistent filter in one authorized context, then open the same list in a second
+  authorized context.
+- Compare the visible predicate and the eligible rows.
+oracles:
+- basis: documented_contract
+  check: The second context uses its own documented default or saved filter, not the first
+    context's predicate.
+  uncertainty: A documented shared view can intentionally reuse one filter.
+expected_behavior: Persistent filters stay inside the context that owns them.
+evidence:
+- First context filter
+- Second context identity
+- Visible predicate and rows
+false_positives:
+- A shared saved view can correctly reuse one filter.
+safety:
+- Use only authorized test environments and synthetic records. Retain sanitized evidence.
+related_patterns:
+- SEARCH-001
+- SEARCH-002
+related_heuristics:
+- HEUR-023
+- HEUR-005
+tags:
+- persistent_filter_leaks_into_another_context
+references:
+- oracles
+- sbtm

@@ -1,7 +1,7 @@
 id: INPUT-002
 name: Stale Choice After Parent Change
 schema_version: '1.0'
-knowledge_version: 1.0.0
+knowledge_version: 1.1.0
 status: active
 review_status: needs_human_review
 category: input_validation
@@ -28,6 +28,7 @@ applicability:
   - dependent_values
   - stale_state
   domains:
+  - generic_web
   - inventory
 signals:
 - The form displays a choice absent from the new option list.
@@ -35,7 +36,10 @@ hypotheses:
 - A stale child ID is accepted because parent and child are validated separately.
 exploration:
 - Select an available child under parent A.
-- Switch to parent B where the child is unavailable, then inspect and submit the disposable draft.
+- Switch to parent B where the child is unavailable, then inspect and submit the disposable
+  draft.
+- After changing the parent, submit and reopen the record to confirm the incompatible child
+  was not persisted.
 oracles:
 - basis: documented_contract
   check: Check admissible parent and child pairs against the fixture definition.

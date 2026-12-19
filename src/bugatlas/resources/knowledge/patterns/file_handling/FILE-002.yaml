@@ -1,7 +1,7 @@
 id: FILE-002
 name: Header Reordering Changes Field Mapping
 schema_version: '1.0'
-knowledge_version: 1.0.0
+knowledge_version: 1.1.0
 status: active
 review_status: needs_human_review
 category: file_handling
@@ -58,5 +58,6 @@ related_heuristics:
 - HEUR-018
 tags:
 - header_reordering_changes_field_mapping
+- lower_priority
 references:
 - metamorphic

@@ -1,22 +1,22 @@
 id: RULE-005
 name: Aggregation Uses Wrong Effective Population
 schema_version: '1.0'
-knowledge_version: 1.0.0
+knowledge_version: 1.1.0
 status: active
 review_status: needs_human_review
 category: business_logic
 secondary_categories:
 - data_integrity
 description: A calculation includes rows excluded by the metric definition.
-failure_mechanism: The metric groups by convenient display status rather than its specified numerator
-  or denominator criteria.
+failure_mechanism: The metric groups by convenient display status rather than its specified
+  numerator or denominator criteria.
 impact: A reported KPI can overstate or understate actual performance.
 risk:
   default: high
   rationale: The scenario can silently compromise a durable result or block an important task.
 applicability:
   applies_when:
-  - A metric has documented inclusion rules for a fixed period.
+  - A metric has documented inclusion rules for a fixed period or population.
   does_not_apply_when:
   - The report explicitly estimates from a sample or uses an undisclosed source.
   components:
@@ -29,14 +29,16 @@ applicability:
   - dependent_values
   - historical_data
   domains:
-  - erp
+  - generic_web
 signals:
 - A nonqualifying test row changes the reported KPI.
 hypotheses:
 - The aggregate reads all visible records rather than just eligible records.
 exploration:
 - Create eligible and deliberately excluded fixture rows with distinct contributions.
-- Compare the published metric with an independent calculation before and after adding the excluded row.
+- Compare the published metric with an independent calculation before and after adding the
+  excluded row.
+- If cancelled or reopened rows exist, recompute the metric with the declared inclusion rule.
 oracles:
 - basis: independent_calculation
   check: Reconstruct the metric using the stated eligibility, units and denominator.

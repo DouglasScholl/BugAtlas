@@ -9,6 +9,12 @@ from typing import Literal, Protocol
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from .applicability import (
+    domain_blocks,
+    locale_blocks,
+    presumption_blocks,
+    taxonomy_domains,
+)
 from .catalog_discovery import discovery_recipe
 from .context import (
     ALIASES,
@@ -1462,10 +1468,16 @@ def _catalog_direct_candidates(
         ):
             diagnostics.add("authorization_exclusions")
             continue
-        if set(facets.get("domains", ())) and not (
-            set(app.domains).intersection(facets.get("domains", ()))
-            or not app.domains
-            or "generic_web" in app.domains
+        if (
+            domain_blocks(
+                query.context,
+                pattern,
+                facets.get("domains", ()),
+                app.domains,
+                taxonomy,
+            )
+            or locale_blocks(query.context, pattern)
+            or presumption_blocks(query.context, pattern, operations)
         ):
             diagnostics.add("incompatible_capabilities")
             continue
@@ -2309,6 +2321,32 @@ def generate_session_hypotheses(
         "excluded": "out_of_scope",
     }
     matches = session_domains(planner, snapshot)
+    carried = tuple(
+        dict.fromkeys(
+            (
+                *query.context.domains,
+                *taxonomy_domains(
+                    match.domain.id
+                    for match in matches
+                    if match.origin == "declared"
+                    or (
+                        match.origin == "inferred"
+                        and match.confidence in {"strong", "moderate"}
+                    )
+                ),
+            )
+        )
+    )
+    if carried != query.context.domains:
+        query = query.model_copy(
+            update={"context": query.context.model_copy(update={"domains": carried})}
+        )
+    if carried != scoped_query.context.domains:
+        scoped_query = scoped_query.model_copy(
+            update={
+                "context": scoped_query.context.model_copy(update={"domains": carried})
+            }
+        )
     plans: list[HypothesisPlan] = []
     evidence_by_target: list[CapabilityEvidence] = []
     for target in permitted_targets:

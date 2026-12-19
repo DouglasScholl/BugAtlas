@@ -29,6 +29,7 @@ applicability:
   - conflicting_changes
   domains:
   - crm
+  - generic_web
 signals:
 - A saved marker disappears after a separate editor changes a different field.
 hypotheses:

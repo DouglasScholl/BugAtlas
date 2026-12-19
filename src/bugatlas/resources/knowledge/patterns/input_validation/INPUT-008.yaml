@@ -1,14 +1,15 @@
 id: INPUT-008
 name: Validation Error Survives Correction
 schema_version: '1.0'
-knowledge_version: 1.0.0
+knowledge_version: 1.1.0
 status: active
 review_status: needs_human_review
 category: input_validation
 secondary_categories:
 - ui_accessibility
 description: A corrected field continues to block progression with an obsolete error.
-failure_mechanism: The error cache invalidates for an action other than the documented editing path.
+failure_mechanism: The error cache invalidates for an action other than the documented editing
+  path.
 impact: Users cannot finish valid submissions without restarting the form.
 risk:
   default: medium
@@ -58,6 +59,7 @@ related_heuristics:
 - HEUR-022
 tags:
 - validation_error_survives_correction
+- lower_priority
 references:
 - metamorphic
 - exploratory

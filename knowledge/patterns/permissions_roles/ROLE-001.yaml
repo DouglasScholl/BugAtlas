@@ -1,7 +1,7 @@
 id: ROLE-001
 name: Granted Role Lacks Required Affordance
 schema_version: '1.0'
-knowledge_version: 1.0.0
+knowledge_version: 1.1.0
 status: active
 review_status: needs_human_review
 category: permissions_roles
@@ -18,6 +18,7 @@ applicability:
   - The permission matrix grants the action and defines when grants propagate.
   does_not_apply_when:
   - The privilege is effective only in a new session that has not begun.
+  - No role matrix or assigned synthetic actor is available for the action.
   components:
   - authentication_session
   - navigation
@@ -35,10 +36,12 @@ hypotheses:
 - The authorized workflow uses the wrong presentation permission.
 exploration:
 - Apply a test role grant.
-- Start a fresh legitimate session after the stated propagation point and inspect the assigned view.
+- Start a fresh legitimate session after the stated propagation point and inspect the assigned
+  view.
 oracles:
 - basis: documented_contract
-  check: Compare the normal affordance with the role, context and grant timing in the permission matrix.
+  check: Compare the normal affordance with the role, context and grant timing in the permission
+    matrix.
   uncertainty: Confirm prerequisites such as membership and item state independently.
 expected_behavior: The actor can find the permitted action when the grant is effective.
 evidence:
