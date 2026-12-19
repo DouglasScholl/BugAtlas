@@ -497,8 +497,9 @@ def stems(
 
 
 # Clause analysis for capability evidence.
+_SENTENCE_BREAK = re.compile(r"[.;:!?]")
 _CLAUSE_BREAK = re.compile(
-    r"[.;:!?]|,|\b(?:but|however|although|though|yet|whereas|while|mas|porem|"
+    r",|\b(?:but|however|although|though|yet|whereas|while|mas|porem|"
     r"contudo|entretanto|todavia|embora|enquanto)\b"
 )
 _CONTRACTED = re.compile(
@@ -571,9 +572,28 @@ _DOUBTS = frozenset(
 )
 
 
+_LIST_JOINERS = frozenset(["or", "and", "nor", "ou", "e", "nem"])
+
+
 def clauses(text: str) -> list[str]:
-    """Accent-folded clauses split at punctuation and contrastive conjunctions."""
-    return [part.strip() for part in _CLAUSE_BREAK.split(fold(text)) if part.strip()]
+    """Accent-folded clauses split at punctuation and contrastive conjunctions.
+
+    A short comma-separated list that continues a denial stays in it: "no
+    prices, orders or payment fields" denies the payment fields too.
+    """
+    found: list[str] = []
+    for sentence in _SENTENCE_BREAK.split(fold(text)):
+        denied = False
+        for part in (item.strip() for item in _CLAUSE_BREAK.split(sentence)):
+            if not part:
+                continue
+            tokens = re.findall(r"[a-z0-9]+", part)
+            if denied and len(tokens) <= 8 and set(tokens) & _LIST_JOINERS:
+                found[-1] = f"{found[-1]} {part}"
+                continue
+            found.append(part)
+            denied = not clause_affirms(part)
+    return found
 
 
 def clause_affirms(clause: str) -> bool:
@@ -621,7 +641,7 @@ _PORTUGUESE_MARKERS = frozenset(
 def affirmed_stems(text: str) -> frozenset[str]:
     """Stems that appear in at least one affirmative clause of ``text``."""
     found: set[str] = set()
-    for clause in clauses(text):
+    for clause in clauses(unnamed(text)):
         if clause_affirms(clause):
             found |= stems(clause)
     return frozenset(found)
@@ -639,5 +659,177 @@ def names_capability(capability: str, text: str) -> bool:
     if not wanted:
         return False
     return any(
-        clause_affirms(clause) and wanted <= stems(clause) for clause in clauses(text)
+        clause_affirms(clause) and wanted <= stems(clause)
+        for clause in clauses(unnamed(text))
     )
+
+
+# Names of records are labels, not evidence of what the product does: a
+# template "named Refund request" says nothing about refunds. A name is a span
+# after a naming word, or a quoted span next to a record noun. A quoted span
+# next to a control word ("the 'Refund' button") names an action and is kept,
+# and other quoted text (messages, labels) is never removed.
+_NAMING = (
+    r"named|called|titled|entitled|chamad[oa]s?|nomead[oa]s?|denominad[oa]s?|"
+    r"intitulad[oa]s?|(?:com|de) (?:o )?(?:nome|titulo|título)"
+)
+_RECORD_NOUNS = (
+    r"templates?|records?|items?|entry|entries|documents?|files?|rows?|tickets?|"
+    r"articles?|folders?|pages?|categor(?:y|ies)|modelos?|registros?|itens|"
+    r"documentos?|arquivos?|linhas?|chamados?|artigos?|pastas?|paginas?|páginas?|"
+    r"categorias?"
+)
+_CONTROLS = (
+    r"buttons?|actions?|links?|menus?|options?|tabs?|commands?|toggles?|icons?|"
+    r"botao|botão|botoes|botões|acao|ação|acoes|ações|opcao|opção|opcoes|opções|"
+    r"abas?|comandos?|icones?|ícones?"
+)
+_QUOTED = r"(?:'[^'\n]{1,80}'|\"[^\"\n]{1,80}\"|\u201c[^\u201d\n]{1,80}\u201d|\u2018[^\u2019\n]{1,80}\u2019|\u00ab[^\u00bb\n]{1,80}\u00bb)"
+_NAME_STOPS = frozenset(
+    [
+        "with",
+        "that",
+        "which",
+        "and",
+        "but",
+        "has",
+        "have",
+        "is",
+        "was",
+        "are",
+        "in",
+        "on",
+        "for",
+        "to",
+        "only",
+        "can",
+        "shows",
+        "allows",
+        "lets",
+        "contains",
+        "sends",
+        "com",
+        "que",
+        "e",
+        "mas",
+        "tem",
+        "possui",
+        "foi",
+        "sao",
+        "no",
+        "na",
+        "para",
+        "apenas",
+        "so",
+        "pode",
+        "permite",
+        "mostra",
+        "exibe",
+        "contem",
+        "envia",
+    ]
+)
+_QUOTE_SPAN = re.compile(_QUOTED)
+# Quoted text shown by the product (a message, an error) is evidence, not a name.
+_SHOWN = (
+    r"messages?|errors?|warnings?|labels?|toasts?|banners?|texts?|mensage(?:m|ns)|"
+    r"erros?|avisos?|alertas?|textos?|rotulos?|rótulos?"
+)
+_DETERMINERS = frozenset(
+    [
+        "the",
+        "a",
+        "an",
+        "this",
+        "that",
+        "each",
+        "every",
+        "o",
+        "a",
+        "os",
+        "as",
+        "um",
+        "uma",
+        "do",
+        "da",
+        "dos",
+        "das",
+        "no",
+        "na",
+        "nos",
+        "nas",
+        "esse",
+        "essa",
+        "este",
+        "esta",
+    ]
+)
+_WORD = re.compile(r"[^\W_]+(?:[-'][^\W_]+)*")
+_NAMING_END = re.compile(rf"\b(?:{_NAMING})\s*$", re.IGNORECASE)
+_NAMING_START = re.compile(
+    rf"\b(?:{_NAMING})\s+(?=[^\s'\"\u201c\u2018\u00ab])", re.IGNORECASE
+)
+
+
+def _is(pattern: str, word: str | None) -> bool:
+    return word is not None and re.fullmatch(pattern, word, re.IGNORECASE) is not None
+
+
+def _beside_control(text: str, start: int, end: int) -> bool:
+    """A control word right before (or before the naming word) or right after."""
+    before = _WORD.findall(text[:start])[-2:]
+    after = _WORD.findall(text[end:])[:1]
+    if after and _is(_CONTROLS, after[0]):
+        return True
+    if before and _is(_CONTROLS, before[-1]):
+        return True
+    naming = _NAMING_END.search(text[:start])
+    if naming:
+        prior = _WORD.findall(text[: naming.start()])[-1:]
+        return bool(prior) and _is(_CONTROLS, prior[0])
+    return False
+
+
+def unnamed(text: str) -> str:
+    """``text`` without the names it gives to records (kept for controls).
+
+    A quoted span is a name after a naming word ("named", "chamado"), next
+    to a record noun ("template", "registro"), or between an article and the
+    noun it names ("the 'X' response"), unless a control word ("button",
+    "botão") sits beside it; quoted text the product shows ("the 'X'
+    message") is kept. An unquoted name after a naming word
+    runs to the next connective, verb listed in ``_NAME_STOPS`` or
+    punctuation, at most four words. Other quoted text is kept.
+    """
+    spans: list[tuple[int, int]] = []
+    for match in _QUOTE_SPAN.finditer(text):
+        if _beside_control(text, match.start(), match.end()):
+            continue
+        before = _WORD.findall(text[: match.start()])[-1:]
+        after = _WORD.findall(text[match.end() :])[:1]
+        attributive = (
+            bool(before)
+            and before[0].casefold() in _DETERMINERS
+            and bool(after)
+            and not _is(_SHOWN, after[0])
+        )
+        if (
+            _NAMING_END.search(text[: match.start()])
+            or attributive
+            or (before and _is(_RECORD_NOUNS, before[0]))
+            or (after and _is(_RECORD_NOUNS, after[0]))
+        ):
+            spans.append((match.start(), match.end()))
+    for match in _NAMING_START.finditer(text):
+        last = match.end()
+        for taken, word in enumerate(re.finditer(r"[^\s.,;:!?()]+", text[last:])):
+            if taken == 4 or word.group(0).casefold() in _NAME_STOPS:
+                break
+            if text[last : match.end() + word.start()].strip():
+                break
+            last = match.end() + word.end()
+        if last > match.end() and not _beside_control(text, match.end(), last):
+            spans.append((match.end(), last))
+    for start, end in sorted(spans, reverse=True):
+        text = text[:start] + " " + text[end:]
+    return text
