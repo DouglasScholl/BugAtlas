@@ -10,7 +10,7 @@ from __future__ import annotations
 
 from collections.abc import Iterable
 
-from .context import Query, slug, tokens
+from .context import ALIASES, DIMENSIONS, Facets, Query, slug, tokens
 from .knowledge.models import DefectPattern, Heuristic, Taxonomy
 
 UNIVERSAL_DOMAINS = frozenset({"generic_web"})
@@ -168,12 +168,19 @@ Entry = DefectPattern | Heuristic
 
 
 def unresolved_domains(query: Query, taxonomy: Taxonomy) -> tuple[str, ...]:
-    """Return declared domain words that the retrieval taxonomy does not know."""
+    """Return declared domain words that the retrieval taxonomy does not know.
+
+    Supported aliases resolve exactly as :func:`bugatlas.context.normalize`
+    resolves them, so ``online_store`` is not reported as unknown when it is
+    searched as ``ecommerce``.
+    """
     allowed = taxonomy.domains
+    aliases = ALIASES.get("domains", {})
     unknown: list[str] = []
     for raw in query.domains:
         value = slug(raw)
-        if value and value not in allowed and value not in unknown:
+        canonical = aliases.get(value, value)
+        if value and canonical not in allowed and value not in unknown:
             unknown.append(value)
     return tuple(unknown)
 
@@ -269,15 +276,34 @@ def domain_blocks(
     return False
 
 
-def insufficient_query(query: Query, taxonomy: Taxonomy) -> bool:
-    """True when the query has no usable facet and no distinctive wording."""
-    if query.components or query.operations or query.conditions or query.categories:
+def insufficient_query(
+    query: Query, facets: Facets, known_tags: Iterable[str] | None = None
+) -> bool:
+    """True when the query has no usable facet and no distinctive wording.
+
+    ``facets`` are the normalized positive facets returned by
+    :func:`bugatlas.context.normalize`: every retrieval dimension, tags
+    included, after aliases are applied and unsupported values are dropped.
+    A dropped component, operation, condition, category or tag still counts
+    through its own words, judged by the same distinctiveness rule as free
+    text. Dropped domain words do not: an unknown business name does not
+    identify a failure mechanism. The taxonomy does not list tags, so when
+    ``known_tags`` is given only tags declared by some catalog entry count as
+    a facet; other tag words count through their own words.
+    """
+    usable = dict(facets)
+    if known_tags is not None:
+        known = frozenset(known_tags)
+        usable["tags"] = tuple(tag for tag in facets.get("tags", ()) if tag in known)
+    if any(usable.get(dimension) for dimension in DIMENSIONS):
         return False
-    if query.domains and not unresolved_domains(query, taxonomy):
-        return False
-    if unresolved_domains(query, taxonomy) and distinctive_tokens(query_text(query)):
-        return False
-    return not distinctive_tokens(query_text(query))
+    dropped = " ".join(
+        raw
+        for dimension in DIMENSIONS
+        if dimension != "domains"
+        for raw in getattr(query, dimension)
+    )
+    return not distinctive_tokens(f"{query_text(query)} {dropped}")
 
 
 def taxonomy_domains(domain_ids: Iterable[str]) -> tuple[str, ...]:

@@ -112,6 +112,10 @@ class Retrieval:
         self.patterns = {entry.id: entry for entry in self.catalog.patterns}
         self.heuristics = {entry.id: entry for entry in self.catalog.heuristics}
         self.entries: dict[str, Entry] = {**self.patterns, **self.heuristics}
+        # Tags have no taxonomy list; a tag is usable when some entry declares it.
+        self.known_tags = frozenset(
+            tag for entry in self.entries.values() for tag in getattr(entry, "tags", ())
+        )
         self.weights = dict(WEIGHTS if weights is None else weights)
         if self.weights.keys() != WEIGHTS.keys() or any(
             weight <= 0 for weight in self.weights.values()
@@ -224,7 +228,7 @@ class Retrieval:
                 "domains: unrecognized values stay constraints: "
                 + ", ".join(unknown_domains),
             )
-        if insufficient_query(query, self.catalog.taxonomy):
+        if insufficient_query(query, wanted, self.known_tags):
             return Results(
                 results=[],
                 diagnostics=(
