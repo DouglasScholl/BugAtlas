@@ -75,25 +75,60 @@ EVIDENCE_ONLY = (
 )
 
 
-def retrieval_recipe(
-    pattern: DefectPattern, observations: tuple[Observation, ...], target: str | None
-) -> tuple[DirectExploration, Observation] | None:
-    """Anchor a strongly retrieved pattern to one observed reading it covers.
+def evidence_steps(pattern: DefectPattern) -> list[str]:
+    """Evidence-only steps that still say what to look for.
 
-    The caller decides which patterns are strong enough; this only finds the
-    pair. The action scope is the reading's own component and operation, and
-    the procedure is evidence-only, never the pattern's authored exploration.
+    The pattern's expected behavior is quoted as the comparison basis; it is a
+    description of the product, never an instruction, and the steps act only
+    on the cited readings.
     """
+    expected = " ".join(pattern.expected_behavior.split())
+    if len(expected) > 150:
+        expected = expected[:149].rstrip() + "…"
+    return [
+        EVIDENCE_ONLY[0],
+        f"Compare the cited reading with the documented expectation: {expected}",
+        EVIDENCE_ONLY[1],
+    ]
+
+
+def retrieval_recipe(
+    pattern: DefectPattern,
+    observations: tuple[Observation, ...],
+    target: str | None,
+    support: dict[str, frozenset[str]] | None = None,
+) -> tuple[DirectExploration, Observation] | None:
+    """Anchor a strongly retrieved pattern to the observed reading that supports it.
+
+    The caller decides which patterns are strong enough and, in ``support``,
+    which readings share the pattern's distinctive words. Among the readings of
+    a surface the pattern covers, the one with the most support wins (newest
+    first on ties), so a recent unrelated reading never becomes the anchor.
+    Without any supporting reading on this target there is no anchor. The
+    action scope is the anchor's own component and operation, and the
+    procedure is evidence-only, never the pattern's authored exploration.
+    """
+    support = support or {}
+    if not support:
+        return None
+    best: Observation | None = None
     for record in _anchors(pattern, observations, target):
         item = record.observation
         if not item.component or not item.operation:
             continue
-        return DirectExploration(
-            component=item.component,
-            operations=[item.operation],
-            procedure=list(EVIDENCE_ONLY),
-        ), record
-    return None
+        if best is None or len(support.get(record.id, ())) > len(
+            support.get(best.id, ())
+        ):
+            best = record
+    if best is None:
+        return None
+    item = best.observation
+    assert item.component and item.operation
+    return DirectExploration(
+        component=item.component,
+        operations=[item.operation],
+        procedure=evidence_steps(pattern),
+    ), best
 
 
 def discovery_recipe(
@@ -109,6 +144,6 @@ def discovery_recipe(
         return DirectExploration(
             component=item.component,
             operations=[item.operation],
-            procedure=list(EVIDENCE_ONLY),
+            procedure=evidence_steps(pattern),
         ), record
     return None

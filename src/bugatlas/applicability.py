@@ -269,7 +269,21 @@ def locale_blocks(query: Query, entry: Entry) -> bool:
         return False
     if "locale_variation" in query.conditions:
         return False
-    return not (distinctive_tokens(query_text(query)) & LOCALE_QUERY_CUES)
+    return not locale_cue(query_text(query))
+
+
+def locale_cue(text: str) -> bool:
+    """Whether any word of ``text`` names a locale, language or translation.
+
+    Every word counts (not only the first distinctive tokens), accents are
+    folded, and Portuguese words are read through their catalog concepts, so
+    "versões em português e inglês" is a locale fact like "translations".
+    """
+    from . import reading_terms  # local import: reading_terms imports this module
+
+    found = set(reading_terms.words(text))
+    found.update(reading_terms.expand(text).split())
+    return bool(found & LOCALE_QUERY_CUES)
 
 
 # Capabilities that some specialized entries presume. Without evidence that
@@ -357,9 +371,18 @@ def capability_supported(
         for item in query.capability_evidence
     ):
         return True
-    stems = PRESUMED_CAPABILITY_STEMS.get(capability, ())
+    from . import reading_terms  # local import: reading_terms imports this module
+
+    # Every word of the query and its readings, accent-folded: the first 32
+    # tokens alone would drop the readings after a long objective.
+    stems = tuple(
+        reading_terms.fold(stem)
+        for stem in PRESUMED_CAPABILITY_STEMS.get(capability, ())
+    )
     return any(
-        token.startswith(stem) for token in tokens(query_text(query)) for stem in stems
+        token.startswith(stem)
+        for token in set(reading_terms.words(query_text(query)))
+        for stem in stems
     )
 
 
