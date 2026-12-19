@@ -1,0 +1,289 @@
+"""Routine-3 offers catalog patterns the session's own readings point to.
+
+Before this change a catalog pattern reached the routine-3 offer only through a
+reviewed recipe or a reading that quoted its mechanism, so the first offer was
+almost always domain knowledge or nothing. Synthetic contexts only.
+"""
+
+from __future__ import annotations
+
+import asyncio
+import json
+from pathlib import Path
+from typing import Any
+
+import pytest
+from mcp.shared.memory import create_connected_server_and_client_session
+
+from bugatlas.context import CapabilityEvidence
+from bugatlas.hypothesis_planner import (
+    RETRIEVAL_ANCHOR_MIN_SHARED,
+    strong_matches,
+    text_capabilities,
+)
+from bugatlas.mcp_server import ServerConfig, create_server
+from bugatlas.retrieval import Match, Results
+from bugatlas.sessions.observations import Observation
+
+ROOT = Path(__file__).resolve().parents[2]
+
+
+def flow(
+    tmp_path: Path, start: dict[str, Any], facts: list[dict[str, Any]], limit: int = 1
+) -> list[dict[str, Any]]:
+    async def run() -> list[dict[str, Any]]:
+        app = create_server(
+            ServerConfig(
+                root=ROOT / "knowledge",
+                index=tmp_path / "index.db",
+                session_store=tmp_path / "session.db",
+                offer_store=tmp_path / "offers.db",
+                telemetry_store=tmp_path / "telemetry.db",
+                tool_profile="routine-3",
+            )
+        )
+        async with create_connected_server_and_client_session(app) as client:
+            opened = await client.call_tool(
+                "start_exploration", {"environment": "Synthetic lab", **start}
+            )
+            assert not opened.isError, opened.content
+            sid = opened.structuredContent["session_id"]
+            body = await client.call_tool(
+                "explore_next",
+                {"session_id": sid, "limit": limit, "observations": facts},
+            )
+            assert not body.isError, body.content
+            return list(body.structuredContent.get("candidates", []))
+
+    return asyncio.run(run())
+
+
+SYMPTOM = (
+    {
+        "objective": "Check editable line items",
+        "plan": [
+            {
+                "target": "Quotes",
+                "component": "form",
+                "operations": ["update", "delete", "read"],
+            }
+        ],
+    },
+    [
+        {
+            "text": "After removing a middle row the remaining values shifted to the wrong line items",
+            "target": "Quotes",
+            "component": "form",
+            "operation": "delete",
+            "entity": "quote-1",
+        }
+    ],
+)
+
+
+def test_reading_that_describes_a_mechanism_reaches_the_first_offer(tmp_path):
+    offers = flow(tmp_path, *SYMPTOM)
+    assert len(offers) == 1
+    assert offers[0]["oracle"] == "catalog_pattern"
+    assert "middle row" in offers[0]["title"]
+
+
+def test_commerce_reading_offers_the_reversal_pattern_first(tmp_path):
+    offers = flow(
+        tmp_path,
+        {
+            "objective": "Check order cancellation and refunds",
+            "plan": [
+                {
+                    "target": "Orders",
+                    "component": "workflow",
+                    "operations": ["cancel", "read"],
+                }
+            ],
+            "domains": ["ecommerce"],
+        },
+        [
+            {
+                "text": "Order ORD-1 paid with a 10% discount code; cancel button shown",
+                "target": "Orders",
+                "component": "workflow",
+                "operation": "read",
+                "entity": "ord-1",
+            },
+            {
+                "text": "Refunds are issued at the original paid price",
+                "target": "Orders",
+                "component": "workflow",
+                "source": "requirement",
+                "attribute": "refund_amount",
+            },
+        ],
+    )
+    assert offers and offers[0]["oracle"] == "catalog_pattern"
+    assert "original terms" in offers[0]["title"]
+
+
+@pytest.mark.parametrize(
+    ("start", "facts"),
+    [
+        pytest.param(
+            {
+                "objective": "Explore records",
+                "plan": [
+                    {
+                        "target": "Records",
+                        "component": "data_table",
+                        "operations": ["read"],
+                    }
+                ],
+            },
+            [
+                {
+                    "text": "List loaded",
+                    "target": "Records",
+                    "component": "data_table",
+                    "operation": "read",
+                }
+            ],
+            id="plain-reading",
+        ),
+        pytest.param(
+            {
+                "objective": "Check reopening closed tickets",
+                "plan": [
+                    {
+                        "target": "Tickets",
+                        "component": "workflow",
+                        "operations": ["restore", "read"],
+                    }
+                ],
+                "domains": ["helpdesk"],
+            },
+            [
+                {
+                    "text": "Closed ticket TK-1 shows a Reopen button",
+                    "target": "Tickets",
+                    "component": "workflow",
+                    "operation": "read",
+                    "entity": "tk-1",
+                }
+            ],
+            id="reopen-without-approval",
+        ),
+        pytest.param(
+            {
+                "objective": "Check firewall rule changes",
+                "plan": [
+                    {
+                        "target": "Rules",
+                        "component": "form",
+                        "operations": ["update", "cancel", "read"],
+                    }
+                ],
+                "domains": ["cybersecurity"],
+            },
+            [
+                {
+                    "text": "Pending firewall policy change can be cancelled before apply",
+                    "target": "Rules",
+                    "component": "form",
+                    "operation": "read",
+                    "entity": "fw-1",
+                }
+            ],
+            id="unknown-domain",
+        ),
+    ],
+)
+def test_plain_or_unrelated_readings_get_no_catalog_offer(tmp_path, start, facts):
+    offers = flow(tmp_path, start, facts, limit=5)
+    assert not [item for item in offers if item["oracle"] == "catalog_pattern"]
+
+
+def test_retrieved_offer_is_deterministic_and_within_budget(tmp_path):
+    first = flow(tmp_path / "a", *SYMPTOM, limit=5)
+    second = flow(tmp_path / "b", *SYMPTOM, limit=5)
+    strip = [{k: v for k, v in item.items() if k != "id"} for item in first]
+    assert strip == [{k: v for k, v in item.items() if k != "id"} for item in second]
+    for item in first:
+        assert len(json.dumps(item, separators=(",", ":")).encode()) <= 450
+
+
+def reading(text: str, provenance: str = "observed") -> Observation:
+    return Observation.model_validate(
+        {
+            "id": "OBS-" + "1" * 24,
+            "session_revision": 1,
+            "created_revision": 1,
+            "updated_revision": 1,
+            "fingerprint": "0" * 64,
+            "observation": {
+                "kind": "state",
+                "subject": text,
+                "target": "Users",
+                "component": "search_field",
+                "operation": "filter",
+                "provenance": provenance,
+            },
+        }
+    )
+
+
+def test_text_capabilities_need_every_word_and_no_negation():
+    named = text_capabilities(
+        ("facet_counts",), (reading("Filter shows counts next to each facet"),), "Users"
+    )
+    assert named == (
+        CapabilityEvidence(
+            capability="facet_counts",
+            status="observed",
+            target="Users",
+            confidence=named[0].confidence,
+            provenance="observed",
+        ),
+    )
+    assert not text_capabilities(
+        ("facet_counts",), (reading("The panel has no facet counts"),), "Users"
+    )
+    assert not text_capabilities(
+        ("facet_counts",), (reading("Each facet is listed"),), "Users"
+    )
+    assert not text_capabilities(
+        ("non_persistent_draft",), (reading("Draft is non persistent"),), "Users"
+    )
+    assert not text_capabilities(
+        ("facet_counts",), (reading("counts per facet"),), "Orders"
+    )
+
+
+def test_strong_matches_need_shared_distinctive_words(tmp_path):
+    from bugatlas.retrieval import Retrieval
+
+    retrieval = Retrieval(ROOT / "knowledge", tmp_path / "index.db")
+    pattern = retrieval.get_pattern("DATA-020")
+
+    def match(score: float, applicability: str = "applicable") -> Results:
+        return Results(
+            results=[
+                Match(
+                    id=pattern.id,
+                    name=pattern.name,
+                    category=pattern.category,
+                    description=pattern.description,
+                    score=score,
+                    applicability=applicability,  # type: ignore[arg-type]
+                    rationale="test",
+                )
+            ]
+        )
+
+    said = "After removing a middle row the remaining values shifted"
+    assert RETRIEVAL_ANCHOR_MIN_SHARED == 2
+    assert strong_matches(match(90), said, retrieval.get_pattern, ("form", "delete"))
+    assert not strong_matches(
+        match(90), "Form loaded", retrieval.get_pattern, ("form", "delete")
+    )
+    assert not strong_matches(match(50), said, retrieval.get_pattern, ("form",))
+    assert not strong_matches(
+        match(90, "incompatible"), said, retrieval.get_pattern, ("form",)
+    )

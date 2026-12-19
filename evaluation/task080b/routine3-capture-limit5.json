@@ -90,9 +90,18 @@
        },
        "skipped": []
       },
-      "candidates": [],
+      "candidates": [
+       {
+        "id": "HYP-53dc53062311c77ed73ff4a3",
+        "title": "Check whether reversal uses current rather than original terms. (observed: \"Order ORD-1 paid with a 10%…",
+        "area": "workflow/read",
+        "ready": true,
+        "effort": "medium",
+        "oracle": "catalog_pattern",
+        "check": "Net the original and reversal using the prescribed valuation basis and any documented fee. Baseline observed: \"Order ORD-1 paid with a 10% discount code; cancel…"
+       }
+      ],
       "deferred": {},
-      "stop": "No anchored suggestion. Your own in-scope tests remain valid; observations with target, component and operation may anchor suggestions.",
       "context": {
        "domains": [
         "ecommerce (declared·unconfirmed: order, cart_pricing, fulfillment_returns)",
@@ -115,7 +124,141 @@
        ]
       }
      },
-     "response_bytes": 1014
+     "response_bytes": 1280
+    },
+    {
+     "tool": "explore_next",
+     "arguments": {
+      "session_id": "SES-75a85dd31722815c1f1f7fdb4ada3f23",
+      "detail": "HYP-53dc53062311c77ed73ff4a3"
+     },
+     "is_error": false,
+     "response": {
+      "revision": 3,
+      "replayed": false,
+      "candidates": [],
+      "detail": {
+       "id": "HYP-53dc53062311c77ed73ff4a3",
+       "title": "Check whether reversal uses current rather than original terms. (observed: \"Order ORD-1 paid with a 10% discount co…\")",
+       "area": "workflow/read",
+       "procedure": [
+        "Start from the observed context: \"Order ORD-1 paid with a 10% discount code; cancel button sh…\".",
+        "Create a disposable transaction, modify a test configuration and exercise a full reversal in a sandbox with no external effects.",
+        "Reconcile the relevant component pairs."
+       ],
+       "prerequisites": [
+        "A full reversal or refund promises to negate the original settled components.",
+        "Stop if this exception applies: Cancellation is intentionally priced as a new event with its own terms.",
+        "Stop if this exception applies: The action only discards an unsaved configuration or draft."
+       ],
+       "variations": [],
+       "oracle": "Net the original and reversal using the prescribed valuation basis and any documented fee. Baseline observed: \"Order ORD-1 paid with a 10% discount code; cancel button sh…\"; the expected value is unknown unless a requirement is cited.",
+       "oracle_basis": "catalog_pattern",
+       "expected_evidence": [
+        "Original and reversal entries",
+        "Both policy settings",
+        "Net comparison"
+       ],
+       "authorization_constraints": [
+        "Authorized test environment: Synthetic local lab.",
+        "Fixed user charter: BugAtlas routine-3 structured planning scope.",
+        "Authorized target scope: target_1c168adb00d2: operations=cancel,read; components=workflow.",
+        "The fixed session charter and exclusions govern every action; this plan cannot expand them."
+       ],
+       "uncertainty": "Check settlement currency and separate cancellation fees before concluding.",
+       "cites": [
+        "OBS-cbcd0746f76c2bb40b44be10"
+       ]
+      },
+      "deferred": {}
+     },
+     "response_bytes": 1715
+    },
+    {
+     "tool": "explore_next",
+     "arguments": {
+      "session_id": "SES-75a85dd31722815c1f1f7fdb4ada3f23",
+      "limit": 0,
+      "observations": [
+       {
+        "target": "Orders",
+        "component": "workflow",
+        "operation": "read",
+        "entity": "ord-1",
+        "text": "Ran the offered check on a synthetic record",
+        "evidence": [
+         "synthetic.png"
+        ]
+       }
+      ]
+     },
+     "is_error": false,
+     "response": {
+      "revision": 4,
+      "replayed": false,
+      "saved": {
+       "observations": 1,
+       "unchanged": 0,
+       "relations": 0,
+       "ids": {
+        "0": "OBS-5e265e832eb81cf5254add2a"
+       },
+       "skipped": []
+      },
+      "candidates": [],
+      "deferred": {},
+      "context": {
+       "domains": [
+        "ecommerce (declared·unconfirmed: order, cart_pricing, fulfillment_returns)",
+        "universal"
+       ],
+       "purpose": "Sell products online - catalog, cart, checkout, payment, fulfillment and returns.",
+       "seen": [
+        "Catalog, prices and stock",
+        "Cart and order pricing",
+        "Orders, cancellations and returns",
+        "Records that are created, edited and read back",
+        "Status and workflow transitions"
+       ]
+      }
+     },
+     "response_bytes": 561
+    },
+    {
+     "tool": "record_outcomes",
+     "arguments": {
+      "session_id": "SES-75a85dd31722815c1f1f7fdb4ada3f23",
+      "outcomes": [
+       {
+        "candidate": "HYP-53dc53062311c77ed73ff4a3",
+        "outcome": "passed",
+        "summary": "Synthetic capture run",
+        "evidence": [
+         {
+          "ref": "synthetic.png",
+          "shows": "Synthetic result"
+         }
+        ]
+       }
+      ]
+     },
+     "is_error": false,
+     "response": {
+      "revision": 7,
+      "replayed": false,
+      "recorded": [
+       {
+        "candidate": "HYP-53dc53062311c77ed73ff4a3",
+        "investigation": "INV-f12d8a4b83574684a411eac74fcf1f85",
+        "attempt": 1,
+        "outcome": "passed",
+        "evidence": "associated"
+       }
+      ],
+      "over_budget": false,
+      "note": "Label only; BugAtlas did not open or inspect artifacts."
+     },
+     "response_bytes": 284
     },
     {
      "tool": "finish_exploration",
@@ -125,10 +268,12 @@
      },
      "is_error": false,
      "response": {
-      "status": "completed_with_gaps",
-      "revision": 4,
-      "investigations": {},
-      "executed": 0,
+      "status": "completed",
+      "revision": 8,
+      "investigations": {
+       "passed": 1
+      },
+      "executed": 1,
       "blocked": 0,
       "findings": [],
       "gaps": {
@@ -136,32 +281,32 @@
        "blocked": [],
        "suspected_unverified": [],
        "offered_not_executed": 0,
-       "areas_untouched": [
-        "OPP-9cbac5d3be7cca9eac24: Orders/workflow read unexplored: 1 observation(s), no recorded test"
-       ],
+       "areas_untouched": [],
        "unresolved_results": []
       },
       "evidence": {
-       "associated": 0,
+       "associated": 1,
        "unverified": 0,
        "missing": 0
       },
       "explored": {
-       "observations": 2,
+       "observations": 3,
        "relations": 0,
-       "offered": 0,
-       "offers_investigated": 0,
+       "offered": 1,
+       "offers_investigated": 1,
        "independent_discoveries": 0,
        "queries": 1,
-       "queries_empty": 1
+       "save_only": 1
       },
       "authorization_digest": "e19046739c5d180e080c06d58ccdd49173c54947de75942926c8304dc7eca01b",
-      "report": "Totals: 0 active, 0 blocked, 0 suspected, 1 untouched areas, 0 findings. Evidence counts are label associations; artifacts are never opened. Full report: `bugatlas sessions --store V3_DB report SES-75a85dd31722815c1f1f7fdb4ada3f23 --detail detailed`."
+      "report": "Totals: 0 active, 0 blocked, 0 suspected, 0 untouched areas, 0 findings. Evidence counts are label associations; artifacts are never opened. Full report: `bugatlas sessions --store V3_DB report SES-75a85dd31722815c1f1f7fdb4ada3f23 --detail detailed`."
      },
-     "response_bytes": 874
+     "response_bytes": 775
     }
    ],
-   "offered": []
+   "offered": [
+    null
+   ]
   },
   {
    "id": "C02",
@@ -260,6 +405,16 @@
         "check": "The linked item appears in each view whose displayed criteria include it, exactly once, or the view states why it is excluded."
        },
        {
+        "id": "HYP-a330ec0b4dbaa9f8d146e75d",
+        "title": "Check whether parent reopen restores independently closed children. (observed: \"A closed project can be…",
+        "area": "workflow/restore",
+        "ready": false,
+        "effort": "medium",
+        "oracle": "catalog_pattern",
+        "check": "Reopening the parent undoes only the child changes produced by the parent close, unless the product declares a full-tree reopen. Baseline observed: \"A closed…",
+        "needs": "Verify the missing capability parent_lifecycle_operation from authorized evidence."
+       },
+       {
         "id": "HYP-4bd1740c349bf977a18269a0",
         "title": "Status vs allowed action: p-1",
         "area": "workflow/restore",
@@ -306,7 +461,7 @@
        ]
       }
      },
-     "response_bytes": 2301
+     "response_bytes": 2807
     },
     {
      "tool": "explore_next",
@@ -437,7 +592,7 @@
       "recorded": [
        {
         "candidate": "HYP-8eccd4008c38a84ac98030a2",
-        "investigation": "INV-688f6649102141b9bd96ea5c912e6028",
+        "investigation": "INV-973f21b8f769418c958e7faca455e1c3",
         "attempt": 1,
         "outcome": "passed",
         "evidence": "associated"
@@ -468,7 +623,7 @@
        "active": [],
        "blocked": [],
        "suspected_unverified": [],
-       "offered_not_executed": 2,
+       "offered_not_executed": 3,
        "areas_untouched": [
         "OPP-5663fff8576823ffec4d: Projects/workflow restore unexplored: 1 observation(s), no recorded test"
        ],
@@ -482,19 +637,20 @@
       "explored": {
        "observations": 3,
        "relations": 0,
-       "offered": 3,
+       "offered": 4,
        "offers_investigated": 1,
        "independent_discoveries": 0,
        "queries": 1,
        "save_only": 1
       },
       "authorization_digest": "1e9096cadecbbaf0d80485fbebcd31c57b51c9c2c7edadd934e63df7628f08d9",
-      "report": "Totals: 0 active, 0 blocked, 0 suspected, 1 untouched areas, 0 findings. 2 optional offer(s) not executed: suggestions, not pending work. Evidence counts are label associations; artifacts are never opened. Full report: `bugatlas sessions --store V3_DB report SES-0f90f7fbe49366d873fbbee3d654d771 --detail detailed`."
+      "report": "Totals: 0 active, 0 blocked, 0 suspected, 1 untouched areas, 0 findings. 3 optional offer(s) not executed: suggestions, not pending work. Evidence counts are label associations; artifacts are never opened. Full report: `bugatlas sessions --store V3_DB report SES-0f90f7fbe49366d873fbbee3d654d771 --detail detailed`."
      },
      "response_bytes": 950
     }
    ],
    "offered": [
+    null,
     null,
     null,
     null
@@ -578,9 +734,18 @@
        },
        "skipped": []
       },
-      "candidates": [],
+      "candidates": [
+       {
+        "id": "HYP-a0ea9208f0c8d482f57dae77",
+        "title": "Check whether removing a middle row shifts remaining values. (observed: \"Quote form has an editable…",
+        "area": "form/read",
+        "ready": true,
+        "effort": "medium",
+        "oracle": "catalog_pattern",
+        "check": "Each remaining row keeps the values assigned to that row, not the values of a neighbor. Baseline observed: \"Quote form has an editable list of line items with add…"
+       }
+      ],
       "deferred": {},
-      "stop": "No anchored suggestion. Your own in-scope tests remain valid; observations with target, component and operation may anchor suggestions.",
       "context": {
        "domains": [
         "universal"
@@ -596,7 +761,125 @@
        ]
       }
      },
-     "response_bytes": 641
+     "response_bytes": 901
+    },
+    {
+     "tool": "explore_next",
+     "arguments": {
+      "session_id": "SES-a181c99f372d13a5a779d4a4c6cdda09",
+      "detail": "HYP-a0ea9208f0c8d482f57dae77"
+     },
+     "is_error": false,
+     "response": {
+      "revision": 3,
+      "replayed": false,
+      "candidates": [],
+      "detail": {
+       "id": "HYP-a0ea9208f0c8d482f57dae77",
+       "title": "Check whether removing a middle row shifts remaining values. (observed: \"Quote form has an editable list of line…\")",
+       "area": "form/read",
+       "procedure": [
+        "Start from the observed context: \"Quote form has an editable list of line items with add and…\".",
+        "Give three rows distinct values, remove the middle row, and confirm the remaining rows keep their own values before and after save."
+       ],
+       "prerequisites": [
+        "A form or table lets the user edit several rows and remove a row before save.",
+        "Stop if this exception applies: Rows have no independent values and only represent a repeated blank template."
+       ],
+       "variations": [],
+       "oracle": "Each remaining row keeps the values assigned to that row, not the values of a neighbor. Baseline observed: \"Quote form has an editable list of line items with add and…\"; the expected value is unknown unless a requirement is cited.",
+       "oracle_basis": "catalog_pattern",
+       "expected_evidence": [
+        "Values assigned to each row",
+        "Removed row",
+        "Remaining values before and after save"
+       ],
+       "authorization_constraints": [
+        "Authorized test environment: Synthetic local lab.",
+        "Fixed user charter: BugAtlas routine-3 structured planning scope.",
+        "Authorized target scope: target_37a648286768: operations=update,delete,read; components=form.",
+        "The fixed session charter and exclusions govern every action; this plan cannot expand them."
+       ],
+       "uncertainty": "A reorder control is a different operation from deletion and should be checked separately.",
+       "cites": [
+        "OBS-9404fbb1f03dc94d74177fe6"
+       ]
+      },
+      "deferred": {}
+     },
+     "response_bytes": 1607
+    },
+    {
+     "tool": "explore_next",
+     "arguments": {
+      "session_id": "SES-a181c99f372d13a5a779d4a4c6cdda09",
+      "limit": 0,
+      "observations": [
+       {
+        "target": "Quotes",
+        "component": "form",
+        "operation": "read",
+        "entity": "quote-1",
+        "text": "Ran the offered check on a synthetic record",
+        "evidence": [
+         "synthetic.png"
+        ]
+       }
+      ]
+     },
+     "is_error": false,
+     "response": {
+      "revision": 4,
+      "replayed": false,
+      "saved": {
+       "observations": 1,
+       "unchanged": 0,
+       "relations": 0,
+       "ids": {
+        "0": "OBS-f69c8cab94f34a64698ea5d2"
+       },
+       "skipped": []
+      },
+      "candidates": [],
+      "deferred": {}
+     },
+     "response_bytes": 172
+    },
+    {
+     "tool": "record_outcomes",
+     "arguments": {
+      "session_id": "SES-a181c99f372d13a5a779d4a4c6cdda09",
+      "outcomes": [
+       {
+        "candidate": "HYP-a0ea9208f0c8d482f57dae77",
+        "outcome": "passed",
+        "summary": "Synthetic capture run",
+        "evidence": [
+         {
+          "ref": "synthetic.png",
+          "shows": "Synthetic result"
+         }
+        ]
+       }
+      ]
+     },
+     "is_error": false,
+     "response": {
+      "revision": 7,
+      "replayed": false,
+      "recorded": [
+       {
+        "candidate": "HYP-a0ea9208f0c8d482f57dae77",
+        "investigation": "INV-317aecf23d824c30b5b3253b727153fa",
+        "attempt": 1,
+        "outcome": "passed",
+        "evidence": "associated"
+       }
+      ],
+      "over_budget": false,
+      "note": "Label only; BugAtlas did not open or inspect artifacts."
+     },
+     "response_bytes": 284
     },
     {
      "tool": "finish_exploration",
@@ -606,10 +889,12 @@
      },
      "is_error": false,
      "response": {
-      "status": "completed_with_gaps",
-      "revision": 4,
-      "investigations": {},
-      "executed": 0,
+      "status": "completed",
+      "revision": 8,
+      "investigations": {
+       "passed": 1
+      },
+      "executed": 1,
       "blocked": 0,
       "findings": [],
       "gaps": {
@@ -617,32 +902,32 @@
        "blocked": [],
        "suspected_unverified": [],
        "offered_not_executed": 0,
-       "areas_untouched": [
-        "OPP-2fd06df98fb860c3de90: Quotes/form read unexplored: 1 observation(s), no recorded test"
-       ],
+       "areas_untouched": [],
        "unresolved_results": []
       },
       "evidence": {
-       "associated": 0,
+       "associated": 1,
        "unverified": 0,
        "missing": 0
       },
       "explored": {
-       "observations": 1,
+       "observations": 2,
        "relations": 0,
-       "offered": 0,
-       "offers_investigated": 0,
+       "offered": 1,
+       "offers_investigated": 1,
        "independent_discoveries": 0,
        "queries": 1,
-       "queries_empty": 1
+       "save_only": 1
       },
       "authorization_digest": "5024c3065876bb8a6d37ba26b442ec6b64900a2d1e76c8cea7fb9103680220d7",
-      "report": "Totals: 0 active, 0 blocked, 0 suspected, 1 untouched areas, 0 findings. Evidence counts are label associations; artifacts are never opened. Full report: `bugatlas sessions --store V3_DB report SES-a181c99f372d13a5a779d4a4c6cdda09 --detail detailed`."
+      "report": "Totals: 0 active, 0 blocked, 0 suspected, 0 untouched areas, 0 findings. Evidence counts are label associations; artifacts are never opened. Full report: `bugatlas sessions --store V3_DB report SES-a181c99f372d13a5a779d4a4c6cdda09 --detail detailed`."
      },
-     "response_bytes": 870
+     "response_bytes": 775
     }
    ],
-   "offered": []
+   "offered": [
+    null
+   ]
   },
   {
    "id": "C04",
@@ -1040,7 +1325,7 @@
       "recorded": [
        {
         "candidate": "HYP-103b1bbc4e697373178007f8",
-        "investigation": "INV-5f3455c29baa420e9f108e0733ef855d",
+        "investigation": "INV-20542cb2eb0240e4a6ed1bc2759c6a38",
         "attempt": 1,
         "outcome": "passed",
         "evidence": "associated"
@@ -1191,9 +1476,18 @@
        },
        "skipped": []
       },
-      "candidates": [],
+      "candidates": [
+       {
+        "id": "HYP-8348a73e257620bcfb67b5e4",
+        "title": "Check whether approval allowed from terminal state. (observed: \"Change CR-1 is approved by a manager…",
+        "area": "workflow/read",
+        "ready": true,
+        "effort": "medium",
+        "oracle": "catalog_pattern",
+        "check": "Compare the final phase and audit events with the allowed transition table. Baseline observed: \"Change CR-1 is approved by a manager and then closed\"; the expected…"
+       }
+      ],
       "deferred": {},
-      "stop": "No anchored suggestion. Your own in-scope tests remain valid; observations with target, component and operation may anchor suggestions.",
       "context": {
        "domains": [
         "helpdesk (declared·tentative: ticket, ticket_lifecycle, helpdesk)",
@@ -1220,7 +1514,142 @@
        ]
       }
      },
-     "response_bytes": 1297
+     "response_bytes": 1564
+    },
+    {
+     "tool": "explore_next",
+     "arguments": {
+      "session_id": "SES-fb455f3d6973327e7cb01062981b4b00",
+      "detail": "HYP-8348a73e257620bcfb67b5e4"
+     },
+     "is_error": false,
+     "response": {
+      "revision": 3,
+      "replayed": false,
+      "candidates": [],
+      "detail": {
+       "id": "HYP-8348a73e257620bcfb67b5e4",
+       "title": "Check whether approval allowed from terminal state. (observed: \"Change CR-1 is approved by a manager an…\")",
+       "area": "workflow/read",
+       "procedure": [
+        "Start from the observed context: \"Change CR-1 is approved by a manager and then closed\".",
+        "Open the same disposable request in two authorized views.",
+        "Close it through the documented action in one, then observe the still-open review view and attempt only its ordinary approve action if offered."
+       ],
+       "prerequisites": [
+        "A transition table disallows approval after closure.",
+        "Stop if this exception applies: The workflow supports reopening as part of approval."
+       ],
+       "variations": [],
+       "oracle": "Compare the final phase and audit events with the allowed transition table. Baseline observed: \"Change CR-1 is approved by a manager and then closed\"; the expected value is unknown unless a requirement is cited.",
+       "oracle_basis": "catalog_pattern",
+       "expected_evidence": [
+        "Initial and terminal status",
+        "Action and audit sequence"
+       ],
+       "authorization_constraints": [
+        "Authorized test environment: Synthetic local lab.",
+        "Fixed user charter: BugAtlas routine-3 structured planning scope.",
+        "Authorized target scope: target_d0b4ba2311b3: operations=restore,approve,read; components=workflow.",
+        "The fixed session charter and exclusions govern every action; this plan cannot expand them."
+       ],
+       "uncertainty": "Read the product's treatment of queued decisions and reopen permissions.",
+       "cites": [
+        "OBS-6ab9ace1da03edf5a2a65633"
+       ]
+      },
+      "deferred": {}
+     },
+     "response_bytes": 1555
+    },
+    {
+     "tool": "explore_next",
+     "arguments": {
+      "session_id": "SES-fb455f3d6973327e7cb01062981b4b00",
+      "limit": 0,
+      "observations": [
+       {
+        "target": "Changes",
+        "component": "workflow",
+        "operation": "read",
+        "entity": "cr-1",
+        "text": "Ran the offered check on a synthetic record",
+        "evidence": [
+         "synthetic.png"
+        ]
+       }
+      ]
+     },
+     "is_error": false,
+     "response": {
+      "revision": 4,
+      "replayed": false,
+      "saved": {
+       "observations": 1,
+       "unchanged": 0,
+       "relations": 0,
+       "ids": {
+        "0": "OBS-6fa9251217c7f5435d4b924a"
+       },
+       "skipped": []
+      },
+      "candidates": [],
+      "deferred": {},
+      "context": {
+       "domains": [
+        "helpdesk (declared·tentative: ticket, ticket_lifecycle, helpdesk)",
+        "procurement_contracts (inferred·tentative: purchase_request, approval)",
+        "workflow_automation (composed: helpdesk)",
+        "inventory (composed: procurement_contracts)",
+        "universal"
+       ],
+       "purpose": "Receive, route, answer and resolve customer or employee requests within agreed service levels.",
+       "seen": [
+        "Ticket lifecycle",
+        "Purchase approval limits",
+        "Approvals and state-dependent actions",
+        "Records that are created, edited and read back",
+        "Status and workflow transitions"
+       ]
+      }
+     },
+     "response_bytes": 725
+    },
+    {
+     "tool": "record_outcomes",
+     "arguments": {
+      "session_id": "SES-fb455f3d6973327e7cb01062981b4b00",
+      "outcomes": [
+       {
+        "candidate": "HYP-8348a73e257620bcfb67b5e4",
+        "outcome": "passed",
+        "summary": "Synthetic capture run",
+        "evidence": [
+         {
+          "ref": "synthetic.png",
+          "shows": "Synthetic result"
+         }
+        ]
+       }
+      ]
+     },
+     "is_error": false,
+     "response": {
+      "revision": 7,
+      "replayed": false,
+      "recorded": [
+       {
+        "candidate": "HYP-8348a73e257620bcfb67b5e4",
+        "investigation": "INV-a8a4fd23b2c6455cb5b94abd2e722054",
+        "attempt": 1,
+        "outcome": "passed",
+        "evidence": "associated"
+       }
+      ],
+      "over_budget": false,
+      "note": "Label only; BugAtlas did not open or inspect artifacts."
+     },
+     "response_bytes": 284
     },
     {
      "tool": "finish_exploration",
@@ -1230,10 +1659,12 @@
      },
      "is_error": false,
      "response": {
-      "status": "completed_with_gaps",
-      "revision": 4,
-      "investigations": {},
-      "executed": 0,
+      "status": "completed",
+      "revision": 8,
+      "investigations": {
+       "passed": 1
+      },
+      "executed": 1,
       "blocked": 0,
       "findings": [],
       "gaps": {
@@ -1241,32 +1672,32 @@
        "blocked": [],
        "suspected_unverified": [],
        "offered_not_executed": 0,
-       "areas_untouched": [
-        "OPP-b462814637772aa6b311: Changes/workflow read unexplored: 1 observation(s), no recorded test"
-       ],
+       "areas_untouched": [],
        "unresolved_results": []
       },
       "evidence": {
-       "associated": 0,
+       "associated": 1,
        "unverified": 0,
        "missing": 0
       },
       "explored": {
-       "observations": 2,
+       "observations": 3,
        "relations": 0,
-       "offered": 0,
-       "offers_investigated": 0,
+       "offered": 1,
+       "offers_investigated": 1,
        "independent_discoveries": 0,
        "queries": 1,
-       "queries_empty": 1
+       "save_only": 1
       },
       "authorization_digest": "8ea7ee2a42063e606b1331b76bc9866b93d0892026972f13489ed7359792ddef",
-      "report": "Totals: 0 active, 0 blocked, 0 suspected, 1 untouched areas, 0 findings. Evidence counts are label associations; artifacts are never opened. Full report: `bugatlas sessions --store V3_DB report SES-fb455f3d6973327e7cb01062981b4b00 --detail detailed`."
+      "report": "Totals: 0 active, 0 blocked, 0 suspected, 0 untouched areas, 0 findings. Evidence counts are label associations; artifacts are never opened. Full report: `bugatlas sessions --store V3_DB report SES-fb455f3d6973327e7cb01062981b4b00 --detail detailed`."
      },
-     "response_bytes": 875
+     "response_bytes": 775
     }
    ],
-   "offered": []
+   "offered": [
+    null
+   ]
   },
   {
    "id": "C07",
@@ -1507,6 +1938,15 @@
       },
       "candidates": [
        {
+        "id": "HYP-8506639fc4be42375b126061",
+        "title": "Check whether local day filter uses utc day. (observed: \"Agenda has a Today filter; account time…\")",
+        "area": "date_picker/filter",
+        "ready": true,
+        "effort": "medium",
+        "oracle": "catalog_pattern",
+        "check": "Convert local day start and next day start to instants using the configured zone. Baseline observed: \"Agenda has a Today filter; account time zone is UTC-3\"; the…"
+       },
+       {
         "id": "HYP-350a17325b68dcefb9c03701",
         "title": "Date boundary: agenda",
         "area": "date_picker/filter",
@@ -1538,13 +1978,13 @@
        ]
       }
      },
-     "response_bytes": 1111
+     "response_bytes": 1526
     },
     {
      "tool": "explore_next",
      "arguments": {
       "session_id": "SES-f2947564c2705b47efa2e78afe1b80cb",
-      "detail": "HYP-350a17325b68dcefb9c03701"
+      "detail": "HYP-8506639fc4be42375b126061"
      },
      "is_error": false,
      "response": {
@@ -1552,29 +1992,23 @@
       "replayed": false,
       "candidates": [],
       "detail": {
-       "id": "HYP-350a17325b68dcefb9c03701",
-       "title": "Date boundary: agenda",
+       "id": "HYP-8506639fc4be42375b126061",
+       "title": "Check whether local day filter uses utc day. (observed: \"Agenda has a Today filter; account time…\")",
        "area": "date_picker/filter",
        "procedure": [
-        "Start from the observed facts: \"Agenda has a Today filter; account time zone is UTC-3\".",
-        "Record how a deadline or period is displayed and which time zone the user profile uses.",
-        "Use synthetic items whose dates fall just before and after midnight or a period boundary.",
-        "Compare classification (overdue, in period) on every surface.",
-        "Open question: Requirement unknown for the reference time zone."
+        "Start from the observed context: \"Agenda has a Today filter; account time zone is UTC-3\"."
        ],
        "prerequisites": [
-        "Read-only surface: steps that change data were omitted; do not change any record to complete this check."
+        "Records store instants and the date filter promises a defined local day.",
+        "Stop if this exception applies: The report explicitly uses UTC day boundaries."
        ],
-       "variations": [
-        "VAR-6be6621e23294ee5a9ab: metamorphic - last day of month",
-        "VAR-8c51098e1bf08c9293b5: metamorphic - user in another time zone"
-       ],
-       "oracle": "All surfaces classify the boundary items identically and as documented.",
-       "oracle_basis": "domain_knowledge",
+       "variations": [],
+       "oracle": "Convert local day start and next day start to instants using the configured zone. Baseline observed: \"Agenda has a Today filter; account time zone is UTC-3\"; the expected value is unknown unless a requirement is cited.",
+       "oracle_basis": "catalog_pattern",
        "expected_evidence": [
-        "Cited observation IDs",
-        "Values or states on every compared surface",
-        "Sanitized evidence handle for each execution"
+        "Zone",
+        "Fixture instants and displayed dates",
+        "Matched IDs"
        ],
        "authorization_constraints": [
         "Authorized test environment: Synthetic local lab.",
@@ -1582,14 +2016,14 @@
         "Authorized target scope: target_df71fb0bd94c: operations=filter,read; components=date_picker.",
         "The fixed session charter and exclusions govern every action; this plan cannot expand them."
        ],
-       "uncertainty": "Requirement unknown for the reference time zone. Domain knowledge describes common practice, not this product's requirement; a difference is a question unless a stated requirement or two of the product's own surfaces disagree.",
+       "uncertainty": "Confirm which zone governs the filter and distinguish inclusive end semantics.",
        "cites": [
         "OBS-f03cfcdc39f34b80409fcccb"
        ]
       },
       "deferred": {}
      },
-     "response_bytes": 1733
+     "response_bytes": 1371
     },
     {
      "tool": "explore_next",
@@ -1646,7 +2080,7 @@
       "session_id": "SES-f2947564c2705b47efa2e78afe1b80cb",
       "outcomes": [
        {
-        "candidate": "HYP-350a17325b68dcefb9c03701",
+        "candidate": "HYP-8506639fc4be42375b126061",
         "outcome": "passed",
         "summary": "Synthetic capture run",
         "evidence": [
@@ -1664,8 +2098,8 @@
       "replayed": false,
       "recorded": [
        {
-        "candidate": "HYP-350a17325b68dcefb9c03701",
-        "investigation": "INV-6bdcaa8fcce642bdbfa8d2443a4db406",
+        "candidate": "HYP-8506639fc4be42375b126061",
+        "investigation": "INV-35d55005b3304ed8bdd6fe7a0c864214",
         "attempt": 1,
         "outcome": "passed",
         "evidence": "associated"
@@ -1696,7 +2130,7 @@
        "active": [],
        "blocked": [],
        "suspected_unverified": [],
-       "offered_not_executed": 0,
+       "offered_not_executed": 1,
        "areas_untouched": [],
        "unresolved_results": []
       },
@@ -1708,19 +2142,20 @@
       "explored": {
        "observations": 2,
        "relations": 0,
-       "offered": 1,
+       "offered": 2,
        "offers_investigated": 1,
        "independent_discoveries": 0,
        "queries": 1,
        "save_only": 1
       },
       "authorization_digest": "da740370597ddb26fb8a90bec61d48a1d7be8dc2ca35306f931cd9c647305013",
-      "report": "Totals: 0 active, 0 blocked, 0 suspected, 0 untouched areas, 0 findings. Evidence counts are label associations; artifacts are never opened. Full report: `bugatlas sessions --store V3_DB report SES-f2947564c2705b47efa2e78afe1b80cb --detail detailed`."
+      "report": "Totals: 0 active, 0 blocked, 0 suspected, 0 untouched areas, 0 findings. 1 optional offer(s) not executed: suggestions, not pending work. Evidence counts are label associations; artifacts are never opened. Full report: `bugatlas sessions --store V3_DB report SES-f2947564c2705b47efa2e78afe1b80cb --detail detailed`."
      },
-     "response_bytes": 775
+     "response_bytes": 840
     }
    ],
    "offered": [
+    null,
     null
    ]
   },
@@ -1954,7 +2389,7 @@
       "recorded": [
        {
         "candidate": "HYP-94c3aedac5f42f0b9605f95a",
-        "investigation": "INV-0dedde52d6614c5caf1a34af7f93ddaf",
+        "investigation": "INV-c90376894d8b47f38d1fc00a87c932c5",
         "attempt": 1,
         "outcome": "passed",
         "evidence": "associated"
@@ -2093,6 +2528,15 @@
       },
       "candidates": [
        {
+        "id": "HYP-5506a168b9b65052d16cbb08",
+        "title": "Check whether stale choice after parent change. (observed: \"State dropdown options depend on the se…\")",
+        "area": "dropdown/update",
+        "ready": true,
+        "effort": "medium",
+        "oracle": "catalog_pattern",
+        "check": "Check admissible parent and child pairs against the fixture definition. Baseline observed: \"State dropdown options depend on the selected country\"; the expected…"
+       },
+       {
         "id": "HYP-35627be0619182a7e740d706",
         "title": "Change propagation: addr-1",
         "area": "dropdown/update",
@@ -2127,13 +2571,13 @@
        ]
       }
      },
-     "response_bytes": 1061
+     "response_bytes": 1475
     },
     {
      "tool": "explore_next",
      "arguments": {
       "session_id": "SES-750e2ce99157725efd0c6a3aeb60470a",
-      "detail": "HYP-35627be0619182a7e740d706"
+      "detail": "HYP-5506a168b9b65052d16cbb08"
      },
      "is_error": false,
      "response": {
@@ -2141,30 +2585,26 @@
       "replayed": false,
       "candidates": [],
       "detail": {
-       "id": "HYP-35627be0619182a7e740d706",
-       "title": "Change propagation: addr-1",
+       "id": "HYP-5506a168b9b65052d16cbb08",
+       "title": "Check whether stale choice after parent change. (observed: \"State dropdown options depend on the se…\")",
        "area": "dropdown/update",
        "procedure": [
-        "Start from the observed facts: \"State dropdown options depend on the selected country\".",
-        "Change one field of a synthetic record through the authorized operation.",
-        "Read the same record through every other authorized surface (list, detail, search, API) after a reload.",
-        "Record the value each surface shows and when it changed.",
-        "Open question: Requirement unknown whether all surfaces read the same source and how fast they refresh."
+        "Start from the observed context: \"State dropdown options depend on the selected country\".",
+        "Select an available child under parent A.",
+        "Switch to parent B where the child is unavailable, then inspect and submit the disposable draft.",
+        "After changing the parent, submit and reopen the record to confirm the incompatible child was not persisted."
        ],
        "prerequisites": [
-        "Change data only through the authorized 'update' operation on this surface and only where no exclusion applies; skip any step that needs another operation."
+        "A dependent field has a documented parent-specific vocabulary.",
+        "Stop if this exception applies: The original choice is valid for both parents."
        ],
-       "variations": [
-        "VAR-cc8d65f8621f579242c0: metamorphic - field shown in a list column",
-        "VAR-fd5085f6957434f91ff2: metamorphic - field used in search",
-        "VAR-7021b3d30de07d0a18d1: metamorphic - value with accents or long text"
-       ],
-       "oracle": "Every surface shows the saved value after a reload, unless the application states a delay or a different meaning.",
-       "oracle_basis": "domain_knowledge",
+       "variations": [],
+       "oracle": "Check admissible parent and child pairs against the fixture definition. Baseline observed: \"State dropdown options depend on the selected country\"; the expected value is unknown unless a requirement is cited.",
+       "oracle_basis": "catalog_pattern",
        "expected_evidence": [
-        "Cited observation IDs",
-        "Values or states on every compared surface",
-        "Sanitized evidence handle for each execution"
+        "Both option lists",
+        "Selected child ID",
+        "Final persisted pair"
        ],
        "authorization_constraints": [
         "Authorized test environment: Synthetic local lab.",
@@ -2172,14 +2612,14 @@
         "Authorized target scope: target_fe79d7d4f725: operations=update,submit; components=dropdown.",
         "The fixed session charter and exclusions govern every action; this plan cannot expand them."
        ],
-       "uncertainty": "Requirement unknown whether all surfaces read the same source and how fast they refresh. Domain knowledge describes common practice, not this product's requirement; a difference is a question unless a stated requirement or two of the product's own surfaces disagree.",
+       "uncertainty": "Some products accept invalid drafts until final submission.",
        "cites": [
         "OBS-59ff1193a6fe751b08900935"
        ]
       },
       "deferred": {}
      },
-     "response_bytes": 1981
+     "response_bytes": 1588
     },
     {
      "tool": "explore_next",
@@ -2223,7 +2663,7 @@
       "session_id": "SES-750e2ce99157725efd0c6a3aeb60470a",
       "outcomes": [
        {
-        "candidate": "HYP-35627be0619182a7e740d706",
+        "candidate": "HYP-5506a168b9b65052d16cbb08",
         "outcome": "passed",
         "summary": "Synthetic capture run",
         "evidence": [
@@ -2241,8 +2681,8 @@
       "replayed": false,
       "recorded": [
        {
-        "candidate": "HYP-35627be0619182a7e740d706",
-        "investigation": "INV-3ad11e9912eb449e9e281b5aabd2b14d",
+        "candidate": "HYP-5506a168b9b65052d16cbb08",
+        "investigation": "INV-63b61bbdf4b04c6184440303e74d3cef",
         "attempt": 1,
         "outcome": "passed",
         "evidence": "associated"
@@ -2273,7 +2713,7 @@
        "active": [],
        "blocked": [],
        "suspected_unverified": [],
-       "offered_not_executed": 1,
+       "offered_not_executed": 2,
        "areas_untouched": [],
        "unresolved_results": []
       },
@@ -2285,19 +2725,20 @@
       "explored": {
        "observations": 2,
        "relations": 0,
-       "offered": 2,
+       "offered": 3,
        "offers_investigated": 1,
        "independent_discoveries": 0,
        "queries": 1,
        "save_only": 1
       },
       "authorization_digest": "f0efb4ec2cdacb747f5fbe20b0109b9e5a96fe7afeed667cf5492f86502ff91d",
-      "report": "Totals: 0 active, 0 blocked, 0 suspected, 0 untouched areas, 0 findings. 1 optional offer(s) not executed: suggestions, not pending work. Evidence counts are label associations; artifacts are never opened. Full report: `bugatlas sessions --store V3_DB report SES-750e2ce99157725efd0c6a3aeb60470a --detail detailed`."
+      "report": "Totals: 0 active, 0 blocked, 0 suspected, 0 untouched areas, 0 findings. 2 optional offer(s) not executed: suggestions, not pending work. Evidence counts are label associations; artifacts are never opened. Full report: `bugatlas sessions --store V3_DB report SES-750e2ce99157725efd0c6a3aeb60470a --detail detailed`."
      },
      "response_bytes": 840
     }
    ],
    "offered": [
+    null,
     null,
     null
    ]
@@ -2537,7 +2978,7 @@
       "recorded": [
        {
         "candidate": "HYP-c1f49651a316875b55bfe1c9",
-        "investigation": "INV-7da96438765c4135b770130bab7617a5",
+        "investigation": "INV-e0c28927e7dc431bbb08fda842861bad",
         "attempt": 1,
         "outcome": "passed",
         "evidence": "associated"
@@ -3427,6 +3868,16 @@
         "check": "Each role gets the same answer on every channel, as the role definition states."
        },
        {
+        "id": "HYP-753f78c7f129ee4ecb82e1c8",
+        "title": "Check whether facet counts use different eligibility. (observed: \"Filter panel shows counts next to…",
+        "area": "search_field/filter",
+        "ready": false,
+        "effort": "medium",
+        "oracle": "catalog_pattern",
+        "check": "Derive the facet count using its documented population and compare to eligible fixture membership. Baseline observed: \"Filter panel shows counts next to each role…",
+        "needs": "Facet counts promise a defined relationship to eligible result membership."
+       },
+       {
         "id": "HYP-82adb875a462620e28fc8044",
         "title": "Summary vs items: users",
         "area": "search_field/filter",
@@ -3458,7 +3909,7 @@
        ]
       }
      },
-     "response_bytes": 1401
+     "response_bytes": 1903
     },
     {
      "tool": "explore_next",
@@ -3581,7 +4032,7 @@
       "recorded": [
        {
         "candidate": "HYP-b9d1a55ed3ae9eaca79c7007",
-        "investigation": "INV-dc03dc81cc444069a866f9cd49144c21",
+        "investigation": "INV-85a4f622795d40fea4918a3252535d25",
         "attempt": 1,
         "outcome": "passed",
         "evidence": "associated"
@@ -3612,7 +4063,7 @@
        "active": [],
        "blocked": [],
        "suspected_unverified": [],
-       "offered_not_executed": 1,
+       "offered_not_executed": 2,
        "areas_untouched": [],
        "unresolved_results": []
       },
@@ -3624,19 +4075,20 @@
       "explored": {
        "observations": 2,
        "relations": 0,
-       "offered": 2,
+       "offered": 3,
        "offers_investigated": 1,
        "independent_discoveries": 0,
        "queries": 1,
        "save_only": 1
       },
       "authorization_digest": "8fd1cd3c77a2569b4b81b068a0e0576797d87d4756c93c86815b1e59877a851a",
-      "report": "Totals: 0 active, 0 blocked, 0 suspected, 0 untouched areas, 0 findings. 1 optional offer(s) not executed: suggestions, not pending work. Evidence counts are label associations; artifacts are never opened. Full report: `bugatlas sessions --store V3_DB report SES-c87137dfcefeae7db7086531ea1eb5e5 --detail detailed`."
+      "report": "Totals: 0 active, 0 blocked, 0 suspected, 0 untouched areas, 0 findings. 2 optional offer(s) not executed: suggestions, not pending work. Evidence counts are label associations; artifacts are never opened. Full report: `bugatlas sessions --store V3_DB report SES-c87137dfcefeae7db7086531ea1eb5e5 --detail detailed`."
      },
      "response_bytes": 840
     }
    ],
    "offered": [
+    null,
     null,
     null
    ]
@@ -3869,7 +4321,7 @@
       "recorded": [
        {
         "candidate": "HYP-79850453725d3f10d65bd7bd",
-        "investigation": "INV-797bb07077b042afbf60e961ab12d5ed",
+        "investigation": "INV-0cc0d291274d4788857859816455bf3e",
         "attempt": 1,
         "outcome": "passed",
         "evidence": "associated"
@@ -4009,6 +4461,15 @@
       },
       "candidates": [
        {
+        "id": "HYP-39f0e4d676ee7422fb836601",
+        "title": "Check whether removing a middle row shifts remaining values. (observed: \"After removing a middle row…",
+        "area": "form/delete",
+        "ready": true,
+        "effort": "medium",
+        "oracle": "catalog_pattern",
+        "check": "Each remaining row keeps the values assigned to that row, not the values of a neighbor. Baseline observed: \"After removing a middle row the remaining values…"
+       },
+       {
         "id": "HYP-0a6290126253b14b431161f9",
         "title": "Change propagation: quote-1",
         "area": "form/delete",
@@ -4041,13 +4502,13 @@
        ]
       }
      },
-     "response_bytes": 945
+     "response_bytes": 1348
     },
     {
      "tool": "explore_next",
      "arguments": {
       "session_id": "SES-8998819c20fe58752a78867bf31b7f4e",
-      "detail": "HYP-0a6290126253b14b431161f9"
+      "detail": "HYP-39f0e4d676ee7422fb836601"
      },
      "is_error": false,
      "response": {
@@ -4055,30 +4516,24 @@
       "replayed": false,
       "candidates": [],
       "detail": {
-       "id": "HYP-0a6290126253b14b431161f9",
-       "title": "Change propagation: quote-1",
+       "id": "HYP-39f0e4d676ee7422fb836601",
+       "title": "Check whether removing a middle row shifts remaining values. (observed: \"After removing a middle row the remaini…\")",
        "area": "form/delete",
        "procedure": [
-        "Start from the observed facts: \"After removing a middle row the remaining values shifted to…\".",
-        "Change one field of a synthetic record through the authorized operation.",
-        "Read the same record through every other authorized surface (list, detail, search, API) after a reload.",
-        "Record the value each surface shows and when it changed.",
-        "Open question: Requirement unknown whether all surfaces read the same source and how fast they refresh."
+        "Start from the observed context: \"After removing a middle row the remaining values shifted to…\".",
+        "Give three rows distinct values, remove the middle row, and confirm the remaining rows keep their own values before and after save."
        ],
        "prerequisites": [
-        "Change data only through the authorized 'delete' operation on this surface and only where no exclusion applies; skip any step that needs another operation."
+        "A form or table lets the user edit several rows and remove a row before save.",
+        "Stop if this exception applies: Rows have no independent values and only represent a repeated blank template."
        ],
-       "variations": [
-        "VAR-cc8d65f8621f579242c0: metamorphic - field shown in a list column",
-        "VAR-fd5085f6957434f91ff2: metamorphic - field used in search",
-        "VAR-7021b3d30de07d0a18d1: metamorphic - value with accents or long text"
-       ],
-       "oracle": "Every surface shows the saved value after a reload, unless the application states a delay or a different meaning.",
-       "oracle_basis": "domain_knowledge",
+       "variations": [],
+       "oracle": "Each remaining row keeps the values assigned to that row, not the values of a neighbor. Baseline observed: \"After removing a middle row the remaining values shifted to…\"; the expected value is unknown unless a requirement is cited.",
+       "oracle_basis": "catalog_pattern",
        "expected_evidence": [
-        "Cited observation IDs",
-        "Values or states on every compared surface",
-        "Sanitized evidence handle for each execution"
+        "Values assigned to each row",
+        "Removed row",
+        "Remaining values before and after save"
        ],
        "authorization_constraints": [
         "Authorized test environment: Synthetic local lab.",
@@ -4086,14 +4541,14 @@
         "Authorized target scope: target_37a648286768: operations=update,delete,read; components=form.",
         "The fixed session charter and exclusions govern every action; this plan cannot expand them."
        ],
-       "uncertainty": "Requirement unknown whether all surfaces read the same source and how fast they refresh. Domain knowledge describes common practice, not this product's requirement; a difference is a question unless a stated requirement or two of the product's own surfaces disagree.",
+       "uncertainty": "A reorder control is a different operation from deletion and should be checked separately.",
        "cites": [
         "OBS-7704116959e4d885188ce584"
        ]
       },
       "deferred": {}
      },
-     "response_bytes": 1988
+     "response_bytes": 1611
     },
     {
      "tool": "explore_next",
@@ -4137,7 +4592,7 @@
       "session_id": "SES-8998819c20fe58752a78867bf31b7f4e",
       "outcomes": [
        {
-        "candidate": "HYP-0a6290126253b14b431161f9",
+        "candidate": "HYP-39f0e4d676ee7422fb836601",
         "outcome": "passed",
         "summary": "Synthetic capture run",
         "evidence": [
@@ -4155,8 +4610,8 @@
       "replayed": false,
       "recorded": [
        {
-        "candidate": "HYP-0a6290126253b14b431161f9",
-        "investigation": "INV-ac58b4e09c0d4ed3ade8b650a67c14d1",
+        "candidate": "HYP-39f0e4d676ee7422fb836601",
+        "investigation": "INV-24cf5ba2392e4f9a8b8a4865fb95d851",
         "attempt": 1,
         "outcome": "passed",
         "evidence": "associated"
@@ -4187,7 +4642,7 @@
        "active": [],
        "blocked": [],
        "suspected_unverified": [],
-       "offered_not_executed": 1,
+       "offered_not_executed": 2,
        "areas_untouched": [],
        "unresolved_results": []
       },
@@ -4199,19 +4654,20 @@
       "explored": {
        "observations": 2,
        "relations": 0,
-       "offered": 2,
+       "offered": 3,
        "offers_investigated": 1,
        "independent_discoveries": 0,
        "queries": 1,
        "save_only": 1
       },
       "authorization_digest": "5024c3065876bb8a6d37ba26b442ec6b64900a2d1e76c8cea7fb9103680220d7",
-      "report": "Totals: 0 active, 0 blocked, 0 suspected, 0 untouched areas, 0 findings. 1 optional offer(s) not executed: suggestions, not pending work. Evidence counts are label associations; artifacts are never opened. Full report: `bugatlas sessions --store V3_DB report SES-8998819c20fe58752a78867bf31b7f4e --detail detailed`."
+      "report": "Totals: 0 active, 0 blocked, 0 suspected, 0 untouched areas, 0 findings. 2 optional offer(s) not executed: suggestions, not pending work. Evidence counts are label associations; artifacts are never opened. Full report: `bugatlas sessions --store V3_DB report SES-8998819c20fe58752a78867bf31b7f4e --detail detailed`."
      },
      "response_bytes": 840
     }
    ],
    "offered": [
+    null,
     null,
     null
    ]
@@ -4234,11 +4690,11 @@
     "version": "0.1.0.dev0",
     "tool_profile": "routine-3",
     "contract": "routine-3",
-    "fingerprint": "6535d4fa3a2fb8bdad9e8a9518c35af0254551b98f5caae39b69d7d372b80137",
+    "fingerprint": "bbe1ca4f29d0a0aa8036954e2774ad4c3b4bf70ebbc40dd37582c7aea466e1fe",
     "patterns": 130,
     "heuristics": 26,
     "source_revision": "unavailable",
-    "provenance": "editable",
+    "provenance": "modified",
     "capabilities": [
      "area_survey"
     ]

@@ -31,6 +31,8 @@ The legacy drop from 1.0 comes from the corrected Q09 gabarito, not from worse r
 
 `evaluation/task080b/capture_routine3.py` runs the real CLI over stdio for 19 contexts. On main, the received head and this head the offers are identical. With `limit: 1` the agent receives a domain invariant or nothing; no catalog pattern reached the first offer, not even with a direct recipe or a named symptom. With `limit: 5` one catalog pattern appeared (SEARCH-001). The catalog work reaches `search` and the full profile, not the routine-3 offer. Changing that needs a separate planner task.
 
+Follow-up (planner retrieval anchoring, see [HYPOTHESIS_PLANNER.md](HYPOTHESIS_PLANNER.md)): with the same 19 contexts, the first offer at `limit: 1` is a catalog pattern in 6 contexts (C01 RULE-009, C03 and C19 DATA-020, C06 STATE-001, C08 TIME-001, C10 INPUT-002), up from 0. C02 offers STATE-014 second. The plain, reopen-only, unknown-domain and administrative contexts (C07, C12, C13, C14) still get no catalog offer. Portuguese readings (C11, C15, C16) get none, because catalog text is English. C06 offers STATE-001 rather than STATE-007. The largest `explore_next` response at `limit: 5` grew from 2301 to 2807 bytes; a conditional brief can reach about 505 bytes because the existing brief caps (title 105, check 165, needs 120) allow it.
+
 ## Context budgets
 
 `evaluation/task080b/measure_budgets.py` (UTF-8 bytes of compact JSON). Reports: `budgets-main-eb5d32f.json`, `budgets-task080b.json`.

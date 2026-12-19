@@ -5,22 +5,26 @@ from __future__ import annotations
 import hashlib
 import json
 import re
+from collections.abc import Callable, Iterable
 from typing import Literal, Protocol
 
 from pydantic import BaseModel, ConfigDict, Field
 
 from .applicability import (
+    GENERIC_TOKENS,
     domain_blocks,
+    entry_text,
     locale_blocks,
     presumption_blocks,
     taxonomy_domains,
 )
-from .catalog_discovery import discovery_recipe
+from .catalog_discovery import discovery_recipe, retrieval_recipe
 from .context import (
     ALIASES,
     CapabilityEvidence,
     CapabilityStatus,
     assess_capabilities,
+    clean,
     normalize,
     slug,
 )
@@ -60,7 +64,7 @@ from .hypothesis_models import (
 from .input_variation import VariationCase, VariationPlan, plan_variations
 from .invariants import InvariantCandidate, evaluate_invariants
 from .investigation_memory import fact_key as make_fact_key
-from .knowledge.models import Domain
+from .knowledge.models import DefectPattern, Domain
 from .retrieval import Results
 from .sessions.observations import Observation, ObservationSnapshot, Relationship
 
@@ -1422,13 +1426,228 @@ def _domain_candidate(
     )
 
 
+# A pattern retrieved this strongly for the observed readings may be offered
+# without a reviewed recipe, anchored to one reading of a surface it covers.
+RETRIEVAL_ANCHOR_MIN_SCORE = 75.0
+RETRIEVAL_ANCHOR_TOP = 3
+RETRIEVAL_ANCHOR_MIN_SHARED = 2
+
+
+def _stem(word: str) -> str:
+    """A crude, deterministic stem: saved, saving and save meet at "sav"."""
+    for suffix in ("ings", "ing", "ied", "ies", "ed", "es", "s"):
+        if word.endswith(suffix) and len(word) - len(suffix) >= 3:
+            word = word[: -len(suffix)]
+            break
+    if word.endswith("e") and len(word) > 3:
+        word = word[:-1]
+    return word[:5]
+
+
+# Frequent words that say nothing about a mechanism (English and Portuguese).
+_PLAIN_STEMS = frozenset(
+    _stem(word)
+    for word in [
+        "click",
+        "open",
+        "about",
+        "after",
+        "again",
+        "also",
+        "another",
+        "before",
+        "being",
+        "both",
+        "each",
+        "every",
+        "from",
+        "have",
+        "into",
+        "just",
+        "more",
+        "most",
+        "next",
+        "only",
+        "other",
+        "over",
+        "same",
+        "shows",
+        "side",
+        "some",
+        "such",
+        "than",
+        "that",
+        "their",
+        "them",
+        "then",
+        "there",
+        "these",
+        "they",
+        "this",
+        "those",
+        "through",
+        "under",
+        "very",
+        "when",
+        "where",
+        "which",
+        "while",
+        "with",
+        "without",
+        "would",
+        "your",
+        "antes",
+        "apos",
+        "cada",
+        "como",
+        "depois",
+        "entre",
+        "essa",
+        "esse",
+        "esta",
+        "este",
+        "isso",
+        "mais",
+        "mesma",
+        "mesmo",
+        "para",
+        "pelo",
+        "pela",
+        "quando",
+        "sobre",
+        "também",
+        "tambem",
+        "outra",
+        "outro",
+    ]
+)
+_NEGATIONS = frozenset(
+    {
+        "no",
+        "not",
+        "without",
+        "never",
+        "cannot",
+        "sem",
+        "nao",
+        "nunca",
+        "nenhum",
+        "nenhuma",
+    }
+)
+
+
+def observed_text(observations: tuple[Observation, ...], target: str | None) -> str:
+    """The newest grounded readings of one target, as retrieval text."""
+    texts = [
+        observation_text(record)
+        for record in observations
+        if record.observation.target == target
+        and record.observation.provenance in {"observed", "stated_requirement"}
+    ]
+    return " ".join(texts[-8:])[:800]
+
+
+def _stems(text: str, ignored: frozenset[str]) -> frozenset[str]:
+    return frozenset(
+        stem
+        for word in re.findall(r"[^\W_]+", clean(text))
+        if len(word) >= 4
+        and word not in GENERIC_TOKENS
+        and (stem := _stem(word)) not in ignored
+        and stem not in _PLAIN_STEMS
+    )
+
+
+def strong_matches(
+    results: Results,
+    readings: str,
+    pattern_of: Callable[[str], DefectPattern],
+    facets: Iterable[str],
+) -> dict[str, float]:
+    """The few applicable patterns the readings themselves point to.
+
+    Structure alone (component and operation) scores every pattern of a surface
+    highly, so a pattern also needs two distinctive word stems shared between
+    the readings and its own description. The reading's component and
+    operation words do not count.
+    """
+    ignored = frozenset(
+        _stem(word) for value in facets for word in value.split("_") if len(word) >= 4
+    )
+    said = _stems(readings, ignored)
+    ranked: list[tuple[int, float, str]] = []
+    for match in results.results:
+        if (
+            match.applicability != "applicable"
+            or match.score < RETRIEVAL_ANCHOR_MIN_SCORE
+        ):
+            continue
+        shared = said & _stems(entry_text(pattern_of(match.id)), ignored)
+        if len(shared) >= RETRIEVAL_ANCHOR_MIN_SHARED:
+            ranked.append((len(shared), match.score, match.id))
+    ranked.sort(key=lambda item: (-item[0], -item[1], item[2]))
+    return {pattern_id: score for _, score, pattern_id in ranked[:RETRIEVAL_ANCHOR_TOP]}
+
+
+def text_capabilities(
+    required: tuple[str, ...],
+    observations: tuple[Observation, ...],
+    target: str,
+) -> tuple[CapabilityEvidence, ...]:
+    """Capabilities a grounded reading names outright, such as facet counts.
+
+    Every word of four or more letters in the capability must start a word of
+    one reading. Negative capabilities and readings with a negation are never
+    taken as evidence.
+    """
+    found: list[CapabilityEvidence] = []
+    for capability in required:
+        stems = [word[:5] for word in capability.split("_") if len(word) >= 4]
+        if not stems or capability.startswith(("non_", "no_", "un")):
+            continue
+        for record in reversed(observations):
+            item = record.observation
+            if (
+                item.target != target
+                or item.provenance not in {"observed", "stated_requirement"}
+                or item.capability_status
+                in {"absent", "out_of_scope", "unknown", "inferred"}
+            ):
+                continue
+            words = fold(observation_text(record)).split()
+            if _NEGATIONS.intersection(words):
+                continue
+            if all(any(word.startswith(stem) for word in words) for stem in stems):
+                found.append(
+                    CapabilityEvidence(
+                        capability=capability,
+                        status="observed"
+                        if item.provenance == "observed"
+                        else "documented",
+                        target=target,
+                        confidence=item.confidence,
+                        provenance=item.provenance,
+                    )
+                )
+                break
+    return tuple(found)
+
+
 def _catalog_direct_candidates(
     engine: HeuristicEngine,
     query: HypothesisQuery,
     matches: tuple[Results, Results],
     observations: tuple[Observation, ...],
+    strong: dict[str, float] | None = None,
 ) -> tuple[list[InvestigationCandidate], set[str]]:
-    """Ground reviewed pattern procedures in the same target and authorized operations."""
+    """Ground reviewed pattern procedures in the same target and authorized operations.
+
+    A pattern without a reviewed recipe needs an observed reading that names its
+    mechanism, or (``strong``) a top retrieval score for the readings plus an
+    observed reading of a surface it covers.
+    """
+    strong = strong or {}
     if query.allowed_operations is None or query.allowed_components is None:
         return [], set()
     taxonomy = engine.retrieval.catalog.taxonomy
@@ -1446,8 +1665,13 @@ def _catalog_direct_candidates(
         app = pattern.applicability
         recipe = app.direct
         discovery = None
+        kind = "direct"
         if recipe is None and pattern.status == "active":
             discovery = discovery_recipe(pattern, observations, query.target_id)
+            kind = "mechanism"
+            if discovery is None and pattern.id in strong:
+                discovery = retrieval_recipe(pattern, observations, query.target_id)
+                kind = "retrieval"
             if discovery is None:
                 if pattern.id in pattern_scores:
                     diagnostics.add("no_matching_pattern_evidence")
@@ -1489,9 +1713,9 @@ def _catalog_direct_candidates(
         requirements = tuple(
             dict.fromkeys((*app.required_capabilities, *sorted(explicit_coordinates)))
         )
-        gate, _, missing = assess_capabilities(
-            requirements, query.context.capability_evidence, query.target_id
-        )
+        named = text_capabilities(requirements, observations, query.target_id)
+        available = (*query.context.capability_evidence, *named)
+        gate, _, missing = assess_capabilities(requirements, available, query.target_id)
         if gate == "out_of_scope":
             diagnostics.add("authorization_exclusions")
             continue
@@ -1521,8 +1745,10 @@ def _catalog_direct_candidates(
         state: CandidateState = (
             "ready" if has_observed_path and not missing_operations else "conditional"
         )
-        if discovery is not None:
+        if kind == "mechanism":
             state = "context_discovery"
+        elif kind == "retrieval" and missing:
+            state = "conditional"
         prerequisites = (
             *(
                 f"Verify the missing capability {term} from authorized evidence."
@@ -1560,7 +1786,14 @@ def _catalog_direct_candidates(
                 heuristic_guidance[heuristic.id] = heuristic.reasoning_principle
                 break
         oracle = pattern.oracles[0]
-        relevance = pattern_scores.get(pattern.id, 0.0)
+        relevance = (
+            strong[pattern.id]
+            if kind == "retrieval"
+            else pattern_scores.get(pattern.id, 0.0)
+        )
+        base = {"direct": 62, "retrieval": 50}.get(kind, 62) if state == "ready" else 42
+        if kind == "retrieval" and state != "ready":
+            base = 34
         candidates.append(
             InvestigationCandidate(
                 id=_identifier(
@@ -1585,7 +1818,7 @@ def _catalog_direct_candidates(
                 required_capabilities=requirements,
                 capability_evidence=tuple(
                     item
-                    for item in query.context.capability_evidence
+                    for item in available
                     if item.target == query.target_id
                     and item.capability in requirements
                 )[:12],
@@ -1615,6 +1848,7 @@ def _catalog_direct_candidates(
                     else ""
                 ),
                 oracle_provenance="catalog_pattern",
+                risk=pattern.risk.default,
                 oracle_uncertainty=oracle.uncertainty,
                 effort=recipe.effort,
                 expected_evidence=tuple(pattern.evidence),
@@ -1622,11 +1856,14 @@ def _catalog_direct_candidates(
                     *pattern.safety,
                     "Use the recorded target and operations; stop if the fixture needs extra permissions or setup.",
                 ),
-                score=min(92.0, (62 if state == "ready" else 42) + relevance * 0.26),
+                score=min(92.0, base + relevance * 0.26),
                 ranking_signals=(
-                    "catalog mechanism requires applicability review"
-                    if discovery
-                    else "direct catalog pattern matched structured target context",
+                    {
+                        "mechanism": "catalog mechanism requires applicability review",
+                        "retrieval": "catalog pattern retrieved for an observed reading of a surface it covers",
+                    }.get(
+                        kind, "direct catalog pattern matched structured target context"
+                    ),
                     f"retrieval relevance={relevance:.1f}",
                 ),
             )
@@ -1798,8 +2035,33 @@ class HypothesisPlanner:
             )
             if catalog_query.context.components and catalog_query.context.operations:
                 matches = self.catalog.retrieve_context(catalog_query)
+                readings = observed_text(current, catalog_query.target_id or None)
+                strong: dict[str, float] = {}
+                if readings:
+                    # Retrieval with the readings themselves, so a reading that
+                    # describes a mechanism can lift the pattern that names it.
+                    read_context = catalog_query.context.model_copy(
+                        update={
+                            "text": " ".join(
+                                filter(None, (catalog_query.context.text, readings))
+                            )[:1000],
+                            "limit": 50,
+                            "detail": "detailed",
+                            "diversify": False,
+                        }
+                    )
+                    read_facets, _, _ = normalize(read_context, taxonomy)
+                    strong = strong_matches(
+                        self.catalog.retrieval.search_patterns(read_context),
+                        readings,
+                        self.catalog.retrieval.get_pattern,
+                        (
+                            *read_facets.get("components", ()),
+                            *read_facets.get("operations", ()),
+                        ),
+                    )
                 direct, direct_diagnostics = _catalog_direct_candidates(
-                    self.catalog, catalog_query, matches, current
+                    self.catalog, catalog_query, matches, current, strong
                 )
                 candidates.extend(direct)
                 diagnostics.update(direct_diagnostics)
