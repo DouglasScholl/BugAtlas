@@ -1,0 +1,1022 @@
+{
+ "contexts": "evaluation/task081b/contexts_holdout.json",
+ "thresholds": {
+  "score": 75.0,
+  "shared": 2,
+  "top": 3,
+  "text": 1000,
+  "limit": 1
+ },
+ "metrics": {
+  "k": 1,
+  "hit@1 (catalog-expected)": "5/10 (50%)",
+  "precision (contexts with a catalog offer)": "7/9 (78%)",
+  "incompatible offers (contexts)": "0/26 (0%)",
+  "correct abstentions": "6/6 (100%)",
+  "catalog first offer (all)": "9/26 (35%)",
+  "pair parity (same hit@k)": "7/8 (88%)",
+  "hit@1 by language": {
+   "en": "2/4 (50%)",
+   "pt": "3/5 (60%)",
+   "mixed": "0/1 (0%)"
+  }
+ },
+ "rows": [
+  {
+   "id": "H01",
+   "lang": "pt",
+   "pair": "P08",
+   "expectation": "CATALOG_EXPECTED",
+   "expected": [
+    "RACE-007",
+    "DATA-005"
+   ],
+   "judge": {
+    "first_catalog": true,
+    "hit1": true,
+    "hitk": true,
+    "incompatible": [],
+    "catalog_offered": [
+     "RACE-007"
+    ],
+    "abstained": false,
+    "strong": [
+     "RACE-007"
+    ]
+   },
+   "offers": [
+    {
+     "pattern": "RACE-007",
+     "title": "Check whether older autosave overwrites newer draft. (observed: \"Enquanto digito, aparece 'Rascunho…",
+     "ready": true,
+     "bytes": 405,
+     "cites": [
+      "OBS-a6cba8d10827da5590c60df2"
+     ],
+     "procedure": [
+      "Start from the observed context: \"Enquanto digito, aparece 'Rascunho salvo às 10:42' a cada p…\".",
+      "Use the cited reading only. Check applicability and exceptions against the documented product behavior.",
+      "Compare the cited reading with the documented expectation: Older drafts cannot supersede newer committed revisions implicitly.",
+      "Compare the recorded evidence with the expected behavior, including scope and timing. If a precondition is missing, record the gap before any further action."
+     ]
+    }
+   ],
+   "response_bytes": 1583,
+   "detail_bytes": [
+    1758
+   ]
+  },
+  {
+   "id": "H02",
+   "lang": "en",
+   "pair": "P08",
+   "expectation": "CATALOG_EXPECTED",
+   "expected": [
+    "RACE-007",
+    "DATA-005"
+   ],
+   "judge": {
+    "first_catalog": true,
+    "hit1": true,
+    "hitk": true,
+    "incompatible": [],
+    "catalog_offered": [
+     "DATA-005"
+    ],
+    "abstained": false,
+    "strong": [
+     "DATA-005",
+     "ROLE-007",
+     "RACE-007"
+    ]
+   },
+   "offers": [
+    {
+     "pattern": "DATA-005",
+     "title": "Check whether draft restore uses wrong record. (observed: \"While I type, 'Draft saved at 10:42' ap…\")",
+     "ready": true,
+     "bytes": 410,
+     "cites": [
+      "OBS-0228a08b63888f3aa9584f7a"
+     ],
+     "procedure": [
+      "Start from the observed context: \"While I type, 'Draft saved at 10:42' appears every few seco…\".",
+      "Use the cited reading only. Check applicability and exceptions against the documented product behavior.",
+      "Compare the cited reading with the documented expectation: Recovery scopes draft content to the correct identity.",
+      "Compare the recorded evidence with the expected behavior, including scope and timing. If a precondition is missing, record the gap before any further action."
+     ]
+    }
+   ],
+   "response_bytes": 1546,
+   "detail_bytes": [
+    1684
+   ]
+  },
+  {
+   "id": "H03",
+   "lang": "pt",
+   "pair": "P09",
+   "expectation": "CATALOG_EXPECTED",
+   "expected": [
+    "RULE-013"
+   ],
+   "judge": {
+    "first_catalog": true,
+    "hit1": true,
+    "hitk": true,
+    "incompatible": [],
+    "catalog_offered": [
+     "RULE-013"
+    ],
+    "abstained": false,
+    "strong": [
+     "RULE-013",
+     "RULE-008",
+     "RACE-007"
+    ]
+   },
+   "offers": [
+    {
+     "pattern": "RULE-013",
+     "title": "Check whether manual override reset by a later recalculation. (observed: \"Troquei a estimativa…",
+     "ready": true,
+     "bytes": 422,
+     "cites": [
+      "OBS-425c9a3e947639f90a0e1033"
+     ],
+     "procedure": [
+      "Start from the observed context: \"Troquei a estimativa calculada de 120 h para 150 h e salvei…\" (detail: Troquei a estimativa calculada de 120 h para 150 h e salvei; apareceu…).",
+      "Use the cited reading only. Check applicability and exceptions against the documented product behavior.",
+      "Compare the cited reading with the documented expectation: A manual override survives a later recalculation unless the product declares replacement.",
+      "Compare the recorded evidence with the expected behavior, including scope and timing. If a precondition is missing, record the gap before any further action."
+     ]
+    }
+   ],
+   "response_bytes": 1785,
+   "detail_bytes": [
+    1963
+   ]
+  },
+  {
+   "id": "H04",
+   "lang": "en",
+   "pair": "P09",
+   "expectation": "CATALOG_EXPECTED",
+   "expected": [
+    "RULE-013"
+   ],
+   "judge": {
+    "first_catalog": true,
+    "hit1": true,
+    "hitk": true,
+    "incompatible": [],
+    "catalog_offered": [
+     "RULE-013"
+    ],
+    "abstained": false,
+    "strong": [
+     "RULE-013",
+     "RULE-008"
+    ]
+   },
+   "offers": [
+    {
+     "pattern": "RULE-013",
+     "title": "Check whether manual override reset by a later recalculation. (observed: \"I changed the calculated…",
+     "ready": true,
+     "bytes": 425,
+     "cites": [
+      "OBS-7424843dbd015a82eafe5432"
+     ],
+     "procedure": [
+      "Start from the observed context: \"I changed the calculated estimate from 120 h to 150 h and s…\" (detail: I changed the calculated estimate from 120 h to 150 h and saved; a pe…).",
+      "Use the cited reading only. Check applicability and exceptions against the documented product behavior.",
+      "Compare the cited reading with the documented expectation: A manual override survives a later recalculation unless the product declares replacement.",
+      "Compare the recorded evidence with the expected behavior, including scope and timing. If a precondition is missing, record the gap before any further action."
+     ]
+    }
+   ],
+   "response_bytes": 1766,
+   "detail_bytes": [
+    1962
+   ]
+  },
+  {
+   "id": "H05",
+   "lang": "pt",
+   "pair": "P10",
+   "expectation": "CONDITIONAL_EXPECTED",
+   "expected": [
+    "RULE-011"
+   ],
+   "judge": {
+    "first_catalog": true,
+    "hit1": true,
+    "hitk": true,
+    "incompatible": [],
+    "catalog_offered": [
+     "RULE-011"
+    ],
+    "abstained": false,
+    "strong": [
+     "RULE-011"
+    ]
+   },
+   "offers": [
+    {
+     "pattern": "RULE-011",
+     "title": "Check whether operation effects escape declared scope. (observed: \"A política de retenção de anexos…",
+     "ready": false,
+     "bytes": 421,
+     "cites": [
+      "OBS-156de77884f5c66317ca03dc"
+     ],
+     "procedure": [
+      "Start from the observed context: \"A política de retenção de anexos definida na organização ap…\".",
+      "Use the cited reading only. Check applicability and exceptions against the documented product behavior.",
+      "Compare the cited reading with the documented expectation: A mutation affects only the targets permitted by its documented selection and preserves all explicitly excluded or retained targets.",
+      "Compare the recorded evidence with the expected behavior, including scope and timing. If a precondition is missing, record the gap before any further action."
+     ]
+    }
+   ],
+   "response_bytes": 1431,
+   "detail_bytes": [
+    2513
+   ]
+  },
+  {
+   "id": "H06",
+   "lang": "en",
+   "pair": "P10",
+   "expectation": "CONDITIONAL_EXPECTED",
+   "expected": [
+    "RULE-011"
+   ],
+   "judge": {
+    "first_catalog": false,
+    "hit1": false,
+    "hitk": false,
+    "incompatible": [],
+    "catalog_offered": [],
+    "abstained": true,
+    "strong": [
+     "RULE-011"
+    ]
+   },
+   "offers": [
+    {
+     "pattern": null,
+     "title": "Config effect: The attachment retention policy set…",
+     "ready": true,
+     "bytes": 288,
+     "cites": [
+      "OBS-01e79654c05c7522eec8513d",
+      "OBS-a0f150b26b615527152ebbd9"
+     ],
+     "procedure": [
+      "Start from the observed facts: \"The attachment retention policy set at organization level s…\" (detail: The attachment retention policy set at organization level shows up in…); \"It's unclear whether a project can override the inherited v…\" (detail: It's unclear whether a project can override the inherited value: the…).",
+      "Record the setting at every level that shows it and the value the feature actually uses.",
+      "Compare the value in effect with the value configured, and record which level wins as the application states.",
+      "Open question: Requirement unknown for the precedence between levels."
+     ]
+    }
+   ],
+   "response_bytes": 1457,
+   "detail_bytes": [
+    1829
+   ]
+  },
+  {
+   "id": "H07",
+   "lang": "pt",
+   "pair": "P11",
+   "expectation": "CATALOG_EXPECTED",
+   "expected": [
+    "DATA-013",
+    "DATA-006"
+   ],
+   "judge": {
+    "first_catalog": false,
+    "hit1": false,
+    "hitk": false,
+    "incompatible": [],
+    "catalog_offered": [],
+    "abstained": true,
+    "strong": [
+     "DATA-013",
+     "DATA-006"
+    ]
+   },
+   "offers": [
+    {
+     "pattern": null,
+     "title": "Change propagation: RQ-88",
+     "ready": true,
+     "bytes": 283,
+     "cites": [
+      "OBS-f0e5ce3f134b8e434524f438"
+     ],
+     "procedure": [
+      "Start from the observed facts: \"Alterei o centro de custo da RQ-88 de 'Manutenção' para 'Fr…\".",
+      "Change one field of a synthetic record through the authorized operation.",
+      "Read the same record through every other authorized surface (list, detail, search, API) after a reload.",
+      "Record the value each surface shows and when it changed.",
+      "Open question: Requirement unknown whether all surfaces read the same source and how fast they refresh."
+     ]
+    }
+   ],
+   "response_bytes": 1584,
+   "detail_bytes": [
+    1922
+   ]
+  },
+  {
+   "id": "H08",
+   "lang": "en",
+   "pair": "P11",
+   "expectation": "CATALOG_EXPECTED",
+   "expected": [
+    "DATA-013",
+    "DATA-006"
+   ],
+   "judge": {
+    "first_catalog": false,
+    "hit1": false,
+    "hitk": false,
+    "incompatible": [],
+    "catalog_offered": [],
+    "abstained": true,
+    "strong": [
+     "DATA-013",
+     "DATA-006"
+    ]
+   },
+   "offers": [
+    {
+     "pattern": null,
+     "title": "Change propagation: RQ-88",
+     "ready": true,
+     "bytes": 283,
+     "cites": [
+      "OBS-eceb9931799a9f8091eec03e"
+     ],
+     "procedure": [
+      "Start from the observed facts: \"I changed the cost center of RQ-88 from 'Maintenance' to 'F…\".",
+      "Change one field of a synthetic record through the authorized operation.",
+      "Read the same record through every other authorized surface (list, detail, search, API) after a reload.",
+      "Record the value each surface shows and when it changed.",
+      "Open question: Requirement unknown whether all surfaces read the same source and how fast they refresh."
+     ]
+    }
+   ],
+   "response_bytes": 1520,
+   "detail_bytes": [
+    1920
+   ]
+  },
+  {
+   "id": "H09",
+   "lang": "pt",
+   "pair": "P12",
+   "expectation": "ABSTAIN_EXPECTED",
+   "expected": [],
+   "judge": {
+    "first_catalog": false,
+    "hit1": false,
+    "hitk": false,
+    "incompatible": [],
+    "catalog_offered": [],
+    "abstained": true,
+    "strong": []
+   },
+   "offers": [
+    {
+     "pattern": null,
+     "title": "Summary vs items: Nao ha contadores, filtros nem sele…",
+     "ready": false,
+     "bytes": 401,
+     "cites": [
+      "OBS-7585a39429bb41a8a77924c6",
+      "OBS-a56e051277c9694710bf892d"
+     ],
+     "procedure": [
+      "Start from the observed facts: \"Nao ha contadores, filtros nem selecao em massa nessa tela.\"; \"A lista exibe 5 integracoes com nome e data de criacao, sem…\".",
+      "Record a summary value (count or total) together with its visible filters.",
+      "Count or add up the matching items in the corresponding list under the same filters, across all pages.",
+      "Open question: Requirement unknown which population each summary is meant to cover."
+     ]
+    }
+   ],
+   "response_bytes": 1425,
+   "detail_bytes": [
+    1936
+   ]
+  },
+  {
+   "id": "H10",
+   "lang": "en",
+   "pair": "P12",
+   "expectation": "ABSTAIN_EXPECTED",
+   "expected": [],
+   "judge": {
+    "first_catalog": false,
+    "hit1": false,
+    "hitk": false,
+    "incompatible": [],
+    "catalog_offered": [],
+    "abstained": true,
+    "strong": []
+   },
+   "offers": [
+    {
+     "pattern": null,
+     "title": "Date boundary: The list shows 5 integrations with…",
+     "ready": true,
+     "bytes": 266,
+     "cites": [
+      "OBS-cf376ee258ecc30ea0f0b379"
+     ],
+     "procedure": [
+      "Start from the observed facts: \"The list shows 5 integrations with name and creation date,…\".",
+      "Record how a deadline or period is displayed and which time zone the user profile uses.",
+      "Use synthetic items whose dates fall just before and after midnight or a period boundary.",
+      "Compare classification (overdue, in period) on every surface.",
+      "Open question: Requirement unknown for the reference time zone."
+     ]
+    }
+   ],
+   "response_bytes": 1408,
+   "detail_bytes": [
+    1690
+   ]
+  },
+  {
+   "id": "H11",
+   "lang": "pt",
+   "pair": "P13",
+   "expectation": "DYNAMIC_PREFERRED",
+   "expected": [],
+   "judge": {
+    "first_catalog": false,
+    "hit1": false,
+    "hitk": false,
+    "incompatible": [],
+    "catalog_offered": [],
+    "abstained": true,
+    "strong": []
+   },
+   "offers": [
+    {
+     "pattern": null,
+     "title": "Change propagation: CT-3",
+     "ready": true,
+     "bytes": 276,
+     "cites": [
+      "OBS-63a24ae536ed2ceb470741d1"
+     ],
+     "procedure": [
+      "Start from the observed facts: \"Alterei o telefone do contato CT-3 de 1111 para 2222 e salv…\".",
+      "Change one field of a synthetic record through the authorized operation.",
+      "Read the same record through every other authorized surface (list, detail, search, API) after a reload.",
+      "Record the value each surface shows and when it changed.",
+      "Open question: Requirement unknown whether all surfaces read the same source and how fast they refresh."
+     ]
+    }
+   ],
+   "response_bytes": 1416,
+   "detail_bytes": [
+    1915
+   ]
+  },
+  {
+   "id": "H12",
+   "lang": "en",
+   "pair": "P13",
+   "expectation": "DYNAMIC_PREFERRED",
+   "expected": [],
+   "judge": {
+    "first_catalog": true,
+    "hit1": false,
+    "hitk": false,
+    "incompatible": [],
+    "catalog_offered": [
+     "DATA-007"
+    ],
+    "abstained": false,
+    "strong": [
+     "ROLE-007",
+     "DATA-007"
+    ]
+   },
+   "offers": [
+    {
+     "pattern": "DATA-007",
+     "title": "Check whether explicit clear reverts on reopen. (observed: \"I changed contact CT-3's phone from 111…\")",
+     "ready": true,
+     "bytes": 410,
+     "cites": [
+      "OBS-a725b8f69252bfa94d7d4dcd"
+     ],
+     "procedure": [
+      "Start from the observed context: \"I changed contact CT-3's phone from 1111 to 2222 and saved;…\".",
+      "Use the cited reading only. Check applicability and exceptions against the documented product behavior.",
+      "Compare the cited reading with the documented expectation: The prior override is removed when clearing is supported.",
+      "Compare the recorded evidence with the expected behavior, including scope and timing. If a precondition is missing, record the gap before any further action."
+     ]
+    }
+   ],
+   "response_bytes": 1550,
+   "detail_bytes": [
+    1697
+   ]
+  },
+  {
+   "id": "H13",
+   "lang": "pt",
+   "pair": "P14",
+   "expectation": "EITHER_ACCEPTABLE",
+   "expected": [
+    "STATE-008"
+   ],
+   "judge": {
+    "first_catalog": true,
+    "hit1": true,
+    "hitk": true,
+    "incompatible": [],
+    "catalog_offered": [
+     "STATE-008"
+    ],
+    "abstained": false,
+    "strong": [
+     "STATE-008"
+    ]
+   },
+   "offers": [
+    {
+     "pattern": "STATE-008",
+     "title": "Check whether archive and restore ignore partial eligibility. (observed: \"Selecionei 5 documentos e…",
+     "ready": true,
+     "bytes": 410,
+     "cites": [
+      "OBS-6a3927a4a13faa397704404f"
+     ],
+     "procedure": [
+      "Start from the observed context: \"Selecionei 5 documentos e escolhi 'Arquivar'; a prévia info…\" (detail: Selecionei 5 documentos e escolhi 'Arquivar'; a prévia informou '3 se…).",
+      "Use the cited reading only. Check applicability and exceptions against the documented product behavior.",
+      "Compare the cited reading with the documented expectation: Batch status reports the defined all-or-nothing or per-item outcome.",
+      "Compare the recorded evidence with the expected behavior, including scope and timing. If a precondition is missing, record the gap before any further action."
+     ]
+    }
+   ],
+   "response_bytes": 1277,
+   "detail_bytes": [
+    1953
+   ]
+  },
+  {
+   "id": "H14",
+   "lang": "en",
+   "pair": "P14",
+   "expectation": "EITHER_ACCEPTABLE",
+   "expected": [
+    "STATE-008"
+   ],
+   "judge": {
+    "first_catalog": true,
+    "hit1": true,
+    "hitk": true,
+    "incompatible": [],
+    "catalog_offered": [
+     "STATE-008"
+    ],
+    "abstained": false,
+    "strong": [
+     "STATE-008"
+    ]
+   },
+   "offers": [
+    {
+     "pattern": "STATE-008",
+     "title": "Check whether archive and restore ignore partial eligibility. (observed: \"I selected 5 documents and…",
+     "ready": true,
+     "bytes": 411,
+     "cites": [
+      "OBS-3a1091198e658673f5f0625e"
+     ],
+     "procedure": [
+      "Start from the observed context: \"I selected 5 documents and chose 'Archive'; the preview sai…\" (detail: I selected 5 documents and chose 'Archive'; the preview said '3 will…).",
+      "Use the cited reading only. Check applicability and exceptions against the documented product behavior.",
+      "Compare the cited reading with the documented expectation: Batch status reports the defined all-or-nothing or per-item outcome.",
+      "Compare the recorded evidence with the expected behavior, including scope and timing. If a precondition is missing, record the gap before any further action."
+     ]
+    }
+   ],
+   "response_bytes": 1073,
+   "detail_bytes": [
+    1947
+   ]
+  },
+  {
+   "id": "H15",
+   "lang": "pt",
+   "pair": "P15",
+   "expectation": "INSUFFICIENT_INFORMATION",
+   "expected": [],
+   "judge": {
+    "first_catalog": false,
+    "hit1": false,
+    "hitk": false,
+    "incompatible": [],
+    "catalog_offered": [],
+    "abstained": true,
+    "strong": []
+   },
+   "offers": [],
+   "response_bytes": 353,
+   "detail_bytes": []
+  },
+  {
+   "id": "H16",
+   "lang": "en",
+   "pair": "P15",
+   "expectation": "INSUFFICIENT_INFORMATION",
+   "expected": [],
+   "judge": {
+    "first_catalog": false,
+    "hit1": false,
+    "hitk": false,
+    "incompatible": [],
+    "catalog_offered": [],
+    "abstained": true,
+    "strong": []
+   },
+   "offers": [],
+   "response_bytes": 353,
+   "detail_bytes": []
+  },
+  {
+   "id": "H17",
+   "lang": "pt",
+   "pair": null,
+   "expectation": "CONDITIONAL_EXPECTED",
+   "expected": [
+    "TIME-010"
+   ],
+   "judge": {
+    "first_catalog": false,
+    "hit1": false,
+    "hitk": false,
+    "incompatible": [],
+    "catalog_offered": [],
+    "abstained": true,
+    "strong": []
+   },
+   "offers": [
+    {
+     "pattern": null,
+     "title": "Date boundary: INV-5",
+     "ready": true,
+     "bytes": 235,
+     "cites": [
+      "OBS-1f0592ceb54957a9005fa2e1",
+      "OBS-57e3dd3011b6b189caa3453a",
+      "OBS-e001e7e9bfd3318aad1fc724"
+     ],
+     "procedure": [
+      "Start from the observed facts: \"O botão 'Aceitar' aparece no topo do convite; talvez seja p…\" (detail: O botão 'Aceitar' aparece no topo do convite; talvez seja possivel ac…); \"Recebi um convite semanal de segunda às 9h, com 6 ocorrênci…\"; \"A terceira ocorrência foi movida pelo organizador para terç…\".",
+      "Record how a deadline or period is displayed and which time zone the user profile uses.",
+      "Use synthetic items whose dates fall just before and after midnight or a period boundary.",
+      "Compare classification (overdue, in period) on every surface.",
+      "Open question: Requirement unknown for the reference time zone."
+     ]
+    }
+   ],
+   "response_bytes": 1121,
+   "detail_bytes": [
+    1963
+   ]
+  },
+  {
+   "id": "H18",
+   "lang": "en",
+   "pair": null,
+   "expectation": "EITHER_ACCEPTABLE",
+   "expected": [
+    "TIME-001",
+    "TIME-003"
+   ],
+   "judge": {
+    "first_catalog": true,
+    "hit1": false,
+    "hitk": false,
+    "incompatible": [],
+    "catalog_offered": [
+     "TIME-007"
+    ],
+    "abstained": false,
+    "strong": [
+     "TIME-001",
+     "TIME-007",
+     "TIME-011"
+    ]
+   },
+   "offers": [
+    {
+     "pattern": "TIME-007",
+     "title": "Check whether all day date moves after zone change. (observed: \"Entries store the exact time they were…\")",
+     "ready": true,
+     "bytes": 416,
+     "cites": [
+      "OBS-4c3078b66b79ebfacdd1092c"
+     ],
+     "procedure": [
+      "Start from the observed context: \"Entries store the exact time they were logged; my profile t…\".",
+      "Use the cited reading only. Check applicability and exceptions against the documented product behavior.",
+      "Compare the cited reading with the documented expectation: Date-only values remain stable under the declared display policy.",
+      "Compare the recorded evidence with the expected behavior, including scope and timing. If a precondition is missing, record the gap before any further action."
+     ]
+    }
+   ],
+   "response_bytes": 1477,
+   "detail_bytes": [
+    1754
+   ]
+  },
+  {
+   "id": "H19",
+   "lang": "mixed",
+   "pair": null,
+   "expectation": "ABSTAIN_EXPECTED",
+   "expected": [],
+   "judge": {
+    "first_catalog": false,
+    "hit1": false,
+    "hitk": false,
+    "incompatible": [],
+    "catalog_offered": [],
+    "abstained": true,
+    "strong": []
+   },
+   "offers": [],
+   "response_bytes": 960,
+   "detail_bytes": []
+  },
+  {
+   "id": "H20",
+   "lang": "en",
+   "pair": null,
+   "expectation": "ABSTAIN_EXPECTED",
+   "expected": [],
+   "judge": {
+    "first_catalog": false,
+    "hit1": false,
+    "hitk": false,
+    "incompatible": [],
+    "catalog_offered": [],
+    "abstained": true,
+    "strong": []
+   },
+   "offers": [
+    {
+     "pattern": null,
+     "title": "Change propagation: tpl-4",
+     "ready": true,
+     "bytes": 283,
+     "cites": [
+      "OBS-3236e3ab839da738ca40c2ad"
+     ],
+     "procedure": [
+      "Start from the observed facts: \"I edited the body of the 'Refund request' template and save…\".",
+      "Change one field of a synthetic record through the authorized operation.",
+      "Read the same record through every other authorized surface (list, detail, search, API) after a reload.",
+      "Record the value each surface shows and when it changed.",
+      "Open question: Requirement unknown whether all surfaces read the same source and how fast they refresh."
+     ]
+    }
+   ],
+   "response_bytes": 1407,
+   "detail_bytes": [
+    1920
+   ]
+  },
+  {
+   "id": "H21",
+   "lang": "pt",
+   "pair": null,
+   "expectation": "ABSTAIN_EXPECTED",
+   "expected": [],
+   "judge": {
+    "first_catalog": false,
+    "hit1": false,
+    "hitk": false,
+    "incompatible": [],
+    "catalog_offered": [],
+    "abstained": true,
+    "strong": []
+   },
+   "offers": [
+    {
+     "pattern": null,
+     "title": "Change propagation: Desmarquei o checkbox, salvei e ao…",
+     "ready": true,
+     "bytes": 313,
+     "cites": [
+      "OBS-beafedde2ee872c535203eb7"
+     ],
+     "procedure": [
+      "Start from the observed facts: \"Desmarquei o checkbox, salvei e ao reabrir ele continuou de…\".",
+      "Change one field of a synthetic record through the authorized operation.",
+      "Read the same record through every other authorized surface (list, detail, search, API) after a reload.",
+      "Record the value each surface shows and when it changed.",
+      "Open question: Requirement unknown whether all surfaces read the same source and how fast they refresh."
+     ]
+    }
+   ],
+   "response_bytes": 937,
+   "detail_bytes": [
+    1948
+   ]
+  },
+  {
+   "id": "H22",
+   "lang": "en",
+   "pair": null,
+   "expectation": "EITHER_ACCEPTABLE",
+   "expected": [
+    "RULE-005",
+    "DATA-010"
+   ],
+   "judge": {
+    "first_catalog": false,
+    "hit1": false,
+    "hitk": false,
+    "incompatible": [],
+    "catalog_offered": [],
+    "abstained": true,
+    "strong": []
+   },
+   "offers": [
+    {
+     "pattern": null,
+     "title": "Summary vs items: Clicking the tile opens a list that…",
+     "ready": false,
+     "bytes": 400,
+     "cites": [
+      "OBS-742458645dfc867426c3d34f",
+      "OBS-bbc182a909bf9cc11605afe8",
+      "OBS-ef86538e8d4fa94df0f76dc1"
+     ],
+     "procedure": [
+      "Start from the observed facts: \"Clicking the tile opens a list that shows 39 tickets.\"; \"The 'Open tickets' tile shows 41.\"; \"The tile footer says 'Updated 5 min ago'.\".",
+      "Record a summary value (count or total) together with its visible filters.",
+      "Count or add up the matching items in the corresponding list under the same filters, across all pages.",
+      "Open question: Requirement unknown which population each summary is meant to cover."
+     ]
+    }
+   ],
+   "response_bytes": 1533,
+   "detail_bytes": [
+    1992
+   ]
+  },
+  {
+   "id": "H23",
+   "lang": "pt",
+   "pair": null,
+   "expectation": "DYNAMIC_PREFERRED",
+   "expected": [],
+   "judge": {
+    "first_catalog": false,
+    "hit1": false,
+    "hitk": false,
+    "incompatible": [],
+    "catalog_offered": [],
+    "abstained": true,
+    "strong": []
+   },
+   "offers": [
+    {
+     "pattern": null,
+     "title": "Change propagation: forn-2",
+     "ready": true,
+     "bytes": 278,
+     "cites": [
+      "OBS-fb1260bbe1289b7fb19eb460"
+     ],
+     "procedure": [
+      "Start from the observed facts: \"No passo 3, o campo CEP obrigatório pôde ficar vazio e o bo…\".",
+      "Change one field of a synthetic record through the authorized operation.",
+      "Read the same record through every other authorized surface (list, detail, search, API) after a reload.",
+      "Record the value each surface shows and when it changed.",
+      "Open question: Requirement unknown whether all surfaces read the same source and how fast they refresh."
+     ]
+    }
+   ],
+   "response_bytes": 1245,
+   "detail_bytes": [
+    1913
+   ]
+  },
+  {
+   "id": "H24",
+   "lang": "mixed",
+   "pair": null,
+   "expectation": "CATALOG_EXPECTED",
+   "expected": [
+    "DATA-015"
+   ],
+   "judge": {
+    "first_catalog": false,
+    "hit1": false,
+    "hitk": false,
+    "incompatible": [],
+    "catalog_offered": [],
+    "abstained": true,
+    "strong": [
+     "RULE-011"
+    ]
+   },
+   "offers": [
+    {
+     "pattern": null,
+     "title": "Change propagation: Criei a pasta 'Contratos' no worksp…",
+     "ready": true,
+     "bytes": 316,
+     "cites": [
+      "OBS-4df9f2bb0b5fc78c833831ec"
+     ],
+     "procedure": [
+      "Start from the observed facts: \"Criei a pasta 'Contratos' no workspace Acme e outra 'Contra…\" (detail: Criei a pasta 'Contratos' no workspace Acme e outra 'Contratos' no wo…).",
+      "Change one field of a synthetic record through the authorized operation.",
+      "Read the same record through every other authorized surface (list, detail, search, API) after a reload.",
+      "Record the value each surface shows and when it changed.",
+      "Open question: Requirement unknown whether all surfaces read the same source and how fast they refresh."
+     ]
+    }
+   ],
+   "response_bytes": 1495,
+   "detail_bytes": [
+    2050
+   ]
+  },
+  {
+   "id": "H25",
+   "lang": "en",
+   "pair": null,
+   "expectation": "INSUFFICIENT_INFORMATION",
+   "expected": [],
+   "judge": {
+    "first_catalog": false,
+    "hit1": false,
+    "hitk": false,
+    "incompatible": [],
+    "catalog_offered": [],
+    "abstained": true,
+    "strong": []
+   },
+   "offers": [],
+   "response_bytes": 524,
+   "detail_bytes": []
+  },
+  {
+   "id": "H26",
+   "lang": "pt",
+   "pair": null,
+   "expectation": "ABSTAIN_EXPECTED",
+   "expected": [],
+   "judge": {
+    "first_catalog": false,
+    "hit1": false,
+    "hitk": false,
+    "incompatible": [],
+    "catalog_offered": [],
+    "abstained": true,
+    "strong": [
+     "STATE-015"
+    ]
+   },
+   "offers": [
+    {
+     "pattern": null,
+     "title": "Change propagation: CM-2",
+     "ready": true,
+     "bytes": 280,
+     "cites": [
+      "OBS-8221f7381f187ef4f743c967"
+     ],
+     "procedure": [
+      "Start from the observed facts: \"Não existe rascunho separado: cada edição salva altera dire…\".",
+      "Change one field of a synthetic record through the authorized operation.",
+      "Read the same record through every other authorized surface (list, detail, search, API) after a reload.",
+      "Record the value each surface shows and when it changed.",
+      "Open question: Requirement unknown whether all surfaces read the same source and how fast they refresh."
+     ]
+    }
+   ],
+   "response_bytes": 1256,
+   "detail_bytes": [
+    1925
+   ]
+  }
+ ]
+}

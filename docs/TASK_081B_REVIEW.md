@@ -85,7 +85,7 @@ a catalog offer: an expected pattern offered and no forbidden one.
 | C11/C15/C16 + EN twins hit@1 | 0/6 | 1/6 | 4/6 (C15 pair correctly abstains) |
 | C01–C19 catalog first offer | 0/19 | 6/19 | 8/19 |
 
-Holdout misses, reported and not tuned:
+Holdout misses, reported and not tuned (H20 and H26 were fixed later in [TASK-081C](TASK_081C_REVIEW.md) and are known regressions since):
 
 * H26 (pt, abstain trap): STATE-015 offered although the reading documents its exclusion ("sem
   versões separadas"); the exclusion reaches the offer only as a "Stop if this exception applies"
