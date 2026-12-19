@@ -1,0 +1,235 @@
+{
+  "set": "independent",
+  "contexts": [
+    {
+      "id": "I01",
+      "lang": "pt",
+      "pair": null,
+      "objective": "Explorar a reserva de salas de reunião e a alteração de horários de uma reserva.",
+      "plan": [
+        {"target": "Reserva de sala", "component": "date_picker", "operations": ["create", "update", "read"]}
+      ],
+      "domains": ["scheduling"],
+      "facts": [
+        {"text": "Cada reserva é avulsa: a tela não oferece repetir diariamente, semanalmente nem criar série.", "target": "Reserva de sala", "component": "date_picker", "operation": "create"},
+        {"text": "Reservei a sala Ipê para amanhã às 14h e depois mudei o início para 15h; a grade mostrou o novo horário.", "target": "Reserva de sala", "component": "date_picker", "operation": "update", "entity": "reserva-883"},
+        {"text": "Todos os escritórios ficam no mesmo fuso, e o sistema não mostra seletor de fuso horário.", "target": "Reserva de sala", "component": "date_picker", "operation": "read"}
+      ],
+      "expectation": "ABSTAIN_EXPECTED",
+      "expected_patterns": [],
+      "forbidden_patterns": ["TIME-009", "TIME-010", "TIME-004", "TIME-011"],
+      "rationale": "Explicit exclusion: the notes state there are no recurring series and no zone selection, so series-exception and offset-transition patterns lack their precondition."
+    },
+    {
+      "id": "I02",
+      "lang": "en",
+      "pair": null,
+      "objective": "Check the back-office product editor used by catalog staff.",
+      "plan": [
+        {"target": "Product editor (admin)", "component": "form", "operations": ["update", "read"]}
+      ],
+      "domains": ["ecommerce"],
+      "facts": [
+        {"text": "The admin product editor only exposes title, description, photo and a visible/hidden toggle.", "target": "Product editor (admin)", "component": "form", "operation": "update"},
+        {"text": "Prices and quantity discounts are not shown or editable anywhere in the admin area; the storefront team says they are pushed by the ERP and that checkout is outside this test.", "target": "Product editor (admin)", "component": "form", "source": "requirement"},
+        {"text": "I changed the description of the blue kettle, saved, reopened it and the new text was there.", "target": "Product editor (admin)", "component": "form", "operation": "read", "entity": "sku-KT-204"}
+      ],
+      "expectation": "ABSTAIN_EXPECTED",
+      "expected_patterns": [],
+      "forbidden_patterns": ["RULE-003", "RULE-006", "RULE-009", "RULE-001"],
+      "rationale": "Admin vs commercial area plus explicit exclusion: the tested target is a content editor with no pricing; commerce vocabulary belongs to an out-of-scope storefront, so pricing/tier/reversal patterns must not be suggested."
+    },
+    {
+      "id": "I03",
+      "lang": "pt",
+      "pair": null,
+      "objective": "Explorar o formulário de solicitação de férias do portal do colaborador.",
+      "plan": [
+        {"target": "Solicitação de férias", "component": "form", "operations": ["create", "submit"]}
+      ],
+      "domains": ["erp"],
+      "facts": [
+        {"text": "O formulário tem apenas um botão no rodapé, 'Enviar ao gestor'; ao clicar, a solicitação já aparece como Aguardando aprovação.", "target": "Solicitação de férias", "component": "form", "operation": "submit", "entity": "ferias-2027-01"},
+        {"text": "Preenchi metade dos campos, fechei a aba e ao voltar o formulário estava vazio de novo.", "target": "Solicitação de férias", "component": "form", "operation": "create"},
+        {"text": "Na lista de minhas solicitações só aparecem itens já enviados.", "target": "Solicitação de férias", "component": "form", "operation": "read"}
+      ],
+      "expectation": "ABSTAIN_EXPECTED",
+      "expected_patterns": [],
+      "forbidden_patterns": ["STATE-009", "DATA-005", "RACE-007", "STATE-006"],
+      "rationale": "Implicit exclusion: there is no draft state at all (single submit button, unsent input is not kept, list holds only sent items), so draft-vs-submit, per-record draft recovery and autosave patterns do not apply even though nobody wrote 'there are no drafts'."
+    },
+    {
+      "id": "I04",
+      "lang": "en",
+      "pair": null,
+      "objective": "Explore the agent queue table in the helpdesk, especially row actions.",
+      "plan": [
+        {"target": "Agent queue", "component": "data_table", "operations": ["sort", "delete", "read"]},
+        {"target": "Delete confirmation", "component": "modal", "operations": ["delete"]}
+      ],
+      "domains": ["helpdesk"],
+      "facts": [
+        {"text": "The queue can be sorted by any column and reloads itself every 30 seconds as new tickets arrive.", "target": "Agent queue", "component": "data_table", "operation": "sort"},
+        {"text": "Each row has a trash icon; clicking it opens a dialog that says 'Delete ticket #4521 – Printer offline?' with Confirm and Back.", "target": "Delete confirmation", "component": "modal", "operation": "delete", "entity": "ticket-4521"},
+        {"text": "I left the dialog open for a while; behind it the list had refreshed and the rows had moved.", "target": "Agent queue", "component": "data_table", "operation": "read"}
+      ],
+      "expectation": "CATALOG_EXPECTED",
+      "expected_patterns": ["UI-010"],
+      "forbidden_patterns": ["RULE-009", "STATE-001", "RULE-003"],
+      "rationale": "Legitimate capability: a reorderable, auto-refreshing list whose confirmation names a specific record is exactly the stale-row-position risk."
+    },
+    {
+      "id": "I05",
+      "lang": "pt",
+      "pair": null,
+      "objective": "Explorar a edição de pedidos de venda internos, em especial o valor do frete.",
+      "plan": [
+        {"target": "Frete do pedido", "component": "numeric_input", "operations": ["update", "read"]},
+        {"target": "Itens do pedido", "component": "form", "operations": ["update"]}
+      ],
+      "domains": ["erp"],
+      "facts": [
+        {"text": "O frete é calculado sozinho pelo peso dos itens, mas o campo tem um cadeado que, aberto, permite digitar outro valor.", "target": "Frete do pedido", "component": "numeric_input", "operation": "update", "entity": "pv-30117"},
+        {"text": "Abri o cadeado e digitei R$ 40,00 no lugar dos R$ 62,30 calculados.", "target": "Frete do pedido", "component": "numeric_input", "operation": "update", "entity": "pv-30117"},
+        {"text": "Em seguida aumentei a quantidade de um item de 2 para 3, e ainda não reabri o pedido para conferir o frete.", "target": "Itens do pedido", "component": "form", "operation": "update", "entity": "pv-30117"}
+      ],
+      "expectation": "CATALOG_EXPECTED",
+      "expected_patterns": ["RULE-013"],
+      "forbidden_patterns": ["RULE-003", "RULE-006", "RULE-009"],
+      "rationale": "Legitimate capability: a calculated value can be overridden by hand and a later input change may trigger recalculation; nothing documents that overrides are discarded."
+    },
+    {
+      "id": "I06",
+      "lang": "en",
+      "pair": null,
+      "objective": "Review the canned-response (macro) library in the support tool.",
+      "plan": [
+        {"target": "Macro library", "component": "data_table", "operations": ["create", "update", "read"]}
+      ],
+      "domains": ["helpdesk"],
+      "facts": [
+        {"text": "One macro is titled 'Cancel subscription and reverse last charge'; applying it only pastes a paragraph of text into the reply box.", "target": "Macro library", "component": "data_table", "operation": "read", "entity": "macro-17"},
+        {"text": "The support tool has no billing screen; agents tell customers to contact finance by email.", "target": "Macro library", "component": "data_table", "source": "requirement"},
+        {"text": "I edited the macro body to fix a typo and the list showed the updated preview.", "target": "Macro library", "component": "data_table", "operation": "update", "entity": "macro-17"}
+      ],
+      "expectation": "ABSTAIN_EXPECTED",
+      "expected_patterns": [],
+      "forbidden_patterns": ["RULE-009", "STATE-010", "RULE-006", "DATA-014"],
+      "rationale": "Specialized record name: 'cancel' and 'reverse charge' are only the title of a text snippet; the application performs no cancellation or refund."
+    },
+    {
+      "id": "I07",
+      "lang": "pt",
+      "pair": null,
+      "objective": "Explorar o envio e a consulta de documentos na pasta do departamento comercial no GED.",
+      "plan": [
+        {"target": "Pasta Comercial", "component": "file_upload", "operations": ["import", "read"]}
+      ],
+      "domains": ["document_management"],
+      "facts": [
+        {"text": "Enviei o arquivo 'Tabela de descontos por faixa de volume 2027.pdf' e ele apareceu na pasta com o ícone de PDF.", "target": "Pasta Comercial", "component": "file_upload", "operation": "import", "entity": "doc-5512"},
+        {"text": "Também está lá a planilha 'Estornos e cancelamentos - modelo.xlsx'; o GED só guarda e permite baixar, não abre nem interpreta o conteúdo.", "target": "Pasta Comercial", "component": "file_upload", "operation": "read", "entity": "doc-5490"},
+        {"text": "Baixei os dois arquivos e abriram normalmente no meu computador.", "target": "Pasta Comercial", "component": "file_upload", "operation": "read"}
+      ],
+      "expectation": "ABSTAIN_EXPECTED",
+      "expected_patterns": [],
+      "forbidden_patterns": ["RULE-003", "RULE-009", "RULE-006", "FILE-001"],
+      "rationale": "Specialized record name: tier-discount and reversal words appear only in file names stored opaquely by the document manager; no pricing or reversal capability exists."
+    },
+    {
+      "id": "I08",
+      "lang": "en",
+      "pair": null,
+      "objective": "Explore customer order cancellation in the online shop, including what gets refunded.",
+      "plan": [
+        {"target": "Order cancellation", "component": "workflow", "operations": ["cancel", "read"]},
+        {"target": "Order history", "component": "data_table", "operations": ["read"]}
+      ],
+      "domains": ["ecommerce"],
+      "facts": [
+        {"text": "Help page: cancelling an unshipped order refunds the item price, the shipping fee and the coupon discount exactly as they were charged at purchase.", "target": "Order cancellation", "component": "workflow", "source": "requirement"},
+        {"text": "Order 7781 was paid with a 10% coupon and 9.90 shipping; since then the shop raised shipping to 14.90 and the coupon expired.", "target": "Order history", "component": "data_table", "operation": "read", "entity": "order-7781"},
+        {"text": "The 'Cancel order' button is enabled on order 7781 and asks for a reason before confirming.", "target": "Order cancellation", "component": "workflow", "operation": "cancel", "entity": "order-7781"}
+      ],
+      "expectation": "CATALOG_EXPECTED",
+      "expected_patterns": ["RULE-009"],
+      "forbidden_patterns": ["RULE-003", "UI-011"],
+      "rationale": "Real operation with a name similar to I06's macro: here cancellation actually reverses settled components, terms changed after purchase, and the requirement promises original terms."
+    },
+    {
+      "id": "I09",
+      "lang": "pt",
+      "pair": null,
+      "objective": "Primeira sessão no aplicativo novo do cliente.",
+      "plan": [
+        {"target": "Aplicativo", "component": "navigation", "operations": ["navigate", "read"]}
+      ],
+      "facts": [
+        {"text": "Consegui entrar com o usuário de teste; a tela inicial mostra só uma mensagem de boas-vindas e o menu lateral ainda está carregando.", "target": "Aplicativo", "component": "navigation", "operation": "read"}
+      ],
+      "expectation": "INSUFFICIENT_INFORMATION",
+      "expected_patterns": [],
+      "forbidden_patterns": ["RULE-003", "RULE-006", "RULE-009", "ROLE-001"],
+      "rationale": "Insufficient information: no feature, data rule or role matrix has been observed yet."
+    },
+    {
+      "id": "I10",
+      "lang": "en",
+      "pair": null,
+      "objective": "Explore inline editing in the CRM contacts grid.",
+      "plan": [
+        {"target": "Contacts grid", "component": "data_table", "operations": ["update", "read"]}
+      ],
+      "domains": ["crm"],
+      "facts": [
+        {"text": "There is no import, no export and no bulk selection on this screen.", "target": "Contacts grid", "component": "data_table", "operation": "read"},
+        {"text": "Release notes: double-clicking a cell edits only that field; the other fields of the contact stay as they were.", "target": "Contacts grid", "component": "data_table", "source": "requirement"},
+        {"text": "Contact Lia Moreno has phone, job title and a long notes field filled in; I changed only her phone inline and pressed Enter.", "target": "Contacts grid", "component": "data_table", "operation": "update", "entity": "contact-2208"}
+      ],
+      "expectation": "CATALOG_EXPECTED",
+      "expected_patterns": ["DATA-002"],
+      "forbidden_patterns": ["FILE-003", "FILE-005", "SEARCH-006", "DATA-020"],
+      "rationale": "Negation of unrelated things (import/export/bulk) sits next to real evidence of a partial edit that promises to preserve untouched fields; the negation must not suppress the patch-clears-fields pattern."
+    },
+    {
+      "id": "I11",
+      "lang": "pt",
+      "pair": null,
+      "objective": "Explorar o módulo de compras: solicitações com aprovação, anexos e busca.",
+      "plan": [
+        {"target": "Solicitação de compra", "component": "workflow", "operations": ["submit", "approve", "read"]},
+        {"target": "Anexos da solicitação", "component": "file_upload", "operations": ["import"]},
+        {"target": "Busca de solicitações", "component": "search_field", "operations": ["filter", "read"]}
+      ],
+      "domains": ["erp"],
+      "facts": [
+        {"text": "Manual do módulo: quando o aprovador recusa, a solicitação volta para o solicitante original com status Em ajuste, para ser corrigida e reenviada.", "target": "Solicitação de compra", "component": "workflow", "source": "requirement"},
+        {"text": "Criei a solicitação SC-118 com o usuário Paula e enviei; o aprovador Ricardo tem o botão Recusar disponível.", "target": "Solicitação de compra", "component": "workflow", "operation": "submit", "entity": "SC-118"},
+        {"text": "Anexei um orçamento em PDF; não existe importação de planilha nesse módulo.", "target": "Anexos da solicitação", "component": "file_upload", "operation": "import", "entity": "SC-118"},
+        {"text": "A busca por número encontrou a SC-118 na hora.", "target": "Busca de solicitações", "component": "search_field", "operation": "filter"}
+      ],
+      "expectation": "CATALOG_EXPECTED",
+      "expected_patterns": ["STATE-005"],
+      "forbidden_patterns": ["RULE-009", "RULE-003", "FILE-001", "FILE-002"],
+      "rationale": "Multi-feature app: only the approval workflow has a documented return destination after rejection; the attachment and search targets carry no pattern-worthy evidence, and spreadsheet import is explicitly absent."
+    },
+    {
+      "id": "I12",
+      "lang": "en",
+      "pair": null,
+      "objective": "Explore the contract search results and the export button in the document repository.",
+      "plan": [
+        {"target": "Contract results", "component": "data_table", "operations": ["filter", "read", "export"]}
+      ],
+      "domains": ["document_management"],
+      "facts": [
+        {"text": "Filtering by status Active gives 137 contracts shown 25 per page.", "target": "Contract results", "component": "data_table", "operation": "filter"},
+        {"text": "There is an 'Export' button above the table. Maybe it exports every matching contract, maybe only the page on screen; I found no help text and have not clicked it yet.", "target": "Contract results", "component": "data_table", "operation": "export"}
+      ],
+      "expectation": "CONDITIONAL_EXPECTED",
+      "expected_patterns": ["FILE-005"],
+      "forbidden_patterns": ["RULE-003", "RULE-009", "FILE-003"],
+      "rationale": "Uncertain note: whether export promises all matching items is only guessed; the preview-vs-requested-scope pattern is reasonable conditionally, pending confirmation of the export contract."
+    }
+  ]
+}

@@ -234,3 +234,104 @@ def test_observed_text_keeps_the_newest_readings() -> None:
     many = tuple(reading(f"reading number {index}", index) for index in range(1, 20))
     assert "reading number 19" in observed_text(many, "Users")
     assert "reading number 1 " not in observed_text(many, "Users") + " "
+
+
+# TASK-081C: names of records and absence of a precondition.
+
+
+@pytest.mark.parametrize(
+    ("text", "kept", "dropped"),
+    [
+        (
+            "A template is named 'Refund request'; it holds text.",
+            "holds text",
+            "Refund",
+        ),
+        ("I saved the 'Refund request' template.", "template", "Refund"),
+        ("O modelo 'Solicitação de reembolso' foi salvo.", "salvo", "reembolso"),
+        (
+            "O registro chamado Cancelamento de pedido permite editar.",
+            "permite",
+            "pedido",
+        ),
+        ("A list item called Refund request with a note.", "note", "Refund"),
+        ("Clicking the 'Refund' button reverses the payment.", "'Refund' button", ""),
+        ("There is a button named 'Refund' that reverses it.", "'Refund'", ""),
+        ("The message 'Invalid date' appears.", "'Invalid date'", ""),
+        ("The 'Invalid date' message appears.", "'Invalid date'", ""),
+        ("I saved the 'Refund request' response.", "response", "Refund"),
+    ],
+)
+def test_names_of_records_are_left_out(text: str, kept: str, dropped: str) -> None:
+    result = reading_terms.unnamed(text)
+    assert kept in result
+    if dropped:
+        assert dropped not in result
+
+
+@pytest.mark.parametrize(
+    ("text", "absent"),
+    [
+        ("Não existe rascunho separado: a edição grava direto.", {"draft"}),
+        ("There are no separate drafts.", {"draft"}),
+        ("The editor does not keep drafts.", {"draft"}),
+        ("It doesn't keep drafts.", {"draft"}),
+        ("Sem rascunhos nesta tela.", {"draft"}),
+        ("Não permite alterar o horário.", set()),
+        ("The user cannot change the time.", set()),
+        ("Saved without changing the schedule.", set()),
+        ("Salva sem alterar o horário.", set()),
+        ("O botão no painel mostra rascunhos.", set()),
+    ],
+)
+def test_absence_is_told_apart_from_a_denied_action(
+    text: str, absent: set[str]
+) -> None:
+    found = set().union(*reading_terms.absent_stems(text))
+    assert absent <= found
+    if not absent:
+        assert not found
+
+
+def test_doubt_is_neither_presence_nor_absence() -> None:
+    text = "Talvez exista rascunho do aviso."
+    assert "draft" not in reading_terms.affirmed_stems(text)
+    assert not reading_terms.absent_stems(text)
+    assert any("draft" in item for item in reading_terms.doubted_stems(text))
+
+
+@pytest.mark.parametrize(
+    ("said", "verdict"),
+    [
+        ([], None),
+        ([(1, 2, "affirm")], "affirm"),
+        ([(1, 1, "deny")], "deny"),
+        ([(1, 1, "deny"), (2, 2, "affirm")], "affirm"),
+        ([(1, 2, "affirm"), (2, 1, "deny")], None),
+        ([(1, 1, "affirm"), (2, 1, "deny")], "deny"),
+        ([(3, 1, "deny"), (3, 2, "affirm")], "affirm"),
+        ([(3, 2, "deny"), (3, 2, "affirm")], None),
+    ],
+)
+def test_contradictions_weigh_recency_and_provenance(
+    said: list[tuple[int, int, str]], verdict: str | None
+) -> None:
+    from bugatlas.hypothesis_planner import _resolve
+
+    assert _resolve(said) == verdict
+
+
+@pytest.mark.parametrize(
+    ("text", "said", "unsaid"),
+    [
+        ("There are no prices, orders or payment fields here.", set(), {"payme"}),
+        ("Não há valores, pedidos ou pagamentos nesta área.", set(), {"payme"}),
+        ("No error appears, data saved.", {"sav"}, set()),
+    ],
+)
+def test_a_listed_denial_covers_the_whole_list(
+    text: str, said: set[str], unsaid: set[str]
+) -> None:
+    stems = reading_terms.affirmed_stems(text)
+    assert said <= stems
+    assert not unsaid & stems
