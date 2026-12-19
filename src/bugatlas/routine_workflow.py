@@ -2158,15 +2158,24 @@ def register_routine_tools(
                         context=shown_context,
                     )
 
-                # The shortlist keeps its ceiling: the lowest-ranked offers wait
-                # for the next call rather than growing the response. Only what
-                # is shown is recorded as offered.
-                while (
-                    not detail
-                    and len(picked) > 1
-                    and surface_bytes(answer(picked).model_dump(mode="json"))
-                    > SHORTLIST_BYTES
-                ):
+                # The shortlist keeps its ceiling. The context's open questions
+                # go first ("discover", then "unknown"; the facts stay), as on a
+                # save-only call; only then do the lowest-ranked offers wait for
+                # the next call. Only what is shown is recorded as offered.
+                def over(chosen: list[tuple[InvestigationCandidate, Surface]]) -> bool:
+                    shown = answer(chosen).model_dump(mode="json")
+                    return surface_bytes(shown) > SHORTLIST_BYTES
+
+                if not detail and shown_context:
+                    for question in ("discover", "unknown"):
+                        if not over(picked):
+                            break
+                        shown_context = {
+                            key: value
+                            for key, value in shown_context.items()
+                            if key != question
+                        }
+                while not detail and len(picked) > 1 and over(picked):
                     picked = picked[:-1]
                 offer(session_id, bundle, picked)
                 if not detail:
