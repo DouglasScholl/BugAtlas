@@ -9,7 +9,12 @@ from typing import Literal, Protocol
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from .applicability import domain_blocks, locale_blocks, taxonomy_domains
+from .applicability import (
+    domain_blocks,
+    locale_blocks,
+    presumption_blocks,
+    taxonomy_domains,
+)
 from .catalog_discovery import discovery_recipe
 from .context import (
     ALIASES,
@@ -1463,13 +1468,17 @@ def _catalog_direct_candidates(
         ):
             diagnostics.add("authorization_exclusions")
             continue
-        if domain_blocks(
-            query.context,
-            pattern,
-            facets.get("domains", ()),
-            app.domains,
-            taxonomy,
-        ) or locale_blocks(query.context, pattern):
+        if (
+            domain_blocks(
+                query.context,
+                pattern,
+                facets.get("domains", ()),
+                app.domains,
+                taxonomy,
+            )
+            or locale_blocks(query.context, pattern)
+            or presumption_blocks(query.context, pattern, operations)
+        ):
             diagnostics.add("incompatible_capabilities")
             continue
         explicit_coordinates = {recipe.component, *recipe.operations}.intersection(

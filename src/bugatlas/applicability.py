@@ -256,6 +256,111 @@ def locale_blocks(query: Query, entry: Entry) -> bool:
     return not (distinctive_tokens(query_text(query)) & LOCALE_QUERY_CUES)
 
 
+# Capabilities that some specialized entries presume. Without evidence that
+# the target has the capability, such an entry describes a product the agent
+# has not seen, so it is not offered. Evidence is a normalized operation, a
+# capability record observed or documented for the target, or a word whose
+# stem names the capability (English and Portuguese).
+DECISION_OPERATIONS = frozenset({"approve", "reject"})
+# Operations that observe or return to an earlier state; they do not by
+# themselves show what an entry investigates.
+PASSIVE_OPERATIONS = frozenset({"navigate", "read", "refresh", "restore"})
+PRESUMED_CAPABILITY_STEMS: dict[str, tuple[str, ...]] = {
+    "decision_workflow": (
+        "approv",
+        "reapprov",
+        "reject",
+        "review",
+        "decision",
+        "decide",
+        "signoff",
+        "quorum",
+        "aprov",
+        "reaprov",
+        "reprov",
+        "rejeit",
+        "revisor",
+        "revisão",
+        "revisao",
+        "revisar",
+        "decisão",
+        "decisao",
+        "homolog",
+    ),
+    "hierarchical_relationships": (
+        "parent",
+        "child",
+        "subtask",
+        "subitem",
+        "hierarch",
+        "nested",
+        "pai",
+        "filho",
+        "filha",
+        "subtaref",
+        "hierarq",
+        "aninhad",
+    ),
+}
+PRESUMED_CAPABILITY_OPERATIONS: dict[str, frozenset[str]] = {
+    "decision_workflow": DECISION_OPERATIONS,
+}
+
+
+def presumed_capabilities(entry: Entry) -> tuple[str, ...]:
+    """Capabilities this entry presumes the target has.
+
+    A pattern whose only state-changing operations are decisions investigates
+    the decision itself. A required capability listed in the registry is
+    presumed as declared.
+    """
+    applicability = getattr(entry, "applicability", None)
+    if applicability is None or not hasattr(applicability, "operations"):
+        return ()
+    presumed: list[str] = []
+    operations = set(applicability.operations)
+    active = operations - PASSIVE_OPERATIONS
+    if active and active <= DECISION_OPERATIONS:
+        presumed.append("decision_workflow")
+    for capability in applicability.required_capabilities:
+        if capability in PRESUMED_CAPABILITY_STEMS and capability not in presumed:
+            presumed.append(capability)
+    return tuple(presumed)
+
+
+def capability_supported(
+    query: Query, capability: str, operations: Iterable[str] = ()
+) -> bool:
+    """Whether the query shows the target has ``capability``."""
+    if set(operations) & PRESUMED_CAPABILITY_OPERATIONS.get(capability, frozenset()):
+        return True
+    if any(
+        item.capability == capability
+        and item.target == query.target
+        and item.status in {"observed", "documented"}
+        for item in query.capability_evidence
+    ):
+        return True
+    stems = PRESUMED_CAPABILITY_STEMS.get(capability, ())
+    return any(
+        token.startswith(stem) for token in tokens(query_text(query)) for stem in stems
+    )
+
+
+def presumption_blocks(
+    query: Query, entry: Entry, operations: Iterable[str] = ()
+) -> bool:
+    """True when the entry presumes a capability the query does not show.
+
+    ``operations`` are the query's normalized operations.
+    """
+    wanted = tuple(operations)
+    return any(
+        not capability_supported(query, capability, wanted)
+        for capability in presumed_capabilities(entry)
+    )
+
+
 def domain_blocks(
     query: Query,
     entry: Entry,

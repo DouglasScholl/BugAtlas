@@ -11,6 +11,7 @@ from .applicability import (
     domain_blocks,
     insufficient_query,
     locale_blocks,
+    presumption_blocks,
     unresolved_domains,
 )
 from .context import (
@@ -441,6 +442,8 @@ class Retrieval:
             available.get("domains", ()),
             self.catalog.taxonomy,
         ) or locale_blocks(query, entry):
+            incompatible = True
+        if presumption_blocks(query, entry, wanted.get("operations", ())):
             incompatible = True
         status: Applicability = "insufficient_context"
         if positives or lexical is not None:

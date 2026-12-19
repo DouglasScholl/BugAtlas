@@ -36,6 +36,7 @@ applicability:
   - generic_web
   required_capabilities:
   - parent_lifecycle_operation
+  - hierarchical_relationships
 signals:
 - A child closed before the parent close becomes open again after the parent is reopened.
 hypotheses:
