@@ -49,6 +49,7 @@
     {
      "pattern": "RACE-007",
      "title": "Check whether older autosave overwrites newer draft. (observed: \"Enquanto digito, aparece 'Rascunho…",
+     "ready": true,
      "bytes": 405,
      "cites": [
       "OBS-a6cba8d10827da5590c60df2"
@@ -63,6 +64,7 @@
     {
      "pattern": null,
      "title": "Change propagation: CH-210",
+     "ready": true,
      "bytes": 279,
      "cites": [
       "OBS-600eb5fc02ce3aca481f0648"
@@ -78,6 +80,7 @@
     {
      "pattern": null,
      "title": "Resume after recovery: CH-210",
+     "ready": true,
      "bytes": 275,
      "cites": [
       "OBS-600eb5fc02ce3aca481f0648"
@@ -127,6 +130,7 @@
     {
      "pattern": "DATA-005",
      "title": "Check whether draft restore uses wrong record. (observed: \"When I leave ticket CH-210 and come bac…\")",
+     "ready": true,
      "bytes": 411,
      "cites": [
       "OBS-cd0300de43d1dc0faa2ec1fd"
@@ -141,6 +145,7 @@
     {
      "pattern": null,
      "title": "Change propagation: CH-210",
+     "ready": true,
      "bytes": 279,
      "cites": [
       "OBS-cd0300de43d1dc0faa2ec1fd"
@@ -156,6 +161,7 @@
     {
      "pattern": "RACE-007",
      "title": "Check whether older autosave overwrites newer draft. (observed: \"When I leave ticket CH-210 and come…",
+     "ready": true,
      "bytes": 406,
      "cites": [
       "OBS-cd0300de43d1dc0faa2ec1fd"
@@ -189,7 +195,8 @@
     "hitk": true,
     "incompatible": [],
     "catalog_offered": [
-     "RULE-013"
+     "RULE-013",
+     "RULE-008"
     ],
     "abstained": false,
     "strong": [
@@ -202,6 +209,7 @@
     {
      "pattern": "RULE-013",
      "title": "Check whether manual override reset by a later recalculation. (observed: \"Troquei a estimativa…",
+     "ready": true,
      "bytes": 422,
      "cites": [
       "OBS-425c9a3e947639f90a0e1033"
@@ -216,6 +224,7 @@
     {
      "pattern": null,
      "title": "Export/import round trip: Os anexos aceitam PDFs de até 10 MB.",
+     "ready": true,
      "bytes": 303,
      "cites": [
       "OBS-48b96e125dcbba89ca9f5a49"
@@ -225,12 +234,28 @@
       "If import is authorized, import the file into a disposable area and compare field by field; otherwise inspect the file against the screen values.",
       "Open question: Requirement unknown for the canonical file format."
      ]
+    },
+    {
+     "pattern": "RULE-008",
+     "title": "Check whether quantity conversion applies wrong direction. (observed: \"A estimativa total é a soma das…",
+     "ready": true,
+     "bytes": 431,
+     "cites": [
+      "OBS-74019adf5f40b9b177c3e225"
+     ],
+     "procedure": [
+      "Start from the observed context: \"A estimativa total é a soma das horas das tarefas, mas o ca…\".",
+      "Use the cited reading only. Check applicability and exceptions against the documented product behavior.",
+      "Compare the cited reading with the documented expectation: Base totals agree within the stated conversion and rounding rules.",
+      "Compare the recorded evidence with the expected behavior, including scope and timing. If a precondition is missing, record the gap before any further action."
+     ]
     }
    ],
-   "response_bytes": 2072,
+   "response_bytes": 2221,
    "detail_bytes": [
     1963,
-    1708
+    1708,
+    1726
    ]
   },
   {
@@ -247,7 +272,8 @@
     "hitk": true,
     "incompatible": [],
     "catalog_offered": [
-     "RULE-013"
+     "RULE-013",
+     "RULE-008"
     ],
     "abstained": false,
     "strong": [
@@ -259,6 +285,7 @@
     {
      "pattern": "RULE-013",
      "title": "Check whether manual override reset by a later recalculation. (observed: \"I changed the calculated…",
+     "ready": true,
      "bytes": 425,
      "cites": [
       "OBS-7424843dbd015a82eafe5432"
@@ -273,6 +300,7 @@
     {
      "pattern": null,
      "title": "Export/import round trip: Attachments accept PDFs up to 10 MB.",
+     "ready": true,
      "bytes": 302,
      "cites": [
       "OBS-b2064a506c9398c361c95350"
@@ -282,12 +310,28 @@
       "If import is authorized, import the file into a disposable area and compare field by field; otherwise inspect the file against the screen values.",
       "Open question: Requirement unknown for the canonical file format."
      ]
+    },
+    {
+     "pattern": "RULE-008",
+     "title": "Check whether quantity conversion applies wrong direction. (observed: \"The total estimate is the sum of…",
+     "ready": true,
+     "bytes": 429,
+     "cites": [
+      "OBS-7b3e922553455d84ef984c3a"
+     ],
+     "procedure": [
+      "Start from the observed context: \"The total estimate is the sum of task hours, but the field…\".",
+      "Use the cited reading only. Check applicability and exceptions against the documented product behavior.",
+      "Compare the cited reading with the documented expectation: Base totals agree within the stated conversion and rounding rules.",
+      "Compare the recorded evidence with the expected behavior, including scope and timing. If a precondition is missing, record the gap before any further action."
+     ]
     }
    ],
-   "response_bytes": 2052,
+   "response_bytes": 2188,
    "detail_bytes": [
     1962,
-    1706
+    1706,
+    1721
    ]
   },
   {
@@ -315,6 +359,7 @@
     {
      "pattern": "RULE-011",
      "title": "Check whether operation effects escape declared scope. (observed: \"A política de retenção de anexos…",
+     "ready": false,
      "bytes": 421,
      "cites": [
       "OBS-156de77884f5c66317ca03dc"
@@ -357,6 +402,7 @@
     {
      "pattern": null,
      "title": "Config effect: The attachment retention policy set…",
+     "ready": true,
      "bytes": 288,
      "cites": [
       "OBS-01e79654c05c7522eec8513d",
@@ -372,6 +418,7 @@
     {
      "pattern": "RULE-011",
      "title": "Check whether operation effects escape declared scope. (observed: \"The attachment retention policy set…",
+     "ready": false,
      "bytes": 437,
      "cites": [
       "OBS-54317680027b7ea07d89f4ce",
@@ -387,6 +434,7 @@
     {
      "pattern": null,
      "title": "Summary vs items: The attachment retention policy set…",
+     "ready": false,
      "bytes": 404,
      "cites": [
       "OBS-01e79654c05c7522eec8513d",
@@ -434,6 +482,7 @@
     {
      "pattern": null,
      "title": "Change propagation: RQ-88",
+     "ready": true,
      "bytes": 283,
      "cites": [
       "OBS-f0e5ce3f134b8e434524f438"
@@ -449,6 +498,7 @@
     {
      "pattern": "DATA-006",
      "title": "Check whether history attributed to current label. (observed: \"A aba Histórico da requisição RQ-88 lis…\")",
+     "ready": true,
      "bytes": 425,
      "cites": [
       "OBS-6ab44fd509a3ce0c1fa26811",
@@ -464,6 +514,7 @@
     {
      "pattern": null,
      "title": "Concurrent edit: RQ-88",
+     "ready": true,
      "bytes": 271,
      "cites": [
       "OBS-f0e5ce3f134b8e434524f438"
@@ -511,6 +562,7 @@
     {
      "pattern": null,
      "title": "Change propagation: RQ-88",
+     "ready": true,
      "bytes": 283,
      "cites": [
       "OBS-eceb9931799a9f8091eec03e"
@@ -526,6 +578,7 @@
     {
      "pattern": "DATA-006",
      "title": "Check whether history attributed to current label. (observed: \"Cost-center names can be renamed by the…\")",
+     "ready": true,
      "bytes": 411,
      "cites": [
       "OBS-9b9f07d493ae56b832aa9ec6",
@@ -541,6 +594,7 @@
     {
      "pattern": null,
      "title": "Summary vs items: RQ-88",
+     "ready": true,
      "bytes": 293,
      "cites": [
       "OBS-06a7792b70c0b97acb7baba9"
@@ -579,6 +633,7 @@
     {
      "pattern": null,
      "title": "Summary vs items: Nao ha contadores, filtros nem sele…",
+     "ready": false,
      "bytes": 401,
      "cites": [
       "OBS-7585a39429bb41a8a77924c6",
@@ -616,6 +671,7 @@
     {
      "pattern": null,
      "title": "Date boundary: The list shows 5 integrations with…",
+     "ready": true,
      "bytes": 266,
      "cites": [
       "OBS-cf376ee258ecc30ea0f0b379"
@@ -631,6 +687,7 @@
     {
      "pattern": null,
      "title": "Summary vs items: The list shows 5 integrations with…",
+     "ready": false,
      "bytes": 400,
      "cites": [
       "OBS-1fd4e3d4cd1ccbbd4c1d0b11",
@@ -669,6 +726,7 @@
     {
      "pattern": null,
      "title": "Change propagation: CT-3",
+     "ready": true,
      "bytes": 276,
      "cites": [
       "OBS-63a24ae536ed2ceb470741d1"
@@ -684,6 +742,7 @@
     {
      "pattern": null,
      "title": "Concurrent edit: CT-3",
+     "ready": true,
      "bytes": 264,
      "cites": [
       "OBS-63a24ae536ed2ceb470741d1"
@@ -699,6 +758,7 @@
     {
      "pattern": null,
      "title": "Duplicate customer: CT-3",
+     "ready": true,
      "bytes": 301,
      "cites": [
       "OBS-63a24ae536ed2ceb470741d1"
@@ -742,6 +802,7 @@
     {
      "pattern": "DATA-007",
      "title": "Check whether explicit clear reverts on reopen. (observed: \"I changed contact CT-3's phone from 111…\")",
+     "ready": true,
      "bytes": 410,
      "cites": [
       "OBS-a725b8f69252bfa94d7d4dcd"
@@ -756,6 +817,7 @@
     {
      "pattern": null,
      "title": "Change propagation: CT-3",
+     "ready": true,
      "bytes": 276,
      "cites": [
       "OBS-a725b8f69252bfa94d7d4dcd"
@@ -771,6 +833,7 @@
     {
      "pattern": null,
      "title": "Concurrent edit: CT-3",
+     "ready": true,
      "bytes": 264,
      "cites": [
       "OBS-a725b8f69252bfa94d7d4dcd"
@@ -817,6 +880,7 @@
     {
      "pattern": "STATE-008",
      "title": "Check whether archive and restore ignore partial eligibility. (observed: \"Selecionei 5 documentos e…",
+     "ready": true,
      "bytes": 410,
      "cites": [
       "OBS-6a3927a4a13faa397704404f"
@@ -831,6 +895,7 @@
     {
      "pattern": null,
      "title": "Export/import round trip: Documentos arquivados podem ser res…",
+     "ready": true,
      "bytes": 284,
      "cites": [
       "OBS-2e223ebf44b02e962670aa37"
@@ -844,6 +909,7 @@
     {
      "pattern": "SEARCH-001",
      "title": "Check whether displayed filters diverge from applied query. (observed: \"A barra de seleção mostra '5…",
+     "ready": true,
      "bytes": 416,
      "cites": [
       "OBS-d9e1c1d326fd6c9d19b4cdfa"
@@ -888,6 +954,7 @@
     {
      "pattern": "STATE-008",
      "title": "Check whether archive and restore ignore partial eligibility. (observed: \"I selected 5 documents and…",
+     "ready": true,
      "bytes": 411,
      "cites": [
       "OBS-3a1091198e658673f5f0625e"
@@ -902,6 +969,7 @@
     {
      "pattern": null,
      "title": "Resume after recovery: Archived documents can be restored…",
+     "ready": true,
      "bytes": 312,
      "cites": [
       "OBS-a936869972596c57410079ee"
@@ -917,6 +985,7 @@
     {
      "pattern": "SEARCH-001",
      "title": "Check whether displayed filters diverge from applied query. (observed: \"The selection bar shows '5…",
+     "ready": true,
      "bytes": 409,
      "cites": [
       "OBS-95b305e97eee3186076cf6dc"
@@ -994,6 +1063,7 @@
     {
      "pattern": null,
      "title": "Date boundary: INV-5",
+     "ready": true,
      "bytes": 235,
      "cites": [
       "OBS-1f0592ceb54957a9005fa2e1",
@@ -1043,6 +1113,7 @@
     {
      "pattern": "TIME-001",
      "title": "Check whether local day filter uses utc day. (observed: \"Entries store the exact time they were…\")",
+     "ready": true,
      "bytes": 408,
      "cites": [
       "OBS-4c3078b66b79ebfacdd1092c"
@@ -1057,6 +1128,7 @@
     {
      "pattern": null,
      "title": "Date boundary: Entries store the exact time they w…",
+     "ready": true,
      "bytes": 268,
      "cites": [
       "OBS-4c3078b66b79ebfacdd1092c",
@@ -1073,6 +1145,7 @@
     {
      "pattern": "TIME-007",
      "title": "Check whether all day date moves after zone change. (observed: \"Entries store the exact time they were…\")",
+     "ready": true,
      "bytes": 416,
      "cites": [
       "OBS-4c3078b66b79ebfacdd1092c"
@@ -1134,6 +1207,7 @@
     {
      "pattern": null,
      "title": "Change propagation: tpl-4",
+     "ready": true,
      "bytes": 283,
      "cites": [
       "OBS-3236e3ab839da738ca40c2ad"
@@ -1149,6 +1223,7 @@
     {
      "pattern": "RECOV-013",
      "title": "Check whether read operation writes a side effect. (observed: \"One template is named 'Refund request –…\")",
+     "ready": true,
      "bytes": 413,
      "cites": [
       "OBS-3236e3ab839da738ca40c2ad",
@@ -1164,6 +1239,7 @@
     {
      "pattern": null,
      "title": "Concurrent edit: tpl-4",
+     "ready": true,
      "bytes": 271,
      "cites": [
       "OBS-3236e3ab839da738ca40c2ad"
@@ -1203,6 +1279,7 @@
     {
      "pattern": null,
      "title": "Change propagation: Desmarquei o checkbox, salvei e ao…",
+     "ready": true,
      "bytes": 313,
      "cites": [
       "OBS-beafedde2ee872c535203eb7"
@@ -1218,6 +1295,7 @@
     {
      "pattern": null,
      "title": "Concurrent edit: Desmarquei o checkbox, salvei e ao…",
+     "ready": true,
      "bytes": 301,
      "cites": [
       "OBS-beafedde2ee872c535203eb7"
@@ -1259,6 +1337,7 @@
     {
      "pattern": null,
      "title": "Summary vs items: Clicking the tile opens a list that…",
+     "ready": false,
      "bytes": 400,
      "cites": [
       "OBS-742458645dfc867426c3d34f",
@@ -1297,6 +1376,7 @@
     {
      "pattern": null,
      "title": "Change propagation: forn-2",
+     "ready": true,
      "bytes": 278,
      "cites": [
       "OBS-fb1260bbe1289b7fb19eb460"
@@ -1312,6 +1392,7 @@
     {
      "pattern": null,
      "title": "Concurrent edit: forn-2",
+     "ready": true,
      "bytes": 266,
      "cites": [
       "OBS-fb1260bbe1289b7fb19eb460"
@@ -1356,6 +1437,7 @@
     {
      "pattern": null,
      "title": "Change propagation: Criei a pasta 'Contratos' no worksp…",
+     "ready": true,
      "bytes": 316,
      "cites": [
       "OBS-4df9f2bb0b5fc78c833831ec"
@@ -1371,6 +1453,7 @@
     {
      "pattern": "RULE-011",
      "title": "Check whether operation effects escape declared scope. (observed: \"As pastas têm subpastas e o…",
+     "ready": false,
      "bytes": 432,
      "cites": [
       "OBS-1fd167ce10bdb3f4a2d9d999",
@@ -1434,6 +1517,7 @@
     {
      "pattern": "STATE-015",
      "title": "Check whether scheduled transition uses the wrong revision. (observed: \"O comunicado CM-2 tem…",
+     "ready": true,
      "bytes": 406,
      "cites": [
       "OBS-2c116d8b1d8f53120dbcd750"
@@ -1448,6 +1532,7 @@
     {
      "pattern": null,
      "title": "Change propagation: CM-2",
+     "ready": true,
      "bytes": 280,
      "cites": [
       "OBS-8221f7381f187ef4f743c967"
@@ -1463,6 +1548,7 @@
     {
      "pattern": null,
      "title": "Concurrent edit: CM-2",
+     "ready": true,
      "bytes": 268,
      "cites": [
       "OBS-8221f7381f187ef4f743c967"

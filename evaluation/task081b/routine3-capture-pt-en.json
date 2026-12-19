@@ -227,7 +227,7 @@
       "recorded": [
        {
         "candidate": "HYP-aa4cedd6a193b1551306bbe5",
-        "investigation": "INV-62c7965b6cca42de81203f7413322fbe",
+        "investigation": "INV-c9664d31854c4b39a001680de9e20b4e",
         "attempt": 1,
         "outcome": "passed",
         "evidence": "associated"
@@ -504,7 +504,7 @@
       "recorded": [
        {
         "candidate": "HYP-97a0dfef9d3117c385093203",
-        "investigation": "INV-67fcc35f427f491fabd1ac928bfd41ee",
+        "investigation": "INV-8b929371d3f04025884c2379c88f0931",
         "attempt": 1,
         "outcome": "passed",
         "evidence": "associated"
@@ -1086,7 +1086,7 @@
       "recorded": [
        {
         "candidate": "HYP-12866292bf9f6aeeb7484835",
-        "investigation": "INV-eda7695ab0bb4587b5548d6af441d566",
+        "investigation": "INV-e814c54ec8804e3abf38d45122169fe7",
         "attempt": 1,
         "outcome": "passed",
         "evidence": "associated"
@@ -1364,7 +1364,7 @@
       "recorded": [
        {
         "candidate": "HYP-d56d7fb86acb314452924e7b",
-        "investigation": "INV-723da26ab9c74a6dbb44104c4ae9d6f1",
+        "investigation": "INV-f87d1d57cfab43b3a585b2b98d5c330a",
         "attempt": 1,
         "outcome": "passed",
         "evidence": "associated"

@@ -48,6 +48,7 @@
     {
      "pattern": "UI-011",
      "title": "Check whether nested dialog escape discards the parent draft. (observed: \"Formulário em diálogo abre um…",
+     "ready": true,
      "bytes": 410,
      "cites": [
       "OBS-5aa4298f5d953755fcb20fc7"
@@ -62,6 +63,7 @@
     {
      "pattern": null,
      "title": "Alternate entry point consistency: forn-1",
+     "ready": true,
      "bytes": 315,
      "cites": [
       "OBS-5aa4298f5d953755fcb20fc7"
@@ -76,6 +78,7 @@
     {
      "pattern": null,
      "title": "Change propagation: forn-1",
+     "ready": true,
      "bytes": 279,
      "cites": [
       "OBS-5aa4298f5d953755fcb20fc7"
@@ -121,6 +124,7 @@
     {
      "pattern": "UI-011",
      "title": "Check whether nested dialog escape discards the parent draft. (observed: \"Form in a dialog opens a…",
+     "ready": true,
      "bytes": 405,
      "cites": [
       "OBS-99d6f94959c49fd6663e0c1d"
@@ -135,6 +139,7 @@
     {
      "pattern": null,
      "title": "Alternate entry point consistency: forn-1",
+     "ready": true,
      "bytes": 315,
      "cites": [
       "OBS-99d6f94959c49fd6663e0c1d"
@@ -149,6 +154,7 @@
     {
      "pattern": null,
      "title": "Change propagation: forn-1",
+     "ready": true,
      "bytes": 279,
      "cites": [
       "OBS-99d6f94959c49fd6663e0c1d"
@@ -236,6 +242,7 @@
     {
      "pattern": "DATA-021",
      "title": "Check whether language save clears a shared relation. (observed: \"Categoria tem versões em português e…",
+     "ready": true,
      "bytes": 410,
      "cites": [
       "OBS-60365dda994e7bc7f42dae24"
@@ -278,6 +285,7 @@
     {
      "pattern": "DATA-021",
      "title": "Check whether language save clears a shared relation. (observed: \"Category has Portuguese and English…",
+     "ready": true,
      "bytes": 406,
      "cites": [
       "OBS-7a3a7d71492cfeecf4a1d018"

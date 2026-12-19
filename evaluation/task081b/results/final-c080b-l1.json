@@ -47,6 +47,7 @@
     {
      "pattern": "RULE-009",
      "title": "Check whether reversal uses current rather than original terms. (observed: \"Order ORD-1 paid with a 10%…",
+     "ready": true,
      "bytes": 409,
      "cites": [
       "OBS-2621301caa7e256e8aca6a05",
@@ -88,6 +89,7 @@
     {
      "pattern": null,
      "title": "Linked item in project and board: p-1",
+     "ready": true,
      "bytes": 304,
      "cites": [
       "OBS-95c40471d47e0355bbb4f025"
@@ -131,6 +133,7 @@
     {
      "pattern": "DATA-020",
      "title": "Check whether removing a middle row shifts remaining values. (observed: \"Quote form has an editable…",
+     "ready": true,
      "bytes": 405,
      "cites": [
       "OBS-9404fbb1f03dc94d74177fe6"
@@ -192,6 +195,7 @@
     {
      "pattern": null,
      "title": "Permission parity: users",
+     "ready": true,
      "bytes": 246,
      "cites": [
       "OBS-9a5f0cfbaecb7df36f4698ed"
@@ -235,6 +239,7 @@
     {
      "pattern": "STATE-001",
      "title": "Check whether approval allowed from terminal state. (observed: \"Change CR-1 is approved by a manager…",
+     "ready": true,
      "bytes": 412,
      "cites": [
       "OBS-6ab9ace1da03edf5a2a65633"
@@ -298,6 +303,7 @@
     {
      "pattern": "TIME-001",
      "title": "Check whether local day filter uses utc day. (observed: \"Agenda has a Today filter; account time…\")",
+     "ready": true,
      "bytes": 414,
      "cites": [
       "OBS-f03cfcdc39f34b80409fcccb"
@@ -336,6 +342,7 @@
     {
      "pattern": null,
      "title": "Change propagation: profile-1",
+     "ready": true,
      "bytes": 281,
      "cites": [
       "OBS-c7e0c0687f1ac372d890606b"
@@ -379,6 +386,7 @@
     {
      "pattern": "INPUT-002",
      "title": "Check whether stale choice after parent change. (observed: \"State dropdown options depend on the se…\")",
+     "ready": true,
      "bytes": 413,
      "cites": [
       "OBS-59ff1193a6fe751b08900935"
@@ -421,6 +429,7 @@
     {
      "pattern": "UI-011",
      "title": "Check whether nested dialog escape discards the parent draft. (observed: \"Formulário em diálogo abre um…",
+     "ready": true,
      "bytes": 410,
      "cites": [
       "OBS-5aa4298f5d953755fcb20fc7"
@@ -547,6 +556,7 @@
     {
      "pattern": "DATA-021",
      "title": "Check whether language save clears a shared relation. (observed: \"Categoria tem versões em português e…",
+     "ready": true,
      "bytes": 410,
      "cites": [
       "OBS-60365dda994e7bc7f42dae24"
@@ -587,6 +597,7 @@
     {
      "pattern": null,
      "title": "Permission parity: users",
+     "ready": true,
      "bytes": 248,
      "cites": [
       "OBS-4ecf192b138e73336b3dbc5e"
@@ -626,6 +637,7 @@
     {
      "pattern": null,
      "title": "Change propagation: art-1",
+     "ready": true,
      "bytes": 281,
      "cites": [
       "OBS-c71dd2f63ecf7a75491a49c3"
@@ -668,6 +680,7 @@
     {
      "pattern": "DATA-020",
      "title": "Check whether removing a middle row shifts remaining values. (observed: \"After removing a middle row…",
+     "ready": true,
      "bytes": 402,
      "cites": [
       "OBS-ebfed2c2230dc98e21374694"

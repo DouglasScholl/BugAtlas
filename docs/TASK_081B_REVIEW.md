@@ -13,7 +13,7 @@ application, appliance or pilot was used.
 | Evidence anchoring | The anchor is the reading of a covered surface that shares the most distinctive stems with the pattern (newest first on ties), not the newest reading; no supporting reading on the same target, no anchor; the supporting reading is cited when it is not the anchor (≤ 2 citations). |
 | Truncation | The retrieval text keeps the newest readings (1,000 characters, each reading ≤ 250), instead of clipping the newest text away. Locale cues and presumed capabilities now read every accent-folded word, not the first 32 tokens of the query (this blocked C16 and dev D15). |
 | Usefulness after EVIDENCE_ONLY | The evidence-only steps quote the pattern's documented expectation as the comparison basis ("Compare the cited reading with the documented expectation: …"); still no authored exploration and no step that starts with an unauthorized operation (authorization matrix test, compact and detail, EN and PT). |
-| Budgets | A conditional catalog offer reached 505 B and a five-item shortlist 2,908 B, past the R2 limits (450 / 2,500). `brief()` now cuts `check`, then `title`, only when an item would exceed 450 B; the shortlist drops its lowest-ranked offers (before they are recorded as offered) when the response would exceed 2,500 B. Main already exceeded the shortlist ceiling once (dev D01, 2,510 B). |
+| Budgets | A conditional catalog offer reached 505 B and a five-item shortlist 2,908 B, past the R2 limits (450 / 2,500). `brief()` now cuts `check`, then `title`, only when an item would exceed 450 B. Over 2,500 B the shortlist response first leaves out the context's open questions (`discover`, then `unknown`; the facts stay, as on a save-only call) and only then its lowest-ranked offers (before they are recorded as offered). Main already exceeded the shortlist ceiling (dev D01 2,510 B; the TASK-074 shared-data journey 2,529 B). |
 | Diagnosability | `hypothesis_planner.PLANNER_TRACE` (None by default; development only) records retrieved → strong → anchored → dropped (reason) → candidate, with pattern ids, scores and stems only. No MCP tool, no telemetry. |
 
 No pattern was added or translated; no public contract field changed; thresholds stay at score 75,
@@ -122,14 +122,14 @@ by `evaluation/phase-r5/budgets.py`); it is a contract limit, not a TASK-080B ch
 | --- | --- | --- |
 | explore_next limit 0 | 837 B | — |
 | explore_next limit 1 | 1,617 B | 2,500 |
-| explore_next limit 3 / 5 | 2,290 / 2,265 B | 2,500 |
+| explore_next limit 3 / 5 | 2,290 / 2,263 B | 2,500 |
 | One offer, ready / conditional / Portuguese | 414 / 438 / 410 B | 450 |
 | Detail | 2,120 B | 3,500 |
 | record_outcomes after a limit-1 shortlist | 284 B | 700 |
 | start / finish (stdio capture) | 686 / 950 B | 1,500 / 4,000 |
 
-At limit 5, two dev contexts now show three offers instead of four, because the fourth would pass
-2,500 B; it is offered on the next call. Schema, Skill and fixed-scenario payload sizes
+No measured context lost an offer to the ceiling: where a response passed 2,500 B, leaving out the
+context questions was enough. Schema, Skill and fixed-scenario payload sizes
 (`measure_budgets.py`) are identical to main.
 
 ## Reproduce

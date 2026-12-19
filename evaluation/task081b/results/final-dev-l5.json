@@ -44,6 +44,7 @@
     {
      "pattern": null,
      "title": "Change propagation: colab-12",
+     "ready": true,
      "bytes": 300,
      "cites": [
       "OBS-f26ef02bdabbdb20ed8276ab"
@@ -59,6 +60,7 @@
     {
      "pattern": null,
      "title": "Export/import round trip: A foto do perfil aceitou um PNG de…",
+     "ready": true,
      "bytes": 303,
      "cites": [
       "OBS-9bf36325135a67a39bb9063a"
@@ -72,6 +74,7 @@
     {
      "pattern": null,
      "title": "Concurrent edit: colab-12",
+     "ready": true,
      "bytes": 288,
      "cites": [
       "OBS-f26ef02bdabbdb20ed8276ab"
@@ -83,13 +86,29 @@
       "Reload and compare which changes survived and whether a conflict was reported.",
       "Open question: Requirement unknown whether the product promises conflict detection."
      ]
+    },
+    {
+     "pattern": null,
+     "title": "Move and links: colab-12",
+     "ready": true,
+     "bytes": 318,
+     "cites": [
+      "OBS-bc62d091fc6d27e505e7d609"
+     ],
+     "procedure": [
+      "Start from the observed facts: \"Cada linha tem um botão de lixeira e nada é gravado até cli…\".",
+      "Record the share link, the people it allows and the references to one synthetic document.",
+      "After an authorized move or rename, open the same link and record who can open it and what the references show.",
+      "Open question: Requirement unknown for inheritance after a move."
+     ]
     }
    ],
-   "response_bytes": 2191,
+   "response_bytes": 2237,
    "detail_bytes": [
     2030,
     1727,
-    1883
+    1883,
+    1774
    ]
   },
   {
@@ -113,6 +132,7 @@
     {
      "pattern": null,
      "title": "Change propagation: emp-12",
+     "ready": true,
      "bytes": 298,
      "cites": [
       "OBS-1124b2cf2a7bb191e13f6f15"
@@ -128,6 +148,7 @@
     {
      "pattern": null,
      "title": "Export/import round trip: The profile photo accepted a 200 KB…",
+     "ready": true,
      "bytes": 304,
      "cites": [
       "OBS-e785058e3c038b3014c43391"
@@ -141,6 +162,7 @@
     {
      "pattern": null,
      "title": "Date boundary: emp-12",
+     "ready": true,
      "bytes": 251,
      "cites": [
       "OBS-1124b2cf2a7bb191e13f6f15"
@@ -152,13 +174,29 @@
       "Compare classification (overdue, in period) on every surface.",
       "Open question: Requirement unknown for the reference time zone."
      ]
+    },
+    {
+     "pattern": null,
+     "title": "Move and links: emp-12",
+     "ready": true,
+     "bytes": 316,
+     "cites": [
+      "OBS-26d7cbd85d6d4329717068d1"
+     ],
+     "procedure": [
+      "Start from the observed facts: \"Each row has a trash icon and nothing is stored until I cli…\".",
+      "Record the share link, the people it allows and the references to one synthetic document.",
+      "After an authorized move or rename, open the same link and record who can open it and what the references show.",
+      "Open question: Requirement unknown for inheritance after a move."
+     ]
     }
    ],
-   "response_bytes": 2166,
+   "response_bytes": 2210,
    "detail_bytes": [
     2022,
     1726,
-    1886
+    1886,
+    1769
    ]
   },
   {
@@ -186,6 +224,7 @@
     {
      "pattern": "INPUT-002",
      "title": "Check whether stale choice after parent change. (observed: \"Ao escolher o país, a lista de estados…\")",
+     "ready": true,
      "bytes": 415,
      "cites": [
       "OBS-d50c288cc152dedb4b75c191"
@@ -200,6 +239,7 @@
     {
      "pattern": null,
      "title": "Change propagation: fil-3",
+     "ready": true,
      "bytes": 281,
      "cites": [
       "OBS-d50c288cc152dedb4b75c191",
@@ -216,6 +256,7 @@
     {
      "pattern": null,
      "title": "Concurrent edit: fil-3",
+     "ready": true,
      "bytes": 269,
      "cites": [
       "OBS-d50c288cc152dedb4b75c191",
@@ -262,6 +303,7 @@
     {
      "pattern": "INPUT-002",
      "title": "Check whether stale choice after parent change. (observed: \"Choosing a country reloads the state li…\")",
+     "ready": true,
      "bytes": 413,
      "cites": [
       "OBS-0f4c5c75f685a459d8b71c85"
@@ -276,6 +318,7 @@
     {
      "pattern": null,
      "title": "Change propagation: br-3",
+     "ready": true,
      "bytes": 280,
      "cites": [
       "OBS-0f4c5c75f685a459d8b71c85",
@@ -292,6 +335,7 @@
     {
      "pattern": null,
      "title": "Concurrent edit: br-3",
+     "ready": true,
      "bytes": 268,
      "cites": [
       "OBS-0f4c5c75f685a459d8b71c85",
@@ -334,6 +378,7 @@
     {
      "pattern": null,
      "title": "Permission parity: usr-3",
+     "ready": true,
      "bytes": 258,
      "cites": [
       "OBS-170d5ce7914abd2de526f16f"
@@ -349,6 +394,7 @@
     {
      "pattern": null,
      "title": "Summary vs items: usr-3",
+     "ready": false,
      "bytes": 382,
      "cites": [
       "OBS-170d5ce7914abd2de526f16f",
@@ -389,6 +435,7 @@
     {
      "pattern": null,
      "title": "Filter, sort and paging: The list has 18 users sorted by nam…",
+     "ready": true,
      "bytes": 279,
      "cites": [
       "OBS-e5b0a9737223ed603137b6ce"
@@ -403,6 +450,7 @@
     {
      "pattern": null,
      "title": "Filter, sort and paging: usr-3",
+     "ready": true,
      "bytes": 240,
      "cites": [
       "OBS-17850103cca82ae5eede5964"
@@ -417,6 +465,7 @@
     {
      "pattern": null,
      "title": "Summary vs items: usr-3",
+     "ready": false,
      "bytes": 382,
      "cites": [
       "OBS-17850103cca82ae5eede5964"
@@ -461,6 +510,7 @@
     {
      "pattern": null,
      "title": "Change propagation: prj-8",
+     "ready": true,
      "bytes": 282,
      "cites": [
       "OBS-55aa3feb33490f20ec20ef4a",
@@ -477,6 +527,7 @@
     {
      "pattern": "UI-011",
      "title": "Check whether nested dialog escape discards the parent draft. (observed: \"O modal só grava ao clicar em…",
+     "ready": true,
      "bytes": 412,
      "cites": [
       "OBS-bbdeaf2d5052be4b282fa1b4",
@@ -491,6 +542,7 @@
     {
      "pattern": null,
      "title": "Concurrent edit: prj-8",
+     "ready": true,
      "bytes": 270,
      "cites": [
       "OBS-55aa3feb33490f20ec20ef4a",
@@ -537,6 +589,7 @@
     {
      "pattern": null,
      "title": "Change propagation: prj-8",
+     "ready": true,
      "bytes": 282,
      "cites": [
       "OBS-064e2d545dff28eff7f9c403",
@@ -553,6 +606,7 @@
     {
      "pattern": "UI-011",
      "title": "Check whether nested dialog escape discards the parent draft. (observed: \"The dialog only stores on…",
+     "ready": true,
      "bytes": 416,
      "cites": [
       "OBS-064e2d545dff28eff7f9c403",
@@ -567,6 +621,7 @@
     {
      "pattern": null,
      "title": "Concurrent edit: prj-8",
+     "ready": true,
      "bytes": 270,
      "cites": [
       "OBS-064e2d545dff28eff7f9c403",
@@ -607,6 +662,7 @@
     {
      "pattern": null,
      "title": "Status vs allowed action: pol-1",
+     "ready": false,
      "bytes": 393,
      "cites": [
       "OBS-591eda4fe8f34cf51440f06f"
@@ -644,6 +700,7 @@
     {
      "pattern": null,
      "title": "Change propagation: pol-1",
+     "ready": true,
      "bytes": 283,
      "cites": [
       "OBS-53b052f31bf6636297f3a56a"
@@ -659,6 +716,7 @@
     {
      "pattern": null,
      "title": "Date boundary: The list shows 6 password policies…",
+     "ready": true,
      "bytes": 266,
      "cites": [
       "OBS-01e16864e40aef4beae44655"
@@ -674,6 +732,7 @@
     {
      "pattern": null,
      "title": "Saved vs deployed policy: pol-1",
+     "ready": true,
      "bytes": 236,
      "cites": [
       "OBS-53b052f31bf6636297f3a56a"
@@ -731,6 +790,7 @@
     {
      "pattern": null,
      "title": "Status vs allowed action: Any participant can reopen an archi…",
+     "ready": false,
      "bytes": 425,
      "cites": [
       "OBS-19c6be5d13f795890a016581"
@@ -768,6 +828,7 @@
     {
      "pattern": null,
      "title": "Change propagation: O salvamento automático não está di…",
+     "ready": true,
      "bytes": 313,
      "cites": [
       "OBS-a0b2ff25ae438ca87ff3cd76"
@@ -783,6 +844,7 @@
     {
      "pattern": null,
      "title": "Change propagation: pref-1",
+     "ready": true,
      "bytes": 278,
      "cites": [
       "OBS-213c1cf943551503b566f614"
@@ -821,6 +883,7 @@
     {
      "pattern": null,
      "title": "Change propagation: Autosave isn't available on this sc…",
+     "ready": true,
      "bytes": 310,
      "cites": [
       "OBS-055b40750c38dc8df8565d4e"
@@ -836,6 +899,7 @@
     {
      "pattern": null,
      "title": "Change propagation: pref-1",
+     "ready": true,
      "bytes": 278,
      "cites": [
       "OBS-da0ebb96c54eaad8becbed60"
@@ -880,6 +944,7 @@
     {
      "pattern": null,
      "title": "Change propagation: EP-7",
+     "ready": true,
      "bytes": 280,
      "cites": [
       "OBS-b7a646bb8cf92ff81bb7f15f"
@@ -895,6 +960,7 @@
     {
      "pattern": null,
      "title": "Concurrent edit: EP-7",
+     "ready": true,
      "bytes": 268,
      "cites": [
       "OBS-b7a646bb8cf92ff81bb7f15f"
@@ -910,6 +976,7 @@
     {
      "pattern": "STATE-014",
      "title": "Check whether parent reopen restores independently closed children. (observed: \"O épico fechado mostra…",
+     "ready": false,
      "bytes": 431,
      "cites": [
       "OBS-e0aefac83007e53b8bbbc630"
@@ -920,13 +987,31 @@
       "Compare the cited reading with the documented expectation: An independently closed child stays closed after the parent is reopened, unless the product declares otherwise.",
       "Compare the recorded evidence with the expected behavior, including scope and timing. If a precondition is missing, record the gap before any further action."
      ]
+    },
+    {
+     "pattern": null,
+     "title": "Card column vs item status: EP-7",
+     "ready": false,
+     "bytes": 366,
+     "cites": [
+      "OBS-d934cf91a059d82e147d6d68",
+      "OBS-e0aefac83007e53b8bbbc630"
+     ],
+     "procedure": [
+      "Start from the observed facts: \"Cada épico tem tarefas filhas com status próprio; uma taref…\" (detail: Cada épico tem tarefas filhas com status próprio; uma tarefa pode ser…); \"O épico fechado mostra o botão Reabrir.\".",
+      "Record the item's status as its detail page shows it.",
+      "Record the column of its card on the board and the status-to-column mapping the application documents.",
+      "Read the list view for the same item and record its status.",
+      "Open question: Requirement unknown for how statuses map to columns."
+     ]
     }
    ],
-   "response_bytes": 2242,
+   "response_bytes": 2081,
    "detail_bytes": [
     2009,
     1862,
-    2092
+    2092,
+    2028
    ]
   },
   {
@@ -958,6 +1043,7 @@
     {
      "pattern": "TIME-002",
      "title": "Check whether ambiguous local time loses chosen occurrence. (observed: \"The series menu also offers…",
+     "ready": true,
      "bytes": 409,
      "cites": [
       "OBS-89b8d2ef419b204d2c50f0eb"
@@ -972,6 +1058,7 @@
     {
      "pattern": null,
      "title": "Change propagation: series-2",
+     "ready": true,
      "bytes": 287,
      "cites": [
       "OBS-c9daba1da44fabe8e59a3256"
@@ -987,6 +1074,7 @@
     {
      "pattern": "TIME-009",
      "title": "Check whether series edit moves an existing exception. (observed: \"I moved only the third occurrence to…",
+     "ready": true,
      "bytes": 415,
      "cites": [
       "OBS-c9daba1da44fabe8e59a3256"
@@ -997,13 +1085,31 @@
       "Compare the cited reading with the documented expectation: An existing exception remains intact after a series edit, unless replacement is declared.",
       "Compare the recorded evidence with the expected behavior, including scope and timing. If a precondition is missing, record the gap before any further action."
      ]
+    },
+    {
+     "pattern": null,
+     "title": "Date boundary: series-2",
+     "ready": true,
+     "bytes": 238,
+     "cites": [
+      "OBS-7bf5f9101aaed8dbbad6b938",
+      "OBS-89b8d2ef419b204d2c50f0eb"
+     ],
+     "procedure": [
+      "Start from the observed facts: \"The weekly sync repeats every Tuesday at 10:00 for eight we…\"; \"The series menu also offers 'Edit all occurrences', which l…\".",
+      "Record how a deadline or period is displayed and which time zone the user profile uses.",
+      "Use synthetic items whose dates fall just before and after midnight or a period boundary.",
+      "Compare classification (overdue, in period) on every surface.",
+      "Open question: Requirement unknown for the reference time zone."
+     ]
     }
    ],
-   "response_bytes": 2265,
+   "response_bytes": 2009,
    "detail_bytes": [
     1810,
     1924,
-    1822
+    1822,
+    1770
    ]
   },
   {
@@ -1027,6 +1133,7 @@
     {
      "pattern": null,
      "title": "Summary vs items: Por default os resultados escondem…",
+     "ready": false,
      "bytes": 402,
      "cites": [
       "OBS-1148fe1975d38c926fa14bdf",
@@ -1070,6 +1177,7 @@
     {
      "pattern": "STATE-007",
      "title": "Check whether reopened review carries old decision. (observed: \"Há um botão 'Reabrir revisão' que cria…\")",
+     "ready": true,
      "bytes": 415,
      "cites": [
       "OBS-2e17d1b9fd095a1104996e30"
@@ -1084,6 +1192,7 @@
     {
      "pattern": null,
      "title": "Version restore: PR-9",
+     "ready": true,
      "bytes": 279,
      "cites": [
       "OBS-2e17d1b9fd095a1104996e30"
@@ -1123,6 +1232,7 @@
     {
      "pattern": null,
      "title": "Summary vs items: Filtering by region 'South' changed…",
+     "ready": false,
      "bytes": 402,
      "cites": [
       "OBS-c0056fc4e57f0d0cbe7e7271"
@@ -1183,6 +1293,7 @@
     {
      "pattern": "UI-010",
      "title": "Check whether row action uses a stale position. (observed: \"Sorting by name still shows 13 rows.\")",
+     "ready": true,
      "bytes": 403,
      "cites": [
       "OBS-fd04ce13d306700fc2a06b7d"
@@ -1197,6 +1308,7 @@
     {
      "pattern": null,
      "title": "Duplicate customer: SC-5",
+     "ready": true,
      "bytes": 307,
      "cites": [
       "OBS-f2e9fa515ca68eb3208c6496"
@@ -1211,6 +1323,7 @@
     {
      "pattern": "SEARCH-005",
      "title": "Check whether null sort direction violates placement policy. (observed: \"Sorting by name still shows 13…",
+     "ready": true,
      "bytes": 411,
      "cites": [
       "OBS-fd04ce13d306700fc2a06b7d"
@@ -1220,13 +1333,29 @@
       "Use existing fixture rows containing missing, zero and nonzero values, and verify the documented placement policy.",
       "Sort in both directions and compare null placement and visible row identities with that policy."
      ]
+    },
+    {
+     "pattern": null,
+     "title": "Summary vs items: The header says '14 contacts' but I…",
+     "ready": true,
+     "bytes": 326,
+     "cites": [
+      "OBS-270c9e20d24980f9229b9aa5"
+     ],
+     "procedure": [
+      "Start from the observed facts: \"The header says '14 contacts' but I count 13 rows, and ther…\".",
+      "Record a summary value (count or total) together with its visible filters.",
+      "Count or add up the matching items in the corresponding list under the same filters, across all pages.",
+      "Open question: Requirement unknown which population each summary is meant to cover."
+     ]
     }
    ],
-   "response_bytes": 2205,
+   "response_bytes": 2263,
    "detail_bytes": [
     1730,
     1769,
-    1518
+    1518,
+    1786
    ]
   },
   {
@@ -1248,6 +1377,7 @@
     {
      "pattern": null,
      "title": "Version restore: Desliguei dois toggles, cliquei em…",
+     "ready": true,
      "bytes": 317,
      "cites": [
       "OBS-43ba66090d0748606edae2b1"
@@ -1262,6 +1392,7 @@
     {
      "pattern": null,
      "title": "Summary vs items: Não há histórico, versões nem lixei…",
+     "ready": false,
      "bytes": 408,
      "cites": [
       "OBS-b80e5058e1c3bf5dfa071127",

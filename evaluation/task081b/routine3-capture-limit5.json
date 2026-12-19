@@ -251,7 +251,7 @@
       "recorded": [
        {
         "candidate": "HYP-53dc53062311c77ed73ff4a3",
-        "investigation": "INV-36ade6415dd74848b9bcccf8e7e870c3",
+        "investigation": "INV-2e4321881a7940a0b758d6fc4519ffd9",
         "attempt": 1,
         "outcome": "passed",
         "evidence": "associated"
@@ -415,6 +415,26 @@
         "oracle": "catalog_pattern",
         "check": "Reopening the parent undoes only the child changes produced by the parent close, unless the…",
         "needs": "Verify the missing capability parent_lifecycle_operation from authorized evidence."
+       },
+       {
+        "id": "HYP-4bd1740c349bf977a18269a0",
+        "title": "Status vs allowed action: p-1",
+        "area": "workflow/restore",
+        "ready": false,
+        "effort": "medium",
+        "oracle": "domain_knowledge",
+        "check": "Actions the lifecycle excludes are refused consistently on every path; otherwise the requirement is unknown and the difference is a question.",
+        "needs": "Record the state shown and the states the application documents."
+       },
+       {
+        "id": "HYP-78f3e56760f32f8398a3b5c4",
+        "title": "Card column vs item status: p-1",
+        "area": "workflow/read",
+        "ready": false,
+        "effort": "medium",
+        "oracle": "domain_knowledge",
+        "check": "Column, detail status and list status agree under the documented mapping, or the application marks a pending refresh.",
+        "needs": "Record the state shown and the states the application documents."
        }
       ],
       "deferred": {},
@@ -431,19 +451,10 @@
         "Boards, columns and statuses",
         "Lists, counters and totals",
         "Status and workflow transitions"
-       ],
-       "unknown": [
-        "Which link types exist (blocks, relates to, parent of) and which views show them?",
-        "Does a link across projects appear in both projects, and with what permissions?",
-        "Which statuses map to which columns, and can several statuses share one column?"
-       ],
-       "discover": [
-        "If it offers sprints, iterations and estimates, observe it: A sprint's totals describe the work actually associated with it.",
-        "If it offers triggers, conditions and actions, observe it: An event runs the matching automations once, in a defined order, and the run history says…"
        ]
       }
      },
-     "response_bytes": 1983
+     "response_bytes": 2186
     },
     {
      "tool": "explore_next",
@@ -574,7 +585,7 @@
       "recorded": [
        {
         "candidate": "HYP-8eccd4008c38a84ac98030a2",
-        "investigation": "INV-a3375b591907462e96fdb532b4ea3053",
+        "investigation": "INV-6072a2ab01da4760b19726c48048e2d5",
         "attempt": 1,
         "outcome": "passed",
         "evidence": "associated"
@@ -605,7 +616,7 @@
        "active": [],
        "blocked": [],
        "suspected_unverified": [],
-       "offered_not_executed": 1,
+       "offered_not_executed": 3,
        "areas_untouched": [
         "OPP-5663fff8576823ffec4d: Projects/workflow restore unexplored: 1 observation(s), no recorded test"
        ],
@@ -619,19 +630,21 @@
       "explored": {
        "observations": 3,
        "relations": 0,
-       "offered": 2,
+       "offered": 4,
        "offers_investigated": 1,
        "independent_discoveries": 0,
        "queries": 1,
        "save_only": 1
       },
       "authorization_digest": "1e9096cadecbbaf0d80485fbebcd31c57b51c9c2c7edadd934e63df7628f08d9",
-      "report": "Totals: 0 active, 0 blocked, 0 suspected, 1 untouched areas, 0 findings. 1 optional offer(s) not executed: suggestions, not pending work. Evidence counts are label associations; artifacts are never opened. Full report: `bugatlas sessions --store V3_DB report SES-0f90f7fbe49366d873fbbee3d654d771 --detail detailed`."
+      "report": "Totals: 0 active, 0 blocked, 0 suspected, 1 untouched areas, 0 findings. 3 optional offer(s) not executed: suggestions, not pending work. Evidence counts are label associations; artifacts are never opened. Full report: `bugatlas sessions --store V3_DB report SES-0f90f7fbe49366d873fbbee3d654d771 --detail detailed`."
      },
      "response_bytes": 950
     }
    ],
    "offered": [
+    null,
+    null,
     null,
     null
    ]
@@ -852,7 +865,7 @@
       "recorded": [
        {
         "candidate": "HYP-a0ea9208f0c8d482f57dae77",
-        "investigation": "INV-8e9e090ce3944bfe99e79b2e0f335618",
+        "investigation": "INV-f6c12feab4914cab8b4921bb4ed7b3a8",
         "attempt": 1,
         "outcome": "passed",
         "evidence": "associated"
@@ -1307,7 +1320,7 @@
       "recorded": [
        {
         "candidate": "HYP-103b1bbc4e697373178007f8",
-        "investigation": "INV-ffbe3d8b6487423085069d8bdc4fa178",
+        "investigation": "INV-e33b7913cc924ea488247951bd0874f8",
         "attempt": 1,
         "outcome": "passed",
         "evidence": "associated"
@@ -1623,7 +1636,7 @@
       "recorded": [
        {
         "candidate": "HYP-8348a73e257620bcfb67b5e4",
-        "investigation": "INV-24c9a0b508c94bc5ae02f1300ecf4d31",
+        "investigation": "INV-31d0ab9ea03e4392984e06198c4b6ee4",
         "attempt": 1,
         "outcome": "passed",
         "evidence": "associated"
@@ -2085,7 +2098,7 @@
       "recorded": [
        {
         "candidate": "HYP-8506639fc4be42375b126061",
-        "investigation": "INV-8ed15eb5daae40f1b5a8b3ab94ae5cc6",
+        "investigation": "INV-d806906ee83046b7b8c30f07ed12926a",
         "attempt": 1,
         "outcome": "passed",
         "evidence": "associated"
@@ -2375,7 +2388,7 @@
       "recorded": [
        {
         "candidate": "HYP-94c3aedac5f42f0b9605f95a",
-        "investigation": "INV-fdd1ee7b7d174b15a7998eb047d3d4d7",
+        "investigation": "INV-faf9317cfd3c4c10ab61ecc51d79690a",
         "attempt": 1,
         "outcome": "passed",
         "evidence": "associated"
@@ -2668,7 +2681,7 @@
       "recorded": [
        {
         "candidate": "HYP-5506a168b9b65052d16cbb08",
-        "investigation": "INV-8058c4d7db4b4ee1871d077a62df27ac",
+        "investigation": "INV-7a0d3d9088984a558cbc351c712103a8",
         "attempt": 1,
         "outcome": "passed",
         "evidence": "associated"
@@ -2971,7 +2984,7 @@
       "recorded": [
        {
         "candidate": "HYP-aa4cedd6a193b1551306bbe5",
-        "investigation": "INV-121a0071b02f4156b10beb19f60a0183",
+        "investigation": "INV-675d9cfbfa7e48c28918d7edc03a7ecb",
         "attempt": 1,
         "outcome": "passed",
         "evidence": "associated"
@@ -3844,7 +3857,7 @@
       "recorded": [
        {
         "candidate": "HYP-12866292bf9f6aeeb7484835",
-        "investigation": "INV-6aaff759996f4b5e9e626d0ff10aef33",
+        "investigation": "INV-d74711e0318146d8acf52f7f72dc585a",
         "attempt": 1,
         "outcome": "passed",
         "evidence": "associated"
@@ -4157,7 +4170,7 @@
       "recorded": [
        {
         "candidate": "HYP-b9d1a55ed3ae9eaca79c7007",
-        "investigation": "INV-3f748e022a18406f961ba32dd17f92ae",
+        "investigation": "INV-e3be5d520ddb4ac3ae25354efa44c112",
         "attempt": 1,
         "outcome": "passed",
         "evidence": "associated"
@@ -4446,7 +4459,7 @@
       "recorded": [
        {
         "candidate": "HYP-79850453725d3f10d65bd7bd",
-        "investigation": "INV-633a4fe7ab0a4d29a335edaaaa795e71",
+        "investigation": "INV-a2a967679f5942fba603c704e0b7e6ee",
         "attempt": 1,
         "outcome": "passed",
         "evidence": "associated"
@@ -4738,7 +4751,7 @@
       "recorded": [
        {
         "candidate": "HYP-39f0e4d676ee7422fb836601",
-        "investigation": "INV-7b5a292826e04649975f61998a70bf8d",
+        "investigation": "INV-b74d863a68934698b225a6c1ba186b42",
         "attempt": 1,
         "outcome": "passed",
         "evidence": "associated"

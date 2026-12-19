@@ -24,7 +24,7 @@
   },
   "3": {
    "contexts": 47,
-   "offers": 82,
+   "offers": 83,
    "max_response": 2290,
    "max_offer": 438,
    "max_portuguese_offer": 431,
@@ -32,8 +32,8 @@
   },
   "5": {
    "contexts": 47,
-   "offers": 82,
-   "max_response": 2265,
+   "offers": 89,
+   "max_response": 2263,
    "max_offer": 438,
    "max_portuguese_offer": 431,
    "max_detail": 2120
@@ -43,7 +43,7 @@
   "routine3-capture-limit5.json": {
    "start_exploration": 686,
    "offer(ready)": 414,
-   "explore_next": 2132,
+   "explore_next": 2186,
    "explore_next(detail)": 2071,
    "record_outcomes": 284,
    "finish_exploration": 950,
