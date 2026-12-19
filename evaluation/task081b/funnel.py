@@ -111,13 +111,21 @@ async def run_context(
                 "pattern": pattern,
                 "title": offer.get("title"),
                 "state": offer.get("state") or offer.get("readiness"),
-                "bytes": len(json.dumps(offer, ensure_ascii=False).encode()),
+                "bytes": len(
+                    json.dumps(offer, ensure_ascii=False, separators=(",", ":")).encode()
+                ),
                 "cites": detail.get("cites", []),
                 "procedure": detail.get("procedure", []),
             }
             for pattern, offer, detail in zip(catalog, offers, details, strict=True)
         ],
-        "response_bytes": len(json.dumps(body, ensure_ascii=False).encode()),
+        "response_bytes": len(
+            json.dumps(body, ensure_ascii=False, separators=(",", ":")).encode()
+        ),
+        "detail_bytes": [
+            len(json.dumps(item, ensure_ascii=False, separators=(",", ":")).encode())
+            for item in details
+        ],
         "trace": trace,
     }
 
@@ -207,6 +215,7 @@ async def main_async(args: argparse.Namespace) -> dict[str, Any]:
         row["judge"] = judge(context, result, args.limit)
         row["offers"] = result.get("offers", [])
         row["response_bytes"] = result.get("response_bytes")
+        row["detail_bytes"] = result.get("detail_bytes", [])
         if args.trace:
             row["trace"] = result.get("trace", [])
         rows.append(row)

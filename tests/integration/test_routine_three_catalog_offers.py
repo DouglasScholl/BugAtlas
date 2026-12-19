@@ -335,3 +335,196 @@ def test_strong_matches_need_shared_distinctive_words(tmp_path):
     assert not strong_matches(
         match(90, "incompatible"), said, retrieval.get_pattern, ("form",)
     )
+
+
+# Authorization matrix (TASK-081B): compact and detail views of anchored
+# catalog offers, English and Portuguese, never instruct an operation the
+# plan did not authorize.
+MUTATION_VERBS = {
+    "create": ("create", "add", "criar", "adicionar", "cadastrar"),
+    "delete": ("delete", "remove", "excluir", "remover", "apagar"),
+    "update": ("update", "edit", "change", "modify", "alterar", "editar"),
+    "configure": ("configure", "set", "configurar", "enable", "disable"),
+    "import": ("import", "upload", "importar"),
+    "export": ("export", "download", "exportar"),
+    "approve": ("approve", "aprovar"),
+    "reject": ("reject", "rejeitar"),
+    "submit": ("submit", "enviar"),
+    "cancel": ("cancel", "cancelar"),
+    "restore": ("restore", "reopen", "reabrir", "restaurar"),
+}
+
+MATRIX = [
+    pytest.param(*COMMERCE, id="en-commerce-cancel-read"),
+    pytest.param(*SYMPTOM, id="en-form-update-delete-read"),
+    pytest.param(
+        {
+            "objective": "Verificar traduções de categorias",
+            "plan": [
+                {
+                    "target": "Categorias",
+                    "component": "form",
+                    "operations": ["update", "read"],
+                    "conditions": ["locale_variation"],
+                }
+            ],
+        },
+        [
+            {
+                "text": "Categoria tem versões em português e inglês que compartilham as mesmas tags",
+                "target": "Categorias",
+                "component": "form",
+                "operation": "read",
+                "entity": "cat-1",
+            }
+        ],
+        id="pt-form-locale-read",
+    ),
+    pytest.param(
+        {
+            "objective": "Verificar diálogos do cadastro de fornecedores",
+            "plan": [
+                {
+                    "target": "Fornecedores",
+                    "component": "modal",
+                    "operations": ["update", "discard_draft"],
+                }
+            ],
+        },
+        [
+            {
+                "text": "Formulário em diálogo abre um segundo diálogo para escolher a categoria",
+                "target": "Fornecedores",
+                "component": "modal",
+                "operation": "update",
+                "entity": "forn-1",
+            }
+        ],
+        id="pt-modal-update",
+    ),
+]
+
+
+@pytest.mark.parametrize(("start", "facts"), MATRIX)
+def test_authorization_matrix_compact_and_detail(tmp_path, start, facts):
+    authorized = {op for row in start["plan"] for op in row["operations"]}
+    forbidden = {
+        verb
+        for op, verbs in MUTATION_VERBS.items()
+        if op not in authorized
+        for verb in verbs
+    }
+
+    async def run() -> list[tuple[dict[str, Any], dict[str, Any]]]:
+        app = create_server(
+            ServerConfig(
+                root=ROOT / "knowledge",
+                index=tmp_path / "index.db",
+                session_store=tmp_path / "session.db",
+                offer_store=tmp_path / "offers.db",
+                telemetry_store=tmp_path / "telemetry.db",
+                tool_profile="routine-3",
+            )
+        )
+        pairs = []
+        async with create_connected_server_and_client_session(app) as client:
+            opened = await client.call_tool(
+                "start_exploration", {"environment": "Synthetic lab", **start}
+            )
+            sid = opened.structuredContent["session_id"]
+            listed = await client.call_tool(
+                "explore_next", {"session_id": sid, "limit": 5, "observations": facts}
+            )
+            for offer in listed.structuredContent.get("candidates", []):
+                shown = await client.call_tool(
+                    "explore_next", {"session_id": sid, "detail": offer["id"]}
+                )
+                assert not shown.isError, shown.content
+                pairs.append((offer, shown.structuredContent["detail"]))
+        return pairs
+
+    pairs = asyncio.run(run())
+    anchored = [
+        (offer, detail)
+        for offer, detail in pairs
+        if offer.get("oracle") == "catalog_pattern"
+        and any("cited reading only" in step for step in detail["procedure"])
+    ]
+    assert anchored, [offer["title"] for offer, _ in pairs]
+    for offer, detail in anchored:
+        steps = [offer["check"], *detail["procedure"], *detail["prerequisites"]]
+        for step in steps:
+            first = step.split()[0].strip("\"'.:,").casefold()
+            assert first not in forbidden, step
+        assert 1 <= len(detail["cites"]) <= 2
+        scope = " ".join(detail["authorization_constraints"])
+        for op in {op for op in MUTATION_VERBS if op not in authorized}:
+            assert f"operations={op}" not in scope and f",{op}" not in scope
+        assert len(json.dumps(offer, separators=(",", ":")).encode()) <= 450
+
+
+PARENT_CHILD = (
+    {
+        "objective": "Check parent and child task closing",
+        "plan": [
+            {
+                "target": "Projects",
+                "component": "workflow",
+                "operations": ["update", "restore", "read"],
+            }
+        ],
+    },
+    [
+        {
+            "text": "Project P-1 has child tasks T-1 and T-2, each with its own status",
+            "target": "Projects",
+            "component": "workflow",
+            "operation": "read",
+            "entity": "p-1",
+        },
+        {
+            "text": "A closed project can be reopened from its detail page",
+            "target": "Projects",
+            "component": "workflow",
+            "operation": "restore",
+            "entity": "p-1",
+        },
+    ],
+)
+
+
+def test_conditional_catalog_offer_and_shortlist_keep_their_ceilings(tmp_path):
+    """R2 section 7: one candidate <= 450 B, shortlist <= 2,500 B (TASK-081B)."""
+    from bugatlas.response_budget import surface_bytes
+
+    async def run() -> dict[str, Any]:
+        app = create_server(
+            ServerConfig(
+                root=ROOT / "knowledge",
+                index=tmp_path / "index.db",
+                session_store=tmp_path / "session.db",
+                offer_store=tmp_path / "offers.db",
+                telemetry_store=tmp_path / "telemetry.db",
+                tool_profile="routine-3",
+            )
+        )
+        async with create_connected_server_and_client_session(app) as client:
+            opened = await client.call_tool(
+                "start_exploration",
+                {"environment": "Synthetic lab", **PARENT_CHILD[0]},
+            )
+            sid = opened.structuredContent["session_id"]
+            body = await client.call_tool(
+                "explore_next",
+                {"session_id": sid, "limit": 5, "observations": PARENT_CHILD[1]},
+            )
+            return body.structuredContent
+
+    body = asyncio.run(run())
+    offers = body["candidates"]
+    assert any(
+        item["oracle"] == "catalog_pattern" and not item["ready"] for item in offers
+    )
+    for item in offers:
+        assert len(json.dumps(item, separators=(",", ":")).encode()) <= 450
+    assert surface_bytes(body) <= 2500
