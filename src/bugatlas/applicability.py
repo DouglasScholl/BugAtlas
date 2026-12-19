@@ -90,6 +90,22 @@ GENERIC_TOKENS = frozenset(
         "status",
         "action",
         "actions",
+        # Generic names for the target itself, and Portuguese counterparts of
+        # the ordinary exploration words above.
+        "site",
+        "web",
+        "webpage",
+        "website",
+        "aplicação",
+        "aplicacao",
+        "aplicativo",
+        "explorar",
+        "página",
+        "pagina",
+        "sistema",
+        "tela",
+        "testar",
+        "teste",
     }
 )
 

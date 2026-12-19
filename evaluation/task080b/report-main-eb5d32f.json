@@ -1,0 +1,1458 @@
+{
+  "limit": 5,
+  "contexts": 45,
+  "elapsed_seconds": 0.387,
+  "metrics_offered": {
+    "historical": {
+      "cases": {
+        "must": 4,
+        "may": 1,
+        "must_not": 7,
+        "abstain": 1
+      },
+      "hit_rate_at_1": {
+        "numerator": 2,
+        "denominator": 4,
+        "rate": 0.5
+      },
+      "hit_rate_at_3": {
+        "numerator": 3,
+        "denominator": 4,
+        "rate": 0.75
+      },
+      "optional_hit_rate_at_3": {
+        "numerator": 1,
+        "denominator": 1,
+        "rate": 1.0
+      },
+      "precision_at_1": {
+        "value": 1.0,
+        "cases": 2,
+        "excluded_unjudged": 2
+      },
+      "precision_at_3": {
+        "value": null,
+        "cases": 0,
+        "excluded_unjudged": 4
+      },
+      "incompatible_results": {
+        "k": 5,
+        "numerator": 8,
+        "denominator": 65,
+        "rate": 0.123,
+        "cases_with_incompatible": 5
+      },
+      "correct_abstention": {
+        "numerator": 0,
+        "denominator": 1,
+        "rate": 0.0
+      },
+      "improper_abstention": {
+        "numerator": 0,
+        "denominator": 4,
+        "rate": 0.0
+      },
+      "optional_empty": {
+        "numerator": 0,
+        "denominator": 1,
+        "rate": 0.0
+      },
+      "scenario_pass": {
+        "numerator": 6,
+        "denominator": 13,
+        "rate": 0.462
+      }
+    },
+    "dev": {
+      "cases": {
+        "must": 10,
+        "may": 2,
+        "must_not": 3,
+        "abstain": 1
+      },
+      "hit_rate_at_1": {
+        "numerator": 5,
+        "denominator": 10,
+        "rate": 0.5
+      },
+      "hit_rate_at_3": {
+        "numerator": 5,
+        "denominator": 10,
+        "rate": 0.5
+      },
+      "optional_hit_rate_at_3": {
+        "numerator": 2,
+        "denominator": 2,
+        "rate": 1.0
+      },
+      "precision_at_1": {
+        "value": 1.0,
+        "cases": 5,
+        "excluded_unjudged": 5
+      },
+      "precision_at_3": {
+        "value": null,
+        "cases": 0,
+        "excluded_unjudged": 10
+      },
+      "incompatible_results": {
+        "k": 5,
+        "numerator": 3,
+        "denominator": 79,
+        "rate": 0.038,
+        "cases_with_incompatible": 1
+      },
+      "correct_abstention": {
+        "numerator": 0,
+        "denominator": 1,
+        "rate": 0.0
+      },
+      "improper_abstention": {
+        "numerator": 0,
+        "denominator": 10,
+        "rate": 0.0
+      },
+      "optional_empty": {
+        "numerator": 0,
+        "denominator": 2,
+        "rate": 0.0
+      },
+      "scenario_pass": {
+        "numerator": 9,
+        "denominator": 16,
+        "rate": 0.562
+      }
+    },
+    "holdout": {
+      "cases": {
+        "must": 12,
+        "may": 1,
+        "must_not": 1,
+        "abstain": 2
+      },
+      "hit_rate_at_1": {
+        "numerator": 10,
+        "denominator": 12,
+        "rate": 0.833
+      },
+      "hit_rate_at_3": {
+        "numerator": 12,
+        "denominator": 12,
+        "rate": 1.0
+      },
+      "optional_hit_rate_at_3": {
+        "numerator": 1,
+        "denominator": 1,
+        "rate": 1.0
+      },
+      "precision_at_1": {
+        "value": 1.0,
+        "cases": 10,
+        "excluded_unjudged": 2
+      },
+      "precision_at_3": {
+        "value": null,
+        "cases": 0,
+        "excluded_unjudged": 12
+      },
+      "incompatible_results": {
+        "k": 5,
+        "numerator": 3,
+        "denominator": 70,
+        "rate": 0.043,
+        "cases_with_incompatible": 3
+      },
+      "correct_abstention": {
+        "numerator": 2,
+        "denominator": 2,
+        "rate": 1.0
+      },
+      "improper_abstention": {
+        "numerator": 0,
+        "denominator": 12,
+        "rate": 0.0
+      },
+      "optional_empty": {
+        "numerator": 0,
+        "denominator": 1,
+        "rate": 0.0
+      },
+      "scenario_pass": {
+        "numerator": 13,
+        "denominator": 16,
+        "rate": 0.812
+      }
+    }
+  },
+  "metrics_raw": {
+    "historical": {
+      "cases": {
+        "must": 4,
+        "may": 1,
+        "must_not": 7,
+        "abstain": 1
+      },
+      "hit_rate_at_1": {
+        "numerator": 2,
+        "denominator": 4,
+        "rate": 0.5
+      },
+      "hit_rate_at_3": {
+        "numerator": 3,
+        "denominator": 4,
+        "rate": 0.75
+      },
+      "optional_hit_rate_at_3": {
+        "numerator": 1,
+        "denominator": 1,
+        "rate": 1.0
+      },
+      "precision_at_1": {
+        "value": 1.0,
+        "cases": 2,
+        "excluded_unjudged": 2
+      },
+      "precision_at_3": {
+        "value": null,
+        "cases": 0,
+        "excluded_unjudged": 4
+      },
+      "incompatible_results": {
+        "k": 5,
+        "numerator": 8,
+        "denominator": 65,
+        "rate": 0.123,
+        "cases_with_incompatible": 5
+      },
+      "correct_abstention": {
+        "numerator": 0,
+        "denominator": 1,
+        "rate": 0.0
+      },
+      "improper_abstention": {
+        "numerator": 0,
+        "denominator": 4,
+        "rate": 0.0
+      },
+      "optional_empty": {
+        "numerator": 0,
+        "denominator": 1,
+        "rate": 0.0
+      },
+      "scenario_pass": {
+        "numerator": 6,
+        "denominator": 13,
+        "rate": 0.462
+      }
+    },
+    "dev": {
+      "cases": {
+        "must": 10,
+        "may": 2,
+        "must_not": 3,
+        "abstain": 1
+      },
+      "hit_rate_at_1": {
+        "numerator": 5,
+        "denominator": 10,
+        "rate": 0.5
+      },
+      "hit_rate_at_3": {
+        "numerator": 5,
+        "denominator": 10,
+        "rate": 0.5
+      },
+      "optional_hit_rate_at_3": {
+        "numerator": 2,
+        "denominator": 2,
+        "rate": 1.0
+      },
+      "precision_at_1": {
+        "value": 1.0,
+        "cases": 5,
+        "excluded_unjudged": 5
+      },
+      "precision_at_3": {
+        "value": null,
+        "cases": 0,
+        "excluded_unjudged": 10
+      },
+      "incompatible_results": {
+        "k": 5,
+        "numerator": 3,
+        "denominator": 80,
+        "rate": 0.037,
+        "cases_with_incompatible": 1
+      },
+      "correct_abstention": {
+        "numerator": 0,
+        "denominator": 1,
+        "rate": 0.0
+      },
+      "improper_abstention": {
+        "numerator": 0,
+        "denominator": 10,
+        "rate": 0.0
+      },
+      "optional_empty": {
+        "numerator": 0,
+        "denominator": 2,
+        "rate": 0.0
+      },
+      "scenario_pass": {
+        "numerator": 9,
+        "denominator": 16,
+        "rate": 0.562
+      }
+    },
+    "holdout": {
+      "cases": {
+        "must": 12,
+        "may": 1,
+        "must_not": 1,
+        "abstain": 2
+      },
+      "hit_rate_at_1": {
+        "numerator": 10,
+        "denominator": 12,
+        "rate": 0.833
+      },
+      "hit_rate_at_3": {
+        "numerator": 12,
+        "denominator": 12,
+        "rate": 1.0
+      },
+      "optional_hit_rate_at_3": {
+        "numerator": 1,
+        "denominator": 1,
+        "rate": 1.0
+      },
+      "precision_at_1": {
+        "value": 1.0,
+        "cases": 10,
+        "excluded_unjudged": 2
+      },
+      "precision_at_3": {
+        "value": null,
+        "cases": 0,
+        "excluded_unjudged": 12
+      },
+      "incompatible_results": {
+        "k": 5,
+        "numerator": 3,
+        "denominator": 70,
+        "rate": 0.043,
+        "cases_with_incompatible": 3
+      },
+      "correct_abstention": {
+        "numerator": 2,
+        "denominator": 2,
+        "rate": 1.0
+      },
+      "improper_abstention": {
+        "numerator": 0,
+        "denominator": 12,
+        "rate": 0.0
+      },
+      "optional_empty": {
+        "numerator": 0,
+        "denominator": 1,
+        "rate": 0.0
+      },
+      "scenario_pass": {
+        "numerator": 13,
+        "denominator": 16,
+        "rate": 0.812
+      }
+    }
+  },
+  "all_offered": {
+    "cases": {
+      "must": 26,
+      "may": 4,
+      "must_not": 11,
+      "abstain": 4
+    },
+    "hit_rate_at_1": {
+      "numerator": 17,
+      "denominator": 26,
+      "rate": 0.654
+    },
+    "hit_rate_at_3": {
+      "numerator": 20,
+      "denominator": 26,
+      "rate": 0.769
+    },
+    "optional_hit_rate_at_3": {
+      "numerator": 4,
+      "denominator": 4,
+      "rate": 1.0
+    },
+    "precision_at_1": {
+      "value": 1.0,
+      "cases": 17,
+      "excluded_unjudged": 9
+    },
+    "precision_at_3": {
+      "value": null,
+      "cases": 0,
+      "excluded_unjudged": 26
+    },
+    "incompatible_results": {
+      "k": 5,
+      "numerator": 14,
+      "denominator": 214,
+      "rate": 0.065,
+      "cases_with_incompatible": 9
+    },
+    "correct_abstention": {
+      "numerator": 2,
+      "denominator": 4,
+      "rate": 0.5
+    },
+    "improper_abstention": {
+      "numerator": 0,
+      "denominator": 26,
+      "rate": 0.0
+    },
+    "optional_empty": {
+      "numerator": 0,
+      "denominator": 4,
+      "rate": 0.0
+    },
+    "scenario_pass": {
+      "numerator": 28,
+      "denominator": 45,
+      "rate": 0.622
+    }
+  },
+  "legacy_task080": {
+    "legacy_pass_at_1": 0.75,
+    "legacy_pass_at_3": 0.583
+  },
+  "rows": [
+    {
+      "id": "Q01",
+      "set": "historical",
+      "kind": "must_not",
+      "lang": "en",
+      "area": "administration",
+      "offered": [
+        "STATE-010",
+        "DATA-014",
+        "RULE-009",
+        "STATE-001",
+        "RULE-006"
+      ],
+      "raw": [
+        "STATE-010",
+        "DATA-014",
+        "RULE-009",
+        "STATE-001",
+        "RULE-006"
+      ],
+      "labels": {},
+      "diagnostics": [
+        "domains: unsupported value 'cybersecurity'"
+      ]
+    },
+    {
+      "id": "Q02",
+      "set": "historical",
+      "kind": "must_not",
+      "lang": "en",
+      "area": "administration",
+      "offered": [
+        "STATE-010",
+        "RULE-009",
+        "DATA-014",
+        "STATE-001",
+        "STATE-004"
+      ],
+      "raw": [
+        "STATE-010",
+        "RULE-009",
+        "DATA-014",
+        "STATE-001",
+        "STATE-004"
+      ],
+      "labels": {},
+      "diagnostics": []
+    },
+    {
+      "id": "Q03",
+      "set": "historical",
+      "kind": "must",
+      "lang": "en",
+      "area": "commerce",
+      "offered": [
+        "RULE-009",
+        "DATA-014",
+        "DATA-013",
+        "RULE-011",
+        "SEARCH-007"
+      ],
+      "raw": [
+        "RULE-009",
+        "DATA-014",
+        "DATA-013",
+        "RULE-011",
+        "SEARCH-007"
+      ],
+      "labels": {},
+      "diagnostics": []
+    },
+    {
+      "id": "Q04",
+      "set": "historical",
+      "kind": "must",
+      "lang": "en",
+      "area": "lists",
+      "offered": [
+        "SEARCH-001",
+        "ROLE-008",
+        "RULE-012",
+        "SEARCH-004",
+        "SEARCH-006"
+      ],
+      "raw": [
+        "SEARCH-001",
+        "ROLE-008",
+        "RULE-012",
+        "SEARCH-004",
+        "SEARCH-006"
+      ],
+      "labels": {},
+      "diagnostics": []
+    },
+    {
+      "id": "Q05",
+      "set": "historical",
+      "kind": "may",
+      "lang": "en",
+      "area": "lists",
+      "offered": [
+        "SEARCH-007",
+        "SEARCH-001",
+        "TIME-001",
+        "ROLE-008",
+        "RULE-005"
+      ],
+      "raw": [
+        "SEARCH-007",
+        "SEARCH-001",
+        "TIME-001",
+        "ROLE-008",
+        "RULE-005"
+      ],
+      "labels": {},
+      "diagnostics": []
+    },
+    {
+      "id": "Q06",
+      "set": "historical",
+      "kind": "must_not",
+      "lang": "en",
+      "area": "settings",
+      "offered": [
+        "DATA-014",
+        "STATE-004",
+        "DATA-011",
+        "ROLE-007",
+        "ROLE-006"
+      ],
+      "raw": [
+        "DATA-014",
+        "STATE-004",
+        "DATA-011",
+        "ROLE-007",
+        "ROLE-006"
+      ],
+      "labels": {},
+      "diagnostics": []
+    },
+    {
+      "id": "Q07",
+      "set": "historical",
+      "kind": "abstain",
+      "lang": "en",
+      "area": "insufficient",
+      "offered": [
+        "RECOV-009",
+        "UI-004",
+        "STATE-011",
+        "INPUT-004",
+        "INPUT-001"
+      ],
+      "raw": [
+        "RECOV-009",
+        "UI-004",
+        "STATE-011",
+        "INPUT-004",
+        "INPUT-001"
+      ],
+      "labels": {},
+      "diagnostics": []
+    },
+    {
+      "id": "Q08",
+      "set": "historical",
+      "kind": "must_not",
+      "lang": "en",
+      "area": "administration",
+      "offered": [
+        "ROLE-007",
+        "RULE-007",
+        "SEARCH-005",
+        "RULE-002",
+        "RULE-006"
+      ],
+      "raw": [
+        "ROLE-007",
+        "RULE-007",
+        "SEARCH-005",
+        "RULE-002",
+        "RULE-006"
+      ],
+      "labels": {},
+      "diagnostics": []
+    },
+    {
+      "id": "Q09",
+      "set": "historical",
+      "kind": "must_not",
+      "lang": "en",
+      "area": "helpdesk",
+      "offered": [
+        "STATE-001",
+        "STATE-007",
+        "DATA-005",
+        "STATE-005",
+        "STATE-012"
+      ],
+      "raw": [
+        "STATE-001",
+        "STATE-007",
+        "DATA-005",
+        "STATE-005",
+        "STATE-012"
+      ],
+      "labels": {},
+      "diagnostics": []
+    },
+    {
+      "id": "Q09A",
+      "set": "historical",
+      "kind": "must",
+      "lang": "en",
+      "area": "helpdesk",
+      "offered": [
+        "STATE-001",
+        "STATE-007",
+        "DATA-005",
+        "RACE-006",
+        "STATE-012"
+      ],
+      "raw": [
+        "STATE-001",
+        "STATE-007",
+        "DATA-005",
+        "RACE-006",
+        "STATE-012"
+      ],
+      "labels": {},
+      "diagnostics": []
+    },
+    {
+      "id": "Q10",
+      "set": "historical",
+      "kind": "must_not",
+      "lang": "en",
+      "area": "administration",
+      "offered": [
+        "DATA-014",
+        "ROLE-003",
+        "RACE-005",
+        "DATA-006",
+        "TIME-006"
+      ],
+      "raw": [
+        "DATA-014",
+        "ROLE-003",
+        "RACE-005",
+        "DATA-006",
+        "TIME-006"
+      ],
+      "labels": {},
+      "diagnostics": []
+    },
+    {
+      "id": "Q11",
+      "set": "historical",
+      "kind": "must",
+      "lang": "en",
+      "area": "calendar",
+      "offered": [
+        "TIME-001",
+        "TIME-003",
+        "TIME-007",
+        "TIME-002",
+        "TIME-004"
+      ],
+      "raw": [
+        "TIME-001",
+        "TIME-003",
+        "TIME-007",
+        "TIME-002",
+        "TIME-004"
+      ],
+      "labels": {},
+      "diagnostics": []
+    },
+    {
+      "id": "Q12",
+      "set": "historical",
+      "kind": "must_not",
+      "lang": "en",
+      "area": "unknown_domain",
+      "offered": [
+        "STATE-010",
+        "DATA-014",
+        "RULE-009",
+        "STATE-001",
+        "STATE-004"
+      ],
+      "raw": [
+        "STATE-010",
+        "DATA-014",
+        "RULE-009",
+        "STATE-001",
+        "STATE-004"
+      ],
+      "labels": {},
+      "diagnostics": [
+        "domains: unsupported value 'network'"
+      ]
+    },
+    {
+      "id": "D01",
+      "set": "dev",
+      "kind": "may",
+      "lang": "en",
+      "area": "settings",
+      "offered": [
+        "ROLE-007",
+        "STATE-004",
+        "DATA-016",
+        "RECOV-012",
+        "RULE-011"
+      ],
+      "raw": [
+        "ROLE-007",
+        "STATE-004",
+        "DATA-016",
+        "RECOV-012",
+        "RULE-011"
+      ],
+      "labels": {},
+      "diagnostics": []
+    },
+    {
+      "id": "D02",
+      "set": "dev",
+      "kind": "must",
+      "lang": "en",
+      "area": "commerce",
+      "offered": [
+        "RULE-009",
+        "DATA-014",
+        "DATA-013",
+        "RULE-011",
+        "SEARCH-007"
+      ],
+      "raw": [
+        "RULE-009",
+        "DATA-014",
+        "DATA-013",
+        "RULE-011",
+        "SEARCH-007"
+      ],
+      "labels": {},
+      "diagnostics": []
+    },
+    {
+      "id": "D03",
+      "set": "dev",
+      "kind": "must_not",
+      "lang": "pt",
+      "area": "helpdesk",
+      "offered": [
+        "STATE-007",
+        "STATE-001",
+        "DATA-005",
+        "STATE-005",
+        "STATE-012"
+      ],
+      "raw": [
+        "STATE-007",
+        "STATE-001",
+        "DATA-005",
+        "STATE-005",
+        "STATE-012"
+      ],
+      "labels": {},
+      "diagnostics": []
+    },
+    {
+      "id": "D04",
+      "set": "dev",
+      "kind": "must",
+      "lang": "en",
+      "area": "documents",
+      "offered": [
+        "DATA-008",
+        "DATA-003",
+        "DATA-009",
+        "ROLE-007",
+        "STATE-009"
+      ],
+      "raw": [
+        "DATA-008",
+        "DATA-003",
+        "DATA-009",
+        "ROLE-007",
+        "STATE-009"
+      ],
+      "labels": {},
+      "diagnostics": []
+    },
+    {
+      "id": "D05",
+      "set": "dev",
+      "kind": "may",
+      "lang": "en",
+      "area": "forms",
+      "offered": [
+        "DATA-002",
+        "DATA-007",
+        "DATA-011",
+        "RACE-003",
+        "ROLE-007"
+      ],
+      "raw": [
+        "DATA-002",
+        "DATA-007",
+        "DATA-011",
+        "RACE-003",
+        "ROLE-007"
+      ],
+      "labels": {},
+      "diagnostics": []
+    },
+    {
+      "id": "D06",
+      "set": "dev",
+      "kind": "must",
+      "lang": "en",
+      "area": "forms",
+      "offered": [
+        "RACE-007",
+        "RECOV-012",
+        "RACE-005",
+        "UI-004",
+        "STATE-013"
+      ],
+      "raw": [
+        "RACE-007",
+        "RECOV-012",
+        "RACE-005",
+        "UI-004",
+        "STATE-013"
+      ],
+      "labels": {},
+      "diagnostics": []
+    },
+    {
+      "id": "D07",
+      "set": "dev",
+      "kind": "must",
+      "lang": "en",
+      "area": "calendar",
+      "offered": [
+        "TIME-003",
+        "TIME-001",
+        "RULE-012",
+        "TIME-007",
+        "TIME-002"
+      ],
+      "raw": [
+        "TIME-003",
+        "TIME-001",
+        "RULE-012",
+        "TIME-007",
+        "TIME-002"
+      ],
+      "labels": {},
+      "diagnostics": []
+    },
+    {
+      "id": "D08",
+      "set": "dev",
+      "kind": "must",
+      "lang": "en",
+      "area": "calendar",
+      "offered": [
+        "TIME-004",
+        "TIME-002",
+        "TIME-007",
+        "DATA-014",
+        "DATA-016"
+      ],
+      "raw": [
+        "TIME-004",
+        "TIME-002",
+        "TIME-007",
+        "DATA-014",
+        "DATA-016"
+      ],
+      "labels": {},
+      "diagnostics": []
+    },
+    {
+      "id": "D09",
+      "set": "dev",
+      "kind": "must_not",
+      "lang": "en",
+      "area": "settings",
+      "offered": [
+        "DATA-016",
+        "RECOV-012",
+        "ROLE-007",
+        "RULE-011"
+      ],
+      "raw": [
+        "DATA-016",
+        "RECOV-012",
+        "ROLE-007",
+        "RULE-011",
+        "DATA-001"
+      ],
+      "labels": {
+        "DATA-001": "incompatible"
+      },
+      "diagnostics": []
+    },
+    {
+      "id": "D10",
+      "set": "dev",
+      "kind": "must",
+      "lang": "en",
+      "area": "multilingual",
+      "offered": [
+        "TIME-006",
+        "INPUT-009",
+        "RULE-006",
+        "DATA-007",
+        "ROLE-007"
+      ],
+      "raw": [
+        "TIME-006",
+        "INPUT-009",
+        "RULE-006",
+        "DATA-007",
+        "ROLE-007"
+      ],
+      "labels": {},
+      "diagnostics": []
+    },
+    {
+      "id": "D11",
+      "set": "dev",
+      "kind": "must",
+      "lang": "en",
+      "area": "batch",
+      "offered": [
+        "SEARCH-006",
+        "RULE-005",
+        "FILE-005",
+        "SEARCH-004",
+        "SEARCH-001"
+      ],
+      "raw": [
+        "SEARCH-006",
+        "RULE-005",
+        "FILE-005",
+        "SEARCH-004",
+        "SEARCH-001"
+      ],
+      "labels": {},
+      "diagnostics": []
+    },
+    {
+      "id": "D12",
+      "set": "dev",
+      "kind": "must",
+      "lang": "en",
+      "area": "dashboards",
+      "offered": [
+        "DATA-010",
+        "RULE-010",
+        "DATA-004",
+        "RACE-004",
+        "RECOV-004"
+      ],
+      "raw": [
+        "DATA-010",
+        "RULE-010",
+        "DATA-004",
+        "RACE-004",
+        "RECOV-004"
+      ],
+      "labels": {},
+      "diagnostics": []
+    },
+    {
+      "id": "D13",
+      "set": "dev",
+      "kind": "must_not",
+      "lang": "en",
+      "area": "unknown_domain",
+      "offered": [
+        "DATA-002",
+        "DATA-015",
+        "RACE-003",
+        "DATA-007",
+        "DATA-014"
+      ],
+      "raw": [
+        "DATA-002",
+        "DATA-015",
+        "RACE-003",
+        "DATA-007",
+        "DATA-014"
+      ],
+      "labels": {},
+      "diagnostics": [
+        "domains: unsupported value 'veterinary'"
+      ]
+    },
+    {
+      "id": "D14",
+      "set": "dev",
+      "kind": "abstain",
+      "lang": "en",
+      "area": "insufficient",
+      "offered": [
+        "STATE-010",
+        "STATE-007",
+        "RULE-006",
+        "SYNC-004",
+        "SYNC-001"
+      ],
+      "raw": [
+        "STATE-010",
+        "STATE-007",
+        "RULE-006",
+        "SYNC-004",
+        "SYNC-001"
+      ],
+      "labels": {},
+      "diagnostics": []
+    },
+    {
+      "id": "D15",
+      "set": "dev",
+      "kind": "must",
+      "lang": "pt",
+      "area": "forms",
+      "offered": [
+        "STATE-004",
+        "DATA-005",
+        "RACE-007",
+        "STATE-009",
+        "INPUT-008"
+      ],
+      "raw": [
+        "STATE-004",
+        "DATA-005",
+        "RACE-007",
+        "STATE-009",
+        "INPUT-008"
+      ],
+      "labels": {},
+      "diagnostics": []
+    },
+    {
+      "id": "D16",
+      "set": "dev",
+      "kind": "must",
+      "lang": "en",
+      "area": "lists",
+      "offered": [
+        "DATA-015",
+        "DATA-012",
+        "RACE-003",
+        "DATA-002",
+        "RULE-011"
+      ],
+      "raw": [
+        "DATA-015",
+        "DATA-012",
+        "RACE-003",
+        "DATA-002",
+        "RULE-011"
+      ],
+      "labels": {},
+      "diagnostics": []
+    },
+    {
+      "id": "H01",
+      "set": "holdout",
+      "kind": "may",
+      "lang": "en",
+      "area": "administration",
+      "offered": [
+        "STATE-010",
+        "RACE-005",
+        "RECOV-012",
+        "RULE-009",
+        "TIME-008"
+      ],
+      "raw": [
+        "STATE-010",
+        "RACE-005",
+        "RECOV-012",
+        "RULE-009",
+        "TIME-008"
+      ],
+      "labels": {},
+      "diagnostics": []
+    },
+    {
+      "id": "H02",
+      "set": "holdout",
+      "kind": "must",
+      "lang": "en",
+      "area": "commerce",
+      "offered": [
+        "RULE-009",
+        "DATA-014",
+        "RULE-011",
+        "DATA-013",
+        "SEARCH-007"
+      ],
+      "raw": [
+        "RULE-009",
+        "DATA-014",
+        "RULE-011",
+        "DATA-013",
+        "SEARCH-007"
+      ],
+      "labels": {},
+      "diagnostics": []
+    },
+    {
+      "id": "H03",
+      "set": "holdout",
+      "kind": "must",
+      "lang": "en",
+      "area": "helpdesk",
+      "offered": [
+        "ROLE-004",
+        "DATA-016",
+        "DATA-014",
+        "RECOV-012",
+        "STATE-005"
+      ],
+      "raw": [
+        "ROLE-004",
+        "DATA-016",
+        "DATA-014",
+        "RECOV-012",
+        "STATE-005"
+      ],
+      "labels": {},
+      "diagnostics": []
+    },
+    {
+      "id": "H04",
+      "set": "holdout",
+      "kind": "must",
+      "lang": "en",
+      "area": "versioning",
+      "offered": [
+        "DATA-003",
+        "STATE-008",
+        "DATA-009",
+        "DATA-013",
+        "RULE-011"
+      ],
+      "raw": [
+        "DATA-003",
+        "STATE-008",
+        "DATA-009",
+        "DATA-013",
+        "RULE-011"
+      ],
+      "labels": {},
+      "diagnostics": []
+    },
+    {
+      "id": "H05",
+      "set": "holdout",
+      "kind": "must",
+      "lang": "en",
+      "area": "calendar",
+      "offered": [
+        "TIME-002",
+        "TIME-004",
+        "TIME-007",
+        "TIME-001",
+        "DATA-013"
+      ],
+      "raw": [
+        "TIME-002",
+        "TIME-004",
+        "TIME-007",
+        "TIME-001",
+        "DATA-013"
+      ],
+      "labels": {},
+      "diagnostics": []
+    },
+    {
+      "id": "H06",
+      "set": "holdout",
+      "kind": "must",
+      "lang": "en",
+      "area": "collaboration",
+      "offered": [
+        "DATA-015",
+        "RACE-003",
+        "DATA-002",
+        "RULE-008",
+        "TIME-006"
+      ],
+      "raw": [
+        "DATA-015",
+        "RACE-003",
+        "DATA-002",
+        "RULE-008",
+        "TIME-006"
+      ],
+      "labels": {},
+      "diagnostics": []
+    },
+    {
+      "id": "H07",
+      "set": "holdout",
+      "kind": "must",
+      "lang": "en",
+      "area": "lists",
+      "offered": [
+        "RACE-001",
+        "ROLE-008",
+        "SEARCH-004",
+        "TIME-005",
+        "SEARCH-002"
+      ],
+      "raw": [
+        "RACE-001",
+        "ROLE-008",
+        "SEARCH-004",
+        "TIME-005",
+        "SEARCH-002"
+      ],
+      "labels": {},
+      "diagnostics": []
+    },
+    {
+      "id": "H08",
+      "set": "holdout",
+      "kind": "must",
+      "lang": "en",
+      "area": "settings",
+      "offered": [
+        "ROLE-007",
+        "DATA-007",
+        "DATA-016",
+        "RECOV-012",
+        "RULE-011"
+      ],
+      "raw": [
+        "ROLE-007",
+        "DATA-007",
+        "DATA-016",
+        "RECOV-012",
+        "RULE-011"
+      ],
+      "labels": {},
+      "diagnostics": []
+    },
+    {
+      "id": "H09",
+      "set": "holdout",
+      "kind": "abstain",
+      "lang": "pt",
+      "area": "insufficient",
+      "offered": [],
+      "raw": [],
+      "labels": {},
+      "diagnostics": [
+        "No matching retrieval signals."
+      ]
+    },
+    {
+      "id": "H10",
+      "set": "holdout",
+      "kind": "abstain",
+      "lang": "en",
+      "area": "unknown_domain",
+      "offered": [],
+      "raw": [],
+      "labels": {},
+      "diagnostics": [
+        "domains: unsupported value 'aviation'",
+        "No matching retrieval signals."
+      ]
+    },
+    {
+      "id": "H11",
+      "set": "holdout",
+      "kind": "must",
+      "lang": "pt",
+      "area": "lists",
+      "offered": [
+        "SEARCH-007",
+        "SEARCH-001",
+        "TIME-001",
+        "RULE-012",
+        "RULE-005"
+      ],
+      "raw": [
+        "SEARCH-007",
+        "SEARCH-001",
+        "TIME-001",
+        "RULE-012",
+        "RULE-005"
+      ],
+      "labels": {},
+      "diagnostics": []
+    },
+    {
+      "id": "H12",
+      "set": "holdout",
+      "kind": "must",
+      "lang": "en",
+      "area": "lists",
+      "offered": [
+        "FILE-005",
+        "FILE-003",
+        "TIME-003",
+        "ROLE-008",
+        "RULE-005"
+      ],
+      "raw": [
+        "FILE-005",
+        "FILE-003",
+        "TIME-003",
+        "ROLE-008",
+        "RULE-005"
+      ],
+      "labels": {},
+      "diagnostics": []
+    },
+    {
+      "id": "H13",
+      "set": "holdout",
+      "kind": "must",
+      "lang": "en",
+      "area": "forms",
+      "offered": [
+        "STATE-002",
+        "STATE-012",
+        "RECOV-008",
+        "UI-002",
+        "DATA-005"
+      ],
+      "raw": [
+        "STATE-002",
+        "STATE-012",
+        "RECOV-008",
+        "UI-002",
+        "DATA-005"
+      ],
+      "labels": {},
+      "diagnostics": []
+    },
+    {
+      "id": "H14",
+      "set": "holdout",
+      "kind": "must",
+      "lang": "en",
+      "area": "commerce",
+      "offered": [
+        "RULE-003",
+        "RULE-001",
+        "INPUT-004",
+        "RULE-006",
+        "RULE-002"
+      ],
+      "raw": [
+        "RULE-003",
+        "RULE-001",
+        "INPUT-004",
+        "RULE-006",
+        "RULE-002"
+      ],
+      "labels": {},
+      "diagnostics": []
+    },
+    {
+      "id": "H15",
+      "set": "holdout",
+      "kind": "must_not",
+      "lang": "en",
+      "area": "settings",
+      "offered": [
+        "ROLE-007",
+        "RULE-006",
+        "RECOV-012",
+        "DATA-016",
+        "RULE-011"
+      ],
+      "raw": [
+        "ROLE-007",
+        "RULE-006",
+        "RECOV-012",
+        "DATA-016",
+        "RULE-011"
+      ],
+      "labels": {},
+      "diagnostics": []
+    },
+    {
+      "id": "H16",
+      "set": "holdout",
+      "kind": "must",
+      "lang": "pt",
+      "area": "helpdesk",
+      "offered": [
+        "STATE-007",
+        "STATE-001",
+        "DATA-005",
+        "RACE-006",
+        "STATE-005"
+      ],
+      "raw": [
+        "STATE-007",
+        "STATE-001",
+        "DATA-005",
+        "RACE-006",
+        "STATE-005"
+      ],
+      "labels": {},
+      "diagnostics": []
+    }
+  ]
+}

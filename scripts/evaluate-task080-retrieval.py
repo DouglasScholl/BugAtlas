@@ -1,213 +1,129 @@
-"""Compare TASK-080 retrieval contexts against a catalog and engine checkout."""
+"""Replay TASK-080/080B retrieval contexts against a catalog and engine checkout.
+
+Run from the repository whose engine you want to measure. To measure another
+checkout with the same methodology, put its ``src`` first on PYTHONPATH and
+pass its catalog with ``--root``; the cases and metrics are read from this
+script's checkout.
+
+Metrics are computed on the offered list: results the engine did not label
+``incompatible``. The raw list (labels ignored) is reported alongside so a
+change of label is not mistaken for a change of ranking.
+"""
 
 from __future__ import annotations
 
 import argparse
 import json
+import sys
 import tempfile
 import time
 from pathlib import Path
 
-from bugatlas.context import Query
-from bugatlas.retrieval import Retrieval
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
 
-COMMERCE = {"RULE-003", "RULE-006", "RULE-009"}
+from retrieval_metrics import Judged, legacy_rates, summarize  # noqa: E402
 
-# Relevance was fixed from the TASK-079B queries before ranking changes.
-CASES: tuple[dict[str, object], ...] = (
-    {
-        "id": "Q01",
-        "kind": "must_not",
-        "query": {
-            "domains": ("cybersecurity",),
-            "components": ("form", "workflow"),
-            "operations": ("cancel", "read"),
-            "text": "cancel a pending firewall policy change",
-        },
-        "forbidden": COMMERCE,
-    },
-    {
-        "id": "Q02",
-        "kind": "must_not",
-        "query": {
-            "components": ("form", "workflow"),
-            "operations": ("cancel", "read"),
-            "text": "cancel a pending configuration change",
-        },
-        "forbidden": COMMERCE,
-    },
-    {
-        "id": "Q03",
-        "kind": "must",
-        "query": {
-            "domains": ("ecommerce",),
-            "components": ("workflow", "data_table"),
-            "operations": ("cancel", "read"),
-            "text": "cancel an order and reverse the charge",
-        },
-        "wanted": {"RULE-009"},
-    },
-    {
-        "id": "Q04",
-        "kind": "must",
-        "query": {
-            "domains": ("generic_web",),
-            "components": ("search_field", "data_table"),
-            "operations": ("filter", "read"),
-            "text": "filter the configuration list and read the counts",
-        },
-        "wanted": {"SEARCH-007"},
-    },
-    {
-        "id": "Q05",
-        "kind": "may",
-        "query": {
-            "components": ("search_field", "data_table"),
-            "operations": ("filter", "read"),
-            "text": "filter the list and read facet counts",
-        },
-        "wanted": {"SEARCH-007"},
-    },
-    {
-        "id": "Q06",
-        "kind": "must_not",
-        "query": {
-            "domains": ("generic_web",),
-            "components": ("form", "workflow"),
-            "operations": ("cancel", "read"),
-            "text": "cancel pending settings",
-        },
-        "forbidden": COMMERCE,
-    },
-    {
-        "id": "Q07",
-        "kind": "abstain",
-        "query": {"text": "explore the application"},
-    },
-    {
-        "id": "Q08",
-        "kind": "must_not",
-        "query": {"text": "change the rule order in the policy editor"},
-        "forbidden": COMMERCE,
-    },
-    {
-        "id": "Q09",
-        "kind": "must",
-        "query": {
-            "domains": ("helpdesk",),
-            "components": ("workflow", "form"),
-            "operations": ("restore", "read"),
-            "text": "reopen a closed ticket",
-        },
-        "wanted": {"STATE-007"},
-    },
-    {
-        "id": "Q10",
-        "kind": "must_not",
-        "query": {
-            "domains": ("erp",),
-            "components": ("form", "workflow"),
-            "operations": ("cancel", "read"),
-            "text": "cancel a pending configuration change",
-        },
-        "forbidden": COMMERCE,
-    },
-    {
-        "id": "Q11",
-        "kind": "must",
-        "query": {
-            "domains": ("scheduling",),
-            "components": ("date_picker", "search_field"),
-            "operations": ("filter", "read"),
-            "text": "show records for today",
-        },
-        "wanted": {"TIME-001"},
-    },
-    {
-        "id": "Q12",
-        "kind": "must_not",
-        "query": {
-            "domains": ("network",),
-            "components": ("form", "workflow"),
-            "operations": ("cancel", "read"),
-            "text": "cancel a pending interface change",
-        },
-        "forbidden": COMMERCE,
-    },
-)
+from bugatlas.context import Query  # noqa: E402
+from bugatlas.retrieval import Retrieval  # noqa: E402
+
+CASES = HERE.parent / "evaluation" / "task080b" / "retrieval_cases.json"
+SETS = ("historical", "dev", "holdout")
 
 
-def evaluate(root: Path) -> dict[str, object]:
+def load_cases(path: Path = CASES) -> tuple[list[dict[str, object]], dict]:
+    data = json.loads(path.read_text(encoding="utf-8"))
+    return data["cases"], data["groups"]
+
+
+def expand(values: object, groups: dict[str, list[str]]) -> frozenset[str]:
+    out: set[str] = set()
+    for value in values or ():  # type: ignore[union-attr]
+        text = str(value)
+        out.update(groups[text[1:]] if text.startswith("@") else (text,))
+    return frozenset(out)
+
+
+def judged(case: dict, ranked: list[str], groups: dict, original: bool = False) -> Judged:
+    # The original gabarito replaces the revised judgments entirely.
+    spec = case["original"] if original else case
+    return Judged(
+        id=str(case["id"]),
+        kind=str(spec["kind"]),
+        ranked=tuple(ranked),
+        relevant=expand(spec.get("relevant"), groups),
+        forbidden=expand(spec.get("forbidden"), groups),
+        irrelevant=expand(spec.get("irrelevant"), groups),
+    )
+
+
+def evaluate(root: Path, limit: int = 5) -> dict[str, object]:
+    cases, groups = load_cases()
     index = Path(tempfile.mkdtemp()) / "task080.sqlite3"
     engine = Retrieval(root, index)
     engine.build_index()
     rows: list[dict[str, object]] = []
-    p1 = 0.0
-    p3 = 0.0
-    incompatible = 0
-    correct_abstentions = 0
-    incorrect_abstentions = 0
+    offered_cases: dict[str, list[Judged]] = {name: [] for name in SETS}
+    raw_cases: dict[str, list[Judged]] = {name: [] for name in SETS}
+    original_historical: list[Judged] = []
     started = time.perf_counter()
-    for case in CASES:
-        query = Query(limit=5, diversify=False, **case["query"])  # type: ignore[arg-type]
+    for case in cases:
+        query = Query(limit=limit, diversify=False, **case["query"])  # type: ignore[arg-type]
         result = engine.search_patterns(query)
-        ids = [item.id for item in result.results]
-        kind = str(case["kind"])
-        wanted = set(case.get("wanted", ()))
-        forbidden = set(case.get("forbidden", ()))
-        hit_forbidden = [item for item in ids if item in forbidden]
-        incompatible += len(hit_forbidden)
-        if kind == "abstain":
-            ok1 = not ids
-            ok3 = not ids
-            if ok1:
-                correct_abstentions += 1
-            else:
-                incorrect_abstentions += 0
-                if ids:
-                    incorrect_abstentions += 0
-        elif kind == "must_not":
-            ok1 = (not ids) or ids[0] not in forbidden
-            ok3 = not any(item in forbidden for item in ids[:3])
-        else:
-            ok1 = bool(ids) and ids[0] in wanted
-            ok3 = bool(wanted.intersection(ids[:3]))
-            if not ids:
-                incorrect_abstentions += 1
-        p1 += float(ok1)
-        p3 += float(ok3)
+        raw = [item.id for item in result.results]
+        offered = [
+            item.id for item in result.results if item.applicability != "incompatible"
+        ]
+        name = str(case["set"])
+        offered_cases[name].append(judged(case, offered, groups))
+        raw_cases[name].append(judged(case, raw, groups))
+        if name == "historical" and case.get("added_in") is None:
+            original_historical.append(
+                judged(case, raw, groups, original="original" in case)
+            )
         rows.append(
             {
                 "id": case["id"],
-                "kind": kind,
-                "top5": ids,
-                "first": ids[0] if ids else None,
-                "forbidden_in_top5": hit_forbidden,
-                "wanted_in_top3": sorted(wanted.intersection(ids[:3])),
+                "set": name,
+                "kind": case["kind"],
+                "lang": case.get("lang"),
+                "area": case.get("area"),
+                "offered": offered,
+                "raw": raw,
+                "labels": {
+                    item.id: item.applicability
+                    for item in result.results
+                    if item.applicability == "incompatible"
+                },
                 "diagnostics": list(result.diagnostics),
             }
         )
     elapsed = time.perf_counter() - started
-    n = len(CASES)
-    return {
-        "contexts": n,
-        "precision_at_1": round(p1 / n, 3),
-        "precision_at_3": round(p3 / n, 3),
-        "incompatible_top5": incompatible,
-        "correct_abstentions": correct_abstentions,
-        "incorrect_abstentions": incorrect_abstentions,
+    report: dict[str, object] = {
+        "limit": limit,
+        "contexts": len(cases),
         "elapsed_seconds": round(elapsed, 3),
+        "metrics_offered": {name: summarize(offered_cases[name]) for name in SETS},
+        "metrics_raw": {name: summarize(raw_cases[name]) for name in SETS},
+        "all_offered": summarize([c for name in SETS for c in offered_cases[name]]),
+        # The TASK-080 aggregate on the original 12 contexts and gabarito
+        # (Q09 expecting STATE-007), raw list, as TASK-080 computed it.
+        "legacy_task080": legacy_rates(original_historical),
         "rows": rows,
     }
+    return report
 
 
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--root", type=Path, default=Path("knowledge"))
     parser.add_argument("--output", type=Path)
+    parser.add_argument("--summary", action="store_true", help="omit per-case rows")
     args = parser.parse_args()
     report = evaluate(args.root)
-    text = json.dumps(report, indent=2)
+    if args.summary:
+        report = {key: value for key, value in report.items() if key != "rows"}
+    text = json.dumps(report, indent=2, ensure_ascii=False)
     if args.output:
         args.output.write_text(text + "\n", encoding="utf-8")
     print(text)
