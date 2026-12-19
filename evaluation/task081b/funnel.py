@@ -110,9 +110,11 @@ async def run_context(
             {
                 "pattern": pattern,
                 "title": offer.get("title"),
-                "state": offer.get("state") or offer.get("readiness"),
+                "ready": offer.get("ready"),
                 "bytes": len(
-                    json.dumps(offer, ensure_ascii=False, separators=(",", ":")).encode()
+                    json.dumps(
+                        offer, ensure_ascii=False, separators=(",", ":")
+                    ).encode()
                 ),
                 "cites": detail.get("cites", []),
                 "procedure": detail.get("procedure", []),

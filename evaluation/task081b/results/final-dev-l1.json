@@ -1,0 +1,853 @@
+{
+ "contexts": "evaluation/task081b/contexts_dev.json",
+ "thresholds": {
+  "score": 75.0,
+  "shared": 2,
+  "top": 3,
+  "text": 1000,
+  "limit": 1
+ },
+ "metrics": {
+  "k": 1,
+  "hit@1 (catalog-expected)": "3/12 (25%)",
+  "precision (contexts with a catalog offer)": "3/5 (60%)",
+  "incompatible offers (contexts)": "0/22 (0%)",
+  "correct abstentions": "7/7 (100%)",
+  "catalog first offer (all)": "5/22 (23%)",
+  "pair parity (same hit@k)": "7/7 (100%)",
+  "hit@1 by language": {
+   "en": "1/5 (20%)",
+   "pt": "2/6 (33%)",
+   "mixed": "0/1 (0%)"
+  }
+ },
+ "rows": [
+  {
+   "id": "D01",
+   "lang": "pt",
+   "pair": "P01",
+   "expectation": "CATALOG_EXPECTED",
+   "expected": [
+    "DATA-020"
+   ],
+   "judge": {
+    "first_catalog": false,
+    "hit1": false,
+    "hitk": false,
+    "incompatible": [],
+    "catalog_offered": [],
+    "abstained": true,
+    "strong": []
+   },
+   "offers": [
+    {
+     "pattern": null,
+     "title": "Change propagation: colab-12",
+     "bytes": 300,
+     "cites": [
+      "OBS-f26ef02bdabbdb20ed8276ab"
+     ],
+     "procedure": [
+      "Start from the observed facts: \"A seção de dependentes permite adicionar várias linhas, cad…\" (detail: A seção de dependentes permite adicionar várias linhas, cada uma com…).",
+      "Change one field of a synthetic record through the authorized operation.",
+      "Read the same record through every other authorized surface (list, detail, search, API) after a reload.",
+      "Record the value each surface shows and when it changed.",
+      "Open question: Requirement unknown whether all surfaces read the same source and how fast they refresh."
+     ]
+    }
+   ],
+   "response_bytes": 1606,
+   "detail_bytes": [
+    2030
+   ]
+  },
+  {
+   "id": "D02",
+   "lang": "en",
+   "pair": "P01",
+   "expectation": "CATALOG_EXPECTED",
+   "expected": [
+    "DATA-020"
+   ],
+   "judge": {
+    "first_catalog": false,
+    "hit1": false,
+    "hitk": false,
+    "incompatible": [],
+    "catalog_offered": [],
+    "abstained": true,
+    "strong": []
+   },
+   "offers": [
+    {
+     "pattern": null,
+     "title": "Change propagation: emp-12",
+     "bytes": 298,
+     "cites": [
+      "OBS-1124b2cf2a7bb191e13f6f15"
+     ],
+     "procedure": [
+      "Start from the observed facts: \"The dependents section lets me add several rows, each with…\" (detail: The dependents section lets me add several rows, each with its own na…).",
+      "Change one field of a synthetic record through the authorized operation.",
+      "Read the same record through every other authorized surface (list, detail, search, API) after a reload.",
+      "Record the value each surface shows and when it changed.",
+      "Open question: Requirement unknown whether all surfaces read the same source and how fast they refresh."
+     ]
+    }
+   ],
+   "response_bytes": 1617,
+   "detail_bytes": [
+    2022
+   ]
+  },
+  {
+   "id": "D03",
+   "lang": "pt",
+   "pair": "P02",
+   "expectation": "CATALOG_EXPECTED",
+   "expected": [
+    "INPUT-002"
+   ],
+   "judge": {
+    "first_catalog": true,
+    "hit1": true,
+    "hitk": true,
+    "incompatible": [],
+    "catalog_offered": [
+     "INPUT-002"
+    ],
+    "abstained": false,
+    "strong": [
+     "INPUT-002"
+    ]
+   },
+   "offers": [
+    {
+     "pattern": "INPUT-002",
+     "title": "Check whether stale choice after parent change. (observed: \"Ao escolher o país, a lista de estados…\")",
+     "bytes": 415,
+     "cites": [
+      "OBS-d50c288cc152dedb4b75c191"
+     ],
+     "procedure": [
+      "Start from the observed context: \"Ao escolher o país, a lista de estados é recarregada com as…\".",
+      "Use the cited reading only. Check applicability and exceptions against the documented product behavior.",
+      "Compare the cited reading with the documented expectation: Finalized records use compatible values under the current parent.",
+      "Compare the recorded evidence with the expected behavior, including scope and timing. If a precondition is missing, record the gap before any further action."
+     ]
+    }
+   ],
+   "response_bytes": 988,
+   "detail_bytes": [
+    1678
+   ]
+  },
+  {
+   "id": "D04",
+   "lang": "en",
+   "pair": "P02",
+   "expectation": "CATALOG_EXPECTED",
+   "expected": [
+    "INPUT-002"
+   ],
+   "judge": {
+    "first_catalog": true,
+    "hit1": true,
+    "hitk": true,
+    "incompatible": [],
+    "catalog_offered": [
+     "INPUT-002"
+    ],
+    "abstained": false,
+    "strong": [
+     "INPUT-002"
+    ]
+   },
+   "offers": [
+    {
+     "pattern": "INPUT-002",
+     "title": "Check whether stale choice after parent change. (observed: \"Choosing a country reloads the state li…\")",
+     "bytes": 413,
+     "cites": [
+      "OBS-0f4c5c75f685a459d8b71c85"
+     ],
+     "procedure": [
+      "Start from the observed context: \"Choosing a country reloads the state list with that country…\".",
+      "Use the cited reading only. Check applicability and exceptions against the documented product behavior.",
+      "Compare the cited reading with the documented expectation: Finalized records use compatible values under the current parent.",
+      "Compare the recorded evidence with the expected behavior, including scope and timing. If a precondition is missing, record the gap before any further action."
+     ]
+    }
+   ],
+   "response_bytes": 986,
+   "detail_bytes": [
+    1674
+   ]
+  },
+  {
+   "id": "D05",
+   "lang": "pt",
+   "pair": "P03",
+   "expectation": "CATALOG_EXPECTED",
+   "expected": [
+    "UI-009"
+   ],
+   "judge": {
+    "first_catalog": false,
+    "hit1": false,
+    "hitk": false,
+    "incompatible": [],
+    "catalog_offered": [],
+    "abstained": true,
+    "strong": []
+   },
+   "offers": [
+    {
+     "pattern": null,
+     "title": "Permission parity: usr-3",
+     "bytes": 258,
+     "cites": [
+      "OBS-170d5ce7914abd2de526f16f"
+     ],
+     "procedure": [
+      "Start from the observed facts: \"Abri a usuária Marta (perfil Gestor, dois grupos marcados)…\".",
+      "Using two synthetic accounts with authorized roles, record what each one can see and do in the interface.",
+      "With the lower role, try only actions the session charter authorizes as permission checks, through another channel (direct link to a page it saw from the other account, API read).",
+      "Record what is returned or changed.",
+      "Open question: Requirement unknown for role definitions not shown in the application."
+     ]
+    }
+   ],
+   "response_bytes": 1513,
+   "detail_bytes": [
+    1684
+   ]
+  },
+  {
+   "id": "D06",
+   "lang": "en",
+   "pair": "P03",
+   "expectation": "CATALOG_EXPECTED",
+   "expected": [
+    "UI-009"
+   ],
+   "judge": {
+    "first_catalog": false,
+    "hit1": false,
+    "hitk": false,
+    "incompatible": [],
+    "catalog_offered": [],
+    "abstained": true,
+    "strong": []
+   },
+   "offers": [
+    {
+     "pattern": null,
+     "title": "Filter, sort and paging: The list has 18 users sorted by nam…",
+     "bytes": 279,
+     "cites": [
+      "OBS-e5b0a9737223ed603137b6ce"
+     ],
+     "procedure": [
+      "Start from the observed facts: \"The list has 18 users sorted by name.\".",
+      "Walk every page and record item identifiers.",
+      "Compare the union of pages with the filter's total.",
+      "Open question: Requirement unknown for tie-breaking order."
+     ]
+    }
+   ],
+   "response_bytes": 1444,
+   "detail_bytes": [
+    1526
+   ]
+  },
+  {
+   "id": "D07",
+   "lang": "pt",
+   "pair": "P04",
+   "expectation": "CATALOG_EXPECTED",
+   "expected": [
+    "UI-011"
+   ],
+   "judge": {
+    "first_catalog": false,
+    "hit1": false,
+    "hitk": false,
+    "incompatible": [],
+    "catalog_offered": [],
+    "abstained": true,
+    "strong": [
+     "UI-011"
+    ]
+   },
+   "offers": [
+    {
+     "pattern": null,
+     "title": "Change propagation: prj-8",
+     "bytes": 282,
+     "cites": [
+      "OBS-55aa3feb33490f20ec20ef4a",
+      "OBS-bbdeaf2d5052be4b282fa1b4"
+     ],
+     "procedure": [
+      "Start from the observed facts: \"No modal de edição do projeto digitei uma descrição longa e…\"; \"Dentro do modal, o botão 'Escolher responsável' abre uma se…\".",
+      "Change one field of a synthetic record through the authorized operation.",
+      "Read the same record through every other authorized surface (list, detail, search, API) after a reload.",
+      "Record the value each surface shows and when it changed.",
+      "Open question: Requirement unknown whether all surfaces read the same source and how fast they refresh."
+     ]
+    }
+   ],
+   "response_bytes": 910,
+   "detail_bytes": [
+    2043
+   ]
+  },
+  {
+   "id": "D08",
+   "lang": "en",
+   "pair": "P04",
+   "expectation": "CATALOG_EXPECTED",
+   "expected": [
+    "UI-011"
+   ],
+   "judge": {
+    "first_catalog": false,
+    "hit1": false,
+    "hitk": false,
+    "incompatible": [],
+    "catalog_offered": [],
+    "abstained": true,
+    "strong": [
+     "UI-011"
+    ]
+   },
+   "offers": [
+    {
+     "pattern": null,
+     "title": "Change propagation: prj-8",
+     "bytes": 282,
+     "cites": [
+      "OBS-064e2d545dff28eff7f9c403",
+      "OBS-b87fd6b0f002a47defd3604d"
+     ],
+     "procedure": [
+      "Start from the observed facts: \"In the project edit dialog I typed a long description and h…\"; \"Inside the dialog, the 'Choose owner' button opens a second…\".",
+      "Change one field of a synthetic record through the authorized operation.",
+      "Read the same record through every other authorized surface (list, detail, search, API) after a reload.",
+      "Record the value each surface shows and when it changed.",
+      "Open question: Requirement unknown whether all surfaces read the same source and how fast they refresh."
+     ]
+    }
+   ],
+   "response_bytes": 910,
+   "detail_bytes": [
+    2037
+   ]
+  },
+  {
+   "id": "D09",
+   "lang": "pt",
+   "pair": "P05",
+   "expectation": "ABSTAIN_EXPECTED",
+   "expected": [],
+   "judge": {
+    "first_catalog": false,
+    "hit1": false,
+    "hitk": false,
+    "incompatible": [],
+    "catalog_offered": [],
+    "abstained": true,
+    "strong": []
+   },
+   "offers": [
+    {
+     "pattern": null,
+     "title": "Status vs allowed action: pol-1",
+     "bytes": 393,
+     "cites": [
+      "OBS-591eda4fe8f34cf51440f06f"
+     ],
+     "procedure": [
+      "Start from the observed facts: \"Cancelei a edicao pendente da politica 'Padrao' e a linha v…\".",
+      "List the statuses and the actions each status offers, as observed.",
+      "For a synthetic item in a terminal status, check whether the same action is still accepted through another authorized path (stale tab, bulk action or API).",
+      "Record the resulting status on every surface.",
+      "Open question: Requirement unknown for the complete transition table."
+     ]
+    }
+   ],
+   "response_bytes": 1451,
+   "detail_bytes": [
+    1932
+   ]
+  },
+  {
+   "id": "D10",
+   "lang": "en",
+   "pair": "P05",
+   "expectation": "ABSTAIN_EXPECTED",
+   "expected": [],
+   "judge": {
+    "first_catalog": false,
+    "hit1": false,
+    "hitk": false,
+    "incompatible": [],
+    "catalog_offered": [],
+    "abstained": true,
+    "strong": []
+   },
+   "offers": [
+    {
+     "pattern": null,
+     "title": "Change propagation: pol-1",
+     "bytes": 283,
+     "cites": [
+      "OBS-53b052f31bf6636297f3a56a"
+     ],
+     "procedure": [
+      "Start from the observed facts: \"I cancelled the pending edit of the 'Default' policy and th…\".",
+      "Change one field of a synthetic record through the authorized operation.",
+      "Read the same record through every other authorized surface (list, detail, search, API) after a reload.",
+      "Record the value each surface shows and when it changed.",
+      "Open question: Requirement unknown whether all surfaces read the same source and how fast they refresh."
+     ]
+    }
+   ],
+   "response_bytes": 1523,
+   "detail_bytes": [
+    1920
+   ]
+  },
+  {
+   "id": "D11",
+   "lang": "pt",
+   "pair": "P06",
+   "expectation": "ABSTAIN_EXPECTED",
+   "expected": [],
+   "judge": {
+    "first_catalog": false,
+    "hit1": false,
+    "hitk": false,
+    "incompatible": [],
+    "catalog_offered": [],
+    "abstained": true,
+    "strong": []
+   },
+   "offers": [],
+   "response_bytes": 1190,
+   "detail_bytes": []
+  },
+  {
+   "id": "D12",
+   "lang": "en",
+   "pair": "P06",
+   "expectation": "ABSTAIN_EXPECTED",
+   "expected": [],
+   "judge": {
+    "first_catalog": false,
+    "hit1": false,
+    "hitk": false,
+    "incompatible": [],
+    "catalog_offered": [],
+    "abstained": true,
+    "strong": []
+   },
+   "offers": [
+    {
+     "pattern": null,
+     "title": "Status vs allowed action: Any participant can reopen an archi…",
+     "bytes": 425,
+     "cites": [
+      "OBS-19c6be5d13f795890a016581"
+     ],
+     "procedure": [
+      "Start from the observed facts: \"Any participant can reopen an archived note; there is no ap…\".",
+      "List the statuses and the actions each status offers, as observed.",
+      "For a synthetic item in a terminal status, check whether the same action is still accepted through another authorized path (stale tab, bulk action or API).",
+      "Record the resulting status on every surface.",
+      "Open question: Requirement unknown for the complete transition table."
+     ]
+    }
+   ],
+   "response_bytes": 1469,
+   "detail_bytes": [
+    1971
+   ]
+  },
+  {
+   "id": "D13",
+   "lang": "pt",
+   "pair": "P07",
+   "expectation": "ABSTAIN_EXPECTED",
+   "expected": [],
+   "judge": {
+    "first_catalog": false,
+    "hit1": false,
+    "hitk": false,
+    "incompatible": [],
+    "catalog_offered": [],
+    "abstained": true,
+    "strong": []
+   },
+   "offers": [
+    {
+     "pattern": null,
+     "title": "Change propagation: O salvamento automático não está di…",
+     "bytes": 313,
+     "cites": [
+      "OBS-a0b2ff25ae438ca87ff3cd76"
+     ],
+     "procedure": [
+      "Start from the observed facts: \"O salvamento automático não está disponível nesta tela; só…\".",
+      "Change one field of a synthetic record through the authorized operation.",
+      "Read the same record through every other authorized surface (list, detail, search, API) after a reload.",
+      "Record the value each surface shows and when it changed.",
+      "Open question: Requirement unknown whether all surfaces read the same source and how fast they refresh."
+     ]
+    }
+   ],
+   "response_bytes": 963,
+   "detail_bytes": [
+    1948
+   ]
+  },
+  {
+   "id": "D14",
+   "lang": "en",
+   "pair": "P07",
+   "expectation": "ABSTAIN_EXPECTED",
+   "expected": [],
+   "judge": {
+    "first_catalog": false,
+    "hit1": false,
+    "hitk": false,
+    "incompatible": [],
+    "catalog_offered": [],
+    "abstained": true,
+    "strong": []
+   },
+   "offers": [
+    {
+     "pattern": null,
+     "title": "Change propagation: Autosave isn't available on this sc…",
+     "bytes": 310,
+     "cites": [
+      "OBS-055b40750c38dc8df8565d4e"
+     ],
+     "procedure": [
+      "Start from the observed facts: \"Autosave isn't available on this screen; there is only a Sa…\".",
+      "Change one field of a synthetic record through the authorized operation.",
+      "Read the same record through every other authorized surface (list, detail, search, API) after a reload.",
+      "Record the value each surface shows and when it changed.",
+      "Open question: Requirement unknown whether all surfaces read the same source and how fast they refresh."
+     ]
+    }
+   ],
+   "response_bytes": 977,
+   "detail_bytes": [
+    1941
+   ]
+  },
+  {
+   "id": "D15",
+   "lang": "pt",
+   "pair": null,
+   "expectation": "CATALOG_EXPECTED",
+   "expected": [
+    "STATE-014"
+   ],
+   "judge": {
+    "first_catalog": false,
+    "hit1": false,
+    "hitk": false,
+    "incompatible": [],
+    "catalog_offered": [],
+    "abstained": true,
+    "strong": [
+     "STATE-014"
+    ]
+   },
+   "offers": [
+    {
+     "pattern": null,
+     "title": "Change propagation: EP-7",
+     "bytes": 280,
+     "cites": [
+      "OBS-b7a646bb8cf92ff81bb7f15f"
+     ],
+     "procedure": [
+      "Start from the observed facts: \"Concluí a tarefa TK-31 manualmente e depois fechei o épico…\" (detail: Concluí a tarefa TK-31 manualmente e depois fechei o épico EP-7, o qu…).",
+      "Change one field of a synthetic record through the authorized operation.",
+      "Read the same record through every other authorized surface (list, detail, search, API) after a reload.",
+      "Record the value each surface shows and when it changed.",
+      "Open question: Requirement unknown whether all surfaces read the same source and how fast they refresh."
+     ]
+    }
+   ],
+   "response_bytes": 1566,
+   "detail_bytes": [
+    2009
+   ]
+  },
+  {
+   "id": "D16",
+   "lang": "en",
+   "pair": null,
+   "expectation": "CATALOG_EXPECTED",
+   "expected": [
+    "TIME-009",
+    "TIME-010"
+   ],
+   "judge": {
+    "first_catalog": true,
+    "hit1": false,
+    "hitk": false,
+    "incompatible": [],
+    "catalog_offered": [
+     "TIME-002"
+    ],
+    "abstained": false,
+    "strong": [
+     "TIME-004",
+     "TIME-009",
+     "TIME-002"
+    ]
+   },
+   "offers": [
+    {
+     "pattern": "TIME-002",
+     "title": "Check whether ambiguous local time loses chosen occurrence. (observed: \"The series menu also offers…",
+     "bytes": 409,
+     "cites": [
+      "OBS-89b8d2ef419b204d2c50f0eb"
+     ],
+     "procedure": [
+      "Start from the observed context: \"The series menu also offers 'Edit all occurrences', which l…\".",
+      "Use the cited reading only. Check applicability and exceptions against the documented product behavior.",
+      "Compare the cited reading with the documented expectation: The chosen supported occurrence survives round-trip or the product applies its disclosed policy.",
+      "Compare the recorded evidence with the expected behavior, including scope and timing. If a precondition is missing, record the gap before any further action."
+     ]
+    }
+   ],
+   "response_bytes": 1586,
+   "detail_bytes": [
+    1810
+   ]
+  },
+  {
+   "id": "D17",
+   "lang": "mixed",
+   "pair": null,
+   "expectation": "CATALOG_EXPECTED",
+   "expected": [
+    "SEARCH-007"
+   ],
+   "judge": {
+    "first_catalog": false,
+    "hit1": false,
+    "hitk": false,
+    "incompatible": [],
+    "catalog_offered": [],
+    "abstained": true,
+    "strong": []
+   },
+   "offers": [
+    {
+     "pattern": null,
+     "title": "Summary vs items: Por default os resultados escondem…",
+     "bytes": 402,
+     "cites": [
+      "OBS-1148fe1975d38c926fa14bdf",
+      "OBS-c5e633b6d78ca87db2c04e65"
+     ],
+     "procedure": [
+      "Start from the observed facts: \"Por default os resultados escondem chamados arquivados.\"; \"Cada opção do filtro lateral mostra um badge com o count, p…\".",
+      "Record a summary value (count or total) together with its visible filters.",
+      "Count or add up the matching items in the corresponding list under the same filters, across all pages.",
+      "Open question: Requirement unknown which population each summary is meant to cover."
+     ]
+    }
+   ],
+   "response_bytes": 1487,
+   "detail_bytes": [
+    1944
+   ]
+  },
+  {
+   "id": "D18",
+   "lang": "pt",
+   "pair": null,
+   "expectation": "CONDITIONAL_EXPECTED",
+   "expected": [
+    "STATE-007"
+   ],
+   "judge": {
+    "first_catalog": true,
+    "hit1": true,
+    "hitk": true,
+    "incompatible": [],
+    "catalog_offered": [
+     "STATE-007"
+    ],
+    "abstained": false,
+    "strong": [
+     "STATE-007"
+    ]
+   },
+   "offers": [
+    {
+     "pattern": "STATE-007",
+     "title": "Check whether reopened review carries old decision. (observed: \"Há um botão 'Reabrir revisão' que cria…\")",
+     "bytes": 415,
+     "cites": [
+      "OBS-2e17d1b9fd095a1104996e30"
+     ],
+     "procedure": [
+      "Start from the observed context: \"Há um botão 'Reabrir revisão' que cria uma nova versão em e…\".",
+      "Use the cited reading only. Check applicability and exceptions against the documented product behavior.",
+      "Compare the cited reading with the documented expectation: The new cycle waits for required decisions and retains earlier ones as history.",
+      "Compare the recorded evidence with the expected behavior, including scope and timing. If a precondition is missing, record the gap before any further action."
+     ]
+    }
+   ],
+   "response_bytes": 1357,
+   "detail_bytes": [
+    1742
+   ]
+  },
+  {
+   "id": "D19",
+   "lang": "en",
+   "pair": null,
+   "expectation": "EITHER_ACCEPTABLE",
+   "expected": [
+    "RULE-005"
+   ],
+   "judge": {
+    "first_catalog": false,
+    "hit1": false,
+    "hitk": false,
+    "incompatible": [],
+    "catalog_offered": [],
+    "abstained": true,
+    "strong": []
+   },
+   "offers": [
+    {
+     "pattern": null,
+     "title": "Summary vs items: Filtering by region 'South' changed…",
+     "bytes": 402,
+     "cites": [
+      "OBS-c0056fc4e57f0d0cbe7e7271"
+     ],
+     "procedure": [
+      "Start from the observed facts: \"Filtering by region 'South' changed the Active accounts til…\".",
+      "Record a summary value (count or total) together with its visible filters.",
+      "Count or add up the matching items in the corresponding list under the same filters, across all pages.",
+      "Open question: Requirement unknown which population each summary is meant to cover."
+     ]
+    }
+   ],
+   "response_bytes": 1520,
+   "detail_bytes": [
+    1847
+   ]
+  },
+  {
+   "id": "D20",
+   "lang": "pt",
+   "pair": null,
+   "expectation": "INSUFFICIENT_INFORMATION",
+   "expected": [],
+   "judge": {
+    "first_catalog": false,
+    "hit1": false,
+    "hitk": false,
+    "incompatible": [],
+    "catalog_offered": [],
+    "abstained": true,
+    "strong": []
+   },
+   "offers": [],
+   "response_bytes": 353,
+   "detail_bytes": []
+  },
+  {
+   "id": "D21",
+   "lang": "en",
+   "pair": null,
+   "expectation": "DYNAMIC_PREFERRED",
+   "expected": [],
+   "judge": {
+    "first_catalog": true,
+    "hit1": false,
+    "hitk": false,
+    "incompatible": [],
+    "catalog_offered": [
+     "UI-010"
+    ],
+    "abstained": false,
+    "strong": [
+     "UI-010"
+    ]
+   },
+   "offers": [
+    {
+     "pattern": "UI-010",
+     "title": "Check whether row action uses a stale position. (observed: \"Sorting by name still shows 13 rows.\")",
+     "bytes": 403,
+     "cites": [
+      "OBS-fd04ce13d306700fc2a06b7d"
+     ],
+     "procedure": [
+      "Start from the observed context: \"Sorting by name still shows 13 rows.\".",
+      "Use the cited reading only. Check applicability and exceptions against the documented product behavior.",
+      "Compare the cited reading with the documented expectation: Row actions and confirmations stay bound to the record shown to the user.",
+      "Compare the recorded evidence with the expected behavior, including scope and timing. If a precondition is missing, record the gap before any further action."
+     ]
+    }
+   ],
+   "response_bytes": 1510,
+   "detail_bytes": [
+    1730
+   ]
+  },
+  {
+   "id": "D22",
+   "lang": "mixed",
+   "pair": null,
+   "expectation": "ABSTAIN_EXPECTED",
+   "expected": [],
+   "judge": {
+    "first_catalog": false,
+    "hit1": false,
+    "hitk": false,
+    "incompatible": [],
+    "catalog_offered": [],
+    "abstained": true,
+    "strong": []
+   },
+   "offers": [
+    {
+     "pattern": null,
+     "title": "Version restore: Desliguei dois toggles, cliquei em…",
+     "bytes": 317,
+     "cites": [
+      "OBS-43ba66090d0748606edae2b1"
+     ],
+     "procedure": [
+      "Start from the observed facts: \"Desliguei dois toggles, cliquei em Restaurar padrões e os q…\" (detail: Desliguei dois toggles, cliquei em Restaurar padrões e os quatro volt…).",
+      "Record the content, metadata and sharing shown for the current and for an older version of a synthetic document.",
+      "After an authorized restore, record the same fields and the version list.",
+      "Open question: Requirement unknown for which fields are versioned."
+     ]
+    }
+   ],
+   "response_bytes": 1141,
+   "detail_bytes": [
+    1916
+   ]
+  }
+ ]
+}

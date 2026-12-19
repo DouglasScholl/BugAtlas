@@ -1,0 +1,236 @@
+{
+ "contexts": "evaluation/task081b/contexts_c080b_pairs.json",
+ "thresholds": {
+  "score": 75.0,
+  "shared": 2,
+  "top": 3,
+  "text": 1000,
+  "limit": 1
+ },
+ "metrics": {
+  "k": 1,
+  "hit@1 (catalog-expected)": "4/6 (67%)",
+  "precision (contexts with a catalog offer)": "4/4 (100%)",
+  "incompatible offers (contexts)": "0/6 (0%)",
+  "correct abstentions": "0/0",
+  "catalog first offer (all)": "4/6 (67%)",
+  "pair parity (same hit@k)": "3/3 (100%)",
+  "hit@1 by language": {
+   "en": "2/3 (67%)",
+   "pt": "2/3 (67%)",
+   "mixed": "0/0"
+  }
+ },
+ "rows": [
+  {
+   "id": "C11",
+   "lang": "pt",
+   "pair": "C11",
+   "expectation": "CATALOG_EXPECTED",
+   "expected": [
+    "UI-011"
+   ],
+   "judge": {
+    "first_catalog": true,
+    "hit1": true,
+    "hitk": true,
+    "incompatible": [],
+    "catalog_offered": [
+     "UI-011"
+    ],
+    "abstained": false,
+    "strong": [
+     "UI-011"
+    ]
+   },
+   "offers": [
+    {
+     "pattern": "UI-011",
+     "title": "Check whether nested dialog escape discards the parent draft. (observed: \"Formulário em diálogo abre um…",
+     "bytes": 410,
+     "cites": [
+      "OBS-5aa4298f5d953755fcb20fc7"
+     ],
+     "procedure": [
+      "Start from the observed context: \"Formulário em diálogo abre um segundo diálogo para escolher…\".",
+      "Use the cited reading only. Check applicability and exceptions against the documented product behavior.",
+      "Compare the cited reading with the documented expectation: Dismissing the upper dialog leaves the lower dialog and its draft intact.",
+      "Compare the recorded evidence with the expected behavior, including scope and timing. If a precondition is missing, record the gap before any further action."
+     ]
+    }
+   ],
+   "response_bytes": 1544,
+   "detail_bytes": [
+    1816
+   ]
+  },
+  {
+   "id": "C11-en",
+   "lang": "en",
+   "pair": "C11",
+   "expectation": "CATALOG_EXPECTED",
+   "expected": [
+    "UI-011"
+   ],
+   "judge": {
+    "first_catalog": true,
+    "hit1": true,
+    "hitk": true,
+    "incompatible": [],
+    "catalog_offered": [
+     "UI-011"
+    ],
+    "abstained": false,
+    "strong": [
+     "UI-011"
+    ]
+   },
+   "offers": [
+    {
+     "pattern": "UI-011",
+     "title": "Check whether nested dialog escape discards the parent draft. (observed: \"Form in a dialog opens a…",
+     "bytes": 405,
+     "cites": [
+      "OBS-99d6f94959c49fd6663e0c1d"
+     ],
+     "procedure": [
+      "Start from the observed context: \"Form in a dialog opens a second dialog to choose the catego…\".",
+      "Use the cited reading only. Check applicability and exceptions against the documented product behavior.",
+      "Compare the cited reading with the documented expectation: Dismissing the upper dialog leaves the lower dialog and its draft intact.",
+      "Compare the recorded evidence with the expected behavior, including scope and timing. If a precondition is missing, record the gap before any further action."
+     ]
+    }
+   ],
+   "response_bytes": 963,
+   "detail_bytes": [
+    1807
+   ]
+  },
+  {
+   "id": "C15",
+   "lang": "pt",
+   "pair": "C15",
+   "expectation": "CATALOG_EXPECTED",
+   "expected": [
+    "RULE-003"
+   ],
+   "judge": {
+    "first_catalog": false,
+    "hit1": false,
+    "hitk": false,
+    "incompatible": [],
+    "catalog_offered": [],
+    "abstained": true,
+    "strong": []
+   },
+   "offers": [],
+   "response_bytes": 1103,
+   "detail_bytes": []
+  },
+  {
+   "id": "C15-en",
+   "lang": "en",
+   "pair": "C15",
+   "expectation": "CATALOG_EXPECTED",
+   "expected": [
+    "RULE-003"
+   ],
+   "judge": {
+    "first_catalog": false,
+    "hit1": false,
+    "hitk": false,
+    "incompatible": [],
+    "catalog_offered": [],
+    "abstained": true,
+    "strong": []
+   },
+   "offers": [],
+   "response_bytes": 1098,
+   "detail_bytes": []
+  },
+  {
+   "id": "C16",
+   "lang": "pt",
+   "pair": "C16",
+   "expectation": "CATALOG_EXPECTED",
+   "expected": [
+    "DATA-021"
+   ],
+   "judge": {
+    "first_catalog": true,
+    "hit1": true,
+    "hitk": true,
+    "incompatible": [],
+    "catalog_offered": [
+     "DATA-021"
+    ],
+    "abstained": false,
+    "strong": [
+     "DATA-021"
+    ]
+   },
+   "offers": [
+    {
+     "pattern": "DATA-021",
+     "title": "Check whether language save clears a shared relation. (observed: \"Categoria tem versões em português e…",
+     "bytes": 410,
+     "cites": [
+      "OBS-60365dda994e7bc7f42dae24"
+     ],
+     "procedure": [
+      "Start from the observed context: \"Categoria tem versões em português e inglês que compartilha…\".",
+      "Use the cited reading only. Check applicability and exceptions against the documented product behavior.",
+      "Compare the cited reading with the documented expectation: Saving one language leaves shared relations unchanged.",
+      "Compare the recorded evidence with the expected behavior, including scope and timing. If a precondition is missing, record the gap before any further action."
+     ]
+    }
+   ],
+   "response_bytes": 808,
+   "detail_bytes": [
+    1764
+   ]
+  },
+  {
+   "id": "C16-en",
+   "lang": "en",
+   "pair": "C16",
+   "expectation": "CATALOG_EXPECTED",
+   "expected": [
+    "DATA-021"
+   ],
+   "judge": {
+    "first_catalog": true,
+    "hit1": true,
+    "hitk": true,
+    "incompatible": [],
+    "catalog_offered": [
+     "DATA-021"
+    ],
+    "abstained": false,
+    "strong": [
+     "DATA-021"
+    ]
+   },
+   "offers": [
+    {
+     "pattern": "DATA-021",
+     "title": "Check whether language save clears a shared relation. (observed: \"Category has Portuguese and English…",
+     "bytes": 406,
+     "cites": [
+      "OBS-7a3a7d71492cfeecf4a1d018"
+     ],
+     "procedure": [
+      "Start from the observed context: \"Category has Portuguese and English versions that share the…\".",
+      "Use the cited reading only. Check applicability and exceptions against the documented product behavior.",
+      "Compare the cited reading with the documented expectation: Saving one language leaves shared relations unchanged.",
+      "Compare the recorded evidence with the expected behavior, including scope and timing. If a precondition is missing, record the gap before any further action."
+     ]
+    }
+   ],
+   "response_bytes": 912,
+   "detail_bytes": [
+    1756
+   ]
+  }
+ ]
+}

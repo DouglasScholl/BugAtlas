@@ -683,7 +683,18 @@ def main() -> None:
     parser.add_argument(
         "--executable", nargs="+", default=[sys.executable, "-m", "bugatlas"]
     )
+    parser.add_argument(
+        "--contexts",
+        type=Path,
+        help="Optional contexts file (TASK-081B format) to capture instead of C01-C19.",
+    )
     args = parser.parse_args()
+    if args.contexts:
+        loaded = json.loads(args.contexts.read_text(encoding="utf-8"))["contexts"]
+        CONTEXTS[:] = [
+            {**item, "expect": ",".join(item.get("expected_patterns", []))}
+            for item in loaded
+        ]
     asyncio.run(run(args.executable, args.output))
 
 

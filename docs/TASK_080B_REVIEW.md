@@ -62,3 +62,6 @@ RACE-001 and RACE-007 now start with ordinary interface steps. Holding or slowin
 ## Clients
 
 Install commands for Cursor, Codex and Claude Code were run into temporary directories and the Skills validated. The documented `uv --directory ... mcp serve --tool-profile routine-3 --area-survey` command was started from another directory and listed the six tools. The user's client configuration was not read or changed. On Linux, Claude Code and Codex need only a CLI and one config file; Cursor needs the GUI MCP settings plus a restart.
+
+TASK-081B (Portuguese readings, evidence anchoring, budgets and an independent evaluation) is in
+[TASK_081B_REVIEW.md](TASK_081B_REVIEW.md).

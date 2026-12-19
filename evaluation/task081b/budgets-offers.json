@@ -1,0 +1,72 @@
+{
+ "limits": {
+  "candidate": 450,
+  "shortlist": 2500,
+  "detail": 3500,
+  "record": 700
+ },
+ "by_limit": {
+  "0": {
+   "contexts": 47,
+   "offers": 0,
+   "max_response": 837,
+   "max_offer": 0,
+   "max_portuguese_offer": 0,
+   "max_detail": 0
+  },
+  "1": {
+   "contexts": 47,
+   "offers": 37,
+   "max_response": 1617,
+   "max_offer": 425,
+   "max_portuguese_offer": 415,
+   "max_detail": 2043
+  },
+  "3": {
+   "contexts": 47,
+   "offers": 82,
+   "max_response": 2290,
+   "max_offer": 438,
+   "max_portuguese_offer": 431,
+   "max_detail": 2120
+  },
+  "5": {
+   "contexts": 47,
+   "offers": 82,
+   "max_response": 2265,
+   "max_offer": 438,
+   "max_portuguese_offer": 431,
+   "max_detail": 2120
+  }
+ },
+ "captures": {
+  "routine3-capture-limit5.json": {
+   "start_exploration": 686,
+   "offer(ready)": 414,
+   "explore_next": 2132,
+   "explore_next(detail)": 2071,
+   "record_outcomes": 284,
+   "finish_exploration": 950,
+   "offer(conditional)": 438,
+   "offer(ready)(pt)": 410
+  },
+  "routine3-capture-pt-en.json": {
+   "start_exploration": 686,
+   "offer(ready)(pt)": 410,
+   "explore_next": 1544,
+   "explore_next(detail)": 1887,
+   "record_outcomes": 284,
+   "finish_exploration": 824,
+   "offer(ready)": 406
+  },
+  "routine3-capture.json": {
+   "start_exploration": 686,
+   "offer(ready)": 414,
+   "explore_next": 1564,
+   "explore_next(detail)": 2071,
+   "record_outcomes": 284,
+   "finish_exploration": 885,
+   "offer(ready)(pt)": 410
+  }
+ }
+}
