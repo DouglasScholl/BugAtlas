@@ -1506,6 +1506,120 @@ def reading_support(
     return support
 
 
+_RANK = {"observed": 2}
+# Who acts or what holds the data is not what a precondition asks for: "lets
+# the user edit several rows" turns on the rows, not on the user.
+_ACTOR_STEMS = frozenset(
+    reading_terms.stem(word)
+    for word in ("user", "users", "product", "system", "record", "records", "item")
+)
+
+
+def _resolve(said: list[tuple[int, int, str]]) -> str | None:
+    """``affirm``/``deny`` from (revision, provenance rank, polarity) statements.
+
+    The newest revision decides; within it, or against an older statement,
+    only stronger provenance (observed over stated) overrides. Anything else
+    stays unresolved (``None``), as does silence.
+    """
+    if not said:
+        return None
+    newest = max(revision for revision, _, _ in said)
+    latest = [item for item in said if item[0] == newest]
+    best = max(rank for _, rank, _ in latest)
+    leading = {polarity for _, rank, polarity in latest if rank == best}
+    if len(leading) > 1:
+        return None
+    verdict = leading.pop()
+    opposed = [rank for _, rank, polarity in said if polarity != verdict]
+    if opposed and max(opposed) > best:
+        return None
+    return verdict
+
+
+def _conjuncts(sentence: str) -> list[str]:
+    """The parts of a precondition sentence joined by commas or "and"."""
+    return [
+        part.strip() for part in re.split(r"[,;]|\band\b", sentence) if part.strip()
+    ]
+
+
+def applicability_readings(
+    pattern: DefectPattern,
+    observations: tuple[Observation, ...],
+    target: str | None,
+    ignored: frozenset[str],
+) -> tuple[str, str | None]:
+    """How the grounded readings of ``target`` bear on the pattern's own terms.
+
+    Each part of an ``applies_when`` precondition ("a later distinct draft")
+    is *confirmed* by an affirmative clause sharing one of its distinctive
+    stems, *denied* by a clause saying such a thing does not exist ("não
+    existe rascunho separado"), and otherwise unknown; doubt ("talvez") is
+    never confirmation. The pattern is ``unknown`` only when the readings
+    confirm one part and leave another part of two or more distinctive stems
+    open; silence on every part is left to retrieval. When readings disagree, the newest revision decides
+    unless the other side has stronger provenance (observed over stated), and
+    then the part stays unresolved; readings of one revision are simultaneous. An exception (``does_not_apply_when``) is confirmed
+    only by one affirmative clause carrying every one of its distinctive
+    stems (two at least).
+
+    Returns ``("denied" | "excluded" | "unknown" | "confirmed", detail)``.
+    Component and operation words never count.
+    """
+    readings = [
+        record
+        for record in observations
+        if record.observation.target == target
+        and record.observation.provenance in _GROUNDED
+    ]
+    # The pattern's own surfaces and operations ("a form or table") say where,
+    # not whether, so they count no more than the query's.
+    app = pattern.applicability
+    ignored = ignored | _facet_stems((*app.components, *app.operations))
+    texts = [observation_text(record) for record in readings]
+    affirmed = [reading_terms.affirmed_stems(text) - ignored for text in texts]
+    absent = [reading_terms.absent_stems(text) for text in texts]
+    ranks = [_RANK.get(record.observation.provenance, 1) for record in readings]
+    revisions = [record.updated_revision for record in readings]
+    for exception in app.does_not_apply_when:
+        own = reading_terms.stems(exception, ignored, bilingual=False)
+        if len(own) < 2:
+            continue
+        for text in texts:
+            for clause in reading_terms.clauses(reading_terms.unnamed(text)):
+                if reading_terms.clause_affirms(clause) and own <= reading_terms.stems(
+                    clause
+                ):
+                    return "excluded", exception
+    unknown: str | None = None
+    confirmed = False
+    for sentence in app.applies_when:
+        for part in _conjuncts(sentence):
+            own = reading_terms.stems(part, ignored, bilingual=False)
+            if not own or not reading_terms.clause_affirms(reading_terms.fold(part)):
+                continue
+            said = [
+                (revisions[index], ranks[index], polarity)
+                for index in range(len(readings))
+                for polarity in (
+                    *(("affirm",) if affirmed[index] & own else ()),
+                    *(("deny",) if any(own & item for item in absent[index]) else ()),
+                )
+            ]
+            verdict = _resolve(said)
+            if verdict == "deny":
+                return "denied", part
+            if verdict == "affirm":
+                confirmed = True
+            elif len(own - _ACTOR_STEMS) >= 2:
+                unknown = unknown or part
+    # A gap counts only beside a confirmed part: readings that confirm the
+    # schedule but say nothing of the draft leave the draft open, while
+    # readings silent on every part leave the decision to retrieval.
+    return ("unknown", unknown) if unknown and confirmed else ("confirmed", None)
+
+
 def strong_matches(
     results: Results,
     readings: str,
@@ -1685,6 +1799,15 @@ def _catalog_direct_candidates(
                 else "domain",
             )
             continue
+        bearing, _ = applicability_readings(
+            pattern, observations, query.target_id, facet_stems
+        )
+        if bearing in {"denied", "excluded"}:
+            # The readings say the pattern's own precondition does not hold
+            # here, or that its documented exception does.
+            diagnostics.add("incompatible_capabilities")
+            _trace("dropped", pattern=pattern.id, kind=kind, reason=bearing)
+            continue
         explicit_coordinates = {recipe.component, *recipe.operations}.intersection(
             item.capability
             for item in query.context.capability_evidence
@@ -1744,7 +1867,9 @@ def _catalog_direct_candidates(
         )
         if kind == "mechanism":
             state = "context_discovery"
-        elif kind == "retrieval" and missing:
+        elif kind == "retrieval" and (missing or bearing == "unknown"):
+            # A retrieval match is ready only when the readings confirm every
+            # part of the pattern's precondition, not just its vocabulary.
             state = "conditional"
         prerequisites = (
             *(

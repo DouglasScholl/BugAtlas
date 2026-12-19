@@ -833,3 +833,108 @@ def unnamed(text: str) -> str:
     for start, end in sorted(spans, reverse=True):
         text = text[:start] + " " + text[end:]
     return text
+
+
+# Clauses that say something does not exist ("there is no separate draft",
+# "sem versões separadas"), as opposed to denying an action ("não permite
+# alterar o horário", "cannot change the time"), which says nothing about
+# whether the thing exists.
+_ABSENCE_WORDS = frozenset(
+    [
+        "no",
+        "none",
+        "without",
+        "lacks",
+        "lack",
+        "sem",
+        "nenhum",
+        "nenhuma",
+        "inexistente",
+        "absent",
+        "ausente",
+        "ausentes",
+    ]
+)
+_NEGATORS = frozenset(["not", "never", "nao", "nunca", "jamais"])
+_EXISTENCE_VERBS = frozenset(
+    [
+        "exist",
+        "exists",
+        "existe",
+        "existem",
+        "ha",
+        "have",
+        "has",
+        "keep",
+        "keeps",
+        "kept",
+        "store",
+        "stores",
+        "stored",
+        "support",
+        "supports",
+        "offer",
+        "offers",
+        "provide",
+        "provides",
+        "include",
+        "includes",
+        "contain",
+        "contains",
+        "tem",
+        "possui",
+        "possuem",
+        "mantem",
+        "guarda",
+        "guardam",
+        "oferece",
+        "oferecem",
+        "suporta",
+        "suportam",
+        "inclui",
+        "incluem",
+        "contem",
+    ]
+)
+_EXISTENCE_STEMS = frozenset(stem(word) for word in _EXISTENCE_VERBS)
+_FILLERS = frozenset(
+    ["a", "an", "any", "the", "se", "o", "os", "um", "uma", "de", "do", "da"]
+)
+
+
+def absent_stems(text: str) -> list[frozenset[str]]:
+    """For each clause of ``text`` that says something does not exist, its stems.
+
+    "No"/"sem"/"without" must be followed by a noun, not an action ("sem
+    alterar", "without saving"); "not"/"não" must govern a verb of existence
+    or possession ("não existe", "does not keep"). Portuguese "no" ("no
+    painel") is never a denial, and names of records are left out.
+    """
+    found: list[frozenset[str]] = []
+    for clause in clauses(unnamed(text)):
+        tokens = re.findall(r"[a-z0-9]+", _CONTRACTED.sub(" not", clause))
+        portuguese = bool(set(tokens) & _PORTUGUESE_MARKERS)
+        for index, token in enumerate(tokens):
+            rest = [word for word in tokens[index + 1 :] if word not in _FILLERS]
+            if not rest:
+                continue
+            if token in _ABSENCE_WORDS and not (token == "no" and portuguese):
+                verb = ("ar", "er", "ir") if portuguese else ("ing",)
+                if rest[0].endswith(verb) and len(rest[0]) > 4:
+                    continue
+            elif not (token in _NEGATORS and rest[0] in _EXISTENCE_VERBS):
+                continue
+            denied = stems(" ".join(tokens[index + 1 :]), _EXISTENCE_STEMS)
+            if denied:
+                found.append(denied)
+            break
+    return found
+
+
+def doubted_stems(text: str) -> list[frozenset[str]]:
+    """Stems of each clause of ``text`` that only doubts what it names."""
+    return [
+        stems(clause, (stem(word) for word in _DOUBTS))
+        for clause in clauses(unnamed(text))
+        if set(re.findall(r"[a-z0-9]+", clause)) & _DOUBTS
+    ]
