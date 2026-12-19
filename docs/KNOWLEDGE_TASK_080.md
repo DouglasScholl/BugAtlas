@@ -20,13 +20,13 @@ Catalog after this change: 130 patterns, 26 heuristics, taxonomy `1.0.0`. Histor
 | RULE-010 | KEEP | KEEP | No functional catalog change. |
 | RULE-011 | KEEP | KEEP | No functional catalog change. |
 | RULE-012 | IMPROVE | IMPROVE | Supported grouping failure rewritten with a clearer oracle. |
-| RACE-001 | KEEP | IMPROVE | Late response enriched; ID kept. |
+| RACE-001 | KEEP | IMPROVE | Late response enriched; ID kept. TASK-080B: ordinary UI steps first; holding a response is conditional, otherwise record "not exercised". |
 | RACE-002 | MERGE | KEEP+LINK | Research asked to MERGE with RECOV-001. Repeated submit and lost-ack retry remain distinct; IDs preserved and cross-linked. |
-| RACE-003 | KEEP | KEEP | No functional catalog change. |
+| RACE-003 | KEEP | GENERALIZE | TASK-080B: `generic_web` domain added after the review cases. |
 | RACE-004 | KEEP | KEEP | No functional catalog change. |
 | RACE-005 | KEEP | KEEP | No functional catalog change. |
 | RACE-006 | KEEP | KEEP | No functional catalog change. |
-| RACE-007 | KEEP | IMPROVE | Autosave overwrite enriched for edits during a pending save. |
+| RACE-007 | KEEP | IMPROVE | Autosave overwrite enriched for edits during a pending save. TASK-080B: same conditional wording as RACE-001. |
 | RACE-008 | KEEP | KEEP | No functional catalog change. |
 | DATA-001 | IMPROVE | IMPROVE | Partial persistence wording improved; RP-0041 folded here instead of a new ID. |
 | DATA-002 | KEEP | KEEP | No functional catalog change. |
@@ -107,7 +107,7 @@ Catalog after this change: 130 patterns, 26 heuristics, taxonomy `1.0.0`. Histor
 | STATE-004 | KEEP | KEEP | No functional catalog change. |
 | STATE-005 | KEEP | KEEP | No functional catalog change. |
 | STATE-006 | KEEP | KEEP | No functional catalog change. |
-| STATE-007 | KEEP | KEEP | No functional catalog change. |
+| STATE-007 | KEEP | IMPROVE | TASK-080B: `generic_web` domain added; the first step now requires a documented decision before reopening. A presumption gate keeps it away from contexts with no approval or review evidence. |
 | STATE-008 | KEEP | KEEP | No functional catalog change. |
 | STATE-009 | KEEP | KEEP | No functional catalog change. |
 | STATE-010 | GENERALIZE | GENERALIZE | Cancel leaving downstream work is no longer saas-only. |
@@ -230,3 +230,5 @@ Group E conventional checks were not added as new patterns. Group F holds were n
 | UI-10 optimistic state without persistence | Enriched RECOV-009 |
 
 No new pattern depends only on E3, E4 or E5 evidence. Production records do not name the local lab.
+
+TASK-080B review findings, metrics and limits are in [TASK_080B_REVIEW.md](TASK_080B_REVIEW.md). STATE-014 also requires the `hierarchical_relationships` capability.

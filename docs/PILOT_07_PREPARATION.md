@@ -4,7 +4,7 @@ Pilot 07 is not executed by this change. The operator runs it later in Cursor ag
 
 ## Profile and tools
 
-- Server: `bugatlas mcp serve --tool-profile routine-3`
+- Server: `bugatlas mcp serve --transport stdio --tool-profile routine-3 --area-survey`
 - Skills: `qa-exploration` and `bugatlas-routine`, installed with `--profile routine-3`
 - Capability: `survey_areas` available
 - Browser: Playwright MCP, configured as a separate server
