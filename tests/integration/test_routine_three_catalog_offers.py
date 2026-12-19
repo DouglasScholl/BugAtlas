@@ -88,37 +88,39 @@ def test_reading_that_describes_a_mechanism_reaches_the_first_offer(tmp_path):
     assert "middle row" in offers[0]["title"]
 
 
-def test_commerce_reading_offers_the_reversal_pattern_first(tmp_path):
-    offers = flow(
-        tmp_path,
-        {
-            "objective": "Check order cancellation and refunds",
-            "plan": [
-                {
-                    "target": "Orders",
-                    "component": "workflow",
-                    "operations": ["cancel", "read"],
-                }
-            ],
-            "domains": ["ecommerce"],
-        },
-        [
+COMMERCE = (
+    {
+        "objective": "Check order cancellation and refunds",
+        "plan": [
             {
-                "text": "Order ORD-1 paid with a 10% discount code; cancel button shown",
                 "target": "Orders",
                 "component": "workflow",
-                "operation": "read",
-                "entity": "ord-1",
-            },
-            {
-                "text": "Refunds are issued at the original paid price",
-                "target": "Orders",
-                "component": "workflow",
-                "source": "requirement",
-                "attribute": "refund_amount",
-            },
+                "operations": ["cancel", "read"],
+            }
         ],
-    )
+        "domains": ["ecommerce"],
+    },
+    [
+        {
+            "text": "Order ORD-1 paid with a 10% discount code; cancel button shown",
+            "target": "Orders",
+            "component": "workflow",
+            "operation": "read",
+            "entity": "ord-1",
+        },
+        {
+            "text": "Refunds are issued at the original paid price",
+            "target": "Orders",
+            "component": "workflow",
+            "source": "requirement",
+            "attribute": "refund_amount",
+        },
+    ],
+)
+
+
+def test_commerce_reading_offers_the_reversal_pattern_first(tmp_path):
+    offers = flow(tmp_path, *COMMERCE)
     assert offers and offers[0]["oracle"] == "catalog_pattern"
     assert "original terms" in offers[0]["title"]
 
@@ -200,6 +202,45 @@ def test_plain_or_unrelated_readings_get_no_catalog_offer(tmp_path, start, facts
     assert not [item for item in offers if item["oracle"] == "catalog_pattern"]
 
 
+def test_anchored_pattern_detail_never_carries_authored_mutations(tmp_path):
+    """The reversal pattern's own steps create and configure; only cancel and
+    read are authorized, so the anchored candidate keeps evidence-only steps."""
+
+    async def run() -> dict[str, Any]:
+        app = create_server(
+            ServerConfig(
+                root=ROOT / "knowledge",
+                index=tmp_path / "index.db",
+                session_store=tmp_path / "session.db",
+                offer_store=tmp_path / "offers.db",
+                telemetry_store=tmp_path / "telemetry.db",
+                tool_profile="routine-3",
+            )
+        )
+        async with create_connected_server_and_client_session(app) as client:
+            opened = await client.call_tool(
+                "start_exploration",
+                {"environment": "Synthetic lab", **COMMERCE[0]},
+            )
+            sid = opened.structuredContent["session_id"]
+            listed = await client.call_tool(
+                "explore_next",
+                {"session_id": sid, "limit": 1, "observations": COMMERCE[1]},
+            )
+            offer = listed.structuredContent["candidates"][0]
+            detail = await client.call_tool(
+                "explore_next", {"session_id": sid, "detail": offer["id"]}
+            )
+            assert not detail.isError, detail.content
+            return detail.structuredContent["detail"]
+
+    detail = asyncio.run(run())
+    steps = " ".join(detail["procedure"]).casefold()
+    assert "cited reading only" in steps
+    for word in ("create", "modify", "configuration"):
+        assert word not in steps
+
+
 def test_retrieved_offer_is_deterministic_and_within_budget(tmp_path):
     first = flow(tmp_path / "a", *SYMPTOM, limit=5)
     second = flow(tmp_path / "b", *SYMPTOM, limit=5)
@@ -248,6 +289,13 @@ def test_text_capabilities_need_every_word_and_no_negation():
     assert not text_capabilities(
         ("facet_counts",), (reading("Each facet is listed"),), "Users"
     )
+    for text in (
+        "Facet counts aren't shown",
+        "Facet counts aren\u2019t shown",
+        "Facet counts dont appear",
+        "The panel doesn't show facet counts",
+    ):
+        assert not text_capabilities(("facet_counts",), (reading(text),), "Users")
     assert not text_capabilities(
         ("non_persistent_draft",), (reading("Draft is non persistent"),), "Users"
     )

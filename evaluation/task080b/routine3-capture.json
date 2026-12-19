@@ -143,8 +143,8 @@
        "area": "workflow/read",
        "procedure": [
         "Start from the observed context: \"Order ORD-1 paid with a 10% discount code; cancel button sh…\".",
-        "Create a disposable transaction, modify a test configuration and exercise a full reversal in a sandbox with no external effects.",
-        "Reconcile the relevant component pairs."
+        "Use the cited reading only. Check applicability and exceptions against the documented product behavior.",
+        "Compare the recorded evidence with the expected behavior, including scope and timing. If a precondition is missing, record the gap before any further action."
        ],
        "prerequisites": [
         "A full reversal or refund promises to negate the original settled components.",
@@ -172,7 +172,7 @@
       },
       "deferred": {}
      },
-     "response_bytes": 1715
+     "response_bytes": 1808
     },
     {
      "tool": "explore_next",
@@ -249,7 +249,7 @@
       "recorded": [
        {
         "candidate": "HYP-53dc53062311c77ed73ff4a3",
-        "investigation": "INV-1e9dc60d76ab40a994989b0846bb013d",
+        "investigation": "INV-fc003838010e49a580023060c4c1a618",
         "attempt": 1,
         "outcome": "passed",
         "evidence": "associated"
@@ -564,7 +564,7 @@
       "recorded": [
        {
         "candidate": "HYP-8eccd4008c38a84ac98030a2",
-        "investigation": "INV-82f3f6262d0e4498ab75a3d86596366c",
+        "investigation": "INV-d897fa7d14e04d6dbaf3b5311444ea20",
         "attempt": 1,
         "outcome": "passed",
         "evidence": "associated"
@@ -749,7 +749,8 @@
        "area": "form/read",
        "procedure": [
         "Start from the observed context: \"Quote form has an editable list of line items with add and…\".",
-        "Give three rows distinct values, remove the middle row, and confirm the remaining rows keep their own values before and after save."
+        "Use the cited reading only. Check applicability and exceptions against the documented product behavior.",
+        "Compare the recorded evidence with the expected behavior, including scope and timing. If a precondition is missing, record the gap before any further action."
        ],
        "prerequisites": [
         "A form or table lets the user edit several rows and remove a row before save.",
@@ -776,7 +777,7 @@
       },
       "deferred": {}
      },
-     "response_bytes": 1607
+     "response_bytes": 1739
     },
     {
      "tool": "explore_next",
@@ -839,7 +840,7 @@
       "recorded": [
        {
         "candidate": "HYP-a0ea9208f0c8d482f57dae77",
-        "investigation": "INV-12cd346d5dd64fb5a8ff58abe0d3030b",
+        "investigation": "INV-3d03f3fe4a7b491e9e84d6fb4f6b53da",
         "attempt": 1,
         "outcome": "passed",
         "evidence": "associated"
@@ -1278,7 +1279,7 @@
       "recorded": [
        {
         "candidate": "HYP-103b1bbc4e697373178007f8",
-        "investigation": "INV-5ea6d80cc3e146adb43a3bc4548e83a8",
+        "investigation": "INV-cfdf7d03f42b4aa59d909a75b3671c00",
         "attempt": 1,
         "outcome": "passed",
         "evidence": "associated"
@@ -1484,8 +1485,8 @@
        "area": "workflow/read",
        "procedure": [
         "Start from the observed context: \"Change CR-1 is approved by a manager and then closed\".",
-        "Open the same disposable request in two authorized views.",
-        "Close it through the documented action in one, then observe the still-open review view and attempt only its ordinary approve action if offered."
+        "Use the cited reading only. Check applicability and exceptions against the documented product behavior.",
+        "Compare the recorded evidence with the expected behavior, including scope and timing. If a precondition is missing, record the gap before any further action."
        ],
        "prerequisites": [
         "A transition table disallows approval after closure.",
@@ -1511,7 +1512,7 @@
       },
       "deferred": {}
      },
-     "response_bytes": 1555
+     "response_bytes": 1615
     },
     {
      "tool": "explore_next",
@@ -1591,7 +1592,7 @@
       "recorded": [
        {
         "candidate": "HYP-8348a73e257620bcfb67b5e4",
-        "investigation": "INV-a16c17abe75c48c89c18a33190f6cec6",
+        "investigation": "INV-ba04755d1edb44b495db7240171cd0cd",
         "attempt": 1,
         "outcome": "passed",
         "evidence": "associated"
@@ -1940,7 +1941,9 @@
        "title": "Check whether local day filter uses utc day. (observed: \"Agenda has a Today filter; account time…\")",
        "area": "date_picker/filter",
        "procedure": [
-        "Start from the observed context: \"Agenda has a Today filter; account time zone is UTC-3\"."
+        "Start from the observed context: \"Agenda has a Today filter; account time zone is UTC-3\".",
+        "Use the cited reading only. Check applicability and exceptions against the documented product behavior.",
+        "Compare the recorded evidence with the expected behavior, including scope and timing. If a precondition is missing, record the gap before any further action."
        ],
        "prerequisites": [
         "Records store instants and the date filter promises a defined local day.",
@@ -1967,7 +1970,7 @@
       },
       "deferred": {}
      },
-     "response_bytes": 1371
+     "response_bytes": 1637
     },
     {
      "tool": "explore_next",
@@ -2043,7 +2046,7 @@
       "recorded": [
        {
         "candidate": "HYP-8506639fc4be42375b126061",
-        "investigation": "INV-b36438bf562c4091909fab468db2287a",
+        "investigation": "INV-4f51690f53a9497fab30dbdf69189e4b",
         "attempt": 1,
         "outcome": "passed",
         "evidence": "associated"
@@ -2325,7 +2328,7 @@
       "recorded": [
        {
         "candidate": "HYP-94c3aedac5f42f0b9605f95a",
-        "investigation": "INV-76d1b38b495345b586b29f1fefbeb36a",
+        "investigation": "INV-912179a1e2484c6b970e2a62fea5a8b0",
         "attempt": 1,
         "outcome": "passed",
         "evidence": "associated"
@@ -2509,9 +2512,8 @@
        "area": "dropdown/update",
        "procedure": [
         "Start from the observed context: \"State dropdown options depend on the selected country\".",
-        "Select an available child under parent A.",
-        "Switch to parent B where the child is unavailable, then inspect and submit the disposable draft.",
-        "After changing the parent, submit and reopen the record to confirm the incompatible child was not persisted."
+        "Use the cited reading only. Check applicability and exceptions against the documented product behavior.",
+        "Compare the recorded evidence with the expected behavior, including scope and timing. If a precondition is missing, record the gap before any further action."
        ],
        "prerequisites": [
         "A dependent field has a documented parent-specific vocabulary.",
@@ -2538,7 +2540,7 @@
       },
       "deferred": {}
      },
-     "response_bytes": 1588
+     "response_bytes": 1600
     },
     {
      "tool": "explore_next",
@@ -2601,7 +2603,7 @@
       "recorded": [
        {
         "candidate": "HYP-5506a168b9b65052d16cbb08",
-        "investigation": "INV-8948aca4380341f1bda95ae40291718c",
+        "investigation": "INV-3c45fbdb7e7f48c794931b5be4bacbac",
         "attempt": 1,
         "outcome": "passed",
         "evidence": "associated"
@@ -2888,7 +2890,7 @@
       "recorded": [
        {
         "candidate": "HYP-c1f49651a316875b55bfe1c9",
-        "investigation": "INV-130ebfd6c2434e049b67a55425b4dd0e",
+        "investigation": "INV-66037b49daca46b9af039c256c1acc2a",
         "attempt": 1,
         "outcome": "passed",
         "evidence": "associated"
@@ -3924,7 +3926,7 @@
       "recorded": [
        {
         "candidate": "HYP-b9d1a55ed3ae9eaca79c7007",
-        "investigation": "INV-2a624833e8584774a9e91449e2517331",
+        "investigation": "INV-44e9c782260e4347a3022e6b336c10e0",
         "attempt": 1,
         "outcome": "passed",
         "evidence": "associated"
@@ -4204,7 +4206,7 @@
       "recorded": [
        {
         "candidate": "HYP-79850453725d3f10d65bd7bd",
-        "investigation": "INV-e5ce2634287d4af789ad596801ea249b",
+        "investigation": "INV-4b600ca79b40467080e51d278806d06f",
         "attempt": 1,
         "outcome": "passed",
         "evidence": "associated"
@@ -4387,7 +4389,8 @@
        "area": "form/delete",
        "procedure": [
         "Start from the observed context: \"After removing a middle row the remaining values shifted to…\".",
-        "Give three rows distinct values, remove the middle row, and confirm the remaining rows keep their own values before and after save."
+        "Use the cited reading only. Check applicability and exceptions against the documented product behavior.",
+        "Compare the recorded evidence with the expected behavior, including scope and timing. If a precondition is missing, record the gap before any further action."
        ],
        "prerequisites": [
         "A form or table lets the user edit several rows and remove a row before save.",
@@ -4414,7 +4417,7 @@
       },
       "deferred": {}
      },
-     "response_bytes": 1611
+     "response_bytes": 1743
     },
     {
      "tool": "explore_next",
@@ -4477,7 +4480,7 @@
       "recorded": [
        {
         "candidate": "HYP-39f0e4d676ee7422fb836601",
-        "investigation": "INV-a379c4ba0b114a6ea9ffc5e16fb506e8",
+        "investigation": "INV-530d96fc058a42c499b0b7b0054836e2",
         "attempt": 1,
         "outcome": "passed",
         "evidence": "associated"

@@ -67,6 +67,14 @@ def _anchors(
     ]
 
 
+# Evidence-only steps. A catalog procedure can need operations the session did
+# not authorize (create, configure), so an anchored pattern never carries it.
+EVIDENCE_ONLY = (
+    "Use the cited reading only. Check applicability and exceptions against the documented product behavior.",
+    "Compare the recorded evidence with the expected behavior, including scope and timing. If a precondition is missing, record the gap before any further action.",
+)
+
+
 def retrieval_recipe(
     pattern: DefectPattern, observations: tuple[Observation, ...], target: str | None
 ) -> tuple[DirectExploration, Observation] | None:
@@ -74,7 +82,7 @@ def retrieval_recipe(
 
     The caller decides which patterns are strong enough; this only finds the
     pair. The action scope is the reading's own component and operation, and
-    the procedure is the pattern's authored exploration.
+    the procedure is evidence-only, never the pattern's authored exploration.
     """
     for record in _anchors(pattern, observations, target):
         item = record.observation
@@ -83,7 +91,7 @@ def retrieval_recipe(
         return DirectExploration(
             component=item.component,
             operations=[item.operation],
-            procedure=list(pattern.exploration[:3]),
+            procedure=list(EVIDENCE_ONLY),
         ), record
     return None
 
@@ -101,9 +109,6 @@ def discovery_recipe(
         return DirectExploration(
             component=item.component,
             operations=[item.operation],
-            procedure=[
-                "Use the cited reading only. Check applicability and exceptions against the documented product behavior.",
-                "Compare the recorded evidence with the expected behavior, including scope and timing. If a precondition is missing, record the gap before any further action.",
-            ],
+            procedure=list(EVIDENCE_ONLY),
         ), record
     return None

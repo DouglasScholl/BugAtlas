@@ -1521,6 +1521,9 @@ _PLAIN_STEMS = frozenset(
         "outro",
     ]
 )
+_CONTRACTED_NEGATION = re.compile(
+    r"n['\u2019]t\b|\b(?:isnt|arent|wasnt|werent|dont|doesnt|didnt|cant|wont|hasnt|havent|hadnt|couldnt|shouldnt|wouldnt)\b"
+)
 _NEGATIONS = frozenset(
     {
         "no",
@@ -1615,8 +1618,13 @@ def text_capabilities(
                 in {"absent", "out_of_scope", "unknown", "inferred"}
             ):
                 continue
-            words = fold(observation_text(record)).split()
-            if _NEGATIONS.intersection(words):
+            text = observation_text(record)
+            words = fold(text).split()
+            # fold() splits "aren't" into "aren t", so contractions are read
+            # from the raw text (straight or curly apostrophe, or none).
+            if _NEGATIONS.intersection(words) or _CONTRACTED_NEGATION.search(
+                text.casefold()
+            ):
                 continue
             if all(any(word.startswith(stem) for word in words) for stem in stems):
                 found.append(
