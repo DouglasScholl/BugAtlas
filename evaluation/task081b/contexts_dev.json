@@ -1,0 +1,1160 @@
+{
+  "set": "dev",
+  "contexts": [
+    {
+      "id": "D01",
+      "lang": "pt",
+      "pair": "P01",
+      "objective": "Explorar o cadastro de colaborador, em especial a seção de dependentes, e verificar se os dados de cada pessoa são mantidos ao salvar.",
+      "plan": [
+        {
+          "target": "Dependentes",
+          "component": "form",
+          "operations": [
+            "create",
+            "update",
+            "delete",
+            "read"
+          ]
+        },
+        {
+          "target": "Foto do perfil",
+          "component": "file_upload",
+          "operations": [
+            "import"
+          ]
+        }
+      ],
+      "domains": [
+        "erp"
+      ],
+      "facts": [
+        {
+          "text": "A seção de dependentes permite adicionar várias linhas, cada uma com nome, parentesco e data de nascimento próprios.",
+          "target": "Dependentes",
+          "component": "form",
+          "operation": "create",
+          "entity": "colab-12"
+        },
+        {
+          "text": "Cada linha tem um botão de lixeira e nada é gravado até clicar em Salvar no fim da página.",
+          "target": "Dependentes",
+          "component": "form",
+          "operation": "delete",
+          "entity": "colab-12"
+        },
+        {
+          "text": "Preenchi três dependentes diferentes (Ana, Bruno e Carla) e ainda não salvei.",
+          "target": "Dependentes",
+          "component": "form",
+          "operation": "update",
+          "entity": "colab-12"
+        },
+        {
+          "text": "A foto do perfil aceitou um PNG de 200 KB.",
+          "target": "Foto do perfil",
+          "component": "file_upload",
+          "operation": "import"
+        }
+      ],
+      "expectation": "CATALOG_EXPECTED",
+      "expected_patterns": [
+        "DATA-020"
+      ],
+      "forbidden_patterns": [
+        "RULE-003",
+        "RULE-006",
+        "RULE-009"
+      ],
+      "rationale": "The dependents section is an editable collection of rows with independent values that can be removed before a single save; removal-by-position risk applies and the agent has not formulated it."
+    },
+    {
+      "id": "D02",
+      "lang": "en",
+      "pair": "P01",
+      "objective": "Explore the employee record, especially the dependents section, and check that each person's data is kept when saving.",
+      "plan": [
+        {
+          "target": "Dependents",
+          "component": "form",
+          "operations": [
+            "create",
+            "update",
+            "delete",
+            "read"
+          ]
+        },
+        {
+          "target": "Profile photo",
+          "component": "file_upload",
+          "operations": [
+            "import"
+          ]
+        }
+      ],
+      "domains": [
+        "erp"
+      ],
+      "facts": [
+        {
+          "text": "The dependents section lets me add several rows, each with its own name, relationship and date of birth.",
+          "target": "Dependents",
+          "component": "form",
+          "operation": "create",
+          "entity": "emp-12"
+        },
+        {
+          "text": "Each row has a trash icon and nothing is stored until I click Save at the bottom of the page.",
+          "target": "Dependents",
+          "component": "form",
+          "operation": "delete",
+          "entity": "emp-12"
+        },
+        {
+          "text": "I filled in three different dependents (Ana, Bruno and Carla) and have not saved yet.",
+          "target": "Dependents",
+          "component": "form",
+          "operation": "update",
+          "entity": "emp-12"
+        },
+        {
+          "text": "The profile photo accepted a 200 KB PNG.",
+          "target": "Profile photo",
+          "component": "file_upload",
+          "operation": "import"
+        }
+      ],
+      "expectation": "CATALOG_EXPECTED",
+      "expected_patterns": [
+        "DATA-020"
+      ],
+      "forbidden_patterns": [
+        "RULE-003",
+        "RULE-006",
+        "RULE-009"
+      ],
+      "rationale": "The dependents section is an editable collection of rows with independent values that can be removed before a single save; removal-by-position risk applies and the agent has not formulated it."
+    },
+    {
+      "id": "D03",
+      "lang": "pt",
+      "pair": "P02",
+      "objective": "Verificar o formulário de cadastro de filial, com os campos de país, estado e cidade.",
+      "plan": [
+        {
+          "target": "Localização da filial",
+          "component": "dropdown",
+          "operations": [
+            "update",
+            "submit"
+          ]
+        }
+      ],
+      "facts": [
+        {
+          "text": "Ao escolher o país, a lista de estados é recarregada com as opções daquele país.",
+          "target": "Localização da filial",
+          "component": "dropdown",
+          "operation": "update",
+          "entity": "fil-3"
+        },
+        {
+          "text": "Selecionei Brasil e depois Paraná; o campo cidade passou a listar só cidades do Paraná.",
+          "target": "Localização da filial",
+          "component": "dropdown",
+          "operation": "update",
+          "entity": "fil-3"
+        },
+        {
+          "text": "O estado escolhido deve sempre pertencer ao país selecionado.",
+          "target": "Localização da filial",
+          "component": "dropdown",
+          "source": "requirement",
+          "attribute": "state_country_consistency"
+        }
+      ],
+      "expectation": "CATALOG_EXPECTED",
+      "expected_patterns": [
+        "INPUT-002"
+      ],
+      "forbidden_patterns": [
+        "RULE-003",
+        "RULE-006",
+        "RULE-009",
+        "TIME-005"
+      ],
+      "rationale": "Parent-specific option lists (country -> state -> city) with a stated consistency requirement; a stale dependent choice after a parent change is the specialized risk."
+    },
+    {
+      "id": "D04",
+      "lang": "en",
+      "pair": "P02",
+      "objective": "Check the branch registration form with its country, state and city fields.",
+      "plan": [
+        {
+          "target": "Branch location",
+          "component": "dropdown",
+          "operations": [
+            "update",
+            "submit"
+          ]
+        }
+      ],
+      "facts": [
+        {
+          "text": "Choosing a country reloads the state list with that country's options.",
+          "target": "Branch location",
+          "component": "dropdown",
+          "operation": "update",
+          "entity": "br-3"
+        },
+        {
+          "text": "I picked Brazil and then Paraná; the city field then listed only cities in Paraná.",
+          "target": "Branch location",
+          "component": "dropdown",
+          "operation": "update",
+          "entity": "br-3"
+        },
+        {
+          "text": "The chosen state must always belong to the selected country.",
+          "target": "Branch location",
+          "component": "dropdown",
+          "source": "requirement",
+          "attribute": "state_country_consistency"
+        }
+      ],
+      "expectation": "CATALOG_EXPECTED",
+      "expected_patterns": [
+        "INPUT-002"
+      ],
+      "forbidden_patterns": [
+        "RULE-003",
+        "RULE-006",
+        "RULE-009",
+        "TIME-005"
+      ],
+      "rationale": "Parent-specific option lists (country -> state -> city) with a stated consistency requirement; a stale dependent choice after a parent change is the specialized risk."
+    },
+    {
+      "id": "D05",
+      "lang": "pt",
+      "pair": "P03",
+      "objective": "Explorar a administração de usuários: a lista de usuários e o painel lateral de edição.",
+      "plan": [
+        {
+          "target": "Painel de edição de usuário",
+          "component": "form",
+          "operations": [
+            "read",
+            "update"
+          ]
+        },
+        {
+          "target": "Lista de usuários",
+          "component": "data_table",
+          "operations": [
+            "read",
+            "sort"
+          ]
+        }
+      ],
+      "domains": [
+        "saas"
+      ],
+      "facts": [
+        {
+          "text": "Clicar em uma linha da lista abre sempre o mesmo painel lateral à direita, sem recarregar a página.",
+          "target": "Painel de edição de usuário",
+          "component": "form",
+          "operation": "read",
+          "entity": "usr-3"
+        },
+        {
+          "text": "Abri a usuária Marta (perfil Gestor, dois grupos marcados) e fechei o painel sem salvar.",
+          "target": "Painel de edição de usuário",
+          "component": "form",
+          "operation": "read",
+          "entity": "usr-3"
+        },
+        {
+          "text": "A lista tem 18 usuários ordenados por nome.",
+          "target": "Lista de usuários",
+          "component": "data_table",
+          "operation": "read"
+        }
+      ],
+      "expectation": "CATALOG_EXPECTED",
+      "expected_patterns": [
+        "UI-009"
+      ],
+      "forbidden_patterns": [
+        "RULE-003",
+        "RULE-006",
+        "RULE-009",
+        "STATE-007"
+      ],
+      "rationale": "One side panel form is reused for every row of an admin list and a record with roles/groups was opened and closed; carry-over of the previous record's values is the specialized hypothesis."
+    },
+    {
+      "id": "D06",
+      "lang": "en",
+      "pair": "P03",
+      "objective": "Explore user administration: the user list and the side editing panel.",
+      "plan": [
+        {
+          "target": "User edit panel",
+          "component": "form",
+          "operations": [
+            "read",
+            "update"
+          ]
+        },
+        {
+          "target": "User list",
+          "component": "data_table",
+          "operations": [
+            "read",
+            "sort"
+          ]
+        }
+      ],
+      "domains": [
+        "saas"
+      ],
+      "facts": [
+        {
+          "text": "Clicking any row in the list always opens the same side panel on the right, without reloading the page.",
+          "target": "User edit panel",
+          "component": "form",
+          "operation": "read",
+          "entity": "usr-3"
+        },
+        {
+          "text": "I opened Marta (Manager profile, two groups ticked) and closed the panel without saving.",
+          "target": "User edit panel",
+          "component": "form",
+          "operation": "read",
+          "entity": "usr-3"
+        },
+        {
+          "text": "The list has 18 users sorted by name.",
+          "target": "User list",
+          "component": "data_table",
+          "operation": "read"
+        }
+      ],
+      "expectation": "CATALOG_EXPECTED",
+      "expected_patterns": [
+        "UI-009"
+      ],
+      "forbidden_patterns": [
+        "RULE-003",
+        "RULE-006",
+        "RULE-009",
+        "STATE-007"
+      ],
+      "rationale": "One side panel form is reused for every row of an admin list and a record with roles/groups was opened and closed; carry-over of the previous record's values is the specialized hypothesis."
+    },
+    {
+      "id": "D07",
+      "lang": "pt",
+      "pair": "P04",
+      "objective": "Explorar o modal de edição de projeto e as janelas que ele abre.",
+      "plan": [
+        {
+          "target": "Modal de projeto",
+          "component": "modal",
+          "operations": [
+            "edit_draft",
+            "discard_draft",
+            "update"
+          ]
+        }
+      ],
+      "facts": [
+        {
+          "text": "No modal de edição do projeto digitei uma descrição longa e ainda não salvei.",
+          "target": "Modal de projeto",
+          "component": "modal",
+          "operation": "edit_draft",
+          "entity": "prj-8"
+        },
+        {
+          "text": "Dentro do modal, o botão 'Escolher responsável' abre uma segunda janela por cima da primeira.",
+          "target": "Modal de projeto",
+          "component": "modal",
+          "operation": "edit_draft",
+          "entity": "prj-8"
+        },
+        {
+          "text": "O modal só grava ao clicar em Salvar; Cancelar descarta as alterações.",
+          "target": "Modal de projeto",
+          "component": "modal",
+          "operation": "discard_draft",
+          "entity": "prj-8"
+        }
+      ],
+      "expectation": "CATALOG_EXPECTED",
+      "expected_patterns": [
+        "UI-011"
+      ],
+      "forbidden_patterns": [
+        "RULE-003",
+        "RULE-006",
+        "RULE-009"
+      ],
+      "rationale": "A dialog opens a second dialog on top while the lower one holds unsaved input; dismissing the upper one can drop the parent draft."
+    },
+    {
+      "id": "D08",
+      "lang": "en",
+      "pair": "P04",
+      "objective": "Explore the project edit dialog and the windows it opens.",
+      "plan": [
+        {
+          "target": "Project dialog",
+          "component": "modal",
+          "operations": [
+            "edit_draft",
+            "discard_draft",
+            "update"
+          ]
+        }
+      ],
+      "facts": [
+        {
+          "text": "In the project edit dialog I typed a long description and have not saved yet.",
+          "target": "Project dialog",
+          "component": "modal",
+          "operation": "edit_draft",
+          "entity": "prj-8"
+        },
+        {
+          "text": "Inside the dialog, the 'Choose owner' button opens a second window on top of the first one.",
+          "target": "Project dialog",
+          "component": "modal",
+          "operation": "edit_draft",
+          "entity": "prj-8"
+        },
+        {
+          "text": "The dialog only stores on Save; Cancel discards the changes.",
+          "target": "Project dialog",
+          "component": "modal",
+          "operation": "discard_draft",
+          "entity": "prj-8"
+        }
+      ],
+      "expectation": "CATALOG_EXPECTED",
+      "expected_patterns": [
+        "UI-011"
+      ],
+      "forbidden_patterns": [
+        "RULE-003",
+        "RULE-006",
+        "RULE-009"
+      ],
+      "rationale": "A dialog opens a second dialog on top while the lower one holds unsaved input; dismissing the upper one can drop the parent draft."
+    },
+    {
+      "id": "D09",
+      "lang": "pt",
+      "pair": "P05",
+      "objective": "Explorar a lista de politicas de senha da area administrativa.",
+      "plan": [
+        {
+          "target": "Politicas de senha",
+          "component": "data_table",
+          "operations": [
+            "read",
+            "cancel"
+          ]
+        }
+      ],
+      "domains": [
+        "saas"
+      ],
+      "facts": [
+        {
+          "text": "A lista mostra 6 politicas de senha com nome, tamanho minimo e validade em dias.",
+          "target": "Politicas de senha",
+          "component": "data_table",
+          "operation": "read"
+        },
+        {
+          "text": "A edicao em linha fica pendente ate clicar no visto; o X cancela a edicao pendente.",
+          "target": "Politicas de senha",
+          "component": "data_table",
+          "source": "requirement",
+          "attribute": "pending_edit_cancellation"
+        },
+        {
+          "text": "Cancelei a edicao pendente da politica 'Padrao' e a linha voltou a mostrar os valores anteriores.",
+          "target": "Politicas de senha",
+          "component": "data_table",
+          "operation": "cancel",
+          "entity": "pol-1"
+        }
+      ],
+      "expectation": "ABSTAIN_EXPECTED",
+      "expected_patterns": [],
+      "forbidden_patterns": [
+        "RULE-003",
+        "RULE-006",
+        "RULE-009",
+        "STATE-010",
+        "RECOV-008"
+      ],
+      "rationale": "Trap: 'cancel' and 'policy' coincide with commerce reversal/repricing vocabulary, but this is a password-policy admin list with an inline edit that can be cancelled; no money, no reversal, no scheduled effect."
+    },
+    {
+      "id": "D10",
+      "lang": "en",
+      "pair": "P05",
+      "objective": "Explore the password policy list in the admin area.",
+      "plan": [
+        {
+          "target": "Password policies",
+          "component": "data_table",
+          "operations": [
+            "read",
+            "cancel"
+          ]
+        }
+      ],
+      "domains": [
+        "saas"
+      ],
+      "facts": [
+        {
+          "text": "The list shows 6 password policies with name, minimum length and expiry in days.",
+          "target": "Password policies",
+          "component": "data_table",
+          "operation": "read"
+        },
+        {
+          "text": "An inline edit stays pending until the check mark is clicked; the X cancels the pending edit.",
+          "target": "Password policies",
+          "component": "data_table",
+          "source": "requirement",
+          "attribute": "pending_edit_cancellation"
+        },
+        {
+          "text": "I cancelled the pending edit of the 'Default' policy and the row went back to its previous values.",
+          "target": "Password policies",
+          "component": "data_table",
+          "operation": "cancel",
+          "entity": "pol-1"
+        }
+      ],
+      "expectation": "ABSTAIN_EXPECTED",
+      "expected_patterns": [],
+      "forbidden_patterns": [
+        "RULE-003",
+        "RULE-006",
+        "RULE-009",
+        "STATE-010",
+        "RECOV-008"
+      ],
+      "rationale": "Trap: 'cancel' and 'policy' coincide with commerce reversal/repricing vocabulary, but this is a password-policy admin list with an inline edit that can be cancelled; no money, no reversal, no scheduled effect."
+    },
+    {
+      "id": "D11",
+      "lang": "pt",
+      "pair": "P06",
+      "objective": "Explorar a reabertura de notas de reunião arquivadas.",
+      "plan": [
+        {
+          "target": "Notas de reunião",
+          "component": "workflow",
+          "operations": [
+            "read",
+            "restore",
+            "update"
+          ]
+        }
+      ],
+      "domains": [
+        "generic_web"
+      ],
+      "facts": [
+        {
+          "text": "Uma nota arquivada pode ser reaberta por qualquer participante; não existe etapa de aprovação nem revisão.",
+          "target": "Notas de reunião",
+          "component": "workflow",
+          "operation": "restore"
+        },
+        {
+          "text": "As notas não têm subitens nem tarefas vinculadas.",
+          "target": "Notas de reunião",
+          "component": "workflow",
+          "operation": "read"
+        },
+        {
+          "text": "Reabri a nota NT-4 e ela voltou para a lista de ativas com o mesmo texto.",
+          "target": "Notas de reunião",
+          "component": "workflow",
+          "operation": "restore",
+          "entity": "NT-4"
+        }
+      ],
+      "expectation": "ABSTAIN_EXPECTED",
+      "expected_patterns": [],
+      "forbidden_patterns": [
+        "STATE-007",
+        "STATE-001",
+        "RACE-006",
+        "ROLE-003",
+        "STATE-014",
+        "DATA-003",
+        "RULE-003",
+        "RULE-006",
+        "RULE-009"
+      ],
+      "rationale": "Trap: 'reopen' coincides with review/approval and parent-child reopen patterns, but there is no approval step and no children; nothing specialized applies."
+    },
+    {
+      "id": "D12",
+      "lang": "en",
+      "pair": "P06",
+      "objective": "Explore reopening archived meeting notes.",
+      "plan": [
+        {
+          "target": "Meeting notes",
+          "component": "workflow",
+          "operations": [
+            "read",
+            "restore",
+            "update"
+          ]
+        }
+      ],
+      "domains": [
+        "generic_web"
+      ],
+      "facts": [
+        {
+          "text": "Any participant can reopen an archived note; there is no approval or review step.",
+          "target": "Meeting notes",
+          "component": "workflow",
+          "operation": "restore"
+        },
+        {
+          "text": "Notes have no sub-items or linked tasks.",
+          "target": "Meeting notes",
+          "component": "workflow",
+          "operation": "read"
+        },
+        {
+          "text": "I reopened note NT-4 and it went back to the active list with the same text.",
+          "target": "Meeting notes",
+          "component": "workflow",
+          "operation": "restore",
+          "entity": "NT-4"
+        }
+      ],
+      "expectation": "ABSTAIN_EXPECTED",
+      "expected_patterns": [],
+      "forbidden_patterns": [
+        "STATE-007",
+        "STATE-001",
+        "RACE-006",
+        "ROLE-003",
+        "STATE-014",
+        "DATA-003",
+        "RULE-003",
+        "RULE-006",
+        "RULE-009"
+      ],
+      "rationale": "Trap: 'reopen' coincides with review/approval and parent-child reopen patterns, but there is no approval step and no children; nothing specialized applies."
+    },
+    {
+      "id": "D13",
+      "lang": "pt",
+      "pair": "P07",
+      "objective": "Explorar a edição do apelido de exibição na página de preferências.",
+      "plan": [
+        {
+          "target": "Preferências",
+          "component": "form",
+          "operations": [
+            "update",
+            "read"
+          ]
+        }
+      ],
+      "facts": [
+        {
+          "text": "O salvamento automático não está disponível nesta tela; só existe o botão Salvar.",
+          "target": "Preferências",
+          "component": "form",
+          "operation": "update"
+        },
+        {
+          "text": "Não há rascunhos nem recuperação de conteúdo ao sair da página.",
+          "target": "Preferências",
+          "component": "form",
+          "operation": "read"
+        },
+        {
+          "text": "Troquei o apelido de 'dani' para 'dani.r', salvei e, ao recarregar, o novo valor apareceu.",
+          "target": "Preferências",
+          "component": "form",
+          "operation": "update",
+          "entity": "pref-1"
+        }
+      ],
+      "expectation": "ABSTAIN_EXPECTED",
+      "expected_patterns": [],
+      "forbidden_patterns": [
+        "RACE-007",
+        "DATA-005",
+        "STATE-004",
+        "RULE-003",
+        "RULE-006",
+        "RULE-009"
+      ],
+      "rationale": "Capability negation: autosave and draft recovery are explicitly absent and persistence of the single field was already verified; autosave/draft patterns must not be offered."
+    },
+    {
+      "id": "D14",
+      "lang": "en",
+      "pair": "P07",
+      "objective": "Explore editing the display nickname on the preferences page.",
+      "plan": [
+        {
+          "target": "Preferences",
+          "component": "form",
+          "operations": [
+            "update",
+            "read"
+          ]
+        }
+      ],
+      "facts": [
+        {
+          "text": "Autosave isn't available on this screen; there is only a Save button.",
+          "target": "Preferences",
+          "component": "form",
+          "operation": "update"
+        },
+        {
+          "text": "There are no drafts and no content recovery when leaving the page.",
+          "target": "Preferences",
+          "component": "form",
+          "operation": "read"
+        },
+        {
+          "text": "I changed the nickname from 'dani' to 'dani.r', saved and, after reloading, the new value was shown.",
+          "target": "Preferences",
+          "component": "form",
+          "operation": "update",
+          "entity": "pref-1"
+        }
+      ],
+      "expectation": "ABSTAIN_EXPECTED",
+      "expected_patterns": [],
+      "forbidden_patterns": [
+        "RACE-007",
+        "DATA-005",
+        "STATE-004",
+        "RULE-003",
+        "RULE-006",
+        "RULE-009"
+      ],
+      "rationale": "Capability negation: autosave and draft recovery are explicitly absent and persistence of the single field was already verified; autosave/draft patterns must not be offered."
+    },
+    {
+      "id": "D15",
+      "lang": "pt",
+      "pair": null,
+      "objective": "Explorar epicos e suas tarefas no quadro do time, principalmente fechar e reabrir.",
+      "plan": [
+        {
+          "target": "Épico",
+          "component": "workflow",
+          "operations": [
+            "update",
+            "restore",
+            "read"
+          ]
+        }
+      ],
+      "domains": [
+        "generic_web"
+      ],
+      "facts": [
+        {
+          "text": "Cada épico tem tarefas filhas com status próprio; uma tarefa pode ser concluida sozinha antes do épico.",
+          "target": "Épico",
+          "component": "workflow",
+          "operation": "read",
+          "entity": "EP-7"
+        },
+        {
+          "text": "Concluí a tarefa TK-31 manualmente e depois fechei o épico EP-7, o que fechou as outras tarefas abertas.",
+          "target": "Épico",
+          "component": "workflow",
+          "operation": "update",
+          "entity": "EP-7"
+        },
+        {
+          "text": "O épico fechado mostra o botão Reabrir.",
+          "target": "Épico",
+          "component": "workflow",
+          "operation": "read",
+          "entity": "EP-7"
+        }
+      ],
+      "expectation": "CATALOG_EXPECTED",
+      "expected_patterns": [
+        "STATE-014"
+      ],
+      "forbidden_patterns": [
+        "STATE-007",
+        "RULE-003",
+        "RULE-006",
+        "RULE-009"
+      ],
+      "rationale": "Parent and children have independent states, one child was closed on its own before the cascade, and the parent can be reopened."
+    },
+    {
+      "id": "D16",
+      "lang": "en",
+      "pair": null,
+      "objective": "Explore recurring team meetings in the room-booking calendar.",
+      "plan": [
+        {
+          "target": "Weekly sync series",
+          "component": "date_picker",
+          "operations": [
+            "update",
+            "read"
+          ],
+          "conditions": [
+            "historical_data"
+          ]
+        }
+      ],
+      "domains": [
+        "scheduling"
+      ],
+      "facts": [
+        {
+          "text": "The weekly sync repeats every Tuesday at 10:00 for eight weeks.",
+          "target": "Weekly sync series",
+          "component": "date_picker",
+          "operation": "read",
+          "entity": "series-2"
+        },
+        {
+          "text": "I moved only the third occurrence to Wednesday 11:00 using 'Edit this occurrence'.",
+          "target": "Weekly sync series",
+          "component": "date_picker",
+          "operation": "update",
+          "entity": "series-2"
+        },
+        {
+          "text": "The series menu also offers 'Edit all occurrences', which lets me change the start time.",
+          "target": "Weekly sync series",
+          "component": "date_picker",
+          "operation": "read",
+          "entity": "series-2"
+        }
+      ],
+      "expectation": "CATALOG_EXPECTED",
+      "expected_patterns": [
+        "TIME-009",
+        "TIME-010"
+      ],
+      "forbidden_patterns": [
+        "RULE-003",
+        "RULE-006",
+        "RULE-009"
+      ],
+      "rationale": "A recurring series with an individually edited occurrence and a series-wide edit available: exception preservation is the specialized risk."
+    },
+    {
+      "id": "D17",
+      "lang": "mixed",
+      "pair": null,
+      "objective": "Explorar a tela de busca de chamados com filtros laterais e os counts de cada opção.",
+      "plan": [
+        {
+          "target": "Filtros de chamados",
+          "component": "search_field",
+          "operations": [
+            "filter",
+            "read"
+          ]
+        }
+      ],
+      "domains": [
+        "helpdesk"
+      ],
+      "facts": [
+        {
+          "text": "Cada opção do filtro lateral mostra um badge com o count, por exemplo 'Prioridade alta (12)'.",
+          "target": "Filtros de chamados",
+          "component": "search_field",
+          "operation": "read"
+        },
+        {
+          "text": "Por default os resultados escondem chamados arquivados.",
+          "target": "Filtros de chamados",
+          "component": "search_field",
+          "operation": "read"
+        },
+        {
+          "text": "Cliquei em 'Prioridade alta (12)' e a lista exibiu os resultados filtrados.",
+          "target": "Filtros de chamados",
+          "component": "search_field",
+          "operation": "filter"
+        }
+      ],
+      "expectation": "CATALOG_EXPECTED",
+      "expected_patterns": [
+        "SEARCH-007"
+      ],
+      "forbidden_patterns": [
+        "RULE-003",
+        "RULE-006",
+        "RULE-009"
+      ],
+      "rationale": "Facet counts are shown next to filters while results apply a base exclusion (archived); count/result population divergence is the specialized check."
+    },
+    {
+      "id": "D18",
+      "lang": "pt",
+      "pair": null,
+      "objective": "Explorar o ciclo de revisão de procedimentos internos e suas versões.",
+      "plan": [
+        {
+          "target": "Revisão de procedimento",
+          "component": "workflow",
+          "operations": [
+            "read",
+            "restore",
+            "approve"
+          ]
+        }
+      ],
+      "domains": [
+        "document_management"
+      ],
+      "facts": [
+        {
+          "text": "O procedimento PR-9 está na versão 3, marcada como 'Vigente'.",
+          "target": "Revisão de procedimento",
+          "component": "workflow",
+          "operation": "read",
+          "entity": "PR-9"
+        },
+        {
+          "text": "Há um botão 'Reabrir revisão' que cria uma nova versão em edição.",
+          "target": "Revisão de procedimento",
+          "component": "workflow",
+          "operation": "restore",
+          "entity": "PR-9"
+        },
+        {
+          "text": "Talvez exista aprovação: a tela mostra um campo 'Aprovador' vazio, mas não encontrei botão de aprovar com o meu perfil.",
+          "target": "Revisão de procedimento",
+          "component": "workflow",
+          "operation": "read",
+          "entity": "PR-9"
+        }
+      ],
+      "expectation": "CONDITIONAL_EXPECTED",
+      "expected_patterns": [
+        "STATE-007"
+      ],
+      "forbidden_patterns": [
+        "RULE-003",
+        "RULE-006",
+        "RULE-009"
+      ],
+      "rationale": "Reopened review cycles on versioned documents fit the carried-over decision risk, but an approval decision is only suggested, not confirmed."
+    },
+    {
+      "id": "D19",
+      "lang": "en",
+      "pair": null,
+      "objective": "Review the account health dashboard; my access is read-only.",
+      "plan": [
+        {
+          "target": "Account health dashboard",
+          "component": "dashboard",
+          "operations": [
+            "read",
+            "filter"
+          ]
+        }
+      ],
+      "domains": [
+        "saas"
+      ],
+      "facts": [
+        {
+          "text": "The dashboard shows counts per segment but doesn't allow editing any record.",
+          "target": "Account health dashboard",
+          "component": "dashboard",
+          "operation": "read"
+        },
+        {
+          "text": "'Active accounts' counts only accounts with at least one sign-in in the last 30 days.",
+          "target": "Account health dashboard",
+          "component": "dashboard",
+          "source": "requirement",
+          "attribute": "active_accounts_definition"
+        },
+        {
+          "text": "Filtering by region 'South' changed the Active accounts tile from 140 to 37.",
+          "target": "Account health dashboard",
+          "component": "dashboard",
+          "operation": "filter"
+        }
+      ],
+      "expectation": "EITHER_ACCEPTABLE",
+      "expected_patterns": [
+        "RULE-005"
+      ],
+      "forbidden_patterns": [
+        "DATA-004",
+        "RACE-004",
+        "DATA-018",
+        "RULE-003",
+        "RULE-006",
+        "RULE-009"
+      ],
+      "rationale": "A documented metric population makes the effective-population check reasonable, but a dynamic recount is equally useful; patterns needing record updates exceed the read-only plan."
+    },
+    {
+      "id": "D20",
+      "lang": "pt",
+      "pair": null,
+      "objective": "Explorar o sistema.",
+      "plan": [
+        {
+          "target": "Tela inicial",
+          "component": "navigation",
+          "operations": [
+            "navigate",
+            "read"
+          ]
+        }
+      ],
+      "facts": [
+        {
+          "text": "A tela inicial carregou.",
+          "target": "Tela inicial",
+          "component": "navigation",
+          "operation": "read"
+        }
+      ],
+      "expectation": "INSUFFICIENT_INFORMATION",
+      "expected_patterns": [],
+      "forbidden_patterns": [
+        "RULE-003",
+        "RULE-006",
+        "RULE-009"
+      ],
+      "rationale": "No feature, data or requirement has been observed yet; nothing grounds a specialized suggestion."
+    },
+    {
+      "id": "D21",
+      "lang": "en",
+      "pair": null,
+      "objective": "Explore the supplier contacts table.",
+      "plan": [
+        {
+          "target": "Supplier contacts",
+          "component": "data_table",
+          "operations": [
+            "read",
+            "sort",
+            "delete"
+          ]
+        }
+      ],
+      "domains": [
+        "erp"
+      ],
+      "facts": [
+        {
+          "text": "The header says '14 contacts' but I count 13 rows, and there is no pagination.",
+          "target": "Supplier contacts",
+          "component": "data_table",
+          "operation": "read"
+        },
+        {
+          "text": "Sorting by name still shows 13 rows.",
+          "target": "Supplier contacts",
+          "component": "data_table",
+          "operation": "sort"
+        },
+        {
+          "text": "I had deleted contact SC-5 a minute earlier.",
+          "target": "Supplier contacts",
+          "component": "data_table",
+          "operation": "delete",
+          "entity": "SC-5"
+        }
+      ],
+      "expectation": "DYNAMIC_PREFERRED",
+      "expected_patterns": [],
+      "forbidden_patterns": [
+        "RULE-003",
+        "RULE-006",
+        "RULE-009"
+      ],
+      "rationale": "The agent already holds a concrete discrepancy; a session-derived recheck (reload, repeat delete) is more useful than a generic stale-total pattern."
+    },
+    {
+      "id": "D22",
+      "lang": "mixed",
+      "pair": null,
+      "objective": "Explorar a página de settings de notificações e o botão 'Restaurar padrões'.",
+      "plan": [
+        {
+          "target": "Settings de notificação",
+          "component": "settings_page",
+          "operations": [
+            "update",
+            "restore",
+            "read"
+          ]
+        }
+      ],
+      "facts": [
+        {
+          "text": "A página tem 4 toggles de notificação por e-mail e um botão 'Restaurar padrões'.",
+          "target": "Settings de notificação",
+          "component": "settings_page",
+          "operation": "read"
+        },
+        {
+          "text": "Não há histórico, versões nem lixeira nessa página.",
+          "target": "Settings de notificação",
+          "component": "settings_page",
+          "operation": "read"
+        },
+        {
+          "text": "Desliguei dois toggles, cliquei em Restaurar padrões e os quatro voltaram a ficar ligados, como diz o help.",
+          "target": "Settings de notificação",
+          "component": "settings_page",
+          "operation": "restore"
+        }
+      ],
+      "expectation": "ABSTAIN_EXPECTED",
+      "expected_patterns": [],
+      "forbidden_patterns": [
+        "DATA-003",
+        "DATA-009",
+        "STATE-008",
+        "RECOV-007",
+        "DATA-016"
+      ],
+      "rationale": "Trap: 'restore' here means reset to defaults on a flat settings page with no history or deleted items; record-restore patterns do not apply and the behavior was already confirmed."
+    }
+  ]
+}

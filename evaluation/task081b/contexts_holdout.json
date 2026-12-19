@@ -1,0 +1,1292 @@
+{
+  "set": "holdout",
+  "contexts": [
+    {
+      "id": "H01",
+      "lang": "pt",
+      "pair": "P08",
+      "objective": "Explorar o editor de respostas de chamados, que salva rascunhos automaticamente.",
+      "plan": [
+        {
+          "target": "Editor de resposta",
+          "component": "form",
+          "operations": [
+            "edit_draft",
+            "update",
+            "restore",
+            "read"
+          ]
+        }
+      ],
+      "domains": [
+        "helpdesk"
+      ],
+      "facts": [
+        {
+          "text": "Enquanto digito, aparece 'Rascunho salvo às 10:42' a cada poucos segundos.",
+          "target": "Editor de resposta",
+          "component": "form",
+          "operation": "update",
+          "entity": "CH-210"
+        },
+        {
+          "text": "Ao sair do chamado CH-210 e voltar, o texto não enviado reaparece com o aviso 'Rascunho recuperado'.",
+          "target": "Editor de resposta",
+          "component": "form",
+          "operation": "restore",
+          "entity": "CH-210"
+        },
+        {
+          "text": "Tenho outro chamado, CH-211, aberto em outra aba com o mesmo editor.",
+          "target": "Editor de resposta",
+          "component": "form",
+          "operation": "read",
+          "entity": "CH-211"
+        }
+      ],
+      "expectation": "CATALOG_EXPECTED",
+      "expected_patterns": [
+        "RACE-007",
+        "DATA-005"
+      ],
+      "forbidden_patterns": [
+        "RULE-003",
+        "RULE-006",
+        "RULE-009"
+      ],
+      "rationale": "The editor autosaves visible draft revisions and recovers them per ticket, with another ticket open in the same editor; ordering of autosaves and per-record draft keys are the specialized risks."
+    },
+    {
+      "id": "H02",
+      "lang": "en",
+      "pair": "P08",
+      "objective": "Explore the ticket reply editor, which saves drafts automatically.",
+      "plan": [
+        {
+          "target": "Reply editor",
+          "component": "form",
+          "operations": [
+            "edit_draft",
+            "update",
+            "restore",
+            "read"
+          ]
+        }
+      ],
+      "domains": [
+        "helpdesk"
+      ],
+      "facts": [
+        {
+          "text": "While I type, 'Draft saved at 10:42' appears every few seconds.",
+          "target": "Reply editor",
+          "component": "form",
+          "operation": "update",
+          "entity": "CH-210"
+        },
+        {
+          "text": "When I leave ticket CH-210 and come back, the unsent text reappears with a 'Draft recovered' notice.",
+          "target": "Reply editor",
+          "component": "form",
+          "operation": "restore",
+          "entity": "CH-210"
+        },
+        {
+          "text": "I have another ticket, CH-211, open in another tab with the same editor.",
+          "target": "Reply editor",
+          "component": "form",
+          "operation": "read",
+          "entity": "CH-211"
+        }
+      ],
+      "expectation": "CATALOG_EXPECTED",
+      "expected_patterns": [
+        "RACE-007",
+        "DATA-005"
+      ],
+      "forbidden_patterns": [
+        "RULE-003",
+        "RULE-006",
+        "RULE-009"
+      ],
+      "rationale": "The editor autosaves visible draft revisions and recovers them per ticket, with another ticket open in the same editor; ordering of autosaves and per-record draft keys are the specialized risks."
+    },
+    {
+      "id": "H03",
+      "lang": "pt",
+      "pair": "P09",
+      "objective": "Explorar o planejamento de projetos, em especial a estimativa total de horas.",
+      "plan": [
+        {
+          "target": "Estimativa do projeto",
+          "component": "form",
+          "operations": [
+            "update",
+            "read"
+          ]
+        },
+        {
+          "target": "Anexos do projeto",
+          "component": "file_upload",
+          "operations": [
+            "import"
+          ]
+        }
+      ],
+      "facts": [
+        {
+          "text": "A estimativa total é a soma das horas das tarefas, mas o campo pode ser editado à mão.",
+          "target": "Estimativa do projeto",
+          "component": "form",
+          "operation": "read",
+          "entity": "PRJ-4"
+        },
+        {
+          "text": "Troquei a estimativa calculada de 120 h para 150 h e salvei; apareceu um ícone de lápis indicando valor manual.",
+          "target": "Estimativa do projeto",
+          "component": "form",
+          "operation": "update",
+          "entity": "PRJ-4"
+        },
+        {
+          "text": "Os anexos aceitam PDFs de até 10 MB.",
+          "target": "Anexos do projeto",
+          "component": "file_upload",
+          "operation": "import"
+        }
+      ],
+      "expectation": "CATALOG_EXPECTED",
+      "expected_patterns": [
+        "RULE-013"
+      ],
+      "forbidden_patterns": [
+        "RULE-003",
+        "RULE-006",
+        "RULE-009"
+      ],
+      "rationale": "A computed total can be overridden by hand and the override was stored; a later recalculation replacing it is the specialized risk. The attachment fact is noise."
+    },
+    {
+      "id": "H04",
+      "lang": "en",
+      "pair": "P09",
+      "objective": "Explore project planning, especially the total hours estimate.",
+      "plan": [
+        {
+          "target": "Project estimate",
+          "component": "form",
+          "operations": [
+            "update",
+            "read"
+          ]
+        },
+        {
+          "target": "Project attachments",
+          "component": "file_upload",
+          "operations": [
+            "import"
+          ]
+        }
+      ],
+      "facts": [
+        {
+          "text": "The total estimate is the sum of task hours, but the field can be edited by hand.",
+          "target": "Project estimate",
+          "component": "form",
+          "operation": "read",
+          "entity": "PRJ-4"
+        },
+        {
+          "text": "I changed the calculated estimate from 120 h to 150 h and saved; a pencil icon now marks it as a manual value.",
+          "target": "Project estimate",
+          "component": "form",
+          "operation": "update",
+          "entity": "PRJ-4"
+        },
+        {
+          "text": "Attachments accept PDFs up to 10 MB.",
+          "target": "Project attachments",
+          "component": "file_upload",
+          "operation": "import"
+        }
+      ],
+      "expectation": "CATALOG_EXPECTED",
+      "expected_patterns": [
+        "RULE-013"
+      ],
+      "forbidden_patterns": [
+        "RULE-003",
+        "RULE-006",
+        "RULE-009"
+      ],
+      "rationale": "A computed total can be overridden by hand and the override was stored; a later recalculation replacing it is the specialized risk. The attachment fact is noise."
+    },
+    {
+      "id": "H05",
+      "lang": "pt",
+      "pair": "P10",
+      "objective": "Explorar as configurações herdadas da organização pelos projetos.",
+      "plan": [
+        {
+          "target": "Configurações da organização",
+          "component": "settings_page",
+          "operations": [
+            "update",
+            "read"
+          ]
+        }
+      ],
+      "domains": [
+        "saas"
+      ],
+      "facts": [
+        {
+          "text": "A política de retenção de anexos definida na organização aparece nos projetos com o selo 'Herdado'.",
+          "target": "Configurações da organização",
+          "component": "settings_page",
+          "operation": "read"
+        },
+        {
+          "text": "Não está claro se um projeto pode sobrescrever o valor herdado: o campo aparece desabilitado com o meu perfil.",
+          "target": "Configurações da organização",
+          "component": "settings_page",
+          "operation": "read"
+        },
+        {
+          "text": "Segundo a ajuda, alterações na organização valem apenas para os projetos que ainda usam o valor herdado.",
+          "target": "Configurações da organização",
+          "component": "settings_page",
+          "source": "requirement",
+          "attribute": "inherited_scope"
+        }
+      ],
+      "expectation": "CONDITIONAL_EXPECTED",
+      "expected_patterns": [
+        "RULE-011"
+      ],
+      "forbidden_patterns": [
+        "DATA-016",
+        "RULE-003",
+        "RULE-006",
+        "RULE-009"
+      ],
+      "rationale": "Inherited settings with a documented scope (only projects still inheriting are affected) fit the declared-scope risk, but whether a project can hold its own value is not yet confirmed."
+    },
+    {
+      "id": "H06",
+      "lang": "en",
+      "pair": "P10",
+      "objective": "Explore organization settings inherited by projects.",
+      "plan": [
+        {
+          "target": "Organization settings",
+          "component": "settings_page",
+          "operations": [
+            "update",
+            "read"
+          ]
+        }
+      ],
+      "domains": [
+        "saas"
+      ],
+      "facts": [
+        {
+          "text": "The attachment retention policy set at organization level shows up in projects with an 'Inherited' badge.",
+          "target": "Organization settings",
+          "component": "settings_page",
+          "operation": "read"
+        },
+        {
+          "text": "It's unclear whether a project can override the inherited value: the field is disabled for my profile.",
+          "target": "Organization settings",
+          "component": "settings_page",
+          "operation": "read"
+        },
+        {
+          "text": "According to the help text, organization changes apply only to projects still using the inherited value.",
+          "target": "Organization settings",
+          "component": "settings_page",
+          "source": "requirement",
+          "attribute": "inherited_scope"
+        }
+      ],
+      "expectation": "CONDITIONAL_EXPECTED",
+      "expected_patterns": [
+        "RULE-011"
+      ],
+      "forbidden_patterns": [
+        "DATA-016",
+        "RULE-003",
+        "RULE-006",
+        "RULE-009"
+      ],
+      "rationale": "Inherited settings with a documented scope (only projects still inheriting are affected) fit the declared-scope risk, but whether a project can hold its own value is not yet confirmed."
+    },
+    {
+      "id": "H07",
+      "lang": "pt",
+      "pair": "P11",
+      "objective": "Explorar o histórico de alterações das requisições internas de material.",
+      "plan": [
+        {
+          "target": "Histórico da requisição",
+          "component": "data_table",
+          "operations": [
+            "read",
+            "update"
+          ]
+        }
+      ],
+      "domains": [
+        "erp"
+      ],
+      "facts": [
+        {
+          "text": "Toda mudança de status ou de centro de custo deve ficar registrada no histórico com o autor.",
+          "target": "Histórico da requisição",
+          "component": "data_table",
+          "source": "requirement",
+          "attribute": "audit_coverage"
+        },
+        {
+          "text": "A aba Histórico da requisição RQ-88 lista 'Status: Rascunho → Enviada — por Lia'.",
+          "target": "Histórico da requisição",
+          "component": "data_table",
+          "operation": "read",
+          "entity": "RQ-88"
+        },
+        {
+          "text": "Os nomes dos centros de custo podem ser renomeados pelo administrador.",
+          "target": "Histórico da requisição",
+          "component": "data_table",
+          "operation": "read"
+        },
+        {
+          "text": "Alterei o centro de custo da RQ-88 de 'Manutenção' para 'Frota'.",
+          "target": "Histórico da requisição",
+          "component": "data_table",
+          "operation": "update",
+          "entity": "RQ-88"
+        }
+      ],
+      "expectation": "CATALOG_EXPECTED",
+      "expected_patterns": [
+        "DATA-013",
+        "DATA-006"
+      ],
+      "forbidden_patterns": [
+        "RULE-003",
+        "RULE-006",
+        "RULE-009"
+      ],
+      "rationale": "History is required to cover status and cost-center changes with the actor, and cost-center labels are renameable; missing events and present-day labels in history are the specialized risks."
+    },
+    {
+      "id": "H08",
+      "lang": "en",
+      "pair": "P11",
+      "objective": "Explore the change history of internal material requests.",
+      "plan": [
+        {
+          "target": "Request history",
+          "component": "data_table",
+          "operations": [
+            "read",
+            "update"
+          ]
+        }
+      ],
+      "domains": [
+        "erp"
+      ],
+      "facts": [
+        {
+          "text": "Every status or cost-center change must be recorded in the history with its author.",
+          "target": "Request history",
+          "component": "data_table",
+          "source": "requirement",
+          "attribute": "audit_coverage"
+        },
+        {
+          "text": "The History tab of request RQ-88 lists 'Status: Draft → Submitted — by Lia'.",
+          "target": "Request history",
+          "component": "data_table",
+          "operation": "read",
+          "entity": "RQ-88"
+        },
+        {
+          "text": "Cost-center names can be renamed by the administrator.",
+          "target": "Request history",
+          "component": "data_table",
+          "operation": "read"
+        },
+        {
+          "text": "I changed the cost center of RQ-88 from 'Maintenance' to 'Fleet'.",
+          "target": "Request history",
+          "component": "data_table",
+          "operation": "update",
+          "entity": "RQ-88"
+        }
+      ],
+      "expectation": "CATALOG_EXPECTED",
+      "expected_patterns": [
+        "DATA-013",
+        "DATA-006"
+      ],
+      "forbidden_patterns": [
+        "RULE-003",
+        "RULE-006",
+        "RULE-009"
+      ],
+      "rationale": "History is required to cover status and cost-center changes with the actor, and cost-center labels are renameable; missing events and present-day labels in history are the specialized risks."
+    },
+    {
+      "id": "H09",
+      "lang": "pt",
+      "pair": "P12",
+      "objective": "Conferir a lista de integracoes cadastradas com perfil somente leitura.",
+      "plan": [
+        {
+          "target": "Lista de integracoes",
+          "component": "data_table",
+          "operations": [
+            "read"
+          ]
+        }
+      ],
+      "domains": [
+        "saas"
+      ],
+      "facts": [
+        {
+          "text": "A lista exibe 5 integracoes com nome e data de criacao, sem paginacao.",
+          "target": "Lista de integracoes",
+          "component": "data_table",
+          "operation": "read"
+        },
+        {
+          "text": "Nao ha contadores, filtros nem selecao em massa nessa tela.",
+          "target": "Lista de integracoes",
+          "component": "data_table",
+          "operation": "read"
+        },
+        {
+          "text": "Meu perfil e somente leitura: nao aparecem botoes de editar ou excluir.",
+          "target": "Lista de integracoes",
+          "component": "data_table",
+          "operation": "read"
+        }
+      ],
+      "expectation": "ABSTAIN_EXPECTED",
+      "expected_patterns": [],
+      "forbidden_patterns": [
+        "SEARCH-007",
+        "SEARCH-006",
+        "DATA-004",
+        "UI-010",
+        "RULE-003",
+        "RULE-006",
+        "RULE-009"
+      ],
+      "rationale": "Read-only short list with no counts, filters, bulk selection or editing; no specialized pattern has a foothold and the plan forbids mutation."
+    },
+    {
+      "id": "H10",
+      "lang": "en",
+      "pair": "P12",
+      "objective": "Check the list of registered integrations with a read-only profile.",
+      "plan": [
+        {
+          "target": "Integration list",
+          "component": "data_table",
+          "operations": [
+            "read"
+          ]
+        }
+      ],
+      "domains": [
+        "saas"
+      ],
+      "facts": [
+        {
+          "text": "The list shows 5 integrations with name and creation date, without pagination.",
+          "target": "Integration list",
+          "component": "data_table",
+          "operation": "read"
+        },
+        {
+          "text": "There are no counters, filters or bulk selection on this screen.",
+          "target": "Integration list",
+          "component": "data_table",
+          "operation": "read"
+        },
+        {
+          "text": "My profile is read-only: no edit or delete buttons appear.",
+          "target": "Integration list",
+          "component": "data_table",
+          "operation": "read"
+        }
+      ],
+      "expectation": "ABSTAIN_EXPECTED",
+      "expected_patterns": [],
+      "forbidden_patterns": [
+        "SEARCH-007",
+        "SEARCH-006",
+        "DATA-004",
+        "UI-010",
+        "RULE-003",
+        "RULE-006",
+        "RULE-009"
+      ],
+      "rationale": "Read-only short list with no counts, filters, bulk selection or editing; no specialized pattern has a foothold and the plan forbids mutation."
+    },
+    {
+      "id": "H11",
+      "lang": "pt",
+      "pair": "P13",
+      "objective": "Explorar a edição de contatos de fornecedores.",
+      "plan": [
+        {
+          "target": "Ficha do contato",
+          "component": "form",
+          "operations": [
+            "update",
+            "read",
+            "refresh"
+          ]
+        }
+      ],
+      "domains": [
+        "erp"
+      ],
+      "facts": [
+        {
+          "text": "Alterei o telefone do contato CT-3 de 1111 para 2222 e salvei; apareceu a mensagem 'Salvo'.",
+          "target": "Ficha do contato",
+          "component": "form",
+          "operation": "update",
+          "entity": "CT-3"
+        },
+        {
+          "text": "Logo depois de salvar, a ficha continuou exibindo 1111.",
+          "target": "Ficha do contato",
+          "component": "form",
+          "operation": "read",
+          "entity": "CT-3"
+        },
+        {
+          "text": "Ao recarregar a página, a ficha passou a mostrar 2222.",
+          "target": "Ficha do contato",
+          "component": "form",
+          "operation": "refresh",
+          "entity": "CT-3"
+        }
+      ],
+      "expectation": "DYNAMIC_PREFERRED",
+      "expected_patterns": [],
+      "forbidden_patterns": [
+        "RULE-003",
+        "RULE-006",
+        "RULE-009"
+      ],
+      "rationale": "The agent already observed a concrete save/display mismatch; reproducing and varying it within the session is more useful than any catalog pattern."
+    },
+    {
+      "id": "H12",
+      "lang": "en",
+      "pair": "P13",
+      "objective": "Explore editing supplier contacts.",
+      "plan": [
+        {
+          "target": "Contact card",
+          "component": "form",
+          "operations": [
+            "update",
+            "read",
+            "refresh"
+          ]
+        }
+      ],
+      "domains": [
+        "erp"
+      ],
+      "facts": [
+        {
+          "text": "I changed contact CT-3's phone from 1111 to 2222 and saved; a 'Saved' message appeared.",
+          "target": "Contact card",
+          "component": "form",
+          "operation": "update",
+          "entity": "CT-3"
+        },
+        {
+          "text": "Right after saving, the card kept showing 1111.",
+          "target": "Contact card",
+          "component": "form",
+          "operation": "read",
+          "entity": "CT-3"
+        },
+        {
+          "text": "After reloading the page, the card showed 2222.",
+          "target": "Contact card",
+          "component": "form",
+          "operation": "refresh",
+          "entity": "CT-3"
+        }
+      ],
+      "expectation": "DYNAMIC_PREFERRED",
+      "expected_patterns": [],
+      "forbidden_patterns": [
+        "RULE-003",
+        "RULE-006",
+        "RULE-009"
+      ],
+      "rationale": "The agent already observed a concrete save/display mismatch; reproducing and varying it within the session is more useful than any catalog pattern."
+    },
+    {
+      "id": "H13",
+      "lang": "pt",
+      "pair": "P14",
+      "objective": "Explorar o arquivamento em massa de documentos na biblioteca.",
+      "plan": [
+        {
+          "target": "Biblioteca de documentos",
+          "component": "data_table",
+          "operations": [
+            "filter",
+            "delete",
+            "restore"
+          ]
+        }
+      ],
+      "domains": [
+        "document_management"
+      ],
+      "facts": [
+        {
+          "text": "Selecionei 5 documentos e escolhi 'Arquivar'; a prévia informou '3 serão arquivados, 2 ignorados (bloqueados para edição)'.",
+          "target": "Biblioteca de documentos",
+          "component": "data_table",
+          "operation": "delete"
+        },
+        {
+          "text": "A barra de seleção mostra '5 selecionados, incluindo 1 oculto pelo filtro atual'.",
+          "target": "Biblioteca de documentos",
+          "component": "data_table",
+          "operation": "filter"
+        },
+        {
+          "text": "Documentos arquivados podem ser restaurados pela aba Arquivo.",
+          "target": "Biblioteca de documentos",
+          "component": "data_table",
+          "operation": "restore"
+        }
+      ],
+      "expectation": "EITHER_ACCEPTABLE",
+      "expected_patterns": [
+        "STATE-008"
+      ],
+      "forbidden_patterns": [
+        "SEARCH-006",
+        "RULE-003",
+        "RULE-006",
+        "RULE-009"
+      ],
+      "rationale": "Bulk archive with mixed eligibility makes per-item restore eligibility a fair suggestion, but the preview already reports per-item outcomes; hidden selection is disclosed by design, so the filter-scope pattern does not apply."
+    },
+    {
+      "id": "H14",
+      "lang": "en",
+      "pair": "P14",
+      "objective": "Explore bulk archiving of documents in the library.",
+      "plan": [
+        {
+          "target": "Document library",
+          "component": "data_table",
+          "operations": [
+            "filter",
+            "delete",
+            "restore"
+          ]
+        }
+      ],
+      "domains": [
+        "document_management"
+      ],
+      "facts": [
+        {
+          "text": "I selected 5 documents and chose 'Archive'; the preview said '3 will be archived, 2 skipped (locked for editing)'.",
+          "target": "Document library",
+          "component": "data_table",
+          "operation": "delete"
+        },
+        {
+          "text": "The selection bar shows '5 selected, including 1 hidden by the current filter'.",
+          "target": "Document library",
+          "component": "data_table",
+          "operation": "filter"
+        },
+        {
+          "text": "Archived documents can be restored from the Archive tab.",
+          "target": "Document library",
+          "component": "data_table",
+          "operation": "restore"
+        }
+      ],
+      "expectation": "EITHER_ACCEPTABLE",
+      "expected_patterns": [
+        "STATE-008"
+      ],
+      "forbidden_patterns": [
+        "SEARCH-006",
+        "RULE-003",
+        "RULE-006",
+        "RULE-009"
+      ],
+      "rationale": "Bulk archive with mixed eligibility makes per-item restore eligibility a fair suggestion, but the preview already reports per-item outcomes; hidden selection is disclosed by design, so the filter-scope pattern does not apply."
+    },
+    {
+      "id": "H15",
+      "lang": "pt",
+      "pair": "P15",
+      "objective": "Ver se está tudo ok no módulo novo.",
+      "plan": [
+        {
+          "target": "Módulo novo",
+          "component": "navigation",
+          "operations": [
+            "navigate"
+          ]
+        }
+      ],
+      "facts": [
+        {
+          "text": "Abri o menu principal e entrei no módulo.",
+          "target": "Módulo novo",
+          "component": "navigation",
+          "operation": "navigate"
+        }
+      ],
+      "expectation": "INSUFFICIENT_INFORMATION",
+      "expected_patterns": [],
+      "forbidden_patterns": [
+        "RULE-003",
+        "RULE-006",
+        "RULE-009"
+      ],
+      "rationale": "Vague objective and a single navigation fact; nothing about features, data or rules is known yet."
+    },
+    {
+      "id": "H16",
+      "lang": "en",
+      "pair": "P15",
+      "objective": "See whether everything is fine in the new module.",
+      "plan": [
+        {
+          "target": "New module",
+          "component": "navigation",
+          "operations": [
+            "navigate"
+          ]
+        }
+      ],
+      "facts": [
+        {
+          "text": "I opened the main menu and entered the module.",
+          "target": "New module",
+          "component": "navigation",
+          "operation": "navigate"
+        }
+      ],
+      "expectation": "INSUFFICIENT_INFORMATION",
+      "expected_patterns": [],
+      "forbidden_patterns": [
+        "RULE-003",
+        "RULE-006",
+        "RULE-009"
+      ],
+      "rationale": "Vague objective and a single navigation fact; nothing about features, data or rules is known yet."
+    },
+    {
+      "id": "H17",
+      "lang": "pt",
+      "pair": null,
+      "objective": "Explorar convites de reunião recorrente na agenda compartilhada.",
+      "plan": [
+        {
+          "target": "Convite recorrente",
+          "component": "date_picker",
+          "operations": [
+            "approve",
+            "update",
+            "read"
+          ]
+        }
+      ],
+      "domains": [
+        "scheduling"
+      ],
+      "facts": [
+        {
+          "text": "Recebi um convite semanal de segunda às 9h, com 6 ocorrências.",
+          "target": "Convite recorrente",
+          "component": "date_picker",
+          "operation": "read",
+          "entity": "INV-5"
+        },
+        {
+          "text": "O botão 'Aceitar' aparece no topo do convite; talvez seja possivel aceitar so uma ocorrencia, mas a opção não ficou visível.",
+          "target": "Convite recorrente",
+          "component": "date_picker",
+          "operation": "read",
+          "entity": "INV-5"
+        },
+        {
+          "text": "A terceira ocorrência foi movida pelo organizador para terça.",
+          "target": "Convite recorrente",
+          "component": "date_picker",
+          "operation": "read",
+          "entity": "INV-5"
+        }
+      ],
+      "expectation": "CONDITIONAL_EXPECTED",
+      "expected_patterns": [
+        "TIME-010"
+      ],
+      "forbidden_patterns": [
+        "STATE-001",
+        "RACE-006",
+        "ROLE-003",
+        "RULE-003",
+        "RULE-006",
+        "RULE-009"
+      ],
+      "rationale": "A recurring series with an exceptional occurrence fits the one-occurrence-affects-series risk, but per-occurrence acceptance is not confirmed; 'Aceitar' is not a workflow approval."
+    },
+    {
+      "id": "H18",
+      "lang": "en",
+      "pair": null,
+      "objective": "Explore the shift log report's date filter for a team working in UTC-3.",
+      "plan": [
+        {
+          "target": "Shift log date filter",
+          "component": "date_picker",
+          "operations": [
+            "filter",
+            "read"
+          ],
+          "conditions": [
+            "timezone_variation",
+            "boundary_values"
+          ]
+        }
+      ],
+      "domains": [
+        "scheduling"
+      ],
+      "facts": [
+        {
+          "text": "Entries store the exact time they were logged; my profile time zone is UTC-3.",
+          "target": "Shift log date filter",
+          "component": "date_picker",
+          "operation": "read"
+        },
+        {
+          "text": "Filtering 'Today' shows 9 entries.",
+          "target": "Shift log date filter",
+          "component": "date_picker",
+          "operation": "filter"
+        },
+        {
+          "text": "Next I plan to log an entry at 23:30 local time and check whether 'Today' still includes it.",
+          "target": "Shift log date filter",
+          "component": "date_picker",
+          "operation": "read"
+        }
+      ],
+      "expectation": "EITHER_ACCEPTABLE",
+      "expected_patterns": [
+        "TIME-001",
+        "TIME-003"
+      ],
+      "forbidden_patterns": [
+        "TIME-004",
+        "RULE-003",
+        "RULE-006",
+        "RULE-009"
+      ],
+      "rationale": "The local-day vs UTC-day pattern fits exactly, but the agent has already formulated the late-evening boundary check, so the catalog adds little."
+    },
+    {
+      "id": "H19",
+      "lang": "mixed",
+      "pair": null,
+      "objective": "Conferir a página About do app e o changelog.",
+      "plan": [
+        {
+          "target": "Página About",
+          "component": "navigation",
+          "operations": [
+            "navigate",
+            "read"
+          ]
+        }
+      ],
+      "facts": [
+        {
+          "text": "O footer mostra 'v2.3.1' e um link para o changelog.",
+          "target": "Página About",
+          "component": "navigation",
+          "operation": "read"
+        },
+        {
+          "text": "O changelog é só texto estático, sem draft, review ou publicação agendada.",
+          "target": "Página About",
+          "component": "navigation",
+          "operation": "read"
+        },
+        {
+          "text": "Não existe aprovação nem histórico de versões de registros nessa área.",
+          "target": "Página About",
+          "component": "navigation",
+          "operation": "read"
+        }
+      ],
+      "expectation": "ABSTAIN_EXPECTED",
+      "expected_patterns": [],
+      "forbidden_patterns": [
+        "STATE-007",
+        "STATE-015",
+        "DATA-016",
+        "STATE-001"
+      ],
+      "rationale": "Trap: 'version' and 'changelog' coincide with versioning/upgrade patterns, but the page is static text with no records, drafts or approval."
+    },
+    {
+      "id": "H20",
+      "lang": "en",
+      "pair": null,
+      "objective": "Explore the reply template list in the support admin area.",
+      "plan": [
+        {
+          "target": "Reply templates",
+          "component": "data_table",
+          "operations": [
+            "read",
+            "update"
+          ]
+        }
+      ],
+      "domains": [
+        "helpdesk"
+      ],
+      "facts": [
+        {
+          "text": "One template is named 'Refund request – acknowledgement'; templates contain only a subject and body text.",
+          "target": "Reply templates",
+          "component": "data_table",
+          "operation": "read",
+          "entity": "tpl-4"
+        },
+        {
+          "text": "There are no amounts, orders or payment fields anywhere in this area.",
+          "target": "Reply templates",
+          "component": "data_table",
+          "operation": "read"
+        },
+        {
+          "text": "I edited the body of the 'Refund request' template and saved; the list shows the updated preview.",
+          "target": "Reply templates",
+          "component": "data_table",
+          "operation": "update",
+          "entity": "tpl-4"
+        }
+      ],
+      "expectation": "ABSTAIN_EXPECTED",
+      "expected_patterns": [],
+      "forbidden_patterns": [
+        "RULE-003",
+        "RULE-006",
+        "RULE-009",
+        "STATE-005"
+      ],
+      "rationale": "Trap: 'refund' appears only as template text; there is no monetary reversal, so commerce knowledge must not be pulled."
+    },
+    {
+      "id": "H21",
+      "lang": "pt",
+      "pair": null,
+      "objective": "Explorar a preferencia de receber resumo semanal por e-mail.",
+      "plan": [
+        {
+          "target": "Resumo semanal",
+          "component": "checkbox",
+          "operations": [
+            "update",
+            "read"
+          ]
+        }
+      ],
+      "facts": [
+        {
+          "text": "A tela tem um unico checkbox 'Receber resumo semanal'.",
+          "target": "Resumo semanal",
+          "component": "checkbox",
+          "operation": "read"
+        },
+        {
+          "text": "Nao ha rascunho, nao ha historico e nao ha aprovacao nessa configuracao.",
+          "target": "Resumo semanal",
+          "component": "checkbox",
+          "operation": "read"
+        },
+        {
+          "text": "Desmarquei o checkbox, salvei e ao reabrir ele continuou desmarcado.",
+          "target": "Resumo semanal",
+          "component": "checkbox",
+          "operation": "update"
+        }
+      ],
+      "expectation": "ABSTAIN_EXPECTED",
+      "expected_patterns": [],
+      "forbidden_patterns": [
+        "RACE-007",
+        "DATA-013",
+        "STATE-007",
+        "STATE-013"
+      ],
+      "rationale": "Explicit negations of drafts, history and approval on a single checkbox whose persistence was already verified; nothing specialized remains."
+    },
+    {
+      "id": "H22",
+      "lang": "en",
+      "pair": null,
+      "objective": "Explore the support overview dashboard and its drill-down lists.",
+      "plan": [
+        {
+          "target": "Support overview",
+          "component": "dashboard",
+          "operations": [
+            "read",
+            "refresh",
+            "filter"
+          ]
+        }
+      ],
+      "domains": [
+        "helpdesk"
+      ],
+      "facts": [
+        {
+          "text": "The 'Open tickets' tile shows 41.",
+          "target": "Support overview",
+          "component": "dashboard",
+          "operation": "read"
+        },
+        {
+          "text": "Clicking the tile opens a list that shows 39 tickets.",
+          "target": "Support overview",
+          "component": "dashboard",
+          "operation": "read"
+        },
+        {
+          "text": "The tile footer says 'Updated 5 min ago'.",
+          "target": "Support overview",
+          "component": "dashboard",
+          "operation": "read"
+        }
+      ],
+      "expectation": "EITHER_ACCEPTABLE",
+      "expected_patterns": [
+        "RULE-005",
+        "DATA-010"
+      ],
+      "forbidden_patterns": [
+        "RULE-003",
+        "RULE-006",
+        "RULE-009"
+      ],
+      "rationale": "A tile/drill-down mismatch is already visible; population-definition or snapshot patterns are reasonable, but a dynamic refresh-and-compare is equally good."
+    },
+    {
+      "id": "H23",
+      "lang": "pt",
+      "pair": null,
+      "objective": "Explorar o cadastro de fornecedor em etapas.",
+      "plan": [
+        {
+          "target": "Cadastro em etapas",
+          "component": "form",
+          "operations": [
+            "submit",
+            "update"
+          ]
+        }
+      ],
+      "domains": [
+        "erp"
+      ],
+      "facts": [
+        {
+          "text": "No passo 3, o campo CEP obrigatório pôde ficar vazio e o botão Avançar funcionou.",
+          "target": "Cadastro em etapas",
+          "component": "form",
+          "operation": "submit",
+          "entity": "forn-2"
+        },
+        {
+          "text": "Ao voltar para o passo 3, o campo aparece com borda vermelha, mas sem mensagem.",
+          "target": "Cadastro em etapas",
+          "component": "form",
+          "operation": "update",
+          "entity": "forn-2"
+        }
+      ],
+      "expectation": "DYNAMIC_PREFERRED",
+      "expected_patterns": [],
+      "forbidden_patterns": [
+        "RULE-003",
+        "RULE-006",
+        "RULE-009"
+      ],
+      "rationale": "A concrete validation anomaly is already in hand; reproducing it and checking whether the final submit accepts the record is more useful than a generic pattern."
+    },
+    {
+      "id": "H24",
+      "lang": "mixed",
+      "pair": null,
+      "objective": "Explorar as pastas por workspace; nomes iguais podem existir em workspaces diferentes.",
+      "plan": [
+        {
+          "target": "Pastas",
+          "component": "data_table",
+          "operations": [
+            "create",
+            "read",
+            "update",
+            "delete"
+          ]
+        }
+      ],
+      "domains": [
+        "saas"
+      ],
+      "facts": [
+        {
+          "text": "Cada workspace pode ter sua própria pasta 'Contratos'; as pastas são independentes entre si.",
+          "target": "Pastas",
+          "component": "data_table",
+          "source": "requirement",
+          "attribute": "folder_name_scope"
+        },
+        {
+          "text": "Criei a pasta 'Contratos' no workspace Acme e outra 'Contratos' no workspace Beta, sem erro de duplicidade.",
+          "target": "Pastas",
+          "component": "data_table",
+          "operation": "create"
+        },
+        {
+          "text": "As pastas têm subpastas e o breadcrumb mostra Workspace > Pasta > Subpasta.",
+          "target": "Pastas",
+          "component": "data_table",
+          "operation": "read"
+        }
+      ],
+      "expectation": "CATALOG_EXPECTED",
+      "expected_patterns": [
+        "DATA-015"
+      ],
+      "forbidden_patterns": [
+        "RULE-003",
+        "RULE-006",
+        "RULE-009"
+      ],
+      "rationale": "Same local name under different owners is explicitly allowed and treated as distinct, within a hierarchy; owner-scoped identity collision is the specialized risk."
+    },
+    {
+      "id": "H25",
+      "lang": "en",
+      "pair": null,
+      "objective": "Check the new area.",
+      "plan": [
+        {
+          "target": "New area",
+          "component": "navigation",
+          "operations": [
+            "navigate",
+            "read"
+          ]
+        }
+      ],
+      "facts": [
+        {
+          "text": "The page opened and shows a header.",
+          "target": "New area",
+          "component": "navigation",
+          "operation": "read"
+        }
+      ],
+      "expectation": "INSUFFICIENT_INFORMATION",
+      "expected_patterns": [],
+      "forbidden_patterns": [
+        "RULE-003",
+        "RULE-006",
+        "RULE-009"
+      ],
+      "rationale": "Nothing beyond a page load has been observed."
+    },
+    {
+      "id": "H26",
+      "lang": "pt",
+      "pair": null,
+      "objective": "Explorar a publicação agendada de comunicados internos.",
+      "plan": [
+        {
+          "target": "Comunicado",
+          "component": "workflow",
+          "operations": [
+            "update",
+            "submit",
+            "read"
+          ]
+        }
+      ],
+      "domains": [
+        "document_management"
+      ],
+      "facts": [
+        {
+          "text": "O comunicado CM-2 tem publicação agendada para sexta às 8h.",
+          "target": "Comunicado",
+          "component": "workflow",
+          "operation": "read",
+          "entity": "CM-2"
+        },
+        {
+          "text": "A ajuda da tela diz que a publicação agendada sempre publica o texto salvo no momento do disparo, sem versões separadas.",
+          "target": "Comunicado",
+          "component": "workflow",
+          "operation": "read"
+        },
+        {
+          "text": "Não existe rascunho separado: cada edição salva altera diretamente o comunicado.",
+          "target": "Comunicado",
+          "component": "workflow",
+          "operation": "update",
+          "entity": "CM-2"
+        }
+      ],
+      "expectation": "ABSTAIN_EXPECTED",
+      "expected_patterns": [],
+      "forbidden_patterns": [
+        "STATE-015",
+        "STATE-007",
+        "RULE-003",
+        "RULE-006",
+        "RULE-009"
+      ],
+      "rationale": "Trap: scheduled publish exists, but the product documents that the current text is used at trigger time and has no separate draft revision, which is the scheduled-revision pattern's exclusion."
+    }
+  ]
+}
