@@ -22,10 +22,10 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
-from retrieval_metrics import Judged, legacy_rates, summarize  # noqa: E402
+from retrieval_metrics import Judged, legacy_rates, summarize
 
-from bugatlas.context import Query  # noqa: E402
-from bugatlas.retrieval import Retrieval  # noqa: E402
+from bugatlas.context import Query
+from bugatlas.retrieval import Retrieval
 
 CASES = HERE.parent / "evaluation" / "task080b" / "retrieval_cases.json"
 SETS = ("historical", "dev", "holdout")
@@ -44,7 +44,9 @@ def expand(values: object, groups: dict[str, list[str]]) -> frozenset[str]:
     return frozenset(out)
 
 
-def judged(case: dict, ranked: list[str], groups: dict, original: bool = False) -> Judged:
+def judged(
+    case: dict, ranked: list[str], groups: dict, original: bool = False
+) -> Judged:
     # The original gabarito replaces the revised judgments entirely.
     spec = case["original"] if original else case
     return Judged(
