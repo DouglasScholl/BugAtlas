@@ -35,10 +35,12 @@ signals:
 hypotheses:
 - An older response applies after the newer query has already finished.
 exploration:
-- Use a local fixture to delay A and complete B first.
-- Release A and compare the visible query, results and loading state.
+- Enter query A, then query B before the results of A appear; after loading stops, compare the
+  visible query, results and loading state.
+- Where the environment lets you slow a response (a test fixture or slow network setting), hold A,
+  let B finish first, then release A and compare again.
 - Start a save, change the same displayed name before the earlier response returns, then reread
-  after both complete.
+  after both complete. If the window cannot be reached, record the check as not exercised.
 oracles:
 - basis: state_invariant
   check: Visible results correspond to the declared active query once it has settled.
