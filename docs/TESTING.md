@@ -23,6 +23,9 @@ Run from the repository root with Python 3.12 or newer and uv installed.
 | `NODE_PATH=<global node_modules> node evaluation/local_lab/browser/blind-lab.cjs` | Drive the six blind-lab flows in a real Chromium with Node Playwright (optional, local only). |
 | `uv run --locked python evaluation/task080b/capture_routine3.py` | Capture what an agent receives from routine-3 over stdio for fixed synthetic contexts. |
 | `uv run --locked python evaluation/task080b/measure_budgets.py` | Measure routine-3 schema, payload and Skill sizes in UTF-8 bytes. |
+| `uv run --locked python evaluation/task081b/funnel.py evaluation/task081b/contexts_dev.json` | Score routine-3 catalog offers against pre-registered expectations and trace the retrieval funnel (development only; add `--trace`, or `--score/--shared/--top/--text` for sensitivity). |
+| `uv run --locked python evaluation/task081b/summarize_budgets.py` | Summarize offer, shortlist, detail and record sizes from the TASK-081B results and captures. |
+| `uv run --locked python evaluation/task081b/funnel.py evaluation/task081c/contexts_independent.json` | TASK-081C independent contexts (pre-registered; run once per version). |
 
 GitHub Actions is currently disabled, so the workflows below do not run and produce no Actions results. Check what the PR actually shows; other providers may report checks. Run the commands above locally and record the head SHA, commands, environment and observed results in the PR ([evidence without hosted checks](../CONTRIBUTING.md#evidence-without-hosted-checks)). Local results do not replace required hosted checks. They do not authorize a bypass.
 

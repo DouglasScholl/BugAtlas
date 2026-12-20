@@ -359,7 +359,10 @@ def significance(
         "present": 0.3,
     }.get(area.operation_class, 0.3)
     semantic = _semantic(candidate)
-    if candidate.source == "domain" and candidate.risk:
+    if candidate.risk and (
+        candidate.source == "domain"
+        or (candidate.source == "catalog" and candidate.fact_key)
+    ):
         base = max(base, _RISK[candidate.risk])
     if semantic & (_CALCULATION | _STATE_CHANGE):
         base = max(base, 0.9)
@@ -403,6 +406,10 @@ def relational_grounding(candidate: InvestigationCandidate) -> float:
             # A relation between two entities the session itself observed.
             return 0.9 if candidate.state == "ready" else 0.7
         # Grounded in the session's own observations of the capability.
+        return 0.7 if candidate.state == "ready" else 0.5
+    if candidate.source == "catalog" and candidate.fact_key:
+        # A catalog pattern anchored to one of the session's own readings is
+        # grounded the same way as domain knowledge about an observed capability.
         return 0.7 if candidate.state == "ready" else 0.5
     return 0.5 if candidate.rule_id else 0.3
 

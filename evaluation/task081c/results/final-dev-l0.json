@@ -1,0 +1,472 @@
+{
+ "contexts": "evaluation/task081b/contexts_dev.json",
+ "thresholds": {
+  "score": 75.0,
+  "shared": 2,
+  "top": 3,
+  "text": 1000,
+  "limit": 0
+ },
+ "metrics": {
+  "k": 0,
+  "hit@1 (catalog-expected)": "0/12 (0%)",
+  "hit@0 (catalog-expected)": "0/12 (0%)",
+  "precision (contexts with a catalog offer)": "0/0",
+  "incompatible offers (contexts)": "0/22 (0%)",
+  "correct abstentions": "7/7 (100%)",
+  "catalog first offer (all)": "0/22 (0%)",
+  "pair parity (same hit@k)": "7/7 (100%)",
+  "hit@0 by language": {
+   "en": "0/5 (0%)",
+   "pt": "0/6 (0%)",
+   "mixed": "0/1 (0%)"
+  }
+ },
+ "rows": [
+  {
+   "id": "D01",
+   "lang": "pt",
+   "pair": "P01",
+   "expectation": "CATALOG_EXPECTED",
+   "expected": [
+    "DATA-020"
+   ],
+   "judge": {
+    "first_catalog": false,
+    "hit1": false,
+    "hitk": false,
+    "incompatible": [],
+    "catalog_offered": [],
+    "abstained": true,
+    "strong": []
+   },
+   "offers": [],
+   "response_bytes": 824,
+   "detail_bytes": []
+  },
+  {
+   "id": "D02",
+   "lang": "en",
+   "pair": "P01",
+   "expectation": "CATALOG_EXPECTED",
+   "expected": [
+    "DATA-020"
+   ],
+   "judge": {
+    "first_catalog": false,
+    "hit1": false,
+    "hitk": false,
+    "incompatible": [],
+    "catalog_offered": [],
+    "abstained": true,
+    "strong": []
+   },
+   "offers": [],
+   "response_bytes": 837,
+   "detail_bytes": []
+  },
+  {
+   "id": "D03",
+   "lang": "pt",
+   "pair": "P02",
+   "expectation": "CATALOG_EXPECTED",
+   "expected": [
+    "INPUT-002"
+   ],
+   "judge": {
+    "first_catalog": false,
+    "hit1": false,
+    "hitk": false,
+    "incompatible": [],
+    "catalog_offered": [],
+    "abstained": true,
+    "strong": []
+   },
+   "offers": [],
+   "response_bytes": 364,
+   "detail_bytes": []
+  },
+  {
+   "id": "D04",
+   "lang": "en",
+   "pair": "P02",
+   "expectation": "CATALOG_EXPECTED",
+   "expected": [
+    "INPUT-002"
+   ],
+   "judge": {
+    "first_catalog": false,
+    "hit1": false,
+    "hitk": false,
+    "incompatible": [],
+    "catalog_offered": [],
+    "abstained": true,
+    "strong": []
+   },
+   "offers": [],
+   "response_bytes": 364,
+   "detail_bytes": []
+  },
+  {
+   "id": "D05",
+   "lang": "pt",
+   "pair": "P03",
+   "expectation": "CATALOG_EXPECTED",
+   "expected": [
+    "UI-009"
+   ],
+   "judge": {
+    "first_catalog": false,
+    "hit1": false,
+    "hitk": false,
+    "incompatible": [],
+    "catalog_offered": [],
+    "abstained": true,
+    "strong": []
+   },
+   "offers": [],
+   "response_bytes": 693,
+   "detail_bytes": []
+  },
+  {
+   "id": "D06",
+   "lang": "en",
+   "pair": "P03",
+   "expectation": "CATALOG_EXPECTED",
+   "expected": [
+    "UI-009"
+   ],
+   "judge": {
+    "first_catalog": false,
+    "hit1": false,
+    "hitk": false,
+    "incompatible": [],
+    "catalog_offered": [],
+    "abstained": true,
+    "strong": []
+   },
+   "offers": [],
+   "response_bytes": 652,
+   "detail_bytes": []
+  },
+  {
+   "id": "D07",
+   "lang": "pt",
+   "pair": "P04",
+   "expectation": "CATALOG_EXPECTED",
+   "expected": [
+    "UI-011"
+   ],
+   "judge": {
+    "first_catalog": false,
+    "hit1": false,
+    "hitk": false,
+    "incompatible": [],
+    "catalog_offered": [],
+    "abstained": true,
+    "strong": []
+   },
+   "offers": [],
+   "response_bytes": 412,
+   "detail_bytes": []
+  },
+  {
+   "id": "D08",
+   "lang": "en",
+   "pair": "P04",
+   "expectation": "CATALOG_EXPECTED",
+   "expected": [
+    "UI-011"
+   ],
+   "judge": {
+    "first_catalog": false,
+    "hit1": false,
+    "hitk": false,
+    "incompatible": [],
+    "catalog_offered": [],
+    "abstained": true,
+    "strong": []
+   },
+   "offers": [],
+   "response_bytes": 412,
+   "detail_bytes": []
+  },
+  {
+   "id": "D09",
+   "lang": "pt",
+   "pair": "P05",
+   "expectation": "ABSTAIN_EXPECTED",
+   "expected": [],
+   "judge": {
+    "first_catalog": false,
+    "hit1": false,
+    "hitk": false,
+    "incompatible": [],
+    "catalog_offered": [],
+    "abstained": true,
+    "strong": []
+   },
+   "offers": [],
+   "response_bytes": 570,
+   "detail_bytes": []
+  },
+  {
+   "id": "D10",
+   "lang": "en",
+   "pair": "P05",
+   "expectation": "ABSTAIN_EXPECTED",
+   "expected": [],
+   "judge": {
+    "first_catalog": false,
+    "hit1": false,
+    "hitk": false,
+    "incompatible": [],
+    "catalog_offered": [],
+    "abstained": true,
+    "strong": []
+   },
+   "offers": [],
+   "response_bytes": 667,
+   "detail_bytes": []
+  },
+  {
+   "id": "D11",
+   "lang": "pt",
+   "pair": "P06",
+   "expectation": "ABSTAIN_EXPECTED",
+   "expected": [],
+   "judge": {
+    "first_catalog": false,
+    "hit1": false,
+    "hitk": false,
+    "incompatible": [],
+    "catalog_offered": [],
+    "abstained": true,
+    "strong": []
+   },
+   "offers": [],
+   "response_bytes": 645,
+   "detail_bytes": []
+  },
+  {
+   "id": "D12",
+   "lang": "en",
+   "pair": "P06",
+   "expectation": "ABSTAIN_EXPECTED",
+   "expected": [],
+   "judge": {
+    "first_catalog": false,
+    "hit1": false,
+    "hitk": false,
+    "incompatible": [],
+    "catalog_offered": [],
+    "abstained": true,
+    "strong": []
+   },
+   "offers": [],
+   "response_bytes": 644,
+   "detail_bytes": []
+  },
+  {
+   "id": "D13",
+   "lang": "pt",
+   "pair": "P07",
+   "expectation": "ABSTAIN_EXPECTED",
+   "expected": [],
+   "judge": {
+    "first_catalog": false,
+    "hit1": false,
+    "hitk": false,
+    "incompatible": [],
+    "catalog_offered": [],
+    "abstained": true,
+    "strong": []
+   },
+   "offers": [],
+   "response_bytes": 441,
+   "detail_bytes": []
+  },
+  {
+   "id": "D14",
+   "lang": "en",
+   "pair": "P07",
+   "expectation": "ABSTAIN_EXPECTED",
+   "expected": [],
+   "judge": {
+    "first_catalog": false,
+    "hit1": false,
+    "hitk": false,
+    "incompatible": [],
+    "catalog_offered": [],
+    "abstained": true,
+    "strong": []
+   },
+   "offers": [],
+   "response_bytes": 458,
+   "detail_bytes": []
+  },
+  {
+   "id": "D15",
+   "lang": "pt",
+   "pair": null,
+   "expectation": "CATALOG_EXPECTED",
+   "expected": [
+    "STATE-014"
+   ],
+   "judge": {
+    "first_catalog": false,
+    "hit1": false,
+    "hitk": false,
+    "incompatible": [],
+    "catalog_offered": [],
+    "abstained": true,
+    "strong": []
+   },
+   "offers": [],
+   "response_bytes": 733,
+   "detail_bytes": []
+  },
+  {
+   "id": "D16",
+   "lang": "en",
+   "pair": null,
+   "expectation": "CATALOG_EXPECTED",
+   "expected": [
+    "TIME-009",
+    "TIME-010"
+   ],
+   "judge": {
+    "first_catalog": false,
+    "hit1": false,
+    "hitk": false,
+    "incompatible": [],
+    "catalog_offered": [],
+    "abstained": true,
+    "strong": []
+   },
+   "offers": [],
+   "response_bytes": 657,
+   "detail_bytes": []
+  },
+  {
+   "id": "D17",
+   "lang": "mixed",
+   "pair": null,
+   "expectation": "CATALOG_EXPECTED",
+   "expected": [
+    "SEARCH-007"
+   ],
+   "judge": {
+    "first_catalog": false,
+    "hit1": false,
+    "hitk": false,
+    "incompatible": [],
+    "catalog_offered": [],
+    "abstained": true,
+    "strong": []
+   },
+   "offers": [],
+   "response_bytes": 631,
+   "detail_bytes": []
+  },
+  {
+   "id": "D18",
+   "lang": "pt",
+   "pair": null,
+   "expectation": "CONDITIONAL_EXPECTED",
+   "expected": [
+    "STATE-007"
+   ],
+   "judge": {
+    "first_catalog": false,
+    "hit1": false,
+    "hitk": false,
+    "incompatible": [],
+    "catalog_offered": [],
+    "abstained": true,
+    "strong": []
+   },
+   "offers": [],
+   "response_bytes": 568,
+   "detail_bytes": []
+  },
+  {
+   "id": "D19",
+   "lang": "en",
+   "pair": null,
+   "expectation": "EITHER_ACCEPTABLE",
+   "expected": [
+    "RULE-005"
+   ],
+   "judge": {
+    "first_catalog": false,
+    "hit1": false,
+    "hitk": false,
+    "incompatible": [],
+    "catalog_offered": [],
+    "abstained": true,
+    "strong": []
+   },
+   "offers": [],
+   "response_bytes": 634,
+   "detail_bytes": []
+  },
+  {
+   "id": "D20",
+   "lang": "pt",
+   "pair": null,
+   "expectation": "INSUFFICIENT_INFORMATION",
+   "expected": [],
+   "judge": {
+    "first_catalog": false,
+    "hit1": false,
+    "hitk": false,
+    "incompatible": [],
+    "catalog_offered": [],
+    "abstained": true,
+    "strong": []
+   },
+   "offers": [],
+   "response_bytes": 208,
+   "detail_bytes": []
+  },
+  {
+   "id": "D21",
+   "lang": "en",
+   "pair": null,
+   "expectation": "DYNAMIC_PREFERRED",
+   "expected": [],
+   "judge": {
+    "first_catalog": false,
+    "hit1": false,
+    "hitk": false,
+    "incompatible": [],
+    "catalog_offered": [],
+    "abstained": true,
+    "strong": []
+   },
+   "offers": [],
+   "response_bytes": 597,
+   "detail_bytes": []
+  },
+  {
+   "id": "D22",
+   "lang": "mixed",
+   "pair": null,
+   "expectation": "ABSTAIN_EXPECTED",
+   "expected": [],
+   "judge": {
+    "first_catalog": false,
+    "hit1": false,
+    "hitk": false,
+    "incompatible": [],
+    "catalog_offered": [],
+    "abstained": true,
+    "strong": []
+   },
+   "offers": [],
+   "response_bytes": 595,
+   "detail_bytes": []
+  }
+ ]
+}

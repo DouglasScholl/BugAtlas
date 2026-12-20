@@ -1,0 +1,426 @@
+{
+ "contexts": "evaluation/task081b/contexts_c080b.json",
+ "thresholds": {
+  "score": 75.0,
+  "shared": 2,
+  "top": 3,
+  "text": 1000,
+  "limit": 0
+ },
+ "metrics": {
+  "k": 0,
+  "hit@1 (catalog-expected)": "0/0",
+  "hit@0 (catalog-expected)": "0/0",
+  "precision (contexts with a catalog offer)": "0/0",
+  "incompatible offers (contexts)": "0/19 (0%)",
+  "correct abstentions": "0/0",
+  "catalog first offer (all)": "0/19 (0%)",
+  "pair parity (same hit@k)": "0/0",
+  "hit@0 by language": {
+   "en": "0/0",
+   "pt": "0/0",
+   "mixed": "0/0"
+  }
+ },
+ "rows": [
+  {
+   "id": "C01",
+   "lang": "en",
+   "pair": null,
+   "expectation": "UNCLASSIFIED",
+   "expected": [
+    "RULE-009"
+   ],
+   "judge": {
+    "first_catalog": false,
+    "hit1": false,
+    "hitk": false,
+    "incompatible": [],
+    "catalog_offered": [],
+    "abstained": true,
+    "strong": []
+   },
+   "offers": [],
+   "response_bytes": 512,
+   "detail_bytes": []
+  },
+  {
+   "id": "C02",
+   "lang": "en",
+   "pair": null,
+   "expectation": "UNCLASSIFIED",
+   "expected": [
+    "STATE-014"
+   ],
+   "judge": {
+    "first_catalog": false,
+    "hit1": false,
+    "hitk": false,
+    "incompatible": [],
+    "catalog_offered": [],
+    "abstained": true,
+    "strong": []
+   },
+   "offers": [],
+   "response_bytes": 686,
+   "detail_bytes": []
+  },
+  {
+   "id": "C03",
+   "lang": "en",
+   "pair": null,
+   "expectation": "UNCLASSIFIED",
+   "expected": [
+    "DATA-020"
+   ],
+   "judge": {
+    "first_catalog": false,
+    "hit1": false,
+    "hitk": false,
+    "incompatible": [],
+    "catalog_offered": [],
+    "abstained": true,
+    "strong": []
+   },
+   "offers": [],
+   "response_bytes": 295,
+   "detail_bytes": []
+  },
+  {
+   "id": "C04",
+   "lang": "en",
+   "pair": null,
+   "expectation": "UNCLASSIFIED",
+   "expected": [
+    "UI-009"
+   ],
+   "judge": {
+    "first_catalog": false,
+    "hit1": false,
+    "hitk": false,
+    "incompatible": [],
+    "catalog_offered": [],
+    "abstained": true,
+    "strong": []
+   },
+   "offers": [],
+   "response_bytes": 300,
+   "detail_bytes": []
+  },
+  {
+   "id": "C05",
+   "lang": "en",
+   "pair": null,
+   "expectation": "UNCLASSIFIED",
+   "expected": [
+    "SEARCH-007"
+   ],
+   "judge": {
+    "first_catalog": false,
+    "hit1": false,
+    "hitk": false,
+    "incompatible": [],
+    "catalog_offered": [],
+    "abstained": true,
+    "strong": []
+   },
+   "offers": [],
+   "response_bytes": 403,
+   "detail_bytes": []
+  },
+  {
+   "id": "C06",
+   "lang": "en",
+   "pair": null,
+   "expectation": "UNCLASSIFIED",
+   "expected": [
+    "STATE-007"
+   ],
+   "judge": {
+    "first_catalog": false,
+    "hit1": false,
+    "hitk": false,
+    "incompatible": [],
+    "catalog_offered": [],
+    "abstained": true,
+    "strong": []
+   },
+   "offers": [],
+   "response_bytes": 676,
+   "detail_bytes": []
+  },
+  {
+   "id": "C07",
+   "lang": "en",
+   "pair": null,
+   "expectation": "UNCLASSIFIED",
+   "expected": [
+    "none (no approval shown)"
+   ],
+   "judge": {
+    "first_catalog": false,
+    "hit1": false,
+    "hitk": false,
+    "incompatible": [],
+    "catalog_offered": [],
+    "abstained": true,
+    "strong": []
+   },
+   "offers": [],
+   "response_bytes": 488,
+   "detail_bytes": []
+  },
+  {
+   "id": "C08",
+   "lang": "en",
+   "pair": null,
+   "expectation": "UNCLASSIFIED",
+   "expected": [
+    "TIME-001"
+   ],
+   "judge": {
+    "first_catalog": false,
+    "hit1": false,
+    "hitk": false,
+    "incompatible": [],
+    "catalog_offered": [],
+    "abstained": true,
+    "strong": []
+   },
+   "offers": [],
+   "response_bytes": 504,
+   "detail_bytes": []
+  },
+  {
+   "id": "C09",
+   "lang": "en",
+   "pair": null,
+   "expectation": "UNCLASSIFIED",
+   "expected": [
+    "RACE-007"
+   ],
+   "judge": {
+    "first_catalog": false,
+    "hit1": false,
+    "hitk": false,
+    "incompatible": [],
+    "catalog_offered": [],
+    "abstained": true,
+    "strong": []
+   },
+   "offers": [],
+   "response_bytes": 266,
+   "detail_bytes": []
+  },
+  {
+   "id": "C10",
+   "lang": "en",
+   "pair": null,
+   "expectation": "UNCLASSIFIED",
+   "expected": [
+    "INPUT-002"
+   ],
+   "judge": {
+    "first_catalog": false,
+    "hit1": false,
+    "hitk": false,
+    "incompatible": [],
+    "catalog_offered": [],
+    "abstained": true,
+    "strong": []
+   },
+   "offers": [],
+   "response_bytes": 300,
+   "detail_bytes": []
+  },
+  {
+   "id": "C11",
+   "lang": "pt",
+   "pair": null,
+   "expectation": "UNCLASSIFIED",
+   "expected": [
+    "UI-011"
+   ],
+   "judge": {
+    "first_catalog": false,
+    "hit1": false,
+    "hitk": false,
+    "incompatible": [],
+    "catalog_offered": [],
+    "abstained": true,
+    "strong": []
+   },
+   "offers": [],
+   "response_bytes": 614,
+   "detail_bytes": []
+  },
+  {
+   "id": "C12",
+   "lang": "en",
+   "pair": null,
+   "expectation": "UNCLASSIFIED",
+   "expected": [
+    "none (administrative, no commerce)"
+   ],
+   "judge": {
+    "first_catalog": false,
+    "hit1": false,
+    "hitk": false,
+    "incompatible": [],
+    "catalog_offered": [],
+    "abstained": true,
+    "strong": []
+   },
+   "offers": [],
+   "response_bytes": 367,
+   "detail_bytes": []
+  },
+  {
+   "id": "C13",
+   "lang": "en",
+   "pair": null,
+   "expectation": "UNCLASSIFIED",
+   "expected": [
+    "none (unknown domain)"
+   ],
+   "judge": {
+    "first_catalog": false,
+    "hit1": false,
+    "hitk": false,
+    "incompatible": [],
+    "catalog_offered": [],
+    "abstained": true,
+    "strong": []
+   },
+   "offers": [],
+   "response_bytes": 590,
+   "detail_bytes": []
+  },
+  {
+   "id": "C14",
+   "lang": "en",
+   "pair": null,
+   "expectation": "UNCLASSIFIED",
+   "expected": [
+    "none (minimal text, structured only)"
+   ],
+   "judge": {
+    "first_catalog": false,
+    "hit1": false,
+    "hitk": false,
+    "incompatible": [],
+    "catalog_offered": [],
+    "abstained": true,
+    "strong": []
+   },
+   "offers": [],
+   "response_bytes": 246,
+   "detail_bytes": []
+  },
+  {
+   "id": "C15",
+   "lang": "pt",
+   "pair": null,
+   "expectation": "UNCLASSIFIED",
+   "expected": [
+    "RULE-003"
+   ],
+   "judge": {
+    "first_catalog": false,
+    "hit1": false,
+    "hitk": false,
+    "incompatible": [],
+    "catalog_offered": [],
+    "abstained": true,
+    "strong": []
+   },
+   "offers": [],
+   "response_bytes": 437,
+   "detail_bytes": []
+  },
+  {
+   "id": "C16",
+   "lang": "pt",
+   "pair": null,
+   "expectation": "UNCLASSIFIED",
+   "expected": [
+    "DATA-021"
+   ],
+   "judge": {
+    "first_catalog": false,
+    "hit1": false,
+    "hitk": false,
+    "incompatible": [],
+    "catalog_offered": [],
+    "abstained": true,
+    "strong": []
+   },
+   "offers": [],
+   "response_bytes": 266,
+   "detail_bytes": []
+  },
+  {
+   "id": "C17",
+   "lang": "en",
+   "pair": null,
+   "expectation": "UNCLASSIFIED",
+   "expected": [
+    "SEARCH-007 (direct recipe: search_field)"
+   ],
+   "judge": {
+    "first_catalog": false,
+    "hit1": false,
+    "hitk": false,
+    "incompatible": [],
+    "catalog_offered": [],
+    "abstained": true,
+    "strong": []
+   },
+   "offers": [],
+   "response_bytes": 403,
+   "detail_bytes": []
+  },
+  {
+   "id": "C18",
+   "lang": "en",
+   "pair": null,
+   "expectation": "UNCLASSIFIED",
+   "expected": [
+    "STATE-004 (direct recipe: form draft)"
+   ],
+   "judge": {
+    "first_catalog": false,
+    "hit1": false,
+    "hitk": false,
+    "incompatible": [],
+    "catalog_offered": [],
+    "abstained": true,
+    "strong": []
+   },
+   "offers": [],
+   "response_bytes": 300,
+   "detail_bytes": []
+  },
+  {
+   "id": "C19",
+   "lang": "en",
+   "pair": null,
+   "expectation": "UNCLASSIFIED",
+   "expected": [
+    "DATA-020 (mechanism named by an observed symptom)"
+   ],
+   "judge": {
+    "first_catalog": false,
+    "hit1": false,
+    "hitk": false,
+    "incompatible": [],
+    "catalog_offered": [],
+    "abstained": true,
+    "strong": []
+   },
+   "offers": [],
+   "response_bytes": 266,
+   "detail_bytes": []
+  }
+ ]
+}

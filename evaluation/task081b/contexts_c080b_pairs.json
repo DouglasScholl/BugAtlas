@@ -1,0 +1,198 @@
+{
+ "set": "c080b-pt-pairs",
+ "note": "C11/C15/C16 from evaluation/task080b with English equivalents written for the TASK-081B diagnosis; expectation is the pattern the TASK-080B review asked to inspect.",
+ "contexts": [
+  {
+   "id": "C11",
+   "lang": "pt",
+   "objective": "Verificar diálogos do cadastro de fornecedores",
+   "plan": [
+    {
+     "target": "Fornecedores",
+     "component": "modal",
+     "operations": [
+      "update",
+      "discard_draft"
+     ]
+    }
+   ],
+   "facts": [
+    {
+     "text": "Formulário em diálogo abre um segundo diálogo para escolher a categoria",
+     "target": "Fornecedores",
+     "component": "modal",
+     "operation": "update",
+     "entity": "forn-1"
+    }
+   ],
+   "pair": "C11",
+   "expectation": "CATALOG_EXPECTED",
+   "expected_patterns": [
+    "UI-011"
+   ],
+   "forbidden_patterns": []
+  },
+  {
+   "id": "C11-en",
+   "lang": "en",
+   "objective": "Check dialogs in the supplier record",
+   "plan": [
+    {
+     "target": "Suppliers",
+     "component": "modal",
+     "operations": [
+      "update",
+      "discard_draft"
+     ]
+    }
+   ],
+   "facts": [
+    {
+     "text": "Form in a dialog opens a second dialog to choose the category",
+     "target": "Suppliers",
+     "component": "modal",
+     "operation": "update",
+     "entity": "forn-1"
+    }
+   ],
+   "pair": "C11",
+   "expectation": "CATALOG_EXPECTED",
+   "expected_patterns": [
+    "UI-011"
+   ],
+   "forbidden_patterns": []
+  },
+  {
+   "id": "C15",
+   "lang": "pt",
+   "objective": "Verificar preços por faixa de quantidade",
+   "domains": [
+    "ecommerce"
+   ],
+   "plan": [
+    {
+     "target": "Carrinho",
+     "component": "form",
+     "operations": [
+      "update",
+      "read"
+     ]
+    }
+   ],
+   "facts": [
+    {
+     "text": "Preço unitário cai a partir de 10 unidades no carrinho",
+     "target": "Carrinho",
+     "component": "form",
+     "source": "requirement",
+     "attribute": "unit_price"
+    }
+   ],
+   "pair": "C15",
+   "expectation": "CATALOG_EXPECTED",
+   "expected_patterns": [
+    "RULE-003"
+   ],
+   "forbidden_patterns": []
+  },
+  {
+   "id": "C15-en",
+   "lang": "en",
+   "objective": "Check quantity tier prices",
+   "domains": [
+    "ecommerce"
+   ],
+   "plan": [
+    {
+     "target": "Cart",
+     "component": "form",
+     "operations": [
+      "update",
+      "read"
+     ]
+    }
+   ],
+   "facts": [
+    {
+     "text": "Unit price drops from 10 units in the cart",
+     "target": "Cart",
+     "component": "form",
+     "source": "requirement",
+     "attribute": "unit_price"
+    }
+   ],
+   "pair": "C15",
+   "expectation": "CATALOG_EXPECTED",
+   "expected_patterns": [
+    "RULE-003"
+   ],
+   "forbidden_patterns": []
+  },
+  {
+   "id": "C16",
+   "lang": "pt",
+   "objective": "Verificar traduções de categorias",
+   "plan": [
+    {
+     "target": "Categorias",
+     "component": "form",
+     "operations": [
+      "update",
+      "read"
+     ],
+     "conditions": [
+      "locale_variation"
+     ]
+    }
+   ],
+   "facts": [
+    {
+     "text": "Categoria tem versões em português e inglês que compartilham as mesmas tags",
+     "target": "Categorias",
+     "component": "form",
+     "operation": "read",
+     "entity": "cat-1"
+    }
+   ],
+   "pair": "C16",
+   "expectation": "CATALOG_EXPECTED",
+   "expected_patterns": [
+    "DATA-021"
+   ],
+   "forbidden_patterns": []
+  },
+  {
+   "id": "C16-en",
+   "lang": "en",
+   "objective": "Check category translations",
+   "plan": [
+    {
+     "target": "Categories",
+     "component": "form",
+     "operations": [
+      "update",
+      "read"
+     ],
+     "conditions": [
+      "locale_variation"
+     ]
+    }
+   ],
+   "facts": [
+    {
+     "text": "Category has Portuguese and English versions that share the same tags",
+     "target": "Categories",
+     "component": "form",
+     "operation": "read",
+     "entity": "cat-1"
+    }
+   ],
+   "pair": "C16",
+   "expectation": "CATALOG_EXPECTED",
+   "expected_patterns": [
+    "DATA-021"
+   ],
+   "forbidden_patterns": []
+  }
+ ]
+}

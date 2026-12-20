@@ -58,7 +58,7 @@ from .hypothesis_planner import (
     classify_snapshot,
 )
 from .knowledge.models import Taxonomy
-from .response_budget import surface_bytes
+from .response_budget import surface_bytes, without_nulls
 from .restrictions import AllowedScope, Declaration, assess, detect, fold
 from .routine_contract import (
     Allow,
@@ -1080,16 +1080,26 @@ def scoped_brief(context: dict[str, Any], scope: SessionScope) -> dict[str, Any]
     return result
 
 
+SHORTLIST_BYTES = 2500
+CANDIDATE_BYTES = 450
+
+
 def brief(
     candidate: InvestigationCandidate,
     surface: Surface | None,
     multi: bool,
     labels: dict[str, str] | None = None,
 ) -> Brief:
+    """One shortlist line within CANDIDATE_BYTES.
+
+    The usual caps (title 105, check 165, needs 120 characters) fit; when a
+    conditional offer with long fields would not, the check and then the title
+    are cut further at a word boundary. The full text stays in the detail.
+    """
     title = candidate.objective
     for target_id, label in (labels or {}).items():
         title = title.replace(target_id, label)
-    return Brief(
+    item = Brief(
         id=candidate.id,
         title=shorten(title, 105),
         area=_area(candidate, surface, multi),
@@ -1104,6 +1114,17 @@ def brief(
         ),
         follows=candidate.parent_candidate_id,
     )
+    for field, floor in (("check", 80), ("title", 60)):
+        # ASCII-escaped compact JSON, the larger of the two encodings clients
+        # count ("…" is 3 bytes raw, 6 escaped).
+        shown = without_nulls(item.model_dump(mode="json"))
+        over = len(json.dumps(shown, separators=(",", ":")).encode()) - CANDIDATE_BYTES
+        if over <= 0:
+            break
+        text = getattr(item, field)
+        keep = max(floor, len(text) - over - 2)
+        item = item.model_copy(update={field: shorten(text, keep)})
+    return item
 
 
 def oracle_source(candidate: InvestigationCandidate) -> str | None:
@@ -2108,39 +2129,59 @@ def register_routine_tools(
                         else "No current anchored candidate has this ID; request a fresh shortlist.",
                         field="detail",
                     )
-                offer(session_id, bundle, picked)
-                if not detail:
-                    # Scope pages and detail reads stay read-only: not counted.
-                    count_use(session_id, "query", empty=not picked)
                 multi = len(bundle.session.scope.targets) > 1
                 shown_context = (
                     domain_context(session_id, sessions)
                     if saved is not None and not replayed and flat
                     else None
                 )
-                return ExploreResult(
-                    revision=bundle.session.revision,
-                    replayed=replayed,
-                    saved=saved,
-                    candidates=()
-                    if detail
-                    else tuple(
-                        brief(
-                            c,
-                            s,
-                            multi,
-                            {t.id: t.label for t in bundle.session.scope.targets},
+                labels = {t.id: t.label for t in bundle.session.scope.targets}
+
+                def answer(
+                    chosen: list[tuple[InvestigationCandidate, Surface]],
+                ) -> ExploreResult:
+                    return ExploreResult(
+                        revision=bundle.session.revision,
+                        replayed=replayed,
+                        saved=saved,
+                        candidates=()
+                        if detail
+                        else tuple(brief(c, s, multi, labels) for c, s in chosen),
+                        detail=detail_of(
+                            chosen[0][0], chosen[0][1], multi, bundle.session.scope
                         )
-                        for c, s in picked
-                    ),
-                    detail=detail_of(*picked[0], multi, bundle.session.scope)
-                    if detail
-                    else None,
-                    deferred=deferred,
-                    budget=budget_view(bundle, sessions.clock()),
-                    stop=stop,
-                    context=shown_context,
-                )
+                        if detail
+                        else None,
+                        deferred=deferred,
+                        budget=budget_view(bundle, sessions.clock()),
+                        stop=stop,
+                        context=shown_context,
+                    )
+
+                # The shortlist keeps its ceiling. The context's open questions
+                # go first ("discover", then "unknown"; the facts stay), as on a
+                # save-only call; only then do the lowest-ranked offers wait for
+                # the next call. Only what is shown is recorded as offered.
+                def over(chosen: list[tuple[InvestigationCandidate, Surface]]) -> bool:
+                    shown = answer(chosen).model_dump(mode="json")
+                    return surface_bytes(shown) > SHORTLIST_BYTES
+
+                if not detail and shown_context:
+                    for question in ("discover", "unknown"):
+                        if not over(picked):
+                            break
+                        shown_context = {
+                            key: value
+                            for key, value in shown_context.items()
+                            if key != question
+                        }
+                while not detail and len(picked) > 1 and over(picked):
+                    picked = picked[:-1]
+                offer(session_id, bundle, picked)
+                if not detail:
+                    # Scope pages and detail reads stay read-only: not counted.
+                    count_use(session_id, "query", empty=not picked)
+                return answer(picked)
 
     @app.tool(annotations=WRITE)
     def record_outcomes(

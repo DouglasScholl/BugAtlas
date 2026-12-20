@@ -1,0 +1,1513 @@
+{
+ "command": "bugatlas mcp serve --transport stdio --tool-profile routine-3 --area-survey",
+ "contexts": [
+  {
+   "id": "C11",
+   "expect": "UI-011",
+   "lang": "pt",
+   "calls": [
+    {
+     "tool": "start_exploration",
+     "arguments": {
+      "objective": "Verificar diálogos do cadastro de fornecedores",
+      "environment": "Synthetic local lab",
+      "plan": [
+       {
+        "target": "Fornecedores",
+        "component": "modal",
+        "operations": [
+         "update",
+         "discard_draft"
+        ]
+       }
+      ]
+     },
+     "is_error": false,
+     "response": {
+      "session_id": "SES-b1cab3961d68debc266ebd3001679001",
+      "revision": 2,
+      "status": "active",
+      "replayed": false,
+      "targets": {
+       "Fornecedores": "target_3fb4025b50d7"
+      },
+      "authorization": {
+       "digest": "b0d0afbde30b4ec408a60c314eaa9217fcb46b3afdb2ad120d4860001f664bfa",
+       "allowed": {
+        "target_3fb4025b50d7": [
+         "modal: update, discard_draft"
+        ]
+       },
+       "excluded_operations": [],
+       "excluded_targets": [],
+       "excluded_conditions": [],
+       "discovery": [],
+       "partial": false
+      },
+      "candidates": [],
+      "notes": [
+       "Understood from your description: inventory (unconfirmed), procurement_contracts (unconfirmed). Observe first: licence seats and linked assets; asset status and availability."
+      ],
+      "next": "Explore in scope; explore_next offers optional suggestions."
+     },
+     "response_bytes": 686
+    },
+    {
+     "tool": "explore_next",
+     "arguments": {
+      "session_id": "SES-b1cab3961d68debc266ebd3001679001",
+      "limit": 1,
+      "observations": [
+       {
+        "text": "Formulário em diálogo abre um segundo diálogo para escolher a categoria",
+        "target": "Fornecedores",
+        "component": "modal",
+        "operation": "update",
+        "entity": "forn-1"
+       }
+      ]
+     },
+     "is_error": false,
+     "response": {
+      "revision": 3,
+      "replayed": false,
+      "saved": {
+       "observations": 1,
+       "unchanged": 0,
+       "relations": 0,
+       "ids": {
+        "0": "OBS-5aa4298f5d953755fcb20fc7"
+       },
+       "skipped": []
+      },
+      "candidates": [
+       {
+        "id": "HYP-aa4cedd6a193b1551306bbe5",
+        "title": "Check whether nested dialog escape discards the parent draft. (observed: \"Formulário em diálogo abre um…",
+        "area": "modal/update",
+        "ready": true,
+        "effort": "medium",
+        "oracle": "catalog_pattern",
+        "check": "One dismiss action closes only the topmost dialog unless the product declares a full-stack cancel. Baseline observed: \"Formulário em diálogo abre um segundo…"
+       }
+      ],
+      "deferred": {
+       "more": 2
+      },
+      "context": {
+       "domains": [
+        "inventory (inferred·unconfirmed: supplier, fornecedor ~procurement_contracts)",
+        "procurement_contracts (inferred·unconfirmed: supplier, fornecedor ~inventory)",
+        "universal"
+       ],
+       "purpose": "Track what the organization holds (assets, stock, licences) and who or what uses it, so availability and assignments match reality.",
+       "seen": [
+        "Records that are created, edited and read back",
+        "Multi-part records and dependent fields"
+       ],
+       "unknown": [
+        "Which other screens, exports or API responses show the same record?",
+        "Can two users or two tabs edit the same record?",
+        "Which other view consumes this record and shows its individual parts?"
+       ],
+       "discover": [
+        "If it offers licence seats and linked assets, observe it: Seats reported as used or free follow from the assets or users actually linked, under a con…",
+        "If it offers asset status and availability, observe it: An asset's status, holder and availability agree on every screen that shows them."
+       ]
+      }
+     },
+     "response_bytes": 1544
+    },
+    {
+     "tool": "explore_next",
+     "arguments": {
+      "session_id": "SES-b1cab3961d68debc266ebd3001679001",
+      "detail": "HYP-aa4cedd6a193b1551306bbe5"
+     },
+     "is_error": false,
+     "response": {
+      "revision": 3,
+      "replayed": false,
+      "candidates": [],
+      "detail": {
+       "id": "HYP-aa4cedd6a193b1551306bbe5",
+       "title": "Check whether nested dialog escape discards the parent draft. (observed: \"Formulário em diálogo abre um segundo d…\")",
+       "area": "modal/update",
+       "procedure": [
+        "Start from the observed context: \"Formulário em diálogo abre um segundo diálogo para escolher…\".",
+        "Use the cited reading only. Check applicability and exceptions against the documented product behavior.",
+        "Compare the cited reading with the documented expectation: Dismissing the upper dialog leaves the lower dialog and its draft intact.",
+        "Compare the recorded evidence with the expected behavior, including scope and timing. If a precondition is missing, record the gap before any further action."
+       ],
+       "prerequisites": [
+        "A dialog can open a second dialog above it, and the lower dialog can hold unsaved input.",
+        "Stop if this exception applies: The product documents that dismissing the upper dialog cancels the whole stack."
+       ],
+       "variations": [],
+       "oracle": "One dismiss action closes only the topmost dialog unless the product declares a full-stack cancel. Baseline observed: \"Formulário em diálogo abre um segundo diálogo para escolher…\"; the expected value is unknown unless a requirement is cited.",
+       "oracle_basis": "catalog_pattern",
+       "expected_evidence": [
+        "Lower dialog value",
+        "Dismiss action",
+        "Remaining dialog and value"
+       ],
+       "authorization_constraints": [
+        "Authorized test environment: Synthetic local lab.",
+        "Fixed user charter: BugAtlas routine-3 structured planning scope.",
+        "Authorized target scope: target_3fb4025b50d7: operations=update,discard_draft; components=modal.",
+        "The fixed session charter and exclusions govern every action; this plan cannot expand them."
+       ],
+       "uncertainty": "Some products bind Escape to cancel the whole task; check the declared behavior.",
+       "cites": [
+        "OBS-5aa4298f5d953755fcb20fc7"
+       ]
+      },
+      "deferred": {}
+     },
+     "response_bytes": 1887
+    },
+    {
+     "tool": "explore_next",
+     "arguments": {
+      "session_id": "SES-b1cab3961d68debc266ebd3001679001",
+      "limit": 0,
+      "observations": [
+       {
+        "target": "Fornecedores",
+        "component": "modal",
+        "operation": "update",
+        "entity": "forn-1",
+        "text": "Ran the offered check on a synthetic record",
+        "evidence": [
+         "synthetic.png"
+        ]
+       }
+      ]
+     },
+     "is_error": false,
+     "response": {
+      "revision": 4,
+      "replayed": false,
+      "saved": {
+       "observations": 1,
+       "unchanged": 0,
+       "relations": 0,
+       "ids": {
+        "0": "OBS-36254a852394a236f2751082"
+       },
+       "skipped": []
+      },
+      "candidates": [],
+      "deferred": {}
+     },
+     "response_bytes": 172
+    },
+    {
+     "tool": "record_outcomes",
+     "arguments": {
+      "session_id": "SES-b1cab3961d68debc266ebd3001679001",
+      "outcomes": [
+       {
+        "candidate": "HYP-aa4cedd6a193b1551306bbe5",
+        "outcome": "passed",
+        "summary": "Synthetic capture run",
+        "evidence": [
+         {
+          "ref": "synthetic.png",
+          "shows": "Synthetic result"
+         }
+        ]
+       }
+      ]
+     },
+     "is_error": false,
+     "response": {
+      "revision": 7,
+      "replayed": false,
+      "recorded": [
+       {
+        "candidate": "HYP-aa4cedd6a193b1551306bbe5",
+        "investigation": "INV-c9664d31854c4b39a001680de9e20b4e",
+        "attempt": 1,
+        "outcome": "passed",
+        "evidence": "associated"
+       }
+      ],
+      "over_budget": false,
+      "note": "Label only; BugAtlas did not open or inspect artifacts."
+     },
+     "response_bytes": 284
+    },
+    {
+     "tool": "finish_exploration",
+     "arguments": {
+      "session_id": "SES-b1cab3961d68debc266ebd3001679001",
+      "summary": "Capture only; no test executed"
+     },
+     "is_error": false,
+     "response": {
+      "status": "completed",
+      "revision": 8,
+      "investigations": {
+       "passed": 1
+      },
+      "executed": 1,
+      "blocked": 0,
+      "findings": [],
+      "gaps": {
+       "active": [],
+       "blocked": [],
+       "suspected_unverified": [],
+       "offered_not_executed": 0,
+       "areas_untouched": [],
+       "unresolved_results": []
+      },
+      "evidence": {
+       "associated": 1,
+       "unverified": 0,
+       "missing": 0
+      },
+      "explored": {
+       "observations": 2,
+       "relations": 0,
+       "offered": 1,
+       "offers_investigated": 1,
+       "independent_discoveries": 0,
+       "queries": 1,
+       "save_only": 1
+      },
+      "authorization_digest": "b0d0afbde30b4ec408a60c314eaa9217fcb46b3afdb2ad120d4860001f664bfa",
+      "report": "Totals: 0 active, 0 blocked, 0 suspected, 0 untouched areas, 0 findings. Evidence counts are label associations; artifacts are never opened. Full report: `bugatlas sessions --store V3_DB report SES-b1cab3961d68debc266ebd3001679001 --detail detailed`."
+     },
+     "response_bytes": 775
+    }
+   ],
+   "offered": [
+    null
+   ]
+  },
+  {
+   "id": "C11-en",
+   "expect": "UI-011",
+   "lang": "en",
+   "calls": [
+    {
+     "tool": "start_exploration",
+     "arguments": {
+      "objective": "Check dialogs in the supplier record",
+      "environment": "Synthetic local lab",
+      "plan": [
+       {
+        "target": "Suppliers",
+        "component": "modal",
+        "operations": [
+         "update",
+         "discard_draft"
+        ]
+       }
+      ]
+     },
+     "is_error": false,
+     "response": {
+      "session_id": "SES-c3e2f36fb53a71946514f939813aed8b",
+      "revision": 2,
+      "status": "active",
+      "replayed": false,
+      "targets": {
+       "Suppliers": "target_5fe595151348"
+      },
+      "authorization": {
+       "digest": "0eb29f50145abf1c096c44e015b2f3db95f5e322d42ae5d149804e40c3b3d82e",
+       "allowed": {
+        "target_5fe595151348": [
+         "modal: update, discard_draft"
+        ]
+       },
+       "excluded_operations": [],
+       "excluded_targets": [],
+       "excluded_conditions": [],
+       "discovery": [],
+       "partial": false
+      },
+      "candidates": [],
+      "notes": [],
+      "next": "Explore in scope; explore_next offers optional suggestions."
+     },
+     "response_bytes": 507
+    },
+    {
+     "tool": "explore_next",
+     "arguments": {
+      "session_id": "SES-c3e2f36fb53a71946514f939813aed8b",
+      "limit": 1,
+      "observations": [
+       {
+        "text": "Form in a dialog opens a second dialog to choose the category",
+        "target": "Suppliers",
+        "component": "modal",
+        "operation": "update",
+        "entity": "forn-1"
+       }
+      ]
+     },
+     "is_error": false,
+     "response": {
+      "revision": 3,
+      "replayed": false,
+      "saved": {
+       "observations": 1,
+       "unchanged": 0,
+       "relations": 0,
+       "ids": {
+        "0": "OBS-99d6f94959c49fd6663e0c1d"
+       },
+       "skipped": []
+      },
+      "candidates": [
+       {
+        "id": "HYP-97a0dfef9d3117c385093203",
+        "title": "Check whether nested dialog escape discards the parent draft. (observed: \"Form in a dialog opens a…",
+        "area": "modal/update",
+        "ready": true,
+        "effort": "medium",
+        "oracle": "catalog_pattern",
+        "check": "One dismiss action closes only the topmost dialog unless the product declares a full-stack cancel. Baseline observed: \"Form in a dialog opens a second dialog to…"
+       }
+      ],
+      "deferred": {
+       "more": 2
+      },
+      "context": {
+       "domains": [
+        "universal"
+       ],
+       "seen": [
+        "Records that are created, edited and read back",
+        "Status and workflow transitions",
+        "Multi-part records and dependent fields"
+       ],
+       "unknown": [
+        "Which other screens, exports or API responses show the same record?",
+        "Can two users or two tabs edit the same record?",
+        "Which statuses exist and which transitions does the application document?"
+       ]
+      }
+     },
+     "response_bytes": 963
+    },
+    {
+     "tool": "explore_next",
+     "arguments": {
+      "session_id": "SES-c3e2f36fb53a71946514f939813aed8b",
+      "detail": "HYP-97a0dfef9d3117c385093203"
+     },
+     "is_error": false,
+     "response": {
+      "revision": 3,
+      "replayed": false,
+      "candidates": [],
+      "detail": {
+       "id": "HYP-97a0dfef9d3117c385093203",
+       "title": "Check whether nested dialog escape discards the parent draft. (observed: \"Form in a dialog opens a second dialog…\")",
+       "area": "modal/update",
+       "procedure": [
+        "Start from the observed context: \"Form in a dialog opens a second dialog to choose the catego…\".",
+        "Use the cited reading only. Check applicability and exceptions against the documented product behavior.",
+        "Compare the cited reading with the documented expectation: Dismissing the upper dialog leaves the lower dialog and its draft intact.",
+        "Compare the recorded evidence with the expected behavior, including scope and timing. If a precondition is missing, record the gap before any further action."
+       ],
+       "prerequisites": [
+        "A dialog can open a second dialog above it, and the lower dialog can hold unsaved input.",
+        "Stop if this exception applies: The product documents that dismissing the upper dialog cancels the whole stack."
+       ],
+       "variations": [],
+       "oracle": "One dismiss action closes only the topmost dialog unless the product declares a full-stack cancel. Baseline observed: \"Form in a dialog opens a second dialog to choose the catego…\"; the expected value is unknown unless a requirement is cited.",
+       "oracle_basis": "catalog_pattern",
+       "expected_evidence": [
+        "Lower dialog value",
+        "Dismiss action",
+        "Remaining dialog and value"
+       ],
+       "authorization_constraints": [
+        "Authorized test environment: Synthetic local lab.",
+        "Fixed user charter: BugAtlas routine-3 structured planning scope.",
+        "Authorized target scope: target_5fe595151348: operations=update,discard_draft; components=modal.",
+        "The fixed session charter and exclusions govern every action; this plan cannot expand them."
+       ],
+       "uncertainty": "Some products bind Escape to cancel the whole task; check the declared behavior.",
+       "cites": [
+        "OBS-99d6f94959c49fd6663e0c1d"
+       ]
+      },
+      "deferred": {}
+     },
+     "response_bytes": 1878
+    },
+    {
+     "tool": "explore_next",
+     "arguments": {
+      "session_id": "SES-c3e2f36fb53a71946514f939813aed8b",
+      "limit": 0,
+      "observations": [
+       {
+        "target": "Suppliers",
+        "component": "modal",
+        "operation": "update",
+        "entity": "forn-1",
+        "text": "Ran the offered check on a synthetic record",
+        "evidence": [
+         "synthetic.png"
+        ]
+       }
+      ]
+     },
+     "is_error": false,
+     "response": {
+      "revision": 4,
+      "replayed": false,
+      "saved": {
+       "observations": 1,
+       "unchanged": 0,
+       "relations": 0,
+       "ids": {
+        "0": "OBS-bfc9ebe94c759739b5c3d858"
+       },
+       "skipped": []
+      },
+      "candidates": [],
+      "deferred": {}
+     },
+     "response_bytes": 172
+    },
+    {
+     "tool": "record_outcomes",
+     "arguments": {
+      "session_id": "SES-c3e2f36fb53a71946514f939813aed8b",
+      "outcomes": [
+       {
+        "candidate": "HYP-97a0dfef9d3117c385093203",
+        "outcome": "passed",
+        "summary": "Synthetic capture run",
+        "evidence": [
+         {
+          "ref": "synthetic.png",
+          "shows": "Synthetic result"
+         }
+        ]
+       }
+      ]
+     },
+     "is_error": false,
+     "response": {
+      "revision": 7,
+      "replayed": false,
+      "recorded": [
+       {
+        "candidate": "HYP-97a0dfef9d3117c385093203",
+        "investigation": "INV-8b929371d3f04025884c2379c88f0931",
+        "attempt": 1,
+        "outcome": "passed",
+        "evidence": "associated"
+       }
+      ],
+      "over_budget": false,
+      "note": "Label only; BugAtlas did not open or inspect artifacts."
+     },
+     "response_bytes": 284
+    },
+    {
+     "tool": "finish_exploration",
+     "arguments": {
+      "session_id": "SES-c3e2f36fb53a71946514f939813aed8b",
+      "summary": "Capture only; no test executed"
+     },
+     "is_error": false,
+     "response": {
+      "status": "completed",
+      "revision": 8,
+      "investigations": {
+       "passed": 1
+      },
+      "executed": 1,
+      "blocked": 0,
+      "findings": [],
+      "gaps": {
+       "active": [],
+       "blocked": [],
+       "suspected_unverified": [],
+       "offered_not_executed": 0,
+       "areas_untouched": [],
+       "unresolved_results": []
+      },
+      "evidence": {
+       "associated": 1,
+       "unverified": 0,
+       "missing": 0
+      },
+      "explored": {
+       "observations": 2,
+       "relations": 0,
+       "offered": 1,
+       "offers_investigated": 1,
+       "independent_discoveries": 0,
+       "queries": 1,
+       "save_only": 1
+      },
+      "authorization_digest": "0eb29f50145abf1c096c44e015b2f3db95f5e322d42ae5d149804e40c3b3d82e",
+      "report": "Totals: 0 active, 0 blocked, 0 suspected, 0 untouched areas, 0 findings. Evidence counts are label associations; artifacts are never opened. Full report: `bugatlas sessions --store V3_DB report SES-c3e2f36fb53a71946514f939813aed8b --detail detailed`."
+     },
+     "response_bytes": 775
+    }
+   ],
+   "offered": [
+    null
+   ]
+  },
+  {
+   "id": "C15",
+   "expect": "RULE-003",
+   "lang": "pt",
+   "calls": [
+    {
+     "tool": "start_exploration",
+     "arguments": {
+      "objective": "Verificar preços por faixa de quantidade",
+      "environment": "Synthetic local lab",
+      "plan": [
+       {
+        "target": "Carrinho",
+        "component": "form",
+        "operations": [
+         "update",
+         "read"
+        ]
+       }
+      ],
+      "domains": [
+       "ecommerce"
+      ]
+     },
+     "is_error": false,
+     "response": {
+      "session_id": "SES-10634005766e570be902005453cbe657",
+      "revision": 2,
+      "status": "active",
+      "replayed": false,
+      "targets": {
+       "Carrinho": "target_6918fb0fc79d"
+      },
+      "authorization": {
+       "digest": "e874fb8d2f587dfc77178067d8c2441ca959ee0ba8f6af19468935d4e66f94e2",
+       "allowed": {
+        "target_6918fb0fc79d": [
+         "form: update, read"
+        ]
+       },
+       "excluded_operations": [],
+       "excluded_targets": [],
+       "excluded_conditions": [],
+       "discovery": [],
+       "partial": false
+      },
+      "candidates": [],
+      "notes": [
+       "Understood from your description: ecommerce (declared). Observe first: catalog, prices and stock; cart and order pricing."
+      ],
+      "next": "Explore in scope; explore_next offers optional suggestions."
+     },
+     "response_bytes": 619
+    },
+    {
+     "tool": "explore_next",
+     "arguments": {
+      "session_id": "SES-10634005766e570be902005453cbe657",
+      "limit": 1,
+      "observations": [
+       {
+        "text": "Preço unitário cai a partir de 10 unidades no carrinho",
+        "target": "Carrinho",
+        "component": "form",
+        "source": "requirement",
+        "attribute": "unit_price"
+       }
+      ]
+     },
+     "is_error": false,
+     "response": {
+      "revision": 3,
+      "replayed": false,
+      "saved": {
+       "observations": 1,
+       "unchanged": 0,
+       "relations": 0,
+       "ids": {},
+       "skipped": []
+      },
+      "candidates": [],
+      "deferred": {},
+      "stop": "No anchored suggestion. Your own in-scope tests remain valid; observations with target, component and operation may anchor suggestions (diminishing_returns).",
+      "context": {
+       "domains": [
+        "ecommerce (declared·moderate: cart, catalog_inventory)",
+        "universal"
+       ],
+       "purpose": "Sell products online - catalog, cart, checkout, payment, fulfillment and returns.",
+       "seen": [
+        "Catalog, prices and stock",
+        "Cart and order pricing",
+        "Records that are created, edited and read back"
+       ],
+       "unknown": [
+        "When is stock reserved - when added to cart, at checkout or at payment?",
+        "Is the same price shown in the listing, the product page, the cart and the API?",
+        "Are discounts applied before or after tax and shipping?"
+       ],
+       "discover": [
+        "If it offers checkout and payment, observe it: One confirmed checkout creates exactly one correct order and charge.",
+        "If it offers orders, cancellations and returns, observe it: Order status, stock and money stay consistent through cancellation and refunds."
+       ]
+      }
+     },
+     "response_bytes": 1103
+    },
+    {
+     "tool": "finish_exploration",
+     "arguments": {
+      "session_id": "SES-10634005766e570be902005453cbe657",
+      "summary": "Capture only; no test executed"
+     },
+     "is_error": false,
+     "response": {
+      "status": "completed_with_gaps",
+      "revision": 4,
+      "investigations": {},
+      "executed": 0,
+      "blocked": 0,
+      "findings": [],
+      "gaps": {
+       "active": [],
+       "blocked": [],
+       "suspected_unverified": [],
+       "offered_not_executed": 0,
+       "areas_untouched": [
+        "No functional opportunities are registered."
+       ],
+       "unresolved_results": []
+      },
+      "evidence": {
+       "associated": 0,
+       "unverified": 0,
+       "missing": 0
+      },
+      "explored": {
+       "observations": 1,
+       "relations": 0,
+       "offered": 0,
+       "offers_investigated": 0,
+       "independent_discoveries": 0,
+       "queries": 1,
+       "queries_empty": 1
+      },
+      "authorization_digest": "e874fb8d2f587dfc77178067d8c2441ca959ee0ba8f6af19468935d4e66f94e2",
+      "report": "Totals: 0 active, 0 blocked, 0 suspected, 1 untouched areas, 0 findings. Evidence counts are label associations; artifacts are never opened. Full report: `bugatlas sessions --store V3_DB report SES-10634005766e570be902005453cbe657 --detail detailed`."
+     },
+     "response_bytes": 824
+    }
+   ],
+   "offered": []
+  },
+  {
+   "id": "C15-en",
+   "expect": "RULE-003",
+   "lang": "en",
+   "calls": [
+    {
+     "tool": "start_exploration",
+     "arguments": {
+      "objective": "Check quantity tier prices",
+      "environment": "Synthetic local lab",
+      "plan": [
+       {
+        "target": "Cart",
+        "component": "form",
+        "operations": [
+         "update",
+         "read"
+        ]
+       }
+      ],
+      "domains": [
+       "ecommerce"
+      ]
+     },
+     "is_error": false,
+     "response": {
+      "session_id": "SES-cd2d13e394ee7722128b507ab00eeab5",
+      "revision": 2,
+      "status": "active",
+      "replayed": false,
+      "targets": {
+       "Cart": "target_1c42ddc0285b"
+      },
+      "authorization": {
+       "digest": "c1de28c0883cd5e73a2d6a577232a8807528605ad1f8ac6f8406534044fa1fd8",
+       "allowed": {
+        "target_1c42ddc0285b": [
+         "form: update, read"
+        ]
+       },
+       "excluded_operations": [],
+       "excluded_targets": [],
+       "excluded_conditions": [],
+       "discovery": [],
+       "partial": false
+      },
+      "candidates": [],
+      "notes": [
+       "Understood from your description: ecommerce (declared). Observe first: catalog, prices and stock; cart and order pricing."
+      ],
+      "next": "Explore in scope; explore_next offers optional suggestions."
+     },
+     "response_bytes": 615
+    },
+    {
+     "tool": "explore_next",
+     "arguments": {
+      "session_id": "SES-cd2d13e394ee7722128b507ab00eeab5",
+      "limit": 1,
+      "observations": [
+       {
+        "text": "Unit price drops from 10 units in the cart",
+        "target": "Cart",
+        "component": "form",
+        "source": "requirement",
+        "attribute": "unit_price"
+       }
+      ]
+     },
+     "is_error": false,
+     "response": {
+      "revision": 3,
+      "replayed": false,
+      "saved": {
+       "observations": 1,
+       "unchanged": 0,
+       "relations": 0,
+       "ids": {},
+       "skipped": []
+      },
+      "candidates": [],
+      "deferred": {},
+      "stop": "No anchored suggestion. Your own in-scope tests remain valid; observations with target, component and operation may anchor suggestions (diminishing_returns).",
+      "context": {
+       "domains": [
+        "ecommerce (declared·moderate: cart, cart_pricing)",
+        "universal"
+       ],
+       "purpose": "Sell products online - catalog, cart, checkout, payment, fulfillment and returns.",
+       "seen": [
+        "Catalog, prices and stock",
+        "Cart and order pricing",
+        "Records that are created, edited and read back"
+       ],
+       "unknown": [
+        "When is stock reserved - when added to cart, at checkout or at payment?",
+        "Is the same price shown in the listing, the product page, the cart and the API?",
+        "Are discounts applied before or after tax and shipping?"
+       ],
+       "discover": [
+        "If it offers checkout and payment, observe it: One confirmed checkout creates exactly one correct order and charge.",
+        "If it offers orders, cancellations and returns, observe it: Order status, stock and money stay consistent through cancellation and refunds."
+       ]
+      }
+     },
+     "response_bytes": 1098
+    },
+    {
+     "tool": "finish_exploration",
+     "arguments": {
+      "session_id": "SES-cd2d13e394ee7722128b507ab00eeab5",
+      "summary": "Capture only; no test executed"
+     },
+     "is_error": false,
+     "response": {
+      "status": "completed_with_gaps",
+      "revision": 4,
+      "investigations": {},
+      "executed": 0,
+      "blocked": 0,
+      "findings": [],
+      "gaps": {
+       "active": [],
+       "blocked": [],
+       "suspected_unverified": [],
+       "offered_not_executed": 0,
+       "areas_untouched": [
+        "No functional opportunities are registered."
+       ],
+       "unresolved_results": []
+      },
+      "evidence": {
+       "associated": 0,
+       "unverified": 0,
+       "missing": 0
+      },
+      "explored": {
+       "observations": 1,
+       "relations": 0,
+       "offered": 0,
+       "offers_investigated": 0,
+       "independent_discoveries": 0,
+       "queries": 1,
+       "queries_empty": 1
+      },
+      "authorization_digest": "c1de28c0883cd5e73a2d6a577232a8807528605ad1f8ac6f8406534044fa1fd8",
+      "report": "Totals: 0 active, 0 blocked, 0 suspected, 1 untouched areas, 0 findings. Evidence counts are label associations; artifacts are never opened. Full report: `bugatlas sessions --store V3_DB report SES-cd2d13e394ee7722128b507ab00eeab5 --detail detailed`."
+     },
+     "response_bytes": 824
+    }
+   ],
+   "offered": []
+  },
+  {
+   "id": "C16",
+   "expect": "DATA-021",
+   "lang": "pt",
+   "calls": [
+    {
+     "tool": "start_exploration",
+     "arguments": {
+      "objective": "Verificar traduções de categorias",
+      "environment": "Synthetic local lab",
+      "plan": [
+       {
+        "target": "Categorias",
+        "component": "form",
+        "operations": [
+         "update",
+         "read"
+        ],
+        "conditions": [
+         "locale_variation"
+        ]
+       }
+      ]
+     },
+     "is_error": false,
+     "response": {
+      "session_id": "SES-ccf6cf41a686e5fb77bcb9c3c218b98c",
+      "revision": 2,
+      "status": "active",
+      "replayed": false,
+      "targets": {
+       "Categorias": "target_31ebc6798be8"
+      },
+      "authorization": {
+       "digest": "7f9f716183d59072971e3dd80734ccc1cc4c6f4a42d28699270b37f744603475",
+       "allowed": {
+        "target_31ebc6798be8": [
+         "form: update, read"
+        ]
+       },
+       "excluded_operations": [],
+       "excluded_targets": [],
+       "excluded_conditions": [],
+       "discovery": [],
+       "partial": true,
+       "read": "Summary only: what is not listed is neither permitted nor denied. explore_next with scope_offset=0 pages the exact grants, restrictions and conditions."
+      },
+      "candidates": [],
+      "notes": [],
+      "next": "Explore in scope; explore_next offers optional suggestions."
+     },
+     "response_bytes": 658
+    },
+    {
+     "tool": "explore_next",
+     "arguments": {
+      "session_id": "SES-ccf6cf41a686e5fb77bcb9c3c218b98c",
+      "limit": 1,
+      "observations": [
+       {
+        "text": "Categoria tem versões em português e inglês que compartilham as mesmas tags",
+        "target": "Categorias",
+        "component": "form",
+        "operation": "read",
+        "entity": "cat-1"
+       }
+      ]
+     },
+     "is_error": false,
+     "response": {
+      "revision": 3,
+      "replayed": false,
+      "saved": {
+       "observations": 1,
+       "unchanged": 0,
+       "relations": 0,
+       "ids": {
+        "0": "OBS-60365dda994e7bc7f42dae24"
+       },
+       "skipped": []
+      },
+      "candidates": [
+       {
+        "id": "HYP-12866292bf9f6aeeb7484835",
+        "title": "Check whether language save clears a shared relation. (observed: \"Categoria tem versões em português e…",
+        "area": "form/read",
+        "ready": true,
+        "effort": "medium",
+        "oracle": "catalog_pattern",
+        "check": "A shared relation remains after a save in another language that did not edit that relation. Baseline observed: \"Categoria tem versões em português e inglês que…"
+       }
+      ],
+      "deferred": {},
+      "context": {
+       "domains": [
+        "universal"
+       ],
+       "seen": [
+        "Records that are created, edited and read back"
+       ],
+       "unknown": [
+        "Which other screens, exports or API responses show the same record?",
+        "Can two users or two tabs edit the same record?"
+       ]
+      }
+     },
+     "response_bytes": 808
+    },
+    {
+     "tool": "explore_next",
+     "arguments": {
+      "session_id": "SES-ccf6cf41a686e5fb77bcb9c3c218b98c",
+      "detail": "HYP-12866292bf9f6aeeb7484835"
+     },
+     "is_error": false,
+     "response": {
+      "revision": 3,
+      "replayed": false,
+      "candidates": [],
+      "detail": {
+       "id": "HYP-12866292bf9f6aeeb7484835",
+       "title": "Check whether language save clears a shared relation. (observed: \"Categoria tem versões em português e in…\")",
+       "area": "form/read",
+       "procedure": [
+        "Start from the observed context: \"Categoria tem versões em português e inglês que compartilha…\".",
+        "Use the cited reading only. Check applicability and exceptions against the documented product behavior.",
+        "Compare the cited reading with the documented expectation: Saving one language leaves shared relations unchanged.",
+        "Compare the recorded evidence with the expected behavior, including scope and timing. If a precondition is missing, record the gap before any further action."
+       ],
+       "prerequisites": [
+        "A record has more than one language, and at least one relation is shared across languages.",
+        "Stop if this exception applies: The relation is documented as local to each language."
+       ],
+       "variations": [],
+       "oracle": "A shared relation remains after a save in another language that did not edit that relation. Baseline observed: \"Categoria tem versões em português e inglês que compartilha…\"; the expected value is unknown unless a requirement is cited.",
+       "oracle_basis": "catalog_pattern",
+       "expected_evidence": [
+        "Source-language relation",
+        "Second-language save",
+        "Source-language relation after the save"
+       ],
+       "authorization_constraints": [
+        "Authorized test environment: Synthetic local lab.",
+        "Fixed user charter: BugAtlas routine-3 structured planning scope.",
+        "Authorized target scope: target_31ebc6798be8: operations=update,read; components=form.",
+        "The fixed session charter and exclusions govern every action; this plan cannot expand them."
+       ],
+       "uncertainty": "Confirm whether the relation is shared or local before judging the result.",
+       "cites": [
+        "OBS-60365dda994e7bc7f42dae24"
+       ]
+      },
+      "deferred": {}
+     },
+     "response_bytes": 1835
+    },
+    {
+     "tool": "explore_next",
+     "arguments": {
+      "session_id": "SES-ccf6cf41a686e5fb77bcb9c3c218b98c",
+      "limit": 0,
+      "observations": [
+       {
+        "target": "Categorias",
+        "component": "form",
+        "operation": "read",
+        "entity": "cat-1",
+        "text": "Ran the offered check on a synthetic record",
+        "evidence": [
+         "synthetic.png"
+        ]
+       }
+      ]
+     },
+     "is_error": false,
+     "response": {
+      "revision": 4,
+      "replayed": false,
+      "saved": {
+       "observations": 1,
+       "unchanged": 0,
+       "relations": 0,
+       "ids": {
+        "0": "OBS-d338a1b8b38238c76124ba9b"
+       },
+       "skipped": []
+      },
+      "candidates": [],
+      "deferred": {}
+     },
+     "response_bytes": 172
+    },
+    {
+     "tool": "record_outcomes",
+     "arguments": {
+      "session_id": "SES-ccf6cf41a686e5fb77bcb9c3c218b98c",
+      "outcomes": [
+       {
+        "candidate": "HYP-12866292bf9f6aeeb7484835",
+        "outcome": "passed",
+        "summary": "Synthetic capture run",
+        "evidence": [
+         {
+          "ref": "synthetic.png",
+          "shows": "Synthetic result"
+         }
+        ]
+       }
+      ]
+     },
+     "is_error": false,
+     "response": {
+      "revision": 7,
+      "replayed": false,
+      "recorded": [
+       {
+        "candidate": "HYP-12866292bf9f6aeeb7484835",
+        "investigation": "INV-e814c54ec8804e3abf38d45122169fe7",
+        "attempt": 1,
+        "outcome": "passed",
+        "evidence": "associated"
+       }
+      ],
+      "over_budget": false,
+      "note": "Label only; BugAtlas did not open or inspect artifacts."
+     },
+     "response_bytes": 284
+    },
+    {
+     "tool": "finish_exploration",
+     "arguments": {
+      "session_id": "SES-ccf6cf41a686e5fb77bcb9c3c218b98c",
+      "summary": "Capture only; no test executed"
+     },
+     "is_error": false,
+     "response": {
+      "status": "completed",
+      "revision": 8,
+      "investigations": {
+       "passed": 1
+      },
+      "executed": 1,
+      "blocked": 0,
+      "findings": [],
+      "gaps": {
+       "active": [],
+       "blocked": [],
+       "suspected_unverified": [],
+       "offered_not_executed": 0,
+       "areas_untouched": [],
+       "unresolved_results": []
+      },
+      "evidence": {
+       "associated": 1,
+       "unverified": 0,
+       "missing": 0
+      },
+      "explored": {
+       "observations": 2,
+       "relations": 0,
+       "offered": 1,
+       "offers_investigated": 1,
+       "independent_discoveries": 0,
+       "queries": 1,
+       "save_only": 1
+      },
+      "authorization_digest": "7f9f716183d59072971e3dd80734ccc1cc4c6f4a42d28699270b37f744603475",
+      "report": "Totals: 0 active, 0 blocked, 0 suspected, 0 untouched areas, 0 findings. Evidence counts are label associations; artifacts are never opened. Full report: `bugatlas sessions --store V3_DB report SES-ccf6cf41a686e5fb77bcb9c3c218b98c --detail detailed`."
+     },
+     "response_bytes": 775
+    }
+   ],
+   "offered": [
+    null
+   ]
+  },
+  {
+   "id": "C16-en",
+   "expect": "DATA-021",
+   "lang": "en",
+   "calls": [
+    {
+     "tool": "start_exploration",
+     "arguments": {
+      "objective": "Check category translations",
+      "environment": "Synthetic local lab",
+      "plan": [
+       {
+        "target": "Categories",
+        "component": "form",
+        "operations": [
+         "update",
+         "read"
+        ],
+        "conditions": [
+         "locale_variation"
+        ]
+       }
+      ]
+     },
+     "is_error": false,
+     "response": {
+      "session_id": "SES-7fc458546c55a96000b47d998f1c8ec1",
+      "revision": 2,
+      "status": "active",
+      "replayed": false,
+      "targets": {
+       "Categories": "target_a6216ea03e57"
+      },
+      "authorization": {
+       "digest": "acd05ea7960e647c0acc1408f91eb432f0bc2b33d1209a873797e5312befbcc3",
+       "allowed": {
+        "target_a6216ea03e57": [
+         "form: update, read"
+        ]
+       },
+       "excluded_operations": [],
+       "excluded_targets": [],
+       "excluded_conditions": [],
+       "discovery": [],
+       "partial": true,
+       "read": "Summary only: what is not listed is neither permitted nor denied. explore_next with scope_offset=0 pages the exact grants, restrictions and conditions."
+      },
+      "candidates": [],
+      "notes": [],
+      "next": "Explore in scope; explore_next offers optional suggestions."
+     },
+     "response_bytes": 658
+    },
+    {
+     "tool": "explore_next",
+     "arguments": {
+      "session_id": "SES-7fc458546c55a96000b47d998f1c8ec1",
+      "limit": 1,
+      "observations": [
+       {
+        "text": "Category has Portuguese and English versions that share the same tags",
+        "target": "Categories",
+        "component": "form",
+        "operation": "read",
+        "entity": "cat-1"
+       }
+      ]
+     },
+     "is_error": false,
+     "response": {
+      "revision": 3,
+      "replayed": false,
+      "saved": {
+       "observations": 1,
+       "unchanged": 0,
+       "relations": 0,
+       "ids": {
+        "0": "OBS-7a3a7d71492cfeecf4a1d018"
+       },
+       "skipped": []
+      },
+      "candidates": [
+       {
+        "id": "HYP-d56d7fb86acb314452924e7b",
+        "title": "Check whether language save clears a shared relation. (observed: \"Category has Portuguese and English…",
+        "area": "form/read",
+        "ready": true,
+        "effort": "medium",
+        "oracle": "catalog_pattern",
+        "check": "A shared relation remains after a save in another language that did not edit that relation. Baseline observed: \"Category has Portuguese and English versions that…"
+       }
+      ],
+      "deferred": {},
+      "context": {
+       "domains": [
+        "universal"
+       ],
+       "seen": [
+        "Records that are created, edited and read back",
+        "Migration, import and upgrade compatibility"
+       ],
+       "unknown": [
+        "Which other screens, exports or API responses show the same record?",
+        "Can two users or two tabs edit the same record?",
+        "Which references and attributes must survive the migration?"
+       ]
+      }
+     },
+     "response_bytes": 912
+    },
+    {
+     "tool": "explore_next",
+     "arguments": {
+      "session_id": "SES-7fc458546c55a96000b47d998f1c8ec1",
+      "detail": "HYP-d56d7fb86acb314452924e7b"
+     },
+     "is_error": false,
+     "response": {
+      "revision": 3,
+      "replayed": false,
+      "candidates": [],
+      "detail": {
+       "id": "HYP-d56d7fb86acb314452924e7b",
+       "title": "Check whether language save clears a shared relation. (observed: \"Category has Portuguese and English ver…\")",
+       "area": "form/read",
+       "procedure": [
+        "Start from the observed context: \"Category has Portuguese and English versions that share the…\".",
+        "Use the cited reading only. Check applicability and exceptions against the documented product behavior.",
+        "Compare the cited reading with the documented expectation: Saving one language leaves shared relations unchanged.",
+        "Compare the recorded evidence with the expected behavior, including scope and timing. If a precondition is missing, record the gap before any further action."
+       ],
+       "prerequisites": [
+        "A record has more than one language, and at least one relation is shared across languages.",
+        "Stop if this exception applies: The relation is documented as local to each language."
+       ],
+       "variations": [],
+       "oracle": "A shared relation remains after a save in another language that did not edit that relation. Baseline observed: \"Category has Portuguese and English versions that share the…\"; the expected value is unknown unless a requirement is cited.",
+       "oracle_basis": "catalog_pattern",
+       "expected_evidence": [
+        "Source-language relation",
+        "Second-language save",
+        "Source-language relation after the save"
+       ],
+       "authorization_constraints": [
+        "Authorized test environment: Synthetic local lab.",
+        "Fixed user charter: BugAtlas routine-3 structured planning scope.",
+        "Authorized target scope: target_a6216ea03e57: operations=update,read; components=form.",
+        "The fixed session charter and exclusions govern every action; this plan cannot expand them."
+       ],
+       "uncertainty": "Confirm whether the relation is shared or local before judging the result.",
+       "cites": [
+        "OBS-7a3a7d71492cfeecf4a1d018"
+       ]
+      },
+      "deferred": {}
+     },
+     "response_bytes": 1827
+    },
+    {
+     "tool": "explore_next",
+     "arguments": {
+      "session_id": "SES-7fc458546c55a96000b47d998f1c8ec1",
+      "limit": 0,
+      "observations": [
+       {
+        "target": "Categories",
+        "component": "form",
+        "operation": "read",
+        "entity": "cat-1",
+        "text": "Ran the offered check on a synthetic record",
+        "evidence": [
+         "synthetic.png"
+        ]
+       }
+      ]
+     },
+     "is_error": false,
+     "response": {
+      "revision": 4,
+      "replayed": false,
+      "saved": {
+       "observations": 1,
+       "unchanged": 0,
+       "relations": 0,
+       "ids": {
+        "0": "OBS-efab318d82be152c2d39dfe4"
+       },
+       "skipped": []
+      },
+      "candidates": [],
+      "deferred": {}
+     },
+     "response_bytes": 172
+    },
+    {
+     "tool": "record_outcomes",
+     "arguments": {
+      "session_id": "SES-7fc458546c55a96000b47d998f1c8ec1",
+      "outcomes": [
+       {
+        "candidate": "HYP-d56d7fb86acb314452924e7b",
+        "outcome": "passed",
+        "summary": "Synthetic capture run",
+        "evidence": [
+         {
+          "ref": "synthetic.png",
+          "shows": "Synthetic result"
+         }
+        ]
+       }
+      ]
+     },
+     "is_error": false,
+     "response": {
+      "revision": 7,
+      "replayed": false,
+      "recorded": [
+       {
+        "candidate": "HYP-d56d7fb86acb314452924e7b",
+        "investigation": "INV-f87d1d57cfab43b3a585b2b98d5c330a",
+        "attempt": 1,
+        "outcome": "passed",
+        "evidence": "associated"
+       }
+      ],
+      "over_budget": false,
+      "note": "Label only; BugAtlas did not open or inspect artifacts."
+     },
+     "response_bytes": 284
+    },
+    {
+     "tool": "finish_exploration",
+     "arguments": {
+      "session_id": "SES-7fc458546c55a96000b47d998f1c8ec1",
+      "summary": "Capture only; no test executed"
+     },
+     "is_error": false,
+     "response": {
+      "status": "completed",
+      "revision": 8,
+      "investigations": {
+       "passed": 1
+      },
+      "executed": 1,
+      "blocked": 0,
+      "findings": [],
+      "gaps": {
+       "active": [],
+       "blocked": [],
+       "suspected_unverified": [],
+       "offered_not_executed": 0,
+       "areas_untouched": [],
+       "unresolved_results": []
+      },
+      "evidence": {
+       "associated": 1,
+       "unverified": 0,
+       "missing": 0
+      },
+      "explored": {
+       "observations": 2,
+       "relations": 0,
+       "offered": 1,
+       "offers_investigated": 1,
+       "independent_discoveries": 0,
+       "queries": 1,
+       "save_only": 1
+      },
+      "authorization_digest": "acd05ea7960e647c0acc1408f91eb432f0bc2b33d1209a873797e5312befbcc3",
+      "report": "Totals: 0 active, 0 blocked, 0 suspected, 0 untouched areas, 0 findings. Evidence counts are label associations; artifacts are never opened. Full report: `bugatlas sessions --store V3_DB report SES-7fc458546c55a96000b47d998f1c8ec1 --detail detailed`."
+     },
+     "response_bytes": 775
+    }
+   ],
+   "offered": [
+    null
+   ]
+  }
+ ],
+ "tools": [
+  "explore_next",
+  "finish_exploration",
+  "get_catalog_info",
+  "record_outcomes",
+  "start_exploration",
+  "survey_areas"
+ ],
+ "setup": [
+  {
+   "tool": "get_catalog_info",
+   "arguments": {},
+   "is_error": false,
+   "response": {
+    "version": "0.1.0.dev0",
+    "tool_profile": "routine-3",
+    "contract": "routine-3",
+    "fingerprint": "bbe1ca4f29d0a0aa8036954e2774ad4c3b4bf70ebbc40dd37582c7aea466e1fe",
+    "patterns": 130,
+    "heuristics": 26,
+    "source_revision": "unavailable",
+    "provenance": "editable",
+    "capabilities": [
+     "area_survey"
+    ]
+   },
+   "response_bytes": 273
+  },
+  {
+   "tool": "survey_areas",
+   "arguments": {
+    "objective": "Choose where to explore first in a synthetic shop admin",
+    "areas": [
+     {
+      "id": "orders",
+      "name": "Order cancellation and refunds",
+      "facts": [
+       "Orders can be cancelled after payment"
+      ]
+     },
+     {
+      "id": "settings",
+      "name": "Notification settings",
+      "facts": [
+       "Settings page has Save and Cancel"
+      ]
+     }
+    ]
+   },
+   "is_error": false,
+   "response": {
+    "options": [
+     {
+      "area": "orders",
+      "name": "Order cancellation and refunds",
+      "flow": "Basic record checks in Order cancellation and refunds",
+      "state": "gap",
+      "why": "Not covered yet",
+      "consequence": "A failed save or read-back would undermine later flows.",
+      "basis": [
+       "seen: Orders can be cancelled after payment"
+      ],
+      "hypothesis": "Order cancellation and refunds: saved values read back unchanged.",
+      "expected": "Unknown: no stated rule. Ask or find it before judging.",
+      "first_look": "Read back a saved record only where it gates another flow.",
+      "would_change": "Worth it only if it gates another flow or reproduces a failure.",
+      "needs": "No authorized operation is known for this area.",
+      "in_plan": null,
+      "prior": false,
+      "signals": "S=0.40 G=1.00 R=0.30 O=0.30 E=0.00 N=1.00; effort=medium; value=51.3"
+     }
+    ],
+    "deferred": [
+     {
+      "area": "settings",
+      "why": "Not authorized: No authorized operation is known for this area.",
+      "revisit": "With the operator's explicit authorization."
+     }
+    ],
+    "question": "For Order cancellation and refunds: which states, calculated values or other views of the same data exist, and is there a documented rule?",
+    "notes": [],
+    "grants": "Advisory ranking: any authorized area, deferred ones included, may be chosen. Nothing was saved and no permission was granted; start_exploration's plan is the only authorization."
+   },
+   "response_bytes": 1287
+  }
+ ]
+}

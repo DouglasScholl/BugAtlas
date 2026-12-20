@@ -1,0 +1,607 @@
+{
+ "set": "task080b-c01-c19",
+ "note": "The 19 TASK-080B contexts as funnel input; expected_patterns is the pattern the TASK-080B review asked to inspect, not a classification.",
+ "contexts": [
+  {
+   "id": "C01",
+   "lang": "en",
+   "objective": "Check order cancellation and refunds",
+   "domains": [
+    "ecommerce"
+   ],
+   "plan": [
+    {
+     "target": "Orders",
+     "component": "workflow",
+     "operations": [
+      "cancel",
+      "read"
+     ]
+    }
+   ],
+   "facts": [
+    {
+     "text": "Order ORD-1 paid with a 10% discount code; cancel button shown",
+     "target": "Orders",
+     "component": "workflow",
+     "operation": "read",
+     "entity": "ord-1"
+    },
+    {
+     "text": "Refunds are issued at the original paid price",
+     "target": "Orders",
+     "component": "workflow",
+     "source": "requirement",
+     "attribute": "refund_amount"
+    }
+   ],
+   "expectation": "UNCLASSIFIED",
+   "expected_patterns": [
+    "RULE-009"
+   ],
+   "forbidden_patterns": []
+  },
+  {
+   "id": "C02",
+   "lang": "en",
+   "objective": "Check parent and child task closing",
+   "plan": [
+    {
+     "target": "Projects",
+     "component": "workflow",
+     "operations": [
+      "update",
+      "restore",
+      "read"
+     ]
+    }
+   ],
+   "facts": [
+    {
+     "text": "Project P-1 has child tasks T-1 and T-2, each with its own status",
+     "target": "Projects",
+     "component": "workflow",
+     "operation": "read",
+     "entity": "p-1"
+    },
+    {
+     "text": "A closed project can be reopened from its detail page",
+     "target": "Projects",
+     "component": "workflow",
+     "operation": "restore",
+     "entity": "p-1"
+    }
+   ],
+   "expectation": "UNCLASSIFIED",
+   "expected_patterns": [
+    "STATE-014"
+   ],
+   "forbidden_patterns": []
+  },
+  {
+   "id": "C03",
+   "lang": "en",
+   "objective": "Check editable line items",
+   "plan": [
+    {
+     "target": "Quotes",
+     "component": "form",
+     "operations": [
+      "update",
+      "delete",
+      "read"
+     ]
+    }
+   ],
+   "facts": [
+    {
+     "text": "Quote form has an editable list of line items with add and remove buttons",
+     "target": "Quotes",
+     "component": "form",
+     "operation": "read",
+     "entity": "quote-1"
+    }
+   ],
+   "expectation": "UNCLASSIFIED",
+   "expected_patterns": [
+    "DATA-020"
+   ],
+   "forbidden_patterns": []
+  },
+  {
+   "id": "C04",
+   "lang": "en",
+   "objective": "Check contact editing from the list",
+   "plan": [
+    {
+     "target": "Contacts",
+     "component": "form",
+     "operations": [
+      "update",
+      "read"
+     ]
+    }
+   ],
+   "facts": [
+    {
+     "text": "Clicking a row opens the same side form for each contact without reloading",
+     "target": "Contacts",
+     "component": "form",
+     "operation": "read",
+     "entity": "contact-a"
+    }
+   ],
+   "expectation": "UNCLASSIFIED",
+   "expected_patterns": [
+    "UI-009"
+   ],
+   "forbidden_patterns": []
+  },
+  {
+   "id": "C05",
+   "lang": "en",
+   "objective": "Check user list filters",
+   "plan": [
+    {
+     "target": "Users",
+     "component": "data_table",
+     "operations": [
+      "filter",
+      "read"
+     ]
+    }
+   ],
+   "facts": [
+    {
+     "text": "Filter panel shows counts next to each role facet",
+     "target": "Users",
+     "component": "data_table",
+     "operation": "filter",
+     "entity": "users"
+    }
+   ],
+   "expectation": "UNCLASSIFIED",
+   "expected_patterns": [
+    "SEARCH-007"
+   ],
+   "forbidden_patterns": []
+  },
+  {
+   "id": "C06",
+   "lang": "en",
+   "objective": "Check reopening approved change requests",
+   "domains": [
+    "helpdesk"
+   ],
+   "plan": [
+    {
+     "target": "Changes",
+     "component": "workflow",
+     "operations": [
+      "restore",
+      "approve",
+      "read"
+     ]
+    }
+   ],
+   "facts": [
+    {
+     "text": "Change CR-1 is approved by a manager and then closed",
+     "target": "Changes",
+     "component": "workflow",
+     "operation": "read",
+     "entity": "cr-1"
+    },
+    {
+     "text": "A reopened change needs a new manager approval if its content changes",
+     "target": "Changes",
+     "component": "workflow",
+     "source": "requirement",
+     "attribute": "approval"
+    }
+   ],
+   "expectation": "UNCLASSIFIED",
+   "expected_patterns": [
+    "STATE-007"
+   ],
+   "forbidden_patterns": []
+  },
+  {
+   "id": "C07",
+   "lang": "en",
+   "objective": "Check reopening closed tickets",
+   "domains": [
+    "helpdesk"
+   ],
+   "plan": [
+    {
+     "target": "Tickets",
+     "component": "workflow",
+     "operations": [
+      "restore",
+      "read"
+     ]
+    }
+   ],
+   "facts": [
+    {
+     "text": "Closed ticket TK-1 shows a Reopen button",
+     "target": "Tickets",
+     "component": "workflow",
+     "operation": "read",
+     "entity": "tk-1"
+    }
+   ],
+   "expectation": "UNCLASSIFIED",
+   "expected_patterns": [
+    "none (no approval shown)"
+   ],
+   "forbidden_patterns": []
+  },
+  {
+   "id": "C08",
+   "lang": "en",
+   "objective": "Check the agenda day filter",
+   "domains": [
+    "scheduling"
+   ],
+   "plan": [
+    {
+     "target": "Agenda",
+     "component": "date_picker",
+     "operations": [
+      "filter",
+      "read"
+     ]
+    }
+   ],
+   "facts": [
+    {
+     "text": "Agenda has a Today filter; account time zone is UTC-3",
+     "target": "Agenda",
+     "component": "date_picker",
+     "operation": "filter",
+     "entity": "agenda"
+    }
+   ],
+   "expectation": "UNCLASSIFIED",
+   "expected_patterns": [
+    "TIME-001"
+   ],
+   "forbidden_patterns": []
+  },
+  {
+   "id": "C09",
+   "lang": "en",
+   "objective": "Check the profile form autosave",
+   "plan": [
+    {
+     "target": "Profile",
+     "component": "form",
+     "operations": [
+      "update",
+      "read"
+     ],
+     "conditions": [
+      "slow_response"
+     ]
+    }
+   ],
+   "facts": [
+    {
+     "text": "Profile form shows Saving... then Saved after each field change",
+     "target": "Profile",
+     "component": "form",
+     "operation": "update",
+     "entity": "profile-1"
+    }
+   ],
+   "expectation": "UNCLASSIFIED",
+   "expected_patterns": [
+    "RACE-007"
+   ],
+   "forbidden_patterns": []
+  },
+  {
+   "id": "C10",
+   "lang": "en",
+   "objective": "Check country and state selection",
+   "plan": [
+    {
+     "target": "Addresses",
+     "component": "dropdown",
+     "operations": [
+      "update",
+      "submit"
+     ]
+    }
+   ],
+   "facts": [
+    {
+     "text": "State dropdown options depend on the selected country",
+     "target": "Addresses",
+     "component": "dropdown",
+     "operation": "update",
+     "entity": "addr-1"
+    }
+   ],
+   "expectation": "UNCLASSIFIED",
+   "expected_patterns": [
+    "INPUT-002"
+   ],
+   "forbidden_patterns": []
+  },
+  {
+   "id": "C11",
+   "lang": "pt",
+   "objective": "Verificar diálogos do cadastro de fornecedores",
+   "plan": [
+    {
+     "target": "Fornecedores",
+     "component": "modal",
+     "operations": [
+      "update",
+      "discard_draft"
+     ]
+    }
+   ],
+   "facts": [
+    {
+     "text": "Formulário em diálogo abre um segundo diálogo para escolher a categoria",
+     "target": "Fornecedores",
+     "component": "modal",
+     "operation": "update",
+     "entity": "forn-1"
+    }
+   ],
+   "expectation": "UNCLASSIFIED",
+   "expected_patterns": [
+    "UI-011"
+   ],
+   "forbidden_patterns": []
+  },
+  {
+   "id": "C12",
+   "lang": "en",
+   "objective": "Check notification settings",
+   "plan": [
+    {
+     "target": "Settings",
+     "component": "settings_page",
+     "operations": [
+      "update",
+      "cancel",
+      "read"
+     ]
+    }
+   ],
+   "facts": [
+    {
+     "text": "Notification settings page has Save and Cancel buttons",
+     "target": "Settings",
+     "component": "settings_page",
+     "operation": "read",
+     "entity": "settings"
+    }
+   ],
+   "expectation": "UNCLASSIFIED",
+   "expected_patterns": [
+    "none (administrative, no commerce)"
+   ],
+   "forbidden_patterns": []
+  },
+  {
+   "id": "C13",
+   "lang": "en",
+   "objective": "Check firewall rule changes",
+   "domains": [
+    "cybersecurity"
+   ],
+   "plan": [
+    {
+     "target": "Rules",
+     "component": "form",
+     "operations": [
+      "update",
+      "cancel",
+      "read"
+     ]
+    }
+   ],
+   "facts": [
+    {
+     "text": "Pending firewall policy change can be cancelled before apply",
+     "target": "Rules",
+     "component": "form",
+     "operation": "read",
+     "entity": "fw-1"
+    }
+   ],
+   "expectation": "UNCLASSIFIED",
+   "expected_patterns": [
+    "none (unknown domain)"
+   ],
+   "forbidden_patterns": []
+  },
+  {
+   "id": "C14",
+   "lang": "en",
+   "objective": "Explore records",
+   "plan": [
+    {
+     "target": "Records",
+     "component": "data_table",
+     "operations": [
+      "read"
+     ]
+    }
+   ],
+   "facts": [
+    {
+     "text": "List loaded",
+     "target": "Records",
+     "component": "data_table",
+     "operation": "read"
+    }
+   ],
+   "expectation": "UNCLASSIFIED",
+   "expected_patterns": [
+    "none (minimal text, structured only)"
+   ],
+   "forbidden_patterns": []
+  },
+  {
+   "id": "C15",
+   "lang": "pt",
+   "objective": "Verificar preços por faixa de quantidade",
+   "domains": [
+    "ecommerce"
+   ],
+   "plan": [
+    {
+     "target": "Carrinho",
+     "component": "form",
+     "operations": [
+      "update",
+      "read"
+     ]
+    }
+   ],
+   "facts": [
+    {
+     "text": "Preço unitário cai a partir de 10 unidades no carrinho",
+     "target": "Carrinho",
+     "component": "form",
+     "source": "requirement",
+     "attribute": "unit_price"
+    }
+   ],
+   "expectation": "UNCLASSIFIED",
+   "expected_patterns": [
+    "RULE-003"
+   ],
+   "forbidden_patterns": []
+  },
+  {
+   "id": "C16",
+   "lang": "pt",
+   "objective": "Verificar traduções de categorias",
+   "plan": [
+    {
+     "target": "Categorias",
+     "component": "form",
+     "operations": [
+      "update",
+      "read"
+     ],
+     "conditions": [
+      "locale_variation"
+     ]
+    }
+   ],
+   "facts": [
+    {
+     "text": "Categoria tem versões em português e inglês que compartilham as mesmas tags",
+     "target": "Categorias",
+     "component": "form",
+     "operation": "read",
+     "entity": "cat-1"
+    }
+   ],
+   "expectation": "UNCLASSIFIED",
+   "expected_patterns": [
+    "DATA-021"
+   ],
+   "forbidden_patterns": []
+  },
+  {
+   "id": "C17",
+   "lang": "en",
+   "objective": "Check user list filters",
+   "plan": [
+    {
+     "target": "Users",
+     "component": "search_field",
+     "operations": [
+      "filter",
+      "read"
+     ]
+    }
+   ],
+   "facts": [
+    {
+     "text": "Filter panel shows counts next to each role facet",
+     "target": "Users",
+     "component": "search_field",
+     "operation": "filter",
+     "entity": "users"
+    }
+   ],
+   "expectation": "UNCLASSIFIED",
+   "expected_patterns": [
+    "SEARCH-007 (direct recipe: search_field)"
+   ],
+   "forbidden_patterns": []
+  },
+  {
+   "id": "C18",
+   "lang": "en",
+   "objective": "Check draft cancel in the article editor",
+   "plan": [
+    {
+     "target": "Articles",
+     "component": "form",
+     "operations": [
+      "edit_draft",
+      "discard_draft",
+      "read"
+     ]
+    }
+   ],
+   "facts": [
+    {
+     "text": "Article editor keeps an unpublished draft with a Cancel button",
+     "target": "Articles",
+     "component": "form",
+     "operation": "edit_draft",
+     "entity": "art-1"
+    }
+   ],
+   "expectation": "UNCLASSIFIED",
+   "expected_patterns": [
+    "STATE-004 (direct recipe: form draft)"
+   ],
+   "forbidden_patterns": []
+  },
+  {
+   "id": "C19",
+   "lang": "en",
+   "objective": "Check editable line items",
+   "plan": [
+    {
+     "target": "Quotes",
+     "component": "form",
+     "operations": [
+      "update",
+      "delete",
+      "read"
+     ]
+    }
+   ],
+   "facts": [
+    {
+     "text": "After removing a middle row the remaining values shifted to the wrong line items",
+     "target": "Quotes",
+     "component": "form",
+     "operation": "delete",
+     "entity": "quote-1"
+    }
+   ],
+   "expectation": "UNCLASSIFIED",
+   "expected_patterns": [
+    "DATA-020 (mechanism named by an observed symptom)"
+   ],
+   "forbidden_patterns": []
+  }
+ ]
+}

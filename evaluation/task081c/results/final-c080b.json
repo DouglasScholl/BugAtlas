@@ -1,0 +1,2260 @@
+{
+ "contexts": "evaluation/task081b/contexts_c080b.json",
+ "thresholds": {
+  "score": 75.0,
+  "shared": 2,
+  "top": 3,
+  "text": 1000,
+  "limit": 3
+ },
+ "metrics": {
+  "k": 3,
+  "hit@1 (catalog-expected)": "0/0",
+  "hit@3 (catalog-expected)": "0/0",
+  "precision (contexts with a catalog offer)": "7/11 (64%)",
+  "incompatible offers (contexts)": "0/19 (0%)",
+  "correct abstentions": "0/0",
+  "catalog first offer (all)": "8/19 (42%)",
+  "pair parity (same hit@k)": "0/0",
+  "hit@3 by language": {
+   "en": "0/0",
+   "pt": "0/0",
+   "mixed": "0/0"
+  }
+ },
+ "rows": [
+  {
+   "id": "C01",
+   "lang": "en",
+   "pair": null,
+   "expectation": "UNCLASSIFIED",
+   "expected": [
+    "RULE-009"
+   ],
+   "judge": {
+    "first_catalog": true,
+    "hit1": true,
+    "hitk": true,
+    "incompatible": [],
+    "catalog_offered": [
+     "RULE-009"
+    ],
+    "abstained": false,
+    "strong": [
+     "RULE-009"
+    ]
+   },
+   "offers": [
+    {
+     "pattern": "RULE-009",
+     "title": "Check whether reversal uses current rather than original terms. (observed: \"Order ORD-1 paid with a 10%…",
+     "ready": true,
+     "bytes": 409,
+     "cites": [
+      "OBS-2621301caa7e256e8aca6a05",
+      "OBS-cbcd0746f76c2bb40b44be10"
+     ],
+     "procedure": [
+      "Start from the observed context: \"Refunds are issued at the original paid price\"; \"Order ORD-1 paid with a 10% discount code; cancel button sh…\".",
+      "Use the cited reading only. Check applicability and exceptions against the documented product behavior.",
+      "Compare the cited reading with the documented expectation: The net agrees with the reversal policy for the specific components.",
+      "Compare the recorded evidence with the expected behavior, including scope and timing. If a precondition is missing, record the gap before any further action."
+     ]
+    }
+   ],
+   "response_bytes": 1278,
+   "detail_bytes": [
+    2000
+   ],
+   "trace": [
+    {
+     "event": "retrieved",
+     "pattern": "RULE-009",
+     "score": 100.0,
+     "shared": [
+      "disco",
+      "origi",
+      "refun"
+     ]
+    },
+    {
+     "event": "retrieved",
+     "pattern": "STATE-010",
+     "score": 95.5,
+     "shared": []
+    },
+    {
+     "event": "retrieved",
+     "pattern": "DATA-014",
+     "score": 95.4,
+     "shared": []
+    },
+    {
+     "event": "retrieved",
+     "pattern": "RULE-011",
+     "score": 94.0,
+     "shared": []
+    },
+    {
+     "event": "retrieved",
+     "pattern": "ROLE-006",
+     "score": 86.5,
+     "shared": []
+    },
+    {
+     "event": "retrieved",
+     "pattern": "RECOV-012",
+     "score": 86.0,
+     "shared": []
+    },
+    {
+     "event": "retrieved",
+     "pattern": "STATE-015",
+     "score": 83.8,
+     "shared": []
+    },
+    {
+     "event": "retrieved",
+     "pattern": "TIME-009",
+     "score": 80.7,
+     "shared": []
+    },
+    {
+     "event": "retrieved",
+     "pattern": "TIME-010",
+     "score": 80.5,
+     "shared": []
+    },
+    {
+     "event": "retrieved",
+     "pattern": "STATE-014",
+     "score": 80.4,
+     "shared": []
+    },
+    {
+     "event": "retrieved",
+     "pattern": "DATA-016",
+     "score": 78.9,
+     "shared": []
+    },
+    {
+     "event": "strong",
+     "patterns": [
+      "RULE-009"
+     ]
+    },
+    {
+     "event": "anchor",
+     "pattern": "RULE-009",
+     "anchored": true,
+     "support": {
+      "OBS-2621301caa7e256e8aca6a05": [
+       "origi",
+       "refun"
+      ],
+      "OBS-cbcd0746f76c2bb40b44be10": [
+       "disco"
+      ]
+     }
+    },
+    {
+     "event": "dropped",
+     "pattern": "STATE-012",
+     "kind": "direct",
+     "reason": "authorization"
+    },
+    {
+     "event": "candidate",
+     "pattern": "RULE-009",
+     "state": "ready",
+     "score": 76.0
+    }
+   ]
+  },
+  {
+   "id": "C02",
+   "lang": "en",
+   "pair": null,
+   "expectation": "UNCLASSIFIED",
+   "expected": [
+    "STATE-014"
+   ],
+   "judge": {
+    "first_catalog": false,
+    "hit1": false,
+    "hitk": true,
+    "incompatible": [],
+    "catalog_offered": [
+     "STATE-014"
+    ],
+    "abstained": false,
+    "strong": [
+     "STATE-014"
+    ]
+   },
+   "offers": [
+    {
+     "pattern": null,
+     "title": "Linked item in project and board: p-1",
+     "ready": true,
+     "bytes": 304,
+     "cites": [
+      "OBS-95c40471d47e0355bbb4f025"
+     ],
+     "procedure": [
+      "Start from the observed facts: \"Project P-1 has child tasks T-1 and T-2, each with its own…\".",
+      "Record the linked item's identifier, project and status as its own detail page shows them.",
+      "Open the project list and the board that should include it, under the filters each view displays, and look for that identifier.",
+      "Record where it appears, where it does not, and the filter or query each view states.",
+      "Open question: Requirement unknown which views must list items linked from other projects."
+     ]
+    },
+    {
+     "pattern": "STATE-014",
+     "title": "Check whether parent reopen restores independently closed children. (observed: \"A closed project can be…",
+     "ready": false,
+     "bytes": 438,
+     "cites": [
+      "OBS-f8a11a633ae7b6cc586cb105"
+     ],
+     "procedure": [
+      "Start from the observed context: \"A closed project can be reopened from its detail page\".",
+      "Use the cited reading only. Check applicability and exceptions against the documented product behavior.",
+      "Compare the cited reading with the documented expectation: An independently closed child stays closed after the parent is reopened, unless the product declares otherwise.",
+      "Compare the recorded evidence with the expected behavior, including scope and timing. If a precondition is missing, record the gap before any further action."
+     ]
+    },
+    {
+     "pattern": null,
+     "title": "Status vs allowed action: p-1",
+     "ready": false,
+     "bytes": 390,
+     "cites": [
+      "OBS-f8a11a633ae7b6cc586cb105"
+     ],
+     "procedure": [
+      "Start from the observed facts: \"A closed project can be reopened from its detail page\".",
+      "List the statuses and the actions each status offers, as observed.",
+      "For a synthetic item in a terminal status, check whether the same action is still accepted through another authorized path (stale tab, bulk action or API).",
+      "Record the resulting status on every surface.",
+      "Open question: Requirement unknown for the complete transition table."
+     ]
+    }
+   ],
+   "response_bytes": 2088,
+   "detail_bytes": [
+    1930,
+    2120,
+    1927
+   ],
+   "trace": [
+    {
+     "event": "retrieved",
+     "pattern": "DATA-003",
+     "score": 100.0,
+     "shared": [
+      "child"
+     ]
+    },
+    {
+     "event": "retrieved",
+     "pattern": "STATE-014",
+     "score": 100.0,
+     "shared": [
+      "child",
+      "clos",
+      "reope"
+     ]
+    },
+    {
+     "event": "retrieved",
+     "pattern": "STATE-010",
+     "score": 82.5,
+     "shared": [
+      "child"
+     ]
+    },
+    {
+     "event": "retrieved",
+     "pattern": "TIME-009",
+     "score": 82.0,
+     "shared": []
+    },
+    {
+     "event": "retrieved",
+     "pattern": "DATA-014",
+     "score": 78.3,
+     "shared": []
+    },
+    {
+     "event": "retrieved",
+     "pattern": "RECOV-012",
+     "score": 77.9,
+     "shared": []
+    },
+    {
+     "event": "retrieved",
+     "pattern": "STATE-002",
+     "score": 75.6,
+     "shared": []
+    },
+    {
+     "event": "strong",
+     "patterns": [
+      "STATE-014"
+     ]
+    },
+    {
+     "event": "dropped",
+     "pattern": "STATE-012",
+     "kind": "direct",
+     "reason": "authorization"
+    },
+    {
+     "event": "anchor",
+     "pattern": "STATE-014",
+     "anchored": true,
+     "support": {
+      "OBS-95c40471d47e0355bbb4f025": [
+       "child"
+      ],
+      "OBS-f8a11a633ae7b6cc586cb105": [
+       "clos",
+       "reope"
+      ]
+     }
+    },
+    {
+     "event": "candidate",
+     "pattern": "STATE-014",
+     "state": "conditional",
+     "score": 60.0
+    }
+   ]
+  },
+  {
+   "id": "C03",
+   "lang": "en",
+   "pair": null,
+   "expectation": "UNCLASSIFIED",
+   "expected": [
+    "DATA-020"
+   ],
+   "judge": {
+    "first_catalog": true,
+    "hit1": true,
+    "hitk": true,
+    "incompatible": [],
+    "catalog_offered": [
+     "DATA-020"
+    ],
+    "abstained": false,
+    "strong": [
+     "DATA-020"
+    ]
+   },
+   "offers": [
+    {
+     "pattern": "DATA-020",
+     "title": "Check whether removing a middle row shifts remaining values. (observed: \"Quote form has an editable…",
+     "ready": true,
+     "bytes": 405,
+     "cites": [
+      "OBS-9404fbb1f03dc94d74177fe6"
+     ],
+     "procedure": [
+      "Start from the observed context: \"Quote form has an editable list of line items with add and…\".",
+      "Use the cited reading only. Check applicability and exceptions against the documented product behavior.",
+      "Compare the cited reading with the documented expectation: Removing one row leaves the other rows' values attached to those rows.",
+      "Compare the recorded evidence with the expected behavior, including scope and timing. If a precondition is missing, record the gap before any further action."
+     ]
+    }
+   ],
+   "response_bytes": 901,
+   "detail_bytes": [
+    1800
+   ],
+   "trace": [
+    {
+     "event": "retrieved",
+     "pattern": "DATA-011",
+     "score": 100.0,
+     "shared": [
+      "edita"
+     ]
+    },
+    {
+     "event": "retrieved",
+     "pattern": "DATA-020",
+     "score": 100.0,
+     "shared": [
+      "edita",
+      "remov"
+     ]
+    },
+    {
+     "event": "retrieved",
+     "pattern": "RULE-013",
+     "score": 100.0,
+     "shared": []
+    },
+    {
+     "event": "retrieved",
+     "pattern": "RULE-008",
+     "score": 94.7,
+     "shared": []
+    },
+    {
+     "event": "retrieved",
+     "pattern": "ROLE-007",
+     "score": 92.5,
+     "shared": []
+    },
+    {
+     "event": "retrieved",
+     "pattern": "UI-009",
+     "score": 91.5,
+     "shared": []
+    },
+    {
+     "event": "retrieved",
+     "pattern": "RACE-003",
+     "score": 90.4,
+     "shared": []
+    },
+    {
+     "event": "retrieved",
+     "pattern": "RECOV-013",
+     "score": 89.7,
+     "shared": []
+    },
+    {
+     "event": "retrieved",
+     "pattern": "DATA-018",
+     "score": 82.4,
+     "shared": [
+      "remov"
+     ]
+    },
+    {
+     "event": "strong",
+     "patterns": [
+      "DATA-020"
+     ]
+    },
+    {
+     "event": "anchor",
+     "pattern": "DATA-020",
+     "anchored": true,
+     "support": {
+      "OBS-9404fbb1f03dc94d74177fe6": [
+       "edita",
+       "remov"
+      ]
+     }
+    },
+    {
+     "event": "dropped",
+     "pattern": "STATE-004",
+     "kind": "direct",
+     "reason": "authorization"
+    },
+    {
+     "event": "candidate",
+     "pattern": "DATA-020",
+     "state": "ready",
+     "score": 76.0
+    }
+   ]
+  },
+  {
+   "id": "C04",
+   "lang": "en",
+   "pair": null,
+   "expectation": "UNCLASSIFIED",
+   "expected": [
+    "UI-009"
+   ],
+   "judge": {
+    "first_catalog": false,
+    "hit1": false,
+    "hitk": false,
+    "incompatible": [],
+    "catalog_offered": [],
+    "abstained": true,
+    "strong": []
+   },
+   "offers": [],
+   "response_bytes": 653,
+   "detail_bytes": [],
+   "trace": [
+    {
+     "event": "retrieved",
+     "pattern": "DATA-020",
+     "score": 100.0,
+     "shared": []
+    },
+    {
+     "event": "retrieved",
+     "pattern": "RACE-003",
+     "score": 100.0,
+     "shared": []
+    },
+    {
+     "event": "retrieved",
+     "pattern": "RECOV-013",
+     "score": 100.0,
+     "shared": []
+    },
+    {
+     "event": "retrieved",
+     "pattern": "RULE-004",
+     "score": 100.0,
+     "shared": []
+    },
+    {
+     "event": "retrieved",
+     "pattern": "UI-009",
+     "score": 100.0,
+     "shared": []
+    },
+    {
+     "event": "retrieved",
+     "pattern": "RULE-013",
+     "score": 97.5,
+     "shared": []
+    },
+    {
+     "event": "retrieved",
+     "pattern": "DATA-011",
+     "score": 92.3,
+     "shared": []
+    },
+    {
+     "event": "retrieved",
+     "pattern": "ROLE-007",
+     "score": 89.3,
+     "shared": []
+    },
+    {
+     "event": "retrieved",
+     "pattern": "DATA-018",
+     "score": 85.8,
+     "shared": []
+    },
+    {
+     "event": "retrieved",
+     "pattern": "RULE-008",
+     "score": 81.5,
+     "shared": []
+    },
+    {
+     "event": "strong",
+     "patterns": []
+    },
+    {
+     "event": "dropped",
+     "pattern": "STATE-004",
+     "kind": "direct",
+     "reason": "authorization"
+    }
+   ]
+  },
+  {
+   "id": "C05",
+   "lang": "en",
+   "pair": null,
+   "expectation": "UNCLASSIFIED",
+   "expected": [
+    "SEARCH-007"
+   ],
+   "judge": {
+    "first_catalog": false,
+    "hit1": false,
+    "hitk": false,
+    "incompatible": [],
+    "catalog_offered": [
+     "SEARCH-001"
+    ],
+    "abstained": false,
+    "strong": [
+     "SEARCH-007"
+    ]
+   },
+   "offers": [
+    {
+     "pattern": null,
+     "title": "Permission parity: users",
+     "ready": true,
+     "bytes": 246,
+     "cites": [
+      "OBS-9a5f0cfbaecb7df36f4698ed"
+     ],
+     "procedure": [
+      "Start from the observed facts: \"Filter panel shows counts next to each role facet\".",
+      "Using two synthetic accounts with authorized roles, record what each one can see and do in the interface.",
+      "With the lower role, try only actions the session charter authorizes as permission checks, through another channel (direct link to a page it saw from the other account, API read).",
+      "Record what is returned or changed.",
+      "Open question: Requirement unknown for role definitions not shown in the application."
+     ]
+    },
+    {
+     "pattern": "SEARCH-001",
+     "title": "Check whether displayed filters diverge from applied query. (observed: \"Filter panel shows counts next…",
+     "ready": true,
+     "bytes": 410,
+     "cites": [
+      "OBS-9a5f0cfbaecb7df36f4698ed"
+     ],
+     "procedure": [
+      "Start from the observed context: \"Filter panel shows counts next to each role facet\".",
+      "Compare the active criterion with returned rows, then clear it and verify the baseline returns after settling."
+     ]
+    },
+    {
+     "pattern": null,
+     "title": "Summary vs items: users",
+     "ready": false,
+     "bytes": 370,
+     "cites": [
+      "OBS-9a5f0cfbaecb7df36f4698ed"
+     ],
+     "procedure": [
+      "Start from the observed facts: \"Filter panel shows counts next to each role facet\".",
+      "Record a summary value (count or total) together with its visible filters.",
+      "Count or add up the matching items in the corresponding list under the same filters, across all pages.",
+      "Open question: Requirement unknown which population each summary is meant to cover."
+     ]
+    }
+   ],
+   "response_bytes": 1808,
+   "detail_bytes": [
+    1666,
+    1412,
+    1803
+   ],
+   "trace": [
+    {
+     "event": "retrieved",
+     "pattern": "RULE-005",
+     "score": 100.0,
+     "shared": []
+    },
+    {
+     "event": "retrieved",
+     "pattern": "RULE-012",
+     "score": 100.0,
+     "shared": []
+    },
+    {
+     "event": "retrieved",
+     "pattern": "SEARCH-006",
+     "score": 100.0,
+     "shared": [
+      "count"
+     ]
+    },
+    {
+     "event": "retrieved",
+     "pattern": "SEARCH-007",
+     "score": 100.0,
+     "shared": [
+      "count",
+      "facet"
+     ]
+    },
+    {
+     "event": "retrieved",
+     "pattern": "SEARCH-009",
+     "score": 100.0,
+     "shared": [
+      "user"
+     ]
+    },
+    {
+     "event": "retrieved",
+     "pattern": "SEARCH-001",
+     "score": 90.4,
+     "shared": []
+    },
+    {
+     "event": "strong",
+     "patterns": [
+      "SEARCH-007"
+     ]
+    },
+    {
+     "event": "candidate",
+     "pattern": "SEARCH-001",
+     "state": "ready",
+     "score": 85.4
+    }
+   ]
+  },
+  {
+   "id": "C06",
+   "lang": "en",
+   "pair": null,
+   "expectation": "UNCLASSIFIED",
+   "expected": [
+    "STATE-007"
+   ],
+   "judge": {
+    "first_catalog": true,
+    "hit1": false,
+    "hitk": false,
+    "incompatible": [],
+    "catalog_offered": [
+     "STATE-001"
+    ],
+    "abstained": false,
+    "strong": [
+     "STATE-001"
+    ]
+   },
+   "offers": [
+    {
+     "pattern": "STATE-001",
+     "title": "Check whether approval allowed from terminal state. (observed: \"Change CR-1 is approved by a manager…",
+     "ready": true,
+     "bytes": 412,
+     "cites": [
+      "OBS-6ab9ace1da03edf5a2a65633"
+     ],
+     "procedure": [
+      "Start from the observed context: \"Change CR-1 is approved by a manager and then closed\".",
+      "Use the cited reading only. Check applicability and exceptions against the documented product behavior.",
+      "Compare the cited reading with the documented expectation: The transition is refused or follows a documented reopen flow.",
+      "Compare the recorded evidence with the expected behavior, including scope and timing. If a precondition is missing, record the gap before any further action."
+     ]
+    }
+   ],
+   "response_bytes": 1564,
+   "detail_bytes": [
+    1668
+   ],
+   "trace": [
+    {
+     "event": "retrieved",
+     "pattern": "ROLE-004",
+     "score": 100.0,
+     "shared": []
+    },
+    {
+     "event": "retrieved",
+     "pattern": "STATE-005",
+     "score": 100.0,
+     "shared": [
+      "appro"
+     ]
+    },
+    {
+     "event": "retrieved",
+     "pattern": "STATE-012",
+     "score": 100.0,
+     "shared": []
+    },
+    {
+     "event": "retrieved",
+     "pattern": "SYNC-004",
+     "score": 96.7,
+     "shared": [
+      "clos"
+     ]
+    },
+    {
+     "event": "retrieved",
+     "pattern": "RULE-011",
+     "score": 94.7,
+     "shared": []
+    },
+    {
+     "event": "retrieved",
+     "pattern": "DATA-014",
+     "score": 93.1,
+     "shared": []
+    },
+    {
+     "event": "retrieved",
+     "pattern": "TIME-009",
+     "score": 92.2,
+     "shared": []
+    },
+    {
+     "event": "retrieved",
+     "pattern": "STATE-001",
+     "score": 90.8,
+     "shared": [
+      "appro",
+      "clos",
+      "reope"
+     ]
+    },
+    {
+     "event": "retrieved",
+     "pattern": "TIME-010",
+     "score": 86.6,
+     "shared": []
+    },
+    {
+     "event": "retrieved",
+     "pattern": "RECOV-012",
+     "score": 86.5,
+     "shared": []
+    },
+    {
+     "event": "retrieved",
+     "pattern": "DATA-016",
+     "score": 81.2,
+     "shared": []
+    },
+    {
+     "event": "retrieved",
+     "pattern": "ROLE-006",
+     "score": 81.0,
+     "shared": []
+    },
+    {
+     "event": "retrieved",
+     "pattern": "STATE-010",
+     "score": 79.7,
+     "shared": []
+    },
+    {
+     "event": "retrieved",
+     "pattern": "STATE-015",
+     "score": 79.4,
+     "shared": []
+    },
+    {
+     "event": "retrieved",
+     "pattern": "DATA-013",
+     "score": 78.6,
+     "shared": []
+    },
+    {
+     "event": "strong",
+     "patterns": [
+      "STATE-001"
+     ]
+    },
+    {
+     "event": "anchor",
+     "pattern": "STATE-001",
+     "anchored": true,
+     "support": {
+      "OBS-6ab9ace1da03edf5a2a65633": [
+       "appro",
+       "clos"
+      ],
+      "OBS-b6ce9ff2ad01f4cc3a4743b3": [
+       "appro",
+       "reope"
+      ]
+     }
+    },
+    {
+     "event": "dropped",
+     "pattern": "STATE-012",
+     "kind": "direct",
+     "reason": "authorization"
+    },
+    {
+     "event": "candidate",
+     "pattern": "STATE-001",
+     "state": "ready",
+     "score": 73.6
+    }
+   ]
+  },
+  {
+   "id": "C07",
+   "lang": "en",
+   "pair": null,
+   "expectation": "UNCLASSIFIED",
+   "expected": [
+    "none (no approval shown)"
+   ],
+   "judge": {
+    "first_catalog": false,
+    "hit1": false,
+    "hitk": false,
+    "incompatible": [],
+    "catalog_offered": [],
+    "abstained": true,
+    "strong": []
+   },
+   "offers": [],
+   "response_bytes": 1101,
+   "detail_bytes": [],
+   "trace": [
+    {
+     "event": "retrieved",
+     "pattern": "ROLE-004",
+     "score": 100.0,
+     "shared": []
+    },
+    {
+     "event": "retrieved",
+     "pattern": "STATE-012",
+     "score": 100.0,
+     "shared": []
+    },
+    {
+     "event": "retrieved",
+     "pattern": "SYNC-004",
+     "score": 99.8,
+     "shared": [
+      "clos"
+     ]
+    },
+    {
+     "event": "retrieved",
+     "pattern": "RULE-011",
+     "score": 94.7,
+     "shared": []
+    },
+    {
+     "event": "retrieved",
+     "pattern": "STATE-015",
+     "score": 91.5,
+     "shared": []
+    },
+    {
+     "event": "retrieved",
+     "pattern": "DATA-014",
+     "score": 90.9,
+     "shared": []
+    },
+    {
+     "event": "retrieved",
+     "pattern": "STATE-010",
+     "score": 89.9,
+     "shared": []
+    },
+    {
+     "event": "retrieved",
+     "pattern": "ROLE-006",
+     "score": 89.0,
+     "shared": []
+    },
+    {
+     "event": "retrieved",
+     "pattern": "TIME-009",
+     "score": 88.7,
+     "shared": []
+    },
+    {
+     "event": "retrieved",
+     "pattern": "TIME-010",
+     "score": 88.2,
+     "shared": []
+    },
+    {
+     "event": "retrieved",
+     "pattern": "RECOV-012",
+     "score": 88.0,
+     "shared": []
+    },
+    {
+     "event": "retrieved",
+     "pattern": "DATA-016",
+     "score": 79.4,
+     "shared": []
+    },
+    {
+     "event": "retrieved",
+     "pattern": "DATA-013",
+     "score": 75.7,
+     "shared": []
+    },
+    {
+     "event": "strong",
+     "patterns": []
+    },
+    {
+     "event": "dropped",
+     "pattern": "STATE-012",
+     "kind": "direct",
+     "reason": "authorization"
+    }
+   ]
+  },
+  {
+   "id": "C08",
+   "lang": "en",
+   "pair": null,
+   "expectation": "UNCLASSIFIED",
+   "expected": [
+    "TIME-001"
+   ],
+   "judge": {
+    "first_catalog": true,
+    "hit1": true,
+    "hitk": true,
+    "incompatible": [],
+    "catalog_offered": [
+     "TIME-001"
+    ],
+    "abstained": false,
+    "strong": [
+     "TIME-001"
+    ]
+   },
+   "offers": [
+    {
+     "pattern": "TIME-001",
+     "title": "Check whether local day filter uses utc day. (observed: \"Agenda has a Today filter; account time…\")",
+     "ready": true,
+     "bytes": 414,
+     "cites": [
+      "OBS-f03cfcdc39f34b80409fcccb"
+     ],
+     "procedure": [
+      "Start from the observed context: \"Agenda has a Today filter; account time zone is UTC-3\".",
+      "Use the cited reading only. Check applicability and exceptions against the documented product behavior.",
+      "Compare the cited reading with the documented expectation: The query includes the instants belonging to the specified local day.",
+      "Compare the recorded evidence with the expected behavior, including scope and timing. If a precondition is missing, record the gap before any further action."
+     ]
+    },
+    {
+     "pattern": null,
+     "title": "Date boundary: agenda",
+     "ready": true,
+     "bytes": 238,
+     "cites": [
+      "OBS-f03cfcdc39f34b80409fcccb"
+     ],
+     "procedure": [
+      "Start from the observed facts: \"Agenda has a Today filter; account time zone is UTC-3\".",
+      "Record how a deadline or period is displayed and which time zone the user profile uses.",
+      "Use synthetic items whose dates fall just before and after midnight or a period boundary.",
+      "Compare classification (overdue, in period) on every surface.",
+      "Open question: Requirement unknown for the reference time zone."
+     ]
+    }
+   ],
+   "response_bytes": 1526,
+   "detail_bytes": [
+    1697,
+    1662
+   ],
+   "trace": [
+    {
+     "event": "retrieved",
+     "pattern": "TIME-001",
+     "score": 100.0,
+     "shared": [
+      "tim",
+      "today",
+      "zon"
+     ]
+    },
+    {
+     "event": "retrieved",
+     "pattern": "TIME-003",
+     "score": 100.0,
+     "shared": []
+    },
+    {
+     "event": "strong",
+     "patterns": [
+      "TIME-001"
+     ]
+    },
+    {
+     "event": "anchor",
+     "pattern": "TIME-001",
+     "anchored": true,
+     "support": {
+      "OBS-f03cfcdc39f34b80409fcccb": [
+       "tim",
+       "today",
+       "zon"
+      ]
+     }
+    },
+    {
+     "event": "candidate",
+     "pattern": "TIME-001",
+     "state": "ready",
+     "score": 76.0
+    }
+   ]
+  },
+  {
+   "id": "C09",
+   "lang": "en",
+   "pair": null,
+   "expectation": "UNCLASSIFIED",
+   "expected": [
+    "RACE-007"
+   ],
+   "judge": {
+    "first_catalog": false,
+    "hit1": false,
+    "hitk": false,
+    "incompatible": [],
+    "catalog_offered": [],
+    "abstained": true,
+    "strong": []
+   },
+   "offers": [
+    {
+     "pattern": null,
+     "title": "Change propagation: profile-1",
+     "ready": true,
+     "bytes": 281,
+     "cites": [
+      "OBS-c7e0c0687f1ac372d890606b"
+     ],
+     "procedure": [
+      "Start from the observed facts: \"Profile form shows Saving... then Saved after each field ch…\".",
+      "Change one field of a synthetic record through the authorized operation.",
+      "Read the same record through every other authorized surface (list, detail, search, API) after a reload.",
+      "Record the value each surface shows and when it changed.",
+      "Open question: Requirement unknown whether all surfaces read the same source and how fast they refresh."
+     ]
+    },
+    {
+     "pattern": null,
+     "title": "Concurrent edit: profile-1",
+     "ready": true,
+     "bytes": 269,
+     "cites": [
+      "OBS-c7e0c0687f1ac372d890606b"
+     ],
+     "procedure": [
+      "Start from the observed facts: \"Profile form shows Saving... then Saved after each field ch…\".",
+      "Open the same synthetic record in two authorized sessions or tabs.",
+      "Change different fields in each and save both.",
+      "Reload and compare which changes survived and whether a conflict was reported.",
+      "Open question: Requirement unknown whether the product promises conflict detection."
+     ]
+    }
+   ],
+   "response_bytes": 949,
+   "detail_bytes": [
+    1912,
+    1765
+   ],
+   "trace": [
+    {
+     "event": "retrieved",
+     "pattern": "RACE-003",
+     "score": 100.0,
+     "shared": [
+      "sav"
+     ]
+    },
+    {
+     "event": "retrieved",
+     "pattern": "RACE-007",
+     "score": 100.0,
+     "shared": [
+      "sav"
+     ]
+    },
+    {
+     "event": "retrieved",
+     "pattern": "RECOV-009",
+     "score": 100.0,
+     "shared": []
+    },
+    {
+     "event": "retrieved",
+     "pattern": "ROLE-007",
+     "score": 100.0,
+     "shared": [
+      "sav"
+     ]
+    },
+    {
+     "event": "retrieved",
+     "pattern": "RULE-013",
+     "score": 100.0,
+     "shared": []
+    },
+    {
+     "event": "retrieved",
+     "pattern": "STATE-009",
+     "score": 100.0,
+     "shared": [
+      "sav"
+     ]
+    },
+    {
+     "event": "retrieved",
+     "pattern": "DATA-020",
+     "score": 99.6,
+     "shared": [
+      "sav"
+     ]
+    },
+    {
+     "event": "retrieved",
+     "pattern": "INPUT-002",
+     "score": 99.4,
+     "shared": []
+    },
+    {
+     "event": "retrieved",
+     "pattern": "UI-009",
+     "score": 99.3,
+     "shared": []
+    },
+    {
+     "event": "retrieved",
+     "pattern": "STATE-004",
+     "score": 98.9,
+     "shared": [
+      "sav"
+     ]
+    },
+    {
+     "event": "retrieved",
+     "pattern": "DATA-001",
+     "score": 96.8,
+     "shared": []
+    },
+    {
+     "event": "retrieved",
+     "pattern": "STATE-011",
+     "score": 95.7,
+     "shared": [
+      "sav"
+     ]
+    },
+    {
+     "event": "retrieved",
+     "pattern": "DATA-011",
+     "score": 93.9,
+     "shared": [
+      "sav"
+     ]
+    },
+    {
+     "event": "retrieved",
+     "pattern": "STATE-003",
+     "score": 93.1,
+     "shared": []
+    },
+    {
+     "event": "retrieved",
+     "pattern": "DATA-018",
+     "score": 91.3,
+     "shared": []
+    },
+    {
+     "event": "retrieved",
+     "pattern": "UI-011",
+     "score": 90.6,
+     "shared": []
+    },
+    {
+     "event": "retrieved",
+     "pattern": "RULE-008",
+     "score": 89.5,
+     "shared": []
+    },
+    {
+     "event": "retrieved",
+     "pattern": "INPUT-008",
+     "score": 85.5,
+     "shared": []
+    },
+    {
+     "event": "retrieved",
+     "pattern": "INPUT-011",
+     "score": 78.0,
+     "shared": []
+    },
+    {
+     "event": "retrieved",
+     "pattern": "RECOV-010",
+     "score": 76.6,
+     "shared": []
+    },
+    {
+     "event": "strong",
+     "patterns": []
+    }
+   ]
+  },
+  {
+   "id": "C10",
+   "lang": "en",
+   "pair": null,
+   "expectation": "UNCLASSIFIED",
+   "expected": [
+    "INPUT-002"
+   ],
+   "judge": {
+    "first_catalog": true,
+    "hit1": true,
+    "hitk": true,
+    "incompatible": [],
+    "catalog_offered": [
+     "INPUT-002"
+    ],
+    "abstained": false,
+    "strong": [
+     "INPUT-002"
+    ]
+   },
+   "offers": [
+    {
+     "pattern": "INPUT-002",
+     "title": "Check whether stale choice after parent change. (observed: \"State dropdown options depend on the se…\")",
+     "ready": true,
+     "bytes": 413,
+     "cites": [
+      "OBS-59ff1193a6fe751b08900935"
+     ],
+     "procedure": [
+      "Start from the observed context: \"State dropdown options depend on the selected country\".",
+      "Use the cited reading only. Check applicability and exceptions against the documented product behavior.",
+      "Compare the cited reading with the documented expectation: Finalized records use compatible values under the current parent.",
+      "Compare the recorded evidence with the expected behavior, including scope and timing. If a precondition is missing, record the gap before any further action."
+     ]
+    },
+    {
+     "pattern": null,
+     "title": "Change propagation: addr-1",
+     "ready": true,
+     "bytes": 282,
+     "cites": [
+      "OBS-59ff1193a6fe751b08900935"
+     ],
+     "procedure": [
+      "Start from the observed facts: \"State dropdown options depend on the selected country\".",
+      "Change one field of a synthetic record through the authorized operation.",
+      "Read the same record through every other authorized surface (list, detail, search, API) after a reload.",
+      "Record the value each surface shows and when it changed.",
+      "Open question: Requirement unknown whether all surfaces read the same source and how fast they refresh."
+     ]
+    },
+    {
+     "pattern": null,
+     "title": "Concurrent edit: addr-1",
+     "ready": true,
+     "bytes": 270,
+     "cites": [
+      "OBS-59ff1193a6fe751b08900935"
+     ],
+     "procedure": [
+      "Start from the observed facts: \"State dropdown options depend on the selected country\".",
+      "Open the same synthetic record in two authorized sessions or tabs.",
+      "Change different fields in each and save both.",
+      "Reload and compare which changes survived and whether a conflict was reported.",
+      "Open question: Requirement unknown whether the product promises conflict detection."
+     ]
+    }
+   ],
+   "response_bytes": 1475,
+   "detail_bytes": [
+    1656,
+    1910,
+    1763
+   ],
+   "trace": [
+    {
+     "event": "retrieved",
+     "pattern": "INPUT-002",
+     "score": 100.0,
+     "shared": [
+      "depen",
+      "optio",
+      "selec"
+     ]
+    },
+    {
+     "event": "strong",
+     "patterns": [
+      "INPUT-002"
+     ]
+    },
+    {
+     "event": "anchor",
+     "pattern": "INPUT-002",
+     "anchored": true,
+     "support": {
+      "OBS-59ff1193a6fe751b08900935": [
+       "depen",
+       "optio",
+       "selec"
+      ]
+     }
+    },
+    {
+     "event": "candidate",
+     "pattern": "INPUT-002",
+     "state": "ready",
+     "score": 76.0
+    }
+   ]
+  },
+  {
+   "id": "C11",
+   "lang": "pt",
+   "pair": null,
+   "expectation": "UNCLASSIFIED",
+   "expected": [
+    "UI-011"
+   ],
+   "judge": {
+    "first_catalog": true,
+    "hit1": true,
+    "hitk": true,
+    "incompatible": [],
+    "catalog_offered": [
+     "UI-011"
+    ],
+    "abstained": false,
+    "strong": [
+     "UI-011"
+    ]
+   },
+   "offers": [
+    {
+     "pattern": "UI-011",
+     "title": "Check whether nested dialog escape discards the parent draft. (observed: \"Formulário em diálogo abre um…",
+     "ready": true,
+     "bytes": 410,
+     "cites": [
+      "OBS-5aa4298f5d953755fcb20fc7"
+     ],
+     "procedure": [
+      "Start from the observed context: \"Formulário em diálogo abre um segundo diálogo para escolher…\".",
+      "Use the cited reading only. Check applicability and exceptions against the documented product behavior.",
+      "Compare the cited reading with the documented expectation: Dismissing the upper dialog leaves the lower dialog and its draft intact.",
+      "Compare the recorded evidence with the expected behavior, including scope and timing. If a precondition is missing, record the gap before any further action."
+     ]
+    },
+    {
+     "pattern": null,
+     "title": "Alternate entry point consistency: forn-1",
+     "ready": true,
+     "bytes": 315,
+     "cites": [
+      "OBS-5aa4298f5d953755fcb20fc7"
+     ],
+     "procedure": [
+      "Start from the observed facts: \"Formulário em diálogo abre um segundo diálogo para escolher…\".",
+      "Identify the same record type, version, permissions and operation on the direct and indirect paths.",
+      "Compare available fields, limits and required labels. Distinguish a deliberately reduced view from a stale editor.",
+      "Open question: Is the indirect path intended to offer a limited subset of fields?"
+     ]
+    },
+    {
+     "pattern": null,
+     "title": "Change propagation: forn-1",
+     "ready": true,
+     "bytes": 279,
+     "cites": [
+      "OBS-5aa4298f5d953755fcb20fc7"
+     ],
+     "procedure": [
+      "Start from the observed facts: \"Formulário em diálogo abre um segundo diálogo para escolher…\".",
+      "Change one field of a synthetic record through the authorized operation.",
+      "Read the same record through every other authorized surface (list, detail, search, API) after a reload.",
+      "Record the value each surface shows and when it changed.",
+      "Open question: Requirement unknown whether all surfaces read the same source and how fast they refresh."
+     ]
+    }
+   ],
+   "response_bytes": 2132,
+   "detail_bytes": [
+    1816,
+    1815,
+    1923
+   ],
+   "trace": [
+    {
+     "event": "retrieved",
+     "pattern": "STATE-004",
+     "score": 100.0,
+     "shared": []
+    },
+    {
+     "event": "retrieved",
+     "pattern": "UI-011",
+     "score": 100.0,
+     "shared": [
+      "dialo",
+      "secon"
+     ]
+    },
+    {
+     "event": "retrieved",
+     "pattern": "UI-010",
+     "score": 99.8,
+     "shared": []
+    },
+    {
+     "event": "strong",
+     "patterns": [
+      "UI-011"
+     ]
+    },
+    {
+     "event": "anchor",
+     "pattern": "UI-011",
+     "anchored": true,
+     "support": {
+      "OBS-5aa4298f5d953755fcb20fc7": [
+       "dialo",
+       "secon"
+      ]
+     }
+    },
+    {
+     "event": "candidate",
+     "pattern": "UI-011",
+     "state": "ready",
+     "score": 76.0
+    }
+   ]
+  },
+  {
+   "id": "C12",
+   "lang": "en",
+   "pair": null,
+   "expectation": "UNCLASSIFIED",
+   "expected": [
+    "none (administrative, no commerce)"
+   ],
+   "judge": {
+    "first_catalog": false,
+    "hit1": false,
+    "hitk": false,
+    "incompatible": [],
+    "catalog_offered": [],
+    "abstained": true,
+    "strong": []
+   },
+   "offers": [],
+   "response_bytes": 713,
+   "detail_bytes": [],
+   "trace": [
+    {
+     "event": "retrieved",
+     "pattern": "ROLE-007",
+     "score": 98.0,
+     "shared": [
+      "sav"
+     ]
+    },
+    {
+     "event": "retrieved",
+     "pattern": "RECOV-012",
+     "score": 97.8,
+     "shared": []
+    },
+    {
+     "event": "retrieved",
+     "pattern": "RULE-011",
+     "score": 96.3,
+     "shared": []
+    },
+    {
+     "event": "retrieved",
+     "pattern": "DATA-016",
+     "score": 86.2,
+     "shared": []
+    },
+    {
+     "event": "strong",
+     "patterns": []
+    }
+   ]
+  },
+  {
+   "id": "C13",
+   "lang": "en",
+   "pair": null,
+   "expectation": "UNCLASSIFIED",
+   "expected": [
+    "none (unknown domain)"
+   ],
+   "judge": {
+    "first_catalog": false,
+    "hit1": false,
+    "hitk": false,
+    "incompatible": [],
+    "catalog_offered": [],
+    "abstained": true,
+    "strong": []
+   },
+   "offers": [],
+   "response_bytes": 1274,
+   "detail_bytes": [],
+   "trace": [
+    {
+     "event": "retrieved",
+     "pattern": "DATA-018",
+     "score": 100.0,
+     "shared": []
+    },
+    {
+     "event": "retrieved",
+     "pattern": "RULE-013",
+     "score": 99.6,
+     "shared": []
+    },
+    {
+     "event": "retrieved",
+     "pattern": "ROLE-007",
+     "score": 99.3,
+     "shared": []
+    },
+    {
+     "event": "retrieved",
+     "pattern": "RECOV-013",
+     "score": 98.1,
+     "shared": []
+    },
+    {
+     "event": "retrieved",
+     "pattern": "DATA-020",
+     "score": 91.0,
+     "shared": []
+    },
+    {
+     "event": "retrieved",
+     "pattern": "RACE-003",
+     "score": 89.6,
+     "shared": []
+    },
+    {
+     "event": "retrieved",
+     "pattern": "UI-009",
+     "score": 86.8,
+     "shared": []
+    },
+    {
+     "event": "retrieved",
+     "pattern": "DATA-011",
+     "score": 83.7,
+     "shared": []
+    },
+    {
+     "event": "retrieved",
+     "pattern": "RULE-008",
+     "score": 82.5,
+     "shared": []
+    },
+    {
+     "event": "strong",
+     "patterns": []
+    },
+    {
+     "event": "dropped",
+     "pattern": "STATE-004",
+     "kind": "direct",
+     "reason": "authorization"
+    }
+   ]
+  },
+  {
+   "id": "C14",
+   "lang": "en",
+   "pair": null,
+   "expectation": "UNCLASSIFIED",
+   "expected": [
+    "none (minimal text, structured only)"
+   ],
+   "judge": {
+    "first_catalog": false,
+    "hit1": false,
+    "hitk": false,
+    "incompatible": [],
+    "catalog_offered": [],
+    "abstained": true,
+    "strong": []
+   },
+   "offers": [],
+   "response_bytes": 524,
+   "detail_bytes": [],
+   "trace": [
+    {
+     "event": "retrieved",
+     "pattern": "ROLE-008",
+     "score": 100.0,
+     "shared": []
+    },
+    {
+     "event": "retrieved",
+     "pattern": "RULE-005",
+     "score": 100.0,
+     "shared": []
+    },
+    {
+     "event": "retrieved",
+     "pattern": "RULE-012",
+     "score": 99.6,
+     "shared": []
+    },
+    {
+     "event": "retrieved",
+     "pattern": "UI-009",
+     "score": 98.5,
+     "shared": []
+    },
+    {
+     "event": "retrieved",
+     "pattern": "UI-008",
+     "score": 97.9,
+     "shared": []
+    },
+    {
+     "event": "retrieved",
+     "pattern": "RACE-003",
+     "score": 96.8,
+     "shared": []
+    },
+    {
+     "event": "retrieved",
+     "pattern": "SEARCH-009",
+     "score": 96.4,
+     "shared": []
+    },
+    {
+     "event": "retrieved",
+     "pattern": "SEARCH-007",
+     "score": 96.2,
+     "shared": []
+    },
+    {
+     "event": "retrieved",
+     "pattern": "RECOV-013",
+     "score": 95.5,
+     "shared": [
+      "load"
+     ]
+    },
+    {
+     "event": "retrieved",
+     "pattern": "DATA-020",
+     "score": 95.3,
+     "shared": []
+    },
+    {
+     "event": "retrieved",
+     "pattern": "DATA-017",
+     "score": 95.1,
+     "shared": []
+    },
+    {
+     "event": "retrieved",
+     "pattern": "DATA-014",
+     "score": 94.5,
+     "shared": []
+    },
+    {
+     "event": "retrieved",
+     "pattern": "RULE-011",
+     "score": 94.2,
+     "shared": []
+    },
+    {
+     "event": "retrieved",
+     "pattern": "UI-007",
+     "score": 85.9,
+     "shared": []
+    },
+    {
+     "event": "retrieved",
+     "pattern": "DATA-013",
+     "score": 82.7,
+     "shared": []
+    },
+    {
+     "event": "strong",
+     "patterns": []
+    },
+    {
+     "event": "dropped",
+     "pattern": "UI-008",
+     "kind": "direct",
+     "reason": "authorization"
+    }
+   ]
+  },
+  {
+   "id": "C15",
+   "lang": "pt",
+   "pair": null,
+   "expectation": "UNCLASSIFIED",
+   "expected": [
+    "RULE-003"
+   ],
+   "judge": {
+    "first_catalog": false,
+    "hit1": false,
+    "hitk": false,
+    "incompatible": [],
+    "catalog_offered": [],
+    "abstained": true,
+    "strong": []
+   },
+   "offers": [],
+   "response_bytes": 1103,
+   "detail_bytes": [],
+   "trace": []
+  },
+  {
+   "id": "C16",
+   "lang": "pt",
+   "pair": null,
+   "expectation": "UNCLASSIFIED",
+   "expected": [
+    "DATA-021"
+   ],
+   "judge": {
+    "first_catalog": true,
+    "hit1": true,
+    "hitk": true,
+    "incompatible": [],
+    "catalog_offered": [
+     "DATA-021"
+    ],
+    "abstained": false,
+    "strong": [
+     "DATA-021"
+    ]
+   },
+   "offers": [
+    {
+     "pattern": "DATA-021",
+     "title": "Check whether language save clears a shared relation. (observed: \"Categoria tem versões em português e…",
+     "ready": true,
+     "bytes": 410,
+     "cites": [
+      "OBS-60365dda994e7bc7f42dae24"
+     ],
+     "procedure": [
+      "Start from the observed context: \"Categoria tem versões em português e inglês que compartilha…\".",
+      "Use the cited reading only. Check applicability and exceptions against the documented product behavior.",
+      "Compare the cited reading with the documented expectation: Saving one language leaves shared relations unchanged.",
+      "Compare the recorded evidence with the expected behavior, including scope and timing. If a precondition is missing, record the gap before any further action."
+     ]
+    }
+   ],
+   "response_bytes": 808,
+   "detail_bytes": [
+    1764
+   ],
+   "trace": [
+    {
+     "event": "retrieved",
+     "pattern": "DATA-021",
+     "score": 100.0,
+     "shared": [
+      "langu",
+      "local",
+      "shar"
+     ]
+    },
+    {
+     "event": "retrieved",
+     "pattern": "ROLE-007",
+     "score": 97.5,
+     "shared": []
+    },
+    {
+     "event": "retrieved",
+     "pattern": "RULE-008",
+     "score": 96.1,
+     "shared": []
+    },
+    {
+     "event": "retrieved",
+     "pattern": "RECOV-013",
+     "score": 95.1,
+     "shared": []
+    },
+    {
+     "event": "retrieved",
+     "pattern": "UI-009",
+     "score": 92.9,
+     "shared": []
+    },
+    {
+     "event": "retrieved",
+     "pattern": "DATA-011",
+     "score": 90.7,
+     "shared": []
+    },
+    {
+     "event": "retrieved",
+     "pattern": "DATA-020",
+     "score": 89.6,
+     "shared": []
+    },
+    {
+     "event": "retrieved",
+     "pattern": "RULE-013",
+     "score": 88.4,
+     "shared": []
+    },
+    {
+     "event": "retrieved",
+     "pattern": "RACE-003",
+     "score": 87.8,
+     "shared": []
+    },
+    {
+     "event": "retrieved",
+     "pattern": "DATA-018",
+     "score": 87.2,
+     "shared": []
+    },
+    {
+     "event": "strong",
+     "patterns": [
+      "DATA-021"
+     ]
+    },
+    {
+     "event": "anchor",
+     "pattern": "DATA-021",
+     "anchored": true,
+     "support": {
+      "OBS-60365dda994e7bc7f42dae24": [
+       "langu",
+       "local",
+       "shar"
+      ]
+     }
+    },
+    {
+     "event": "dropped",
+     "pattern": "STATE-004",
+     "kind": "direct",
+     "reason": "authorization"
+    },
+    {
+     "event": "candidate",
+     "pattern": "DATA-021",
+     "state": "ready",
+     "score": 76.0
+    }
+   ]
+  },
+  {
+   "id": "C17",
+   "lang": "en",
+   "pair": null,
+   "expectation": "UNCLASSIFIED",
+   "expected": [
+    "SEARCH-007 (direct recipe: search_field)"
+   ],
+   "judge": {
+    "first_catalog": false,
+    "hit1": false,
+    "hitk": false,
+    "incompatible": [],
+    "catalog_offered": [
+     "SEARCH-007"
+    ],
+    "abstained": false,
+    "strong": [
+     "SEARCH-007"
+    ]
+   },
+   "offers": [
+    {
+     "pattern": null,
+     "title": "Permission parity: users",
+     "ready": true,
+     "bytes": 248,
+     "cites": [
+      "OBS-4ecf192b138e73336b3dbc5e"
+     ],
+     "procedure": [
+      "Start from the observed facts: \"Filter panel shows counts next to each role facet\".",
+      "Using two synthetic accounts with authorized roles, record what each one can see and do in the interface.",
+      "With the lower role, try only actions the session charter authorizes as permission checks, through another channel (direct link to a page it saw from the other account, API read).",
+      "Record what is returned or changed.",
+      "Open question: Requirement unknown for role definitions not shown in the application."
+     ]
+    },
+    {
+     "pattern": "SEARCH-007",
+     "title": "Check whether facet counts use different eligibility. (observed: \"Filter panel shows counts next to…",
+     "ready": false,
+     "bytes": 436,
+     "cites": [
+      "OBS-4ecf192b138e73336b3dbc5e"
+     ],
+     "procedure": [
+      "Start from the observed context: \"Filter panel shows counts next to each role facet\"."
+     ]
+    },
+    {
+     "pattern": null,
+     "title": "Summary vs items: users",
+     "ready": false,
+     "bytes": 372,
+     "cites": [
+      "OBS-4ecf192b138e73336b3dbc5e"
+     ],
+     "procedure": [
+      "Start from the observed facts: \"Filter panel shows counts next to each role facet\".",
+      "Record a summary value (count or total) together with its visible filters.",
+      "Count or add up the matching items in the corresponding list under the same filters, across all pages.",
+      "Open question: Requirement unknown which population each summary is meant to cover."
+     ]
+    }
+   ],
+   "response_bytes": 1838,
+   "detail_bytes": [
+    1670,
+    1387,
+    1807
+   ],
+   "trace": [
+    {
+     "event": "retrieved",
+     "pattern": "SEARCH-002",
+     "score": 100.0,
+     "shared": []
+    },
+    {
+     "event": "retrieved",
+     "pattern": "SEARCH-007",
+     "score": 100.0,
+     "shared": [
+      "count",
+      "facet"
+     ]
+    },
+    {
+     "event": "retrieved",
+     "pattern": "SEARCH-009",
+     "score": 100.0,
+     "shared": [
+      "user"
+     ]
+    },
+    {
+     "event": "retrieved",
+     "pattern": "TIME-001",
+     "score": 100.0,
+     "shared": []
+    },
+    {
+     "event": "retrieved",
+     "pattern": "SEARCH-004",
+     "score": 90.6,
+     "shared": []
+    },
+    {
+     "event": "retrieved",
+     "pattern": "SEARCH-001",
+     "score": 90.4,
+     "shared": []
+    },
+    {
+     "event": "strong",
+     "patterns": [
+      "SEARCH-007"
+     ]
+    },
+    {
+     "event": "candidate",
+     "pattern": "SEARCH-007",
+     "state": "conditional",
+     "score": 68.0
+    }
+   ]
+  },
+  {
+   "id": "C18",
+   "lang": "en",
+   "pair": null,
+   "expectation": "UNCLASSIFIED",
+   "expected": [
+    "STATE-004 (direct recipe: form draft)"
+   ],
+   "judge": {
+    "first_catalog": false,
+    "hit1": false,
+    "hitk": false,
+    "incompatible": [],
+    "catalog_offered": [],
+    "abstained": true,
+    "strong": []
+   },
+   "offers": [
+    {
+     "pattern": null,
+     "title": "Change propagation: art-1",
+     "ready": true,
+     "bytes": 281,
+     "cites": [
+      "OBS-c71dd2f63ecf7a75491a49c3"
+     ],
+     "procedure": [
+      "Change one field of a synthetic record through the authorized operation.",
+      "Read the same record through every other authorized surface (list, detail, search, API) after a reload.",
+      "Record the value each surface shows and when it changed.",
+      "Open question: Requirement unknown whether all surfaces read the same source and how fast they refresh."
+     ]
+    },
+    {
+     "pattern": null,
+     "title": "Concurrent edit: art-1",
+     "ready": true,
+     "bytes": 269,
+     "cites": [
+      "OBS-c71dd2f63ecf7a75491a49c3"
+     ],
+     "procedure": [
+      "Open the same synthetic record in two authorized sessions or tabs.",
+      "Change different fields in each and save both.",
+      "Reload and compare which changes survived and whether a conflict was reported.",
+      "Open question: Requirement unknown whether the product promises conflict detection."
+     ]
+    }
+   ],
+   "response_bytes": 1059,
+   "detail_bytes": [
+    1833,
+    1686
+   ],
+   "trace": [
+    {
+     "event": "strong",
+     "patterns": []
+    }
+   ]
+  },
+  {
+   "id": "C19",
+   "lang": "en",
+   "pair": null,
+   "expectation": "UNCLASSIFIED",
+   "expected": [
+    "DATA-020 (mechanism named by an observed symptom)"
+   ],
+   "judge": {
+    "first_catalog": true,
+    "hit1": false,
+    "hitk": false,
+    "incompatible": [],
+    "catalog_offered": [
+     "DATA-020"
+    ],
+    "abstained": false,
+    "strong": [
+     "DATA-020"
+    ]
+   },
+   "offers": [
+    {
+     "pattern": "DATA-020",
+     "title": "Check whether removing a middle row shifts remaining values. (observed: \"After removing a middle row…",
+     "ready": true,
+     "bytes": 402,
+     "cites": [
+      "OBS-ebfed2c2230dc98e21374694"
+     ],
+     "procedure": [
+      "Start from the observed context: \"After removing a middle row the remaining values shifted to…\".",
+      "Use the cited reading only. Check applicability and exceptions against the documented product behavior.",
+      "Compare the cited reading with the documented expectation: Removing one row leaves the other rows' values attached to those rows.",
+      "Compare the recorded evidence with the expected behavior, including scope and timing. If a precondition is missing, record the gap before any further action."
+     ]
+    },
+    {
+     "pattern": null,
+     "title": "Change propagation: quote-1",
+     "ready": true,
+     "bytes": 279,
+     "cites": [
+      "OBS-ebfed2c2230dc98e21374694"
+     ],
+     "procedure": [
+      "Start from the observed facts: \"After removing a middle row the remaining values shifted to…\".",
+      "Change one field of a synthetic record through the authorized operation.",
+      "Read the same record through every other authorized surface (list, detail, search, API) after a reload.",
+      "Record the value each surface shows and when it changed.",
+      "Open question: Requirement unknown whether all surfaces read the same source and how fast they refresh."
+     ]
+    },
+    {
+     "pattern": null,
+     "title": "Concurrent edit: quote-1",
+     "ready": true,
+     "bytes": 267,
+     "cites": [
+      "OBS-ebfed2c2230dc98e21374694"
+     ],
+     "procedure": [
+      "Start from the observed facts: \"After removing a middle row the remaining values shifted to…\".",
+      "Open the same synthetic record in two authorized sessions or tabs.",
+      "Change different fields in each and save both.",
+      "Reload and compare which changes survived and whether a conflict was reported.",
+      "Open question: Requirement unknown whether the product promises conflict detection."
+     ]
+    }
+   ],
+   "response_bytes": 1348,
+   "detail_bytes": [
+    1804,
+    1917,
+    1770
+   ],
+   "trace": [
+    {
+     "event": "retrieved",
+     "pattern": "DATA-018",
+     "score": 100.0,
+     "shared": [
+      "remov"
+     ]
+    },
+    {
+     "event": "retrieved",
+     "pattern": "DATA-020",
+     "score": 100.0,
+     "shared": [
+      "middl",
+      "remai",
+      "remov",
+      "shift",
+      "wrong"
+     ]
+    },
+    {
+     "event": "strong",
+     "patterns": [
+      "DATA-020"
+     ]
+    },
+    {
+     "event": "anchor",
+     "pattern": "DATA-020",
+     "anchored": true,
+     "support": {
+      "OBS-ebfed2c2230dc98e21374694": [
+       "middl",
+       "remai",
+       "remov",
+       "shift",
+       "wrong"
+      ]
+     }
+    },
+    {
+     "event": "candidate",
+     "pattern": "DATA-020",
+     "state": "ready",
+     "score": 76.0
+    }
+   ]
+  }
+ ]
+}

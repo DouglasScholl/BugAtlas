@@ -5,17 +5,20 @@ from __future__ import annotations
 import hashlib
 import json
 import re
-from typing import Literal, Protocol
+from collections.abc import Callable, Iterable
+from typing import Any, Literal, Protocol
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from . import reading_terms
 from .applicability import (
     domain_blocks,
+    entry_text,
     locale_blocks,
     presumption_blocks,
     taxonomy_domains,
 )
-from .catalog_discovery import discovery_recipe
+from .catalog_discovery import discovery_recipe, retrieval_recipe
 from .context import (
     ALIASES,
     CapabilityEvidence,
@@ -60,7 +63,7 @@ from .hypothesis_models import (
 from .input_variation import VariationCase, VariationPlan, plan_variations
 from .invariants import InvariantCandidate, evaluate_invariants
 from .investigation_memory import fact_key as make_fact_key
-from .knowledge.models import Domain
+from .knowledge.models import DefectPattern, Domain
 from .retrieval import Results
 from .sessions.observations import Observation, ObservationSnapshot, Relationship
 
@@ -1422,13 +1425,297 @@ def _domain_candidate(
     )
 
 
+# A pattern retrieved this strongly for the observed readings may be offered
+# without a reviewed recipe, anchored to one reading of a surface it covers.
+RETRIEVAL_ANCHOR_MIN_SCORE = 75.0
+RETRIEVAL_ANCHOR_TOP = 3
+RETRIEVAL_ANCHOR_MIN_SHARED = 2
+
+
+# Development-only funnel trace. Evaluation scripts set this to a list to see
+# why a pattern did or did not become a candidate; it is None in normal use,
+# so nothing is recorded and no response changes.
+PLANNER_TRACE: list[dict[str, Any]] | None = None
+
+
+def _trace(event: str, **data: Any) -> None:
+    if PLANNER_TRACE is not None:
+        PLANNER_TRACE.append({"event": event, **data})
+
+
+_GROUNDED = frozenset({"observed", "stated_requirement"})
+OBSERVED_TEXT_LIMIT = 1000
+
+
+def _readings(
+    observations: tuple[Observation, ...], target: str | None
+) -> list[Observation]:
+    return [
+        record
+        for record in observations
+        if record.observation.target == target
+        and record.observation.provenance in _GROUNDED
+    ]
+
+
+def observed_text(observations: tuple[Observation, ...], target: str | None) -> str:
+    """The newest grounded readings of one target, as retrieval text.
+
+    Newest first until the limit, so a long old reading never pushes out a
+    recent one; each reading is clipped to a quarter of the limit.
+    """
+    kept: list[str] = []
+    size = 0
+    for record in reversed(_readings(observations, target)[-8:]):
+        text = observation_text(record)[: OBSERVED_TEXT_LIMIT // 4]
+        if size + len(text) > OBSERVED_TEXT_LIMIT:
+            break
+        kept.append(text)
+        size += len(text) + 1
+    return " ".join(reversed(kept))
+
+
+def _facet_stems(facets: Iterable[str]) -> frozenset[str]:
+    return frozenset(
+        reading_terms.stem(word)
+        for value in facets
+        for word in value.split("_")
+        if len(word) >= 4
+    )
+
+
+def reading_support(
+    pattern: DefectPattern,
+    observations: tuple[Observation, ...],
+    target: str | None,
+    ignored: frozenset[str],
+) -> dict[str, frozenset[str]]:
+    """Per grounded reading, the distinctive stems it shares with the pattern.
+
+    Only affirmative clauses count, so "no autosave" never supports an
+    autosave pattern. Portuguese readings are compared through their concepts.
+    """
+    own = reading_terms.stems(entry_text(pattern), ignored, bilingual=False)
+    support: dict[str, frozenset[str]] = {}
+    for record in _readings(observations, target):
+        shared = (
+            reading_terms.affirmed_stems(observation_text(record)) - ignored
+        ) & own
+        if shared:
+            support[record.id] = shared
+    return support
+
+
+_RANK = {"observed": 2}
+# Who acts or what holds the data is not what a precondition asks for: "lets
+# the user edit several rows" turns on the rows, not on the user.
+_ACTOR_STEMS = frozenset(
+    reading_terms.stem(word)
+    for word in ("user", "users", "product", "system", "record", "records", "item")
+)
+
+
+def _resolve(said: list[tuple[int, int, str]]) -> str | None:
+    """``affirm``/``deny`` from (revision, provenance rank, polarity) statements.
+
+    The newest revision decides; within it, or against an older statement,
+    only stronger provenance (observed over stated) overrides. Anything else
+    stays unresolved (``None``), as does silence.
+    """
+    if not said:
+        return None
+    newest = max(revision for revision, _, _ in said)
+    latest = [item for item in said if item[0] == newest]
+    best = max(rank for _, rank, _ in latest)
+    leading = {polarity for _, rank, polarity in latest if rank == best}
+    if len(leading) > 1:
+        return None
+    verdict = leading.pop()
+    opposed = [rank for _, rank, polarity in said if polarity != verdict]
+    if opposed and max(opposed) > best:
+        return None
+    return verdict
+
+
+def _conjuncts(sentence: str) -> list[str]:
+    """The parts of a precondition sentence joined by commas or "and"."""
+    return [
+        part.strip() for part in re.split(r"[,;]|\band\b", sentence) if part.strip()
+    ]
+
+
+def applicability_readings(
+    pattern: DefectPattern,
+    observations: tuple[Observation, ...],
+    target: str | None,
+    ignored: frozenset[str],
+) -> tuple[str, str | None]:
+    """How the grounded readings of ``target`` bear on the pattern's own terms.
+
+    Each part of an ``applies_when`` precondition ("a later distinct draft")
+    is *confirmed* by an affirmative clause sharing one of its distinctive
+    stems, *denied* by a clause saying such a thing does not exist ("não
+    existe rascunho separado"), and otherwise unknown; doubt ("talvez") is
+    never confirmation. The pattern is ``unknown`` only when the readings
+    confirm one part and leave another part of two or more distinctive stems
+    open; silence on every part is left to retrieval. When readings disagree, the newest revision decides
+    unless the other side has stronger provenance (observed over stated), and
+    then the part stays unresolved; readings of one revision are simultaneous. An exception (``does_not_apply_when``) is confirmed
+    only by one affirmative clause carrying every one of its distinctive
+    stems (two at least).
+
+    Returns ``("denied" | "excluded" | "unknown" | "confirmed", detail)``.
+    Component and operation words never count.
+    """
+    readings = [
+        record
+        for record in observations
+        if record.observation.target == target
+        and record.observation.provenance in _GROUNDED
+    ]
+    # The pattern's own surfaces and operations ("a form or table") say where,
+    # not whether, so they count no more than the query's.
+    app = pattern.applicability
+    ignored = ignored | _facet_stems((*app.components, *app.operations))
+    texts = [observation_text(record) for record in readings]
+    affirmed = [reading_terms.affirmed_stems(text) - ignored for text in texts]
+    absent = [reading_terms.absent_stems(text) for text in texts]
+    ranks = [_RANK.get(record.observation.provenance, 1) for record in readings]
+    revisions = [record.updated_revision for record in readings]
+    for exception in app.does_not_apply_when:
+        own = reading_terms.stems(exception, ignored, bilingual=False)
+        if len(own) < 2:
+            continue
+        for text in texts:
+            for clause in reading_terms.clauses(reading_terms.unnamed(text)):
+                if reading_terms.clause_affirms(clause) and own <= reading_terms.stems(
+                    clause
+                ):
+                    return "excluded", exception
+    unknown: str | None = None
+    confirmed = False
+    for sentence in app.applies_when:
+        for part in _conjuncts(sentence):
+            own = reading_terms.stems(part, ignored, bilingual=False)
+            if not own or not reading_terms.clause_affirms(reading_terms.fold(part)):
+                continue
+            said = [
+                (revisions[index], ranks[index], polarity)
+                for index in range(len(readings))
+                for polarity in (
+                    *(("affirm",) if affirmed[index] & own else ()),
+                    *(("deny",) if any(own & item for item in absent[index]) else ()),
+                )
+            ]
+            verdict = _resolve(said)
+            if verdict == "deny":
+                return "denied", part
+            if verdict == "affirm":
+                confirmed = True
+            elif len(own - _ACTOR_STEMS) >= 2:
+                unknown = unknown or part
+    # A gap counts only beside a confirmed part: readings that confirm the
+    # schedule but say nothing of the draft leave the draft open, while
+    # readings silent on every part leave the decision to retrieval.
+    return ("unknown", unknown) if unknown and confirmed else ("confirmed", None)
+
+
+def strong_matches(
+    results: Results,
+    readings: str,
+    pattern_of: Callable[[str], DefectPattern],
+    facets: Iterable[str],
+) -> dict[str, float]:
+    """The few applicable patterns the readings themselves point to.
+
+    Structure alone (component and operation) scores every pattern of a surface
+    highly, so a pattern also needs two distinctive word stems shared between
+    the readings' affirmative clauses and its own description. The reading's
+    component and operation words do not count.
+    """
+    ignored = _facet_stems(facets)
+    said = reading_terms.affirmed_stems(readings) - ignored
+    ranked: list[tuple[int, float, str]] = []
+    for match in results.results:
+        if (
+            match.applicability != "applicable"
+            or match.score < RETRIEVAL_ANCHOR_MIN_SCORE
+        ):
+            continue
+        own = reading_terms.stems(
+            entry_text(pattern_of(match.id)), ignored, bilingual=False
+        )
+        shared = said & own
+        _trace(
+            "retrieved",
+            pattern=match.id,
+            score=round(match.score, 1),
+            shared=sorted(shared),
+        )
+        if len(shared) >= RETRIEVAL_ANCHOR_MIN_SHARED:
+            ranked.append((len(shared), match.score, match.id))
+    ranked.sort(key=lambda item: (-item[0], -item[1], item[2]))
+    chosen = {
+        pattern_id: score for _, score, pattern_id in ranked[:RETRIEVAL_ANCHOR_TOP]
+    }
+    _trace("strong", patterns=list(chosen))
+    return chosen
+
+
+def text_capabilities(
+    required: tuple[str, ...],
+    observations: tuple[Observation, ...],
+    target: str,
+) -> tuple[CapabilityEvidence, ...]:
+    """Capabilities a grounded reading names outright, such as facet counts.
+
+    One affirmative clause of a reading on this target must name every word
+    of four or more letters in the capability (Portuguese concepts included).
+    A clause with a denial, a contraction such as "aren't", or doubt
+    ("talvez", "maybe") is never evidence; negative capabilities are never
+    inferred.
+    """
+    found: list[CapabilityEvidence] = []
+    for capability in required:
+        for record in reversed(observations):
+            item = record.observation
+            if (
+                item.target != target
+                or item.provenance not in _GROUNDED
+                or item.capability_status
+                in {"absent", "out_of_scope", "unknown", "inferred"}
+            ):
+                continue
+            if reading_terms.names_capability(capability, observation_text(record)):
+                found.append(
+                    CapabilityEvidence(
+                        capability=capability,
+                        status="observed"
+                        if item.provenance == "observed"
+                        else "documented",
+                        target=target,
+                        confidence=item.confidence,
+                        provenance=item.provenance,
+                    )
+                )
+                break
+    return tuple(found)
+
+
 def _catalog_direct_candidates(
     engine: HeuristicEngine,
     query: HypothesisQuery,
     matches: tuple[Results, Results],
     observations: tuple[Observation, ...],
+    strong: dict[str, float] | None = None,
 ) -> tuple[list[InvestigationCandidate], set[str]]:
-    """Ground reviewed pattern procedures in the same target and authorized operations."""
+    """Ground reviewed pattern procedures in the same target and authorized operations.
+
+    A pattern without a reviewed recipe needs an observed reading that names its
+    mechanism, or (``strong``) a top retrieval score for the readings plus an
+    observed reading of a surface it covers.
+    """
+    strong = strong or {}
     if query.allowed_operations is None or query.allowed_components is None:
         return [], set()
     taxonomy = engine.retrieval.catalog.taxonomy
@@ -1441,13 +1728,31 @@ def _catalog_direct_candidates(
     diagnostics: set[str] = set()
     if not components or not operations:
         return candidates, {"missing_application_context"}
+    facet_stems = _facet_stems((*components, *operations))
 
     for pattern in engine.retrieval.catalog.patterns:
         app = pattern.applicability
         recipe = app.direct
         discovery = None
+        kind = "direct"
         if recipe is None and pattern.status == "active":
             discovery = discovery_recipe(pattern, observations, query.target_id)
+            kind = "mechanism"
+            support: dict[str, frozenset[str]] = {}
+            if discovery is None and pattern.id in strong:
+                support = reading_support(
+                    pattern, observations, query.target_id, facet_stems
+                )
+                discovery = retrieval_recipe(
+                    pattern, observations, query.target_id, support
+                )
+                kind = "retrieval"
+                _trace(
+                    "anchor",
+                    pattern=pattern.id,
+                    anchored=discovery is not None,
+                    support={key: sorted(value) for key, value in support.items()},
+                )
             if discovery is None:
                 if pattern.id in pattern_scores:
                     diagnostics.add("no_matching_pattern_evidence")
@@ -1459,6 +1764,8 @@ def _catalog_direct_candidates(
             or recipe.component not in components
             or not (operations & set(recipe.operations))
         ):
+            if discovery is not None:
+                _trace("dropped", pattern=pattern.id, kind=kind, reason="surface")
             continue
         if (
             recipe.component not in query.allowed_components
@@ -1467,6 +1774,7 @@ def _catalog_direct_candidates(
             or set(app.conditions).intersection(query.excluded_conditions)
         ):
             diagnostics.add("authorization_exclusions")
+            _trace("dropped", pattern=pattern.id, kind=kind, reason="authorization")
             continue
         if (
             domain_blocks(
@@ -1480,6 +1788,25 @@ def _catalog_direct_candidates(
             or presumption_blocks(query.context, pattern, operations)
         ):
             diagnostics.add("incompatible_capabilities")
+            _trace(
+                "dropped",
+                pattern=pattern.id,
+                kind=kind,
+                reason="locale"
+                if locale_blocks(query.context, pattern)
+                else "presumption"
+                if presumption_blocks(query.context, pattern, operations)
+                else "domain",
+            )
+            continue
+        bearing, _ = applicability_readings(
+            pattern, observations, query.target_id, facet_stems
+        )
+        if bearing in {"denied", "excluded"}:
+            # The readings say the pattern's own precondition does not hold
+            # here, or that its documented exception does.
+            diagnostics.add("incompatible_capabilities")
+            _trace("dropped", pattern=pattern.id, kind=kind, reason=bearing)
             continue
         explicit_coordinates = {recipe.component, *recipe.operations}.intersection(
             item.capability
@@ -1489,14 +1816,16 @@ def _catalog_direct_candidates(
         requirements = tuple(
             dict.fromkeys((*app.required_capabilities, *sorted(explicit_coordinates)))
         )
-        gate, _, missing = assess_capabilities(
-            requirements, query.context.capability_evidence, query.target_id
-        )
-        if gate == "out_of_scope":
-            diagnostics.add("authorization_exclusions")
-            continue
-        if gate == "incompatible":
-            diagnostics.add("incompatible_capabilities")
+        named = text_capabilities(requirements, observations, query.target_id)
+        available = (*query.context.capability_evidence, *named)
+        gate, _, missing = assess_capabilities(requirements, available, query.target_id)
+        if gate in {"out_of_scope", "incompatible"}:
+            diagnostics.add(
+                "authorization_exclusions"
+                if gate == "out_of_scope"
+                else "incompatible_capabilities"
+            )
+            _trace("dropped", pattern=pattern.id, kind=kind, reason=gate)
             continue
         if missing:
             diagnostics.add("missing_application_context")
@@ -1513,6 +1842,21 @@ def _catalog_direct_candidates(
         )
         if discovery is not None:
             referenced = (anchor,)
+        if kind == "retrieval":
+            # Cite the reading that carries the evidence too, when the anchor
+            # is only the surface it was seen on (at most two citations).
+            backing = max(
+                (key for key in support if key != anchor.id),
+                key=lambda key: (len(support[key]), key),
+                default=None,
+            )
+            if backing is not None and len(support[backing]) > len(
+                support.get(anchor.id, ())
+            ):
+                referenced = (
+                    next(item for item in observations if item.id == backing),
+                    anchor,
+                )
         has_observed_path = (
             any(item.observation.provenance == "observed" for item in referenced)
             or query.context.origins.get("operations") == "observed"
@@ -1521,8 +1865,12 @@ def _catalog_direct_candidates(
         state: CandidateState = (
             "ready" if has_observed_path and not missing_operations else "conditional"
         )
-        if discovery is not None:
+        if kind == "mechanism":
             state = "context_discovery"
+        elif kind == "retrieval" and (missing or bearing == "unknown"):
+            # A retrieval match is ready only when the readings confirm every
+            # part of the pattern's precondition, not just its vocabulary.
+            state = "conditional"
         prerequisites = (
             *(
                 f"Verify the missing capability {term} from authorized evidence."
@@ -1560,7 +1908,14 @@ def _catalog_direct_candidates(
                 heuristic_guidance[heuristic.id] = heuristic.reasoning_principle
                 break
         oracle = pattern.oracles[0]
-        relevance = pattern_scores.get(pattern.id, 0.0)
+        relevance = (
+            strong[pattern.id]
+            if kind == "retrieval"
+            else pattern_scores.get(pattern.id, 0.0)
+        )
+        base = {"direct": 62, "retrieval": 50}.get(kind, 62) if state == "ready" else 42
+        if kind == "retrieval" and state != "ready":
+            base = 34
         candidates.append(
             InvestigationCandidate(
                 id=_identifier(
@@ -1585,7 +1940,7 @@ def _catalog_direct_candidates(
                 required_capabilities=requirements,
                 capability_evidence=tuple(
                     item
-                    for item in query.context.capability_evidence
+                    for item in available
                     if item.target == query.target_id
                     and item.capability in requirements
                 )[:12],
@@ -1615,6 +1970,7 @@ def _catalog_direct_candidates(
                     else ""
                 ),
                 oracle_provenance="catalog_pattern",
+                risk=pattern.risk.default,
                 oracle_uncertainty=oracle.uncertainty,
                 effort=recipe.effort,
                 expected_evidence=tuple(pattern.evidence),
@@ -1622,14 +1978,24 @@ def _catalog_direct_candidates(
                     *pattern.safety,
                     "Use the recorded target and operations; stop if the fixture needs extra permissions or setup.",
                 ),
-                score=min(92.0, (62 if state == "ready" else 42) + relevance * 0.26),
+                score=min(92.0, base + relevance * 0.26),
                 ranking_signals=(
-                    "catalog mechanism requires applicability review"
-                    if discovery
-                    else "direct catalog pattern matched structured target context",
+                    {
+                        "mechanism": "catalog mechanism requires applicability review",
+                        "retrieval": "catalog pattern retrieved for an observed reading of a surface it covers",
+                    }.get(
+                        kind, "direct catalog pattern matched structured target context"
+                    ),
                     f"retrieval relevance={relevance:.1f}",
                 ),
             )
+        )
+    for item in candidates:
+        _trace(
+            "candidate",
+            pattern=item.pattern_ids[0],
+            state=item.state,
+            score=round(item.score, 1),
         )
     if not candidates and not diagnostics:
         diagnostics.add("no_relevant_knowledge")
@@ -1798,8 +2164,42 @@ class HypothesisPlanner:
             )
             if catalog_query.context.components and catalog_query.context.operations:
                 matches = self.catalog.retrieve_context(catalog_query)
+                readings = observed_text(current, catalog_query.target_id or None)
+                strong: dict[str, float] = {}
+                if readings:
+                    # Retrieval with the readings themselves, so a reading that
+                    # describes a mechanism can lift the pattern that names it.
+                    read_context = catalog_query.context.model_copy(
+                        update={
+                            # Portuguese readings also carry their English
+                            # catalog concepts, so lexical retrieval sees them.
+                            "text": " ".join(
+                                filter(
+                                    None,
+                                    (
+                                        catalog_query.context.text,
+                                        readings,
+                                        reading_terms.expand(readings),
+                                    ),
+                                )
+                            )[:1500],
+                            "limit": 50,
+                            "detail": "detailed",
+                            "diversify": False,
+                        }
+                    )
+                    read_facets, _, _ = normalize(read_context, taxonomy)
+                    strong = strong_matches(
+                        self.catalog.retrieval.search_patterns(read_context),
+                        readings,
+                        self.catalog.retrieval.get_pattern,
+                        (
+                            *read_facets.get("components", ()),
+                            *read_facets.get("operations", ()),
+                        ),
+                    )
                 direct, direct_diagnostics = _catalog_direct_candidates(
-                    self.catalog, catalog_query, matches, current
+                    self.catalog, catalog_query, matches, current, strong
                 )
                 candidates.extend(direct)
                 diagnostics.update(direct_diagnostics)

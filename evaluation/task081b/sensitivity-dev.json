@@ -1,0 +1,269 @@
+{
+ "set": "dev (22 contexts)",
+ "note": "One factor at a time around score=75, shared=2, top=3, text=1000, limit=3. Run on the development set only; the holdout was never used for tuning.",
+ "runs": {
+  "base": {
+   "thresholds": {
+    "score": 75.0,
+    "shared": 2,
+    "top": 3,
+    "text": 1000,
+    "limit": 3
+   },
+   "metrics": {
+    "k": 3,
+    "hit@1 (catalog-expected)": "3/12 (25%)",
+    "hit@3 (catalog-expected)": "7/12 (58%)",
+    "precision (contexts with a catalog offer)": "7/8 (88%)",
+    "incompatible offers (contexts)": "0/22 (0%)",
+    "correct abstentions": "7/7 (100%)",
+    "catalog first offer (all)": "5/22 (23%)",
+    "pair parity (same hit@k)": "7/7 (100%)",
+    "hit@3 by language": {
+     "en": "3/5 (60%)",
+     "pt": "4/6 (67%)",
+     "mixed": "0/1 (0%)"
+    }
+   }
+  },
+  "l1": {
+   "thresholds": {
+    "score": 75.0,
+    "shared": 2,
+    "top": 3,
+    "text": 1000,
+    "limit": 1
+   },
+   "metrics": {
+    "k": 1,
+    "hit@1 (catalog-expected)": "3/12 (25%)",
+    "precision (contexts with a catalog offer)": "3/5 (60%)",
+    "incompatible offers (contexts)": "0/22 (0%)",
+    "correct abstentions": "7/7 (100%)",
+    "catalog first offer (all)": "5/22 (23%)",
+    "pair parity (same hit@k)": "7/7 (100%)",
+    "hit@1 by language": {
+     "en": "1/5 (20%)",
+     "pt": "2/6 (33%)",
+     "mixed": "0/1 (0%)"
+    }
+   }
+  },
+  "l5": {
+   "thresholds": {
+    "score": 75.0,
+    "shared": 2,
+    "top": 3,
+    "text": 1000,
+    "limit": 5
+   },
+   "metrics": {
+    "k": 5,
+    "hit@1 (catalog-expected)": "3/12 (25%)",
+    "hit@5 (catalog-expected)": "7/12 (58%)",
+    "precision (contexts with a catalog offer)": "7/8 (88%)",
+    "incompatible offers (contexts)": "0/22 (0%)",
+    "correct abstentions": "7/7 (100%)",
+    "catalog first offer (all)": "5/22 (23%)",
+    "pair parity (same hit@k)": "7/7 (100%)",
+    "hit@5 by language": {
+     "en": "3/5 (60%)",
+     "pt": "4/6 (67%)",
+     "mixed": "0/1 (0%)"
+    }
+   }
+  },
+  "s65": {
+   "thresholds": {
+    "score": 65.0,
+    "shared": 2,
+    "top": 3,
+    "text": 1000,
+    "limit": 3
+   },
+   "metrics": {
+    "k": 3,
+    "hit@1 (catalog-expected)": "3/12 (25%)",
+    "hit@3 (catalog-expected)": "7/12 (58%)",
+    "precision (contexts with a catalog offer)": "7/9 (78%)",
+    "incompatible offers (contexts)": "0/22 (0%)",
+    "correct abstentions": "6/7 (86%)",
+    "catalog first offer (all)": "5/22 (23%)",
+    "pair parity (same hit@k)": "7/7 (100%)",
+    "hit@3 by language": {
+     "en": "3/5 (60%)",
+     "pt": "4/6 (67%)",
+     "mixed": "0/1 (0%)"
+    }
+   }
+  },
+  "s85": {
+   "thresholds": {
+    "score": 85.0,
+    "shared": 2,
+    "top": 3,
+    "text": 1000,
+    "limit": 3
+   },
+   "metrics": {
+    "k": 3,
+    "hit@1 (catalog-expected)": "3/12 (25%)",
+    "hit@3 (catalog-expected)": "4/12 (33%)",
+    "precision (contexts with a catalog offer)": "4/5 (80%)",
+    "incompatible offers (contexts)": "0/22 (0%)",
+    "correct abstentions": "7/7 (100%)",
+    "catalog first offer (all)": "3/22 (14%)",
+    "pair parity (same hit@k)": "7/7 (100%)",
+    "hit@3 by language": {
+     "en": "2/5 (40%)",
+     "pt": "2/6 (33%)",
+     "mixed": "0/1 (0%)"
+    }
+   }
+  },
+  "sh1": {
+   "thresholds": {
+    "score": 75.0,
+    "shared": 1,
+    "top": 3,
+    "text": 1000,
+    "limit": 3
+   },
+   "metrics": {
+    "k": 3,
+    "hit@1 (catalog-expected)": "4/12 (33%)",
+    "hit@3 (catalog-expected)": "7/12 (58%)",
+    "precision (contexts with a catalog offer)": "8/18 (44%)",
+    "incompatible offers (contexts)": "2/22 (9%)",
+    "correct abstentions": "2/7 (29%)",
+    "catalog first offer (all)": "16/22 (73%)",
+    "pair parity (same hit@k)": "7/7 (100%)",
+    "hit@3 by language": {
+     "en": "4/5 (80%)",
+     "pt": "3/6 (50%)",
+     "mixed": "0/1 (0%)"
+    }
+   }
+  },
+  "sh3": {
+   "thresholds": {
+    "score": 75.0,
+    "shared": 3,
+    "top": 3,
+    "text": 1000,
+    "limit": 3
+   },
+   "metrics": {
+    "k": 3,
+    "hit@1 (catalog-expected)": "1/12 (8%)",
+    "hit@3 (catalog-expected)": "3/12 (25%)",
+    "precision (contexts with a catalog offer)": "3/4 (75%)",
+    "incompatible offers (contexts)": "0/22 (0%)",
+    "correct abstentions": "7/7 (100%)",
+    "catalog first offer (all)": "2/22 (9%)",
+    "pair parity (same hit@k)": "7/7 (100%)",
+    "hit@3 by language": {
+     "en": "1/5 (20%)",
+     "pt": "2/6 (33%)",
+     "mixed": "0/1 (0%)"
+    }
+   }
+  },
+  "t1": {
+   "thresholds": {
+    "score": 75.0,
+    "shared": 2,
+    "top": 1,
+    "text": 1000,
+    "limit": 3
+   },
+   "metrics": {
+    "k": 3,
+    "hit@1 (catalog-expected)": "3/12 (25%)",
+    "hit@3 (catalog-expected)": "6/12 (50%)",
+    "precision (contexts with a catalog offer)": "6/8 (75%)",
+    "incompatible offers (contexts)": "0/22 (0%)",
+    "correct abstentions": "7/7 (100%)",
+    "catalog first offer (all)": "5/22 (23%)",
+    "pair parity (same hit@k)": "7/7 (100%)",
+    "hit@3 by language": {
+     "en": "2/5 (40%)",
+     "pt": "4/6 (67%)",
+     "mixed": "0/1 (0%)"
+    }
+   }
+  },
+  "t5": {
+   "thresholds": {
+    "score": 75.0,
+    "shared": 2,
+    "top": 5,
+    "text": 1000,
+    "limit": 3
+   },
+   "metrics": {
+    "k": 3,
+    "hit@1 (catalog-expected)": "4/12 (33%)",
+    "hit@3 (catalog-expected)": "7/12 (58%)",
+    "precision (contexts with a catalog offer)": "7/8 (88%)",
+    "incompatible offers (contexts)": "0/22 (0%)",
+    "correct abstentions": "7/7 (100%)",
+    "catalog first offer (all)": "5/22 (23%)",
+    "pair parity (same hit@k)": "7/7 (100%)",
+    "hit@3 by language": {
+     "en": "3/5 (60%)",
+     "pt": "4/6 (67%)",
+     "mixed": "0/1 (0%)"
+    }
+   }
+  },
+  "x1500": {
+   "thresholds": {
+    "score": 75.0,
+    "shared": 2,
+    "top": 3,
+    "text": 1500,
+    "limit": 3
+   },
+   "metrics": {
+    "k": 3,
+    "hit@1 (catalog-expected)": "3/12 (25%)",
+    "hit@3 (catalog-expected)": "7/12 (58%)",
+    "precision (contexts with a catalog offer)": "7/8 (88%)",
+    "incompatible offers (contexts)": "0/22 (0%)",
+    "correct abstentions": "7/7 (100%)",
+    "catalog first offer (all)": "5/22 (23%)",
+    "pair parity (same hit@k)": "7/7 (100%)",
+    "hit@3 by language": {
+     "en": "3/5 (60%)",
+     "pt": "4/6 (67%)",
+     "mixed": "0/1 (0%)"
+    }
+   }
+  },
+  "x500": {
+   "thresholds": {
+    "score": 75.0,
+    "shared": 2,
+    "top": 3,
+    "text": 500,
+    "limit": 3
+   },
+   "metrics": {
+    "k": 3,
+    "hit@1 (catalog-expected)": "3/12 (25%)",
+    "hit@3 (catalog-expected)": "7/12 (58%)",
+    "precision (contexts with a catalog offer)": "7/8 (88%)",
+    "incompatible offers (contexts)": "0/22 (0%)",
+    "correct abstentions": "7/7 (100%)",
+    "catalog first offer (all)": "5/22 (23%)",
+    "pair parity (same hit@k)": "7/7 (100%)",
+    "hit@3 by language": {
+     "en": "3/5 (60%)",
+     "pt": "4/6 (67%)",
+     "mixed": "0/1 (0%)"
+    }
+   }
+  }
+ }
+}

@@ -1,0 +1,307 @@
+{
+ "contexts": "evaluation/task081b/contexts_c080b_pairs.json",
+ "thresholds": {
+  "score": 75.0,
+  "shared": 2,
+  "top": 3,
+  "text": 1000,
+  "limit": 3
+ },
+ "metrics": {
+  "k": 3,
+  "hit@1 (catalog-expected)": "4/6 (67%)",
+  "hit@3 (catalog-expected)": "4/6 (67%)",
+  "precision (contexts with a catalog offer)": "4/4 (100%)",
+  "incompatible offers (contexts)": "0/6 (0%)",
+  "correct abstentions": "0/0",
+  "catalog first offer (all)": "4/6 (67%)",
+  "pair parity (same hit@k)": "3/3 (100%)",
+  "hit@3 by language": {
+   "en": "2/3 (67%)",
+   "pt": "2/3 (67%)",
+   "mixed": "0/0"
+  }
+ },
+ "rows": [
+  {
+   "id": "C11",
+   "lang": "pt",
+   "pair": "C11",
+   "expectation": "CATALOG_EXPECTED",
+   "expected": [
+    "UI-011"
+   ],
+   "judge": {
+    "first_catalog": true,
+    "hit1": true,
+    "hitk": true,
+    "incompatible": [],
+    "catalog_offered": [
+     "UI-011"
+    ],
+    "abstained": false,
+    "strong": [
+     "UI-011"
+    ]
+   },
+   "offers": [
+    {
+     "pattern": "UI-011",
+     "title": "Check whether nested dialog escape discards the parent draft. (observed: \"Formulário em diálogo abre um…",
+     "ready": true,
+     "bytes": 410,
+     "cites": [
+      "OBS-5aa4298f5d953755fcb20fc7"
+     ],
+     "procedure": [
+      "Start from the observed context: \"Formulário em diálogo abre um segundo diálogo para escolher…\".",
+      "Use the cited reading only. Check applicability and exceptions against the documented product behavior.",
+      "Compare the cited reading with the documented expectation: Dismissing the upper dialog leaves the lower dialog and its draft intact.",
+      "Compare the recorded evidence with the expected behavior, including scope and timing. If a precondition is missing, record the gap before any further action."
+     ]
+    },
+    {
+     "pattern": null,
+     "title": "Alternate entry point consistency: forn-1",
+     "ready": true,
+     "bytes": 315,
+     "cites": [
+      "OBS-5aa4298f5d953755fcb20fc7"
+     ],
+     "procedure": [
+      "Start from the observed facts: \"Formulário em diálogo abre um segundo diálogo para escolher…\".",
+      "Identify the same record type, version, permissions and operation on the direct and indirect paths.",
+      "Compare available fields, limits and required labels. Distinguish a deliberately reduced view from a stale editor.",
+      "Open question: Is the indirect path intended to offer a limited subset of fields?"
+     ]
+    },
+    {
+     "pattern": null,
+     "title": "Change propagation: forn-1",
+     "ready": true,
+     "bytes": 279,
+     "cites": [
+      "OBS-5aa4298f5d953755fcb20fc7"
+     ],
+     "procedure": [
+      "Start from the observed facts: \"Formulário em diálogo abre um segundo diálogo para escolher…\".",
+      "Change one field of a synthetic record through the authorized operation.",
+      "Read the same record through every other authorized surface (list, detail, search, API) after a reload.",
+      "Record the value each surface shows and when it changed.",
+      "Open question: Requirement unknown whether all surfaces read the same source and how fast they refresh."
+     ]
+    }
+   ],
+   "response_bytes": 2132,
+   "detail_bytes": [
+    1816,
+    1815,
+    1923
+   ]
+  },
+  {
+   "id": "C11-en",
+   "lang": "en",
+   "pair": "C11",
+   "expectation": "CATALOG_EXPECTED",
+   "expected": [
+    "UI-011"
+   ],
+   "judge": {
+    "first_catalog": true,
+    "hit1": true,
+    "hitk": true,
+    "incompatible": [],
+    "catalog_offered": [
+     "UI-011"
+    ],
+    "abstained": false,
+    "strong": [
+     "UI-011"
+    ]
+   },
+   "offers": [
+    {
+     "pattern": "UI-011",
+     "title": "Check whether nested dialog escape discards the parent draft. (observed: \"Form in a dialog opens a…",
+     "ready": true,
+     "bytes": 405,
+     "cites": [
+      "OBS-99d6f94959c49fd6663e0c1d"
+     ],
+     "procedure": [
+      "Start from the observed context: \"Form in a dialog opens a second dialog to choose the catego…\".",
+      "Use the cited reading only. Check applicability and exceptions against the documented product behavior.",
+      "Compare the cited reading with the documented expectation: Dismissing the upper dialog leaves the lower dialog and its draft intact.",
+      "Compare the recorded evidence with the expected behavior, including scope and timing. If a precondition is missing, record the gap before any further action."
+     ]
+    },
+    {
+     "pattern": null,
+     "title": "Alternate entry point consistency: forn-1",
+     "ready": true,
+     "bytes": 315,
+     "cites": [
+      "OBS-99d6f94959c49fd6663e0c1d"
+     ],
+     "procedure": [
+      "Start from the observed facts: \"Form in a dialog opens a second dialog to choose the catego…\".",
+      "Identify the same record type, version, permissions and operation on the direct and indirect paths.",
+      "Compare available fields, limits and required labels. Distinguish a deliberately reduced view from a stale editor.",
+      "Open question: Is the indirect path intended to offer a limited subset of fields?"
+     ]
+    },
+    {
+     "pattern": null,
+     "title": "Change propagation: forn-1",
+     "ready": true,
+     "bytes": 279,
+     "cites": [
+      "OBS-99d6f94959c49fd6663e0c1d"
+     ],
+     "procedure": [
+      "Start from the observed facts: \"Form in a dialog opens a second dialog to choose the catego…\".",
+      "Change one field of a synthetic record through the authorized operation.",
+      "Read the same record through every other authorized surface (list, detail, search, API) after a reload.",
+      "Record the value each surface shows and when it changed.",
+      "Open question: Requirement unknown whether all surfaces read the same source and how fast they refresh."
+     ]
+    }
+   ],
+   "response_bytes": 1551,
+   "detail_bytes": [
+    1807,
+    1812,
+    1920
+   ]
+  },
+  {
+   "id": "C15",
+   "lang": "pt",
+   "pair": "C15",
+   "expectation": "CATALOG_EXPECTED",
+   "expected": [
+    "RULE-003"
+   ],
+   "judge": {
+    "first_catalog": false,
+    "hit1": false,
+    "hitk": false,
+    "incompatible": [],
+    "catalog_offered": [],
+    "abstained": true,
+    "strong": []
+   },
+   "offers": [],
+   "response_bytes": 1103,
+   "detail_bytes": []
+  },
+  {
+   "id": "C15-en",
+   "lang": "en",
+   "pair": "C15",
+   "expectation": "CATALOG_EXPECTED",
+   "expected": [
+    "RULE-003"
+   ],
+   "judge": {
+    "first_catalog": false,
+    "hit1": false,
+    "hitk": false,
+    "incompatible": [],
+    "catalog_offered": [],
+    "abstained": true,
+    "strong": []
+   },
+   "offers": [],
+   "response_bytes": 1098,
+   "detail_bytes": []
+  },
+  {
+   "id": "C16",
+   "lang": "pt",
+   "pair": "C16",
+   "expectation": "CATALOG_EXPECTED",
+   "expected": [
+    "DATA-021"
+   ],
+   "judge": {
+    "first_catalog": true,
+    "hit1": true,
+    "hitk": true,
+    "incompatible": [],
+    "catalog_offered": [
+     "DATA-021"
+    ],
+    "abstained": false,
+    "strong": [
+     "DATA-021"
+    ]
+   },
+   "offers": [
+    {
+     "pattern": "DATA-021",
+     "title": "Check whether language save clears a shared relation. (observed: \"Categoria tem versões em português e…",
+     "ready": true,
+     "bytes": 410,
+     "cites": [
+      "OBS-60365dda994e7bc7f42dae24"
+     ],
+     "procedure": [
+      "Start from the observed context: \"Categoria tem versões em português e inglês que compartilha…\".",
+      "Use the cited reading only. Check applicability and exceptions against the documented product behavior.",
+      "Compare the cited reading with the documented expectation: Saving one language leaves shared relations unchanged.",
+      "Compare the recorded evidence with the expected behavior, including scope and timing. If a precondition is missing, record the gap before any further action."
+     ]
+    }
+   ],
+   "response_bytes": 808,
+   "detail_bytes": [
+    1764
+   ]
+  },
+  {
+   "id": "C16-en",
+   "lang": "en",
+   "pair": "C16",
+   "expectation": "CATALOG_EXPECTED",
+   "expected": [
+    "DATA-021"
+   ],
+   "judge": {
+    "first_catalog": true,
+    "hit1": true,
+    "hitk": true,
+    "incompatible": [],
+    "catalog_offered": [
+     "DATA-021"
+    ],
+    "abstained": false,
+    "strong": [
+     "DATA-021"
+    ]
+   },
+   "offers": [
+    {
+     "pattern": "DATA-021",
+     "title": "Check whether language save clears a shared relation. (observed: \"Category has Portuguese and English…",
+     "ready": true,
+     "bytes": 406,
+     "cites": [
+      "OBS-7a3a7d71492cfeecf4a1d018"
+     ],
+     "procedure": [
+      "Start from the observed context: \"Category has Portuguese and English versions that share the…\".",
+      "Use the cited reading only. Check applicability and exceptions against the documented product behavior.",
+      "Compare the cited reading with the documented expectation: Saving one language leaves shared relations unchanged.",
+      "Compare the recorded evidence with the expected behavior, including scope and timing. If a precondition is missing, record the gap before any further action."
+     ]
+    }
+   ],
+   "response_bytes": 912,
+   "detail_bytes": [
+    1756
+   ]
+  }
+ ]
+}
