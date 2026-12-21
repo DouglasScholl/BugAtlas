@@ -284,9 +284,10 @@ def test_lost_response_retry_is_not_a_second_result(tmp_path):
             ok2, second = await call(client, "record_outcomes", body)
             assert ok1 and ok2
             ok, finish = await call(client, "finish_exploration", {"session_id": sid})
+            assert ok
             return first, second, finish
 
-    first, second, finish = asyncio.run(run())
+    _, second, finish = asyncio.run(run())
     assert second["replayed"] is True
     assert finish["investigations"] == {"passed": 1}
 
@@ -311,11 +312,6 @@ def test_pending_ref_survives_a_restart(tmp_path):
         ) as client:
             ok, snap = await call(client, "start_exploration", {"session_id": sid})
             assert ok, snap
-            ok, explored = await call(
-                client, "explore_next", {"session_id": sid, "limit": 0}
-            )
-            assert ok
-            ids = {}
             # Re-save the same facts: identical observations keep their IDs.
             ok, saved = await call(
                 client,
