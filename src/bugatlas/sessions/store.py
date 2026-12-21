@@ -111,8 +111,11 @@ class SessionError(ValueError):
         state_changed: bool | None = None,
         field: str | None = None,
         valid_references: tuple[str, ...] = (),
+        pending: tuple[str, ...] = (),
     ) -> None:
         self.field = field
+        # Short refs of rejected results kept pending, for a later ``corrects``.
+        self.pending = pending
         # Bounded recovery hints drawn only from the persisted authorized scope.
         self.valid_references = valid_references
         self.code = code

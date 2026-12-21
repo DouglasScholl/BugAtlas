@@ -277,7 +277,7 @@ _DOMAIN_GUIDANCE: dict[str, tuple[str, str, bool | None, bool]] = {
     "invalid_discovery_evidence": (
         "The cited observations do not establish the exact proposed discovery.",
         "Cite saved observations on one target, component, operation and condition, at least one observed in an executed interaction. valid_references lists the usable cited IDs or attached handles. Omit evidence to reuse the handles attached to those observations.",
-        False,
+        True,
         False,
     ),
     "evidence_surface_mismatch": (
@@ -1374,7 +1374,7 @@ _ROUTINE_FIX = {
     "candidate_unknown": "Call example.obtained_by, then set the field to an id from its candidates; do not reuse an ID from another session.",
     "evidence_surface_mismatch": "Use a different evidence label for this surface, or attach the label to an observation on this surface.",
     "oracle_source_mismatch": "Omit oracle_source; the candidate's saved source is used.",
-    "invalid_discovery_evidence": "Keep citations of steps that happened: give them the primary's entity on the same target, or link each to the primary with an observed relation in explore_next, then resend. Drop only a citation that is not part of this result.",
+    "invalid_discovery_evidence": "Nothing saved. Keep citations of steps that happened: a support shares the primary's target and entity, or a relation you saw (source observed) links it. Never relabel or invent links. Resend with corrects: the item's pending ref.",
     "revision_conflict": "Omit revision, or resend with current_revision after reviewing the change.",
 }
 
@@ -1414,6 +1414,8 @@ def routine_diagnostic(
         result["current_revision"] = error.current_revision
     if error.valid_references:
         result["valid_references"] = list(error.valid_references)[:12]
+    if getattr(error, "pending", ()):
+        result["pending"] = list(error.pending)[:10]
     if operator or (
         result["class"] == "authorization" and error.code not in _DOMAIN_GUIDANCE
     ):

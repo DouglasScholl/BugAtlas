@@ -68,6 +68,7 @@ type EvidenceLabel = Annotated[
 ]
 type Key = Annotated[str, StringConstraints(pattern=r"^[a-z][a-z0-9_-]{0,39}$")]
 type CandidateID = Annotated[str, StringConstraints(pattern=r"^HYP-[0-9a-f]{24}$")]
+type PendingRef = Annotated[str, StringConstraints(pattern=r"^PND-[0-9a-f]{12}$")]
 type DetailRef = Annotated[
     str, StringConstraints(pattern=r"^(HYP-[0-9a-f]{24}|blocked)$")
 ]
@@ -264,6 +265,10 @@ class Outcome(Contract):
     confidence: Confidence | None = None
     blocked_reason: Short | None = None
     finding: Finding | None = None
+    corrects: PendingRef | None = Field(
+        default=None,
+        description="PND- ref of a rejected result this resend replaces; same target and operation.",
+    )
 
     @model_validator(mode="after")
     def one_origin(self) -> Self:

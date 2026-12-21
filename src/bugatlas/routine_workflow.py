@@ -134,7 +134,7 @@ from .sessions.observations import (
 from .sessions.observations import (
     Observation as SavedObservation,
 )
-from .sessions.offers import OfferStore
+from .sessions.offers import OfferStore, pending_ref
 from .sessions.references import (
     TargetResolver,
     canonical_target_id,
@@ -209,6 +209,102 @@ def _result_keys(
     if invalid_reading:
         return (case, legacy)
     return (_digest((case, sorted(discovery.observation_ids))), case, legacy)
+
+
+def result_surface(
+    scope: SessionScope, item: Outcome, offered: dict[str, Any] | None
+) -> tuple[str | None, str | None]:
+    """Target ID and canonical operation a result is about, when they can be told."""
+    if offered is not None:
+        surface = offered.get("surface") or {}
+        return surface.get("target"), surface.get("operation")
+    discovery = item.discovery
+    if discovery is None:
+        return None, None
+    target = None
+    if discovery.target:
+        try:
+            target = TargetResolver(scope).resolve(discovery.target, field="target").id
+        except SessionError:
+            target = None
+    elif len(scope.targets) == 1:
+        target = scope.targets[0].id
+    return target, canonical_term(discovery.operation, "operations")
+
+
+def check_corrections(
+    store: OfferStore,
+    session_id: str,
+    outcomes: tuple[Outcome, ...],
+    surfaces: tuple[tuple[str | None, str | None], ...],
+) -> tuple[str, ...]:
+    """Validate each ``corrects`` before anything is written; return the refs.
+
+    A correction names a result this session's earlier rejection kept pending,
+    on the same target and operation. Titles are never compared.
+    """
+    refs: list[str] = []
+    for index, item in enumerate(outcomes):
+        ref = item.corrects
+        if ref is None:
+            continue
+        field = f"outcomes.{index}.corrects"
+        if ref in refs:
+            raise SessionError(
+                "invalid_correction",
+                f"{ref} is corrected twice in this batch; one result replaces one pending ref.",
+                field=field,
+            )
+        saved = store.pending_surface(session_id, ref)
+        if saved is None:
+            raise SessionError(
+                "invalid_correction",
+                f"{ref} is not pending in this session (already resolved, or from another session). Omit corrects.",
+                field=field,
+            )
+        target, operation = saved
+        mine_target, mine_operation = surfaces[index]
+        if (
+            operation is None
+            or mine_operation != operation
+            or (
+                target is not None and mine_target is not None and target != mine_target
+            )
+        ):
+            raise SessionError(
+                "invalid_correction",
+                f"{ref} was a {operation or 'unknown'} result"
+                + (" on another target" if target != mine_target else "")
+                + f"; this item is {mine_operation}. A correction keeps the target and operation; otherwise omit corrects.",
+                field=field,
+            )
+        refs.append(ref)
+    return tuple(refs)
+
+
+def batch_states(
+    keys: tuple[tuple[str, ...], ...], field: str | None
+) -> tuple[str, ...]:
+    """Per rejected item: its pending ref and whether it was checked.
+
+    The batch is atomic and checked in order: items before the failing one
+    passed their checks and were not saved; later ones were not checked.
+    """
+    match = re.match(r"outcomes\.(\d+)", field or "")
+    failed = int(match.group(1)) if match else None
+    states = []
+    for index, alternatives in enumerate(keys):
+        state = (
+            "not saved"
+            if failed is None
+            else "invalid"
+            if index == failed
+            else "valid, not saved"
+            if index < failed
+            else "not checked"
+        )
+        states.append(f"{pending_ref(alternatives[0])} #{index} {state}")
+    return tuple(states)
 
 
 def request_key(tool: str, session_id: str, payload: object) -> str:
@@ -2204,6 +2300,12 @@ def register_routine_tools(
                             field=f"outcomes.{index}.candidate",
                         )
                     offers[index] = found.document
+            held_scope = sessions.snapshot(session_id).session.scope
+            surfaces = tuple(
+                result_surface(held_scope, item, offers.get(index))
+                for index, item in enumerate(outcomes)
+            )
+            corrected = check_corrections(offer_store(), session_id, outcomes, surfaces)
             missing_readings: set[int] = set()
             payload = [item.model_dump(mode="json") for item in outcomes]
             key = write_key(
@@ -2479,7 +2581,12 @@ def register_routine_tools(
                             f"{shorten(item.discovery.title if item.discovery else item.candidate or 'result', 70)} ({code})"
                             for item in outcomes
                         ),
+                        surfaces=surfaces,
+                        # A failed correction replaces the ref it corrected.
+                        corrected=corrected,
                     )
+                    if isinstance(failure, SessionError):
+                        failure.pending = batch_states(keys, field)
                     count_use(session_id, "rejected_batch")
                     offer_store().count_use(session_id, "rejected", calls=len(outcomes))
                 except SessionError:
@@ -2490,6 +2597,7 @@ def register_routine_tools(
                     session_id,
                     tuple(_result_keys(session_id, item) for item in outcomes),
                     committed_revision=receipt.revision,
+                    corrected=corrected,
                 )
                 bundle = sessions.snapshot(session_id)
                 owners = _bound_labels(bundle)
