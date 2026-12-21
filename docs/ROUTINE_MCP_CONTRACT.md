@@ -412,6 +412,46 @@ optional. Nothing here changes authorization, the catalog or the default profile
 
 Fixtures and flows: `evaluation/phase-contribution/` (synthetic; not evidence of agent behavior).
 
+### Correction, closing and offer basis (routine-2 and routine-3, TASK-082)
+
+- Tool descriptions carry the rules a client needs when no companion Skill is loaded:
+  `limit` 1 / 0 / omitted (3), `source: observed` for a seen relation, cite the executed step
+  first on its exact surface and condition, and resend a refused result with `corrects`. The
+  historical schema ceilings are unchanged (8200 B inputs+descriptions, 2900 B per tool,
+  7000 B outputs with the survey).
+- `invalid_discovery_evidence` names what differs between citation 0 and the result
+  (operation, target, entity or **condition**, e.g. `condition differs (citation boundary,
+  result none)`), keeps the legacy wording, and is `retryable: true` (nothing was saved).
+- A refused `record_outcomes` returns `pending`: one line per item, `PND-<12 hex> #i invalid`
+  for the item at fault, `#i valid, not saved` for earlier items of the atomic batch and
+  `#i not checked` for later ones (`not saved` when the error names no item). `outcomes[i].corrects: "PND-…"` ties a corrected resend to that rejection: it must
+  belong to this session, still be pending, name the same target and operation, and appear
+  once per batch; otherwise `invalid_correction` refuses the call before anything is
+  written. Title, text, variations and citations may change. Without `corrects`, only an
+  identical resend (or a lost-response replay) clears the rejection; title similarity never
+  does. The ref is an opaque digest prefix; refs survive a restart.
+- `observations[i].cleanup: true` marks a step that only restores the agent's own change.
+  At closing, a surface whose every observation is marked cleanup is not a gap: it is counted
+  in `explored.cleanup_only` and named in the report. A deletion is never assumed to be
+  cleanup.
+- `areas_untouched` lines keep their shape (`OPP-…: Target/component operation unexplored:`)
+  and now give the reason: `tested (<result>); open until followed up`, `N observation(s),
+  only support for INV-…; no own result`, `N observation(s), no recorded test`, or
+  `not observed`. Closing lines for unresolved results keep the legacy `title (error)` shape.
+- Offers (`candidates[]`) add `basis`: short origin (`catalog RACE-002`, `domain NET-001`,
+  `your relation`) and, when the title does not already quote it, the saved fact the offer
+  starts from (`; from: "…"`). `area` names the target label instead of its hashed ID. Under
+  the 2500 B shortlist ceiling the fact yields first, then the origin, before any offer is
+  cut; each offer stays within 450 B. Follow-ups omit `basis` (their parent's).
+- `survey_areas`: words that name the area itself ("Anti-spam *policy*") are not a stated
+  rule; a real stated rule stays in `basis` and `expected` points to it rather than quoting
+  it. Basic-only deferrals say what their facts lack.
+- Retrieval trace (development only, off by default): `BUGATLAS_RETRIEVAL_TRACE=<file>`
+  appends one JSON line per `explore_next` query with the planner funnel, the ranked anchored
+  list (ID, source, knowledge IDs, surface, position), the guidance-scope and limit cuts and
+  the byte cut. Observation text is never copied. Responses are byte-identical with it on or
+  off.
+
 Recording `candidate` or `discovery` is bookkeeping of the path used, not proof of who had the
 idea. The agent reports the origin it knows (own, suggested, complemented, adapted, unknown).
 Examples: `skills/bugatlas-routine/references/own-tests.md`.
