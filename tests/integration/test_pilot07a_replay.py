@@ -437,3 +437,19 @@ def test_ignored_offer_alone_keeps_completed(tmp_path):
     assert finish["status"] == "completed", finish
     if result["listed"].get("candidates"):
         assert finish["gaps"]["offered_not_executed"] >= 1
+
+
+# --- area survey ----------------------------------------------------------------
+
+
+def test_survey_separates_fact_premise_and_question(tmp_path):
+    survey = play(tmp_path, "historical")[1]["body"]
+    option = survey["options"][0]
+    fact = option["basis"][0].split(": ", 1)[1]
+    # The area's own name ("... policy") is not a stated rule ...
+    assert "stated rule" not in option["why"].lower()
+    # ... and the fact never comes back as the expected result.
+    assert fact not in option["expected"]
+    assert fact not in option["hypothesis"]
+    deferred = {item["area"]: item["why"] for item in survey["deferred"]}
+    assert "no rule, relation" in deferred["lists"]
