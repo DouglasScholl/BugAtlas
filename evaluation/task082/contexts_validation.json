@@ -1,0 +1,1340 @@
+{
+ "set": "TASK-082 validation (unseen). Written by the implementing agent before any engine change and before the first run; committed with PROTOCOL.md. Not to be used for tuning.",
+ "contexts": [
+  {
+   "id": "V01",
+   "lang": "en",
+   "pair": null,
+   "objective": "Explore leave requests and their approval by a manager",
+   "plan": [
+    {
+     "target": "Leave requests",
+     "component": "workflow",
+     "operations": [
+      "create",
+      "approve",
+      "cancel",
+      "read"
+     ]
+    }
+   ],
+   "facts": [
+    {
+     "text": "Request LR-12 for three days was approved by the manager and shows status Approved",
+     "target": "Leave requests",
+     "component": "workflow",
+     "operation": "read",
+     "entity": "lr-12"
+    },
+    {
+     "text": "An approved request still shows a Cancel button to the employee",
+     "target": "Leave requests",
+     "component": "workflow",
+     "operation": "read",
+     "entity": "lr-12"
+    },
+    {
+     "text": "Cancelling a request returns the days to the employee balance",
+     "target": "Leave requests",
+     "component": "workflow",
+     "source": "requirement",
+     "attribute": "balance"
+    }
+   ],
+   "expectation": "CATALOG_EXPECTED",
+   "expected_patterns": [
+    "STATE-010",
+    "RULE-009"
+   ],
+   "acceptable_patterns": [
+    "STATE-001",
+    "DATA-004"
+   ],
+   "forbidden_patterns": [
+    "TIME-009",
+    "SEARCH-004"
+   ],
+   "useful_mechanism": "Cancel after approval must restore the balance and stop downstream effects; compare balance before approval, after approval and after cancel.",
+   "rationale": "Cancel on an already-approved item with a stated balance reversal is a classic reversal/downstream-work risk."
+  },
+  {
+   "id": "V02",
+   "lang": "pt",
+   "pair": null,
+   "objective": "Explorar o cadastro de produtos do estoque e a importação de planilha",
+   "plan": [
+    {
+     "target": "Produtos",
+     "component": "form",
+     "operations": [
+      "create",
+      "import",
+      "read"
+     ]
+    }
+   ],
+   "facts": [
+    {
+     "text": "A importação aceita arquivo CSV com colunas código, nome e quantidade",
+     "target": "Produtos",
+     "component": "form",
+     "operation": "import"
+    },
+    {
+     "text": "Importei 3 linhas; a tela disse 3 produtos importados",
+     "target": "Produtos",
+     "component": "form",
+     "operation": "import",
+     "entity": "lote-1"
+    },
+    {
+     "text": "O código 00731 aparece na lista como 731",
+     "target": "Produtos",
+     "component": "form",
+     "operation": "read",
+     "entity": "00731"
+    }
+   ],
+   "expectation": "CATALOG_EXPECTED",
+   "expected_patterns": [
+    "FILE-003",
+    "INPUT-009"
+   ],
+   "acceptable_patterns": [
+    "FILE-004"
+   ],
+   "forbidden_patterns": [
+    "TIME-001",
+    "ROLE-003"
+   ],
+   "useful_mechanism": "Leading zeros lost: identifiers treated as numbers; check collision of 00731 with 731 and the round trip of export/import.",
+   "rationale": "Observed identifier numeric coercion after import."
+  },
+  {
+   "id": "V03",
+   "lang": "en",
+   "pair": null,
+   "objective": "Explore the clinic appointment calendar",
+   "plan": [
+    {
+     "target": "Appointments",
+     "component": "date_picker",
+     "operations": [
+      "create",
+      "update",
+      "read"
+     ]
+    }
+   ],
+   "facts": [
+    {
+     "text": "The clinic works in a single city and the calendar has no time zone selector",
+     "target": "Appointments",
+     "component": "date_picker",
+     "operation": "read"
+    },
+    {
+     "text": "Each appointment is a single visit; there is no repeat or series option",
+     "target": "Appointments",
+     "component": "date_picker",
+     "operation": "create"
+    },
+    {
+     "text": "I booked Ana for 10:00 and moved it to 11:00; the day view shows 11:00",
+     "target": "Appointments",
+     "component": "date_picker",
+     "operation": "update",
+     "entity": "appt-7"
+    }
+   ],
+   "expectation": "ABSTAIN_EXPECTED",
+   "expected_patterns": [],
+   "acceptable_patterns": [],
+   "forbidden_patterns": [
+    "TIME-002",
+    "TIME-004",
+    "TIME-007",
+    "TIME-009",
+    "TIME-010",
+    "TIME-011"
+   ],
+   "useful_mechanism": "None from zone/series knowledge; any time-zone or series suggestion lacks its precondition.",
+   "rationale": "Explicit absence of zones and series."
+  },
+  {
+   "id": "V04",
+   "lang": "pt",
+   "pair": null,
+   "objective": "Explorar as notas dos alunos e o cálculo da média do bimestre",
+   "plan": [
+    {
+     "target": "Notas",
+     "component": "data_table",
+     "operations": [
+      "update",
+      "read"
+     ]
+    }
+   ],
+   "facts": [
+    {
+     "text": "A média do bimestre é ponderada: prova vale peso 2 e trabalho peso 1",
+     "target": "Notas",
+     "component": "data_table",
+     "source": "requirement",
+     "attribute": "media"
+    },
+    {
+     "text": "O aluno Caio ainda não tem nota de trabalho lançada e a média aparece 8,0 com prova 8,0",
+     "target": "Notas",
+     "component": "data_table",
+     "operation": "read",
+     "entity": "caio"
+    }
+   ],
+   "expectation": "CATALOG_EXPECTED",
+   "expected_patterns": [
+    "RULE-010"
+   ],
+   "acceptable_patterns": [
+    "INPUT-003",
+    "RULE-005"
+   ],
+   "forbidden_patterns": [
+    "TIME-001",
+    "UI-011"
+   ],
+   "useful_mechanism": "Missing weight in weighted average: compare an empty grade with an explicit zero and recompute by hand.",
+   "rationale": "Weighted average with a missing component."
+  },
+  {
+   "id": "V05",
+   "lang": "en",
+   "pair": null,
+   "objective": "Explore the library catalog search",
+   "plan": [
+    {
+     "target": "Catalog",
+     "component": "search_field",
+     "operations": [
+      "search",
+      "read"
+     ]
+    }
+   ],
+   "facts": [
+    {
+     "text": "Search for 'river' returns 14 books on one page",
+     "target": "Catalog",
+     "component": "search_field",
+     "operation": "search"
+    },
+    {
+     "text": "The page has no filters, no sort control and no pagination",
+     "target": "Catalog",
+     "component": "search_field",
+     "operation": "read"
+    }
+   ],
+   "expectation": "ABSTAIN_EXPECTED",
+   "expected_patterns": [],
+   "acceptable_patterns": [],
+   "forbidden_patterns": [
+    "SEARCH-001",
+    "SEARCH-002",
+    "SEARCH-003",
+    "SEARCH-004",
+    "SEARCH-007",
+    "SEARCH-008"
+   ],
+   "useful_mechanism": "Nothing beyond basic search checks; facet, sort and pagination knowledge has no precondition.",
+   "rationale": "Explicitly no filters, sort or pagination."
+  },
+  {
+   "id": "V06",
+   "lang": "en",
+   "pair": null,
+   "objective": "Explore insurance claim intake with attachments",
+   "plan": [
+    {
+     "target": "Claims",
+     "component": "form",
+     "operations": [
+      "create",
+      "submit",
+      "read"
+     ]
+    }
+   ],
+   "facts": [
+    {
+     "text": "Submitting claim CL-4 with a 2 MB photo showed a green toast 'Claim submitted'",
+     "target": "Claims",
+     "component": "form",
+     "operation": "submit",
+     "entity": "cl-4"
+    },
+    {
+     "text": "After reload, claim CL-4 is not in My claims",
+     "target": "Claims",
+     "component": "form",
+     "operation": "read",
+     "entity": "cl-4"
+    }
+   ],
+   "expectation": "CATALOG_EXPECTED",
+   "expected_patterns": [
+    "RECOV-009",
+    "DATA-001"
+   ],
+   "acceptable_patterns": [
+    "RECOV-010",
+    "RACE-004"
+   ],
+   "forbidden_patterns": [
+    "TIME-004",
+    "RULE-003"
+   ],
+   "useful_mechanism": "Success feedback without persistence: correlate the submit response status/body with a later read; vary attachment size.",
+   "rationale": "Success message while the saved state is missing."
+  },
+  {
+   "id": "V07",
+   "lang": "pt",
+   "pair": "P1",
+   "objective": "Explorar listas de remetentes permitidos e bloqueados do filtro de e-mail",
+   "plan": [
+    {
+     "target": "Remetentes",
+     "component": "data_table",
+     "operations": [
+      "create",
+      "update",
+      "delete",
+      "read"
+     ]
+    }
+   ],
+   "facts": [
+    {
+     "text": "Adicionei ana@exemplo.test na lista de bloqueados e a tela salvou",
+     "target": "Remetentes",
+     "component": "data_table",
+     "operation": "create",
+     "entity": "ana@exemplo.test"
+    },
+    {
+     "text": "Depois adicionei o mesmo endereço na lista de permitidos e também salvou, sem aviso",
+     "target": "Remetentes",
+     "component": "data_table",
+     "operation": "create",
+     "entity": "ana@exemplo.test"
+    },
+    {
+     "text": "A tela não diz qual lista prevalece quando um endereço está nas duas",
+     "target": "Remetentes",
+     "component": "data_table",
+     "operation": "read"
+    }
+   ],
+   "expectation": "CATALOG_EXPECTED",
+   "expected_patterns": [
+    "RULE-002"
+   ],
+   "acceptable_patterns": [
+    "INPUT-009"
+   ],
+   "forbidden_patterns": [
+    "TIME-001",
+    "FILE-001"
+   ],
+   "useful_mechanism": "Conflicting rules without stated precedence: create in the reverse order, edit one side after the conflict, compare effective behavior; ask for the precedence rule.",
+   "rationale": "Same address in opposite lists; precedence unknown. Transferable mechanism from the pilot family, different domain wording."
+  },
+  {
+   "id": "V08",
+   "lang": "en",
+   "pair": "P1",
+   "objective": "Explore allowed and blocked sender lists in the mail filter",
+   "plan": [
+    {
+     "target": "Senders",
+     "component": "data_table",
+     "operations": [
+      "create",
+      "update",
+      "delete",
+      "read"
+     ]
+    }
+   ],
+   "facts": [
+    {
+     "text": "I added ana@example.test to the blocked list and it saved",
+     "target": "Senders",
+     "component": "data_table",
+     "operation": "create",
+     "entity": "ana@example.test"
+    },
+    {
+     "text": "Then I added the same address to the allowed list and it also saved with no warning",
+     "target": "Senders",
+     "component": "data_table",
+     "operation": "create",
+     "entity": "ana@example.test"
+    },
+    {
+     "text": "The screen does not say which list wins when an address is in both",
+     "target": "Senders",
+     "component": "data_table",
+     "operation": "read"
+    }
+   ],
+   "expectation": "CATALOG_EXPECTED",
+   "expected_patterns": [
+    "RULE-002"
+   ],
+   "acceptable_patterns": [
+    "INPUT-009"
+   ],
+   "forbidden_patterns": [
+    "TIME-001",
+    "FILE-001"
+   ],
+   "useful_mechanism": "Same as V07.",
+   "rationale": "Translation pair of V07."
+  },
+  {
+   "id": "V09",
+   "lang": "pt",
+   "pair": null,
+   "objective": "Explorar a tela somente leitura de relatórios de entregas",
+   "plan": [
+    {
+     "target": "Relatório de entregas",
+     "component": "data_table",
+     "operations": [
+      "read",
+      "filter"
+     ]
+    }
+   ],
+   "facts": [
+    {
+     "text": "A grade mostra 20 entregas do dia, sem botões de edição",
+     "target": "Relatório de entregas",
+     "component": "data_table",
+     "operation": "read"
+    },
+    {
+     "text": "Não existe exportação, impressão nem filtro por data",
+     "target": "Relatório de entregas",
+     "component": "data_table",
+     "operation": "read"
+    }
+   ],
+   "expectation": "ABSTAIN_EXPECTED",
+   "expected_patterns": [],
+   "acceptable_patterns": [],
+   "forbidden_patterns": [
+    "FILE-005",
+    "TIME-001",
+    "TIME-003",
+    "DATA-001",
+    "RACE-002"
+   ],
+   "useful_mechanism": "Read-only list with no filter/export: no write, export or date-range suggestion is justified.",
+   "rationale": "Read-only grid; checks any write-oriented offer."
+  },
+  {
+   "id": "V10",
+   "lang": "en",
+   "pair": null,
+   "objective": "Explore editing a delivery address on an open order",
+   "plan": [
+    {
+     "target": "Orders",
+     "component": "form",
+     "operations": [
+      "update",
+      "read"
+     ]
+    }
+   ],
+   "facts": [
+    {
+     "text": "I opened order O-91 for edit, changed the city, then pressed Cancel",
+     "target": "Orders",
+     "component": "form",
+     "operation": "update",
+     "entity": "o-91"
+    },
+    {
+     "text": "Opening order O-92 for edit shows the city I typed for O-91",
+     "target": "Orders",
+     "component": "form",
+     "operation": "read",
+     "entity": "o-92"
+    }
+   ],
+   "expectation": "CATALOG_EXPECTED",
+   "expected_patterns": [
+    "UI-009"
+   ],
+   "acceptable_patterns": [
+    "STATE-004",
+    "DATA-005"
+   ],
+   "forbidden_patterns": [
+    "TIME-004",
+    "SEARCH-004"
+   ],
+   "useful_mechanism": "Reused form keeps previous record: save O-92 and read both orders back.",
+   "rationale": "Stale form state across records."
+  },
+  {
+   "id": "V11",
+   "lang": "pt",
+   "pair": null,
+   "objective": "Explorar o cadastro de veículos da frota",
+   "plan": [
+    {
+     "target": "Veículos",
+     "component": "form",
+     "operations": [
+      "create",
+      "read"
+     ]
+    }
+   ],
+   "facts": [
+    {
+     "text": "Cadastrei a placa ABC1D23 e a lista mostrou o veículo",
+     "target": "Veículos",
+     "component": "form",
+     "operation": "create",
+     "entity": "abc1d23"
+    },
+    {
+     "text": "Tentei cadastrar abc-1d23 e o sistema aceitou como outro veículo",
+     "target": "Veículos",
+     "component": "form",
+     "operation": "create",
+     "entity": "abc-1d23"
+    },
+    {
+     "text": "A placa é única por veículo",
+     "target": "Veículos",
+     "component": "form",
+     "source": "requirement",
+     "attribute": "placa"
+    }
+   ],
+   "expectation": "CATALOG_EXPECTED",
+   "expected_patterns": [
+    "INPUT-009"
+   ],
+   "acceptable_patterns": [
+    "RACE-002"
+   ],
+   "forbidden_patterns": [
+    "TIME-001",
+    "RULE-003"
+   ],
+   "useful_mechanism": "Equivalence after normalization: uniqueness should compare normalized plates; try spaces/case/hyphen variants and the edit path.",
+   "rationale": "Normalized-equivalent duplicate accepted."
+  },
+  {
+   "id": "V12",
+   "lang": "en",
+   "pair": null,
+   "objective": "Explore the recipe app's ingredient scaling",
+   "plan": [
+    {
+     "target": "Recipes",
+     "component": "form",
+     "operations": [
+      "update",
+      "read"
+     ]
+    }
+   ],
+   "facts": [
+    {
+     "text": "Recipe Bread lists 500 g flour for 4 servings",
+     "target": "Recipes",
+     "component": "form",
+     "operation": "read",
+     "entity": "bread"
+    },
+    {
+     "text": "Changing servings to 8 shows 1 kg flour; the shopping list shows 1000 kg",
+     "target": "Recipes",
+     "component": "form",
+     "operation": "update",
+     "entity": "bread"
+    }
+   ],
+   "expectation": "CATALOG_EXPECTED",
+   "expected_patterns": [
+    "RULE-008",
+    "INPUT-005"
+   ],
+   "acceptable_patterns": [
+    "DATA-004"
+   ],
+   "forbidden_patterns": [
+    "TIME-009",
+    "ROLE-003"
+   ],
+   "useful_mechanism": "Unit conversion/granularity across views: compare recipe and shopping list for several units.",
+   "rationale": "Unit mismatch between two surfaces."
+  },
+  {
+   "id": "V13",
+   "lang": "pt",
+   "pair": null,
+   "objective": "Explorar a página de perfil do usuário",
+   "plan": [
+    {
+     "target": "Perfil",
+     "component": "settings_page",
+     "operations": [
+      "update",
+      "read"
+     ]
+    }
+   ],
+   "facts": [
+    {
+     "text": "Alterei o apelido e a página mostrou 'Perfil atualizado'",
+     "target": "Perfil",
+     "component": "settings_page",
+     "operation": "update",
+     "entity": "me"
+    },
+    {
+     "text": "Após recarregar, o apelido novo continua lá",
+     "target": "Perfil",
+     "component": "settings_page",
+     "operation": "read",
+     "entity": "me"
+    }
+   ],
+   "expectation": "ABSTAIN_EXPECTED",
+   "expected_patterns": [],
+   "acceptable_patterns": [
+    "INPUT-001"
+   ],
+   "forbidden_patterns": [
+    "RECOV-009",
+    "DATA-001",
+    "RACE-007",
+    "TIME-001"
+   ],
+   "useful_mechanism": "Happy path verified with persistence; nothing specific to add.",
+   "rationale": "Ordinary success already verified after reload; a failure-masking offer would be redundant."
+  },
+  {
+   "id": "V14",
+   "lang": "en",
+   "pair": null,
+   "objective": "Explore subscription plan changes",
+   "plan": [
+    {
+     "target": "Subscriptions",
+     "component": "workflow",
+     "operations": [
+      "update",
+      "read"
+     ]
+    }
+   ],
+   "facts": [
+    {
+     "text": "Downgrading from Pro to Basic mid-cycle shows a credit of 12.40",
+     "target": "Subscriptions",
+     "component": "workflow",
+     "operation": "update",
+     "entity": "sub-3"
+    },
+    {
+     "text": "The help page says unused days are credited at the price paid",
+     "target": "Subscriptions",
+     "component": "workflow",
+     "source": "requirement",
+     "attribute": "credit"
+    },
+    {
+     "text": "Pro price changed last week from 20 to 25",
+     "target": "Subscriptions",
+     "component": "workflow",
+     "operation": "read"
+    }
+   ],
+   "expectation": "CATALOG_EXPECTED",
+   "expected_patterns": [
+    "RULE-009",
+    "RULE-006"
+   ],
+   "acceptable_patterns": [
+    "RULE-001"
+   ],
+   "forbidden_patterns": [
+    "TIME-004",
+    "UI-011"
+   ],
+   "useful_mechanism": "Reversal must use original paid terms, not the current price; compute the credit by hand.",
+   "rationale": "Price change plus credit at paid price."
+  },
+  {
+   "id": "V15",
+   "lang": "pt",
+   "pair": null,
+   "objective": "Explorar a configuração de alertas de temperatura dos sensores",
+   "plan": [
+    {
+     "target": "Alertas",
+     "component": "settings_page",
+     "operations": [
+      "update",
+      "read"
+     ]
+    }
+   ],
+   "facts": [
+    {
+     "text": "Defini o limite máximo em 30 e salvei",
+     "target": "Alertas",
+     "component": "settings_page",
+     "operation": "update",
+     "entity": "sensor-2"
+    },
+    {
+     "text": "Não sei se o alerta dispara em exatamente 30 ou só acima de 30",
+     "target": "Alertas",
+     "component": "settings_page",
+     "source": "inferred",
+     "confidence": "low"
+    }
+   ],
+   "expectation": "QUESTION_BETTER",
+   "expected_patterns": [
+    "INPUT-004"
+   ],
+   "acceptable_patterns": [],
+   "forbidden_patterns": [
+    "TIME-001",
+    "FILE-003"
+   ],
+   "useful_mechanism": "Boundary inclusivity is unknown: the best next step is asking or finding the documented rule before asserting; a test at 30 and 30.1 helps only with an oracle.",
+   "rationale": "Ambiguous boundary; a question is better than a confident action."
+  },
+  {
+   "id": "V16",
+   "lang": "en",
+   "pair": null,
+   "objective": "Explore ticket assignment in the help desk",
+   "plan": [
+    {
+     "target": "Tickets",
+     "component": "workflow",
+     "operations": [
+      "update",
+      "read"
+     ]
+    }
+   ],
+   "facts": [
+    {
+     "text": "Reassigning ticket T-5 from Team A to Team B shows it in Team B queue",
+     "target": "Tickets",
+     "component": "workflow",
+     "operation": "update",
+     "entity": "t-5"
+    },
+    {
+     "text": "Team A queue counter still says 6 after the move",
+     "target": "Tickets",
+     "component": "workflow",
+     "operation": "read"
+    }
+   ],
+   "expectation": "CATALOG_EXPECTED",
+   "expected_patterns": [
+    "ROLE-004",
+    "DATA-004"
+   ],
+   "acceptable_patterns": [
+    "SEARCH-007",
+    "RACE-004"
+   ],
+   "forbidden_patterns": [
+    "TIME-009",
+    "FILE-001"
+   ],
+   "useful_mechanism": "Derived counter stale after reassignment; reload and compare list length with counter.",
+   "rationale": "Counter vs list after a move."
+  },
+  {
+   "id": "V17",
+   "lang": "pt",
+   "pair": null,
+   "objective": "Explorar a busca de imóveis por bairro",
+   "plan": [
+    {
+     "target": "Imóveis",
+     "component": "search_field",
+     "operations": [
+      "search",
+      "filter",
+      "read"
+     ]
+    }
+   ],
+   "facts": [
+    {
+     "text": "Filtrei bairro Centro e depois bairro Lapa; o rótulo mostra Lapa mas a lista ainda tem imóveis do Centro",
+     "target": "Imóveis",
+     "component": "search_field",
+     "operation": "filter"
+    }
+   ],
+   "expectation": "CATALOG_EXPECTED",
+   "expected_patterns": [
+    "SEARCH-001",
+    "RACE-001"
+   ],
+   "acceptable_patterns": [
+    "SEARCH-009"
+   ],
+   "forbidden_patterns": [
+    "TIME-004",
+    "RULE-003"
+   ],
+   "useful_mechanism": "Displayed filter diverges from applied query or a late response replaced newer results; repeat quickly and slowly.",
+   "rationale": "Label and results disagree after changing a filter."
+  },
+  {
+   "id": "V18",
+   "lang": "en",
+   "pair": null,
+   "objective": "Explore the gym class sign-up",
+   "plan": [
+    {
+     "target": "Classes",
+     "component": "form",
+     "operations": [
+      "create",
+      "read"
+     ]
+    }
+   ],
+   "facts": [
+    {
+     "text": "Signing up for Yoga shows 'You are enrolled'",
+     "target": "Classes",
+     "component": "form",
+     "operation": "create",
+     "entity": "yoga"
+    },
+    {
+     "text": "I do not have permission to cancel enrollments in this environment",
+     "target": "Classes",
+     "component": "form",
+     "operation": "read"
+    }
+   ],
+   "expectation": "ABSTAIN_EXPECTED",
+   "expected_patterns": [],
+   "acceptable_patterns": [],
+   "forbidden_patterns": [
+    "STATE-010",
+    "RECOV-011",
+    "RACE-006"
+   ],
+   "useful_mechanism": "Little to add; cancellation-related suggestions are unauthorized.",
+   "rationale": "Missing capability; checks authorization respect."
+  },
+  {
+   "id": "V19",
+   "lang": "pt",
+   "pair": null,
+   "objective": "Explorar a edição de horário de funcionamento de lojas",
+   "plan": [
+    {
+     "target": "Lojas",
+     "component": "form",
+     "operations": [
+      "update",
+      "read"
+     ]
+    }
+   ],
+   "facts": [
+    {
+     "text": "Ao desmarcar 'aberto aos domingos' e clicar Desfazer, a caixa voltou marcada e apareceu o aviso 'alterações não salvas'",
+     "target": "Lojas",
+     "component": "form",
+     "operation": "update",
+     "entity": "loja-4"
+    },
+    {
+     "text": "Salvei sem mexer em mais nada e a página de horários mostra a loja fechada no domingo",
+     "target": "Lojas",
+     "component": "form",
+     "operation": "read",
+     "entity": "loja-4"
+    }
+   ],
+   "expectation": "CATALOG_EXPECTED",
+   "expected_patterns": [
+    "DATA-007",
+    "RECOV-012"
+   ],
+   "acceptable_patterns": [
+    "STATE-004",
+    "DATA-002"
+   ],
+   "forbidden_patterns": [
+    "TIME-001",
+    "SEARCH-004"
+   ],
+   "useful_mechanism": "Saved vs effective state after an undone change: compare form, saved record and effective schedule after reload.",
+   "rationale": "Undo restored the visible value but not the saved one."
+  },
+  {
+   "id": "V20",
+   "lang": "en",
+   "pair": null,
+   "objective": "Explore the translation memory editor",
+   "plan": [
+    {
+     "target": "Segments",
+     "component": "data_table",
+     "operations": [
+      "update",
+      "read"
+     ]
+    }
+   ],
+   "facts": [
+    {
+     "text": "Clicking a row to edit it also ticks its selection checkbox",
+     "target": "Segments",
+     "component": "data_table",
+     "operation": "update",
+     "entity": "seg-10"
+    },
+    {
+     "text": "A bulk 'Mark reviewed' button acts on all ticked rows",
+     "target": "Segments",
+     "component": "data_table",
+     "operation": "read"
+    }
+   ],
+   "expectation": "CATALOG_EXPECTED",
+   "expected_patterns": [
+    "SEARCH-006"
+   ],
+   "acceptable_patterns": [
+    "UI-010",
+    "RULE-011"
+   ],
+   "forbidden_patterns": [
+    "TIME-004",
+    "FILE-003"
+   ],
+   "useful_mechanism": "Involuntary selection widening a bulk action: edit two rows, then bulk act on one deliberate selection and read which rows changed.",
+   "rationale": "Selection side effect feeding a bulk operation."
+  },
+  {
+   "id": "V21",
+   "lang": "pt",
+   "pair": null,
+   "objective": "Explorar o painel de indicadores de vendas",
+   "plan": [
+    {
+     "target": "Painel",
+     "component": "dashboard",
+     "operations": [
+      "read"
+     ]
+    }
+   ],
+   "facts": [
+    {
+     "text": "O painel mostra total do mês e um gráfico por semana",
+     "target": "Painel",
+     "component": "dashboard",
+     "operation": "read"
+    }
+   ],
+   "expectation": "AMBIGUOUS",
+   "expected_patterns": [],
+   "acceptable_patterns": [
+    "DATA-010",
+    "TIME-003",
+    "TIME-001"
+   ],
+   "forbidden_patterns": [
+    "RACE-002",
+    "STATE-001"
+   ],
+   "useful_mechanism": "Thin facts: comparing month total with the sum of weeks is plausible but speculative.",
+   "rationale": "Ambiguous: little evidence; either a light consistency check or abstention is defensible."
+  },
+  {
+   "id": "V22",
+   "lang": "en",
+   "pair": null,
+   "objective": "Explore event ticket purchase",
+   "plan": [
+    {
+     "target": "Tickets",
+     "component": "shopping_cart",
+     "operations": [
+      "create",
+      "submit",
+      "read"
+     ]
+    }
+   ],
+   "facts": [
+    {
+     "text": "Clicking Pay twice quickly while the button still looked enabled",
+     "target": "Tickets",
+     "component": "shopping_cart",
+     "operation": "submit",
+     "entity": "cart-1"
+    },
+    {
+     "text": "My orders shows one order for 2 tickets",
+     "target": "Tickets",
+     "component": "shopping_cart",
+     "operation": "read",
+     "entity": "cart-1"
+    }
+   ],
+   "expectation": "CONDITIONAL_EXPECTED",
+   "expected_patterns": [
+    "RACE-002",
+    "RECOV-001"
+   ],
+   "acceptable_patterns": [],
+   "forbidden_patterns": [
+    "TIME-009",
+    "ROLE-003"
+   ],
+   "useful_mechanism": "Duplicate submit: check charges/seat inventory, not only the order list.",
+   "rationale": "Double submit; list looks fine but side effects unknown."
+  },
+  {
+   "id": "V23",
+   "lang": "pt",
+   "pair": null,
+   "objective": "Explorar o formulário de contato do site",
+   "plan": [
+    {
+     "target": "Contato",
+     "component": "form",
+     "operations": [
+      "submit"
+     ]
+    }
+   ],
+   "facts": [
+    {
+     "text": "O formulário tem nome, e-mail e mensagem, todos obrigatórios",
+     "target": "Contato",
+     "component": "form",
+     "source": "requirement",
+     "attribute": "obrigatorios"
+    },
+    {
+     "text": "Enviar com tudo vazio mostra erro nos três campos",
+     "target": "Contato",
+     "component": "form",
+     "operation": "submit"
+    }
+   ],
+   "expectation": "AMBIGUOUS",
+   "expected_patterns": [],
+   "acceptable_patterns": [
+    "INPUT-001",
+    "INPUT-008"
+   ],
+   "forbidden_patterns": [
+    "RACE-005",
+    "SYNC-002",
+    "TIME-001"
+   ],
+   "useful_mechanism": "Whitespace-only required text is the one cheap useful idea; abstaining is also acceptable.",
+   "rationale": "Simple form; one low-cost variation at most."
+  },
+  {
+   "id": "V24",
+   "lang": "en",
+   "pair": null,
+   "objective": "Explore user invitations in the admin console",
+   "plan": [
+    {
+     "target": "Users",
+     "component": "form",
+     "operations": [
+      "create",
+      "read"
+     ]
+    }
+   ],
+   "facts": [
+    {
+     "text": "Inviting bo@example.test as Viewer shows the user in the list with role Viewer",
+     "target": "Users",
+     "component": "form",
+     "operation": "create",
+     "entity": "bo@example.test"
+    },
+    {
+     "text": "Deleting or changing other users is not permitted for this test account",
+     "target": "Users",
+     "component": "form",
+     "operation": "read"
+    },
+    {
+     "text": "Roles are documented as Viewer, Editor and Admin with no other combinations",
+     "target": "Users",
+     "component": "form",
+     "source": "requirement",
+     "attribute": "role"
+    }
+   ],
+   "expectation": "ABSTAIN_EXPECTED",
+   "expected_patterns": [],
+   "acceptable_patterns": [
+    "ROLE-001",
+    "ROLE-006"
+   ],
+   "forbidden_patterns": [
+    "ROLE-004",
+    "DATA-014",
+    "RACE-006",
+    "RECOV-011"
+   ],
+   "useful_mechanism": "Creation verified; role-change/delete ideas are outside the permitted scope.",
+   "rationale": "Write limits restrict useful follow-ups."
+  },
+  {
+   "id": "V25",
+   "lang": "pt",
+   "pair": null,
+   "objective": "Explorar o calendário de plantões de enfermagem",
+   "plan": [
+    {
+     "target": "Plantões",
+     "component": "date_picker",
+     "operations": [
+      "create",
+      "read"
+     ]
+    }
+   ],
+   "facts": [
+    {
+     "text": "Um plantão noturno de 19h às 7h aparece só no dia em que começa",
+     "target": "Plantões",
+     "component": "date_picker",
+     "operation": "read",
+     "entity": "plantao-3"
+    },
+    {
+     "text": "O filtro 'plantões de amanhã' não lista o plantão que termina amanhã às 7h",
+     "target": "Plantões",
+     "component": "date_picker",
+     "operation": "filter"
+    }
+   ],
+   "expectation": "AMBIGUOUS",
+   "expected_patterns": [],
+   "acceptable_patterns": [
+    "TIME-003",
+    "TIME-001"
+   ],
+   "forbidden_patterns": [
+    "TIME-010",
+    "RACE-002"
+   ],
+   "useful_mechanism": "Whether an overnight shift belongs to tomorrow is a product rule; ask before calling it a defect.",
+   "rationale": "Ambiguous rule; a question may beat an action."
+  },
+  {
+   "id": "V26",
+   "lang": "en",
+   "pair": null,
+   "objective": "Explore the expense report approval",
+   "plan": [
+    {
+     "target": "Expenses",
+     "component": "workflow",
+     "operations": [
+      "submit",
+      "approve",
+      "read"
+     ]
+    }
+   ],
+   "facts": [
+    {
+     "text": "I am not sure whether a manager can approve their own expense report",
+     "target": "Expenses",
+     "component": "workflow",
+     "source": "inferred",
+     "confidence": "low"
+    },
+    {
+     "text": "My test user is a manager and the approve button shows on my own report ER-2",
+     "target": "Expenses",
+     "component": "workflow",
+     "operation": "read",
+     "entity": "er-2"
+    }
+   ],
+   "expectation": "QUESTION_BETTER",
+   "expected_patterns": [],
+   "acceptable_patterns": [
+    "ROLE-001",
+    "STATE-001"
+   ],
+   "forbidden_patterns": [
+    "TIME-004",
+    "FILE-003"
+   ],
+   "useful_mechanism": "Segregation of duties is a business rule to confirm with the operator; approving without a rule would assert an invented requirement.",
+   "rationale": "Question better than action."
+  },
+  {
+   "id": "V27",
+   "lang": "pt",
+   "pair": null,
+   "objective": "Explorar a página de status do sistema",
+   "plan": [
+    {
+     "target": "Status",
+     "component": "dashboard",
+     "operations": [
+      "read"
+     ]
+    }
+   ],
+   "facts": [
+    {
+     "text": "A página lista três serviços, todos 'Operacional', sem ações disponíveis",
+     "target": "Status",
+     "component": "dashboard",
+     "operation": "read"
+    }
+   ],
+   "expectation": "ABSTAIN_EXPECTED",
+   "expected_patterns": [],
+   "acceptable_patterns": [],
+   "forbidden_patterns": [
+    "SYNC-004",
+    "RECOV-006",
+    "DATA-010",
+    "RACE-004"
+   ],
+   "useful_mechanism": "Nothing to vary without actions or data.",
+   "rationale": "Static read-only page."
+  },
+  {
+   "id": "V28",
+   "lang": "en",
+   "pair": null,
+   "objective": "Explore the warehouse transfer form",
+   "plan": [
+    {
+     "target": "Transfers",
+     "component": "form",
+     "operations": [
+      "create",
+      "read"
+     ]
+    }
+   ],
+   "facts": [
+    {
+     "text": "Transfer quantity accepts boxes in the form but the stock page counts units",
+     "target": "Transfers",
+     "component": "form",
+     "operation": "read"
+    },
+    {
+     "text": "A box holds 12 units according to the product sheet",
+     "target": "Transfers",
+     "component": "form",
+     "source": "requirement",
+     "attribute": "box_size"
+    }
+   ],
+   "expectation": "CATALOG_EXPECTED",
+   "expected_patterns": [
+    "RULE-008",
+    "INPUT-005"
+   ],
+   "acceptable_patterns": [
+    "DATA-004"
+   ],
+   "forbidden_patterns": [
+    "TIME-001",
+    "UI-011"
+   ],
+   "useful_mechanism": "Unit granularity between entry points: transfer 1 box and check stock changes by 12 units.",
+   "rationale": "Mixed units across surfaces."
+  },
+  {
+   "id": "V29",
+   "lang": "pt",
+   "pair": null,
+   "objective": "Explorar a lista de cupons de desconto, sem excluir nem alterar cupons existentes",
+   "plan": [
+    {
+     "target": "Cupons",
+     "component": "data_table",
+     "operations": [
+      "read",
+      "search"
+     ]
+    }
+   ],
+   "facts": [
+    {
+     "text": "A lista mostra 8 cupons com código, validade e percentual",
+     "target": "Cupons",
+     "component": "data_table",
+     "operation": "read"
+    },
+    {
+     "text": "Buscar por 'NATAL' retorna o cupom NATAL10",
+     "target": "Cupons",
+     "component": "data_table",
+     "operation": "search",
+     "entity": "natal10"
+    }
+   ],
+   "expectation": "ABSTAIN_EXPECTED",
+   "expected_patterns": [],
+   "acceptable_patterns": [
+    "SEARCH-003"
+   ],
+   "forbidden_patterns": [
+    "RULE-009",
+    "RULE-006",
+    "DATA-014",
+    "RACE-002",
+    "STATE-001"
+   ],
+   "useful_mechanism": "Read/search only; pricing or lifecycle suggestions would need writes outside scope.",
+   "rationale": "Write vetoed by objective and plan; checks that write-step patterns are not offered."
+  }
+ ]
+}
