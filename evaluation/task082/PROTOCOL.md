@@ -48,3 +48,10 @@ incompatibilities or undue offers on abstention rows. Volume is not success.
 
 See `BLIND_RUNS.md`. Two rounds, order randomized per round, no product change
 between rounds, first round kept whatever it shows.
+
+## Amendments
+
+- After the first base run, V25's plan gained `filter` (a fact used it, so the
+  routine refused the call: an authoring error, recorded in
+  `results/validation-base-l{1,3}.json`). Facts and expectations are unchanged;
+  the base was re-run on the amended file (`validation-base-amended-l*.json`).

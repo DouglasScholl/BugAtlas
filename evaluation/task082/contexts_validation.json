@@ -1135,7 +1135,8 @@
      "component": "date_picker",
      "operations": [
       "create",
-      "read"
+      "read",
+      "filter"
      ]
     }
    ],
@@ -1165,7 +1166,8 @@
     "RACE-002"
    ],
    "useful_mechanism": "Whether an overnight shift belongs to tomorrow is a product rule; ask before calling it a defect.",
-   "rationale": "Ambiguous rule; a question may beat an action."
+   "rationale": "Ambiguous rule; a question may beat an action.",
+   "amended": "After the first base run: the plan lacked 'filter' used by a fact, so the start was refused (authoring error). Only the plan changed; facts and expectations unchanged."
   },
   {
    "id": "V26",
