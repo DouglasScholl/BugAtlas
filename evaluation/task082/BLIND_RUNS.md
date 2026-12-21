@@ -69,6 +69,25 @@ tool calls, tokens and wall-clock time.
   items and settings correct. The lab was reset before each run.
 - Order: round 1 D A C B (seed 1082); round 2 C B D A (seed 2082).
 
+## Reproduce
+
+The scripts are in `evaluation/task082/blind/` and are operator-only.
+`run_blind.sh` documents every input it needs. The model is passed through an
+environment variable, never written in the repository.
+
+1. Build two wheels, the base `eb6c2d4` and this branch, in separate venvs.
+   Install `@playwright/mcp@0.0.88`.
+2. Start the lab with `--seed 82`. The manifest is generated from the seed into
+   an operator folder that no run can see. The manifest file is not versioned.
+3. Run `run_rounds.sh` for rounds 1 and 2 (seeds 1082 and 2082 fix the order).
+   A run aborted by a usage limit goes to `runs/aborted/` and is rerun in its
+   place.
+4. Run `analyze.py <runs>` for metrics (counts only). The counts from this
+   run are in `results/blind-metrics.json`.
+5. Adjudicate by mechanism against the manifest only after all runs end.
+
+Transcripts are not versioned.
+
 ## Results
 
 Sanitized metrics. Cost is what the CLI reports; it was not billed separately.

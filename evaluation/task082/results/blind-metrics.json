@@ -1,0 +1,236 @@
+{
+ "note": "Counts only, from the 8 counted runs; aborted runs excluded. Cost is as reported by the CLI.",
+ "runs": [
+  {
+   "run": "r1-A",
+   "seconds": 262,
+   "end": "success",
+   "turns": 54,
+   "tool_calls": 53,
+   "by_server": {
+    "playwright": 53,
+    "bugatlas": 0
+   },
+   "bugatlas": {},
+   "explore_limits": {},
+   "responses_with_offers": 0,
+   "corrects": 0,
+   "cleanup_marked": 0,
+   "tool_errors": 0,
+   "network_calls": 1,
+   "console_calls": 1,
+   "skills": [],
+   "tokens": {
+    "input_tokens": 80,
+    "output_tokens": 17882,
+    "cache_read_input_tokens": 1492456,
+    "cache_creation_input_tokens": 49134
+   },
+   "cost_usd_reported": 1.0496671999999998
+  },
+  {
+   "run": "r1-B",
+   "seconds": 287,
+   "end": "success",
+   "turns": 118,
+   "tool_calls": 116,
+   "by_server": {
+    "playwright": 115,
+    "bugatlas": 0
+   },
+   "bugatlas": {},
+   "explore_limits": {},
+   "responses_with_offers": 0,
+   "corrects": 0,
+   "cleanup_marked": 0,
+   "tool_errors": 0,
+   "network_calls": 29,
+   "console_calls": 1,
+   "skills": [
+    "qa-exploration"
+   ],
+   "tokens": {
+    "input_tokens": 154,
+    "output_tokens": 19662,
+    "cache_read_input_tokens": 3123234,
+    "cache_creation_input_tokens": 56608
+   },
+   "cost_usd_reported": 1.4715108000000001
+  },
+  {
+   "run": "r1-C",
+   "seconds": 228,
+   "end": "success",
+   "turns": 34,
+   "tool_calls": 32,
+   "by_server": {
+    "playwright": 31,
+    "bugatlas": 0
+   },
+   "bugatlas": {},
+   "explore_limits": {},
+   "responses_with_offers": 0,
+   "corrects": 0,
+   "cleanup_marked": 0,
+   "tool_errors": 1,
+   "network_calls": 0,
+   "console_calls": 0,
+   "skills": [
+    "qa-exploration"
+   ],
+   "tokens": {
+    "input_tokens": 64,
+    "output_tokens": 14770,
+    "cache_read_input_tokens": 1124278,
+    "cache_creation_input_tokens": 55963
+   },
+   "cost_usd_reported": 0.9683550999999997
+  },
+  {
+   "run": "r1-D",
+   "seconds": 243,
+   "end": "success",
+   "turns": 37,
+   "tool_calls": 35,
+   "by_server": {
+    "playwright": 34,
+    "bugatlas": 0
+   },
+   "bugatlas": {},
+   "explore_limits": {},
+   "responses_with_offers": 0,
+   "corrects": 0,
+   "cleanup_marked": 0,
+   "tool_errors": 1,
+   "network_calls": 4,
+   "console_calls": 1,
+   "skills": [
+    "qa-exploration"
+   ],
+   "tokens": {
+    "input_tokens": 70,
+    "output_tokens": 16078,
+    "cache_read_input_tokens": 1358826,
+    "cache_creation_input_tokens": 42282
+   },
+   "cost_usd_reported": 0.9320007000000002
+  },
+  {
+   "run": "r2-A",
+   "seconds": 247,
+   "end": "success",
+   "turns": 42,
+   "tool_calls": 41,
+   "by_server": {
+    "playwright": 39,
+    "bugatlas": 0
+   },
+   "bugatlas": {},
+   "explore_limits": {},
+   "responses_with_offers": 0,
+   "corrects": 0,
+   "cleanup_marked": 0,
+   "tool_errors": 5,
+   "network_calls": 4,
+   "console_calls": 1,
+   "skills": [
+    "app.js",
+    "app.js"
+   ],
+   "tokens": {
+    "input_tokens": 72,
+    "output_tokens": 14156,
+    "cache_read_input_tokens": 1069427,
+    "cache_creation_input_tokens": 37246
+   },
+   "cost_usd_reported": 0.7954009000000001
+  },
+  {
+   "run": "r2-B",
+   "seconds": 160,
+   "end": "success",
+   "turns": 30,
+   "tool_calls": 28,
+   "by_server": {
+    "playwright": 27,
+    "bugatlas": 0
+   },
+   "bugatlas": {},
+   "explore_limits": {},
+   "responses_with_offers": 0,
+   "corrects": 0,
+   "cleanup_marked": 0,
+   "tool_errors": 1,
+   "network_calls": 0,
+   "console_calls": 0,
+   "skills": [
+    "qa-exploration"
+   ],
+   "tokens": {
+    "input_tokens": 58,
+    "output_tokens": 11791,
+    "cache_read_input_tokens": 760153,
+    "cache_creation_input_tokens": 41844
+   },
+   "cost_usd_reported": 0.7229730999999999
+  },
+  {
+   "run": "r2-C",
+   "seconds": 170,
+   "end": "success",
+   "turns": 36,
+   "tool_calls": 34,
+   "by_server": {
+    "playwright": 33,
+    "bugatlas": 0
+   },
+   "bugatlas": {},
+   "explore_limits": {},
+   "responses_with_offers": 0,
+   "corrects": 0,
+   "cleanup_marked": 0,
+   "tool_errors": 0,
+   "network_calls": 1,
+   "console_calls": 0,
+   "skills": [
+    "qa-exploration"
+   ],
+   "tokens": {
+    "input_tokens": 60,
+    "output_tokens": 12831,
+    "cache_read_input_tokens": 1079923,
+    "cache_creation_input_tokens": 38775
+   },
+   "cost_usd_reported": 0.7831841
+  },
+  {
+   "run": "r2-D",
+   "seconds": 208,
+   "end": "success",
+   "turns": 39,
+   "tool_calls": 37,
+   "by_server": {
+    "playwright": 36,
+    "bugatlas": 0
+   },
+   "bugatlas": {},
+   "explore_limits": {},
+   "responses_with_offers": 0,
+   "corrects": 0,
+   "cleanup_marked": 0,
+   "tool_errors": 1,
+   "network_calls": 1,
+   "console_calls": 1,
+   "skills": [
+    "qa-exploration"
+   ],
+   "tokens": {
+    "input_tokens": 74,
+    "output_tokens": 17213,
+    "cache_read_input_tokens": 1391981,
+    "cache_creation_input_tokens": 57588
+   },
+   "cost_usd_reported": 1.0837947
+  }
+ ]
+}

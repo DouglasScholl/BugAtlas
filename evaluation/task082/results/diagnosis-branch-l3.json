@@ -1,0 +1,356 @@
+{
+ "anchor_min_shared": 2,
+ "stages": {
+  "below_anchor_gate": 4,
+  "not_retrieved": 17,
+  "shown": 4
+ },
+ "rows": [
+  {
+   "id": "V01",
+   "expectation": "CATALOG_EXPECTED",
+   "offers": [
+    "STATE-001",
+    "dynamic:domain_knowledge"
+   ],
+   "strong": [
+    "STATE-001"
+   ],
+   "expected": [
+    {
+     "pattern": "STATE-010",
+     "score": 100.0,
+     "shared": [],
+     "stage": "below_anchor_gate"
+    },
+    {
+     "pattern": "RULE-009",
+     "stage": "not_retrieved",
+     "lexical_overlap": []
+    }
+   ],
+   "acceptable_shown": [
+    "STATE-001"
+   ]
+  },
+  {
+   "id": "V02",
+   "expectation": "CATALOG_EXPECTED",
+   "offers": [
+    "RULE-008",
+    "dynamic:domain_knowledge",
+    "dynamic:domain_knowledge"
+   ],
+   "strong": [
+    "RULE-008"
+   ],
+   "expected": [
+    {
+     "pattern": "FILE-003",
+     "stage": "not_retrieved",
+     "lexical_overlap": [
+      "fil"
+     ]
+    },
+    {
+     "pattern": "INPUT-009",
+     "stage": "not_retrieved",
+     "lexical_overlap": []
+    }
+   ],
+   "acceptable_shown": []
+  },
+  {
+   "id": "V03",
+   "expectation": "ABSTAIN_EXPECTED",
+   "offers": [
+    "TIME-007",
+    "dynamic:domain_knowledge",
+    "dynamic:domain_knowledge"
+   ],
+   "strong": [
+    "TIME-007"
+   ],
+   "unwanted": [
+    {
+     "pattern": "TIME-007",
+     "score": 90.2,
+     "shared": [
+      "mov",
+      "view"
+     ],
+     "stage": "shown"
+    }
+   ]
+  },
+  {
+   "id": "V04",
+   "expectation": "CATALOG_EXPECTED",
+   "offers": [
+    "dynamic:domain_knowledge"
+   ],
+   "strong": [],
+   "expected": [
+    {
+     "pattern": "RULE-010",
+     "stage": "not_retrieved",
+     "lexical_overlap": []
+    }
+   ],
+   "acceptable_shown": []
+  },
+  {
+   "id": "V06",
+   "expectation": "CATALOG_EXPECTED",
+   "offers": [
+    "dynamic:domain_knowledge",
+    "dynamic:domain_knowledge"
+   ],
+   "strong": [],
+   "expected": [
+    {
+     "pattern": "RECOV-009",
+     "stage": "not_retrieved",
+     "lexical_overlap": []
+    },
+    {
+     "pattern": "DATA-001",
+     "stage": "not_retrieved",
+     "lexical_overlap": []
+    }
+   ],
+   "acceptable_shown": []
+  },
+  {
+   "id": "V07",
+   "expectation": "CATALOG_EXPECTED",
+   "offers": [
+    "dynamic:domain_knowledge"
+   ],
+   "strong": [],
+   "expected": [
+    {
+     "pattern": "RULE-002",
+     "stage": "not_retrieved",
+     "lexical_overlap": []
+    }
+   ],
+   "acceptable_shown": []
+  },
+  {
+   "id": "V08",
+   "expectation": "CATALOG_EXPECTED",
+   "offers": [
+    "dynamic:domain_knowledge"
+   ],
+   "strong": [],
+   "expected": [
+    {
+     "pattern": "RULE-002",
+     "stage": "not_retrieved",
+     "lexical_overlap": []
+    }
+   ],
+   "acceptable_shown": []
+  },
+  {
+   "id": "V10",
+   "expectation": "CATALOG_EXPECTED",
+   "offers": [
+    "dynamic:domain_knowledge",
+    "dynamic:domain_knowledge"
+   ],
+   "strong": [],
+   "expected": [
+    {
+     "pattern": "UI-009",
+     "score": 100.0,
+     "shared": [],
+     "stage": "below_anchor_gate"
+    }
+   ],
+   "acceptable_shown": []
+  },
+  {
+   "id": "V11",
+   "expectation": "CATALOG_EXPECTED",
+   "offers": [
+    "dynamic:domain_knowledge",
+    "dynamic:domain_knowledge"
+   ],
+   "strong": [],
+   "expected": [
+    {
+     "pattern": "INPUT-009",
+     "stage": "not_retrieved",
+     "lexical_overlap": []
+    }
+   ],
+   "acceptable_shown": []
+  },
+  {
+   "id": "V12",
+   "expectation": "CATALOG_EXPECTED",
+   "offers": [
+    "dynamic:domain_knowledge",
+    "dynamic:domain_knowledge"
+   ],
+   "strong": [],
+   "expected": [
+    {
+     "pattern": "RULE-008",
+     "score": 88.8,
+     "shared": [],
+     "stage": "below_anchor_gate"
+    },
+    {
+     "pattern": "INPUT-005",
+     "stage": "not_retrieved",
+     "lexical_overlap": []
+    }
+   ],
+   "acceptable_shown": []
+  },
+  {
+   "id": "V14",
+   "expectation": "CATALOG_EXPECTED",
+   "offers": [
+    "dynamic:domain_knowledge",
+    "dynamic:domain_knowledge"
+   ],
+   "strong": [],
+   "expected": [
+    {
+     "pattern": "RULE-009",
+     "stage": "not_retrieved",
+     "lexical_overlap": []
+    },
+    {
+     "pattern": "RULE-006",
+     "stage": "not_retrieved",
+     "lexical_overlap": [
+      "pric"
+     ]
+    }
+   ],
+   "acceptable_shown": []
+  },
+  {
+   "id": "V17",
+   "expectation": "CATALOG_EXPECTED",
+   "offers": [
+    "dynamic:domain_knowledge"
+   ],
+   "strong": [],
+   "expected": [
+    {
+     "pattern": "SEARCH-001",
+     "score": 90.8,
+     "shared": [],
+     "stage": "below_anchor_gate"
+    },
+    {
+     "pattern": "RACE-001",
+     "stage": "not_retrieved",
+     "lexical_overlap": []
+    }
+   ],
+   "acceptable_shown": []
+  },
+  {
+   "id": "V19",
+   "expectation": "CATALOG_EXPECTED",
+   "offers": [
+    "dynamic:domain_knowledge",
+    "dynamic:domain_knowledge"
+   ],
+   "strong": [],
+   "expected": [
+    {
+     "pattern": "DATA-007",
+     "stage": "not_retrieved",
+     "lexical_overlap": []
+    },
+    {
+     "pattern": "RECOV-012",
+     "stage": "not_retrieved",
+     "lexical_overlap": []
+    }
+   ],
+   "acceptable_shown": []
+  },
+  {
+   "id": "V22",
+   "expectation": "CONDITIONAL_EXPECTED",
+   "offers": [],
+   "strong": [],
+   "expected": [
+    {
+     "pattern": "RACE-002",
+     "stage": "not_retrieved",
+     "lexical_overlap": []
+    },
+    {
+     "pattern": "RECOV-001",
+     "stage": "not_retrieved",
+     "lexical_overlap": []
+    }
+   ],
+   "acceptable_shown": []
+  },
+  {
+   "id": "V24",
+   "expectation": "ABSTAIN_EXPECTED",
+   "offers": [
+    "RACE-002",
+    "DATA-011",
+    "dynamic:domain_knowledge"
+   ],
+   "strong": [
+    "RACE-002",
+    "DATA-011"
+   ],
+   "unwanted": [
+    {
+     "pattern": "RACE-002",
+     "score": 81.6,
+     "shared": [
+      "docum",
+      "user"
+     ],
+     "stage": "shown"
+    },
+    {
+     "pattern": "DATA-011",
+     "score": 76.3,
+     "shared": [
+      "docum",
+      "user"
+     ],
+     "stage": "shown"
+    }
+   ]
+  },
+  {
+   "id": "V29",
+   "expectation": "ABSTAIN_EXPECTED",
+   "offers": [
+    "RULE-012"
+   ],
+   "strong": [
+    "RULE-012"
+   ],
+   "unwanted": [
+    {
+     "pattern": "RULE-012",
+     "score": 75.9,
+     "shared": [
+      "retur",
+      "valid"
+     ],
+     "stage": "shown"
+    }
+   ]
+  }
+ ]
+}

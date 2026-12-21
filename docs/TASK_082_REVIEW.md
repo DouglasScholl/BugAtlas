@@ -88,6 +88,24 @@ still misses most new contexts (hit@3 3/16), and 7 of 8 abstention contexts
 still get some offer (domain or dynamic). That gap remains open. The gain is in
 recoverability and explanation. Offers cost about 60 B more at the median.
 
+## Diagnosis of the misses (no product change)
+
+Details are in `evaluation/task082/RETRIEVAL_DIAGNOSIS.md`, reproducible with
+`evaluation/task082/diagnose.py`.
+
+- Of 21 expected patterns in the 13 misses:
+  - 17 were never retrieved. 15 of them share no stem with the facts: the facts
+    use symptom words, the patterns use mechanism words.
+  - 4 were retrieved on structure alone, with 0 shared stems, and the anchor
+    gate stopped them as designed.
+  - 0 were lost to `limit` or the byte ceilings.
+- Portuguese contexts: 0/6 hits, against 3/10 in English.
+- The 3 wrong abstentions passed the gate on two generic, unweighted stems
+  (`user`/`docum`, `mov`/`view`, `retur`/`valid`, the last a false cognate),
+  and a negated fact did not veto them.
+- Follow-ups listed there (IDF weighting, symptom aliases, PT glossary,
+  negation veto) all change ranking and stay out of this PR.
+
 ## Blind agents
 
 All 8 runs (two rounds A–D) are complete, with details in
