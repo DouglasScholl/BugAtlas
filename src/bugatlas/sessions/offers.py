@@ -136,8 +136,12 @@ class OfferStore:
         labels: tuple[str, ...] = (),
         surfaces: tuple[tuple[str | None, str | None], ...] = (),
         corrected: tuple[str, ...] = (),
+        matched: tuple[bool, ...] = (),
     ) -> None:
         """Match one pending item per result, most specific key first.
+
+        ``matched[i]`` False skips content matching for item ``i`` (it names its
+        pending ref in ``corrected`` instead).
 
         Store digests and, for a rejection, one short agent-written label per item
         (its title or candidate ID and the rejection code) so a later report can
@@ -167,7 +171,9 @@ class OfferStore:
                     "DELETE FROM unresolved_results WHERE session_id=? AND substr(item, 1, 12)=?",
                     (session_id, pending_digest(ref)),
                 )
-            for alternatives in keys:
+            for index, alternatives in enumerate(keys):
+                if index < len(matched) and not matched[index]:
+                    continue
                 for digest in alternatives:
                     if db.execute(
                         "DELETE FROM unresolved_results WHERE session_id=? AND item=?",

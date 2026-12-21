@@ -98,7 +98,13 @@ from .routine_contract import (
     Term,
 )
 from .scope_view import page as scope_page
-from .sessions.analysis import budget_for, coverage_for, lifecycle_for, opportunity_id
+from .sessions.analysis import (
+    all_known_gaps,
+    budget_for,
+    coverage_for,
+    lifecycle_for,
+    opportunity_id,
+)
 from .sessions.models import (
     PLANNING_CHARTER,
     CreateSession,
@@ -2440,12 +2446,23 @@ def register_routine_tools(
                 result_surface(held_scope, item, offers.get(index))
                 for index, item in enumerate(outcomes)
             )
-            corrected = check_corrections(offer_store(), session_id, outcomes, surfaces)
             missing_readings: set[int] = set()
             payload = [item.model_dump(mode="json") for item in outcomes]
             key = write_key(
                 request_id or request_key("record_outcomes", session_id, payload)
             )
+            # A lost response is retried unchanged: its stored receipt answers,
+            # even though the correction it carried already consumed its ref.
+            corrected = (
+                tuple(item.corrects for item in outcomes if item.corrects)
+                if sessions.routine_replayed(
+                    session_id, key, payload, "outcomes_recorded"
+                )
+                else check_corrections(offer_store(), session_id, outcomes, surfaces)
+            )
+            # An item that names its pending ref consumes that ref only; it never
+            # also reconciles another pending item by matching content.
+            matched = tuple(item.corrects is None for item in outcomes)
 
             def apply(
                 db: sqlite3.Connection,
@@ -2719,6 +2736,7 @@ def register_routine_tools(
                         surfaces=surfaces,
                         # A failed correction replaces the ref it corrected.
                         corrected=corrected,
+                        matched=matched,
                     )
                     if isinstance(failure, SessionError):
                         failure.pending = batch_states(keys, field)
@@ -2733,6 +2751,7 @@ def register_routine_tools(
                     tuple(_result_keys(session_id, item) for item in outcomes),
                     committed_revision=receipt.revision,
                     corrected=corrected,
+                    matched=matched,
                 )
                 bundle = sessions.snapshot(session_id)
                 owners = _bound_labels(bundle)
@@ -3103,9 +3122,6 @@ def finish_report(
     )
     executed_ids = {cid for item in bundle.investigations for cid in item.candidate_ids}
     offered = set(store.offered_ids(header.id))
-    lifecycle = lifecycle_for(
-        bundle, coverage_for(bundle), budget_for(bundle, sessions.clock())
-    )
     owners = _bound_labels(bundle)
     evidence = {"associated": 0, "unverified": 0, "missing": 0}
     for item in bundle.investigations:
@@ -3137,15 +3153,16 @@ def finish_report(
                 ).observation_ids
         for observation_id in sources:
             citing[observation_id] = (*citing.get(observation_id, ()), item.id)
+    # Cleanup is filtered against every gap, not the lifecycle's first 8, so a
+    # restored surface never hides a later open one.
+    every_gap = all_known_gaps(bundle, coverage_for(bundle))
     open_areas, cleanup_only = described_gaps(
-        bundle, lifecycle.known_gaps, 10, cleanup=cleanup, cited=citing
+        bundle, every_gap, len(every_gap), cleanup=cleanup, cited=citing
     )
-    restored_count = sum(
-        1
-        for gap in lifecycle.known_gaps
-        if any(line.startswith(gap.split(":", 1)[0] + ":") for line in cleanup_only)
-    )
-    untouched = len(lifecycle.known_gaps) - restored_count
+    restored = {line.split(":", 1)[0] for line in cleanup_only}
+    untouched = sum(1 for gap in every_gap if gap.split(":", 1)[0] not in restored)
+    open_areas = open_areas[:8]
+    cleanup_only = cleanup_only[:10]
     gaps = Gaps(
         active=tuple(
             f"{item.id}: {shorten(item.spec.hypothesis, 80)}" for item in active[:10]

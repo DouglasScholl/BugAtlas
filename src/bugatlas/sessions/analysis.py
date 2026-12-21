@@ -848,6 +848,27 @@ def _recommendation(
     )
 
 
+def all_known_gaps(bundle: SessionExport, coverage: Coverage) -> tuple[str, ...]:
+    """Every known gap line, deduplicated; the lifecycle summary shows the first 8."""
+    unresolved = [item for item in bundle.investigations if item.status != "finished"]
+    gaps = [
+        f"{item.id}: registered opportunity is {item.status}"
+        for item in coverage.opportunities
+        if item.status not in {"evaluated", "not_applicable", "out_of_scope"}
+    ]
+    gaps.extend(f"{item.id}: investigation is {item.status}" for item in unresolved)
+    gaps.extend(bundle.contexts[-1].context.questions)
+    if _observed_unregistered_functionality(
+        bundle.observations, coverage.opportunities
+    ):
+        gaps.append(
+            "Observed functional coordinates are not represented by a registered opportunity."
+        )
+    if not coverage.opportunities:
+        gaps.append("No functional opportunities are registered.")
+    return tuple(dict.fromkeys(gaps))
+
+
 def lifecycle_for(
     bundle: SessionExport, coverage: Coverage, budget: BudgetStatus
 ) -> ExplorationLifecycle:
@@ -856,24 +877,10 @@ def lifecycle_for(
         item for item in coverage.opportunities if item.status == "unexplored"
     ]
     unresolved = [item for item in bundle.investigations if item.status != "finished"]
-    known_gaps = [
-        f"{item.id}: registered opportunity is {item.status}"
-        for item in coverage.opportunities
-        if item.status not in {"evaluated", "not_applicable", "out_of_scope"}
-    ]
-    known_gaps.extend(
-        f"{item.id}: investigation is {item.status}" for item in unresolved
-    )
-    known_gaps.extend(bundle.contexts[-1].context.questions)
+    known_gaps = list(all_known_gaps(bundle, coverage))
     observed_unregistered = _observed_unregistered_functionality(
         bundle.observations, coverage.opportunities
     )
-    if observed_unregistered:
-        known_gaps.append(
-            "Observed functional coordinates are not represented by a registered opportunity."
-        )
-    if not coverage.opportunities:
-        known_gaps.append("No functional opportunities are registered.")
     targets = _effective_discovery_targets(bundle)
     functional_discovery: Literal["incomplete", "authorized", "blocked", "unknown"] = (
         "authorized" if targets else "blocked"
@@ -958,7 +965,7 @@ def lifecycle_for(
         functional_discovery=functional_discovery,
         termination_reason=termination_reason,
         uncertainty=tuple(dict.fromkeys(uncertainty)),
-        known_gaps=tuple(dict.fromkeys(known_gaps))[:8],
+        known_gaps=tuple(known_gaps)[:8],
     )
 
 

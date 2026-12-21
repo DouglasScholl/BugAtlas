@@ -291,6 +291,98 @@ def test_lost_response_retry_is_not_a_second_result(tmp_path):
     assert finish["investigations"] == {"passed": 1}
 
 
+def test_lost_response_of_a_correction_is_replayed(tmp_path):
+    # Codex review on PR #96: the ref is consumed by the first call, so the
+    # identical retry must be answered by its receipt, not refused.
+    async def run() -> tuple[bool, dict, dict]:
+        async with create_connected_server_and_client_session(
+            server(tmp_path)
+        ) as client:
+            sid, ids = await opened(client)
+            ok, refused = await call(
+                client,
+                "record_outcomes",
+                {"session_id": sid, "outcomes": [unlinked(ids)]},
+            )
+            assert not ok
+            ref = refused["pending"][0].split()[0]
+            body = {
+                "session_id": sid,
+                "outcomes": [
+                    dict(pilot07a.passed_limits([ids["a_create"]]), corrects=ref)
+                ],
+            }
+            ok1, _ = await call(client, "record_outcomes", body)
+            assert ok1
+            ok2, second = await call(client, "record_outcomes", body)
+            ok, finish = await call(client, "finish_exploration", {"session_id": sid})
+            assert ok
+            return ok2, second, finish
+
+    ok2, second, finish = asyncio.run(run())
+    assert ok2, second
+    assert second["replayed"] is True
+    assert finish["investigations"] == {"passed": 1}
+    assert finish["gaps"]["unresolved_results"] == []
+
+
+def test_a_correction_consumes_only_its_own_ref(tmp_path):
+    # Codex review on PR #96: corrected content that equals another pending
+    # result must not also clear that other result.
+    async def run() -> dict:
+        async with create_connected_server_and_client_session(
+            server(tmp_path)
+        ) as client:
+            sid, ids = await opened(client)
+            first = unlinked(ids)
+            other = pilot07a.passed_limits(
+                [ids["a_create"], ids["ttl_low"]],
+                title="TTL edge kept on create",
+                variations=("TTL 58", "TTL 86400"),
+            )
+            refs = []
+            for item in (first, other):
+                ok, refused = await call(
+                    client,
+                    "record_outcomes",
+                    {"session_id": sid, "outcomes": [item]},
+                )
+                assert not ok
+                refs.append(refused["pending"][0].split()[0])
+            ok, _ = await call(
+                client,
+                "explore_next",
+                {
+                    "session_id": sid,
+                    "limit": 0,
+                    "relations": [
+                        {
+                            "kind": "both sides of the TTL limit",
+                            "between": [ids["ttl_low"], ids["a_create"]],
+                            "source": "observed",
+                        }
+                    ],
+                },
+            )
+            assert ok
+            # The second result's exact content, sent as the first one's correction.
+            ok, body = await call(
+                client,
+                "record_outcomes",
+                {"session_id": sid, "outcomes": [dict(other, corrects=refs[0])]},
+            )
+            assert ok, body
+            ok, finish = await call(client, "finish_exploration", {"session_id": sid})
+            assert ok
+            return finish
+
+    finish = asyncio.run(run())
+    assert finish["explored"]["unresolved_results"] == 1
+    assert finish["gaps"]["unresolved_results"] == [
+        "TTL edge kept on create (invalid_discovery_evidence)"
+    ]
+
+
 def test_pending_ref_survives_a_restart(tmp_path):
     async def reject() -> tuple[str, str]:
         async with create_connected_server_and_client_session(
@@ -453,3 +545,64 @@ def test_survey_separates_fact_premise_and_question(tmp_path):
     assert fact not in option["hypothesis"]
     deferred = {item["area"]: item["why"] for item in survey["deferred"]}
     assert "no rule, relation" in deferred["lists"]
+
+
+# Codex review on PR #96: cleanup is filtered against every gap, not the
+# lifecycle summary's first eight, so a restored surface never hides an open one.
+_SURFACES = (
+    [
+        (pilot07a.DNS, "form", op, cond)
+        for op in ("create", "read", "update", "delete")
+        for cond in (None, "boundary")
+    ]
+    + [
+        (pilot07a.LISTS, "data_table", op, None)
+        for op in ("create", "read", "update", "delete")
+    ]
+    + [(pilot07a.GRID, "data_table", "read", None)]
+)
+
+
+@pytest.mark.parametrize("keep", range(len(_SURFACES)))
+def test_many_cleanup_surfaces_never_hide_an_open_one(tmp_path, keep):
+    def step(index: int) -> dict[str, Any]:
+        target, component, operation, condition = _SURFACES[index]
+        item: dict[str, Any] = {
+            "text": f"Step {index} on {component} {operation}",
+            "target": target,
+            "component": component,
+            "operation": operation,
+            "entity": f"e{index}",
+            "evidence": [f"s{index}.png"],
+        }
+        if condition:
+            item["condition"] = condition
+        if index != keep:
+            item["cleanup"] = True
+        return item
+
+    async def run() -> dict[str, Any]:
+        async with create_connected_server_and_client_session(
+            server(tmp_path)
+        ) as client:
+            ok, start = await call(client, "start_exploration", pilot07a.START)
+            assert ok, start
+            sid = start["session_id"]
+            ok, saved = await call(
+                client,
+                "explore_next",
+                {
+                    "session_id": sid,
+                    "limit": 0,
+                    "observations": [step(i) for i in range(len(_SURFACES))],
+                },
+            )
+            assert ok, saved
+            ok, finish = await call(client, "finish_exploration", {"session_id": sid})
+            assert ok
+            return finish
+
+    finish = asyncio.run(run())
+    assert finish["status"] == "completed_with_gaps"
+    assert len(finish["gaps"]["areas_untouched"]) == 1
+    assert finish["explored"]["cleanup_only"] > 8

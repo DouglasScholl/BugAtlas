@@ -2236,6 +2236,17 @@ class SessionService:
             ).fetchone()
         return None if row is None else Receipt.model_validate_json(row[0])
 
+    def routine_replayed(
+        self, session_id: str, request_id: str, payload: object, kind: EventKind
+    ) -> bool:
+        """Whether ``routine_write`` would return a stored receipt for this request."""
+        digest = _digest(("routine", kind, session_id, payload))
+        with self.store.transaction() as db:
+            try:
+                return _replay(db, request_id, digest) is not None
+            except SessionError:
+                return False  # a conflicting reuse: routine_write reports it
+
     def routine_write(
         self,
         session_id: str,
