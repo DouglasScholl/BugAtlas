@@ -3232,7 +3232,7 @@ def finish_report(
             f"{untouched} open areas, {len(bundle.findings)} findings. "
             + (
                 f"{len(cleanup_only)} surface(s) only restored your changes (not gaps): "
-                + "; ".join(shorten(line, 70) for line in cleanup_only[:5])
+                + "; ".join(shorten(line, 70).rstrip("…") for line in cleanup_only[:5])
                 + ". "
                 if cleanup_only
                 else ""
