@@ -1786,6 +1786,15 @@ def register_routine_tools(
             session_id, key, payload, revision, "observations_recorded", apply
         )
         positions = observation_ids(session_id, drafts)
+        marked = tuple(
+            observation_id
+            for item, observation_id in zip(
+                observations, positions.values(), strict=False
+            )
+            if not isinstance(item, str) and item.cleanup
+        )
+        if marked:
+            offer_store().mark_cleanup(session_id, marked)
         ids = {name: value for name, value in positions.items() if not name.isdigit()}
         # An unkeyed executed interaction can anchor the agent's own discovery: list its
         # ID by position (after the keys) so it is never lost. Notes stay unlisted.
@@ -2827,45 +2836,86 @@ _OPPORTUNITY_GAP = re.compile(r"^(OPP-[0-9a-f]+): registered opportunity is (\w+
 
 
 def described_gaps(
-    bundle: SessionExport, gaps: tuple[str, ...], limit: int = 10
-) -> tuple[str, ...]:
-    """Name each untouched opportunity by its target label, component and operation.
+    bundle: SessionExport,
+    gaps: tuple[str, ...],
+    limit: int = 10,
+    *,
+    cleanup: frozenset[str] = frozenset(),
+    cited: dict[str, tuple[str, ...]] | None = None,
+) -> tuple[tuple[str, ...], tuple[str, ...]]:
+    """Say why each open opportunity is open: (gaps, cleanup-only surfaces).
 
-    Only the saved scope and saved observations are used: the count of readings on
-    the same surface tells an observed-but-untested pair from one never visited.
+    Only saved scope, observations and results are used. Observations on the
+    exact surface (condition included) tell observed-but-untested from never
+    visited; a surface whose observations are all marked ``cleanup`` restored
+    the agent's own changes and is listed apart, not as a gap; a surface only
+    cited as support by a result on another surface is named as such, since a
+    supporting citation does not cover it. Partial ones name their open result.
     """
     labels = {target.id: target.label for target in bundle.session.scope.targets}
     opportunities = {item.id: item for item in coverage_for(bundle).opportunities}
-    seen: dict[tuple[str | None, str | None, str | None], int] = {}
+    cited = cited or {}
+
+    def key(value: str | None, dimension: str) -> str | None:
+        return canonical_term(value, dimension) if value else None
+
+    on: dict[tuple[str | None, ...], list[str]] = {}
     for record in bundle.observations:
         item = SavedObservation.model_validate(record.document).observation
         coordinates = (
             item.target,
-            canonical_term(item.component, "components") if item.component else None,
-            canonical_term(item.operation, "operations") if item.operation else None,
+            key(item.component, "components"),
+            key(item.operation, "operations"),
+            key(item.condition, "conditions"),
         )
-        seen[coordinates] = seen.get(coordinates, 0) + 1
-    described = []
-    for gap in gaps[:limit]:
+        on.setdefault(coordinates, []).append(record.id)
+    described: list[str] = []
+    restored: list[str] = []
+    for gap in gaps:
         match = _OPPORTUNITY_GAP.match(gap)
         found = opportunities.get(match.group(1)) if match else None
         if match is None or found is None:
             described.append(gap)
             continue
         surface = found.surface
-        readings = seen.get((surface.target, surface.component, surface.operation), 0)
-        described.append(
+        name = (
             f"{found.id}: {labels.get(surface.target, surface.target)}/"
             f"{surface.component} {surface.operation}"
             + (f" [{surface.condition}]" if surface.condition else "")
-            + f" {match.group(2)}: "
-            + (
-                f"{readings} observation(s), no recorded test"
-                if readings
-                else "not observed"
-            )
         )
-    return tuple(described)
+        here = on.get(
+            (surface.target, surface.component, surface.operation, surface.condition),
+            [],
+        )
+        if here and all(item in cleanup for item in here):
+            restored.append(f"{name}: cleanup only ({len(here)} observation(s))")
+            continue
+        own = [
+            item
+            for item in bundle.investigations
+            if item.surface.target == surface.target
+            and key(item.surface.component, "components") == surface.component
+            and key(item.surface.operation, "operations") == surface.operation
+            and key(item.surface.condition, "conditions") == surface.condition
+        ]
+        supporting = sorted(
+            {investigation for item in here for investigation in cited.get(item, ())}
+            - {item.id for item in own}
+        )
+        if own:
+            states = sorted({routine_outcome(item) for item in own})
+            reason = f"tested ({', '.join(states)}); open until followed up"
+        elif supporting:
+            reason = (
+                f"{len(here)} observation(s), only support for "
+                f"{supporting[0][:12]}{' +' + str(len(supporting) - 1) if len(supporting) > 1 else ''}; no own result"
+            )
+        elif here:
+            reason = f"{len(here)} observation(s), no recorded test"
+        else:
+            reason = "not observed"
+        described.append(f"{name}: {reason}")
+    return tuple(described[:limit]), tuple(restored[:limit])
 
 
 def finish_report(
@@ -2944,6 +2994,29 @@ def finish_report(
                 ).observation_ids
         allowed = surface_set(bundle, item.surface, cited)
         evidence[evidence_status(owners, cited_evidence(item), allowed)] += 1
+    cleanup = store.cleanup_ids(header.id)
+    cited: dict[str, tuple[str, ...]] = {}
+    for item in bundle.investigations:
+        sources: tuple[str, ...] = ()
+        if item.spec.spontaneous_discovery:
+            sources = item.spec.spontaneous_discovery.observation_ids
+        elif item.spec.source.hypothesis_id:
+            found = store.latest(header.id, item.spec.source.hypothesis_id)
+            if found is not None:
+                sources = InvestigationCandidate.model_validate(
+                    found.document["candidate"]
+                ).observation_ids
+        for observation_id in sources:
+            cited[observation_id] = (*cited.get(observation_id, ()), item.id)
+    open_areas, cleanup_only = described_gaps(
+        bundle, lifecycle.known_gaps, 10, cleanup=cleanup, cited=cited
+    )
+    restored_count = sum(
+        1
+        for gap in lifecycle.known_gaps
+        if any(line.startswith(gap.split(":", 1)[0] + ":") for line in cleanup_only)
+    )
+    untouched = len(lifecycle.known_gaps) - restored_count
     gaps = Gaps(
         active=tuple(
             f"{item.id}: {shorten(item.spec.hypothesis, 80)}" for item in active[:10]
@@ -2954,10 +3027,9 @@ def finish_report(
         ),
         suspected_unverified=tuple(item.id for item in suspected[:10]),
         offered_not_executed=len(offered - executed_ids),
-        areas_untouched=tuple(
-            shorten(gap, 110) for gap in described_gaps(bundle, lifecycle.known_gaps)
-        ),
+        areas_untouched=tuple(shorten(gap, 130) for gap in open_areas),
         unresolved_results=store.pending(header.id),
+        cleanup_only=tuple(shorten(gap, 110) for gap in cleanup_only),
     )
     unresolved = store.pending_count(header.id)
     use = store.use(header.id)
@@ -2965,7 +3037,7 @@ def finish_report(
         len(active),
         len(blocked),
         len(suspected),
-        len(lifecycle.known_gaps),
+        untouched,
         unresolved,
     )
     # Offers are optional suggestions: leaving some unexecuted is a choice, not a gap.
@@ -3028,7 +3100,12 @@ def finish_report(
                 else ""
             )
             + f"Totals: {len(active)} active, {len(blocked)} blocked, {len(suspected)} suspected, "
-            f"{len(lifecycle.known_gaps)} untouched areas, {len(bundle.findings)} findings. "
+            f"{untouched} open areas, {len(bundle.findings)} findings. "
+            + (
+                f"{len(cleanup_only)} surface(s) only restored your changes (not gaps). "
+                if cleanup_only
+                else ""
+            )
             + (
                 f"{optional} optional offer(s) not executed: suggestions, not pending work. "
                 if optional

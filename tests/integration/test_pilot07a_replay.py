@@ -337,3 +337,98 @@ def test_pending_ref_survives_a_restart(tmp_path):
     sid, ref = asyncio.run(reject())
     finish = asyncio.run(resume(sid, ref))
     assert finish["gaps"]["unresolved_results"] == []
+
+
+# --- closing -----------------------------------------------------------------
+
+
+def test_closing_names_why_each_area_is_open(tmp_path):
+    finish = play(tmp_path, "correct")[-1]["body"]
+    lines = finish["gaps"]["areas_untouched"]
+    # A supporting citation does not cover another surface; it is named as such.
+    assert any("only support for INV-" in line for line in lines)
+    # A tested surface with an open suspicion stays a gap with its result.
+    assert any("tested (suspected_defect)" in line for line in lines)
+    # Explicit cleanup is not a gap; it is listed apart.
+    assert finish["gaps"]["cleanup_only"]
+    assert all("delete" in line for line in finish["gaps"]["cleanup_only"])
+    assert not any("delete" in line for line in lines)
+
+
+def test_delete_is_not_inferred_as_cleanup(tmp_path):
+    # Same session content, but the agent did not mark its deletion.
+    finish = by_step(play(tmp_path, "historical"))["19"]["body"]
+    assert finish["gaps"]["cleanup_only"] == []
+    assert any("delete" in line for line in finish["gaps"]["areas_untouched"])
+
+
+def test_ignored_offer_alone_keeps_completed(tmp_path):
+    async def run() -> dict[str, Any]:
+        async with create_connected_server_and_client_session(
+            server(tmp_path)
+        ) as client:
+            ok, start = await call(
+                client,
+                "start_exploration",
+                {
+                    "objective": "Check one form",
+                    "environment": "Synthetic lab",
+                    "plan": [
+                        {"target": "Notes", "component": "form", "operations": ["create"]}
+                    ],
+                },
+            )
+            assert ok
+            sid = start["session_id"]
+            ok, listed = await call(
+                client,
+                "explore_next",
+                {
+                    "session_id": sid,
+                    "limit": 1,
+                    "observations": [
+                        {
+                            "key": "c",
+                            "text": "Created note N-1 with a long title; it shows in the list",
+                            "target": "Notes",
+                            "component": "form",
+                            "operation": "create",
+                            "entity": "n-1",
+                            "evidence": ["n1.png"],
+                        }
+                    ],
+                },
+            )
+            assert ok
+            ok, _ = await call(
+                client,
+                "record_outcomes",
+                {
+                    "session_id": sid,
+                    "outcomes": [
+                        {
+                            "discovery": {
+                                "component": "form",
+                                "operation": "create",
+                                "title": "Create shows the note",
+                                "expected": "The note is listed",
+                                "expected_source": "Form",
+                                "observation_ids": [listed["saved"]["ids"]["c"]],
+                            },
+                            "outcome": "passed",
+                            "summary": "Listed",
+                            "variations": ["long title"],
+                        }
+                    ],
+                },
+            )
+            assert ok
+            ok, finish = await call(client, "finish_exploration", {"session_id": sid})
+            assert ok
+            return {"listed": listed, "finish": finish}
+
+    result = asyncio.run(run())
+    finish = result["finish"]
+    assert finish["status"] == "completed", finish
+    if result["listed"].get("candidates"):
+        assert finish["gaps"]["offered_not_executed"] >= 1

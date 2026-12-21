@@ -271,6 +271,33 @@ class OfferStore:
             ).fetchone()
             return (row[0], row[1]) if row else (None, None)
 
+    def mark_cleanup(self, session_id: str, observation_ids: tuple[str, ...]) -> None:
+        """Remember observations the agent marked as restoring its own changes."""
+        if not observation_ids:
+            return
+        with self._transaction(write=True) as db:
+            db.execute(
+                "CREATE TABLE IF NOT EXISTS cleanup_observations (session_id TEXT, observation_id TEXT, PRIMARY KEY(session_id, observation_id))"
+            )
+            db.executemany(
+                "INSERT OR IGNORE INTO cleanup_observations VALUES (?, ?)",
+                ((session_id, item) for item in observation_ids),
+            )
+
+    def cleanup_ids(self, session_id: str) -> frozenset[str]:
+        with self._transaction() as db:
+            if not db.execute(
+                "SELECT 1 FROM sqlite_master WHERE type='table' AND name='cleanup_observations'"
+            ).fetchone():
+                return frozenset()
+            return frozenset(
+                row[0]
+                for row in db.execute(
+                    "SELECT observation_id FROM cleanup_observations WHERE session_id=?",
+                    (session_id,),
+                )
+            )
+
     def count_use(
         self, session_id: str, mode: str, *, calls: int = 1, empty: bool = False
     ) -> None:

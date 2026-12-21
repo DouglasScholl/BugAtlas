@@ -105,6 +105,9 @@ class Observation(Contract):
     )
     confidence: Confidence | None = None
     absent: bool = Field(default=False, description="Looked for and not found.")
+    cleanup: bool = Field(
+        default=False, description="Restores your own synthetic change; not a test."
+    )
     evidence: Labels = ()
     key: Key | None = Field(default=None, description="Batch-local name for relations.")
 
@@ -501,6 +504,7 @@ class Gaps(Contract):
     offered_not_executed: int = 0
     areas_untouched: tuple[str, ...] = ()
     unresolved_results: tuple[str, ...] = ()
+    cleanup_only: tuple[str, ...] = ()
 
 
 class FindingLine(Contract):
