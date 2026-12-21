@@ -856,6 +856,15 @@ def absorb(s: State, tool: str, body: dict[str, Any]) -> None:
         s["offers"].append(offer["id"])
 
 
+def trace_sink() -> list[dict[str, Any]] | None:
+    """The retrieval trace list, when a caller turned it on (TASK-082 trees only)."""
+    try:
+        from bugatlas import retrieval_trace
+    except ImportError:
+        return None
+    return retrieval_trace.SINK
+
+
 async def play(call: Call, steps: list[Step]) -> list[dict[str, Any]]:
     state: State = {"ids": {}, "offers": [], "pending": {}}
     log = []
@@ -877,7 +886,10 @@ async def play(call: Call, steps: list[Step]) -> list[dict[str, Any]]:
                 }
             )
             continue
+        sink = trace_sink()
+        mark = len(sink) if sink is not None else 0
         ok, body = await call(step.tool, args)
+        traced = sink[mark:] if sink is not None else []
         if ok:
             absorb(state, step.tool, body)
         elif body.get("pending"):
@@ -897,6 +909,7 @@ async def play(call: Call, steps: list[Step]) -> list[dict[str, Any]]:
                     json.dumps(body, ensure_ascii=False, separators=(",", ":")).encode()
                 ),
                 "note": step.note,
+                **({"trace": traced} if traced else {}),
             }
         )
     return log
@@ -980,7 +993,14 @@ def main() -> None:
     parser.add_argument("--trail", choices=sorted(TRAILS), default="historical")
     parser.add_argument("--stdio", action="store_true")
     parser.add_argument("--output")
+    parser.add_argument(
+        "--trace", action="store_true", help="in-memory only: keep the retrieval trace"
+    )
     a = parser.parse_args()
+    if a.trace:
+        from bugatlas import retrieval_trace  # absent on trees older than TASK-082
+
+        retrieval_trace.SINK = []
     root = Path(a.root).resolve()
     with tempfile.TemporaryDirectory(prefix="bugatlas-p07a-") as data:
         runner = run_stdio if a.stdio else run_memory

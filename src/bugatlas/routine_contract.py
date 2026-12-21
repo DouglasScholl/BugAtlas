@@ -20,6 +20,7 @@ from pydantic import (
     WrapValidator,
     model_validator,
 )
+from pydantic.json_schema import SkipJsonSchema
 
 from .sessions.models import Charter, Text, sanitized
 
@@ -391,8 +392,11 @@ class Brief(Contract):
     effort: str
     oracle: str
     check: str
-    needs: str | None = None
-    follows: str | None = None
+    # Short origin (source and knowledge ID) and the saved fact it starts from.
+    basis: str | SkipJsonSchema[None] = None
+    # Nulls are never sent (without_nulls), so the schema names only the string.
+    needs: str | SkipJsonSchema[None] = None
+    follows: str | SkipJsonSchema[None] = None
 
 
 class Detail(Contract):

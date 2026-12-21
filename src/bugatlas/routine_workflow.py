@@ -23,7 +23,7 @@ from mcp.server.fastmcp import FastMCP
 from mcp.server.fastmcp.exceptions import ToolError
 from pydantic import Field, ValidationError
 
-from . import recommendation, vocabulary
+from . import recommendation, retrieval_trace, vocabulary
 from .adaptive_planning import _adapt_candidate
 from .area_survey_tools import register_area_survey
 from .context import slug
@@ -1132,14 +1132,53 @@ def fit_start(result: StartResult, scope: SessionScope) -> StartResult:
 
 
 def _area(
-    candidate: InvestigationCandidate, surface: Surface | None, multi: bool
+    candidate: InvestigationCandidate,
+    surface: Surface | None,
+    multi: bool,
+    labels: dict[str, str] | None = None,
 ) -> str:
     if surface is None:
         return "unanchored"
     area = f"{surface.component}/{surface.operation}"
     if surface.condition:
         area += f"[{surface.condition}]"
-    return f"{surface.target}:{area}" if multi else area
+    if not multi:
+        return area
+    # The operator's label reads better than the hashed target ID; both resolve.
+    return f"{(labels or {}).get(surface.target, surface.target)}:{area}"
+
+
+_ORIGIN = {
+    "catalog": "catalog",
+    "domain": "domain",
+    "relationship": "your relation",
+    "invariant": "invariant",
+}
+
+
+def observation_texts(bundle: SessionExport) -> dict[str, str]:
+    """Saved observation text by ID, for the offer's motivating fact."""
+    texts = {}
+    for record in bundle.observations:
+        saved = SavedObservation.model_validate(record.document)
+        texts[record.id] = saved.observation.subject
+    return texts
+
+
+def basis_of(candidate: InvestigationCandidate, facts: dict[str, str] | None) -> str:
+    """Short origin and the saved fact the offer starts from, e.g.
+    ``domain NET-001; from: "A mask … is accepted"``. Empty when unknown."""
+    origin = _ORIGIN.get(candidate.source, candidate.source)
+    knowledge = next(
+        (k for k in candidate.knowledge_ids if not k.startswith("relation:")), None
+    )
+    text = f"{origin} {knowledge}" if knowledge else origin
+    fact = next(
+        (facts[i] for i in candidate.observation_ids if facts and i in facts), None
+    )
+    if fact and "observed:" not in candidate.objective:
+        text += f'; from: "{shorten(fact, 70)}"'
+    return text
 
 
 def in_scope_guidance(text: str | None, scope: SessionScope) -> bool:
@@ -1180,11 +1219,34 @@ SHORTLIST_BYTES = 2500
 CANDIDATE_BYTES = 450
 
 
+def trace_item(
+    position: int, candidate: InvestigationCandidate, surface: Surface | None
+) -> dict[str, Any]:
+    """One ranked candidate as the retrieval trace records it (no observation text)."""
+    return {
+        "position": position,
+        "id": candidate.id,
+        "source": candidate.source,
+        "knowledge": list(candidate.knowledge_ids[:4]),
+        "mechanism": candidate.failure_mechanism,
+        "dedup": retrieval_trace.short(candidate.deduplication_context, 60),
+        "surface": (
+            [surface.target, surface.component, surface.operation, surface.condition]
+            if surface is not None
+            else None
+        ),
+        "cites": len(candidate.observation_ids),
+        "state": candidate.state,
+        "title": retrieval_trace.short(candidate.objective),
+    }
+
+
 def brief(
     candidate: InvestigationCandidate,
     surface: Surface | None,
     multi: bool,
     labels: dict[str, str] | None = None,
+    facts: dict[str, str] | None = None,
 ) -> Brief:
     """One shortlist line within CANDIDATE_BYTES.
 
@@ -1198,7 +1260,8 @@ def brief(
     item = Brief(
         id=candidate.id,
         title=shorten(title, 105),
-        area=_area(candidate, surface, multi),
+        area=_area(candidate, surface, multi, labels),
+        basis=basis_of(candidate, facts),
         ready=candidate.state == "ready",
         effort=candidate.effort,
         oracle=candidate.oracle_provenance,
@@ -1210,7 +1273,7 @@ def brief(
         ),
         follows=candidate.parent_candidate_id,
     )
-    for field, floor in (("check", 80), ("title", 60)):
+    for field, floor in (("basis", 16), ("check", 80), ("title", 60)):
         # ASCII-escaped compact JSON, the larger of the two encodings clients
         # count ("…" is 3 bytes raw, 6 escaped).
         shown = without_nulls(item.model_dump(mode="json"))
@@ -1585,6 +1648,18 @@ def register_routine_tools(
         bundle = planned.bundle
         scope = bundle.session.scope
         omitted = len(anchored)
+        planned_anchored = list(anchored)
+        if retrieval_trace.enabled():
+            retrieval_trace.note(
+                "ranked",
+                facts=len(bundle.observations),
+                relations=len(bundle.relationships),
+                unanchored=unanchored,
+                items=[
+                    trace_item(position, c, surface)
+                    for position, (c, surface) in enumerate(anchored)
+                ],
+            )
         if scope.excluded_targets or scope.excluded_conditions:
             target_scope = scope.model_copy(update={"excluded_operations": ()})
             anchored = [
@@ -1600,6 +1675,15 @@ def register_routine_tools(
                     )
                 )
             ]
+        if retrieval_trace.enabled():
+            kept_ids = {c.id for c, _ in anchored}
+            retrieval_trace.note(
+                "cut",
+                guidance_scope=[
+                    c.id for c, _ in planned_anchored if c.id not in kept_ids
+                ],
+                limit=[c.id for c, _ in anchored[(1 if detail else limit) :]],
+            )
         deferred = {
             key: value
             for key, value in (
@@ -2206,7 +2290,18 @@ def register_routine_tools(
                         if saved is not None and not replayed and flat
                         else None,
                     )
-            with after_commit(current) if saved is not None else nullcontext():
+            with (
+                after_commit(current) if saved is not None else nullcontext(),
+                retrieval_trace.query(
+                    "explore_next",
+                    session=session_id[:12],
+                    limit=limit,
+                    focus=focus,
+                    excluded=len(exclude),
+                    detail=detail,
+                    saved=len(saved.ids) if saved is not None else 0,
+                ),
+            ):
                 picked, deferred, bundle, stop = shortlist(
                     sessions,
                     session_id,
@@ -2241,6 +2336,17 @@ def register_routine_tools(
                     else None
                 )
                 labels = {t.id: t.label for t in bundle.session.scope.targets}
+                facts = observation_texts(bundle)
+
+                basis_level = "full"
+
+                def trimmed(item: Brief) -> Brief:
+                    if basis_level == "full" or item.basis is None:
+                        return item
+                    origin = item.basis.split(";", 1)[0]
+                    return item.model_copy(
+                        update={"basis": origin if basis_level == "origin" else None}
+                    )
 
                 def answer(
                     chosen: list[tuple[InvestigationCandidate, Surface]],
@@ -2251,7 +2357,10 @@ def register_routine_tools(
                         saved=saved,
                         candidates=()
                         if detail
-                        else tuple(brief(c, s, multi, labels) for c, s in chosen),
+                        else tuple(
+                            trimmed(brief(c, s, multi, labels, facts))
+                            for c, s in chosen
+                        ),
                         detail=detail_of(
                             chosen[0][0], chosen[0][1], multi, bundle.session.scope
                         )
@@ -2280,8 +2389,25 @@ def register_routine_tools(
                             for key, value in shown_context.items()
                             if key != question
                         }
+                before = [c.id for c, _ in picked]
+                # Then the offers' basis yields: first its fact, then its origin.
+                for level in ("origin", "none"):
+                    if detail or not over(picked):
+                        break
+                    basis_level = level
                 while not detail and len(picked) > 1 and over(picked):
                     picked = picked[:-1]
+                if retrieval_trace.enabled():
+                    retrieval_trace.note(
+                        "shown",
+                        ids=[c.id for c, _ in picked],
+                        cut_by_bytes=before[len(picked) :],
+                        context_questions_dropped=bool(
+                            shown_context is not None
+                            and not {"discover", "unknown"} & set(shown_context)
+                        ),
+                        stop=stop,
+                    )
                 offer(session_id, bundle, picked)
                 if not detail:
                     # Scope pages and detail reads stay read-only: not counted.
@@ -2655,7 +2781,10 @@ def register_routine_tools(
                             # shown; ``detail`` returns it in full. Compact label
                             # for the response only; the stored candidate is intact.
                             follow = follow.model_copy(
-                                update={"check": "Same as parent; see detail."}
+                                update={
+                                    "check": "Same as parent; see detail.",
+                                    "basis": None,  # its parent's, already shown
+                                }
                             )
                             if adapted.objective.startswith(FOLLOW_UP_PREFIX):
                                 follow = follow.model_copy(
