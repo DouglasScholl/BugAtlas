@@ -90,10 +90,22 @@ recoverability and explanation. Offers cost about 60 B more at the median.
 
 ## Blind agents
 
-Not run: child `claude -p` processes could not authenticate under this
-session's permission policy. See `evaluation/task082/BLIND_RUNS.md` for the
-frozen protocol and how to run it. No conclusion about agent behaviour is
-drawn here.
+All 8 runs (two rounds A–D) are complete, with details in
+`evaluation/task082/BLIND_RUNS.md`. The result is unfavourable and kept as is:
+**in the 4 runs with BugAtlas connected (C, D), the agent made 0 BugAtlas
+calls.** It read only `qa-exploration` and explored with Playwright.
+
+- Manifest hits: A 6/6, B 5/6, C 5/6, D 4/6. That is noise at n=2, and it does
+  not measure BugAtlas.
+- Runs found 1–2 valid extra defects outside the manifest: stale inventory
+  form (7/8) and silent 422 on supplier create (8/8).
+- No confirmed false positive.
+- Cost: 0.72–1.47 USD and 160–287 s per run.
+
+What this PR's changes can claim is therefore limited to the deterministic
+evaluation above. The activation gap is a separate follow-up: an explicit
+mention of the tool, an MCP instruction pointing to the Skill, and a harder
+lab.
 
 ## Limitations
 
