@@ -112,7 +112,8 @@ def test_uncorrected_resend_with_new_content_stays_pending(tmp_path):
     # Nothing ties it to the rejected items, so they stay pending (legitimately).
     finish = by_step(play(tmp_path, "historical"))["19"]["body"]
     assert finish["gaps"]["unresolved_results"]
-    assert all(line.startswith("PND-") for line in finish["gaps"]["unresolved_results"])
+    # Closing lines keep the historical label shape (title and error code).
+    assert all("(" in line for line in finish["gaps"]["unresolved_results"])
 
 
 def test_stdio_replay_matches_memory(tmp_path):
@@ -236,10 +237,8 @@ def test_corrects_is_checked_before_anything_is_written(tmp_path, case):
     finish = result["finish"]
     if case in {"unknown", "other_operation", "twice"}:
         # The original rejection is still pending in its session.
-        assert any(
-            line.startswith(result["ref"])
-            for line in finish["gaps"]["unresolved_results"]
-        )
+        assert finish["explored"]["unresolved_results"] == 1
+        assert len(finish["gaps"]["unresolved_results"]) == 1
 
 
 def test_title_similarity_never_reconciles(tmp_path):
@@ -349,16 +348,18 @@ def test_closing_names_why_each_area_is_open(tmp_path):
     assert any("only support for INV-" in line for line in lines)
     # A tested surface with an open suspicion stays a gap with its result.
     assert any("tested (suspected_defect)" in line for line in lines)
-    # Explicit cleanup is not a gap; it is listed apart.
-    assert finish["gaps"]["cleanup_only"]
-    assert all("delete" in line for line in finish["gaps"]["cleanup_only"])
+    # Explicit cleanup is not a gap; it is counted and named apart.
+    assert finish["explored"]["cleanup_only"] >= 1
+    restored = finish["report"].split("only restored your changes (not gaps): ")[1]
+    assert "delete" in restored.split(". ", 1)[0]
     assert not any("delete" in line for line in lines)
 
 
 def test_delete_is_not_inferred_as_cleanup(tmp_path):
     # Same session content, but the agent did not mark its deletion.
     finish = by_step(play(tmp_path, "historical"))["19"]["body"]
-    assert finish["gaps"]["cleanup_only"] == []
+    assert "cleanup_only" not in finish["explored"]
+    assert "restored your changes" not in finish["report"]
     assert any("delete" in line for line in finish["gaps"]["areas_untouched"])
 
 
@@ -374,7 +375,11 @@ def test_ignored_offer_alone_keeps_completed(tmp_path):
                     "objective": "Check one form",
                     "environment": "Synthetic lab",
                     "plan": [
-                        {"target": "Notes", "component": "form", "operations": ["create"]}
+                        {
+                            "target": "Notes",
+                            "component": "form",
+                            "operations": ["create"],
+                        }
                     ],
                 },
             )

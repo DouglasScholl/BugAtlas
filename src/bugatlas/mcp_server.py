@@ -1149,13 +1149,9 @@ def create_server(config: ServerConfig) -> FastMCP:
             tool.description = f"{tool.description or ''}\n\n{TEXT_RULE}".strip()
         if routine:
             text = " ".join((tool.description or "").split())
-            if flat and tool.name == "explore_next":
-                text = (
-                    "Save observations, relations; optional offers citing facts "
-                    "(limit 1: one, 0: none). Read detail separately. "
-                    "scope_offset pages scope read-only. Add focus for one target and global limits. "
-                    "full_digest identifies the whole scope."
-                )
+            if flat and not (tool.name == "finish_exploration" and "memory" in text):
+                # The survey-enabled closing keeps its longer text on memory consent.
+                text = FLAT_DESCRIPTIONS.get(tool.name, text)
             tool.description = (
                 text
                 if tool.name == "get_catalog_info"
@@ -1165,6 +1161,24 @@ def create_server(config: ServerConfig) -> FastMCP:
 
 
 ROUTINE_TEXT_RULE = "Text: one line, no URLs or secrets."
+# routine-3 descriptions: the rules a client sees even when no Skill is loaded.
+# The schema byte ceilings (tests/integration/test_routine_three.py) are kept.
+FLAT_DESCRIPTIONS = {
+    "explore_next": (
+        "Save facts, relations. limit 1: one optional suggestion; 0: none; "
+        "omitted: 3. Saw a relation: source observed. detail: one offer alone; "
+        "scope_offset pages the scope."
+    ),
+    "record_outcomes": (
+        "Record executed work atomically: candidate, or own test as discovery "
+        "(variations; cite the executed step first, same surface and condition). "
+        "Refused: fix, set corrects."
+    ),
+    "finish_exploration": (
+        "Close and report gaps. Unexecuted offers are optional, not gaps. Planned or "
+        "in-progress work blocks closing unless acknowledge_active."
+    ),
+}
 
 
 def output_schema(schema: dict[str, Any]) -> dict[str, Any]:

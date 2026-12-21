@@ -1374,7 +1374,7 @@ _ROUTINE_FIX = {
     "candidate_unknown": "Call example.obtained_by, then set the field to an id from its candidates; do not reuse an ID from another session.",
     "evidence_surface_mismatch": "Use a different evidence label for this surface, or attach the label to an observation on this surface.",
     "oracle_source_mismatch": "Omit oracle_source; the candidate's saved source is used.",
-    "invalid_discovery_evidence": "Nothing saved. Keep citations of steps that happened: a support shares the primary's target and entity, or a relation you saw (source observed) links it. Never relabel or invent links. Resend with corrects: the item's pending ref.",
+    "invalid_discovery_evidence": "Keep citations of steps that happened: give them the primary's entity on the same target, or link each to the primary with an observed relation in explore_next, then resend. Drop only a citation that is not part of this result. Never invent a relation. Resend with corrects: the pending ref.",
     "revision_conflict": "Omit revision, or resend with current_revision after reviewing the change.",
 }
 

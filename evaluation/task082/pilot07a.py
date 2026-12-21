@@ -701,7 +701,13 @@ def correct() -> list[Step]:
         ),
         Step("12", "explore_next", lambda s: explore(s, C12, 0), "ok"),
         Step("13", "explore_next", lambda s: explore(s, C13, 1), "ok"),
-        Step("14", "explore_next", lambda s: explore(s, C14_MARKED, 1), "ok", "cleanup marked"),
+        Step(
+            "14",
+            "explore_next",
+            lambda s: explore(s, C14_MARKED, 1),
+            "ok",
+            "cleanup marked",
+        ),
         Step("16", "record_outcomes", lambda s: record(s, list_results(s)), "ok"),
         Step("17", "explore_next", lambda s: explore(s, C17, 0), "ok"),
         Step("18", "record_outcomes", lambda s: record(s, [grid_result(s)]), "ok"),
@@ -826,7 +832,9 @@ def historical_corrected() -> list[Step]:
     return [steps[n] for n in order]
 
 
-C14_MARKED = [dict(item, cleanup=True) if item["key"] == "cleanup" else item for item in C14]
+C14_MARKED = [
+    dict(item, cleanup=True) if item["key"] == "cleanup" else item for item in C14
+]
 
 
 TRAILS = {

@@ -238,7 +238,9 @@ class OfferStore:
                 "WHERE u.session_id=? ORDER BY u.rowid LIMIT ?",
                 (session_id, limit),
             ).fetchall()
-        return tuple(f"{pending_ref(item)} {text or 'result'}" for item, text in rows)
+        # Closing lines keep their historical shape; the PND- ref is returned by
+        # the rejection itself (``pending``), where a correction needs it.
+        return tuple(text or f"result {item[:8]}" for item, text in rows)
 
     def pending_surface(
         self, session_id: str, ref: str

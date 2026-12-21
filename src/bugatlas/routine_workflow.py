@@ -2914,7 +2914,7 @@ def described_gaps(
             reason = f"{len(here)} observation(s), no recorded test"
         else:
             reason = "not observed"
-        described.append(f"{name}: {reason}")
+        described.append(f"{name} {match.group(2)}: {reason}")
     return tuple(described[:limit]), tuple(restored[:limit])
 
 
@@ -2995,7 +2995,7 @@ def finish_report(
         allowed = surface_set(bundle, item.surface, cited)
         evidence[evidence_status(owners, cited_evidence(item), allowed)] += 1
     cleanup = store.cleanup_ids(header.id)
-    cited: dict[str, tuple[str, ...]] = {}
+    citing: dict[str, tuple[str, ...]] = {}
     for item in bundle.investigations:
         sources: tuple[str, ...] = ()
         if item.spec.spontaneous_discovery:
@@ -3007,9 +3007,9 @@ def finish_report(
                     found.document["candidate"]
                 ).observation_ids
         for observation_id in sources:
-            cited[observation_id] = (*cited.get(observation_id, ()), item.id)
+            citing[observation_id] = (*citing.get(observation_id, ()), item.id)
     open_areas, cleanup_only = described_gaps(
-        bundle, lifecycle.known_gaps, 10, cleanup=cleanup, cited=cited
+        bundle, lifecycle.known_gaps, 10, cleanup=cleanup, cited=citing
     )
     restored_count = sum(
         1
@@ -3029,7 +3029,6 @@ def finish_report(
         offered_not_executed=len(offered - executed_ids),
         areas_untouched=tuple(shorten(gap, 130) for gap in open_areas),
         unresolved_results=store.pending(header.id),
-        cleanup_only=tuple(shorten(gap, 110) for gap in cleanup_only),
     )
     unresolved = store.pending_count(header.id)
     use = store.use(header.id)
@@ -3074,6 +3073,7 @@ def finish_report(
             "relations": len(bundle.relationships),
             "offered": len(offered),
             **({"unresolved_results": unresolved} if unresolved else {}),
+            **({"cleanup_only": len(cleanup_only)} if cleanup_only else {}),
             "offers_investigated": len(executed_ids & offered),
             "independent_discoveries": sum(
                 1 for item in bundle.investigations if item.spec.spontaneous_discovery
@@ -3102,7 +3102,9 @@ def finish_report(
             + f"Totals: {len(active)} active, {len(blocked)} blocked, {len(suspected)} suspected, "
             f"{untouched} open areas, {len(bundle.findings)} findings. "
             + (
-                f"{len(cleanup_only)} surface(s) only restored your changes (not gaps). "
+                f"{len(cleanup_only)} surface(s) only restored your changes (not gaps): "
+                + "; ".join(shorten(line, 70) for line in cleanup_only[:5])
+                + ". "
                 if cleanup_only
                 else ""
             )

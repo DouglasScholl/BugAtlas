@@ -105,9 +105,7 @@ class Observation(Contract):
     )
     confidence: Confidence | None = None
     absent: bool = Field(default=False, description="Looked for and not found.")
-    cleanup: bool = Field(
-        default=False, description="Restores your own synthetic change; not a test."
-    )
+    cleanup: bool = Field(default=False, description="Only undoes your own change.")
     evidence: Labels = ()
     key: Key | None = Field(default=None, description="Batch-local name for relations.")
 
@@ -123,7 +121,7 @@ type Observations = Annotated[tuple[ObservationItem, ...], Field(max_length=30)]
 
 
 class Relation(Contract):
-    kind: Term = Field(description="Any wording; e.g. shared_data, depends, sequence.")
+    kind: Term = Field(description="Any words.")
     between: Annotated[
         tuple[
             Annotated[
@@ -135,7 +133,7 @@ class Relation(Contract):
             ...,
         ],
         Field(min_length=2, max_length=12),
-    ] = Field(description="Keys from this or earlier batches, or OBS- IDs.")
+    ] = Field(description="Keys or OBS- IDs.")
     text: Short | None = None
     source: Literal["observed", "requirement", "inferred"] = "inferred"
     confidence: Confidence | None = None
@@ -248,9 +246,10 @@ class Discovery(Contract):
     title: Line
     expected: Short
     expected_source: Line
+    # The tool description says the first ID is the executed step.
     observation_ids: Annotated[
         tuple[ObservationRef, ...], Field(min_length=1, max_length=12)
-    ] = Field(description="Saved observed OBS- IDs on this surface.")
+    ]
 
 
 class Outcome(Contract):
@@ -261,17 +260,14 @@ class Outcome(Contract):
     ]
     summary: Text
     variations: Annotated[tuple[Line, ...], Field(max_length=12)] = Field(
-        default=(), description="Case IDs from detail, or what varied."
+        default=(), description="Case IDs, or what varied."
     )
     evidence: Annotated[tuple[EvidenceNote, ...], Field(max_length=8)] = ()
     oracle_source: Line | None = None
     confidence: Confidence | None = None
     blocked_reason: Short | None = None
     finding: Finding | None = None
-    corrects: PendingRef | None = Field(
-        default=None,
-        description="PND- ref of a rejected result this resend replaces; same target and operation.",
-    )
+    corrects: PendingRef | None = None
 
     @model_validator(mode="after")
     def one_origin(self) -> Self:
@@ -504,7 +500,6 @@ class Gaps(Contract):
     offered_not_executed: int = 0
     areas_untouched: tuple[str, ...] = ()
     unresolved_results: tuple[str, ...] = ()
-    cleanup_only: tuple[str, ...] = ()
 
 
 class FindingLine(Contract):
