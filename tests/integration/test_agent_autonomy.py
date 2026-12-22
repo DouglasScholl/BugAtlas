@@ -123,7 +123,6 @@ async def opened(agent: Agent, **start: Any) -> str:
 
 
 async def steps(agent: Agent, sid: str, limit: int = 0, suffix: str = ""):
-    """Two readings; the second leaves something open, so an offer is due."""
     saved = await agent(
         "explore_next",
         {
@@ -138,8 +137,7 @@ async def steps(agent: Agent, sid: str, limit: int = 0, suffix: str = ""):
                     label=f"edit{suffix}.png",
                 ),
                 step(
-                    f"Reloaded list shows Beta{suffix}, but the old tag Alpha is "
-                    "still counted in the filter",
+                    f"Reloaded list shows Beta{suffix}",
                     "data_table",
                     "read",
                     key="list",

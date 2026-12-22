@@ -1,18 +1,10 @@
 """Discover and load an all-or-nothing catalog snapshot."""
 
-import re
 from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 
-from .models import (
-    CombinationRule,
-    DefectPattern,
-    Domain,
-    Heuristic,
-    Signs,
-    Taxonomy,
-)
+from .models import CombinationRule, DefectPattern, Domain, Heuristic, Taxonomy
 from .validation import (
     CatalogIssue,
     check_heuristic,
@@ -34,7 +26,6 @@ class Catalog:
     patterns: tuple[DefectPattern, ...]
     heuristics: tuple[Heuristic, ...]
     domains: tuple[Domain, ...] = ()
-    signs: Signs | None = None
 
 
 def discover(directory: Path, issues: list[CatalogIssue]) -> list[Path]:
@@ -155,17 +146,6 @@ def load_catalog(root: Path) -> Catalog:
         for path, heuristic in heuristics:
             issues.extend(check_heuristic(path, heuristic, taxonomy))
     issues.extend(check_domains(domains, pattern_ids))
-    signs = load_signs(root / "signs", issues)
-    # Without the sign files (an older or custom catalog) nothing reads the signs.
-    known_signs = COMPUTED_SIGNS | set(signs.signs if signs else ())
-    issues.extend(
-        CatalogIssue(path, f"rules.{rule.id}.signs", "unknown_sign", name)
-        for path, domain in domains
-        for capability in domain.capabilities
-        for rule in capability.rules
-        for name in (*rule.signs, *rule.unless_signs)
-        if signs and name not in known_signs
-    )
     if issues:
         raise CatalogValidationError(issues)
     assert taxonomy is not None
@@ -174,53 +154,7 @@ def load_catalog(root: Path) -> Catalog:
         tuple(record for _, record in patterns),
         tuple(record for _, record in heuristics),
         tuple(record for _, record in domains),
-        signs,
     )
-
-
-# Signs read from the values in the facts (``fact_signs.computed_signs``).
-COMPUTED_SIGNS = frozenset({"networks_overlap"})
-
-
-def load_signs(directory: Path, issues: list[CatalogIssue]) -> Signs | None:
-    """Merge the optional sign files; every name they use must exist once."""
-    if not directory.is_dir():
-        return None
-    merged: Signs | None = None
-    paths = discover(directory, issues)
-    for path in paths:
-        record = read_record(path, Signs, issues)
-        if record is None:
-            continue
-        if merged is None:
-            merged = record
-            continue
-        for name in ("terms", "signs"):
-            known, added = getattr(merged, name), getattr(record, name)
-            issues.extend(
-                CatalogIssue(path.as_posix(), f"{name}.{key}", "duplicate_id", key)
-                for key in added
-                if key in known
-            )
-            known.update(added)
-    if merged is None:
-        return None
-    where = directory.as_posix()
-    phrases = [
-        *((f"terms.{key}", text) for key, text in merged.terms.items()),
-        *(
-            (f"signs.{key}", phrase)
-            for key, sign in merged.signs.items()
-            for phrase in sign.phrases
-        ),
-    ]
-    for field, text in phrases:
-        for term in re.findall(r"<(\w+)>", text):
-            if term != "n" and (term not in merged.terms or field.startswith("terms.")):
-                issues.append(CatalogIssue(where, field, "unknown_term", term))
-        if not text.isascii() or text != text.lower():
-            issues.append(CatalogIssue(where, field, "phrase_form", text[:60]))
-    return merged
 
 
 def _check_structure(

@@ -1515,7 +1515,7 @@ def register_routine_tools(
 
     service = cache(factory)
     offer_store = cache(offers_factory)
-    hypothesis_planner = HypothesisPlanner(engine, contextual=flat)
+    hypothesis_planner = HypothesisPlanner(engine)
 
     def domain_catalog() -> tuple[Any, ...]:
         retrieval = getattr(hypothesis_planner.catalog, "retrieval", None)

@@ -144,13 +144,3 @@ describe recorded session evidence, not complete application coverage.
 Fictional development and held-out comparisons can be reproduced with
 `uv run --locked python scripts/evaluate-adaptive-planning.py`; see [evaluation notes](../evaluation/adaptive/README.md).
 The offline results are structural and do not establish improved defect discovery.
-
-## Contextual suggestions (routine-3)
-
-`HypothesisPlanner(engine, contextual=True)` suggests only when the saved facts give a
-reason. It reads them against `knowledge/signs/`: a domain rule needs its named `signs`,
-compound evidence of its own or a surprise in a fact it cites, and nothing is offered on
-facts that say the thing was checked and is right. A pattern found by shared words needs
-rare ones. The signs are not part of the index; restart the server after editing them.
-The other profiles keep the structural plan. Measured limits:
-[TASK-083 review](TASK_083_REVIEW.md).

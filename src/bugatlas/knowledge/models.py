@@ -228,10 +228,6 @@ class DomainRule(KnowledgeModel):
     unless: list[Blocker] = Field(default_factory=list, max_length=4)
     operations: list[Slug] = Field(default_factory=list, max_length=6)  # changes needed
     blocked_when: Notes  # situations in which the check cannot proceed
-    # Symptom signs that must all be read in the facts (and those that rule it out)
-    # where suggestions follow the facts; elsewhere the words above decide alone.
-    signs: list[Slug] = Field(default_factory=list, max_length=4)
-    unless_signs: list[Slug] = Field(default_factory=list, max_length=4)
     # Existing catalog patterns that describe the same mechanism: the rule reuses them
     # for retrieval and execution detail instead of restating them.
     refs: list[PatternID] = Field(default_factory=list, max_length=4)
@@ -308,21 +304,3 @@ class Domain(KnowledgeModel):
     relation_patterns: list[RelationPattern] = Field(
         default_factory=list, max_length=10
     )
-
-
-class Sign(KnowledgeModel):
-    """A concept testers name in many ways, in English or Portuguese."""
-
-    phrases: Annotated[list[Text], Field(min_length=1, max_length=60)]
-    tension: bool = False  # by itself a surprise or an open rule
-    calm: bool = False  # the fact was checked and is right
-
-
-class Signs(KnowledgeModel):
-    """What saved facts can tell, in both languages (``knowledge/signs``)."""
-
-    schema_version: SchemaVersion
-    knowledge_version: KnowledgeVersion
-    review_status: Literal["needs_human_review", "human_reviewed"]
-    terms: dict[Slug, Text] = Field(default_factory=dict)
-    signs: dict[Slug, Sign] = Field(default_factory=dict)

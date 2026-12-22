@@ -217,26 +217,11 @@ def test_b01_requirement_without_attribute_still_counts(tmp_path):
 
 
 def test_b04_observed_note_is_never_read_as_a_requirement(tmp_path):
-    # One more fact that leaves something open, so that the list is not empty.
-    fixture = copy.deepcopy(FIXTURES["A3"])
-    fixture["batches"][0].append(
-        obs(
-            "Rule list says 3 rules, but only 2 rows are shown",
-            "Booking rules",
-            "data_table",
-            "read",
-        )
-    )
-    FIXTURES["A3_open"] = fixture
-
     async def body(agent):
-        sid = await opened(agent, "A3_open")
-        return await save(agent, sid, "A3_open", 5)
+        sid = await opened(agent, "A3")
+        return await save(agent, sid, "A3", 5)
 
-    try:
-        titles = [c["title"] for c in run(tmp_path, body)["candidates"]]
-    finally:
-        del FIXTURES["A3_open"]
+    titles = [c["title"] for c in run(tmp_path, body)["candidates"]]
     assert titles and not any("Limit boundary" in t for t in titles)
 
 

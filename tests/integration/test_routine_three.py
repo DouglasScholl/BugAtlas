@@ -167,14 +167,6 @@ def test_paired_scopes_and_rejections(tmp_path):
     asyncio.run(exercise())
 
 
-def doubtful(label):
-    """A reading that leaves a question open; a plain one gets no suggestion."""
-    return {
-        **observation(label),
-        "text": "Status filter Draft shows 7 rows but the header counts 9",
-    }
-
-
 def test_three_stdio_restart_and_outcomes(tmp_path):
     async def exercise():
         async with AsyncExitStack() as stack:
@@ -194,7 +186,7 @@ def test_three_stdio_restart_and_outcomes(tmp_path):
             observed = {
                 "session_id": sid,
                 "revision": created["revision"],
-                "observations": [doubtful("Invoices")],
+                "observations": [observation("Invoices")],
             }
             listed = await client.call("explore_next", observed)
             assert (await client.call("explore_next", observed))["replayed"]
@@ -553,7 +545,7 @@ def test_skill_example_and_default_store_rollback(tmp_path, monkeypatch):
                 client,
                 "explore_next",
                 session_id=sid,
-                observations=[doubtful("Invoices")],
+                observations=[observation("Invoices")],
             )
             candidate = offered["candidates"][0]["id"]
         assert prior == state(tmp_path / "sessions.sqlite3")

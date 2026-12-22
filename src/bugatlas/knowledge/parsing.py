@@ -16,11 +16,7 @@ class ParseError(ValueError):
         self.field = field
 
 
-# The same safe subset, parsed by libyaml when PyYAML was built with it.
-_SafeLoader: type[yaml.SafeLoader] = getattr(yaml, "CSafeLoader", yaml.SafeLoader)
-
-
-class CatalogLoader(_SafeLoader):  # type: ignore[misc,valid-type]
+class CatalogLoader(yaml.SafeLoader):
     def construct_mapping(
         self, node: MappingNode, deep: bool = False
     ) -> dict[Hashable, object]:
@@ -31,8 +27,7 @@ class CatalogLoader(_SafeLoader):  # type: ignore[misc,valid-type]
             if key.value in keys:
                 raise ParseError(f"duplicate YAML key {key.value!r}", key.value)
             keys.add(key.value)
-        built: dict[Hashable, object] = super().construct_mapping(node, deep=deep)
-        return built
+        return super().construct_mapping(node, deep=deep)
 
 
 def parse_yaml(path: Path) -> object:

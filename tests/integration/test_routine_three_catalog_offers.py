@@ -463,35 +463,31 @@ def test_authorization_matrix_compact_and_detail(tmp_path, start, facts):
         assert len(json.dumps(offer, separators=(",", ":")).encode()) <= 450
 
 
-SETTINGS = {
-    "target": "Configurações da organização",
-    "component": "settings_page",
-}
-INHERITED = (
+PARENT_CHILD = (
     {
-        "objective": "Explorar as configurações herdadas da organização pelos projetos.",
-        "domains": ["saas"],
-        "plan": [{**SETTINGS, "operations": ["update", "read"]}],
+        "objective": "Check parent and child task closing",
+        "plan": [
+            {
+                "target": "Projects",
+                "component": "workflow",
+                "operations": ["update", "restore", "read"],
+            }
+        ],
     },
     [
         {
-            **SETTINGS,
-            "text": "A política de retenção de anexos definida na organização aparece "
-            "nos projetos com o selo 'Herdado'.",
+            "text": "Project P-1 has child tasks T-1 and T-2, each with its own status",
+            "target": "Projects",
+            "component": "workflow",
             "operation": "read",
+            "entity": "p-1",
         },
         {
-            **SETTINGS,
-            "text": "Não está claro se um projeto pode sobrescrever o valor herdado: o "
-            "campo aparece desabilitado com o meu perfil.",
-            "operation": "read",
-        },
-        {
-            **SETTINGS,
-            "text": "Segundo a ajuda, alterações na organização valem apenas para os "
-            "projetos que ainda usam o valor herdado.",
-            "source": "requirement",
-            "attribute": "inherited_scope",
+            "text": "A closed project can be reopened from its detail page",
+            "target": "Projects",
+            "component": "workflow",
+            "operation": "restore",
+            "entity": "p-1",
         },
     ],
 )
@@ -515,12 +511,12 @@ def test_conditional_catalog_offer_and_shortlist_keep_their_ceilings(tmp_path):
         async with create_connected_server_and_client_session(app) as client:
             opened = await client.call_tool(
                 "start_exploration",
-                {"environment": "Synthetic lab", **INHERITED[0]},
+                {"environment": "Synthetic lab", **PARENT_CHILD[0]},
             )
             sid = opened.structuredContent["session_id"]
             body = await client.call_tool(
                 "explore_next",
-                {"session_id": sid, "limit": 5, "observations": INHERITED[1]},
+                {"session_id": sid, "limit": 5, "observations": PARENT_CHILD[1]},
             )
             return body.structuredContent
 
