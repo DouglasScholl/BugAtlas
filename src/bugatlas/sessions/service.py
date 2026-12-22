@@ -493,7 +493,7 @@ def _unsupported(
     """Why citation ``index`` does not support the result, in concrete words."""
     primary_id, primary = cited[0]
     observation_id, item = cited[index]
-    where = f"citation {index} ({item.component or 'no component'} {item.operation or 'no operation'})"
+    where = f"citation {index} ({_coordinates(item.component, item.operation, item.condition)})"
     if item.provenance == "stated_requirement":
         return (
             f"{where} is a requirement: cite it after an executed step, never first"
@@ -512,9 +512,19 @@ def _unsupported(
     }:
         return f"{where} is not an observed interaction (source {item.provenance})"
     if index == 0:
+        differs = _differences(bundle, item, surface)
+        detail = ""
+        if "condition" in differs:
+            detail = (
+                f"; condition differs (citation {item.condition or 'none'}, result "
+                f"{surface.condition or 'none'}): declare the cited condition if the result is about it, or"
+            )
+        elif differs:
+            detail = f"; differs in {', '.join(differs)}. Otherwise"
         return (
             f"citation 0 is {item.component or '?'} {item.operation or '?'} but the result is "
-            f"{surface.component} {surface.operation}; cite the step that performed "
+            f"{surface.component} {surface.operation}{detail}"
+            f"{';' if not detail else ''} cite the step that performed "
             f"{surface.operation} first (valid_references lists saved ones)"
         )
     if not _interaction(primary):
@@ -544,6 +554,37 @@ def _unsupported(
         f"{where} names another entity ('{item.entity_id[:40]}') than the primary "
         f"('{primary.entity_id[:40]}'); cite steps on the primary's entity or link them with an observed relation"
     )
+
+
+def _coordinates(
+    component: str | None, operation: str | None, condition: str | None
+) -> str:
+    return f"{component or 'no component'} {operation or 'no operation'} " + (
+        f"[condition {condition}]" if condition else "[no condition]"
+    )
+
+
+def _differences(
+    bundle: SessionExport, item: ObservationDraft, surface: Surface
+) -> list[str]:
+    """The surface fields on which a cited observation differs from the result."""
+
+    def key(value: str | None, dimension: str) -> str | None:
+        return canonical_term(value, dimension) if value else None
+
+    found = []
+    if item.target != surface.target:
+        found.append("target")
+    for name, dimension in (
+        ("component", "components"),
+        ("operation", "operations"),
+        ("condition", "conditions"),
+    ):
+        if key(getattr(item, name), dimension) != key(
+            getattr(surface, name), dimension
+        ):
+            found.append(name)
+    return found
 
 
 def _followed_finding(
@@ -2194,6 +2235,17 @@ class SessionService:
                 "SELECT receipt FROM requests WHERE id = ?", (request_id,)
             ).fetchone()
         return None if row is None else Receipt.model_validate_json(row[0])
+
+    def routine_replayed(
+        self, session_id: str, request_id: str, payload: object, kind: EventKind
+    ) -> bool:
+        """Whether ``routine_write`` would return a stored receipt for this request."""
+        digest = _digest(("routine", kind, session_id, payload))
+        with self.store.transaction() as db:
+            try:
+                return _replay(db, request_id, digest) is not None
+            except SessionError:
+                return False  # a conflicting reuse: routine_write reports it
 
     def routine_write(
         self,

@@ -23,7 +23,7 @@ from mcp.server.fastmcp import FastMCP
 from mcp.server.fastmcp.exceptions import ToolError
 from pydantic import Field, ValidationError
 
-from . import recommendation, vocabulary
+from . import recommendation, retrieval_trace, vocabulary
 from .adaptive_planning import _adapt_candidate
 from .area_survey_tools import register_area_survey
 from .context import slug
@@ -98,7 +98,13 @@ from .routine_contract import (
     Term,
 )
 from .scope_view import page as scope_page
-from .sessions.analysis import budget_for, coverage_for, lifecycle_for, opportunity_id
+from .sessions.analysis import (
+    all_known_gaps,
+    budget_for,
+    coverage_for,
+    lifecycle_for,
+    opportunity_id,
+)
 from .sessions.models import (
     PLANNING_CHARTER,
     CreateSession,
@@ -134,7 +140,7 @@ from .sessions.observations import (
 from .sessions.observations import (
     Observation as SavedObservation,
 )
-from .sessions.offers import OfferStore
+from .sessions.offers import OfferStore, pending_ref
 from .sessions.references import (
     TargetResolver,
     canonical_target_id,
@@ -209,6 +215,102 @@ def _result_keys(
     if invalid_reading:
         return (case, legacy)
     return (_digest((case, sorted(discovery.observation_ids))), case, legacy)
+
+
+def result_surface(
+    scope: SessionScope, item: Outcome, offered: dict[str, Any] | None
+) -> tuple[str | None, str | None]:
+    """Target ID and canonical operation a result is about, when they can be told."""
+    if offered is not None:
+        surface = offered.get("surface") or {}
+        return surface.get("target"), surface.get("operation")
+    discovery = item.discovery
+    if discovery is None:
+        return None, None
+    target = None
+    if discovery.target:
+        try:
+            target = TargetResolver(scope).resolve(discovery.target, field="target").id
+        except SessionError:
+            target = None
+    elif len(scope.targets) == 1:
+        target = scope.targets[0].id
+    return target, canonical_term(discovery.operation, "operations")
+
+
+def check_corrections(
+    store: OfferStore,
+    session_id: str,
+    outcomes: tuple[Outcome, ...],
+    surfaces: tuple[tuple[str | None, str | None], ...],
+) -> tuple[str, ...]:
+    """Validate each ``corrects`` before anything is written; return the refs.
+
+    A correction names a result this session's earlier rejection kept pending,
+    on the same target and operation. Titles are never compared.
+    """
+    refs: list[str] = []
+    for index, item in enumerate(outcomes):
+        ref = item.corrects
+        if ref is None:
+            continue
+        field = f"outcomes.{index}.corrects"
+        if ref in refs:
+            raise SessionError(
+                "invalid_correction",
+                f"{ref} is corrected twice in this batch; one result replaces one pending ref.",
+                field=field,
+            )
+        saved = store.pending_surface(session_id, ref)
+        if saved is None:
+            raise SessionError(
+                "invalid_correction",
+                f"{ref} is not pending in this session (already resolved, or from another session). Omit corrects.",
+                field=field,
+            )
+        target, operation = saved
+        mine_target, mine_operation = surfaces[index]
+        if (
+            operation is None
+            or mine_operation != operation
+            or (
+                target is not None and mine_target is not None and target != mine_target
+            )
+        ):
+            raise SessionError(
+                "invalid_correction",
+                f"{ref} was a {operation or 'unknown'} result"
+                + (" on another target" if target != mine_target else "")
+                + f"; this item is {mine_operation}. A correction keeps the target and operation; otherwise omit corrects.",
+                field=field,
+            )
+        refs.append(ref)
+    return tuple(refs)
+
+
+def batch_states(
+    keys: tuple[tuple[str, ...], ...], field: str | None
+) -> tuple[str, ...]:
+    """Per rejected item: its pending ref and whether it was checked.
+
+    The batch is atomic and checked in order: items before the failing one
+    passed their checks and were not saved; later ones were not checked.
+    """
+    match = re.match(r"outcomes\.(\d+)", field or "")
+    failed = int(match.group(1)) if match else None
+    states = []
+    for index, alternatives in enumerate(keys):
+        state = (
+            "not saved"
+            if failed is None
+            else "invalid"
+            if index == failed
+            else "valid, not saved"
+            if index < failed
+            else "not checked"
+        )
+        states.append(f"{pending_ref(alternatives[0])} #{index} {state}")
+    return tuple(states)
 
 
 def request_key(tool: str, session_id: str, payload: object) -> str:
@@ -1036,14 +1138,53 @@ def fit_start(result: StartResult, scope: SessionScope) -> StartResult:
 
 
 def _area(
-    candidate: InvestigationCandidate, surface: Surface | None, multi: bool
+    candidate: InvestigationCandidate,
+    surface: Surface | None,
+    multi: bool,
+    labels: dict[str, str] | None = None,
 ) -> str:
     if surface is None:
         return "unanchored"
     area = f"{surface.component}/{surface.operation}"
     if surface.condition:
         area += f"[{surface.condition}]"
-    return f"{surface.target}:{area}" if multi else area
+    if not multi:
+        return area
+    # The operator's label reads better than the hashed target ID; both resolve.
+    return f"{(labels or {}).get(surface.target, surface.target)}:{area}"
+
+
+_ORIGIN = {
+    "catalog": "catalog",
+    "domain": "domain",
+    "relationship": "your relation",
+    "invariant": "invariant",
+}
+
+
+def observation_texts(bundle: SessionExport) -> dict[str, str]:
+    """Saved observation text by ID, for the offer's motivating fact."""
+    texts = {}
+    for record in bundle.observations:
+        saved = SavedObservation.model_validate(record.document)
+        texts[record.id] = saved.observation.subject
+    return texts
+
+
+def basis_of(candidate: InvestigationCandidate, facts: dict[str, str] | None) -> str:
+    """Short origin and the saved fact the offer starts from, e.g.
+    ``domain NET-001; from: "A mask … is accepted"``. Empty when unknown."""
+    origin = _ORIGIN.get(candidate.source, candidate.source)
+    knowledge = next(
+        (k for k in candidate.knowledge_ids if not k.startswith("relation:")), None
+    )
+    text = f"{origin} {knowledge}" if knowledge else origin
+    fact = next(
+        (facts[i] for i in candidate.observation_ids if facts and i in facts), None
+    )
+    if fact and "observed:" not in candidate.objective:
+        text += f'; from: "{shorten(fact, 70)}"'
+    return text
 
 
 def in_scope_guidance(text: str | None, scope: SessionScope) -> bool:
@@ -1084,11 +1225,34 @@ SHORTLIST_BYTES = 2500
 CANDIDATE_BYTES = 450
 
 
+def trace_item(
+    position: int, candidate: InvestigationCandidate, surface: Surface | None
+) -> dict[str, Any]:
+    """One ranked candidate as the retrieval trace records it (no observation text)."""
+    return {
+        "position": position,
+        "id": candidate.id,
+        "source": candidate.source,
+        "knowledge": list(candidate.knowledge_ids[:4]),
+        "mechanism": candidate.failure_mechanism,
+        "dedup": retrieval_trace.short(candidate.deduplication_context, 60),
+        "surface": (
+            [surface.target, surface.component, surface.operation, surface.condition]
+            if surface is not None
+            else None
+        ),
+        "cites": len(candidate.observation_ids),
+        "state": candidate.state,
+        "title": retrieval_trace.short(candidate.objective),
+    }
+
+
 def brief(
     candidate: InvestigationCandidate,
     surface: Surface | None,
     multi: bool,
     labels: dict[str, str] | None = None,
+    facts: dict[str, str] | None = None,
 ) -> Brief:
     """One shortlist line within CANDIDATE_BYTES.
 
@@ -1102,7 +1266,8 @@ def brief(
     item = Brief(
         id=candidate.id,
         title=shorten(title, 105),
-        area=_area(candidate, surface, multi),
+        area=_area(candidate, surface, multi, labels),
+        basis=basis_of(candidate, facts),
         ready=candidate.state == "ready",
         effort=candidate.effort,
         oracle=candidate.oracle_provenance,
@@ -1114,7 +1279,7 @@ def brief(
         ),
         follows=candidate.parent_candidate_id,
     )
-    for field, floor in (("check", 80), ("title", 60)):
+    for field, floor in (("basis", 16), ("check", 80), ("title", 60)):
         # ASCII-escaped compact JSON, the larger of the two encodings clients
         # count ("…" is 3 bytes raw, 6 escaped).
         shown = without_nulls(item.model_dump(mode="json"))
@@ -1489,6 +1654,18 @@ def register_routine_tools(
         bundle = planned.bundle
         scope = bundle.session.scope
         omitted = len(anchored)
+        planned_anchored = list(anchored)
+        if retrieval_trace.enabled():
+            retrieval_trace.note(
+                "ranked",
+                facts=len(bundle.observations),
+                relations=len(bundle.relationships),
+                unanchored=unanchored,
+                items=[
+                    trace_item(position, c, surface)
+                    for position, (c, surface) in enumerate(anchored)
+                ],
+            )
         if scope.excluded_targets or scope.excluded_conditions:
             target_scope = scope.model_copy(update={"excluded_operations": ()})
             anchored = [
@@ -1504,6 +1681,15 @@ def register_routine_tools(
                     )
                 )
             ]
+        if retrieval_trace.enabled():
+            kept_ids = {c.id for c, _ in anchored}
+            retrieval_trace.note(
+                "cut",
+                guidance_scope=[
+                    c.id for c, _ in planned_anchored if c.id not in kept_ids
+                ],
+                limit=[c.id for c, _ in anchored[(1 if detail else limit) :]],
+            )
         deferred = {
             key: value
             for key, value in (
@@ -1690,6 +1876,15 @@ def register_routine_tools(
             session_id, key, payload, revision, "observations_recorded", apply
         )
         positions = observation_ids(session_id, drafts)
+        marked = tuple(
+            observation_id
+            for item, observation_id in zip(
+                observations, positions.values(), strict=False
+            )
+            if not isinstance(item, str) and item.cleanup
+        )
+        if marked:
+            offer_store().mark_cleanup(session_id, marked)
         ids = {name: value for name, value in positions.items() if not name.isdigit()}
         # An unkeyed executed interaction can anchor the agent's own discovery: list its
         # ID by position (after the keys) so it is never lost. Notes stay unlisted.
@@ -2101,7 +2296,18 @@ def register_routine_tools(
                         if saved is not None and not replayed and flat
                         else None,
                     )
-            with after_commit(current) if saved is not None else nullcontext():
+            with (
+                after_commit(current) if saved is not None else nullcontext(),
+                retrieval_trace.query(
+                    "explore_next",
+                    session=session_id[:12],
+                    limit=limit,
+                    focus=focus,
+                    excluded=len(exclude),
+                    detail=detail,
+                    saved=len(saved.ids) if saved is not None else 0,
+                ),
+            ):
                 picked, deferred, bundle, stop = shortlist(
                     sessions,
                     session_id,
@@ -2136,6 +2342,17 @@ def register_routine_tools(
                     else None
                 )
                 labels = {t.id: t.label for t in bundle.session.scope.targets}
+                facts = observation_texts(bundle)
+
+                basis_level = "full"
+
+                def trimmed(item: Brief) -> Brief:
+                    if basis_level == "full" or item.basis is None:
+                        return item
+                    origin = item.basis.split(";", 1)[0]
+                    return item.model_copy(
+                        update={"basis": origin if basis_level == "origin" else None}
+                    )
 
                 def answer(
                     chosen: list[tuple[InvestigationCandidate, Surface]],
@@ -2146,7 +2363,10 @@ def register_routine_tools(
                         saved=saved,
                         candidates=()
                         if detail
-                        else tuple(brief(c, s, multi, labels) for c, s in chosen),
+                        else tuple(
+                            trimmed(brief(c, s, multi, labels, facts))
+                            for c, s in chosen
+                        ),
                         detail=detail_of(
                             chosen[0][0], chosen[0][1], multi, bundle.session.scope
                         )
@@ -2175,8 +2395,25 @@ def register_routine_tools(
                             for key, value in shown_context.items()
                             if key != question
                         }
+                before = [c.id for c, _ in picked]
+                # Then the offers' basis yields: first its fact, then its origin.
+                for level in ("origin", "none"):
+                    if detail or not over(picked):
+                        break
+                    basis_level = level
                 while not detail and len(picked) > 1 and over(picked):
                     picked = picked[:-1]
+                if retrieval_trace.enabled():
+                    retrieval_trace.note(
+                        "shown",
+                        ids=[c.id for c, _ in picked],
+                        cut_by_bytes=before[len(picked) :],
+                        context_questions_dropped=bool(
+                            shown_context is not None
+                            and not {"discover", "unknown"} & set(shown_context)
+                        ),
+                        stop=stop,
+                    )
                 offer(session_id, bundle, picked)
                 if not detail:
                     # Scope pages and detail reads stay read-only: not counted.
@@ -2204,11 +2441,28 @@ def register_routine_tools(
                             field=f"outcomes.{index}.candidate",
                         )
                     offers[index] = found.document
+            held_scope = sessions.snapshot(session_id).session.scope
+            surfaces = tuple(
+                result_surface(held_scope, item, offers.get(index))
+                for index, item in enumerate(outcomes)
+            )
             missing_readings: set[int] = set()
             payload = [item.model_dump(mode="json") for item in outcomes]
             key = write_key(
                 request_id or request_key("record_outcomes", session_id, payload)
             )
+            # A lost response is retried unchanged: its stored receipt answers,
+            # even though the correction it carried already consumed its ref.
+            corrected = (
+                tuple(item.corrects for item in outcomes if item.corrects)
+                if sessions.routine_replayed(
+                    session_id, key, payload, "outcomes_recorded"
+                )
+                else check_corrections(offer_store(), session_id, outcomes, surfaces)
+            )
+            # An item that names its pending ref consumes that ref only; it never
+            # also reconciles another pending item by matching content.
+            matched = tuple(item.corrects is None for item in outcomes)
 
             def apply(
                 db: sqlite3.Connection,
@@ -2479,7 +2733,13 @@ def register_routine_tools(
                             f"{shorten(item.discovery.title if item.discovery else item.candidate or 'result', 70)} ({code})"
                             for item in outcomes
                         ),
+                        surfaces=surfaces,
+                        # A failed correction replaces the ref it corrected.
+                        corrected=corrected,
+                        matched=matched,
                     )
+                    if isinstance(failure, SessionError):
+                        failure.pending = batch_states(keys, field)
                     count_use(session_id, "rejected_batch")
                     offer_store().count_use(session_id, "rejected", calls=len(outcomes))
                 except SessionError:
@@ -2490,6 +2750,8 @@ def register_routine_tools(
                     session_id,
                     tuple(_result_keys(session_id, item) for item in outcomes),
                     committed_revision=receipt.revision,
+                    corrected=corrected,
+                    matched=matched,
                 )
                 bundle = sessions.snapshot(session_id)
                 owners = _bound_labels(bundle)
@@ -2538,7 +2800,10 @@ def register_routine_tools(
                             # shown; ``detail`` returns it in full. Compact label
                             # for the response only; the stored candidate is intact.
                             follow = follow.model_copy(
-                                update={"check": "Same as parent; see detail."}
+                                update={
+                                    "check": "Same as parent; see detail.",
+                                    "basis": None,  # its parent's, already shown
+                                }
                             )
                             if adapted.objective.startswith(FOLLOW_UP_PREFIX):
                                 follow = follow.model_copy(
@@ -2719,45 +2984,86 @@ _OPPORTUNITY_GAP = re.compile(r"^(OPP-[0-9a-f]+): registered opportunity is (\w+
 
 
 def described_gaps(
-    bundle: SessionExport, gaps: tuple[str, ...], limit: int = 10
-) -> tuple[str, ...]:
-    """Name each untouched opportunity by its target label, component and operation.
+    bundle: SessionExport,
+    gaps: tuple[str, ...],
+    limit: int = 10,
+    *,
+    cleanup: frozenset[str] = frozenset(),
+    cited: dict[str, tuple[str, ...]] | None = None,
+) -> tuple[tuple[str, ...], tuple[str, ...]]:
+    """Say why each open opportunity is open: (gaps, cleanup-only surfaces).
 
-    Only the saved scope and saved observations are used: the count of readings on
-    the same surface tells an observed-but-untested pair from one never visited.
+    Only saved scope, observations and results are used. Observations on the
+    exact surface (condition included) tell observed-but-untested from never
+    visited; a surface whose observations are all marked ``cleanup`` restored
+    the agent's own changes and is listed apart, not as a gap; a surface only
+    cited as support by a result on another surface is named as such, since a
+    supporting citation does not cover it. Partial ones name their open result.
     """
     labels = {target.id: target.label for target in bundle.session.scope.targets}
     opportunities = {item.id: item for item in coverage_for(bundle).opportunities}
-    seen: dict[tuple[str | None, str | None, str | None], int] = {}
+    cited = cited or {}
+
+    def key(value: str | None, dimension: str) -> str | None:
+        return canonical_term(value, dimension) if value else None
+
+    on: dict[tuple[str | None, ...], list[str]] = {}
     for record in bundle.observations:
         item = SavedObservation.model_validate(record.document).observation
         coordinates = (
             item.target,
-            canonical_term(item.component, "components") if item.component else None,
-            canonical_term(item.operation, "operations") if item.operation else None,
+            key(item.component, "components"),
+            key(item.operation, "operations"),
+            key(item.condition, "conditions"),
         )
-        seen[coordinates] = seen.get(coordinates, 0) + 1
-    described = []
-    for gap in gaps[:limit]:
+        on.setdefault(coordinates, []).append(record.id)
+    described: list[str] = []
+    restored: list[str] = []
+    for gap in gaps:
         match = _OPPORTUNITY_GAP.match(gap)
         found = opportunities.get(match.group(1)) if match else None
         if match is None or found is None:
             described.append(gap)
             continue
         surface = found.surface
-        readings = seen.get((surface.target, surface.component, surface.operation), 0)
-        described.append(
+        name = (
             f"{found.id}: {labels.get(surface.target, surface.target)}/"
             f"{surface.component} {surface.operation}"
             + (f" [{surface.condition}]" if surface.condition else "")
-            + f" {match.group(2)}: "
-            + (
-                f"{readings} observation(s), no recorded test"
-                if readings
-                else "not observed"
-            )
         )
-    return tuple(described)
+        here = on.get(
+            (surface.target, surface.component, surface.operation, surface.condition),
+            [],
+        )
+        if here and all(item in cleanup for item in here):
+            restored.append(f"{name}: cleanup only ({len(here)} observation(s))")
+            continue
+        own = [
+            item
+            for item in bundle.investigations
+            if item.surface.target == surface.target
+            and key(item.surface.component, "components") == surface.component
+            and key(item.surface.operation, "operations") == surface.operation
+            and key(item.surface.condition, "conditions") == surface.condition
+        ]
+        supporting = sorted(
+            {investigation for item in here for investigation in cited.get(item, ())}
+            - {item.id for item in own}
+        )
+        if own:
+            states = sorted({routine_outcome(item) for item in own})
+            reason = f"tested ({', '.join(states)}); open until followed up"
+        elif supporting:
+            reason = (
+                f"{len(here)} observation(s), only support for "
+                f"{supporting[0][:12]}{' +' + str(len(supporting) - 1) if len(supporting) > 1 else ''}; no own result"
+            )
+        elif here:
+            reason = f"{len(here)} observation(s), no recorded test"
+        else:
+            reason = "not observed"
+        described.append(f"{name} {match.group(2)}: {reason}")
+    return tuple(described[:limit]), tuple(restored[:limit])
 
 
 def finish_report(
@@ -2816,9 +3122,6 @@ def finish_report(
     )
     executed_ids = {cid for item in bundle.investigations for cid in item.candidate_ids}
     offered = set(store.offered_ids(header.id))
-    lifecycle = lifecycle_for(
-        bundle, coverage_for(bundle), budget_for(bundle, sessions.clock())
-    )
     owners = _bound_labels(bundle)
     evidence = {"associated": 0, "unverified": 0, "missing": 0}
     for item in bundle.investigations:
@@ -2836,6 +3139,30 @@ def finish_report(
                 ).observation_ids
         allowed = surface_set(bundle, item.surface, cited)
         evidence[evidence_status(owners, cited_evidence(item), allowed)] += 1
+    cleanup = store.cleanup_ids(header.id)
+    citing: dict[str, tuple[str, ...]] = {}
+    for item in bundle.investigations:
+        sources: tuple[str, ...] = ()
+        if item.spec.spontaneous_discovery:
+            sources = item.spec.spontaneous_discovery.observation_ids
+        elif item.spec.source.hypothesis_id:
+            found = store.latest(header.id, item.spec.source.hypothesis_id)
+            if found is not None:
+                sources = InvestigationCandidate.model_validate(
+                    found.document["candidate"]
+                ).observation_ids
+        for observation_id in sources:
+            citing[observation_id] = (*citing.get(observation_id, ()), item.id)
+    # Cleanup is filtered against every gap, not the lifecycle's first 8, so a
+    # restored surface never hides a later open one.
+    every_gap = all_known_gaps(bundle, coverage_for(bundle))
+    open_areas, cleanup_only = described_gaps(
+        bundle, every_gap, len(every_gap), cleanup=cleanup, cited=citing
+    )
+    restored = {line.split(":", 1)[0] for line in cleanup_only}
+    untouched = sum(1 for gap in every_gap if gap.split(":", 1)[0] not in restored)
+    open_areas = open_areas[:8]
+    cleanup_only = cleanup_only[:10]
     gaps = Gaps(
         active=tuple(
             f"{item.id}: {shorten(item.spec.hypothesis, 80)}" for item in active[:10]
@@ -2846,9 +3173,7 @@ def finish_report(
         ),
         suspected_unverified=tuple(item.id for item in suspected[:10]),
         offered_not_executed=len(offered - executed_ids),
-        areas_untouched=tuple(
-            shorten(gap, 110) for gap in described_gaps(bundle, lifecycle.known_gaps)
-        ),
+        areas_untouched=tuple(shorten(gap, 130) for gap in open_areas),
         unresolved_results=store.pending(header.id),
     )
     unresolved = store.pending_count(header.id)
@@ -2857,7 +3182,7 @@ def finish_report(
         len(active),
         len(blocked),
         len(suspected),
-        len(lifecycle.known_gaps),
+        untouched,
         unresolved,
     )
     # Offers are optional suggestions: leaving some unexecuted is a choice, not a gap.
@@ -2894,6 +3219,7 @@ def finish_report(
             "relations": len(bundle.relationships),
             "offered": len(offered),
             **({"unresolved_results": unresolved} if unresolved else {}),
+            **({"cleanup_only": len(cleanup_only)} if cleanup_only else {}),
             "offers_investigated": len(executed_ids & offered),
             "independent_discoveries": sum(
                 1 for item in bundle.investigations if item.spec.spontaneous_discovery
@@ -2920,7 +3246,14 @@ def finish_report(
                 else ""
             )
             + f"Totals: {len(active)} active, {len(blocked)} blocked, {len(suspected)} suspected, "
-            f"{len(lifecycle.known_gaps)} untouched areas, {len(bundle.findings)} findings. "
+            f"{untouched} open areas, {len(bundle.findings)} findings. "
+            + (
+                f"{len(cleanup_only)} surface(s) only restored your changes (not gaps): "
+                + "; ".join(shorten(line, 70).rstrip("…") for line in cleanup_only[:5])
+                + ". "
+                if cleanup_only
+                else ""
+            )
             + (
                 f"{optional} optional offer(s) not executed: suggestions, not pending work. "
                 if optional

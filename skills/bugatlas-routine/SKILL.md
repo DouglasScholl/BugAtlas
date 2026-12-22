@@ -27,8 +27,8 @@ Check `get_catalog_info` once per connection before writing. State the loaded pr
 1. Form your next test first. Then save facts with `explore_next`: a rule the screen states (limit, required field) as `source: requirement` with `attribute`; a record looked for and not found as `absent` with entity, target, component and operation.
 2. Having your own next test is no reason to skip a look. Once a feature's facts are saved, use that save with `limit: 1` for one complementary suggestion; repeat on a new requirement, relation, surprise or area, and before closing with budget left. `limit: 0` keeps a save silent while you deepen. Asking and running are separate choices.
 3. Check limits, saved pairs and vetoes; use an authorized interaction tool.
-4. `record_outcomes`: an offered `candidate`, or your own test as `discovery`; first cite the step you executed, then its reads or rule. Record only attempts, never ideas or skipped offers.
-5. Fix a refused result from its error, then `finish_exploration`; unexecuted offers are not gaps.
+4. `record_outcomes`: an offered `candidate`, or your own test as `discovery`; first cite the step you executed, then its reads or rule. Record only attempts, never ideas or skipped offers. A step that only undoes your own change: `cleanup: true`.
+5. Fix a refused result from its error; resend it with `corrects` (its pending ref). Then `finish_exploration`; unexecuted offers are not gaps.
 
 Own tests, offers, rejections and closing: [examples](references/own-tests.md).
 

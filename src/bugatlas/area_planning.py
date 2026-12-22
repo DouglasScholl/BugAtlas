@@ -599,8 +599,18 @@ def _flows(
     states = {name for name, p in _STATE.items() if _found(p, text)}
     views = tuple(name for name, p in _VIEWS.items() if _found(p, text))
     many = _found(_MANY, text)
+    # A word that names the area itself ("Anti-spam policy") is not a stated rule.
+    own = set(fold(area.name).split())
     documented = next(
-        (f for f in live if f.source == "document" or _found(_DOCUMENTED, f.folded)),
+        (
+            f
+            for f in live
+            if f.source == "document"
+            or _found(
+                _DOCUMENTED,
+                " ".join(w for w in f.folded.split() if w not in own),
+            )
+        ),
         None,
     )
     history = next(
@@ -912,7 +922,8 @@ def _why(flow: _Flow) -> str:
 
 def _expected(flow: _Flow) -> str:
     if flow.documented:
-        return clip(f"As stated: «{flow.documented.text}»", 200)
+        # The rule itself is in basis; repeating it here would read as a result.
+        return "The stated rule in basis holds in every view; where it is silent, ask."
     if flow.independent and flow.kind == "transition":
         return "Current state equals the last recorded step; each step is allowed by the stated workflow (ask if none)."
     if flow.independent:
@@ -1014,8 +1025,8 @@ def _deferral(flow: _Flow | None, area: SurveyArea, reason: str | None) -> AreaD
     if flow.kind == "basic":
         return AreaDeferral(
             area=area.id,
-            why="Only basic record checks are known; lower functional impact.",
-            revisit="If they gate another flow or a failure is reported.",
+            why="Its facts name no rule, relation, state or derived value yet; ranked below those that do.",
+            revisit="When a fact names one, if they gate another flow, or a failure is reported.",
         )
     return AreaDeferral(
         area=area.id,

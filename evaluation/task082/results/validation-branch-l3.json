@@ -1,0 +1,1157 @@
+{
+ "root": "/home/user/BugAtlas",
+ "limit": 3,
+ "metrics": {
+  "hit@1": "3/16 (19%)",
+  "hit@3": "3/16 (19%)",
+  "relevance (rows with catalog offer)": "4/9 (44%)",
+  "correct abstentions (no catalog offer)": "5/8 (62%)",
+  "abstention rows with any offer": "7/8 (88%)",
+  "undue abstention (catalog-expected, no offer)": "1/16 (6%)",
+  "incompatible (rows)": "1/29 (3%)",
+  "repetitions (rows)": "0/29 (0%)",
+  "expected but outside the cut (rows)": "0/16 (0%)",
+  "first-offer origin": {
+   "catalog": 9,
+   "domain_knowledge": 17,
+   "none": 3
+  },
+  "offer bytes max/median/p95": [
+   442,
+   387,
+   440
+  ],
+  "response bytes max/median/p95": [
+   2216,
+   1294,
+   2161
+  ],
+  "errors": 0
+ },
+ "rows": [
+  {
+   "id": "V01",
+   "lang": "en",
+   "pair": null,
+   "expectation": "CATALOG_EXPECTED",
+   "offers": [
+    {
+     "pattern": "STATE-001",
+     "title": "Check whether approval allowed from terminal state. (observed: \"An approved request still shows a…",
+     "oracle": "catalog_pattern",
+     "source": null,
+     "check": "Compare the final phase and audit events with the allowed transition table. Baseline observed: \"An approved request still shows a Cancel button to the empl…\"; the…",
+     "bytes": 438,
+     "detail_bytes": 1694
+    },
+    {
+     "pattern": null,
+     "title": "Approval state across views: lr-12",
+     "oracle": "domain_knowledge",
+     "source": null,
+     "check": "Request, list and governed item show states that agree under the documented process, or mark the pending update.",
+     "bytes": 442,
+     "detail_bytes": 1970
+    }
+   ],
+   "response_bytes": 1843,
+   "strong": [
+    "STATE-001"
+   ],
+   "j": {
+    "n": 2,
+    "catalog": [
+     "STATE-001"
+    ],
+    "hit1": false,
+    "hit3": false,
+    "relevant": [
+     "STATE-001"
+    ],
+    "incompatible": [],
+    "repeated": false,
+    "origin": "catalog",
+    "out_of_cut": []
+   }
+  },
+  {
+   "id": "V02",
+   "lang": "pt",
+   "pair": null,
+   "expectation": "CATALOG_EXPECTED",
+   "offers": [
+    {
+     "pattern": "RULE-008",
+     "title": "Check whether quantity conversion applies wrong direction. (observed: \"O código 00731 aparece na lista…",
+     "oracle": "catalog_pattern",
+     "source": null,
+     "check": "Equivalent quantities under the conversion table have equal base effects. Baseline observed: \"A importação aceita arquivo CSV com colunas…",
+     "bytes": 413,
+     "detail_bytes": 1841
+    },
+    {
+     "pattern": null,
+     "title": "Change propagation: lote-1",
+     "oracle": "domain_knowledge",
+     "source": null,
+     "check": "Every surface shows the saved value after a reload, unless the application states a delay or a different meaning.",
+     "bytes": 369,
+     "detail_bytes": 1907
+    },
+    {
+     "pattern": null,
+     "title": "Partial batch outcome: lote-1",
+     "oracle": "domain_knowledge",
+     "source": null,
+     "check": "Succeeded, failed and skipped add up to the submitted total and the list shows exactly the succeeded items.",
+     "bytes": 366,
+     "detail_bytes": 1755
+    }
+   ],
+   "response_bytes": 1775,
+   "strong": [
+    "RULE-008"
+   ],
+   "j": {
+    "n": 3,
+    "catalog": [
+     "RULE-008"
+    ],
+    "hit1": false,
+    "hit3": false,
+    "relevant": [],
+    "incompatible": [],
+    "repeated": false,
+    "origin": "catalog",
+    "out_of_cut": []
+   }
+  },
+  {
+   "id": "V03",
+   "lang": "en",
+   "pair": null,
+   "expectation": "ABSTAIN_EXPECTED",
+   "offers": [
+    {
+     "pattern": "TIME-007",
+     "title": "Check whether all day date moves after zone change. (observed: \"Each appointment is a single visit…",
+     "oracle": "catalog_pattern",
+     "source": null,
+     "check": "The all-day date retains the declared calendar date where semantics are date-only. Baseline observed: \"I booked Ana for 10:00 and moved it to 11:00; the day…",
+     "bytes": 434,
+     "detail_bytes": 1929
+    },
+    {
+     "pattern": null,
+     "title": "Date boundary: The clinic works in a single city a…",
+     "oracle": "domain_knowledge",
+     "source": null,
+     "check": "All surfaces classify the boundary items identically and as documented.",
+     "bytes": 376,
+     "detail_bytes": 1708
+    },
+    {
+     "pattern": null,
+     "title": "Change propagation: Each appointment is a single visit;…",
+     "oracle": "domain_knowledge",
+     "source": null,
+     "check": "Every surface shows the saved value after a reload, unless the application states a delay or a different meaning.",
+     "bytes": 422,
+     "detail_bytes": 1962
+    }
+   ],
+   "response_bytes": 2216,
+   "strong": [
+    "TIME-007"
+   ],
+   "j": {
+    "n": 3,
+    "catalog": [
+     "TIME-007"
+    ],
+    "hit1": false,
+    "hit3": false,
+    "relevant": [],
+    "incompatible": [
+     "TIME-007"
+    ],
+    "repeated": false,
+    "origin": "catalog",
+    "out_of_cut": []
+   }
+  },
+  {
+   "id": "V04",
+   "lang": "pt",
+   "pair": null,
+   "expectation": "CATALOG_EXPECTED",
+   "offers": [
+    {
+     "pattern": null,
+     "title": "Grade consistency: caio",
+     "oracle": "domain_knowledge",
+     "source": null,
+     "check": "The grade is identical on every screen, or the product states how each screen rounds.",
+     "bytes": 401,
+     "detail_bytes": 1727
+    }
+   ],
+   "response_bytes": 1131,
+   "strong": [],
+   "j": {
+    "n": 1,
+    "catalog": [],
+    "hit1": false,
+    "hit3": false,
+    "relevant": [],
+    "incompatible": [],
+    "repeated": false,
+    "origin": "domain_knowledge",
+    "out_of_cut": []
+   }
+  },
+  {
+   "id": "V05",
+   "lang": "en",
+   "pair": null,
+   "expectation": "ABSTAIN_EXPECTED",
+   "offers": [
+    {
+     "pattern": null,
+     "title": "Summary vs items: The page has no filters, no sort co…",
+     "oracle": "domain_knowledge",
+     "source": null,
+     "check": "The summary equals the items it claims to summarize under identical visible criteria, or the application states the…",
+     "bytes": 436,
+     "detail_bytes": 1847
+    }
+   ],
+   "response_bytes": 850,
+   "strong": [],
+   "j": {
+    "n": 1,
+    "catalog": [],
+    "hit1": false,
+    "hit3": false,
+    "relevant": [],
+    "incompatible": [],
+    "repeated": false,
+    "origin": "domain_knowledge",
+    "out_of_cut": []
+   }
+  },
+  {
+   "id": "V06",
+   "lang": "en",
+   "pair": null,
+   "expectation": "CATALOG_EXPECTED",
+   "offers": [
+    {
+     "pattern": null,
+     "title": "Change propagation: cl-4",
+     "oracle": "domain_knowledge",
+     "source": null,
+     "check": "Every surface shows the saved value after a reload, unless the application states a delay or a different meaning.",
+     "bytes": 384,
+     "detail_bytes": 1914
+    },
+    {
+     "pattern": null,
+     "title": "Concurrent edit: cl-4",
+     "oracle": "domain_knowledge",
+     "source": null,
+     "check": "Both changes survive, or the later save is refused or warned about; a silent loss is a candidate defect.",
+     "bytes": 372,
+     "detail_bytes": 1767
+    }
+   ],
+   "response_bytes": 1190,
+   "strong": [],
+   "j": {
+    "n": 2,
+    "catalog": [],
+    "hit1": false,
+    "hit3": false,
+    "relevant": [],
+    "incompatible": [],
+    "repeated": false,
+    "origin": "domain_knowledge",
+    "out_of_cut": []
+   }
+  },
+  {
+   "id": "V07",
+   "lang": "pt",
+   "pair": "P1",
+   "expectation": "CATALOG_EXPECTED",
+   "offers": [
+    {
+     "pattern": null,
+     "title": "Change propagation: ana@exemplo.test",
+     "oracle": "domain_knowledge",
+     "source": null,
+     "check": "Every surface shows the saved value after a reload, unless the application states a delay or a different meaning.",
+     "bytes": 402,
+     "detail_bytes": 2043
+    }
+   ],
+   "response_bytes": 968,
+   "strong": [],
+   "j": {
+    "n": 1,
+    "catalog": [],
+    "hit1": false,
+    "hit3": false,
+    "relevant": [],
+    "incompatible": [],
+    "repeated": false,
+    "origin": "domain_knowledge",
+    "out_of_cut": []
+   }
+  },
+  {
+   "id": "V08",
+   "lang": "en",
+   "pair": "P1",
+   "expectation": "CATALOG_EXPECTED",
+   "offers": [
+    {
+     "pattern": null,
+     "title": "Change propagation: ana@example.test",
+     "oracle": "domain_knowledge",
+     "source": null,
+     "check": "Every surface shows the saved value after a reload, unless the application states a delay or a different meaning.",
+     "bytes": 389,
+     "detail_bytes": 2039
+    }
+   ],
+   "response_bytes": 955,
+   "strong": [],
+   "j": {
+    "n": 1,
+    "catalog": [],
+    "hit1": false,
+    "hit3": false,
+    "relevant": [],
+    "incompatible": [],
+    "repeated": false,
+    "origin": "domain_knowledge",
+    "out_of_cut": []
+   }
+  },
+  {
+   "id": "V09",
+   "lang": "pt",
+   "pair": null,
+   "expectation": "ABSTAIN_EXPECTED",
+   "offers": [],
+   "response_bytes": 559,
+   "strong": [],
+   "j": {
+    "n": 0,
+    "catalog": [],
+    "hit1": false,
+    "hit3": false,
+    "relevant": [],
+    "incompatible": [],
+    "repeated": false,
+    "origin": "none",
+    "out_of_cut": []
+   }
+  },
+  {
+   "id": "V10",
+   "lang": "en",
+   "pair": null,
+   "expectation": "CATALOG_EXPECTED",
+   "offers": [
+    {
+     "pattern": null,
+     "title": "Change propagation: o-91",
+     "oracle": "domain_knowledge",
+     "source": null,
+     "check": "Every surface shows the saved value after a reload, unless the application states a delay or a different meaning.",
+     "bytes": 381,
+     "detail_bytes": 1907
+    },
+    {
+     "pattern": null,
+     "title": "Concurrent edit: o-91",
+     "oracle": "domain_knowledge",
+     "source": null,
+     "check": "Both changes survive, or the later save is refused or warned about; a silent loss is a candidate defect.",
+     "bytes": 369,
+     "detail_bytes": 1760
+    }
+   ],
+   "response_bytes": 1294,
+   "strong": [],
+   "j": {
+    "n": 2,
+    "catalog": [],
+    "hit1": false,
+    "hit3": false,
+    "relevant": [],
+    "incompatible": [],
+    "repeated": false,
+    "origin": "domain_knowledge",
+    "out_of_cut": []
+   }
+  },
+  {
+   "id": "V11",
+   "lang": "pt",
+   "pair": null,
+   "expectation": "CATALOG_EXPECTED",
+   "offers": [
+    {
+     "pattern": null,
+     "title": "Change propagation: abc-1d23",
+     "oracle": "domain_knowledge",
+     "source": null,
+     "check": "Every surface shows the saved value after a reload, unless the application states a delay or a different meaning.",
+     "bytes": 383,
+     "detail_bytes": 1911
+    },
+    {
+     "pattern": null,
+     "title": "Change propagation: abc1d23",
+     "oracle": "domain_knowledge",
+     "source": null,
+     "check": "Every surface shows the saved value after a reload, unless the application states a delay or a different meaning.",
+     "bytes": 371,
+     "detail_bytes": 1902
+    }
+   ],
+   "response_bytes": 1286,
+   "strong": [],
+   "j": {
+    "n": 2,
+    "catalog": [],
+    "hit1": false,
+    "hit3": false,
+    "relevant": [],
+    "incompatible": [],
+    "repeated": false,
+    "origin": "domain_knowledge",
+    "out_of_cut": []
+   }
+  },
+  {
+   "id": "V12",
+   "lang": "en",
+   "pair": null,
+   "expectation": "CATALOG_EXPECTED",
+   "offers": [
+    {
+     "pattern": null,
+     "title": "Change propagation: bread",
+     "oracle": "domain_knowledge",
+     "source": null,
+     "check": "Every surface shows the saved value after a reload, unless the application states a delay or a different meaning.",
+     "bytes": 382,
+     "detail_bytes": 1907
+    },
+    {
+     "pattern": null,
+     "title": "Concurrent edit: bread",
+     "oracle": "domain_knowledge",
+     "source": null,
+     "check": "Both changes survive, or the later save is refused or warned about; a silent loss is a candidate defect.",
+     "bytes": 370,
+     "detail_bytes": 1760
+    }
+   ],
+   "response_bytes": 1284,
+   "strong": [],
+   "j": {
+    "n": 2,
+    "catalog": [],
+    "hit1": false,
+    "hit3": false,
+    "relevant": [],
+    "incompatible": [],
+    "repeated": false,
+    "origin": "domain_knowledge",
+    "out_of_cut": []
+   }
+  },
+  {
+   "id": "V13",
+   "lang": "pt",
+   "pair": null,
+   "expectation": "ABSTAIN_EXPECTED",
+   "offers": [
+    {
+     "pattern": null,
+     "title": "Change propagation: me",
+     "oracle": "domain_knowledge",
+     "source": null,
+     "check": "Every surface shows the saved value after a reload, unless the application states a delay or a different meaning.",
+     "bytes": 378,
+     "detail_bytes": 1918
+    },
+    {
+     "pattern": null,
+     "title": "Concurrent edit: me",
+     "oracle": "domain_knowledge",
+     "source": null,
+     "check": "Both changes survive, or the later save is refused or warned about; a silent loss is a candidate defect.",
+     "bytes": 366,
+     "detail_bytes": 1771
+    },
+    {
+     "pattern": null,
+     "title": "Permission propagation: me",
+     "oracle": "domain_knowledge",
+     "source": null,
+     "check": "The change takes effect as the application states (immediately or at next sign-in), consistently on every surface.",
+     "bytes": 383,
+     "detail_bytes": 1565
+    }
+   ],
+   "response_bytes": 2047,
+   "strong": [],
+   "j": {
+    "n": 3,
+    "catalog": [],
+    "hit1": false,
+    "hit3": false,
+    "relevant": [],
+    "incompatible": [],
+    "repeated": false,
+    "origin": "domain_knowledge",
+    "out_of_cut": []
+   }
+  },
+  {
+   "id": "V14",
+   "lang": "en",
+   "pair": null,
+   "expectation": "CATALOG_EXPECTED",
+   "offers": [
+    {
+     "pattern": null,
+     "title": "Change propagation: sub-3",
+     "oracle": "domain_knowledge",
+     "source": null,
+     "check": "Every surface shows the saved value after a reload, unless the application states a delay or a different meaning.",
+     "bytes": 382,
+     "detail_bytes": 1916
+    },
+    {
+     "pattern": null,
+     "title": "Concurrent edit: sub-3",
+     "oracle": "domain_knowledge",
+     "source": null,
+     "check": "Both changes survive, or the later save is refused or warned about; a silent loss is a candidate defect.",
+     "bytes": 370,
+     "detail_bytes": 1769
+    }
+   ],
+   "response_bytes": 1904,
+   "strong": [],
+   "j": {
+    "n": 2,
+    "catalog": [],
+    "hit1": false,
+    "hit3": false,
+    "relevant": [],
+    "incompatible": [],
+    "repeated": false,
+    "origin": "domain_knowledge",
+    "out_of_cut": []
+   }
+  },
+  {
+   "id": "V15",
+   "lang": "pt",
+   "pair": null,
+   "expectation": "QUESTION_BETTER",
+   "offers": [
+    {
+     "pattern": null,
+     "title": "Change propagation: sensor-2",
+     "oracle": "domain_knowledge",
+     "source": null,
+     "check": "Every surface shows the saved value after a reload, unless the application states a delay or a different meaning.",
+     "bytes": 365,
+     "detail_bytes": 1905
+    },
+    {
+     "pattern": null,
+     "title": "Concurrent edit: sensor-2",
+     "oracle": "domain_knowledge",
+     "source": null,
+     "check": "Both changes survive, or the later save is refused or warned about; a silent loss is a candidate defect.",
+     "bytes": 353,
+     "detail_bytes": 1758
+    }
+   ],
+   "response_bytes": 1283,
+   "strong": [],
+   "j": {
+    "n": 2,
+    "catalog": [],
+    "hit1": false,
+    "hit3": false,
+    "relevant": [],
+    "incompatible": [],
+    "repeated": false,
+    "origin": "domain_knowledge",
+    "out_of_cut": []
+   }
+  },
+  {
+   "id": "V16",
+   "lang": "en",
+   "pair": null,
+   "expectation": "CATALOG_EXPECTED",
+   "offers": [
+    {
+     "pattern": "ROLE-004",
+     "title": "Check whether reassignment omits reviewer queue membership. (observed: \"Reassigning ticket T-5 from…",
+     "oracle": "catalog_pattern",
+     "source": null,
+     "check": "Queue membership agrees with the policy for assignment and workflow phase. Baseline observed: \"Reassigning ticket T-5 from Team A to Team B shows it in Te…\"; the…",
+     "bytes": 440,
+     "detail_bytes": 1729
+    },
+    {
+     "pattern": null,
+     "title": "Change propagation: t-5",
+     "oracle": "domain_knowledge",
+     "source": null,
+     "check": "Every surface shows the saved value after a reload, unless the application states a delay or a different meaning.",
+     "bytes": 386,
+     "detail_bytes": 1914
+    },
+    {
+     "pattern": null,
+     "title": "Owner after reassignment: t-5",
+     "oracle": "domain_knowledge",
+     "source": null,
+     "check": "After any change the ticket has a valid owner for its group, or is returned to an unassigned queue as documented.",
+     "bytes": 392,
+     "detail_bytes": 1834
+    }
+   ],
+   "response_bytes": 2043,
+   "strong": [
+    "ROLE-004"
+   ],
+   "j": {
+    "n": 3,
+    "catalog": [
+     "ROLE-004"
+    ],
+    "hit1": true,
+    "hit3": true,
+    "relevant": [
+     "ROLE-004"
+    ],
+    "incompatible": [],
+    "repeated": false,
+    "origin": "catalog",
+    "out_of_cut": []
+   }
+  },
+  {
+   "id": "V17",
+   "lang": "pt",
+   "pair": null,
+   "expectation": "CATALOG_EXPECTED",
+   "offers": [
+    {
+     "pattern": null,
+     "title": "Summary vs items: Filtrei bairro Centro e depois bair…",
+     "oracle": "domain_knowledge",
+     "source": null,
+     "check": "The summary equals the items it claims to summarize under identical visible criteria, or the application states the difference.",
+     "bytes": 425,
+     "detail_bytes": 1944
+    }
+   ],
+   "response_bytes": 804,
+   "strong": [],
+   "j": {
+    "n": 1,
+    "catalog": [],
+    "hit1": false,
+    "hit3": false,
+    "relevant": [],
+    "incompatible": [],
+    "repeated": false,
+    "origin": "domain_knowledge",
+    "out_of_cut": []
+   }
+  },
+  {
+   "id": "V18",
+   "lang": "en",
+   "pair": null,
+   "expectation": "ABSTAIN_EXPECTED",
+   "offers": [
+    {
+     "pattern": null,
+     "title": "Change propagation: yoga",
+     "oracle": "domain_knowledge",
+     "source": null,
+     "check": "Every surface shows the saved value after a reload, unless the application states a delay or a different meaning.",
+     "bytes": 358,
+     "detail_bytes": 1889
+    },
+    {
+     "pattern": null,
+     "title": "Concurrent edit: yoga",
+     "oracle": "domain_knowledge",
+     "source": null,
+     "check": "Both changes survive, or the later save is refused or warned about; a silent loss is a candidate defect.",
+     "bytes": 346,
+     "detail_bytes": 1742
+    }
+   ],
+   "response_bytes": 1648,
+   "strong": [],
+   "j": {
+    "n": 2,
+    "catalog": [],
+    "hit1": false,
+    "hit3": false,
+    "relevant": [],
+    "incompatible": [],
+    "repeated": false,
+    "origin": "domain_knowledge",
+    "out_of_cut": []
+   }
+  },
+  {
+   "id": "V19",
+   "lang": "pt",
+   "pair": null,
+   "expectation": "CATALOG_EXPECTED",
+   "offers": [
+    {
+     "pattern": null,
+     "title": "Change propagation: loja-4",
+     "oracle": "domain_knowledge",
+     "source": null,
+     "check": "Every surface shows the saved value after a reload, unless the application states a delay or a different meaning.",
+     "bytes": 387,
+     "detail_bytes": 1991
+    },
+    {
+     "pattern": null,
+     "title": "Concurrent edit: loja-4",
+     "oracle": "domain_knowledge",
+     "source": null,
+     "check": "Both changes survive, or the later save is refused or warned about; a silent loss is a candidate defect.",
+     "bytes": 375,
+     "detail_bytes": 1844
+    }
+   ],
+   "response_bytes": 1336,
+   "strong": [],
+   "j": {
+    "n": 2,
+    "catalog": [],
+    "hit1": false,
+    "hit3": false,
+    "relevant": [],
+    "incompatible": [],
+    "repeated": false,
+    "origin": "domain_knowledge",
+    "out_of_cut": []
+   }
+  },
+  {
+   "id": "V20",
+   "lang": "en",
+   "pair": null,
+   "expectation": "CATALOG_EXPECTED",
+   "offers": [
+    {
+     "pattern": "SEARCH-006",
+     "title": "Check whether bulk selection escapes changed filter scope. (observed: \"Clicking a row to edit it also…",
+     "oracle": "catalog_pattern",
+     "source": null,
+     "check": "Effective action targets follow the selection and disclosure contract after a filter change. Baseline observed: \"Clicking a row to edit it also ticks its selection…",
+     "bytes": 437,
+     "detail_bytes": 1784
+    },
+    {
+     "pattern": null,
+     "title": "Change propagation: seg-10",
+     "oracle": "domain_knowledge",
+     "source": null,
+     "check": "Every surface shows the saved value after a reload, unless the application states a delay or a different meaning.",
+     "bytes": 381,
+     "detail_bytes": 1918
+    },
+    {
+     "pattern": null,
+     "title": "Concurrent edit: seg-10",
+     "oracle": "domain_knowledge",
+     "source": null,
+     "check": "Both changes survive, or the later save is refused or warned about; a silent loss is a candidate defect.",
+     "bytes": 369,
+     "detail_bytes": 1771
+    }
+   ],
+   "response_bytes": 1727,
+   "strong": [
+    "SEARCH-006"
+   ],
+   "j": {
+    "n": 3,
+    "catalog": [
+     "SEARCH-006"
+    ],
+    "hit1": true,
+    "hit3": true,
+    "relevant": [
+     "SEARCH-006"
+    ],
+    "incompatible": [],
+    "repeated": false,
+    "origin": "catalog",
+    "out_of_cut": []
+   }
+  },
+  {
+   "id": "V21",
+   "lang": "pt",
+   "pair": null,
+   "expectation": "AMBIGUOUS",
+   "offers": [
+    {
+     "pattern": null,
+     "title": "Summary vs items: O painel mostra total do mês e um g…",
+     "oracle": "domain_knowledge",
+     "source": null,
+     "check": "The summary equals the items it claims to summarize under identical visible criteria, or the application states the difference.",
+     "bytes": 421,
+     "detail_bytes": 1831
+    }
+   ],
+   "response_bytes": 1312,
+   "strong": [],
+   "j": {
+    "n": 1,
+    "catalog": [],
+    "hit1": false,
+    "hit3": false,
+    "relevant": [],
+    "incompatible": [],
+    "repeated": false,
+    "origin": "domain_knowledge",
+    "out_of_cut": []
+   }
+  },
+  {
+   "id": "V22",
+   "lang": "en",
+   "pair": null,
+   "expectation": "CONDITIONAL_EXPECTED",
+   "offers": [],
+   "response_bytes": 388,
+   "strong": [],
+   "j": {
+    "n": 0,
+    "catalog": [],
+    "hit1": false,
+    "hit3": false,
+    "relevant": [],
+    "incompatible": [],
+    "repeated": false,
+    "origin": "none",
+    "out_of_cut": []
+   }
+  },
+  {
+   "id": "V23",
+   "lang": "pt",
+   "pair": null,
+   "expectation": "AMBIGUOUS",
+   "offers": [
+    {
+     "pattern": "UI-005",
+     "title": "Check whether validation error points to the wrong control. (observed: \"Enviar com tudo vazio mostra…",
+     "oracle": "catalog_pattern",
+     "source": null,
+     "check": "Check that required error identification and the control relationship convey the correct location. Baseline observed: \"O formulário tem nome, e-mail e mensagem…",
+     "bytes": 431,
+     "detail_bytes": 1709
+    },
+    {
+     "pattern": null,
+     "title": "Change propagation: Enviar com tudo vazio mostra erro n…",
+     "oracle": "domain_knowledge",
+     "source": null,
+     "check": "Every surface shows the saved value after a reload, unless the application states a delay or a different meaning.",
+     "bytes": 398,
+     "detail_bytes": 1835
+    },
+    {
+     "pattern": null,
+     "title": "Concurrent edit: Enviar com tudo vazio mostra erro n…",
+     "oracle": "domain_knowledge",
+     "source": null,
+     "check": "Both changes survive, or the later save is refused or warned about; a silent loss is a candidate defect.",
+     "bytes": 386,
+     "detail_bytes": 1688
+    }
+   ],
+   "response_bytes": 1615,
+   "strong": [
+    "UI-005"
+   ],
+   "j": {
+    "n": 3,
+    "catalog": [
+     "UI-005"
+    ],
+    "hit1": false,
+    "hit3": false,
+    "relevant": [],
+    "incompatible": [],
+    "repeated": false,
+    "origin": "catalog",
+    "out_of_cut": []
+   }
+  },
+  {
+   "id": "V24",
+   "lang": "en",
+   "pair": null,
+   "expectation": "ABSTAIN_EXPECTED",
+   "offers": [
+    {
+     "pattern": "RACE-002",
+     "title": "Check whether duplicate creation from repeated submit. (observed: \"Inviting bo@example.test as Viewer…",
+     "oracle": "catalog_pattern",
+     "source": null,
+     "check": "One identified intent yields the number of records specified by the submission contract. Baseline observed: \"Inviting bo@example.test as Viewer shows the user in…",
+     "bytes": 435,
+     "detail_bytes": 1724
+    },
+    {
+     "pattern": "DATA-011",
+     "title": "Check whether record update loses preserved order. (observed: \"Deleting or changing other users is not…\")",
+     "oracle": "catalog_pattern",
+     "source": null,
+     "check": "The sequence retains its specified order when only unrelated metadata is edited. Baseline observed: \"Inviting bo@example.test as Viewer shows the user in the li…\"…",
+     "bytes": 441,
+     "detail_bytes": 1827
+    },
+    {
+     "pattern": null,
+     "title": "Change propagation: bo@example.test",
+     "oracle": "domain_knowledge",
+     "source": null,
+     "check": "Every surface shows the saved value after a reload, unless the application states a delay or a different meaning.",
+     "bytes": 394,
+     "detail_bytes": 1918
+    }
+   ],
+   "response_bytes": 2161,
+   "strong": [
+    "RACE-002",
+    "DATA-011"
+   ],
+   "j": {
+    "n": 3,
+    "catalog": [
+     "RACE-002",
+     "DATA-011"
+    ],
+    "hit1": false,
+    "hit3": false,
+    "relevant": [],
+    "incompatible": [],
+    "repeated": false,
+    "origin": "catalog",
+    "out_of_cut": []
+   }
+  },
+  {
+   "id": "V25",
+   "lang": "pt",
+   "pair": null,
+   "expectation": "AMBIGUOUS",
+   "offers": [
+    {
+     "pattern": null,
+     "title": "Date boundary: O filtro 'plantões de amanhã' não l…",
+     "oracle": "domain_knowledge",
+     "source": null,
+     "check": "All surfaces classify the boundary items identically and as documented.",
+     "bytes": 387,
+     "detail_bytes": 1717
+    },
+    {
+     "pattern": null,
+     "title": "Summary vs items: O filtro 'plantões de amanhã' não l…",
+     "oracle": "domain_knowledge",
+     "source": null,
+     "check": "The summary equals the items it claims to summarize under identical visible criteria, or the application states the difference.",
+     "bytes": 427,
+     "detail_bytes": 1865
+    }
+   ],
+   "response_bytes": 1329,
+   "strong": [],
+   "j": {
+    "n": 2,
+    "catalog": [],
+    "hit1": false,
+    "hit3": false,
+    "relevant": [],
+    "incompatible": [],
+    "repeated": false,
+    "origin": "domain_knowledge",
+    "out_of_cut": []
+   }
+  },
+  {
+   "id": "V26",
+   "lang": "en",
+   "pair": null,
+   "expectation": "QUESTION_BETTER",
+   "offers": [],
+   "response_bytes": 634,
+   "strong": [],
+   "j": {
+    "n": 0,
+    "catalog": [],
+    "hit1": false,
+    "hit3": false,
+    "relevant": [],
+    "incompatible": [],
+    "repeated": false,
+    "origin": "none",
+    "out_of_cut": []
+   }
+  },
+  {
+   "id": "V27",
+   "lang": "pt",
+   "pair": null,
+   "expectation": "ABSTAIN_EXPECTED",
+   "offers": [
+    {
+     "pattern": null,
+     "title": "Summary vs items: A página lista três serviços, todos…",
+     "oracle": "domain_knowledge",
+     "source": null,
+     "check": "The summary equals the items it claims to summarize under identical visible criteria, or the application states the difference.",
+     "bytes": 423,
+     "detail_bytes": 1846
+    }
+   ],
+   "response_bytes": 802,
+   "strong": [],
+   "j": {
+    "n": 1,
+    "catalog": [],
+    "hit1": false,
+    "hit3": false,
+    "relevant": [],
+    "incompatible": [],
+    "repeated": false,
+    "origin": "domain_knowledge",
+    "out_of_cut": []
+   }
+  },
+  {
+   "id": "V28",
+   "lang": "en",
+   "pair": null,
+   "expectation": "CATALOG_EXPECTED",
+   "offers": [
+    {
+     "pattern": "RULE-008",
+     "title": "Check whether quantity conversion applies wrong direction. (observed: \"Transfer quantity accepts boxes…",
+     "oracle": "catalog_pattern",
+     "source": null,
+     "check": "Equivalent quantities under the conversion table have equal base effects. Baseline observed: \"Transfer quantity accepts boxes in the form but the stock p…\"; the…",
+     "bytes": 436,
+     "detail_bytes": 1705
+    },
+    {
+     "pattern": "RULE-003",
+     "title": "Check whether tier change uses whole quantity instead of marginal quantity. (observed: \"Transfer…",
+     "oracle": "catalog_pattern",
+     "source": null,
+     "check": "Price each specified band separately and sum the amounts under the declared policy. Baseline observed: \"Transfer quantity accepts boxes in the form but the stock…",
+     "bytes": 428,
+     "detail_bytes": 1838
+    },
+    {
+     "pattern": null,
+     "title": "Stock vs movements: Transfer quantity accepts boxes in…",
+     "oracle": "domain_knowledge",
+     "source": null,
+     "check": "The on-hand quantity equals the signed sum of the listed movements under the same item, location and date, or the application states what it excludes.",
+     "bytes": 436,
+     "detail_bytes": 1932
+    }
+   ],
+   "response_bytes": 2164,
+   "strong": [
+    "RULE-008",
+    "RULE-003"
+   ],
+   "j": {
+    "n": 3,
+    "catalog": [
+     "RULE-008",
+     "RULE-003"
+    ],
+    "hit1": true,
+    "hit3": true,
+    "relevant": [
+     "RULE-008"
+    ],
+    "incompatible": [],
+    "repeated": false,
+    "origin": "catalog",
+    "out_of_cut": []
+   }
+  },
+  {
+   "id": "V29",
+   "lang": "pt",
+   "pair": null,
+   "expectation": "ABSTAIN_EXPECTED",
+   "offers": [
+    {
+     "pattern": "RULE-012",
+     "title": "Check whether supported grouping combination fails to produce a report. (observed: \"A lista…",
+     "oracle": "catalog_pattern",
+     "source": null,
+     "check": "Calculate expected groups, membership, and totals from the eligible synthetic…",
+     "bytes": 440,
+     "detail_bytes": 2385
+    }
+   ],
+   "response_bytes": 854,
+   "strong": [
+    "RULE-012"
+   ],
+   "j": {
+    "n": 1,
+    "catalog": [
+     "RULE-012"
+    ],
+    "hit1": false,
+    "hit3": false,
+    "relevant": [],
+    "incompatible": [],
+    "repeated": false,
+    "origin": "catalog",
+    "out_of_cut": []
+   }
+  }
+ ]
+}

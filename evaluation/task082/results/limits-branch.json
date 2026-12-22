@@ -1,0 +1,724 @@
+[
+ {
+  "step": "4",
+  "limit": "omitted",
+  "historical": false,
+  "ok": true,
+  "offers": 3,
+  "bytes": 2246,
+  "first": [
+   {
+    "title": "Check whether duplicate creation from repeated submit. (observed: \"Creating a second A record mx-a…",
+    "oracle": "catalog_pattern",
+    "basis": "catalog RACE-002"
+   },
+   {
+    "title": "Change propagation: mx-a",
+    "oracle": "domain_knowledge",
+    "basis": "domain UNIV-001; from: \"Created A record mx-a with value 192.0.2.10 and TTL 3600; it shows…\""
+   },
+   {
+    "title": "Check whether removing a middle row shifts remaining values. (observed: \"Editing mx-a value to…",
+    "oracle": "catalog_pattern",
+    "basis": "catalog DATA-020"
+   }
+  ],
+  "deferred": {
+   "more": 2
+  },
+  "context": true
+ },
+ {
+  "step": "4",
+  "limit": 0,
+  "historical": false,
+  "ok": true,
+  "offers": 0,
+  "bytes": 730,
+  "first": [],
+  "deferred": {},
+  "context": true
+ },
+ {
+  "step": "4",
+  "limit": 1,
+  "historical": true,
+  "ok": true,
+  "offers": 1,
+  "bytes": 1679,
+  "first": [
+   {
+    "title": "Check whether duplicate creation from repeated submit. (observed: \"Creating a second A record mx-a…",
+    "oracle": "catalog_pattern",
+    "basis": "catalog RACE-002"
+   }
+  ],
+  "deferred": {
+   "more": 4
+  },
+  "context": true
+ },
+ {
+  "step": "4",
+  "limit": 3,
+  "historical": false,
+  "ok": true,
+  "offers": 3,
+  "bytes": 2246,
+  "first": [
+   {
+    "title": "Check whether duplicate creation from repeated submit. (observed: \"Creating a second A record mx-a…",
+    "oracle": "catalog_pattern",
+    "basis": "catalog RACE-002"
+   },
+   {
+    "title": "Change propagation: mx-a",
+    "oracle": "domain_knowledge",
+    "basis": "domain UNIV-001; from: \"Created A record mx-a with value 192.0.2.10 and TTL 3600; it shows…\""
+   },
+   {
+    "title": "Check whether removing a middle row shifts remaining values. (observed: \"Editing mx-a value to…",
+    "oracle": "catalog_pattern",
+    "basis": "catalog DATA-020"
+   }
+  ],
+  "deferred": {
+   "more": 2
+  },
+  "context": true
+ },
+ {
+  "step": "4",
+  "limit": 5,
+  "historical": false,
+  "ok": true,
+  "offers": 4,
+  "bytes": 2115,
+  "first": [
+   {
+    "title": "Check whether duplicate creation from repeated submit. (observed: \"Creating a second A record mx-a…",
+    "oracle": "catalog_pattern",
+    "basis": null
+   },
+   {
+    "title": "Change propagation: mx-a",
+    "oracle": "domain_knowledge",
+    "basis": null
+   },
+   {
+    "title": "Check whether removing a middle row shifts remaining values. (observed: \"Editing mx-a value to…",
+    "oracle": "catalog_pattern",
+    "basis": null
+   }
+  ],
+  "deferred": {},
+  "context": true
+ },
+ {
+  "step": "6",
+  "limit": "omitted",
+  "historical": false,
+  "ok": true,
+  "offers": 3,
+  "bytes": 2195,
+  "first": [
+   {
+    "title": "Check whether Creating with TTL 59 is refused with 'TTL ou… and Editing mx-a TTL to 59 is accepted and…",
+    "oracle": "observed_relationship",
+    "basis": "your relation; from…"
+   },
+   {
+    "title": "mx-a across DNS records (shared data)",
+    "oracle": "observed_relationship",
+    "basis": "your relation; from: \"After reload mx-a shows TTL 59\""
+   },
+   {
+    "title": "Check whether duplicate creation from repeated submit. (observed: \"Creating a second A record mx-a…",
+    "oracle": "catalog_pattern",
+    "basis": "catalog RACE-002"
+   }
+  ],
+  "deferred": {
+   "unanchored": 7,
+   "more": 4
+  },
+  "context": true
+ },
+ {
+  "step": "6",
+  "limit": 0,
+  "historical": true,
+  "ok": true,
+  "offers": 0,
+  "bytes": 674,
+  "first": [],
+  "deferred": {},
+  "context": true
+ },
+ {
+  "step": "6",
+  "limit": 1,
+  "historical": false,
+  "ok": true,
+  "offers": 1,
+  "bytes": 1635,
+  "first": [
+   {
+    "title": "Check whether Creating with TTL 59 is refused with 'TTL ou… and Editing mx-a TTL to 59 is accepted and…",
+    "oracle": "observed_relationship",
+    "basis": "your relation; from…"
+   }
+  ],
+  "deferred": {
+   "unanchored": 7,
+   "more": 6
+  },
+  "context": true
+ },
+ {
+  "step": "6",
+  "limit": 3,
+  "historical": false,
+  "ok": true,
+  "offers": 3,
+  "bytes": 2195,
+  "first": [
+   {
+    "title": "Check whether Creating with TTL 59 is refused with 'TTL ou… and Editing mx-a TTL to 59 is accepted and…",
+    "oracle": "observed_relationship",
+    "basis": "your relation; from…"
+   },
+   {
+    "title": "mx-a across DNS records (shared data)",
+    "oracle": "observed_relationship",
+    "basis": "your relation; from: \"After reload mx-a shows TTL 59\""
+   },
+   {
+    "title": "Check whether duplicate creation from repeated submit. (observed: \"Creating a second A record mx-a…",
+    "oracle": "catalog_pattern",
+    "basis": "catalog RACE-002"
+   }
+  ],
+  "deferred": {
+   "unanchored": 7,
+   "more": 4
+  },
+  "context": true
+ },
+ {
+  "step": "6",
+  "limit": 5,
+  "historical": false,
+  "ok": true,
+  "offers": 4,
+  "bytes": 2119,
+  "first": [
+   {
+    "title": "Check whether Creating with TTL 59 is refused with 'TTL ou… and Editing mx-a TTL to 59 is accepted and…",
+    "oracle": "observed_relationship",
+    "basis": null
+   },
+   {
+    "title": "mx-a across DNS records (shared data)",
+    "oracle": "observed_relationship",
+    "basis": null
+   },
+   {
+    "title": "Check whether duplicate creation from repeated submit. (observed: \"Creating a second A record mx-a…",
+    "oracle": "catalog_pattern",
+    "basis": null
+   }
+  ],
+  "deferred": {
+   "unanchored": 7,
+   "more": 2
+  },
+  "context": true
+ },
+ {
+  "step": "12",
+  "limit": "omitted",
+  "historical": false,
+  "ok": true,
+  "offers": 3,
+  "bytes": 1930,
+  "first": [
+   {
+    "title": "mx-a across DNS records (shared data)",
+    "oracle": "observed_relationship",
+    "basis": "your relation; from: \"After reload mx-a shows TTL 59\""
+   },
+   {
+    "title": "Change propagation: mx-a",
+    "oracle": "domain_knowledge",
+    "basis": "domain UNIV-001; from: \"Opening a row for edit also ticked its row checkbox; undo restored…\""
+   },
+   {
+    "title": "Check whether Creating with TTL 59 is refused with 'TTL ou… and Editing mx-a TTL to 59 is accepted and…",
+    "oracle": "observed_relationship",
+    "basis": "your relation; from…"
+   }
+  ],
+  "deferred": {
+   "unanchored": 7,
+   "more": 2
+  },
+  "context": true
+ },
+ {
+  "step": "12",
+  "limit": 0,
+  "historical": true,
+  "ok": true,
+  "offers": 0,
+  "bytes": 687,
+  "first": [],
+  "deferred": {},
+  "context": true
+ },
+ {
+  "step": "12",
+  "limit": 1,
+  "historical": false,
+  "ok": true,
+  "offers": 1,
+  "bytes": 1102,
+  "first": [
+   {
+    "title": "mx-a across DNS records (shared data)",
+    "oracle": "observed_relationship",
+    "basis": "your relation; from: \"After reload mx-a shows TTL 59\""
+   }
+  ],
+  "deferred": {
+   "unanchored": 7,
+   "more": 4
+  },
+  "context": true
+ },
+ {
+  "step": "12",
+  "limit": 3,
+  "historical": false,
+  "ok": true,
+  "offers": 3,
+  "bytes": 1930,
+  "first": [
+   {
+    "title": "mx-a across DNS records (shared data)",
+    "oracle": "observed_relationship",
+    "basis": "your relation; from: \"After reload mx-a shows TTL 59\""
+   },
+   {
+    "title": "Change propagation: mx-a",
+    "oracle": "domain_knowledge",
+    "basis": "domain UNIV-001; from: \"Opening a row for edit also ticked its row checkbox; undo restored…\""
+   },
+   {
+    "title": "Check whether Creating with TTL 59 is refused with 'TTL ou… and Editing mx-a TTL to 59 is accepted and…",
+    "oracle": "observed_relationship",
+    "basis": "your relation; from…"
+   }
+  ],
+  "deferred": {
+   "unanchored": 7,
+   "more": 2
+  },
+  "context": true
+ },
+ {
+  "step": "12",
+  "limit": 5,
+  "historical": false,
+  "ok": true,
+  "offers": 4,
+  "bytes": 2000,
+  "first": [
+   {
+    "title": "mx-a across DNS records (shared data)",
+    "oracle": "observed_relationship",
+    "basis": null
+   },
+   {
+    "title": "Change propagation: mx-a",
+    "oracle": "domain_knowledge",
+    "basis": null
+   },
+   {
+    "title": "Check whether Creating with TTL 59 is refused with 'TTL ou… and Editing mx-a TTL to 59 is accepted and…",
+    "oracle": "observed_relationship",
+    "basis": null
+   }
+  ],
+  "deferred": {
+   "unanchored": 7
+  },
+  "context": true
+ },
+ {
+  "step": "13",
+  "limit": "omitted",
+  "historical": false,
+  "ok": true,
+  "offers": 3,
+  "bytes": 2260,
+  "first": [
+   {
+    "title": "Address overlap: block-list",
+    "oracle": "domain_knowledge",
+    "basis": "domain NET-001; from: \"Pasting three addresses on separate lines into the block list adds…\""
+   },
+   {
+    "title": "mx-a across DNS records (shared data)",
+    "oracle": "observed_relationship",
+    "basis": "your relation; from: \"After reload mx-a shows TTL 59\""
+   },
+   {
+    "title": "Change propagation: block-list",
+    "oracle": "domain_knowledge",
+    "basis": "domain UNIV-001; from: \"Pasting three addresses on separate lines into the block list adds…\""
+   }
+  ],
+  "deferred": {
+   "unanchored": 7,
+   "more": 4
+  },
+  "context": true
+ },
+ {
+  "step": "13",
+  "limit": 0,
+  "historical": false,
+  "ok": true,
+  "offers": 0,
+  "bytes": 814,
+  "first": [],
+  "deferred": {},
+  "context": true
+ },
+ {
+  "step": "13",
+  "limit": 1,
+  "historical": true,
+  "ok": true,
+  "offers": 1,
+  "bytes": 1702,
+  "first": [
+   {
+    "title": "Address overlap: block-list",
+    "oracle": "domain_knowledge",
+    "basis": "domain NET-001; from: \"Pasting three addresses on separate lines into the block list adds…\""
+   }
+  ],
+  "deferred": {
+   "unanchored": 7,
+   "more": 6
+  },
+  "context": true
+ },
+ {
+  "step": "13",
+  "limit": 3,
+  "historical": false,
+  "ok": true,
+  "offers": 3,
+  "bytes": 2260,
+  "first": [
+   {
+    "title": "Address overlap: block-list",
+    "oracle": "domain_knowledge",
+    "basis": "domain NET-001; from: \"Pasting three addresses on separate lines into the block list adds…\""
+   },
+   {
+    "title": "mx-a across DNS records (shared data)",
+    "oracle": "observed_relationship",
+    "basis": "your relation; from: \"After reload mx-a shows TTL 59\""
+   },
+   {
+    "title": "Change propagation: block-list",
+    "oracle": "domain_knowledge",
+    "basis": "domain UNIV-001; from: \"Pasting three addresses on separate lines into the block list adds…\""
+   }
+  ],
+  "deferred": {
+   "unanchored": 7,
+   "more": 4
+  },
+  "context": true
+ },
+ {
+  "step": "13",
+  "limit": 5,
+  "historical": false,
+  "ok": true,
+  "offers": 4,
+  "bytes": 2135,
+  "first": [
+   {
+    "title": "Address overlap: block-list",
+    "oracle": "domain_knowledge",
+    "basis": null
+   },
+   {
+    "title": "mx-a across DNS records (shared data)",
+    "oracle": "observed_relationship",
+    "basis": null
+   },
+   {
+    "title": "Change propagation: block-list",
+    "oracle": "domain_knowledge",
+    "basis": null
+   }
+  ],
+  "deferred": {
+   "unanchored": 7,
+   "more": 2
+  },
+  "context": true
+ },
+ {
+  "step": "14",
+  "limit": "omitted",
+  "historical": false,
+  "ok": true,
+  "offers": 3,
+  "bytes": 2125,
+  "first": [
+   {
+    "title": "Check whether independent edits overwrite each other. (observed: \"Editing the allow entry to…",
+    "oracle": "catalog_pattern",
+    "basis": "catalog RACE-003"
+   },
+   {
+    "title": "mx-a across DNS records (shared data)",
+    "oracle": "observed_relationship",
+    "basis": "your relation; from: \"After reload mx-a shows TTL 59\""
+   },
+   {
+    "title": "Address overlap: block-list",
+    "oracle": "domain_knowledge",
+    "basis": "domain NET-001; from: \"Pasting three addresses on separate lines into the block list adds…\""
+   }
+  ],
+  "deferred": {
+   "unanchored": 7,
+   "more": 9
+  },
+  "context": true
+ },
+ {
+  "step": "14",
+  "limit": 0,
+  "historical": true,
+  "ok": true,
+  "offers": 0,
+  "bytes": 900,
+  "first": [],
+  "deferred": {},
+  "context": true
+ },
+ {
+  "step": "14",
+  "limit": 1,
+  "historical": false,
+  "ok": true,
+  "offers": 1,
+  "bytes": 1847,
+  "first": [
+   {
+    "title": "Check whether independent edits overwrite each other. (observed: \"Editing the allow entry to…",
+    "oracle": "catalog_pattern",
+    "basis": "catalog RACE-003"
+   }
+  ],
+  "deferred": {
+   "unanchored": 7,
+   "more": 11
+  },
+  "context": true
+ },
+ {
+  "step": "14",
+  "limit": 3,
+  "historical": false,
+  "ok": true,
+  "offers": 3,
+  "bytes": 2125,
+  "first": [
+   {
+    "title": "Check whether independent edits overwrite each other. (observed: \"Editing the allow entry to…",
+    "oracle": "catalog_pattern",
+    "basis": "catalog RACE-003"
+   },
+   {
+    "title": "mx-a across DNS records (shared data)",
+    "oracle": "observed_relationship",
+    "basis": "your relation; from: \"After reload mx-a shows TTL 59\""
+   },
+   {
+    "title": "Address overlap: block-list",
+    "oracle": "domain_knowledge",
+    "basis": "domain NET-001; from: \"Pasting three addresses on separate lines into the block list adds…\""
+   }
+  ],
+  "deferred": {
+   "unanchored": 7,
+   "more": 9
+  },
+  "context": true
+ },
+ {
+  "step": "14",
+  "limit": 5,
+  "historical": false,
+  "ok": true,
+  "offers": 3,
+  "bytes": 1926,
+  "first": [
+   {
+    "title": "Check whether independent edits overwrite each other. (observed: \"Editing the allow entry to…",
+    "oracle": "catalog_pattern",
+    "basis": null
+   },
+   {
+    "title": "mx-a across DNS records (shared data)",
+    "oracle": "observed_relationship",
+    "basis": null
+   },
+   {
+    "title": "Address overlap: block-list",
+    "oracle": "domain_knowledge",
+    "basis": null
+   }
+  ],
+  "deferred": {
+   "unanchored": 7,
+   "more": 7
+  },
+  "context": true
+ },
+ {
+  "step": "17",
+  "limit": "omitted",
+  "historical": false,
+  "ok": true,
+  "offers": 3,
+  "bytes": 2171,
+  "first": [
+   {
+    "title": "mx-a across DNS records (shared data)",
+    "oracle": "observed_relationship",
+    "basis": "your relation; from: \"After reload mx-a shows TTL 59\""
+   },
+   {
+    "title": "Check whether Creating with TTL 59 is refused with 'TTL ou… and Editing mx-a TTL to 59 is accepted and…",
+    "oracle": "observed_relationship",
+    "basis": "your relation; from…"
+   },
+   {
+    "title": "Change propagation: mx-a",
+    "oracle": "domain_knowledge",
+    "basis": "domain UNIV-001; from: \"Opening a row for edit also ticked its row checkbox; undo restored…\""
+   }
+  ],
+  "deferred": {
+   "unanchored": 7,
+   "more": 10,
+   "basic_checks": 1
+  },
+  "context": true
+ },
+ {
+  "step": "17",
+  "limit": 0,
+  "historical": true,
+  "ok": true,
+  "offers": 0,
+  "bytes": 779,
+  "first": [],
+  "deferred": {},
+  "context": true
+ },
+ {
+  "step": "17",
+  "limit": 1,
+  "historical": false,
+  "ok": true,
+  "offers": 1,
+  "bytes": 1343,
+  "first": [
+   {
+    "title": "mx-a across DNS records (shared data)",
+    "oracle": "observed_relationship",
+    "basis": "your relation; from: \"After reload mx-a shows TTL 59\""
+   }
+  ],
+  "deferred": {
+   "unanchored": 7,
+   "more": 12,
+   "basic_checks": 1
+  },
+  "context": true
+ },
+ {
+  "step": "17",
+  "limit": 3,
+  "historical": false,
+  "ok": true,
+  "offers": 3,
+  "bytes": 2171,
+  "first": [
+   {
+    "title": "mx-a across DNS records (shared data)",
+    "oracle": "observed_relationship",
+    "basis": "your relation; from: \"After reload mx-a shows TTL 59\""
+   },
+   {
+    "title": "Check whether Creating with TTL 59 is refused with 'TTL ou… and Editing mx-a TTL to 59 is accepted and…",
+    "oracle": "observed_relationship",
+    "basis": "your relation; from…"
+   },
+   {
+    "title": "Change propagation: mx-a",
+    "oracle": "domain_knowledge",
+    "basis": "domain UNIV-001; from: \"Opening a row for edit also ticked its row checkbox; undo restored…\""
+   }
+  ],
+  "deferred": {
+   "unanchored": 7,
+   "more": 10,
+   "basic_checks": 1
+  },
+  "context": true
+ },
+ {
+  "step": "17",
+  "limit": 5,
+  "historical": false,
+  "ok": true,
+  "offers": 4,
+  "bytes": 2127,
+  "first": [
+   {
+    "title": "mx-a across DNS records (shared data)",
+    "oracle": "observed_relationship",
+    "basis": null
+   },
+   {
+    "title": "Check whether Creating with TTL 59 is refused with 'TTL ou… and Editing mx-a TTL to 59 is accepted and…",
+    "oracle": "observed_relationship",
+    "basis": null
+   },
+   {
+    "title": "Change propagation: mx-a",
+    "oracle": "domain_knowledge",
+    "basis": null
+   }
+  ],
+  "deferred": {
+   "unanchored": 7,
+   "more": 8
+  },
+  "context": true
+ }
+]

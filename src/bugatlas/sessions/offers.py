@@ -134,8 +134,14 @@ class OfferStore:
         *,
         committed_revision: int | None = None,
         labels: tuple[str, ...] = (),
+        surfaces: tuple[tuple[str | None, str | None], ...] = (),
+        corrected: tuple[str, ...] = (),
+        matched: tuple[bool, ...] = (),
     ) -> None:
         """Match one pending item per result, most specific key first.
+
+        ``matched[i]`` False skips content matching for item ``i`` (it names its
+        pending ref in ``corrected`` instead).
 
         Store digests and, for a rejection, one short agent-written label per item
         (its title or candidate ID and the rejection code) so a later report can
@@ -158,7 +164,16 @@ class OfferStore:
                     (session_id, committed_revision),
                 ).rowcount:
                     return
-            for alternatives in keys:
+            for ref in corrected:
+                # An explicit ``corrects``: checked against session, target and
+                # operation before the write; never matched by title.
+                db.execute(
+                    "DELETE FROM unresolved_results WHERE session_id=? AND substr(item, 1, 12)=?",
+                    (session_id, pending_digest(ref)),
+                )
+            for index, alternatives in enumerate(keys):
+                if index < len(matched) and not matched[index]:
+                    continue
                 for digest in alternatives:
                     if db.execute(
                         "DELETE FROM unresolved_results WHERE session_id=? AND item=?",
@@ -170,6 +185,18 @@ class OfferStore:
                 db.executemany(
                     "INSERT OR IGNORE INTO unresolved_results VALUES (?, ?)",
                     ((session_id, alternatives[0]) for alternatives in keys),
+                )
+                db.execute(
+                    "CREATE TABLE IF NOT EXISTS unresolved_surfaces (session_id TEXT, item TEXT, target TEXT, operation TEXT, PRIMARY KEY(session_id, item))"
+                )
+                db.executemany(
+                    "INSERT OR REPLACE INTO unresolved_surfaces VALUES (?, ?, ?, ?)",
+                    (
+                        (session_id, alternatives[0], target, operation)
+                        for alternatives, (target, operation) in zip(
+                            keys, surfaces, strict=False
+                        )
+                    ),
                 )
                 db.executemany(
                     "INSERT OR REPLACE INTO unresolved_labels VALUES (?, ?, ?)",
@@ -217,7 +244,67 @@ class OfferStore:
                 "WHERE u.session_id=? ORDER BY u.rowid LIMIT ?",
                 (session_id, limit),
             ).fetchall()
+        # Closing lines keep their historical shape; the PND- ref is returned by
+        # the rejection itself (``pending``), where a correction needs it.
         return tuple(text or f"result {item[:8]}" for item, text in rows)
+
+    def pending_surface(
+        self, session_id: str, ref: str
+    ) -> tuple[str | None, str | None] | None:
+        """Target and operation saved for a still-pending ref; None if not pending.
+
+        A pending item from a store written before surfaces were kept has
+        ``(None, None)``: the caller cannot check it and refuses the correction.
+        """
+        with self._transaction() as db:
+            tables = {
+                row[0]
+                for row in db.execute(
+                    "SELECT name FROM sqlite_master WHERE type='table'"
+                )
+            }
+            if "unresolved_results" not in tables:
+                return None
+            item = db.execute(
+                "SELECT item FROM unresolved_results WHERE session_id=? AND substr(item, 1, 12)=?",
+                (session_id, pending_digest(ref)),
+            ).fetchone()
+            if item is None:
+                return None
+            if "unresolved_surfaces" not in tables:
+                return (None, None)
+            row = db.execute(
+                "SELECT target, operation FROM unresolved_surfaces WHERE session_id=? AND item=?",
+                (session_id, item[0]),
+            ).fetchone()
+            return (row[0], row[1]) if row else (None, None)
+
+    def mark_cleanup(self, session_id: str, observation_ids: tuple[str, ...]) -> None:
+        """Remember observations the agent marked as restoring its own changes."""
+        if not observation_ids:
+            return
+        with self._transaction(write=True) as db:
+            db.execute(
+                "CREATE TABLE IF NOT EXISTS cleanup_observations (session_id TEXT, observation_id TEXT, PRIMARY KEY(session_id, observation_id))"
+            )
+            db.executemany(
+                "INSERT OR IGNORE INTO cleanup_observations VALUES (?, ?)",
+                ((session_id, item) for item in observation_ids),
+            )
+
+    def cleanup_ids(self, session_id: str) -> frozenset[str]:
+        with self._transaction() as db:
+            if not db.execute(
+                "SELECT 1 FROM sqlite_master WHERE type='table' AND name='cleanup_observations'"
+            ).fetchone():
+                return frozenset()
+            return frozenset(
+                row[0]
+                for row in db.execute(
+                    "SELECT observation_id FROM cleanup_observations WHERE session_id=?",
+                    (session_id,),
+                )
+            )
 
     def count_use(
         self, session_id: str, mode: str, *, calls: int = 1, empty: bool = False
@@ -319,3 +406,12 @@ class OfferStore:
                     (session_id, candidate_id),
                 ).fetchone()[0]
             )
+
+
+def pending_ref(digest: str) -> str:
+    """Opaque short reference of a pending rejected result."""
+    return f"PND-{digest[:12]}"
+
+
+def pending_digest(ref: str) -> str:
+    return ref.removeprefix("PND-")[:12]
