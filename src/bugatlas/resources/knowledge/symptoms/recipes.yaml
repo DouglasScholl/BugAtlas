@@ -17,13 +17,16 @@ recipes:
       - [both_match, rule_word, open_question]
       - [opposing, both_match]
       - [both_match, rule_word, absent_after]
+      - [on_passlist, on_vetolist, no_warning]
+      - [on_passlist, on_vetolist, both_match]
+      - [on_passlist, on_vetolist, which_wins]
     unless: [no_overlap]
     compare: "Compare the outcome for a case that matches both rules with each rule's own outcome. Which one won, and is that written anywhere?"
   RULE-003:
     when:
       - [tier, money_word]
       - [tier, numbers_disagree]
-    compare: "Compare the price one unit below, at and one unit above the tier. Did the earlier units change price too?"
+    compare: "Compare the price one unit below, at and one unit above the tier. Do the earlier units keep their price?"
   RULE-004:
     when:
       - [split, uneven_split]
@@ -688,6 +691,7 @@ recipes:
       - [parent_reopen, went_backwards, child_word]
       - [parent_reopen, whole_closed, closed_child]
       - [parent_reopen, went_backwards, whole_closed]
+      - [parent_reopen, child_word, state_word]
     compare: "Compare the item closed on its own with the ones the parent closed, once the parent is open again."
   STATE-015:
     when:

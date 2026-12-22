@@ -31,6 +31,8 @@ capabilities:
         affinity: change
         short: Address overlap
         fact: address_validity
+        signs: [networks_overlap, accepted]
+        unless_signs: [allow_and_block]
         entities: [interface, subnet]
         variations: [/31 and /32 prefixes, IPv6 compressed notation, network and broadcast addresses]
         safety: [Fictional fixtures or local simulated devices only; never change a real device.]

@@ -124,8 +124,8 @@ signs:
     calm: true
     phrases:
       ["each one shows its own", "each shows its own",
-       "cada um|uma mostra .. seu|sua|proprio|propria", "com os proprios dados", "with its own",
-       "own data", "each|cada .. its|their|seu|sua .. own|proprio|propria|separad*",
+       "cada um|uma mostra .. seu|sua|proprio|propria", "com os proprios dados", "own data",
+       "each|cada .. shows|showed|keeps|kept|mostra|mostrou|mantem|manteve .. own|proprio|propria|separad*",
        "cada um .. sua|seu", "only under its own",
        "now|agora reads|shows|says|mostra|diz .. and|e opens|abre",
        "changed|mudou to|para .. and|e .. appeared|apareceu|gone|sumiu"]

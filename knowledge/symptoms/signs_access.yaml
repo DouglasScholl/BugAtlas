@@ -86,8 +86,9 @@ signs:
       ["em texto|visivel|visible|plain|completo|completa|inteir*|in_full|legivel|exposed|expost*|aberto",
        "<shows> .. senha|password|token|key|chave", "texto puro|claro", "plain text",
        "clear text", "complete .. key|token|password", "whole .. key|token", "unmasked",
-       "sem mascara", "olhinho", "eye icon", "na integra", "<shows> .. full|whole|entire",
-       "inteir*|completa .. na tela|visible|visivel", "apareceu|aparece|shows|mostra .. inteir*"]
+       "sem mascara", "olhinho", "eye icon", "na integra",
+       "inteir*|completa .. na tela|visible|visivel", "apareceu|aparece|shows|mostra .. inteir*",
+       "<shows> .. full|whole|entire .. number|key|token|value|cpf|card"]
   other_scope_record:
     phrases:
       ["<shows>|vejo|vi|ve|encontrei|achei|see|sees|found|find|returns|retorna|includes|inclui .. outro|outra|outros|outras|another|other .. setor|departamento|equipe|filial|cliente|empresa|unidade|regiao|usuario|loja|department|team|branch|client|company|region|unit|customer|tenant|user|workspace|store",

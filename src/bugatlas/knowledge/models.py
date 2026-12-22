@@ -228,6 +228,10 @@ class DomainRule(KnowledgeModel):
     unless: list[Blocker] = Field(default_factory=list, max_length=4)
     operations: list[Slug] = Field(default_factory=list, max_length=6)  # changes needed
     blocked_when: Notes  # situations in which the check cannot proceed
+    # Symptom signs that must all be read in the facts (and those that rule it out)
+    # where suggestions follow the facts; elsewhere the words above decide alone.
+    signs: list[Slug] = Field(default_factory=list, max_length=4)
+    unless_signs: list[Slug] = Field(default_factory=list, max_length=4)
     # Existing catalog patterns that describe the same mechanism: the rule reuses them
     # for retrieval and execution detail instead of restating them.
     refs: list[PatternID] = Field(default_factory=list, max_length=4)

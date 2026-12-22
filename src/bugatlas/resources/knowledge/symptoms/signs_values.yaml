@@ -325,7 +325,10 @@ signs:
        "so liberou depois", "only unlocked after", "deu igual", "ficou igual", "voltou igual",
        "same numbers|values|totals|order", "mesmos numeros|valores|totais", "stayed open with",
        "asks|asked .. confirm*", "add_up|adds_up|matches|match exactly",
-       "fecha|fecham|bate|batem exat*"]
+       "fecha|fecham|bate|batem exat*", "nada|nenhum* .. duplicad*|repetid*|perdid*|faltando",
+       "nothing .. duplicated|repeated|lost",
+       "so|apenas|somente um|uma .. criad*|gerad*|registrad*|enviad*",
+       "only one .. created|generated|registered|sent|made"]
   nothing_to_do:
     calm: true
     phrases:

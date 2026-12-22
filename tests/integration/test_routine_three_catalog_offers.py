@@ -483,7 +483,7 @@ PARENT_CHILD = (
             "entity": "p-1",
         },
         {
-            "text": "A closed project can be reopened from its detail page",
+            "text": "Maybe a closed project can be reopened from its detail page",
             "target": "Projects",
             "component": "workflow",
             "operation": "restore",

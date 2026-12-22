@@ -31,7 +31,8 @@ class CatalogLoader(_SafeLoader):  # type: ignore[misc,valid-type]
             if key.value in keys:
                 raise ParseError(f"duplicate YAML key {key.value!r}", key.value)
             keys.add(key.value)
-        return super().construct_mapping(node, deep=deep)
+        built: dict[Hashable, object] = super().construct_mapping(node, deep=deep)
+        return built
 
 
 def parse_yaml(path: Path) -> object:

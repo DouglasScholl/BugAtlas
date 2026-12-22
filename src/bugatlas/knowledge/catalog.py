@@ -156,6 +156,16 @@ def load_catalog(root: Path) -> Catalog:
             issues.extend(check_heuristic(path, heuristic, taxonomy))
     issues.extend(check_domains(domains, pattern_ids))
     symptoms = load_symptoms(root / "symptoms", pattern_ids, issues)
+    # Without the symptom files (an older or custom catalog) nothing reads the signs.
+    known_signs = COMPUTED_SIGNS | set(symptoms.signs if symptoms else ())
+    issues.extend(
+        CatalogIssue(path, f"rules.{rule.id}.signs", "unknown_sign", name)
+        for path, domain in domains
+        for capability in domain.capabilities
+        for rule in capability.rules
+        for name in (*rule.signs, *rule.unless_signs)
+        if symptoms and name not in known_signs
+    )
     if issues:
         raise CatalogValidationError(issues)
     assert taxonomy is not None

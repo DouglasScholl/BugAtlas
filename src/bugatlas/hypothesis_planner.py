@@ -4,7 +4,9 @@ from __future__ import annotations
 
 import hashlib
 import json
+import math
 import re
+from collections import Counter
 from collections.abc import Callable, Iterable, Sequence
 from typing import Any, Literal, Protocol
 
@@ -18,7 +20,7 @@ from .applicability import (
     presumption_blocks,
     taxonomy_domains,
 )
-from .catalog_discovery import discovery_recipe, retrieval_recipe
+from .catalog_discovery import discovery_recipe, evidence_steps, retrieval_recipe
 from .context import (
     ALIASES,
     CapabilityEvidence,
@@ -63,7 +65,7 @@ from .hypothesis_models import (
 from .input_variation import VariationCase, VariationPlan, plan_variations
 from .invariants import InvariantCandidate, evaluate_invariants
 from .investigation_memory import fact_key as make_fact_key
-from .knowledge.models import DefectPattern, Domain
+from .knowledge.models import DefectPattern, Domain, DomainRule
 from .retrieval import Results
 from .sessions.observations import Observation, ObservationSnapshot, Relationship
 
@@ -164,6 +166,9 @@ class InvestigationCandidate(BaseModel):
     ranking_signals: tuple[str, ...]
     risk: Literal["low", "medium", "high", "critical"] | None = None
     fact_key: str | None = None  # what this verifies, independent of wording and IDs
+    # How closely the saved facts describe this, from 1 (just enough). Used to rank
+    # one answer only; never stored, so an older version can still read an offer.
+    fit: float | None = Field(default=None, exclude=True)
 
 
 class HypothesisPlan(BaseModel):
@@ -1432,6 +1437,7 @@ def _domain_candidate(
 RETRIEVAL_ANCHOR_MIN_SCORE = 75.0
 RETRIEVAL_ANCHOR_TOP = 3
 RETRIEVAL_ANCHOR_MIN_SHARED = 2
+RETRIEVAL_ANCHOR_MIN_RARITY = 6.0  # natural-log rarity, summed over shared stems
 
 
 # Development-only funnel trace. Evaluation scripts set this to a list to see
@@ -1622,22 +1628,35 @@ def applicability_readings(
     return ("unknown", unknown) if unknown and confirmed else ("confirmed", None)
 
 
+def stem_rarity(patterns: Iterable[DefectPattern]) -> dict[str, float]:
+    """How unusual each stem is across the catalog's pattern descriptions."""
+    counted: Counter[str] = Counter()
+    total = 0
+    for pattern in patterns:
+        total += 1
+        counted.update(reading_terms.stems(entry_text(pattern), bilingual=False))
+    return {stem: math.log(total / count) for stem, count in counted.items()}
+
+
 def strong_matches(
     results: Results,
     readings: str,
     pattern_of: Callable[[str], DefectPattern],
     facets: Iterable[str],
+    rarity: dict[str, float] | None = None,
 ) -> dict[str, float]:
     """The few applicable patterns the readings themselves point to.
 
     Structure alone (component and operation) scores every pattern of a surface
     highly, so a pattern also needs two distinctive word stems shared between
     the readings' affirmative clauses and its own description. The reading's
-    component and operation words do not count.
+    component and operation words do not count. With ``rarity`` (how unusual a
+    stem is in the catalog) the shared stems must also be telling ones: "user" and
+    "document" together say less than "recurrence" alone.
     """
     ignored = _facet_stems(facets)
     said = reading_terms.affirmed_stems(readings) - ignored
-    ranked: list[tuple[int, float, str]] = []
+    ranked: list[tuple[float, float, str]] = []
     for match in results.results:
         if (
             match.applicability != "applicable"
@@ -1654,8 +1673,13 @@ def strong_matches(
             score=round(match.score, 1),
             shared=sorted(shared),
         )
+        weight = float(len(shared))
+        if rarity is not None:
+            weight = sum(rarity.get(stem, 0.0) for stem in shared)
+            if weight < RETRIEVAL_ANCHOR_MIN_RARITY:
+                continue
         if len(shared) >= RETRIEVAL_ANCHOR_MIN_SHARED:
-            ranked.append((len(shared), match.score, match.id))
+            ranked.append((weight, match.score, match.id))
     ranked.sort(key=lambda item: (-item[0], -item[1], item[2]))
     chosen = {
         pattern_id: score for _, score, pattern_id in ranked[:RETRIEVAL_ANCHOR_TOP]
@@ -2008,45 +2032,69 @@ def _has_reason(
     candidate: InvestigationCandidate,
     read: Sequence[symptoms.Facts],
     lex: symptoms.Lexicon,
+    rules: dict[str, DomainRule],
 ) -> bool:
-    """Whether a generic domain rule has something in the facts to start from.
+    """Whether a domain rule has something in the facts to start from.
 
     Its vocabulary alone ("list", "address") says where the tester is, not that
-    anything is worth a check. It needs a surprise or an open rule in a fact it
-    cites, and that fact must not say the thing was already checked and is right.
+    anything is worth a check. A rule that names its signs needs exactly those;
+    any other needs a surprise in a fact it cites. Neither survives a later fact
+    that says the thing was checked and is right.
     """
     if candidate.source != "domain" or candidate.requirement_ids:
         return True
+    rule = rules.get(candidate.pattern_ids[0]) if candidate.pattern_ids else None
     cited = set(candidate.observation_ids)
     for facts_read in read:
         mine = cited & set(facts_read.texts)
-        if not mine:
+        if not mine or mine & facts_read.calm(lex) or facts_read.closed(lex):
             continue
-        calm = facts_read.calm(lex)
-        surprises = facts_read.surprises(lex)
-        if mine & calm:
-            return False
-        order = [record.id for record in facts_read.records]
-        if calm and max(map(order.index, calm)) > max(
-            map(order.index, surprises), default=-1
-        ):
-            # The last word on this subject is that it was checked and is right.
-            return False
-        if surprises & mine:
-            _trace(
-                "domain",
-                pattern=candidate.pattern_ids[0],
-                because=sorted(
-                    {
-                        hit.sign
-                        for key in mine
-                        for hit in facts_read.hits[key]
-                        if hit.sign in lex.tension and facts_read.counts(lex, key, hit)
-                    }
-                ),
-            )
+        if rule is not None and rule.signs:
+            affirmed = facts_read.affirmed(lex)
+            because = set(rule.signs) if set(rule.signs) <= affirmed else set()
+            if affirmed & set(rule.unless_signs):
+                because = set()
+        else:
+            because = facts_read.surprising(lex, mine) - symptoms.ABSENCES
+        if because:
+            _trace("domain", pattern=candidate.pattern_ids[0], because=sorted(because))
             return True
     return False
+
+
+def _signed_domains(
+    known: tuple[Domain, ...],
+    matches: tuple[DomainMatch, ...],
+    read: Sequence[symptoms.Facts],
+    lex: symptoms.Lexicon,
+) -> tuple[DomainMatch, ...]:
+    """Domains whose vocabulary is thin here but one of whose rules names exactly
+    what the facts show (two saved networks that overlap); only those rules."""
+    seen = {match.domain.id for match in matches}
+    found: list[DomainMatch] = []
+    for domain in known:
+        if domain.id in seen or domain.status != "active":
+            continue
+        capabilities = []
+        for capability in domain.capabilities:
+            rules = [
+                rule
+                for rule in capability.rules
+                if rule.signs
+                and any(set(rule.signs) <= item.affirmed(lex) for item in read)
+            ]
+            if rules:
+                capabilities.append(capability.model_copy(update={"rules": rules}))
+        if capabilities:
+            found.append(
+                DomainMatch(
+                    domain.model_copy(update={"capabilities": capabilities}),
+                    "inferred",
+                    tuple(capabilities[0].rules[0].signs),
+                    "unconfirmed",
+                )
+            )
+    return tuple(found)
 
 
 def _surface(record: Observation) -> bool:
@@ -2072,8 +2120,12 @@ def _symptom_candidates(
     suggestion stays on the surface of the fact it starts from and only compares;
     it never asks for a change.
     """
-    taxonomy = engine.retrieval.catalog.taxonomy
-    facets, _, _ = normalize(query.context, taxonomy)
+    # Vetoes may use words outside the taxonomy; they are applied when candidates
+    # are vetted, not here.
+    open_context = query.context.model_copy(
+        update={"excluded_components": (), "excluded_operations": ()}
+    )
+    facets, _, _ = normalize(open_context, engine.retrieval.catalog.taxonomy)
     operations = set(facets.get("operations", ()))
     best: dict[str, tuple[symptoms.Recognition, symptoms.Facts]] = {}
     for facts_read in read:
@@ -2099,6 +2151,23 @@ def _symptom_candidates(
         )
         if anchor not in referenced:
             referenced = (*referenced, anchor)
+        standing, open_part = applicability_readings(
+            pattern, facts_read.records, anchor.observation.target or "", frozenset()
+        )
+        # Something surprising is worth comparing as it stands. A mere description
+        # with a precondition nobody has seen yet asks for that first.
+        doubts = [
+            *(
+                ["Confirm on screen the part of the fact still in doubt."]
+                if item.doubtful
+                else []
+            ),
+            *(
+                [f"Confirm on screen: {open_part}"]
+                if standing == "unknown" and open_part and not item.tense
+                else []
+            ),
+        ]
         reason = None
         if pattern.status != "active":
             reason = "status"
@@ -2106,9 +2175,7 @@ def _symptom_candidates(
             reason = "authorization"
         elif presumption_blocks(query.context, pattern, operations):
             reason = "presumption"
-        elif applicability_readings(
-            pattern, facts_read.records, anchor.observation.target or "", frozenset()
-        )[0] in {"denied", "excluded"}:
+        elif standing in {"denied", "excluded"}:
             reason = "denied"
         _trace(
             "symptom",
@@ -2127,7 +2194,7 @@ def _symptom_candidates(
                 fact_key=make_fact_key(pattern_id, referenced),
                 source="catalog",
                 target_id=target or None,
-                state="conditional" if item.doubtful else "ready",
+                state="conditional" if doubts else "ready",
                 objective=f"Check whether {pattern.name.rstrip('.').lower()}.",
                 observation_ids=tuple(record.id for record in referenced[:8]),
                 pattern_ids=(pattern_id,),
@@ -2143,11 +2210,7 @@ def _symptom_candidates(
                     f"Observed: {facts(referenced[:3])}."
                 ),
                 prerequisites=(
-                    *(
-                        ("Confirm on screen the part of the fact still in doubt.",)
-                        if item.doubtful
-                        else ()
-                    ),
+                    *doubts,
                     *app.applies_when,
                     *(
                         f"Stop if this exception applies: {text}"
@@ -2157,6 +2220,7 @@ def _symptom_candidates(
                 procedure=(
                     f"Start from the observed facts: {facts(referenced[:3])}.",
                     item.compare,
+                    *evidence_steps(pattern),
                     f"Open question: {oracle.uncertainty}",
                 ),
                 variations=plan_variations((), budget=1),
@@ -2178,6 +2242,7 @@ def _symptom_candidates(
                     f"signs={', '.join(item.signs)}",
                 ),
                 risk=pattern.risk.default,
+                fit=max(1.0, item.score / symptoms.ENOUGH_SURPRISE),
             )
         )
     return found
@@ -2193,6 +2258,13 @@ class HypothesisPlanner:
         (routine-3). The other profiles keep the broader, structural plan."""
         self.catalog = catalog
         self.contextual = contextual
+        self._rarity: dict[str, float] | None = None
+
+    def _stem_rarity(self) -> dict[str, float]:
+        if self._rarity is None:
+            assert self.catalog is not None
+            self._rarity = stem_rarity(self.catalog.retrieval.catalog.patterns)
+        return self._rarity
 
     def generate(
         self,
@@ -2272,6 +2344,15 @@ class HypothesisPlanner:
                     ),
                 )
                 candidates.extend(_symptom_candidates(self.catalog, query, read, lex))
+                domain_matches = (
+                    *domain_matches,
+                    *_signed_domains(
+                        self.catalog.retrieval.catalog.domains,
+                        domain_matches,
+                        read,
+                        lex,
+                    ),
+                )
         candidates.extend(
             _domain_candidates(
                 domain_matches,
@@ -2286,7 +2367,7 @@ class HypothesisPlanner:
                 if query.allowed_operations is not None
                 else None,
                 agreement,
-                symptoms.fact_text if lex else observation_text,
+                symptoms.domain_text if lex else observation_text,
             )
         )
         candidates.extend(
@@ -2304,7 +2385,24 @@ class HypothesisPlanner:
             )
         )
         if lex:
-            candidates = [item for item in candidates if _has_reason(item, read, lex)]
+            rules = {
+                rule.id: rule
+                for match in domain_matches
+                for capability in match.domain.capabilities
+                for rule in capability.rules
+            }
+            candidates = [
+                item for item in candidates if _has_reason(item, read, lex, rules)
+            ]
+            if any(item.source == "catalog" for item in candidates):
+                # A check any application would get adds nothing to a specific one.
+                candidates = [
+                    item
+                    for item in candidates
+                    if not (
+                        item.pattern_ids and item.pattern_ids[0].startswith("UNIV-")
+                    )
+                ]
         scope_omitted = []
         observation_candidates = []
         for candidate in candidates:
@@ -2403,14 +2501,22 @@ class HypothesisPlanner:
                             *read_facets.get("components", ()),
                             *read_facets.get("operations", ()),
                         ),
+                        self._stem_rarity() if lex else None,
                     )
                 direct, direct_diagnostics = _catalog_direct_candidates(
                     self.catalog, catalog_query, matches, current, strong
                 )
                 if lex:
-                    # The recognizer read the same facts more closely; word overlap
-                    # and a matching screen alone do not add a suggestion.
-                    direct = []
+                    # Shared words are the second choice: only when no symptom was
+                    # recognized, and only for facts still open. The right screen
+                    # alone (a "direct" pattern) is no reason to suggest.
+                    recognized = any(item.source == "catalog" for item in candidates)
+                    settled = bool(read) and all(item.closed(lex) for item in read)
+                    direct = [
+                        item
+                        for item in direct
+                        if not (recognized or settled) and item.fact_key
+                    ]
                 candidates.extend(direct)
                 diagnostics.update(direct_diagnostics)
             else:

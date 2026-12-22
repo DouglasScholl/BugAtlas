@@ -34,6 +34,7 @@ SAME_SOURCE = 0.90
 REPETITION_LIMIT = 3
 REPETITION_FACTOR = 0.5
 BASIC_TOP_LIMIT = 1
+FIT_LIMIT = 1.6
 TOP = 3
 
 CHANGE = frozenset(
@@ -492,6 +493,9 @@ def valuate(candidate: InvestigationCandidate, context: RankingContext) -> Valua
     priority = 100.0 * value * EFFORT_MULTIPLIER[candidate.effort]
     if candidate.source == "domain" and is_basic(candidate):
         priority *= 0.55
+    if candidate.fit is not None:
+        # Two ideas about the same facts: the one they describe more closely first.
+        priority *= min(FIT_LIMIT, candidate.fit)
     surface = context.surface_of(candidate) if context.surface_of else None
     return Valuation(
         round(priority, 4),

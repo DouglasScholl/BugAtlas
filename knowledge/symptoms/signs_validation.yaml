@@ -16,7 +16,8 @@ signs:
        "invalid*", "nao aceit*", "nao deix*", "not accepted|allowed",
        "already exists|registered|in use", "ja existe|cadastrad*", "duplicad* .. erro",
        "voltou com", "came back with", "too long", "muito longo|longa", "not valid",
-       "nao foi aceit*"]
+       "nao foi aceit*", "already listed|there|added", "ja listad*|incluid*|esta na lista",
+       "already listed|added", "ja listad*|incluid*"]
   only_spaces:
     phrases:
       ["so|apenas|somente .. espaco*|branco", "only .. space*|blank*|whitespace",

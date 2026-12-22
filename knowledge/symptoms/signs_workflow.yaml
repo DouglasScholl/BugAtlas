@@ -51,7 +51,9 @@ signs:
        "was saved|changed|updated|kept",
        "<shows> .. novo|nova|new|digitad*|typed|que_digitei|i typed",
        "<still> .. novo|nova|new|typed|digitad*", "mudanca .. ficou|permaneceu|apareceu",
-       "change .. stayed|kept|remained|persisted|was_there"]
+       "change .. stayed|kept|remained|persisted|was_there",
+       "novo|nova|new|alterad*|edited .. ficou|ficaram|foi|was|were|got|stayed|continua salvo|salva|gravad*|saved|kept|la|there",
+       "novo|nova|new|alterad*|edited .. kept|saved|stayed|persist*"]
   edit_word:
     phrases:
       ["<edited>", "digitei", "typed", "edicao", "editing", "edit"]
@@ -169,10 +171,9 @@ signs:
   wrong_action:
     tension: true
     phrases:
-      ["so|apenas|only .. editar|edit|botao|button", "botao .. editar|continuar",
-       "<shows> .. edit|editar .. instead|em_vez", "instead of", "em vez d*",
-       "wrong button|action", "acao errada", "no lugar de", "should be", "deveria ser",
-       "devia ser", "but|mas .. button|botao"]
+      ["botao .. editar|continuar", "<shows> .. edit|editar .. instead|em_vez", "instead of",
+       "em vez d*", "wrong button|action", "acao errada", "no lugar de", "should be",
+       "deveria ser", "devia ser", "but|mas .. button|botao", "so|apenas|only .. editar|edit"]
   completed_once:
     phrases:
       ["conclu*", "complete*", "finish*", "marked .. done", "terminou", "finaliz*",

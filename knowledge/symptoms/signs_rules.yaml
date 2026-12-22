@@ -146,3 +146,12 @@ signs:
   report_word:
     phrases:
       ["relatorio", "report", "grafico", "chart", "painel", "dashboard", "resumo", "summary"]
+  allow_and_block:
+    phrases:
+      ["vetolist", "passlist"]
+  on_vetolist:
+    phrases:
+      ["vetolist"]
+  on_passlist:
+    phrases:
+      ["passlist"]

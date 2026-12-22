@@ -116,7 +116,7 @@ def _crowded() -> tuple[dict, list[dict], list[dict]]:
     labels = list(dict.fromkeys(labels))[:7]
     observations = [
         {
-            "text": f"{label[:8]} {operation} behaves normally",
+            "text": f"{label[:8]} {operation} shows 7 rows but the header counts 9",
             "target": label,
             "component": "data_table",
             "operation": operation,

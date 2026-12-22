@@ -29,6 +29,12 @@ from .knowledge.models import Recipe, Symptoms
 
 # Surprises a help text can carry: what it leaves unsaid.
 _OPEN_SIGNS = frozenset({"open_question", "which_wins"})
+# Something that is not there describes a screen as often as it tells a problem.
+ABSENCES = frozenset(
+    {"absent_after", "no_action", "empty_page", "hidden_rows", "no_next", "no_warning"}
+)
+# A good ending that is the wrong one after this: what was cancelled "was saved".
+_WRONG_END = {"persists_right": {"cancel_edit", "cancel_kept"}}
 GAP = 6  # words a ".." may skip
 COMPUTED = COMPUTED_SIGNS
 # Computed signs that say the values are right.
@@ -219,10 +225,30 @@ _DOUBTS = frozenset(
 )
 
 
+# "The block list" names a place; it does not say that something was blocked. The
+# replacements are private words, so that no phrase about blocking matches them.
+_LIST_NAMES = (
+    (
+        re.compile(
+            r"\b(?:block(?:ed|ing)?|deny|denied|black)[\s-]?(?:list\b|entry\b|add\b)"
+            r"|\blistas? (?:de bloque\w+|de negacao|negra)"
+        ),
+        "vetolist",
+    ),
+    (
+        re.compile(
+            r"\b(?:allow(?:ed)?|white|permit(?:ted)?)[\s-]?(?:list\b|entry\b|add\b)"
+            r"|\blistas? (?:de permiss\w+|de permitid\w+|de liberac\w+|branca)"
+        ),
+        "passlist",
+    ),
+)
+
+
 def fold(text: str) -> str:
     """Accent-free lower case with contractions opened, punctuation kept."""
     value = reading_terms.fold(text.replace("\u2019", "'"))
-    for pattern, replacement in _CONTRACTIONS:
+    for pattern, replacement in (*_CONTRACTIONS, *_LIST_NAMES):
         value = pattern.sub(replacement, value)
     return value
 
@@ -272,7 +298,7 @@ def _compile(phrase: str, terms: dict[str, str]) -> list[tuple[_Item, ...]]:
 
 def _word(pattern: str, word: str) -> bool:
     if pattern == "<n>":
-        return word[0].isdigit()
+        return word[0].isdigit() and word.count(".") < 3  # not a network address
     if pattern.endswith("*"):
         return word.startswith(pattern[:-1])
     return word == pattern
@@ -713,8 +739,8 @@ def computed_signs(texts: Sequence[str]) -> frozenset[str]:
 
     amounts: list[float] = []
     telling: list[float] = []
-    for value in re.findall(_NUMBER, folded):
-        reading = _primary(value)
+    for written in re.findall(_NUMBER, folded):
+        reading = _primary(written)
         if reading:
             amounts.append(reading[0])
             if reading[1] > 1:
@@ -727,10 +753,10 @@ def computed_signs(texts: Sequence[str]) -> frozenset[str]:
         for factor in (10, 100, 1000)
     ):
         found.add("magnitude_jump")
-    plain = [value for value in amounts if 0 < value < 1e9]
-    for share in plain:
-        for parts in {int(v) for v in plain if v == int(v) and 2 <= v <= 60}:
-            for whole in plain:
+    sizes = [value for value in amounts if 0 < value < 1e9]
+    for share in sizes:
+        for parts in {int(v) for v in sizes if v == int(v) and 2 <= v <= 60}:
+            for whole in sizes:
                 if whole <= share or whole == parts or share == parts:
                     continue
                 gap = abs(share * parts - whole)
@@ -816,6 +842,12 @@ def fact_text(record: Any) -> str:
     return ". ".join(kept)
 
 
+def domain_text(record: Any) -> str:
+    """``fact_text``, saying what a value in it is: 10.1.0.0/16 names a subnet."""
+    text = fact_text(record)
+    return text + " (subnet)" if re.search(r"\d(?:\.\d+){3}/\d", text) else text
+
+
 @dataclass
 class Facts:
     """The signs of the facts one suggestion may combine."""
@@ -824,10 +856,12 @@ class Facts:
     texts: dict[str, str]
     hits: dict[str, tuple[Hit, ...]]
     computed: frozenset[str] = field(default_factory=frozenset)
+    # The fact whose own values show a computed sign, where one alone does.
+    shown_by: dict[str, str] = field(default_factory=dict)
 
     def counts(self, lex: Lexicon, record: str, hit: Hit) -> bool:
         """Whether a hit is evidence: affirmed, and really seen if it is a surprise."""
-        if hit.denied:
+        if hit.denied or self._wrong_end(record, hit):
             return False
         if hit.sign not in lex.tension or hit.sign in _OPEN_SIGNS:
             return True
@@ -841,21 +875,37 @@ class Facts:
             record
             for record, hits in self.hits.items()
             if any(
-                hit.sign in lex.calm and not (hit.denied or hit.rule or hit.turned)
+                hit.sign in lex.calm
+                and not (hit.denied or hit.rule or hit.turned)
+                and not self._wrong_end(record, hit)
                 for hit in hits
             )
         )
 
-    def surprises(self, lex: Lexicon) -> frozenset[str]:
-        """Facts that tell something unexpected or an open rule."""
-        return frozenset(
-            record
-            for record, hits in self.hits.items()
-            if any(
-                hit.sign in lex.tension and self.counts(lex, record, hit)
-                for hit in hits
-            )
-        )
+    def _wrong_end(self, record: str, hit: Hit) -> bool:
+        wrong = _WRONG_END.get(hit.sign)
+        return wrong is not None and wrong <= {
+            other.sign for other in self.hits[record] if not other.denied
+        }
+
+    def surprising(self, lex: Lexicon, records: Iterable[str]) -> set[str]:
+        """The surprises and open rules these facts tell."""
+        return {
+            hit.sign
+            for record in records
+            for hit in self.hits[record]
+            if hit.sign in lex.tension and self.counts(lex, record, hit)
+        }
+
+    def closed(self, lex: Lexicon) -> bool:
+        """Whether the last word is that it was checked and is right."""
+        last = False
+        for record in self.records:
+            if record.id in self.calm(lex):
+                last = True
+            elif self.surprising(lex, (record.id,)):
+                last = False
+        return last
 
     def settles(self, calm: str, surprises: set[str], carriers: Sequence[str]) -> bool:
         """Whether a fact that ends well answers the ones a pattern rests on.
@@ -914,12 +964,18 @@ def groups(lex: Lexicon, records: Iterable[Any]) -> list[Facts]:
                     grew = True
         ids = {record.id for record in group}
         ordered = tuple(record for record in kept if record.id in ids)
+        shown_by = {
+            sign: record.id
+            for record in ordered
+            for sign in computed_signs([texts[record.id]])
+        }
         found.append(
             Facts(
                 ordered,
                 {record.id: texts[record.id] for record in ordered},
                 {record.id: lex.read(texts[record.id]) for record in ordered},
                 computed_signs([texts[record.id] for record in ordered]),
+                shown_by,
             )
         )
     return found
@@ -1001,7 +1057,10 @@ def recognize(lex: Lexicon, facts: Facts) -> list[Recognition]:
             continue
         signs = complete or _nearest(lex, pattern_id, recipe, affirmed)
         carried = [options[name][0] for name in signs if name in options]
-        carriers = [record for record, _ in carried]
+        carriers = [
+            *(facts.shown_by[name] for name in signs if name in facts.shown_by),
+            *(record for record, _ in carried),
+        ]
         if not carriers:
             continue
         records = tuple(

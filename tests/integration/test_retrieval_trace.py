@@ -61,17 +61,19 @@ def test_trace_file_is_written_only_when_asked(tmp_path, monkeypatch):
     assert "Pasting three addresses" not in text
 
 
-def test_trace_explains_the_address_overlap_offer(tmp_path, sink):
+def test_trace_explains_the_pasted_addresses_offer(tmp_path, sink):
     log = by_step(replay(tmp_path))
     shown = log["13"]["body"]["candidates"][0]
     record = log["13"]["trace"][0]
     stages = {event["event"]: event for event in record["events"]}
     ranked = stages["ranked"]["items"]
     first = ranked[0]
-    # Domain knowledge (a network addressing rule) on the newest surface,
-    # ranked first; the rest were cut by the limit, none by bytes.
-    assert first["id"] == shown["id"] and first["source"] == "domain"
-    assert first["knowledge"][0].startswith("NET-")
+    # The pasted list is what the fact tells; that it holds addresses is no
+    # reason to suggest an overlap check (TASK-083). The rest were cut by the
+    # limit, none by bytes.
+    assert first["id"] == shown["id"] and first["source"] == "catalog"
+    assert first["knowledge"][0] == "INPUT-009"
+    assert not any(k.startswith("NET-") for item in ranked for k in item["knowledge"])
     assert stages["shown"]["ids"] == [shown["id"]]
     assert stages["shown"]["cut_by_bytes"] == []
     assert len(stages["cut"]["limit"]) == len(ranked) - 1
@@ -79,14 +81,11 @@ def test_trace_explains_the_address_overlap_offer(tmp_path, sink):
 
 def test_offer_names_origin_fact_and_readable_area(tmp_path):
     log = by_step(replay(tmp_path))
-    domain = log["13"]["body"]["candidates"][0]
-    assert domain["basis"].startswith("domain NET-")
-    assert '; from: "' in domain["basis"]
-    assert domain["area"].startswith(pilot07a.LISTS + ":")
-    assert "target_" not in json.dumps(domain)
-    catalog = log["4"]["body"]["candidates"][0]
-    # A catalog offer whose title already quotes the observation names only its origin.
-    assert catalog["basis"] == "catalog RACE-002"
+    offer = log["13"]["body"]["candidates"][0]
+    # The fact quoted is the one that shows it, not the first one saved.
+    assert offer["basis"].startswith('catalog INPUT-009; from: "Adding Bob@Example')
+    assert offer["area"].startswith(pilot07a.LISTS + ":")
+    assert "target_" not in json.dumps(offer)
     for row in log.values():
         for item in row["body"].get("candidates") or ():
             assert len(json.dumps(item, separators=(",", ":")).encode()) <= 450
