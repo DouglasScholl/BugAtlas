@@ -3,13 +3,6 @@ knowledge_version: 1.0.0
 review_status: needs_human_review
 
 signs:
-  submit_error:
-    phrases:
-      ["erro|error|falha|failed|falhou .. enviar|envio|salvar|submit*|save|saving|sending",
-       "enviar|envio|salvar|submit*|save|sending .. erro|error|falhou|failed",
-       "erro de validacao", "validation error", "mostrou erro", "showed an error", "deu erro",
-       "came back with .. error", "retornou .. erro", "busy", "try again", "tente novamente",
-       "temporarily", "ocupado", "second submit"]
   form_cleared:
     tension: true
     phrases:
@@ -34,20 +27,6 @@ signs:
        "empty list|table|state", "tabela vazia", "nada encontrado", "nothing found",
        "sem resultados|registros|dados", "vazio", "vazia", "is empty", "no records",
        "you have no", "voce nao tem|possui"]
-  known_rows:
-    phrases:
-      ["sei que|there are|existem|tinha|had|antes|before|ontem .. <n>", "havia", "deveria ter",
-       "should have", "i know", "<n> .. <rows>"]
-  batch_word:
-    phrases:
-      ["lote*", "batch*", "em massa", "bulk",
-       "<n> itens|items|emails|registros|records|files|arquivos|invoices|notas",
-       "varios arquivos", "several files"]
-  one_failed:
-    phrases:
-      ["um|uma|one|1|two|dois|duas|algun*|some .. falh*|fail*|erro|error|recusad*",
-       "falh* .. um|uma|um dos", "<n> .. falh*|failed|com_erro|errors",
-       "<n> .. error|erro|failed|falha"]
   all_again:
     tension: true
     phrases:
@@ -55,30 +34,12 @@ signs:
        "all .. again|resent|reprocessed", "reprocess* .. todos|tudo|all", "inclusive os que",
        "including the ones", "<n> .. again|de_novo|novamente", "everyone .. twice|again",
        "receberam .. duas_vezes|de_novo"]
-  service_back:
-    phrases:
-      ["<service> .. <back>|normalizou|recovered|came_back|is_back", "voltou ao normal",
-       "back online", "came back", "conexao .. restabelec*", "reconect*", "reconnected",
-       "depois que voltou", "after .. recovered|recovery|came_back|outage", "normaliz*"]
   control_disabled:
     tension: true
     phrases:
       ["botao*|campo*|opcao|controle .. desabilitad*|cinza|bloquead*|inativ*|desativad*",
        "button*|control*|field*|option .. disabled|grey*|gray*|inactive|locked",
        "<still> .. desabilitad*|disabled|cinza|grey*|gray*", "not clickable", "nao clicavel"]
-  resumed:
-    phrases:
-      ["retom*", "resum*", "continuei", "continuou de onde", "continue where", "picked up where",
-       "pausei", "pausad*", "paused", "interromp*", "interrupt*", "parou no meio",
-       "stopped halfway", "checkpoint", "click*|cliquei .. continue|continuar|resume|retomar",
-       "seguiu d*", "carried on", "continued from",
-       "derrubei|cut|dropped .. conexao|connection|network", "no meio d*"]
-  marked_complete:
-    phrases:
-      ["conclu*", "complete*", "finished", "100", "finaliz*", "terminou", "done"]
-  rolled_back:
-    phrases:
-      ["desfez", "desfeit*", "rollback", "rolled back", "revert*", "undid", "compens*"]
   earlier_step_lost:
     tension: true
     phrases:
@@ -102,15 +63,6 @@ signs:
        "travad*", "travou", "frozen", "hangs", "hung", "congel*", "without .. message|feedback",
        "mais nada", "nothing else", "nem aviso|mensagem|retorno|protocolo", "waited|esperei <n>",
        "nada acontec*|apareceu|mudou", "nothing appeared|changed"]
-  action_word:
-    phrases:
-      ["cliquei|clicar|clico|cliquei|clique em|no|na", "click*", "press*", "apert*",
-       "enviei|enviar|submit*", "<saved>", "button", "botao", "buscar", "search"]
-  ended_work:
-    phrases:
-      ["<cancelled>", "conclu*", "encerr*", "finaliz*", "ended", "finished", "completed",
-       "closed", "logout", "log* out", "sai|sair do sistema|da conta", "signed out", "fechei",
-       "terminat*", "revog*", "revoked", "expirou", "expired", "desconect*"]
   resource_left:
     tension: true
     phrases:
@@ -118,13 +70,6 @@ signs:
        "sessao .. <still>", "session .. <still>",
        "link|token|arquivo_temporario|temporary_file|lock|vaga|licenca|license|seat .. <still>",
        "nao liberou", "was not released|freed", "nao foi liberad*"]
-  no_change_apply:
-    phrases:
-      ["sem mexer|mudar|alterar|modificar .. nada?", "without changing|touching|modifying",
-       "nao mudei nada", "changed nothing", "no changes", "salvei sem", "saved without",
-       "mesma configuracao", "same settings|configuration", "desfazer", "undo",
-       "touched|changed|edited|modified nothing", "no|zero edits|changes", "nao mexi",
-       "sem tocar", "nao alterei", "did not touch|change|edit"]
   disrupted:
     tension: true
     phrases:
@@ -132,14 +77,6 @@ signs:
        "interromp*", "interrupted", "parou", "stopped", "derrub*", "agora .. fechad*|desligad*",
        "now .. closed|off|paused", "mostra .. fechad*", "<shows> .. closed|stopped|offline",
        "version .. increased|bumped", "nova versao", "alteracoes nao salvas", "unsaved changes"]
-  only_viewed:
-    phrases:
-      ["so|apenas|somente abri|abrir|olhei|visualiz*|consult*|li",
-       "only|just opened|open|opening|viewed|viewing|looked|read|reading|browsing",
-       "sem salvar|editar|alterar|mexer", "without saving|editing|changing", "abri e fechei",
-       "opened and closed", "open and close", "<opened> .. without|sem",
-       "just|so .. look|olhar|ver|espiar|conferir", "did not touch|change|edit|save",
-       "nao mexi|toquei|alterei|salvei"]
   view_changed:
     tension: true
     phrases:

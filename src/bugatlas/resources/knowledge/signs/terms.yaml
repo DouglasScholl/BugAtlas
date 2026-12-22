@@ -1,0 +1,33 @@
+# Word groups shared by the phrases in the signs_*.yaml files.
+#
+# Phrase grammar (accent-free, lower case, one clause at a time):
+#   word*      prefix          a|b     alternatives
+#   ..         up to 6 words   <n>     any number         <term>  a term below
+#   a_b        two words as one alternative
+# Articles and small link words between two items may be left out.
+#
+# A sign counts once per fact whatever the language or phrasing. "tension: true"
+# marks a surprise or an open rule. "calm: true" marks a fact that was checked and
+# is right.
+schema_version: "1.0"
+knowledge_version: 1.0.0
+review_status: needs_human_review
+
+terms:
+  still: "ainda|continua|continuam|continuou|continuaram|segue|seguem|seguiu|permanece*|still|remain*|keeps|kept|stays|stayed|stuck|ainda esta|ainda estava|ainda tem|still has|still says"
+  shows: "mostra|mostram|mostrou|mostraram|exibe|exibem|exibiu|exibia|aparece|aparecem|apareceu|apareceram|veio|vieram|traz|trouxe|lista|show*|display*|appear*|says|said|reads|lists|listed|diz|indica|indicou|constava|consta|apareciam|estava la|displays"
+  back: "voltou|voltaram|volta|voltam|retornou|retornaram|reapareceu|reapareceram|reverteu|reverted|returned|returns|reappear*|restored|resurfac*|regress*|came back|went back|brought back|de volta|regressou"
+  saved: "salvei|salvou|salvar|salva|salvo|salvos|salvas|salvamos|gravei|gravou|gravar|gravado|gravada|confirmei|saved|save|saving|saves|stored|persisted"
+  cancelled: "cancelei|cancelou|cancelar|cancelad*|cancelamento|cancelled|canceled|cancelling|canceling|cancellation|cancel"
+  opened: "abri|abriu|abrir|abre|abro|visitei|acessei|entrei|open|opened|opening|opens|viewed|visited|visualizei"
+  filtered: "filtrei|filtrar|filtrou|filtrado|filtrada|filtrando|filtro|filtros|filter|filtered|filtering|filters|dropdown"
+  chosen: "marquei|marcou|marcar|marcad*|selecionei|selecionou|selecionar|selecionad*|selecao|guardad*|ticked|ticks|checked|selected|selecting|selection|checkbox*|picked"
+  money: "total|totais|subtotal|valor|valores|saldo|soma|montante|amount|amounts|balance|sum|value"
+  rows: "linha|linhas|registro*|item|itens|resultado*|lista|listagem|row|rows|record|records|items|results|entries|list|table|tabela|grade|grid|queue|fila"
+  document: "fatura*|nota|notas|pedido*|contrato*|boleto*|recibo*|orcamento*|proposta*|invoice*|receipt*|order|orders|contract*|bill|bills|quote*|statement*|charge*|cobranca*|matricula*|boletos|contrato|booking|reserva*|agreement*"
+  price: "preco*|tarifa*|taxa|taxas|aliquota*|mensalidade*|tabela|custo|diaria|price*|rate|rates|fee|fees|tariff*|cost|diaria*"
+  discount: "desconto*|cupom|cupons|promocao|promocional|abatimento|discount*|coupon*|promo|voucher*"
+  approve: "aprovar|aprovei|aprovou|aprovad*|aprovacao|aprovacoes|approve*|approval*|approving|autorizar|autorizad*|sign*off"
+  reject: "rejeitar|rejeitei|rejeitad*|rejeicao|recusar|recusei|recusou|recusad*|recusa|reprovar|reprovei|reprovad*|reject*|declin*|refus*|denied"
+  field: "campo*|telefone|email|mail|endereco|observacao|observacoes|nota|notas|descricao|cargo|field*|phone|address|note|notes|description|title|titulo|comment*|comentario*|apelido|nickname|data|date"
+  empty: "vazio|vazia|vazios|vazias|em branco|branco|zerad*|sumiu|sumiram|limpo|limpa|limpos|empty|blank|cleared|gone|vanished|disappear*|desaparec*|wiped|null|nulo|nothing|nada"

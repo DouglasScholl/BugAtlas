@@ -1,0 +1,74 @@
+schema_version: "1.0"
+knowledge_version: 1.0.0
+review_status: needs_human_review
+
+signs:
+  wrong_step:
+    tension: true
+    phrases:
+      ["direto .. etapa|passo|final|ultima|resumo|confirmacao",
+       "straight to|jumped_to|landed_on|skipped to", "caiu na|no .. etapa|passo|resumo",
+       "etapa|passo|step errad*|wrong", "wrong step", "last step", "pulou .. etapa|passo",
+       "confirmation screen|step|panel"]
+  step_still_done:
+    tension: true
+    phrases:
+      ["<still> .. conclu*|complete*|validad*|valid*|verde|green|check|marcad*|approved",
+       "marcad* como conclu*", "marked as? complete*|done", "<still> .. antig*|old|previous",
+       "etapa|step .. <still>"]
+  cancel_edit:
+    phrases:
+      ["<cancelled>", "discard*", "descart*", "fechei sem salvar", "closed without saving",
+       "sai sem salvar", "left without saving", "pressed cancel", "cliquei em cancelar",
+       "desist*"]
+  cancel_kept:
+    tension: true
+    phrases:
+      ["mesmo assim", "anyway", "foi|ficou salv*|alterad*|gravad*",
+       "was saved|changed|updated|kept",
+       "<shows> .. novo|nova|new|digitad*|typed|que_digitei|i typed",
+       "<still> .. novo|nova|new|typed|digitad*", "mudanca .. ficou|permaneceu|apareceu",
+       "change .. stayed|kept|remained|persisted|was_there",
+       "novo|nova|new|alterad*|edited .. ficou|ficaram|foi|was|were|got|stayed|continua salvo|salva|gravad*|saved|kept|la|there",
+       "novo|nova|new|alterad*|edited .. kept|saved|stayed|persist*"]
+  submitted_early:
+    tension: true
+    phrases:
+      ["foi|ficou|virou|aparece* .. enviad*|em_analise|aguardando|submetid*",
+       "was|is|became|shows .. submitted|sent|under_review|awaiting|pending_review",
+       "gestor|aprovador .. recebeu|notificad*|avisad*",
+       "manager|approver|reviewer .. received|notified|got", "notificacao .. enviad*|chegou",
+       "notification .. sent|went"]
+  downstream_active:
+    tension: true
+    phrases:
+      ["<still> .. agendad*|scheduled|ativ*|active|marcad*|planned|pendente*|pending|reservad*|reserved|blocked|bloquead*|ocupad*|taken|aberta|open|<shows>|booked|queued|na_fila|listed",
+       "agendad*|scheduled|queued|pendente|pending|booked|reservad* .. para|for|to",
+       "foi_cobrad*|enviad*", "was_charged|sent|billed", "nao foi cancelad*|liberad*|removid*",
+       "was not cancel*|released|removed", "nao voltou", "did not come back|return",
+       "marked .. ready|pronto", "foi gerad*",
+       "<still> <shows> .. on|in|em|na|no|nos|nas|for|para|marked",
+       "<still> .. queue|fila|list|lista|agenda|schedule|roster|picking|route|rota",
+       "<still> has|have|tem|consta*|includes|inclui .. <n>|tomorrow|amanha|marcad*|scheduled"]
+  no_warning:
+    tension: true
+    phrases:
+      ["sem|nenhum .. aviso|alerta|pergunta*|confirmac*",
+       "without .. warning|prompt|asking|confirmation|alert",
+       "no .. warning|prompt|alert|confirmation", "nao avis*|pergunt*|alert*",
+       "did|does not warn|ask|prompt", "no|without message", "sem mensagem"]
+  wrong_action:
+    tension: true
+    phrases:
+      ["botao .. editar|continuar", "<shows> .. edit|editar .. instead|em_vez", "instead of",
+       "em vez d*", "wrong button|action", "acao errada", "no lugar de", "should be",
+       "deveria ser", "devia ser", "but|mas .. button|botao", "so|apenas|only .. editar|edit"]
+  no_next:
+    tension: true
+    phrases:
+      ["proxim* .. nao|vazi*|sumiu|nunca", "nao .. proxim*|nova|seguinte",
+       "next .. not|empty|missing|blank|never", "no .. next|new|upcoming|following",
+       "never created|appeared|came|ran again", "nao rodou mais|gerou|criou",
+       "nao tem|ha|existe .. marcad*|agendad*|previst*|criad*",
+       "nenhum* .. marcad*|agendad*|nova|prevista",
+       "nothing|no .. scheduled|booked|planned|upcoming|created"]

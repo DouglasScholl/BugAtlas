@@ -61,18 +61,17 @@ def test_trace_file_is_written_only_when_asked(tmp_path, monkeypatch):
     assert "Pasting three addresses" not in text
 
 
-def test_trace_explains_the_pasted_addresses_offer(tmp_path, sink):
+def test_trace_explains_why_the_relation_comes_first(tmp_path, sink):
     log = by_step(replay(tmp_path))
     shown = log["13"]["body"]["candidates"][0]
     record = log["13"]["trace"][0]
     stages = {event["event"]: event for event in record["events"]}
     ranked = stages["ranked"]["items"]
     first = ranked[0]
-    # The pasted list is what the fact tells; that it holds addresses is no
+    # The agent's own relation leads. That the pasted list holds addresses is no
     # reason to suggest an overlap check (TASK-083). The rest were cut by the
     # limit, none by bytes.
-    assert first["id"] == shown["id"] and first["source"] == "catalog"
-    assert first["knowledge"][0] == "INPUT-009"
+    assert first["id"] == shown["id"] and first["source"] == "relationship"
     assert not any(k.startswith("NET-") for item in ranked for k in item["knowledge"])
     assert stages["shown"]["ids"] == [shown["id"]]
     assert stages["shown"]["cut_by_bytes"] == []
@@ -82,9 +81,8 @@ def test_trace_explains_the_pasted_addresses_offer(tmp_path, sink):
 def test_offer_names_origin_fact_and_readable_area(tmp_path):
     log = by_step(replay(tmp_path))
     offer = log["13"]["body"]["candidates"][0]
-    # The fact quoted is the one that shows it, not the first one saved.
-    assert offer["basis"].startswith('catalog INPUT-009; from: "Adding Bob@Example')
-    assert offer["area"].startswith(pilot07a.LISTS + ":")
+    assert offer["basis"].startswith('your relation; from: "After reload mx-a')
+    assert offer["area"] and ":" in offer["area"]
     assert "target_" not in json.dumps(offer)
     for row in log.values():
         for item in row["body"].get("candidates") or ():

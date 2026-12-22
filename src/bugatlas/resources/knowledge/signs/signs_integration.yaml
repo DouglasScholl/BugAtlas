@@ -1,0 +1,20 @@
+schema_version: "1.0"
+knowledge_version: 1.0.0
+review_status: needs_human_review
+
+signs:
+  went_backwards:
+    tension: true
+    phrases:
+      ["status .. <back>", "went_back|backwards", "regred*", "regress*", "de entregue para",
+       "from delivered to", "voltou a ser",
+       "<back> .. pendente*|pending|abert*|open|to_do|em_aberto",
+       "pendente|pending .. again|de_novo", "sem ninguem mexer", "nobody touched",
+       "without anyone", "minutos|minutes depois|later .. mostrar|showing|shows",
+       "<back> .. status|situacao|pendente*|pending|enviad*|shipped|aberto|open|to_do|earlier"]
+  treated_final:
+    tension: true
+    phrases:
+      ["como|as|foi|was|marcad*|marked|virou|became|ficou|considerad*|treated .. conclu*|fechad*|finaliz*|entregue|pago|done|closed|complete*|delivered|paid|resolved",
+       "encerrou_sozinh*|automatically",
+       "aparece|shows|virou|became|marked .. conclu*|closed|encerrad*|final*"]

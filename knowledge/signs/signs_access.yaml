@@ -1,0 +1,35 @@
+schema_version: "1.0"
+knowledge_version: 1.0.0
+review_status: needs_human_review
+
+signs:
+  no_action:
+    tension: true
+    phrases:
+      ["nao|sem .. botao|opcao|acao|menu|consigo|consegue|aparece",
+       "no .. button|action|option|menu|way",
+       "cannot|can not .. <approve>|edit|open|act|complete|do",
+       "button .. missing|not|absent|hidden", "botao .. nao|sumiu|falta",
+       "lacks .. button|action", "nao mostra .. botao|opcao", "no .. entry|item|link|tab",
+       "nao tem .. item|entrada|aba", "is|esta missing|faltando"]
+  not_counted:
+    tension: true
+    phrases:
+      ["nao conta*|contou|foi contad*|avancou|mudou", "does|did not count|advance|register",
+       "not .. counted", "<n> de|of <n>", "<still> .. pendente*|pending|aguardando|waiting"]
+  view_fails:
+    tension: true
+    phrases:
+      ["erro ao abrir", "error opening", "access denied", "acesso negado", "forbidden", "403",
+       "nao autorizad*", "not authorized", "unauthorized", "nao abre", "does not open|load",
+       "tela em branco", "blank page", "blocked", "bloquead*", "nao tem permissao|acesso",
+       "no permission|access", "do not have .. permission|access", "you are not allowed"]
+  secret_visible:
+    tension: true
+    phrases:
+      ["em texto|visivel|visible|plain|completo|completa|inteir*|in_full|legivel|exposed|expost*|aberto",
+       "<shows> .. senha|password|token|key|chave", "texto puro|claro", "plain text",
+       "clear text", "complete .. key|token|password", "whole .. key|token", "unmasked",
+       "sem mascara", "olhinho", "eye icon", "na integra",
+       "inteir*|completa .. na tela|visible|visivel", "apareceu|aparece|shows|mostra .. inteir*",
+       "<shows> .. full|whole|entire .. number|key|token|value|cpf|card"]

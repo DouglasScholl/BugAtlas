@@ -10,7 +10,7 @@ from .models import (
     DefectPattern,
     Domain,
     Heuristic,
-    Symptoms,
+    Signs,
     Taxonomy,
 )
 from .validation import (
@@ -34,7 +34,7 @@ class Catalog:
     patterns: tuple[DefectPattern, ...]
     heuristics: tuple[Heuristic, ...]
     domains: tuple[Domain, ...] = ()
-    symptoms: Symptoms | None = None
+    signs: Signs | None = None
 
 
 def discover(directory: Path, issues: list[CatalogIssue]) -> list[Path]:
@@ -155,16 +155,16 @@ def load_catalog(root: Path) -> Catalog:
         for path, heuristic in heuristics:
             issues.extend(check_heuristic(path, heuristic, taxonomy))
     issues.extend(check_domains(domains, pattern_ids))
-    symptoms = load_symptoms(root / "symptoms", pattern_ids, issues)
-    # Without the symptom files (an older or custom catalog) nothing reads the signs.
-    known_signs = COMPUTED_SIGNS | set(symptoms.signs if symptoms else ())
+    signs = load_signs(root / "signs", issues)
+    # Without the sign files (an older or custom catalog) nothing reads the signs.
+    known_signs = COMPUTED_SIGNS | set(signs.signs if signs else ())
     issues.extend(
         CatalogIssue(path, f"rules.{rule.id}.signs", "unknown_sign", name)
         for path, domain in domains
         for capability in domain.capabilities
         for rule in capability.rules
         for name in (*rule.signs, *rule.unless_signs)
-        if symptoms and name not in known_signs
+        if signs and name not in known_signs
     )
     if issues:
         raise CatalogValidationError(issues)
@@ -174,49 +174,28 @@ def load_catalog(root: Path) -> Catalog:
         tuple(record for _, record in patterns),
         tuple(record for _, record in heuristics),
         tuple(record for _, record in domains),
-        symptoms,
+        signs,
     )
 
 
-# Signs the recognizer reads from the values themselves (``symptoms.COMPUTED``).
-COMPUTED_SIGNS = frozenset(
-    {
-        "value_twin",
-        "lost_zeros",
-        "magnitude_jump",
-        "uneven_split",
-        "even_split",
-        "same_counts",
-        "different_counts",
-        "networks_overlap",
-        "networks_apart",
-        "mojibake",
-        "order_changed",
-        "same_order",
-        "off_by_cent",
-        "count_label",
-        "change_kept",
-        "change_undone",
-    }
-)
+# Signs read from the values in the facts (``fact_signs.computed_signs``).
+COMPUTED_SIGNS = frozenset({"networks_overlap"})
 
 
-def load_symptoms(
-    directory: Path, pattern_ids: set[str], issues: list[CatalogIssue]
-) -> Symptoms | None:
-    """Merge the optional symptom files; every name they use must exist once."""
+def load_signs(directory: Path, issues: list[CatalogIssue]) -> Signs | None:
+    """Merge the optional sign files; every name they use must exist once."""
     if not directory.is_dir():
         return None
-    merged: Symptoms | None = None
+    merged: Signs | None = None
     paths = discover(directory, issues)
     for path in paths:
-        record = read_record(path, Symptoms, issues)
+        record = read_record(path, Signs, issues)
         if record is None:
             continue
         if merged is None:
             merged = record
             continue
-        for name in ("terms", "signs", "recipes", "examples"):
+        for name in ("terms", "signs"):
             known, added = getattr(merged, name), getattr(record, name)
             issues.extend(
                 CatalogIssue(path.as_posix(), f"{name}.{key}", "duplicate_id", key)
@@ -227,7 +206,6 @@ def load_symptoms(
     if merged is None:
         return None
     where = directory.as_posix()
-    signs = set(merged.signs) | COMPUTED_SIGNS
     phrases = [
         *((f"terms.{key}", text) for key, text in merged.terms.items()),
         *(
@@ -242,18 +220,6 @@ def load_symptoms(
                 issues.append(CatalogIssue(where, field, "unknown_term", term))
         if not text.isascii() or text != text.lower():
             issues.append(CatalogIssue(where, field, "phrase_form", text[:60]))
-    for pattern_id, recipe in merged.recipes.items():
-        if pattern_id not in pattern_ids:
-            issues.append(CatalogIssue(where, "recipes", "unknown_pattern", pattern_id))
-        used = {name for option in recipe.when for name in option} | set(recipe.unless)
-        issues.extend(
-            CatalogIssue(where, f"recipes.{pattern_id}", "unknown_sign", name)
-            for name in sorted(used - signs)
-        )
-    issues.extend(
-        CatalogIssue(where, "examples", "example_without_recipe", pattern_id)
-        for pattern_id in sorted(set(merged.examples) - set(merged.recipes))
-    )
     return merged
 
 

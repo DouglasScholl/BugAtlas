@@ -1,0 +1,85 @@
+schema_version: "1.0"
+knowledge_version: 1.0.0
+review_status: needs_human_review
+
+signs:
+  focus_lost:
+    tension: true
+    phrases:
+      ["inicio|topo|comeco .. pagina", "top|start|beginning .. page", "perde* .. foco",
+       "loses|lost focus", "focus .. lost|jumps|goes|moved to",
+       "foco .. vai|foi|pula|volta|some", "ended up .. top|start", "very top", "la em cima",
+       "primeiro link"]
+  behind:
+    tension: true
+    phrases:
+      ["atras", "behind", "fundo", "background", "por tras", "underneath", "por baixo"]
+  label_mismatch:
+    tension: true
+    phrases:
+      ["anunci*|le|reads|announces|says .. mas|instead|outro|outra|different|generic*|button",
+       "diferente do", "different from", "does not match", "only .. button|botao", "sem nome",
+       "no name", "unlabeled",
+       "leitor|reader .. falou|disse|leu|said|spoke|announced|says|reads"]
+  not_announced:
+    tension: true
+    phrases:
+      ["nao anunci*|le|leu|fala|falou", "does|did not announce|read|say", "silent", "silencio",
+       "not announced|read", "nada .. anunciad*", "says nothing"]
+  wrong_field:
+    tension: true
+    phrases:
+      ["outro campo", "another|wrong|different field", "campo errado", "next to .. another",
+       "ao lado de outro", "embaixo d*", "under .. wrong|another",
+       "cursor|foco|focus .. campo|field", "foi parar", "ended up|in .. field"]
+  out_of_reach:
+    tension: true
+    phrases:
+      ["botao .. some|sumiu|fora|cortad*|nao aparece|coberto|inalcanc*",
+       "button .. disappears|gone|hidden|cut|off|outside|covered|unreachable", "cortad*",
+       "cut off", "off screen", "fora da tela", "cannot scroll|reach",
+       "nao consigo rolar|alcancar", "nao da para rolar", "no scroll",
+       "atras|behind .. rodape|footer|header|barra|bar",
+       "nao consegui|consigo .. chegar|alcancar|rolar|clicar",
+       "could not|can_not reach|scroll|get"]
+  color_only:
+    tension: true
+    phrases:
+      ["so|apenas|somente|only|just .. cor|cores|color|colour|vermelh*|verde|red|green",
+       "pela cor", "by color|colour", "diferenca .. cor", "mesma .. exceto a cor",
+       "color is the only",
+       "from|de green|red|blue|grey|gray|yellow|verde|vermelho|azul|cinza|amarelo to|para",
+       "grayscale|greyscale", "preto e branco", "tons de cinza", "nothing else different",
+       "unica diferenca", "so muda a cor"]
+  residue:
+    tension: true
+    phrases:
+      ["d* outro|outra|anterior|primeir*", "from|for the_first|previous|other|another",
+       "already there|filled|had|contained|showed",
+       "ja estava|estavam|veio|vieram|aparec*|preenchid*",
+       "<still> .. d* anterior|primeir*|outro", "<still> .. the_first|previous|other|old",
+       "i typed for", "que digitei n*", "which .. never had", "nunca teve", "left over from",
+       "resto d*", "leaked", "vazou", "is|are|sao|eram the", "belong* to the", "still the",
+       "continua .. d*", "from the other", "dados d* outr*", "que eu tinha escrito|digitado",
+       "i had written|typed", "o que .. escrito para|na|no", "was|were .. typed for",
+       "which belongs", "says|diz .. but"]
+  own_values:
+    calm: true
+    phrases:
+      ["each one shows its own", "each shows its own",
+       "cada um|uma mostra .. seu|sua|proprio|propria", "com os proprios dados", "own data",
+       "each|cada .. shows|showed|keeps|kept|mostra|mostrou|mantem|manteve .. own|proprio|propria|separad*",
+       "cada um .. sua|seu", "only under its own",
+       "now|agora reads|shows|says|mostra|diz .. and|e opens|abre",
+       "changed|mudou to|para .. and|e .. appeared|apareceu|gone|sumiu"]
+  wrong_record:
+    tension: true
+    phrases:
+      ["outro|outra|errad*|vizinh* .. registro|linha|item|pedido|nome|cliente",
+       "wrong|another|different|other|neighbo* .. record|row|item|order|name|ticket|customer",
+       "excluiu|apagou|abriu|deleted|opened|removed .. outro|errad*|wrong|another|other"]
+  both_closed:
+    tension: true
+    phrases:
+      ["fechou|fecharam .. dois|duas|tudo|ambos|ambas", "closed both|everything|all",
+       "both .. closed|gone|disappeared", "os dois|as duas .. fech*|sum*"]

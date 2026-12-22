@@ -1,0 +1,67 @@
+schema_version: "1.0"
+knowledge_version: 1.0.0
+review_status: needs_human_review
+
+signs:
+  now_shows_new:
+    tension: true
+    phrases:
+      ["agora|now|passou_a|passaram_a .. <shows>|<n>|mostrar|valer|exibir",
+       "tambem mudou|mudaram|foi|foram|passou", "also changed|became|moved|shows",
+       "<shows> .. novo|nova|new .. <price>|valor|nome|name|value"]
+  which_wins:
+    tension: true
+    phrases:
+      ["qual|quem|what|which .. prevalece|vale|ganha|vence|manda|prioridade|precedencia|wins|win|applies|apply|prevails|precedence|priority|used|aplicada|aplica|usada|takes",
+       "sem .. ordem|prioridade|precedencia", "no .. precedence|priority|order between",
+       "ordem de prioridade", "qual regra", "which rule|discount|list|one"]
+  opposing:
+    tension: true
+    phrases:
+      ["bloque* .. permi*|libera*", "permi* .. bloque*", "block* .. allow*",
+       "allow* .. block*|deny"]
+  no_overlap:
+    calm: true
+    phrases:
+      ["nao se sobrepoem|sobrepoe|cruzam", "do not overlap", "never overlap",
+       "exactly|only one rule", "exatamente uma regra", "apenas uma regra", "uma unica regra",
+       "mutually exclusive", "mutuamente exclusiv*"]
+  condition_ignored:
+    tension: true
+    phrases:
+      ["mesmo sem", "even without|though|if", "sem cumprir|atender|ter",
+       "without meeting|having", "ignor*", "embora nao", "apenas uma das", "only one of the",
+       "com apenas", "was accepted|approved|granted|offered with|although",
+       "vencid*|expired|missing|overdue|atrasad*|sem .. confirmad*|confirmed|accepted|aceit*|aprovad*|approved",
+       "sem aviso nenhum"]
+  others_changed:
+    tension: true
+    phrases:
+      ["outr* .. tambem", "outr* .. mud*|alter*|sumi*|perd*",
+       "tambem .. outr*|demais|todas|todos",
+       "other* .. also|changed|affected|lost|too|disappeared", "also .. other*|others|all",
+       "afetou .. outr*|todos|todas", "affected .. other*|all|every", "em todas as|todos os",
+       "every .. changed|got", "gone too|as_well",
+       "never|not|nao ticked|selected|chose|picked|marquei|selecionei|escolhi",
+       "were .. too|also", "que eu nem"]
+  report_fails:
+    tension: true
+    phrases:
+      ["falh*", "fail*", "erro", "error", "vazio", "empty", "em branco",
+       "nao gera|gerou|carrega", "does not load|generate", "falta*", "missing", "omit*", "some",
+       "sumiu", "disappear*", "unable to", "nao foi possivel", "could not .. load|generate",
+       "report|relatorio|chart|grafico|page|pagina|tela .. blank|em_branco"]
+  open_question:
+    tension: true
+    phrases:
+      ["nao sei se|qual|quando|como|o que", "not sure|clear|certain", "unsure", "nao esta claro",
+       "unclear", "nao ficou claro", "wonder if|whether",
+       "do not know if|whether|which|what|how", "duvida se",
+       "nao encontrei .. ajuda|texto|documentac*", "found no help|documentation",
+       "nao diz|informa|explica|menciona", "does not say|tell|explain|mention|state",
+       "nothing says|explains|tells", "nada explica|informa|diz",
+       "sem dizer|informar|explicar|identificar", "without saying|telling|explaining|naming",
+       "undocumented"]
+  allow_and_block:
+    phrases:
+      ["vetolist", "passlist"]

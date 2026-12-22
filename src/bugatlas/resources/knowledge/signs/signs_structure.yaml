@@ -1,0 +1,94 @@
+schema_version: "1.0"
+knowledge_version: 1.0.0
+review_status: needs_human_review
+
+signs:
+  other_field_lost:
+    tension: true
+    phrases:
+      ["<field> .. <empty>", "<empty> .. <field>", "outro* campo* .. <empty>|perd*|mudou",
+       "other field* .. <empty>|changed|lost", "ficou vazi*|em_branco",
+       "came_back|is|was|were|now empty|blank", "perdeu .. <field>", "antes tinha",
+       "used to have|say", "it had", "ficou|ficaram|veio|vieram|came_back|now|agora <empty>",
+       "are|estao now|agora? <empty>"]
+  partly_saved:
+    tension: true
+    phrases:
+      ["so|apenas|somente .. foi|ficou salv*|gravad*|atualiz*",
+       "only .. was|were saved|updated|stored",
+       "mas o|a|os|as .. nao foi|mudou|ficou|salvou|gravou|<back>",
+       "but the .. was|were|is|are|did not", "one of the fields", "um dos campos",
+       "parte dos|das", "some of the", "half of", "mas .. <still>|antig*",
+       "but .. <still>|old|not|kept", "but not the"]
+  attribute_lost:
+    tension: true
+    phrases:
+      ["etiqueta*|marcador*|label*|tag*|anexo*|attachment*|permiss*|responsavel|owner|assignee|prazo|due_date|categoria|category|pasta|folder|metadata|retencao|retention .. <empty>|perd*|lost|missing|sem|not|nao|gone|sumiu*",
+       "sem .. etiqueta*|marcador*|anexo*|responsavel|categoria|pasta",
+       "without .. label*|tag*|attachment*|owner|category|folder",
+       "lost .. label*|tag*|attachment*|owner|category|permission*",
+       "perdeu .. etiqueta*|anexo*|responsavel|categoria"]
+  wrong_children:
+    tension: true
+    phrases:
+      ["de outro|outra", "from another|the_other|a_different", "belong* to another|the_other",
+       "wrong .. tasks|children|items", "nao eram|sao dela|dele",
+       "<n>|um|dois|duas|two|one|three .. eram|were|are|sao .. from|de|da|do|of .. other|outr*"]
+  original_changed:
+    tension: true
+    phrases:
+      ["original .. mudou|mudaram|alterad*|tambem|perdeu|changed|also|too|lost|<shows>",
+       "tambem .. original|primeir*|modelo", "also .. original|first|source|template",
+       "source .. changed|lost", "no original", "in the original|source"]
+  broken_link:
+    tension: true
+    phrases:
+      ["404", "nao encontrad*", "not found", "quebrad*", "broken", "dead link",
+       "leva para .. antig*|errad*", "goes to .. old|wrong", "points to .. old|wrong",
+       "nao abre", "does not open", "page does not exist", "pagina nao existe"]
+  order_lost:
+    tension: true
+    phrases:
+      ["alfabetic*", "alphabetical*", "ordem .. <back>|mudou|perd*|diferente|trocou|original",
+       "order .. changed|lost|reset|different|back", "fora de ordem", "out of order",
+       "embaralh*", "shuffled", "reset .. order"]
+  old_data_shown:
+    tension: true
+    phrases:
+      ["historico|comentario*|dados|history|comments|data|notes|anexos|attachments .. antig*|old|anterior*|previous|deleted",
+       "antig*|old|previous|deleted .. historico|comentario*|dados|history|comments|data|notes|attachments",
+       "ja veio com", "came with", "already had|has|shows", "ja tinha|mostra",
+       "already there|showed|contained", "<shows> .. antig*|old|previous|deleted",
+       "that i never added", "sem eu ter", "ja apareci*|vinha*|veio|vieram"]
+  child_active:
+    tension: true
+    phrases:
+      ["<still> .. ativ*|active|reservad*|reserved|aberta|abertos|aberto|open|vinculad*|linked|valid*|valendo|agendad*|scheduled|booked|assigned|pendente*|pending|listad*|listed|consigo|can|recebe*|receive*",
+       "ativ*|active|reservad*|reserved|agendad*|scheduled|booked|pendente*|pending .. <still>",
+       "continua .. valendo|recebendo|funcionando", "still .. working|works|receives|gets",
+       "<still> .. tem|has|have|mostra|shows|aparece|on|na|no", "<still> works|funciona|listed",
+       "<still> .. ocupad*|occupied|blocked|taken|locked|in_use"]
+  setting_reset:
+    tension: true
+    phrases:
+      ["<back> .. padrao|default*|original|ligad*|desligad*|on|off", "reset*", "resetou",
+       "perdeu|perderam", "lost", "padrao de fabrica", "back to default*", "factory",
+       "voltou ao padrao"]
+  same_result:
+    tension: true
+    phrases:
+      ["mesm* .. numeros|valores|resultado*|dados|grafico|total",
+       "same .. numbers|values|result*|data|chart|figures|total", "nada mudou",
+       "nothing changed", "identic*", "did not change", "nao mudou", "nao mudaram",
+       "<still> .. <shows>", "unchanged"]
+  shifted:
+    tension: true
+    phrases:
+      ["desloc*", "valores .. outra|errad*|trocad*|vizinh*",
+       "values .. other|wrong|neighbo*|next", "took .. values", "ficou com .. dados|valor*",
+       "linha errada", "wrong row", "shifted"]
+  only_one_left:
+    tension: true
+    phrases:
+      ["ficou so", "only one .. left|remains|shows|listed", "just one .. left",
+       "ficou|aparece|existe|tem so uma|um|a"]
