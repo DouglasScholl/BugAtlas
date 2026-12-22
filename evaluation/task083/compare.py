@@ -57,9 +57,31 @@ def stable(value: Any, sid: str) -> Any:
     return value
 
 
+def complete(context: dict[str, Any]) -> dict[str, Any]:
+    """The training sets name no target, and the server would refuse them all.
+
+    Equal refusals prove nothing, so they get one target and, per fact, the
+    component of the plan and an operation it authorizes.
+    """
+    if all("target" in scope for scope in context["plan"]):
+        return context
+    first = context["plan"][0]
+    operations = first["operations"]
+    filled = {
+        "target": "Records",
+        "component": first["component"],
+        "operation": "read" if "read" in operations else operations[0],
+    }
+    return {
+        **context,
+        "plan": [{"target": "Records", **scope} for scope in context["plan"]],
+        "facts": [{**filled, **fact} for fact in context["facts"]],
+    }
+
+
 def jobs(names: list[str], limits: list[str]) -> list[tuple[str, dict[str, Any], str]]:
     return [
-        (name, context, limit)
+        (name, complete(context), limit)
         for name in names
         for context in json.loads((HERE / f"{name}.json").read_text("utf-8"))[
             "contexts"
@@ -231,7 +253,7 @@ def main() -> None:
         "head": commit(head_root),
         "answers": len(base),
         "equal": sum(same.values()),
-        "errors": sum(row["error"] for row in base.values()),
+        "refused": sorted(key for key, row in base.items() if row["error"]),
         "base_sha256": digest(base),
         "head_sha256": digest(head),
         "cells": {
