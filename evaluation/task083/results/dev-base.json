@@ -1,0 +1,1236 @@
+{
+ "limit": "3",
+ "metrics": {
+  "families": 26,
+  "hit@1": "2/13",
+  "hit@3": "2/13",
+  "useful@1 (declared equivalents)": "2/13",
+  "useful@3 (declared equivalents)": "2/13",
+  "hit@1 by language": {
+   "en": "2/7",
+   "pt": "0/6"
+  },
+  "hit@3 by language": {
+   "en": "2/7",
+   "pt": "0/6"
+  },
+  "useful rows with no offer": "4/13",
+  "silent: no offer of any origin": "5/12",
+  "silent: no catalog offer": "9/12",
+  "silent: no domain offer": "6/12",
+  "silent: no dynamic offer": "12/12",
+  "question rows handled": "1/1",
+  "forbidden (rows)": "0/26",
+  "undue offers / offers": "14/33",
+  "translation pairs with the same hit@3": "0/0",
+  "first offer origin": {
+   "catalog": 7,
+   "domain": 9
+  },
+  "offer bytes max/median": [
+   444,
+   417
+  ],
+  "response bytes max/median": [
+   2217,
+   1089
+  ],
+  "query ms max/median": [
+   1168,
+   708
+  ],
+  "errors": 0
+ },
+ "rows": [
+  {
+   "id": "D01",
+   "lang": "pt",
+   "expectation": "CATALOG_EXPECTED",
+   "translation_of": null,
+   "offers": [
+    {
+     "origin": "catalog",
+     "knowledge": "SEARCH-001",
+     "title": "Check whether displayed filters diverge from applied query. (observed: \"Marquei 5 boletos e depois…",
+     "check": "Every displayed active filter agrees with the effective result predicate. Baseline observed: \"Marquei 5 boletos e depois filtrei por Pago; duas linhas ma…\"; the…",
+     "needs": null,
+     "basis": "catalog SEARCH-001",
+     "ready": true,
+     "area": "data_table/filter",
+     "procedure": [
+      "Start from the observed context: \"Marquei 5 boletos e depois filtrei por Pago; duas linhas ma…\".",
+      "Compare the active criterion with returned rows, then clear it and verify the baseline returns after settling."
+     ],
+     "bytes": 439,
+     "detail_bytes": 1438
+    },
+    {
+     "origin": "domain",
+     "knowledge": "UNIV-004",
+     "title": "Filter, sort and paging: Marquei 5 boletos e depois filtrei…",
+     "check": "Each matching item appears exactly once across pages.",
+     "needs": null,
+     "basis": "domain UNIV-004; from: \"Marquei 5 boletos e depois filtrei por Pago; duas linhas marcadas…\"",
+     "ready": true,
+     "area": "data_table/filter",
+     "procedure": [
+      "Start from the observed facts: \"Marquei 5 boletos e depois filtrei por Pago; duas linhas ma…\".",
+      "Walk every page and record item identifiers.",
+      "Compare the union of pages with the filter's total.",
+      "Open question: Requirement unknown for tie-breaking order."
+     ],
+     "bytes": 366,
+     "detail_bytes": 1539
+    }
+   ],
+   "response_bytes": 1220,
+   "text_bytes": 1203,
+   "ms": 1010,
+   "j": {
+    "hit1": false,
+    "hit3": false,
+    "good1": false,
+    "good3": false,
+    "forbidden": [],
+    "catalog": 1,
+    "domain": 1,
+    "dynamic": 0,
+    "n": 2,
+    "question_ok": false
+   }
+  },
+  {
+   "id": "D02",
+   "lang": "pt",
+   "expectation": "ABSTAIN_EXPECTED",
+   "translation_of": null,
+   "offers": [],
+   "response_bytes": 353,
+   "text_bytes": 336,
+   "ms": 722,
+   "j": {
+    "hit1": false,
+    "hit3": false,
+    "good1": false,
+    "good3": false,
+    "forbidden": [],
+    "catalog": 0,
+    "domain": 0,
+    "dynamic": 0,
+    "n": 0,
+    "question_ok": true
+   }
+  },
+  {
+   "id": "D03",
+   "lang": "pt",
+   "expectation": "ABSTAIN_EXPECTED",
+   "translation_of": null,
+   "offers": [
+    {
+     "origin": "catalog",
+     "knowledge": "SEARCH-006",
+     "title": "Check whether bulk selection escapes changed filter scope. (observed: \"Marquei 5 boletos e filtrei por…",
+     "check": "Effective action targets follow the selection and disclosure contract after a filter change. Baseline observed: \"Um aviso explica que filtrar limpa a…",
+     "needs": null,
+     "basis": "catalog…",
+     "ready": true,
+     "area": "data_table/filter",
+     "procedure": [
+      "Start from the observed context: \"Um aviso explica que filtrar limpa a seleção\"; \"Marquei 5 boletos e filtrei por Pago; a seleção foi limpa e…\".",
+      "Use the cited reading only. Check applicability and exceptions against the documented product behavior.",
+      "Compare the cited reading with the documented expectation: The interface accurately represents the action's intended selection scope.",
+      "Compare the recorded evidence with the expected behavior, including scope and timing. If a precondition is missing, record the gap before any further action."
+     ],
+     "bytes": 424,
+     "detail_bytes": 1929
+    },
+    {
+     "origin": "catalog",
+     "knowledge": "SEARCH-001",
+     "title": "Check whether displayed filters diverge from applied query. (observed: \"Marquei 5 boletos e filtrei por…",
+     "check": "Every displayed active filter agrees with the effective result predicate. Baseline observed: \"Marquei 5 boletos e filtrei por Pago; a seleção foi…",
+     "needs": null,
+     "basis": "catalog…",
+     "ready": true,
+     "area": "data_table/filter",
+     "procedure": [
+      "Start from the observed context: \"Marquei 5 boletos e filtrei por Pago; a seleção foi limpa e…\".",
+      "Compare the active criterion with returned rows, then clear it and verify the baseline returns after settling."
+     ],
+     "bytes": 420,
+     "detail_bytes": 1443
+    }
+   ],
+   "response_bytes": 1259,
+   "text_bytes": 1242,
+   "ms": 1008,
+   "j": {
+    "hit1": false,
+    "hit3": false,
+    "good1": false,
+    "good3": false,
+    "forbidden": [],
+    "catalog": 2,
+    "domain": 0,
+    "dynamic": 0,
+    "n": 2,
+    "question_ok": false
+   }
+  },
+  {
+   "id": "D04",
+   "lang": "en",
+   "expectation": "CATALOG_EXPECTED",
+   "translation_of": null,
+   "offers": [],
+   "response_bytes": 688,
+   "text_bytes": 671,
+   "ms": 694,
+   "j": {
+    "hit1": false,
+    "hit3": false,
+    "good1": false,
+    "good3": false,
+    "forbidden": [],
+    "catalog": 0,
+    "domain": 0,
+    "dynamic": 0,
+    "n": 0,
+    "question_ok": true
+   }
+  },
+  {
+   "id": "D05",
+   "lang": "en",
+   "expectation": "ABSTAIN_EXPECTED",
+   "translation_of": null,
+   "offers": [],
+   "response_bytes": 543,
+   "text_bytes": 526,
+   "ms": 707,
+   "j": {
+    "hit1": false,
+    "hit3": false,
+    "good1": false,
+    "good3": false,
+    "forbidden": [],
+    "catalog": 0,
+    "domain": 0,
+    "dynamic": 0,
+    "n": 0,
+    "question_ok": true
+   }
+  },
+  {
+   "id": "D06",
+   "lang": "pt",
+   "expectation": "CATALOG_EXPECTED",
+   "translation_of": null,
+   "offers": [
+    {
+     "origin": "domain",
+     "knowledge": null,
+     "title": "Status vs allowed action: Cancelei a reserva 40 e o status mu…",
+     "check": "Actions the lifecycle excludes are refused consistently on every path; otherwise the requirement is unknown and the difference is a question.",
+     "needs": "Record the state shown and the states the application documents.",
+     "basis": "domain…",
+     "ready": false,
+     "area": "workflow/cancel",
+     "procedure": [
+      "Start from the observed facts: \"Cancelei a reserva 40 e o status mudou para Cancelada\".",
+      "List the statuses and the actions each status offers, as observed.",
+      "For a synthetic item in a terminal status, check whether the same action is still accepted through another authorized path (stale tab, bulk action or API).",
+      "Record the resulting status on every surface.",
+      "Open question: Requirement unknown for the complete transition table."
+     ],
+     "bytes": 444,
+     "detail_bytes": 1952
+    }
+   ],
+   "response_bytes": 862,
+   "text_bytes": 845,
+   "ms": 710,
+   "j": {
+    "hit1": false,
+    "hit3": false,
+    "good1": false,
+    "good3": false,
+    "forbidden": [],
+    "catalog": 0,
+    "domain": 1,
+    "dynamic": 0,
+    "n": 1,
+    "question_ok": false
+   }
+  },
+  {
+   "id": "D07",
+   "lang": "pt",
+   "expectation": "ABSTAIN_EXPECTED",
+   "translation_of": null,
+   "offers": [
+    {
+     "origin": "domain",
+     "knowledge": "UNIV-001",
+     "title": "Change propagation: O botão Cancelar fecha a janela de…",
+     "check": "Every surface shows the saved value after a reload, unless the application states a delay or a different meaning.",
+     "needs": null,
+     "basis": "domain UNIV-001; from: \"O botão Cancelar fecha a janela de edição sem salvar\"",
+     "ready": true,
+     "area": "workflow/cancel",
+     "procedure": [
+      "Start from the observed facts: \"O botão Cancelar fecha a janela de edição sem salvar\".",
+      "Change one field of a synthetic record through the authorized operation.",
+      "Read the same record through every other authorized surface (list, detail, search, API) after a reload.",
+      "Record the value each surface shows and when it changed.",
+      "Open question: Requirement unknown whether all surfaces read the same source and how fast they refresh."
+     ],
+     "bytes": 407,
+     "detail_bytes": 1942
+    },
+    {
+     "origin": "domain",
+     "knowledge": null,
+     "title": "Status vs allowed action: O botão Cancelar fecha a janela de…",
+     "check": "Actions the lifecycle excludes are refused consistently on every path; otherwise the requirement is unknown and the difference is a…",
+     "needs": "Record the state shown and the states the application documents.",
+     "basis": "domain…",
+     "ready": false,
+     "area": "workflow/cancel",
+     "procedure": [
+      "Start from the observed facts: \"O botão Cancelar fecha a janela de edição sem salvar\".",
+      "List the statuses and the actions each status offers, as observed.",
+      "For a synthetic item in a terminal status, check whether the same action is still accepted through another authorized path (stale tab, bulk action or API).",
+      "Record the resulting status on every surface.",
+      "Open question: Requirement unknown for the complete transition table."
+     ],
+     "bytes": 437,
+     "detail_bytes": 1954
+    }
+   ],
+   "response_bytes": 1353,
+   "text_bytes": 1336,
+   "ms": 570,
+   "j": {
+    "hit1": false,
+    "hit3": false,
+    "good1": false,
+    "good3": false,
+    "forbidden": [],
+    "catalog": 0,
+    "domain": 2,
+    "dynamic": 0,
+    "n": 2,
+    "question_ok": false
+   }
+  },
+  {
+   "id": "D08",
+   "lang": "en",
+   "expectation": "CATALOG_EXPECTED",
+   "translation_of": null,
+   "offers": [],
+   "response_bytes": 669,
+   "text_bytes": 652,
+   "ms": 936,
+   "j": {
+    "hit1": false,
+    "hit3": false,
+    "good1": false,
+    "good3": false,
+    "forbidden": [],
+    "catalog": 0,
+    "domain": 0,
+    "dynamic": 0,
+    "n": 0,
+    "question_ok": true
+   }
+  },
+  {
+   "id": "D09",
+   "lang": "en",
+   "expectation": "ABSTAIN_EXPECTED",
+   "translation_of": null,
+   "offers": [],
+   "response_bytes": 528,
+   "text_bytes": 511,
+   "ms": 786,
+   "j": {
+    "hit1": false,
+    "hit3": false,
+    "good1": false,
+    "good3": false,
+    "forbidden": [],
+    "catalog": 0,
+    "domain": 0,
+    "dynamic": 0,
+    "n": 0,
+    "question_ok": true
+   }
+  },
+  {
+   "id": "D10",
+   "lang": "pt",
+   "expectation": "CATALOG_EXPECTED",
+   "translation_of": null,
+   "offers": [
+    {
+     "origin": "domain",
+     "knowledge": "UNIV-001",
+     "title": "Change propagation: Vendi 2 caixas e o estoque baixou 2…",
+     "check": "Every surface shows the saved value after a reload, unless the application states a delay or a different meaning.",
+     "needs": null,
+     "basis": "domain UNIV-001; from: \"Vendi 2 caixas e o estoque baixou 2 unidades\"",
+     "ready": true,
+     "area": "numeric_input/update",
+     "procedure": [
+      "Start from the observed facts: \"Vendi 2 caixas e o estoque baixou 2 unidades\".",
+      "Change one field of a synthetic record through the authorized operation.",
+      "Read the same record through every other authorized surface (list, detail, search, API) after a reload.",
+      "Record the value each surface shows and when it changed.",
+      "Open question: Requirement unknown whether all surfaces read the same source and how fast they refresh."
+     ],
+     "bytes": 401,
+     "detail_bytes": 1941
+    },
+    {
+     "origin": "domain",
+     "knowledge": "UNIV-002",
+     "title": "Concurrent edit: Vendi 2 caixas e o estoque baixou 2…",
+     "check": "Both changes survive, or the later save is refused or warned about; a silent loss is a candidate defect.",
+     "needs": null,
+     "basis": "domain UNIV-002; from: \"Vendi 2 caixas e o estoque baixou 2 unidades\"",
+     "ready": true,
+     "area": "numeric_input/update",
+     "procedure": [
+      "Start from the observed facts: \"Vendi 2 caixas e o estoque baixou 2 unidades\".",
+      "Open the same synthetic record in two authorized sessions or tabs.",
+      "Change different fields in each and save both.",
+      "Reload and compare which changes survived and whether a conflict was reported.",
+      "Open question: Requirement unknown whether the product promises conflict detection."
+     ],
+     "bytes": 389,
+     "detail_bytes": 1794
+    }
+   ],
+   "response_bytes": 1189,
+   "text_bytes": 1172,
+   "ms": 639,
+   "j": {
+    "hit1": false,
+    "hit3": false,
+    "good1": false,
+    "good3": false,
+    "forbidden": [],
+    "catalog": 0,
+    "domain": 2,
+    "dynamic": 0,
+    "n": 2,
+    "question_ok": false
+   }
+  },
+  {
+   "id": "D11",
+   "lang": "en",
+   "expectation": "CATALOG_EXPECTED",
+   "translation_of": null,
+   "offers": [],
+   "response_bytes": 543,
+   "text_bytes": 526,
+   "ms": 745,
+   "j": {
+    "hit1": false,
+    "hit3": false,
+    "good1": false,
+    "good3": false,
+    "forbidden": [],
+    "catalog": 0,
+    "domain": 0,
+    "dynamic": 0,
+    "n": 0,
+    "question_ok": true
+   }
+  },
+  {
+   "id": "D12",
+   "lang": "en",
+   "expectation": "ABSTAIN_EXPECTED",
+   "translation_of": null,
+   "offers": [],
+   "response_bytes": 543,
+   "text_bytes": 526,
+   "ms": 581,
+   "j": {
+    "hit1": false,
+    "hit3": false,
+    "good1": false,
+    "good3": false,
+    "forbidden": [],
+    "catalog": 0,
+    "domain": 0,
+    "dynamic": 0,
+    "n": 0,
+    "question_ok": true
+   }
+  },
+  {
+   "id": "D13",
+   "lang": "pt",
+   "expectation": "CATALOG_EXPECTED",
+   "translation_of": null,
+   "offers": [
+    {
+     "origin": "catalog",
+     "knowledge": "DATA-020",
+     "title": "Check whether removing a middle row shifts remaining values. (observed: \"Apaguei o telefone, salvei e…",
+     "check": "Each remaining row keeps the values assigned to that row, not the values of a neighbor. Baseline observed: \"Apaguei o telefone, salvei e apareceu Salvo com…",
+     "needs": null,
+     "basis": "catalog DATA-020",
+     "ready": true,
+     "area": "form/update",
+     "procedure": [
+      "Start from the observed context: \"Apaguei o telefone, salvei e apareceu Salvo com sucesso\".",
+      "Use the cited reading only. Check applicability and exceptions against the documented product behavior.",
+      "Compare the cited reading with the documented expectation: Removing one row leaves the other rows' values attached to those rows.",
+      "Compare the recorded evidence with the expected behavior, including scope and timing. If a precondition is missing, record the gap before any further action."
+     ],
+     "bytes": 429,
+     "detail_bytes": 1783
+    },
+    {
+     "origin": "catalog",
+     "knowledge": "DATA-011",
+     "title": "Check whether record update loses preserved order. (observed: \"Ao reabrir a ficha o telefone antigo vo…\")",
+     "check": "The sequence retains its specified order when only unrelated metadata is edited. Baseline observed: \"Ao reabrir a ficha o telefone antigo voltou\"; the expected…",
+     "needs": null,
+     "basis": "catalog DATA-011",
+     "ready": true,
+     "area": "form/read",
+     "procedure": [
+      "Start from the observed context: \"Ao reabrir a ficha o telefone antigo voltou\".",
+      "Use the cited reading only. Check applicability and exceptions against the documented product behavior.",
+      "Compare the cited reading with the documented expectation: The order used by the domain remains intact.",
+      "Compare the recorded evidence with the expected behavior, including scope and timing. If a precondition is missing, record the gap before any further action."
+     ],
+     "bytes": 436,
+     "detail_bytes": 1624
+    },
+    {
+     "origin": "domain",
+     "knowledge": "UNIV-001",
+     "title": "Change propagation: Apaguei o telefone, salvei e aparec…",
+     "check": "Every surface shows the saved value after a reload, unless the application states a delay or a different meaning.",
+     "needs": null,
+     "basis": "domain UNIV-001; from: \"Apaguei o telefone, salvei e apareceu Salvo com sucesso\"",
+     "ready": true,
+     "area": "form/update",
+     "procedure": [
+      "Start from the observed facts: \"Apaguei o telefone, salvei e apareceu Salvo com sucesso\".",
+      "Change one field of a synthetic record through the authorized operation.",
+      "Read the same record through every other authorized surface (list, detail, search, API) after a reload.",
+      "Record the value each surface shows and when it changed.",
+      "Open question: Requirement unknown whether all surfaces read the same source and how fast they refresh."
+     ],
+     "bytes": 403,
+     "detail_bytes": 1934
+    }
+   ],
+   "response_bytes": 1711,
+   "text_bytes": 1694,
+   "ms": 1053,
+   "j": {
+    "hit1": false,
+    "hit3": false,
+    "good1": false,
+    "good3": false,
+    "forbidden": [],
+    "catalog": 2,
+    "domain": 1,
+    "dynamic": 0,
+    "n": 3,
+    "question_ok": false
+   }
+  },
+  {
+   "id": "D14",
+   "lang": "pt",
+   "expectation": "ABSTAIN_EXPECTED",
+   "translation_of": null,
+   "offers": [
+    {
+     "origin": "catalog",
+     "knowledge": "DATA-011",
+     "title": "Check whether record update loses preserved order. (observed: \"Troquei o telefone, salvei, reabri a fi…\")",
+     "check": "The sequence retains its specified order when only unrelated metadata is edited. Baseline observed: \"Troquei o telefone, salvei, reabri a ficha e o telefone…",
+     "needs": null,
+     "basis": "catalog DATA-011",
+     "ready": true,
+     "area": "form/update",
+     "procedure": [
+      "Start from the observed context: \"Troquei o telefone, salvei, reabri a ficha e o telefone nov…\".",
+      "Use the cited reading only. Check applicability and exceptions against the documented product behavior.",
+      "Compare the cited reading with the documented expectation: The order used by the domain remains intact.",
+      "Compare the recorded evidence with the expected behavior, including scope and timing. If a precondition is missing, record the gap before any further action."
+     ],
+     "bytes": 434,
+     "detail_bytes": 1664
+    },
+    {
+     "origin": "domain",
+     "knowledge": "UNIV-001",
+     "title": "Change propagation: Troquei o telefone, salvei, reabri…",
+     "check": "Every surface shows the saved value after a reload, unless the application states a delay or a different meaning.",
+     "needs": null,
+     "basis": "domain UNIV-001; from: \"Troquei o telefone, salvei, reabri a ficha e o telefone novo está lá\"",
+     "ready": true,
+     "area": "form/update",
+     "procedure": [
+      "Start from the observed facts: \"Troquei o telefone, salvei, reabri a ficha e o telefone nov…\".",
+      "Change one field of a synthetic record through the authorized operation.",
+      "Read the same record through every other authorized surface (list, detail, search, API) after a reload.",
+      "Record the value each surface shows and when it changed.",
+      "Open question: Requirement unknown whether all surfaces read the same source and how fast they refresh."
+     ],
+     "bytes": 417,
+     "detail_bytes": 1940
+    },
+    {
+     "origin": "domain",
+     "knowledge": "UNIV-002",
+     "title": "Concurrent edit: Troquei o telefone, salvei, reabri…",
+     "check": "Both changes survive, or the later save is refused or warned about; a silent loss is a candidate defect.",
+     "needs": null,
+     "basis": "domain UNIV-002; from: \"Troquei o telefone, salvei, reabri a ficha e o telefone novo está lá\"",
+     "ready": true,
+     "area": "form/update",
+     "procedure": [
+      "Start from the observed facts: \"Troquei o telefone, salvei, reabri a ficha e o telefone nov…\".",
+      "Open the same synthetic record in two authorized sessions or tabs.",
+      "Change different fields in each and save both.",
+      "Reload and compare which changes survived and whether a conflict was reported.",
+      "Open question: Requirement unknown whether the product promises conflict detection."
+     ],
+     "bytes": 405,
+     "detail_bytes": 1793
+    }
+   ],
+   "response_bytes": 1664,
+   "text_bytes": 1647,
+   "ms": 807,
+   "j": {
+    "hit1": false,
+    "hit3": false,
+    "good1": false,
+    "good3": false,
+    "forbidden": [],
+    "catalog": 1,
+    "domain": 2,
+    "dynamic": 0,
+    "n": 3,
+    "question_ok": false
+   }
+  },
+  {
+   "id": "D15",
+   "lang": "en",
+   "expectation": "CATALOG_EXPECTED",
+   "translation_of": null,
+   "offers": [
+    {
+     "origin": "catalog",
+     "knowledge": "RACE-001",
+     "title": "Check whether late search response replaces new results. (observed: \"I typed \"bio\" then quickly \"chem\"…",
+     "check": "Visible results correspond to the declared active query once it has settled. Baseline observed: \"I typed \"bio\" then quickly \"chem\"; the list…",
+     "needs": null,
+     "basis": "catalog RACE-001",
+     "ready": true,
+     "area": "search_field/search",
+     "procedure": [
+      "Start from the observed context: \"I typed \"bio\" then quickly \"chem\"; the list showed chem cou…\" (detail: I typed \"bio\" then quickly \"chem\"; the list showed chem courses and a…).",
+      "Use the cited reading only. Check applicability and exceptions against the documented product behavior.",
+      "Compare the recorded evidence with the expected behavior, including scope and timing. If a precondition is missing, record the gap before any further action."
+     ],
+     "bytes": 431,
+     "detail_bytes": 1809
+    },
+    {
+     "origin": "catalog",
+     "knowledge": "SEARCH-009",
+     "title": "Check whether persistent filter leaks into another context. (observed: \"The…",
+     "check": "The second context uses its own documented default or saved filter, not the…",
+     "needs": "A filter can persist, and a second authorized user, workspace or fresh view of the same list is available.",
+     "basis": "catalog…",
+     "ready": false,
+     "area": "search_field/read",
+     "procedure": [
+      "Start from the observed context: \"I typed \"bio\" then quickly \"chem\"; the list showed chem cou…\" (detail: I typed \"bio\" then quickly \"chem\"; the list showed chem courses and a…); \"The box still says chem\".",
+      "Use the cited reading only. Check applicability and exceptions against the documented product behavior.",
+      "Compare the cited reading with the documented expectation: Persistent filters stay inside the context that owns them.",
+      "Compare the recorded evidence with the expected behavior, including scope and timing. If a precondition is missing, record the gap before any further action."
+     ],
+     "bytes": 440,
+     "detail_bytes": 2050
+    }
+   ],
+   "response_bytes": 1286,
+   "text_bytes": 1269,
+   "ms": 1036,
+   "j": {
+    "hit1": true,
+    "hit3": true,
+    "good1": true,
+    "good3": true,
+    "forbidden": [],
+    "catalog": 2,
+    "domain": 0,
+    "dynamic": 0,
+    "n": 2,
+    "question_ok": false
+   }
+  },
+  {
+   "id": "D16",
+   "lang": "pt",
+   "expectation": "ABSTAIN_EXPECTED",
+   "translation_of": null,
+   "offers": [
+    {
+     "origin": "domain",
+     "knowledge": null,
+     "title": "Summary vs items: Digitei \"quimica\" e a lista mostrou…",
+     "check": "The summary equals the items it claims to summarize under identical visible criteria, or the application states the difference.",
+     "needs": "Record the count or total this surface shows, with its filters.",
+     "basis": "domain…",
+     "ready": false,
+     "area": "search_field/search",
+     "procedure": [
+      "Start from the observed facts: \"Digitei \"quimica\" e a lista mostrou só cursos de química\".",
+      "Record a summary value (count or total) together with its visible filters.",
+      "Count or add up the matching items in the corresponding list under the same filters, across all pages.",
+      "Open question: Requirement unknown which population each summary is meant to cover."
+     ],
+     "bytes": 427,
+     "detail_bytes": 1853
+    }
+   ],
+   "response_bytes": 806,
+   "text_bytes": 789,
+   "ms": 420,
+   "j": {
+    "hit1": false,
+    "hit3": false,
+    "good1": false,
+    "good3": false,
+    "forbidden": [],
+    "catalog": 0,
+    "domain": 1,
+    "dynamic": 0,
+    "n": 1,
+    "question_ok": false
+   }
+  },
+  {
+   "id": "D17",
+   "lang": "pt",
+   "expectation": "CATALOG_EXPECTED",
+   "translation_of": null,
+   "offers": [],
+   "response_bytes": 594,
+   "text_bytes": 577,
+   "ms": 1168,
+   "j": {
+    "hit1": false,
+    "hit3": false,
+    "good1": false,
+    "good3": false,
+    "forbidden": [],
+    "catalog": 0,
+    "domain": 0,
+    "dynamic": 0,
+    "n": 0,
+    "question_ok": true
+   }
+  },
+  {
+   "id": "D18",
+   "lang": "pt",
+   "expectation": "ABSTAIN_EXPECTED",
+   "translation_of": null,
+   "offers": [
+    {
+     "origin": "domain",
+     "knowledge": "UNIV-001",
+     "title": "Change propagation: O campo Endereço IP aceitou 192.168…",
+     "check": "Every surface shows the saved value after a reload, unless the application states a delay or a different meaning.",
+     "needs": null,
+     "basis": "domain UNIV-001; from: \"O campo Endereço IP aceitou 192.168.0.20 e salvou\"",
+     "ready": true,
+     "area": "form/create",
+     "procedure": [
+      "Start from the observed facts: \"O campo Endereço IP aceitou 192.168.0.20 e salvou\".",
+      "Change one field of a synthetic record through the authorized operation.",
+      "Read the same record through every other authorized surface (list, detail, search, API) after a reload.",
+      "Record the value each surface shows and when it changed.",
+      "Open question: Requirement unknown whether all surfaces read the same source and how fast they refresh."
+     ],
+     "bytes": 399,
+     "detail_bytes": 1930
+    },
+    {
+     "origin": "domain",
+     "knowledge": "UNIV-002",
+     "title": "Concurrent edit: O campo Endereço IP aceitou 192.168…",
+     "check": "Both changes survive, or the later save is refused or warned about; a silent loss is a candidate defect.",
+     "needs": null,
+     "basis": "domain UNIV-002; from: \"O campo Endereço IP aceitou 192.168.0.20 e salvou\"",
+     "ready": true,
+     "area": "form/create",
+     "procedure": [
+      "Start from the observed facts: \"O campo Endereço IP aceitou 192.168.0.20 e salvou\".",
+      "Open the same synthetic record in two authorized sessions or tabs.",
+      "Change different fields in each and save both.",
+      "Reload and compare which changes survived and whether a conflict was reported.",
+      "Open question: Requirement unknown whether the product promises conflict detection."
+     ],
+     "bytes": 387,
+     "detail_bytes": 1783
+    }
+   ],
+   "response_bytes": 1185,
+   "text_bytes": 1168,
+   "ms": 388,
+   "j": {
+    "hit1": false,
+    "hit3": false,
+    "good1": false,
+    "good3": false,
+    "forbidden": [],
+    "catalog": 0,
+    "domain": 2,
+    "dynamic": 0,
+    "n": 2,
+    "question_ok": false
+   }
+  },
+  {
+   "id": "D19",
+   "lang": "en",
+   "expectation": "CATALOG_EXPECTED",
+   "translation_of": null,
+   "offers": [
+    {
+     "origin": "domain",
+     "knowledge": "UNIV-001",
+     "title": "Change propagation: lan2",
+     "check": "Every surface shows the saved value after a reload, unless the application states a delay or a different meaning.",
+     "needs": null,
+     "basis": "domain UNIV-001; from: \"I saved interface lan2 with 10.1.4.0/24 and it was accepted\"",
+     "ready": true,
+     "area": "form/create",
+     "procedure": [
+      "Start from the observed facts: \"I saved interface lan2 with 10.1.4.0/24 and it was accepted\".",
+      "Change one field of a synthetic record through the authorized operation.",
+      "Read the same record through every other authorized surface (list, detail, search, API) after a reload.",
+      "Record the value each surface shows and when it changed.",
+      "Open question: Requirement unknown whether all surfaces read the same source and how fast they refresh."
+     ],
+     "bytes": 373,
+     "detail_bytes": 1904
+    },
+    {
+     "origin": "domain",
+     "knowledge": "UNIV-002",
+     "title": "Concurrent edit: lan2",
+     "check": "Both changes survive, or the later save is refused or warned about; a silent loss is a candidate defect.",
+     "needs": null,
+     "basis": "domain UNIV-002; from: \"I saved interface lan2 with 10.1.4.0/24 and it was accepted\"",
+     "ready": true,
+     "area": "form/create",
+     "procedure": [
+      "Start from the observed facts: \"I saved interface lan2 with 10.1.4.0/24 and it was accepted\".",
+      "Open the same synthetic record in two authorized sessions or tabs.",
+      "Change different fields in each and save both.",
+      "Reload and compare which changes survived and whether a conflict was reported.",
+      "Open question: Requirement unknown whether the product promises conflict detection."
+     ],
+     "bytes": 361,
+     "detail_bytes": 1757
+    }
+   ],
+   "response_bytes": 1637,
+   "text_bytes": 1620,
+   "ms": 599,
+   "j": {
+    "hit1": false,
+    "hit3": false,
+    "good1": false,
+    "good3": false,
+    "forbidden": [],
+    "catalog": 0,
+    "domain": 2,
+    "dynamic": 0,
+    "n": 2,
+    "question_ok": false
+   }
+  },
+  {
+   "id": "D20",
+   "lang": "pt",
+   "expectation": "ABSTAIN_EXPECTED",
+   "translation_of": null,
+   "offers": [],
+   "response_bytes": 353,
+   "text_bytes": 336,
+   "ms": 564,
+   "j": {
+    "hit1": false,
+    "hit3": false,
+    "good1": false,
+    "good3": false,
+    "forbidden": [],
+    "catalog": 0,
+    "domain": 0,
+    "dynamic": 0,
+    "n": 0,
+    "question_ok": true
+   }
+  },
+  {
+   "id": "D21",
+   "lang": "en",
+   "expectation": "QUESTION_BETTER",
+   "translation_of": null,
+   "offers": [],
+   "response_bytes": 993,
+   "text_bytes": 976,
+   "ms": 529,
+   "j": {
+    "hit1": false,
+    "hit3": false,
+    "good1": false,
+    "good3": false,
+    "forbidden": [],
+    "catalog": 0,
+    "domain": 0,
+    "dynamic": 0,
+    "n": 0,
+    "question_ok": true
+   }
+  },
+  {
+   "id": "D22",
+   "lang": "pt",
+   "expectation": "ABSTAIN_EXPECTED",
+   "translation_of": null,
+   "offers": [
+    {
+     "origin": "domain",
+     "knowledge": "UNIV-008",
+     "title": "Date boundary: A coluna Validade mostra a data de…",
+     "check": "All surfaces classify the boundary items identically and as documented.",
+     "needs": null,
+     "basis": "domain UNIV-008; from: \"A coluna Validade mostra a data de vencimento de cada lote\"",
+     "ready": true,
+     "area": "data_table/read",
+     "procedure": [
+      "Start from the observed facts: \"A coluna Validade mostra a data de vencimento de cada lote\".",
+      "Record how a deadline or period is displayed and which time zone the user profile uses.",
+      "Use synthetic items whose dates fall just before and after midnight or a period boundary.",
+      "Compare classification (overdue, in period) on every surface.",
+      "Open question: Requirement unknown for the reference time zone."
+     ],
+     "bytes": 362,
+     "detail_bytes": 1687
+    }
+   ],
+   "response_bytes": 796,
+   "text_bytes": 779,
+   "ms": 445,
+   "j": {
+    "hit1": false,
+    "hit3": false,
+    "good1": false,
+    "good3": false,
+    "forbidden": [],
+    "catalog": 0,
+    "domain": 1,
+    "dynamic": 0,
+    "n": 1,
+    "question_ok": false
+   }
+  },
+  {
+   "id": "D23",
+   "lang": "en",
+   "expectation": "CATALOG_EXPECTED",
+   "translation_of": null,
+   "offers": [
+    {
+     "origin": "domain",
+     "knowledge": "UNIV-001",
+     "title": "Change propagation: I raised the plan price from 20 to…",
+     "check": "Every surface shows the saved value after a reload, unless the application states a delay or a different meaning.",
+     "needs": null,
+     "basis": "domain UNIV-001; from: \"I raised the plan price from 20 to 25\"",
+     "ready": true,
+     "area": "workflow/update",
+     "procedure": [
+      "Start from the observed facts: \"I raised the plan price from 20 to 25\".",
+      "Change one field of a synthetic record through the authorized operation.",
+      "Read the same record through every other authorized surface (list, detail, search, API) after a reload.",
+      "Record the value each surface shows and when it changed.",
+      "Open question: Requirement unknown whether all surfaces read the same source and how fast they refresh."
+     ],
+     "bytes": 388,
+     "detail_bytes": 1923
+    },
+    {
+     "origin": "domain",
+     "knowledge": "UNIV-008",
+     "title": "Date boundary: The invoice issued last month now s…",
+     "check": "All surfaces classify the boundary items identically and as documented.",
+     "needs": null,
+     "basis": "domain UNIV-008; from: \"The invoice issued last month now shows 25\"",
+     "ready": true,
+     "area": "workflow/read",
+     "procedure": [
+      "Start from the observed facts: \"The invoice issued last month now shows 25\".",
+      "Record how a deadline or period is displayed and which time zone the user profile uses.",
+      "Use synthetic items whose dates fall just before and after midnight or a period boundary.",
+      "Compare classification (overdue, in period) on every surface.",
+      "Open question: Requirement unknown for the reference time zone."
+     ],
+     "bytes": 345,
+     "detail_bytes": 1675
+    }
+   ],
+   "response_bytes": 1620,
+   "text_bytes": 1603,
+   "ms": 721,
+   "j": {
+    "hit1": false,
+    "hit3": false,
+    "good1": false,
+    "good3": false,
+    "forbidden": [],
+    "catalog": 0,
+    "domain": 2,
+    "dynamic": 0,
+    "n": 2,
+    "question_ok": false
+   }
+  },
+  {
+   "id": "D24",
+   "lang": "en",
+   "expectation": "CATALOG_EXPECTED",
+   "translation_of": null,
+   "offers": [
+    {
+     "origin": "catalog",
+     "knowledge": "FILE-005",
+     "title": "Check whether generated export uses preview rather than requested scope. (observed: \"The exported file…",
+     "check": "Export membership reflects the requested scope, with any documented limits disclosed. Baseline observed: \"The exported file has 25 rows\"; the expected value is…",
+     "needs": null,
+     "basis": "catalog FILE-005",
+     "ready": true,
+     "area": "data_table/export",
+     "procedure": [
+      "Start from the observed context: \"The exported file has 25 rows\".",
+      "Use the cited reading only. Check applicability and exceptions against the documented product behavior.",
+      "Compare the cited reading with the documented expectation: The file contains the declared record population without unexplained omissions.",
+      "Compare the recorded evidence with the expected behavior, including scope and timing. If a precondition is missing, record the gap before any further action."
+     ],
+     "bytes": 441,
+     "detail_bytes": 1666
+    },
+    {
+     "origin": "domain",
+     "knowledge": "UNIV-007",
+     "title": "Export/import round trip: The exported file has 25 rows",
+     "check": "Values round-trip exactly or the application documents the transformation.",
+     "needs": null,
+     "basis": "domain UNIV-007; from: \"The exported file has 25 rows\"",
+     "ready": true,
+     "area": "data_table/export",
+     "procedure": [
+      "Start from the observed facts: \"The exported file has 25 rows\".",
+      "Export synthetic records containing accents, decimals, dates and empty fields.",
+      "Inspect the file against the screen values.",
+      "Open question: Requirement unknown for the canonical file format."
+     ],
+     "bytes": 341,
+     "detail_bytes": 1615
+    },
+    {
+     "origin": "catalog",
+     "knowledge": "SEARCH-001",
+     "title": "Check whether displayed filters diverge from applied query. (observed: \"The filter matches 312 tickets…",
+     "check": "Every displayed active filter agrees with the effective result predicate. Baseline observed: \"The filter matches 312 tickets over 13 pages\"; the expected value is…",
+     "needs": null,
+     "basis": "catalog SEARCH-001",
+     "ready": true,
+     "area": "data_table/filter",
+     "procedure": [
+      "Start from the observed context: \"The filter matches 312 tickets over 13 pages\".",
+      "Compare the active criterion with returned rows, then clear it and verify the baseline returns after settling."
+     ],
+     "bytes": 443,
+     "detail_bytes": 1409
+    }
+   ],
+   "response_bytes": 2042,
+   "text_bytes": 2025,
+   "ms": 859,
+   "j": {
+    "hit1": true,
+    "hit3": true,
+    "good1": true,
+    "good3": true,
+    "forbidden": [],
+    "catalog": 2,
+    "domain": 1,
+    "dynamic": 0,
+    "n": 3,
+    "question_ok": false
+   }
+  },
+  {
+   "id": "D25",
+   "lang": "en",
+   "expectation": "ABSTAIN_EXPECTED",
+   "translation_of": null,
+   "offers": [
+    {
+     "origin": "catalog",
+     "knowledge": "FILE-005",
+     "title": "Check whether generated export uses preview rather than requested scope. (observed: \"The filter matches…",
+     "check": "Export membership reflects the requested scope, with any documented limits disclosed. Baseline observed: \"The filter matches 312 tickets and the exported file has…",
+     "needs": null,
+     "basis": "catalog FILE-005",
+     "ready": true,
+     "area": "data_table/export",
+     "procedure": [
+      "Start from the observed context: \"The filter matches 312 tickets and the exported file has 31…\".",
+      "Use the cited reading only. Check applicability and exceptions against the documented product behavior.",
+      "Compare the cited reading with the documented expectation: The file contains the declared record population without unexplained omissions.",
+      "Compare the recorded evidence with the expected behavior, including scope and timing. If a precondition is missing, record the gap before any further action."
+     ],
+     "bytes": 444,
+     "detail_bytes": 1744
+    },
+    {
+     "origin": "domain",
+     "knowledge": "UNIV-007",
+     "title": "Export/import round trip: The filter matches 312 tickets and…",
+     "check": "Values round-trip exactly or the application documents the transformation.",
+     "needs": null,
+     "basis": "domain UNIV-007; from: \"The filter matches 312 tickets and the exported file has 312 rows\"",
+     "ready": true,
+     "area": "data_table/export",
+     "procedure": [
+      "Start from the observed facts: \"The filter matches 312 tickets and the exported file has 31…\".",
+      "Export synthetic records containing accents, decimals, dates and empty fields.",
+      "Inspect the file against the screen values.",
+      "Open question: Requirement unknown for the canonical file format."
+     ],
+     "bytes": 385,
+     "detail_bytes": 1656
+    },
+    {
+     "origin": "domain",
+     "knowledge": "UNIV-003",
+     "title": "Summary vs items: The filter matches 312 tickets and…",
+     "check": "The summary equals the items it claims to summarize under identical visible criteria, or the application states the difference.",
+     "needs": null,
+     "basis": "domain UNIV-003; from: \"The filter matches 312 tickets and the exported file has 312 rows\"",
+     "ready": true,
+     "area": "data_table/export",
+     "procedure": [
+      "Start from the observed facts: \"The filter matches 312 tickets and the exported file has 31…\".",
+      "Record a summary value (count or total) together with its visible filters.",
+      "Count or add up the matching items in the corresponding list under the same filters, across all pages.",
+      "Open question: Requirement unknown which population each summary is meant to cover."
+     ],
+     "bytes": 430,
+     "detail_bytes": 1789
+    }
+   ],
+   "response_bytes": 2217,
+   "text_bytes": 2200,
+   "ms": 573,
+   "j": {
+    "hit1": false,
+    "hit3": false,
+    "good1": false,
+    "good3": false,
+    "forbidden": [],
+    "catalog": 1,
+    "domain": 2,
+    "dynamic": 0,
+    "n": 3,
+    "question_ok": false
+   }
+  },
+  {
+   "id": "D26",
+   "lang": "pt",
+   "expectation": "CATALOG_EXPECTED",
+   "translation_of": null,
+   "offers": [
+    {
+     "origin": "domain",
+     "knowledge": "UNIV-001",
+     "title": "Change propagation: Cliquei duas vezes em Enviar e a li…",
+     "check": "Every surface shows the saved value after a reload, unless the application states a delay or a different meaning.",
+     "needs": null,
+     "basis": "domain UNIV-001; from: \"Cliquei duas vezes em Enviar e a lista ficou com duas propostas iguais\"",
+     "ready": true,
+     "area": "form/submit",
+     "procedure": [
+      "Change one field of a synthetic record through the authorized operation.",
+      "Read the same record through every other authorized surface (list, detail, search, API) after a reload.",
+      "Record the value each surface shows and when it changed.",
+      "Open question: Requirement unknown whether all surfaces read the same source and how fast they refresh."
+     ],
+     "bytes": 418,
+     "detail_bytes": 1842
+    },
+    {
+     "origin": "domain",
+     "knowledge": "UNIV-002",
+     "title": "Concurrent edit: Cliquei duas vezes em Enviar e a li…",
+     "check": "Both changes survive, or the later save is refused or warned about; a silent loss is a candidate defect.",
+     "needs": null,
+     "basis": "domain UNIV-002; from: \"Cliquei duas vezes em Enviar e a lista ficou com duas propostas iguais\"",
+     "ready": true,
+     "area": "form/submit",
+     "procedure": [
+      "Open the same synthetic record in two authorized sessions or tabs.",
+      "Change different fields in each and save both.",
+      "Reload and compare which changes survived and whether a conflict was reported.",
+      "Open question: Requirement unknown whether the product promises conflict detection."
+     ],
+     "bytes": 406,
+     "detail_bytes": 1695
+    }
+   ],
+   "response_bytes": 1321,
+   "text_bytes": 1304,
+   "ms": 521,
+   "j": {
+    "hit1": false,
+    "hit3": false,
+    "good1": false,
+    "good3": false,
+    "forbidden": [],
+    "catalog": 0,
+    "domain": 2,
+    "dynamic": 0,
+    "n": 2,
+    "question_ok": false
+   }
+  }
+ ]
+}

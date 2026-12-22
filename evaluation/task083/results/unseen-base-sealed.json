@@ -1,0 +1,41 @@
+{
+ "families": 42,
+ "hit@1": "0/20",
+ "hit@3": "4/20",
+ "useful@1 (declared equivalents)": "1/20",
+ "useful@3 (declared equivalents)": "6/20",
+ "hit@1 by language": {
+  "en": "0/9",
+  "pt": "0/11"
+ },
+ "hit@3 by language": {
+  "en": "2/9",
+  "pt": "2/11"
+ },
+ "useful rows with no offer": "3/20",
+ "silent: no offer of any origin": "5/15",
+ "silent: no catalog offer": "12/15",
+ "silent: no domain offer": "6/15",
+ "silent: no dynamic offer": "15/15",
+ "question rows handled": "2/6",
+ "forbidden (rows)": "10/42",
+ "undue offers / offers": "27/71",
+ "translation pairs with the same hit@3": "9/9",
+ "first offer origin": {
+  "domain": 27,
+  "catalog": 6
+ },
+ "offer bytes max/median": [
+  444,
+  418
+ ],
+ "response bytes max/median": [
+  2250,
+  1429
+ ],
+ "query ms max/median": [
+  1371,
+  860
+ ],
+ "errors": 0
+}
