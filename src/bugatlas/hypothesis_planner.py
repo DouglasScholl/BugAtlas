@@ -5,12 +5,12 @@ from __future__ import annotations
 import hashlib
 import json
 import re
-from collections.abc import Callable, Iterable
+from collections.abc import Callable, Iterable, Sequence
 from typing import Any, Literal, Protocol
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from . import reading_terms
+from . import reading_terms, symptoms
 from .applicability import (
     domain_blocks,
     entry_text,
@@ -228,17 +228,18 @@ def _candidate_scope_violation(
             ),
         )
     }
+    # A note that names its component says where it was read; only a note without
+    # one ("Component: grid") carries the name in its subject. Vetoes still look at
+    # both, so an excluded name in the subject keeps blocking.
     component_values = {
-        value.casefold().strip()
+        (item.observation.component or item.observation.subject).casefold().strip()
         for item in cited
-        for value in (
-            *((item.observation.component,) if item.observation.component else ()),
-            *(
-                (item.observation.subject,)
-                if item.observation.kind == "component"
-                else ()
-            ),
-        )
+        if item.observation.component or item.observation.kind == "component"
+    }
+    component_mentions = component_values | {
+        item.observation.subject.casefold().strip()
+        for item in cited
+        if item.observation.kind == "component"
     }
     condition_values = {
         value.casefold().strip()
@@ -281,7 +282,7 @@ def _candidate_scope_violation(
     }
     for label, observed in (
         ("operation", operation_values),
-        ("component", component_values),
+        ("component", component_mentions),
         ("condition", condition_values),
     ):
         excluded = sorted(observed & exclusions[label])
@@ -697,6 +698,7 @@ def _domain_candidates(
     vetoed: frozenset[str] = frozenset(),
     allowed: frozenset[str] | None = None,
     agreement: set[str] | None = None,
+    text_of: Callable[[Observation], str] = observation_text,
 ) -> list[InvestigationCandidate]:
     """Domain rules grounded in this target's own observations (never invented).
 
@@ -712,7 +714,7 @@ def _domain_candidates(
     ordered = sorted(
         (
             g
-            for g in groundings(matches, observations, satisfied)
+            for g in groundings(matches, observations, satisfied, text_of=text_of)
             if g.status != "blocked"
         ),
         key=lambda item: (
@@ -2002,11 +2004,195 @@ def _catalog_direct_candidates(
     return candidates, diagnostics
 
 
+def _has_reason(
+    candidate: InvestigationCandidate,
+    read: Sequence[symptoms.Facts],
+    lex: symptoms.Lexicon,
+) -> bool:
+    """Whether a generic domain rule has something in the facts to start from.
+
+    Its vocabulary alone ("list", "address") says where the tester is, not that
+    anything is worth a check. It needs a surprise or an open rule in a fact it
+    cites, and that fact must not say the thing was already checked and is right.
+    """
+    if candidate.source != "domain" or candidate.requirement_ids:
+        return True
+    cited = set(candidate.observation_ids)
+    for facts_read in read:
+        mine = cited & set(facts_read.texts)
+        if not mine:
+            continue
+        calm = facts_read.calm(lex)
+        surprises = facts_read.surprises(lex)
+        if mine & calm:
+            return False
+        order = [record.id for record in facts_read.records]
+        if calm and max(map(order.index, calm)) > max(
+            map(order.index, surprises), default=-1
+        ):
+            # The last word on this subject is that it was checked and is right.
+            return False
+        if surprises & mine:
+            _trace(
+                "domain",
+                pattern=candidate.pattern_ids[0],
+                because=sorted(
+                    {
+                        hit.sign
+                        for key in mine
+                        for hit in facts_read.hits[key]
+                        if hit.sign in lex.tension and facts_read.counts(lex, key, hit)
+                    }
+                ),
+            )
+            return True
+    return False
+
+
+def _surface(record: Observation) -> bool:
+    item = record.observation
+    return bool(
+        item.provenance == "observed"
+        and item.target
+        and item.component
+        and item.operation
+    )
+
+
+def _symptom_candidates(
+    engine: HeuristicEngine,
+    query: HypothesisQuery,
+    read: Sequence[symptoms.Facts],
+    lex: symptoms.Lexicon,
+) -> list[InvestigationCandidate]:
+    """Patterns the facts describe from the screen, each as one comparison.
+
+    Independent of the taxonomy: testers name components after the screen
+    ("Loans"), and the fact, not the label, says what is worth comparing. The
+    suggestion stays on the surface of the fact it starts from and only compares;
+    it never asks for a change.
+    """
+    taxonomy = engine.retrieval.catalog.taxonomy
+    facets, _, _ = normalize(query.context, taxonomy)
+    operations = set(facets.get("operations", ()))
+    best: dict[str, tuple[symptoms.Recognition, symptoms.Facts]] = {}
+    for facts_read in read:
+        for item in symptoms.recognize(lex, facts_read):
+            known = best.get(item.pattern_id)
+            if known is None or item.score > known[0].score:
+                best[item.pattern_id] = (item, facts_read)
+    found: list[InvestigationCandidate] = []
+    for pattern_id, (item, facts_read) in best.items():
+        pattern = engine.retrieval.get_pattern(pattern_id)
+        app = pattern.applicability
+        records = {record.id: record for record in facts_read.records}
+        referenced = tuple(records[key] for key in item.records)
+        # The surface to work on: a requirement or a loose note names none, so an
+        # observed fact told with it does.
+        anchor = next(
+            (
+                record
+                for record in (*referenced, *facts_read.records)
+                if _surface(record)
+            ),
+            referenced[0],
+        )
+        if anchor not in referenced:
+            referenced = (*referenced, anchor)
+        reason = None
+        if pattern.status != "active":
+            reason = "status"
+        elif set(app.conditions) & set(query.excluded_conditions):
+            reason = "authorization"
+        elif presumption_blocks(query.context, pattern, operations):
+            reason = "presumption"
+        elif applicability_readings(
+            pattern, facts_read.records, anchor.observation.target or "", frozenset()
+        )[0] in {"denied", "excluded"}:
+            reason = "denied"
+        _trace(
+            "symptom",
+            pattern=pattern_id,
+            signs=list(item.signs),
+            score=item.score,
+            dropped=reason,
+        )
+        if reason:
+            continue
+        target = anchor.observation.target or query.target_id or ""
+        oracle = pattern.oracles[0]
+        found.append(
+            InvestigationCandidate(
+                id=_identifier("symptom", pattern_id, (anchor.id,), (target,)),
+                fact_key=make_fact_key(pattern_id, referenced),
+                source="catalog",
+                target_id=target or None,
+                state="conditional" if item.doubtful else "ready",
+                objective=f"Check whether {pattern.name.rstrip('.').lower()}.",
+                observation_ids=tuple(record.id for record in referenced[:8]),
+                pattern_ids=(pattern_id,),
+                operation_scope=(slug(anchor.observation.operation),)
+                if anchor.observation.operation
+                else (),
+                primary_component=slug(anchor.observation.component or "") or None,
+                deduplication_context=pattern_id,
+                failure_mechanism=pattern.failure_mechanism,
+                applicability_rationale=(
+                    f"{pattern_id}: the saved facts read like this pattern "
+                    f"({', '.join(name.replace('_', ' ') for name in item.signs)}). "
+                    f"Observed: {facts(referenced[:3])}."
+                ),
+                prerequisites=(
+                    *(
+                        ("Confirm on screen the part of the fact still in doubt.",)
+                        if item.doubtful
+                        else ()
+                    ),
+                    *app.applies_when,
+                    *(
+                        f"Stop if this exception applies: {text}"
+                        for text in app.does_not_apply_when
+                    ),
+                ),
+                procedure=(
+                    f"Start from the observed facts: {facts(referenced[:3])}.",
+                    item.compare,
+                    f"Open question: {oracle.uncertainty}",
+                ),
+                variations=plan_variations((), budget=1),
+                expected_relationship=pattern.expected_behavior,
+                oracle=item.compare,
+                oracle_provenance="catalog_pattern",
+                oracle_uncertainty=oracle.uncertainty,
+                effort="low",
+                expected_evidence=tuple(pattern.evidence),
+                authorization_constraints=(
+                    *pattern.safety,
+                    "Use the recorded target and operations; stop if the fixture needs extra permissions or setup.",
+                ),
+                # 74-94: a described symptom outranks a generic rule, not a
+                # contradiction between the session's own readings.
+                score=min(94.0, 70.0 + 5 * item.score + (3 if item.tense else 0)),
+                ranking_signals=(
+                    "saved facts describe this pattern from the screen",
+                    f"signs={', '.join(item.signs)}",
+                ),
+                risk=pattern.risk.default,
+            )
+        )
+    return found
+
+
 class HypothesisPlanner:
     """Reusable service over the existing catalog engine and session observation records."""
 
-    def __init__(self, catalog: HeuristicEngine | None = None) -> None:
+    def __init__(
+        self, catalog: HeuristicEngine | None = None, *, contextual: bool = False
+    ) -> None:
+        """``contextual``: suggest only what the saved facts themselves point to
+        (routine-3). The other profiles keep the broader, structural plan."""
         self.catalog = catalog
+        self.contextual = contextual
 
     def generate(
         self,
@@ -2070,6 +2256,22 @@ class HypothesisPlanner:
                 and any(len(set(item.observation_ids) & ids) >= 2 for ids in covered)
             )
         )
+        lex = None
+        read: list[symptoms.Facts] = []
+        if self.contextual and self.catalog:
+            known_symptoms = self.catalog.retrieval.catalog.symptoms
+            if known_symptoms:
+                lex = symptoms.lexicon(known_symptoms)
+                read = symptoms.groups(
+                    lex,
+                    (
+                        item
+                        for item in current
+                        if not query.target_id
+                        or item.observation.target in {None, query.target_id}
+                    ),
+                )
+                candidates.extend(_symptom_candidates(self.catalog, query, read, lex))
         candidates.extend(
             _domain_candidates(
                 domain_matches,
@@ -2084,6 +2286,7 @@ class HypothesisPlanner:
                 if query.allowed_operations is not None
                 else None,
                 agreement,
+                symptoms.fact_text if lex else observation_text,
             )
         )
         candidates.extend(
@@ -2100,6 +2303,8 @@ class HypothesisPlanner:
                 else None,
             )
         )
+        if lex:
+            candidates = [item for item in candidates if _has_reason(item, read, lex)]
         scope_omitted = []
         observation_candidates = []
         for candidate in candidates:
@@ -2111,6 +2316,7 @@ class HypothesisPlanner:
                 divergence_ids,
             )
             if omission:
+                _trace("omitted", candidate=candidate.id, reason=omission)
                 scope_omitted.append((candidate.id, omission))
             else:
                 observation_candidates.append(candidate)
@@ -2201,6 +2407,10 @@ class HypothesisPlanner:
                 direct, direct_diagnostics = _catalog_direct_candidates(
                     self.catalog, catalog_query, matches, current, strong
                 )
+                if lex:
+                    # The recognizer read the same facts more closely; word overlap
+                    # and a matching screen alone do not add a suggestion.
+                    direct = []
                 candidates.extend(direct)
                 diagnostics.update(direct_diagnostics)
             else:
@@ -2218,7 +2428,7 @@ class HypothesisPlanner:
             if any(item.status == "incompatible" for item in catalog_result.rejections):
                 diagnostics.add("incompatible_capabilities")
         if catalog_result and self.catalog:
-            for hypothesis in catalog_result.results:
+            for hypothesis in () if lex else catalog_result.results:
                 if hypothesis.applicability in {"out_of_scope", "incompatible"}:
                     diagnostics.add(
                         "authorization_exclusions"

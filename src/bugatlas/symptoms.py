@@ -846,6 +846,17 @@ class Facts:
             )
         )
 
+    def surprises(self, lex: Lexicon) -> frozenset[str]:
+        """Facts that tell something unexpected or an open rule."""
+        return frozenset(
+            record
+            for record, hits in self.hits.items()
+            if any(
+                hit.sign in lex.tension and self.counts(lex, record, hit)
+                for hit in hits
+            )
+        )
+
     def settles(self, calm: str, surprises: set[str], carriers: Sequence[str]) -> bool:
         """Whether a fact that ends well answers the ones a pattern rests on.
 

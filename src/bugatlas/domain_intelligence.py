@@ -21,7 +21,7 @@ from __future__ import annotations
 
 import re
 import unicodedata
-from collections.abc import Iterable
+from collections.abc import Callable, Iterable
 from dataclasses import dataclass
 from typing import Any, Literal
 
@@ -685,6 +685,8 @@ def groundings(
     matches: tuple[DomainMatch, ...],
     records: tuple[Any, ...],
     satisfied: frozenset[str] = frozenset(),
+    *,
+    text_of: Callable[[Any], str] = observation_text,
 ) -> tuple[Grounding, ...]:
     """Every rule of an active domain whose capability appears in saved records.
 
@@ -696,7 +698,7 @@ def groundings(
     quality = assess(records)
     records = quality.current(records)
     replaced = frozenset(older for older, _ in quality.changed)
-    texts = {record.id: fold(observation_text(record)) for record in records}
+    texts = {record.id: fold(text_of(record)) for record in records}
     intervals = {
         record.id: bounds for record in records if (bounds := count_interval(record))
     }

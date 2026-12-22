@@ -16,7 +16,11 @@ class ParseError(ValueError):
         self.field = field
 
 
-class CatalogLoader(yaml.SafeLoader):
+# The same safe subset, parsed by libyaml when PyYAML was built with it.
+_SafeLoader: type[yaml.SafeLoader] = getattr(yaml, "CSafeLoader", yaml.SafeLoader)
+
+
+class CatalogLoader(_SafeLoader):  # type: ignore[misc,valid-type]
     def construct_mapping(
         self, node: MappingNode, deep: bool = False
     ) -> dict[Hashable, object]:
