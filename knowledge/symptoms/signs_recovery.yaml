@@ -1,0 +1,152 @@
+schema_version: "1.0"
+knowledge_version: 1.0.0
+review_status: needs_human_review
+
+signs:
+  submit_error:
+    phrases:
+      ["erro|error|falha|failed|falhou .. enviar|envio|salvar|submit*|save|saving|sending",
+       "enviar|envio|salvar|submit*|save|sending .. erro|error|falhou|failed",
+       "erro de validacao", "validation error", "mostrou erro", "showed an error", "deu erro",
+       "came back with .. error", "retornou .. erro", "busy", "try again", "tente novamente",
+       "temporarily", "ocupado", "second submit"]
+  form_cleared:
+    tension: true
+    phrases:
+      ["campos .. limpos|vazi*|branco|apagad*|sumiram|zerad*",
+       "fields .. empty|blank|cleared|gone|lost|wiped", "limpou .. formulario|campos|tudo",
+       "cleared .. form|fields|everything", "form .. empty|blank|cleared",
+       "formulario .. vazio|branco|zerou", "perdi .. que|tudo", "lost everything|what_i",
+       "precisei .. digitar .. de novo", "had to .. type|fill .. again", "retype",
+       "form .. old|first|previous|wrong|original", "formulario .. antig*|primeir*|anterior*",
+       "back in it", "<back> .. que eu tinha"]
+  stale_shown:
+    tension: true
+    phrases:
+      ["atualizad* agora|ha pouco", "updated just|now", "just now", "updated <n>",
+       "atualizado ha", "ultimo valor", "last known", "antig*", "old value", "cached",
+       "em cache", "desatualizad*", "stale", "hora atual", "current time"]
+  empty_state:
+    tension: true
+    phrases:
+      ["nenhum* .. registro*|resultado*|item|dado*|encontrad*",
+       "no .. records|results|data|items|orders|entries found?", "lista vazia",
+       "empty list|table|state", "tabela vazia", "nada encontrado", "nothing found",
+       "sem resultados|registros|dados", "vazio", "vazia", "is empty", "no records",
+       "you have no", "voce nao tem|possui"]
+  known_rows:
+    phrases:
+      ["sei que|there are|existem|tinha|had|antes|before|ontem .. <n>", "havia", "deveria ter",
+       "should have", "i know", "<n> .. <rows>"]
+  batch_word:
+    phrases:
+      ["lote*", "batch*", "em massa", "bulk",
+       "<n> itens|items|emails|registros|records|files|arquivos|invoices|notas",
+       "varios arquivos", "several files"]
+  one_failed:
+    phrases:
+      ["um|uma|one|1|two|dois|duas|algun*|some .. falh*|fail*|erro|error|recusad*",
+       "falh* .. um|uma|um dos", "<n> .. falh*|failed|com_erro|errors",
+       "<n> .. error|erro|failed|falha"]
+  all_again:
+    tension: true
+    phrases:
+      ["todos .. de_novo|novamente|again|reprocess*|reenviad*",
+       "all .. again|resent|reprocessed", "reprocess* .. todos|tudo|all", "inclusive os que",
+       "including the ones", "<n> .. again|de_novo|novamente", "everyone .. twice|again",
+       "receberam .. duas_vezes|de_novo"]
+  service_back:
+    phrases:
+      ["<service> .. <back>|normalizou|recovered|came_back|is_back", "voltou ao normal",
+       "back online", "came back", "conexao .. restabelec*", "reconect*", "reconnected",
+       "depois que voltou", "after .. recovered|recovery|came_back|outage", "normaliz*"]
+  control_disabled:
+    tension: true
+    phrases:
+      ["botao*|campo*|opcao|controle .. desabilitad*|cinza|bloquead*|inativ*|desativad*",
+       "button*|control*|field*|option .. disabled|grey*|gray*|inactive|locked",
+       "<still> .. desabilitad*|disabled|cinza|grey*|gray*", "not clickable", "nao clicavel"]
+  resumed:
+    phrases:
+      ["retom*", "resum*", "continuei", "continuou de onde", "continue where", "picked up where",
+       "pausei", "pausad*", "paused", "interromp*", "interrupt*", "parou no meio",
+       "stopped halfway", "checkpoint", "click*|cliquei .. continue|continuar|resume|retomar",
+       "seguiu d*", "carried on", "continued from",
+       "derrubei|cut|dropped .. conexao|connection|network", "no meio d*"]
+  marked_complete:
+    phrases:
+      ["conclu*", "complete*", "finished", "100", "finaliz*", "terminou", "done"]
+  rolled_back:
+    phrases:
+      ["desfez", "desfeit*", "rollback", "rolled back", "revert*", "undid", "compens*"]
+  earlier_step_lost:
+    tension: true
+    phrases:
+      ["tambem .. sumiu|desfez|perd*|voltou|apagou|cancel*",
+       "also .. gone|undone|removed|lost|reverted|cancel*", "que ja estava|existia",
+       "that was already|existed", "previously .. completed|done|there", "etapa anterior",
+       "earlier step", "previous step"]
+  request_ok_failure:
+    tension: true
+    phrases:
+      ["200 .. erro|error|fail*|false", "2xx", "status 200", "resposta .. erro|falha",
+       "response .. error|failure|false", "success false", "ok .. mas .. erro"]
+  no_feedback:
+    tension: true
+    phrases:
+      ["nada acontece*|aconteceu|mudou na tela", "nothing happen*",
+       "no message|feedback|response|reaction|confirmation",
+       "nenhum* mensagem|aviso|retorno|feedback|reacao",
+       "sem mensagem|retorno|feedback|resposta|reacao", "girando", "spinning", "spinner",
+       "carregando .. minutos|sempre|parar|tempo", "loading .. forever|minutes|never|still",
+       "fica carregando", "keeps loading", "nao responde*", "does not respond", "unresponsive",
+       "travad*", "travou", "frozen", "hangs", "hung", "congel*", "without .. message|feedback",
+       "mais nada", "nothing else", "nem aviso|mensagem|retorno|protocolo", "waited|esperei <n>"]
+  action_word:
+    phrases:
+      ["cliquei|clicar|clico|cliquei|clique em|no|na", "click*", "press*", "apert*",
+       "enviei|enviar|submit*", "<saved>", "button", "botao", "buscar", "search"]
+  ended_work:
+    phrases:
+      ["<cancelled>", "conclu*", "encerr*", "finaliz*", "ended", "finished", "completed",
+       "closed", "logout", "log* out", "sai|sair do sistema|da conta", "signed out", "fechei",
+       "terminat*", "revog*", "revoked", "expirou", "expired", "desconect*"]
+  resource_left:
+    tension: true
+    phrases:
+      ["<still> .. running|rodando|ativa|ativo|aberta|aberto|locked|bloquead*|reservad*|reserved|connected|conectad*|open|usando|using|occup*|ocupad*|funciona*|work*|valid*",
+       "sessao .. <still>", "session .. <still>",
+       "link|token|arquivo_temporario|temporary_file|lock|vaga|licenca|license|seat .. <still>",
+       "nao liberou", "was not released|freed", "nao foi liberad*"]
+  no_change_apply:
+    phrases:
+      ["sem mexer|mudar|alterar|modificar .. nada?", "without changing|touching|modifying",
+       "nao mudei nada", "changed nothing", "no changes", "salvei sem", "saved without",
+       "mesma configuracao", "same settings|configuration", "desfazer", "undo",
+       "touched|changed|edited|modified nothing", "no|zero edits|changes", "nao mexi",
+       "sem tocar", "nao alterei", "did not touch|change|edit"]
+  disrupted:
+    tension: true
+    phrases:
+      ["reinici*", "restart*", "caiu|cairam", "dropped", "disconnect*", "desconect*",
+       "interromp*", "interrupted", "parou", "stopped", "derrub*", "agora .. fechad*|desligad*",
+       "now .. closed|off|paused", "mostra .. fechad*", "<shows> .. closed|stopped|offline",
+       "version .. increased|bumped", "nova versao", "alteracoes nao salvas", "unsaved changes"]
+  only_viewed:
+    phrases:
+      ["so|apenas|somente abri|abrir|olhei|visualiz*|consult*|li",
+       "only|just opened|open|opening|viewed|viewing|looked|read|reading|browsing",
+       "sem salvar|editar|alterar|mexer", "without saving|editing|changing", "abri e fechei",
+       "opened and closed", "open and close", "<opened> .. without|sem",
+       "just|so .. look|olhar|ver|espiar|conferir", "did not touch|change|edit|save",
+       "nao mexi|toquei|alterei|salvei"]
+  view_changed:
+    tension: true
+    phrases:
+      ["mudou|alterou|virou|passou|ficou .. data|responsavel|status|lid*|modificad*|atualizad*|para",
+       "alterad* por|em|agora", "modified by|date|now", "last modified|updated|edited",
+       "ultima modificacao|alteracao|atualizacao", "owner .. changed|became|is",
+       "status .. changed|became|turned|moved", "marked as read", "marcad* como lid*",
+       "historico .. nova|registr*", "history .. new|entry",
+       "last|ultima changed|change|alteracao|modified|edited|updated", "jumped from",
+       "<n> to <n>"]

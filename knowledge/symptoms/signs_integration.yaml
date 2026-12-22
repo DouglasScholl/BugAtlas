@@ -1,0 +1,41 @@
+schema_version: "1.0"
+knowledge_version: 1.0.0
+review_status: needs_human_review
+
+signs:
+  external_word:
+    phrases:
+      ["<external>", "link to", "matriz", "head office", "central", "simulator", "simulador"]
+  went_backwards:
+    tension: true
+    phrases:
+      ["<back> .. status|situacao|pendente|para|to|enviado|shipped|pending|open|aberto|em",
+       "status .. <back>", "went_back|backwards", "regred*", "regress*", "de entregue para",
+       "from delivered to", "voltou a ser",
+       "<back> .. pendente*|pending|abert*|open|to_do|em_aberto",
+       "pendente|pending .. again|de_novo", "sem ninguem mexer", "nobody touched",
+       "without anyone", "minutos|minutes depois|later .. mostrar|showing|shows"]
+  late_event:
+    phrases:
+      ["atrasad*", "delayed", "late", "fora de ordem", "out of order", "antig*",
+       "old|older .. event|message|update", "chegou depois", "arrived after|late", "stale"]
+  redelivered:
+    phrases:
+      ["reenvi*", "resen*", "redeliver*", "replay*", "de novo", "again", "twice", "duas vezes",
+       "retry*", "retri*", "repetid*"]
+  unknown_status:
+    phrases:
+      ["status|situacao|estado .. desconhecid*|novo|nova|nao_mapead*|nao_reconhec*|diferente|unknown|unrecogni*|unexpected|unmapped|new",
+       "unknown|unrecognized|unmapped|new .. status|state|label", "on hold", "em analise",
+       "not on|in the list|guide|mapping|table",
+       "nao esta|consta n* lista|guia|tabela|mapeamento", "isnt listed", "made up"]
+  treated_final:
+    tension: true
+    phrases:
+      ["como|as|foi|was|marcad*|marked|virou|became|ficou|considerad*|treated .. conclu*|fechad*|finaliz*|entregue|pago|done|closed|complete*|delivered|paid|resolved",
+       "conclu*|closed|encerrou_sozinh*|automatically"]
+  up_to_date:
+    phrases:
+      ["tudo sincronizado|atualizado", "up to date", "in sync", "all synced",
+       "sincronizad* com sucesso", "sync .. ok|success*|complete*",
+       "sincronizacao .. conclu*|sucesso|ok"]

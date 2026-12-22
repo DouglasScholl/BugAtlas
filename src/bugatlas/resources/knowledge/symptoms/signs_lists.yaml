@@ -1,0 +1,126 @@
+schema_version: "1.0"
+knowledge_version: 1.0.0
+review_status: needs_human_review
+
+signs:
+  filter_word:
+    phrases:
+      ["<filtered>", "aba <n>?", "busca", "search", "set .. to .. only", "deixei .. so",
+       "only showing", "dropdown", "chip", "apply", "aplicar"]
+  filter_switch:
+    phrases:
+      ["<filtered> .. e_depois|then|and then|after", "<edited>|troquei .. filtro|filter",
+       "filtro|filter .. para|to", "depois|then|and .. <filtered>",
+       "digitei .. depois|em_seguida", "typed .. then"]
+  high_page:
+    phrases:
+      ["pagina|page 2|3|4|5|6|7|8|dois|tres|two|three", "segunda|terceira|ultima pagina",
+       "second|third|last page", "next page", "proxima pagina", "on page <n>", "na pagina <n>"]
+  empty_page:
+    tension: true
+    phrases:
+      ["vazia|vazio", "empty", "blank", "nenhum resultado", "no results|records|items", "nada",
+       "nothing", "sem resultados"]
+  sort_word:
+    phrases:
+      ["<sorted>", "ordem crescente|decrescente", "ascending", "descending",
+       "mais recentes primeiro", "newest first"]
+  repeated_across:
+    tension: true
+    phrases:
+      ["repetid*|repete*|de_novo|tambem|novamente .. pagina",
+       "pagina .. repetid*|repete|de_novo|tambem|novamente", "same .. on page|both pages",
+       "appears on|in both", "repeat* .. page", "page .. again|repeat*|too|also",
+       "nas duas paginas", "em duas paginas", "both pages", "page 1 and page 2", "skipped",
+       "pulou", "pulad*", "nunca aparece", "never appears",
+       "apareceu|aparece|estava nas|em duas|ambas", "on both", "nao achei .. nenhuma",
+       "not on either|any"]
+  tie_word:
+    phrases:
+      ["empat*", "tie|ties|tied", "mesm* data|valor|status|preco|nota",
+       "same date|value|status|price|score|priority", "iguais",
+       "todas|todos|all .. mesm*|same|para o dia|dia|on|for", "<n> .. same|mesm*"]
+  two_filters:
+    phrases:
+      ["dois|duas|two|both filtros|filters|criterios|criteria|tags|etiquetas",
+       "filtr* .. e .. e|status", "status .. e", "combin* .. filtr*", "filter* .. and",
+       "with both", "com os dois", "category and", "categoria e",
+       "atende* .. dois|duas|ambos|todos", "match* .. both|all", "meets both",
+       "both .. chosen|selected", "e tipo|status|categoria"]
+  too_broad:
+    tension: true
+    phrases:
+      ["mais resultados|itens|linhas", "more results|rows|items", "qualquer um|uma", "either",
+       "apenas um|uma d*", "only one of", "um ou outro", "one or the other",
+       "<filtered> aumentou", "increased", "grew", "inclui .. que nao|so",
+       "includes .. that|only|not", "wider", "qualquer dos", "no meio", "vieram .. outr*",
+       "came .. other*", "<n> .. so com|only with|before", "outr* .. no meio"]
+  empty_values_first:
+    tension: true
+    phrases:
+      ["sem .. primeiro|topo|inicio|final|fim",
+       "vazi*|branco|nul* .. primeiro|topo|inicio|final|fim",
+       "blank*|empty|null*|without|no .. first|top|beginning|end|bottom|last",
+       "first|top .. blank*|empty|null*"]
+  selection_word:
+    phrases:
+      ["<chosen>", "selecao", "selection", "checkbox*", "caixa* de selecao"]
+  hidden_rows:
+    tension: true
+    phrases:
+      ["sumiram|sumiu|some|somem|desaparec*|ocult*|escondid*|fora_da_tela|nao_aparece*|nao estao visiveis",
+       "hidden|disappear*|gone|no_longer_visible|not_visible|not_shown|out_of_view|vanish*",
+       "<still> .. <n> .. selecion*|marcad*|selected|checked|ticked", "<still> .. <chosen>",
+       "<chosen> .. <still>", "nenhuma .. marcada", "only .. visible|shown|ticked", "mostra so"]
+  bulk_action:
+    phrases:
+      ["em massa", "em lote", "bulk", "acts on all", "todas as marcadas",
+       "all ticked|selected|checked", "selecionad* .. excluir|arquivar|devolver|enviar",
+       "botao .. selecionad*", "marcar como", "mark as", "mark reviewed", "<n> selecionad*",
+       "<n> selected", "confirmacao", "confirmation"]
+  selection_side_effect:
+    tension: true
+    phrases:
+      ["<opened>|click*|clicar|cliquei .. row|linha .. <chosen>", "also ticks|selects|checks",
+       "tambem marca|seleciona"]
+  selection_cleared:
+    calm: true
+    phrases:
+      ["selecao .. limpa|zerad*|desfeita|removida", "selection .. cleared|reset|removed|dropped",
+       "0 selecionad*", "0 selected", "limpa a selecao", "clears the selection",
+       "nenhum selecionado"]
+  facet_word:
+    phrases:
+      ["badge", "<n> .. ao lado|next_to|entre_parenteses|in_parentheses",
+       "ao lado d* filtro|opcao|categoria|nome", "next to .. filter|option|category",
+       "contagem .. filtro|opcao|categoria", "filter .. count|counts|shows <n>",
+       "filtro .. mostra|diz|indica <n>", "facet*", "faceta*", "opcao .. <n>",
+       "option .. says|shows <n>", "categoria .. <n>", "category .. says|shows <n>",
+       "numbers|numeros .. show|mostram|how many", "side panel", "painel lateral",
+       "quantos|how many .. match*|tem|results"]
+  delete_then_page:
+    phrases:
+      ["<deleted> .. pagina|page|proxima|next", "<deleted> .. <n>", "pagina|page .. <deleted>"]
+  skipped_row:
+    tension: true
+    phrases:
+      ["pulou|pulad*|pula", "skip*", "faltou um", "one missing", "jumped over", "nao vi o",
+       "never saw", "never showed|appeared|came", "nao apareceu em", "began with the",
+       "comecou n*", "nunca apareceu*"]
+  other_screen:
+    phrases:
+      ["outra|outro tela|modulo|lista|pagina|projeto|cliente|aba|area",
+       "another|other|different|second screen|module|list|page|project|client|tab|section",
+       "fui para", "went to", "naveguei", "navigated", "abri .. depois", "switched to",
+       "fui para|pro", "mudei para", "went into", "entrei em"]
+  filter_carried:
+    tension: true
+    phrases:
+      ["ja .. filtrad*|com|aplicad*", "already .. filtered|applied|set",
+       "filtro .. <still>|continu*|manteve|veio|aplicado",
+       "filter .. <still>|carried|applied|active|persist*", "<still> .. filtr*|filter*",
+       "nunca|never|not .. opened|aberto|aberta|visited|entrado", "both|todas|all",
+       "came .. filtered"]
+  removed_item:
+    phrases:
+      ["<deleted> <n>?"]

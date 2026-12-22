@@ -1,0 +1,57 @@
+# How testers describe what the catalog's patterns look like from the screen.
+#
+# The catalog names mechanisms in English; a saved fact names a symptom, often in
+# Portuguese. These files are the bridge. It never decides that a defect exists and
+# never widens scope: it only says which pattern is worth comparing with a fact.
+#
+# Phrase grammar (accent-free, lower case, one clause at a time):
+#   word*      prefix          a|b     alternatives
+#   ..         up to 6 words   <n>     any number         <term>  a term below
+#   a_b        two words as one alternative
+# Articles and small link words between two items may be left out.
+#
+# signs     a concept. It counts once per fact whatever the language or phrasing.
+#           "tension: true" marks a concept that is by itself a surprise or an
+#           open rule. "calm: true" marks a fact that was checked and is right.
+# recipes   per pattern. "when" lists alternative combinations; every sign of one
+#           combination must be affirmed. "unless" withdraws the suggestion.
+#           "compare" is the read-only comparison shown with the suggestion.
+schema_version: "1.0"
+knowledge_version: 1.0.0
+review_status: needs_human_review
+
+terms:
+  still: "ainda|continua|continuam|continuou|continuaram|segue|seguem|seguiu|permanece*|still|remain*|keeps|kept|stays|stayed|stuck|ainda esta|ainda estava|ainda tem|still has|still says"
+  shows: "mostra|mostram|mostrou|mostraram|exibe|exibem|exibiu|exibia|aparece|aparecem|apareceu|apareceram|veio|vieram|traz|trouxe|lista|show*|display*|appear*|says|said|reads|lists|listed|diz|indica|indicou|constava|consta|apareciam|estava la|displays"
+  back: "voltou|voltaram|volta|voltam|retornou|retornaram|reapareceu|reapareceram|reverteu|reverted|returned|returns|reappear*|restored|resurfac*|regress*|came back|went back|brought back|de volta|regressou"
+  saved: "salvei|salvou|salvar|salva|salvo|salvos|salvas|salvamos|gravei|gravou|gravar|gravado|gravada|confirmei|saved|save|saving|saves|stored|persisted"
+  edited: "mudei|mudou|mudar|alterei|alterou|alterar|alterad*|troquei|trocou|trocar|editei|editou|editar|atualizei|atualizou|corrigi|ajustei|modifiquei|changed|change|changing|changes|edited|editing|updated|corrected|modified|switched|set|picked|rewrote|fixed|mexi|marquei como|marked as|passei"
+  created: "criei|criou|criar|criado|criada|cadastrei|cadastrou|cadastrar|cadastrad*|adicionei|adicionou|inseri|inclui|incluiu|registrei|lancei|created|create|added|adding|registered|entered"
+  deleted: "exclui|excluiu|excluir|excluid*|apaguei|apagou|apagar|apagad*|removi|removeu|remover|removid*|deletei|deletou|deleted|delete|deleting|removed|remove|removing|deletes|removes"
+  cancelled: "cancelei|cancelou|cancelar|cancelad*|cancelamento|cancelled|canceled|cancelling|canceling|cancellation|cancel"
+  opened: "abri|abriu|abrir|abre|abro|visitei|acessei|entrei|open|opened|opening|opens|viewed|visited|visualizei"
+  reopened: "reabri|reabriu|reabrir|reaberta|reaberto|recarreguei|recarregar|recarregou|recarrego|atualizar|f5|reload*|reopen*|refresh*|abriu de novo|went back into|voltei na|voltei a|entrei de novo|came back to|opened again"
+  filtered: "filtrei|filtrar|filtrou|filtrado|filtrada|filtrando|filtro|filtros|filter|filtered|filtering|filters|dropdown"
+  chosen: "marquei|marcou|marcar|marcad*|selecionei|selecionou|selecionar|selecionad*|selecao|guardad*|ticked|ticks|checked|selected|selecting|selection|checkbox*|picked"
+  sorted: "ordenei|ordenar|ordenad*|ordenacao|ordeno|classifiquei|reordenei|sort|sorted|sorting|sorts|reorder*"
+  exported: "exportei|exportar|exportou|exportad*|exportacao|baixei|csv|planilha|xlsx|export*|download*|spreadsheet|csv exportad*"
+  imported: "importei|importar|importou|importad*|importacao|carreguei|subi|import*|upload*"
+  money: "total|totais|subtotal|valor|valores|saldo|soma|montante|amount|amounts|balance|sum|value"
+  counter: "contador*|contagem|total|badge|tile|cartao|selo|resumo|indicador|quantidade|counter|count|counts|summary|header|headline|widget|kpi"
+  rows: "linha|linhas|registro*|item|itens|resultado*|lista|listagem|row|rows|record|records|items|results|entries|list|table|tabela|grade|grid|queue|fila"
+  document: "fatura*|nota|notas|pedido*|contrato*|boleto*|recibo*|orcamento*|proposta*|invoice*|receipt*|order|orders|contract*|bill|bills|quote*|statement*|charge*|cobranca*|matricula*|boletos|contrato|booking|reserva*|agreement*"
+  price: "preco*|tarifa*|taxa|taxas|aliquota*|mensalidade*|tabela|custo|diaria|price*|rate|rates|fee|fees|tariff*|cost|diaria*"
+  discount: "desconto*|cupom|cupons|promocao|promocional|abatimento|discount*|coupon*|promo|voucher*"
+  person: "usuario*|colega|pessoa|atendente*|operador*|editor*|user|users|colleague|teammate|person|someone|agent|agents|another"
+  approve: "aprovar|aprovei|aprovou|aprovad*|aprovacao|aprovacoes|approve*|approval*|approving|autorizar|autorizad*|sign*off"
+  reject: "rejeitar|rejeitei|rejeitad*|rejeicao|recusar|recusei|recusou|recusad*|recusa|reprovar|reprovei|reprovad*|reject*|declin*|refus*|denied"
+  recurring: "recorrente*|recorrencia|semanal|semanais|semanalmente|mensal|mensalmente|quinzenal|diariamente|recurring|recurrence|repeats|repeat|repeating|repete|repetir|weekly|biweekly|serie|series"
+  occurrence: "ocorrencia*|occurrence*|instance*|sessao|sessoes|session|sessions|encontro*|aula|aulas|class|visita|visit|meeting|evento|event"
+  field: "campo*|telefone|email|mail|endereco|observacao|observacoes|nota|notas|descricao|cargo|field*|phone|address|note|notes|description|title|titulo|comment*|comentario*|apelido|nickname|data|date"
+  empty: "vazio|vazia|vazios|vazias|em branco|branco|zerad*|sumiu|sumiram|limpo|limpa|limpos|empty|blank|cleared|gone|vanished|disappear*|desaparec*|wiped|null|nulo|nothing|nada"
+  service: "servico|servidor|sistema|conexao|rede|integracao|api|service|server|connection|network|backend|internet|wifi"
+  permission: "permissao|permissoes|perfil|papel|acesso|role|roles|permission*|profile|access"
+  dialog: "modal|janela|dialogo|popup|caixa de dialogo|dialog*|modal*|overlay|drawer|gaveta|window"
+  job: "tarefa agendada|rotina|processamento|robo|agendador|job|jobs|worker|batch|cron|scheduled run|execucao|run"
+  external: "integracao|integrad*|webhook*|sincroniz*|sync*|integration*|erp|crm|gateway|outro sistema|other system|external system|sistema externo|parceiro|partner|third party|loja virtual|marketplace"
+  month: "january|february|march|april|may|june|july|august|september|october|november|december|janeiro|fevereiro|marco|abril|maio|junho|julho|agosto|setembro|outubro|novembro|dezembro"

@@ -304,3 +304,33 @@ class Domain(KnowledgeModel):
     relation_patterns: list[RelationPattern] = Field(
         default_factory=list, max_length=10
     )
+
+
+class Sign(KnowledgeModel):
+    """A concept testers name in many ways, in English or Portuguese."""
+
+    phrases: Annotated[list[Text], Field(min_length=1, max_length=60)]
+    tension: bool = False  # by itself a surprise or an open rule
+    calm: bool = False  # the fact was checked and is right
+
+
+class Recipe(KnowledgeModel):
+    """When saved facts make one pattern worth a comparison."""
+
+    when: Annotated[
+        list[Annotated[list[Slug], Field(min_length=2, max_length=5)]],
+        Field(min_length=1, max_length=8),
+    ]
+    unless: list[Slug] = Field(default_factory=list, max_length=6)
+    compare: Annotated[str, StringConstraints(min_length=20, max_length=165)]
+
+
+class Symptoms(KnowledgeModel):
+    """How the catalog's patterns look from the screen (``knowledge/symptoms``)."""
+
+    schema_version: SchemaVersion
+    knowledge_version: KnowledgeVersion
+    review_status: Literal["needs_human_review", "human_reviewed"]
+    terms: dict[Slug, Text] = Field(default_factory=dict)
+    signs: dict[Slug, Sign] = Field(default_factory=dict)
+    recipes: dict[PatternID, Recipe] = Field(default_factory=dict)

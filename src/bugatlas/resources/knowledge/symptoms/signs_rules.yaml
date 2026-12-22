@@ -1,0 +1,147 @@
+schema_version: "1.0"
+knowledge_version: 1.0.0
+review_status: needs_human_review
+
+signs:
+  price_changed:
+    phrases:
+      ["<edited>|aumentei|aumentou|subiu|subi|reajust*|baixei|raised|raise|increased|lowered|went_up .. <price>|<discount>|valor",
+       "<price>|<discount>|valor_da_hora .. mudou|changed|subiu|raised|aumentou|foi_alterad*|passou|went|expired|expirou|venceu|reajustad*",
+       "new price|rate|fee", "novo preco", "nova tarifa|taxa|tabela|aliquota", "shop raised",
+       "<price> .. from <n> to <n>", "<price> .. de <n> para <n>", "<edited> .. <n> para|to <n>",
+       "price|preco|rate|taxa .. <n> to|para <n>"]
+  past_document:
+    phrases:
+      ["<document> .. antig*|passad*|anterior*|emitid*|fechad*|paga|pago|pagos|ja|old|issued|paid|closed|last|previous|january|march",
+       "antig*|old|past|previous|existing|issued|last .. <document>", "mes|semana|ano passad*",
+       "last month|week|year|quarter", "ja emitid*|fechad*|pag*|finaliz*",
+       "already issued|paid|closed|finalized|billed", "historico|historical|history",
+       "emitid* em|ontem|antes", "issued before|in|yesterday", "meses anteriores",
+       "encerrad* em|no|ontem|mes",
+       "<document> .. encerrad*|finished|ended|from|de march|april|may|june|outubro|setembro|janeiro|last"]
+  now_shows_new:
+    tension: true
+    phrases:
+      ["agora|now|passou_a|passaram_a .. <shows>|<n>|mostrar|valer|exibir",
+       "tambem mudou|mudaram|foi|foram|passou", "also changed|became|moved|shows",
+       "<shows> .. novo|nova|new .. <price>|valor|nome|name|value"]
+  reversal:
+    phrases:
+      ["estorn*", "reembols*", "refund*", "devolucao do valor|dinheiro",
+       "devolve* .. dias|valor|saldo|dinheiro|pontos|credito", "credited", "creditad*",
+       "credit of", "credit note", "nota de credito", "returns the days|points|credit",
+       "chargeback", "gives .. back", "money back", "reversal", "credito de"]
+  original_terms:
+    phrases:
+      ["preco|valor|price|amount|taxa|rate pago|paid|original|cobrad*|charged",
+       "as .. charged|paid", "na epoca", "no momento da compra", "at purchase|checkout|booking",
+       "at the time", "original price|rate|amount|terms|discount", "com desconto|cupom",
+       "paid with", "pago com", "foi pag*", "comprei|contratei|bought|purchased .. <n>"]
+  weighted:
+    phrases:
+      ["ponderad*", "weighted", "peso <n>", "weight of|<n>", "pesos", "weights", "vale peso",
+       "importance", "importancia", "peso|weight .. each|cada", "<n> per goal|item|cada"]
+  value_missing:
+    phrases:
+      ["ainda nao tem|foi|ha", "sem nota|peso|valor|lancamento|preenchimento",
+       "nao .. lancad*|preenchid*|informad*|avaliad*", "has no weight|grade|score|value",
+       "no weight|grade|score|value", "without a? weight|grade|score|value",
+       "not .. graded|filled|entered|scored", "missing weight|grade|score|value", "em branco",
+       "left blank", "with .. blank|empty", "blank|empty .. weight|importance|score|grade|value",
+       "importance|weight|score|peso|nota blank|empty|vazio"]
+  average_word:
+    phrases:
+      ["media", "average", "mean", "gpa", "nota final", "final grade|score", "indice", "score",
+       "overall", "geral", "nota geral", "resultado"]
+  which_wins:
+    tension: true
+    phrases:
+      ["qual|quem|what|which .. prevalece|vale|ganha|vence|manda|prioridade|precedencia|wins|win|applies|apply|prevails|precedence|priority|used|aplicada|aplica|usada|takes",
+       "sem .. ordem|prioridade|precedencia", "no .. precedence|priority|order between",
+       "ordem de prioridade", "qual regra", "which rule|discount|list|one"]
+  both_match:
+    phrases:
+      ["nas|em|as|nos|os duas|dois|ambas|ambos", "both",
+       "duas|dois|two .. regra*|rule*|desconto*|discount*|promoc*|politic*|polic*|lista*|list*|condic*",
+       "atende*|se_encaixa|cabe .. duas|dois|ambas", "ao mesmo tempo", "at the same time",
+       "overlap*", "sobrepo*", "sobrepoem", "also matches|fits|qualifies",
+       "tambem .. enquadra|encaixa|atende"]
+  rule_word:
+    phrases:
+      ["regra*", "rule*", "politica*", "polic*", "<discount>", "lista de bloqueio|permissao",
+       "bloquead*", "permitid*", "blocklist", "allowlist", "block* list", "allow* list",
+       "denylist", "prioridade", "priority", "tarifa*"]
+  opposing:
+    tension: true
+    phrases:
+      ["bloque* .. permi*|libera*", "permi* .. bloque*", "block* .. allow*",
+       "allow* .. block*|deny"]
+  no_overlap:
+    calm: true
+    phrases:
+      ["nao se sobrepoem|sobrepoe|cruzam", "do not overlap", "never overlap",
+       "exactly|only one rule", "exatamente uma regra", "apenas uma regra", "uma unica regra",
+       "mutually exclusive", "mutuamente exclusiv*"]
+  eligibility:
+    phrases:
+      ["elegiv*", "eligib*", "qualif*", "tem direito", "entitled", "direito a",
+       "exige*|requer* .. e", "requires|required .. and", "precisa* .. e", "must have .. and",
+       "so libera|liberad* para quem", "only for customers|members|users|people", "beneficio",
+       "benefit", "pede*|exige*|require*|needs|need .. e|and", "regulamento",
+       "so .. quem|for those"]
+  condition_ignored:
+    tension: true
+    phrases:
+      ["mesmo sem", "even without|though|if", "sem cumprir|atender|ter",
+       "without meeting|having", "ignor*", "embora nao", "apenas uma das", "only one of the",
+       "com apenas", "was accepted|approved|granted|offered with|although",
+       "vencid*|expired|missing|overdue|atrasad*|sem .. confirmad*|confirmed|accepted|aceit*|aprovad*|approved",
+       "sem aviso nenhum"]
+  inherited_word:
+    phrases:
+      ["herd*", "inherit*", "valor da organizacao", "organization default|level|value",
+       "padrao da_organizacao|empresa", "global setting",
+       "politica global|da_empresa|da_organizacao", "company wide", "nivel d* organizacao"]
+  scope_rule:
+    phrases:
+      ["vale*|aplica* .. apenas|so|somente", "apply|applies .. only",
+       "apenas|so|somente .. selecionad*|filial|projeto*|usuario|quem",
+       "only .. selected|chosen|that|this", "should not affect|touch|change",
+       "nao deve* afetar|mudar|alterar", "somente para", "only to|for",
+       "rest .. stay|remain|untouched", "resto .. fica*|continua*", "selected only",
+       "<n> .. would go", "so os marcados|selecionados"]
+  others_changed:
+    tension: true
+    phrases:
+      ["outr* .. tambem", "outr* .. mud*|alter*|sumi*|perd*",
+       "tambem .. outr*|demais|todas|todos",
+       "other* .. also|changed|affected|lost|too|disappeared", "also .. other*|others|all",
+       "afetou .. outr*|todos|todas", "affected .. other*|all|every", "em todas as|todos os",
+       "every .. changed|got", "gone too|as_well",
+       "never|not|nao ticked|selected|chose|picked|marquei|selecionei|escolhi",
+       "were .. too|also", "que eu nem"]
+  group_word:
+    phrases:
+      ["agrup*", "group* by", "grouped", "grouping", "por mes e", "by month and", "pivot",
+       "tabela dinamica", "both together", "using both", "os dois juntos", "by .. it works",
+       "por .. funciona", "plus", "combin*"]
+  report_fails:
+    tension: true
+    phrases:
+      ["falh*", "fail*", "erro", "error", "vazio", "empty", "blank", "em branco",
+       "nao gera|gerou|carrega", "does not load|generate", "falta*", "missing", "omit*", "some",
+       "sumiu", "disappear*", "unable to", "nao foi possivel", "could not .. load|generate"]
+  open_question:
+    tension: true
+    phrases:
+      ["nao sei se|qual|quando|como|o que", "not sure|clear|certain", "unsure", "nao esta claro",
+       "unclear", "nao ficou claro", "wonder if|whether",
+       "do not know if|whether|which|what|how", "duvida se",
+       "nao encontrei .. ajuda|texto|documentac*", "found no help|documentation",
+       "nao diz|informa|explica|menciona", "does not say|tell|explain|mention|state",
+       "nothing says|explains|tells", "nada explica|informa|diz",
+       "sem dizer|informar|explicar|identificar", "without saying|telling|explaining|naming",
+       "undocumented"]
+  report_word:
+    phrases:
+      ["relatorio", "report", "grafico", "chart", "painel", "dashboard", "resumo", "summary"]

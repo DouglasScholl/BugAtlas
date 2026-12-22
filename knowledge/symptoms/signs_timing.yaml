@@ -1,0 +1,261 @@
+schema_version: "1.0"
+knowledge_version: 1.0.0
+review_status: needs_human_review
+
+signs:
+  double_click:
+    phrases:
+      ["click*|clicar|clicando|cliquei|clico|press*|apert*|toquei|tapped|hit .. twice|duas_vezes|2_vezes|two_times|repeatedly|varias_vezes|rapidly",
+       "clique duplo|duplo clique em|no|na enviar|salvar|pagar|confirmar|criar|botao",
+       "double click* .. submit|save|send|pay|confirm|button|enviar|salvar", "twice quickly",
+       "duas vezes seguidas|rapido", "two quick clicks", "dois cliques", "enter twice",
+       "again before|while", "submitted twice", "enviei duas vezes"]
+  submit_word:
+    phrases:
+      ["enviar", "envio", "enviei", "submit*", "send", "pay", "pagar", "salvar", "save",
+       "confirm*", "finalizar", "comprar", "place order", "checkout", "criar", "create",
+       "reservar", "book", "inscrever", "sign up", "register", "button", "botao"]
+  duplicated_result:
+    tension: true
+    phrases:
+      ["duas|dois|2|two|duplicad*|duplicate*|double|second|segund* .. iguais|igual|identic*|record*|registro*|pedido*|order*|reserva*|booking*|charge*|cobranc*|propost*|entr*|email*|ticket*|chamado*|invoice*|fatura*|payment*|pagamento*|notifica*|messages|mensage*|copies|copias|tasks|tarefas",
+       "<shows> .. twice", "aparece* duas vezes", "em duplicidade", "duplicat*", "duplicou",
+       "repetid*", "same .. twice", "charged twice", "cobrad* duas vezes",
+       "dois|duas|two|2 <document>", "twice the same", "same .. two times", "mesmo valor"]
+  two_editors:
+    phrases:
+      ["outro|outra|another|second|segundo|segunda|other .. <person>|aba|abas|tab|navegador|browser|window|janela|device|dispositivo|sessao|session",
+       "duas|two|2 abas|tabs|pessoas|people|users|usuarios|browsers|navegadores|windows",
+       "dois usuarios|navegadores|editores", "colega .. abert*|editou|mudou", "my colleague",
+       "while .. another|someone", "ao mesmo tempo", "at the same time", "simultane*"]
+  edit_lost:
+    tension: true
+    phrases:
+      ["perd*|lost|lose|overwr*|overwritten|sobrescrev*|sobrescrit*|sumiu|gone|apagou|wiped|replaced|desapareceu",
+       "mudanca|alteracao|change|edit|edits .. sumiu|perd*|lost|gone|desapareceu",
+       "last .. wins", "<back> .. antig*|old|anterior*"]
+  search_word:
+    phrases:
+      ["busca|buscar|busquei|buscou|pesquis*|search*|digitei|typed|type|typing|query",
+       "<filtered>"]
+  old_results:
+    tension: true
+    phrases:
+      ["<back> .. result*|a mostrar|cursos|list*|para|to", "switched back", "flipped back",
+       "jumped back", "trocou .. sozinh*", "resultados .. antig*|anterior*",
+       "old|previous|first .. results|query|search",
+       "results .. old|previous|first_query|search", "voltaram os", "segundo depois",
+       "a second|moment later",
+       "list|lista|results|resultados|rows .. turned|changed|virou|mudou|trocou|viraram",
+       "seconds|segundos later|depois", "first and then"]
+  label_vs_rows:
+    tension: true
+    phrases:
+      ["rotulo|label|chip|campo|box|caixa|filtro|filter|titulo|heading .. mostra|says|shows|diz|marca|reads",
+       "mas a? lista|tabela|grade|resultado* .. <still>|tem|mostra|inclui",
+       "but the? list|table|grid|results .. <still>|has|shows|include*|contain*"]
+  leftover_rows:
+    tension: true
+    phrases:
+      ["lista|tabela|grade|list|table|grid|results|resultados|rows|linhas .. <still>",
+       "<still> .. <rows>|itens|imoveis|other", "tambem .. <shows>|vem|veio",
+       "linhas .. outro|outra|fora do", "rows .. another|other|outside", "que nao .. filtro",
+       "that do not match", "not .. match the filter"]
+  refresh_word:
+    phrases:
+      ["atualiz* .. automatic*|sozinh*|a_cada|pagina|tela|lista", "auto refresh*", "refresh*",
+       "refreshes itself|every", "reloads itself", "recarrega sozinh*", "polling",
+       "every <n> seconds", "a cada <n> segundos", "segundos depois", "seconds later",
+       "live update*", "click*|cliquei .. atualizar|refresh",
+       "ainda|still|while .. carregando|loading", "update button"]
+  flicker:
+    tension: true
+    phrases:
+      ["por|for .. instante|moment*|segundo*|second", "briefly", "piscou", "flicker*",
+       "depois voltou|sumiu", "then .. back|disappeared|reverted|returned",
+       "<back> .. antig*|old|previous|anterior*|para|to", "<back> sozinh*", "by itself",
+       "on its own", "sozinh*", "segundos|seconds depois|later"]
+  job_word:
+    phrases:
+      ["<job>", "agendad*", "scheduled", "every <n> minutes", "a cada <n> minutos", "noturn*",
+       "nightly", "de <n> em <n> minutos", "geracao automatica"]
+  job_overlap:
+    tension: true
+    phrases:
+      ["ainda rodando|executando|processando", "still running|processing",
+       "antes d* terminar|acabar", "before .. finished|ended|completes",
+       "rodou|ran|executou .. duas_vezes|twice", "two runs", "duas execucoes",
+       "disparei .. de novo", "started .. again", "sobrepo*", "overlap*", "em andamento quando",
+       "<still> .. andamento|running|processing", "still .. when", "quando .. comecou|iniciou",
+       "when .. started|began|kicked off"]
+  two_deciders:
+    phrases:
+      ["dois|duas|two|ambos|both .. aprovador*|gestor*|approver*|manager*|reviewer*|revisor*",
+       "another|outro approver|manager|aprovador|gestor", "um aprov* .. outro recus*|rejeit*",
+       "one .. approv* .. other .. reject*"]
+  approve_and_reject:
+    tension: true
+    phrases:
+      ["<approve> .. <reject>", "<reject> .. <approve>"]
+  autosave_word:
+    phrases:
+      ["salvamento automatico", "autosave*", "auto save*", "salva sozinh*|automatic*",
+       "saves automatically|itself", "draft saved", "rascunho salvo", "salvo automaticamente",
+       "automatically saved"]
+  draft_word:
+    phrases:
+      ["rascunho*", "draft*", "texto nao enviado", "unsent text", "unsaved text|note|comment",
+       "digitei .. sem salvar|enviar", "typed .. without saving",
+       "proposta|proposal|application|pedido .. comecad*|started|iniciad*", "texto nao salvo",
+       "not saved", "observacoes nas duas"]
+  draft_back:
+    phrases:
+      ["recuperad*|recovered|restaurad*|restored|reaparece*|reappear*|<back>",
+       "continue editing", "retomar", "resume", "recuperar .. texto|rascunho",
+       "recover .. text|draft", "continue|continuar .. application|proposta"]
+  older_version:
+    tension: true
+    phrases:
+      ["versao|texto|version|text .. antig*|anterior*|old*|earlier",
+       "older .. version|text|draft", "faltando .. ultim*|frase|paragraf*",
+       "missing the last|latest", "sem a ultima", "without the last",
+       "<back> .. so|only .. primeir*|first",
+       "only|so .. first|primeir* .. paragraph|paragrafo|part|parte", "sem a conclusao"]
+  timeout_word:
+    phrases:
+      ["timeout", "timed out", "time out", "tempo esgotado|limite", "demorou demais",
+       "took too long", "falhou", "failed", "failure", "deu erro", "erro ao", "error on|while",
+       "nao foi possivel", "could not", "nada foi lancado", "could not complete"]
+  later_ok:
+    tension: true
+    phrases:
+      ["depois|later|mais_tarde|minutes|minutos .. concluid*|aprovad*|completed|succeeded|sucesso|success*|paid|pago|criad*|created|aparece*|appear*|sent|enviad*",
+       "mas .. foi criad*|processad*|cobrad*|enviad*|concluid*",
+       "but .. went_through|was_created|was_charged|completed|exists|is_there", "mesmo assim",
+       "anyway", "was actually", "na verdade", "estava la", "was there|listed|posted",
+       "efetivad*",
+       "minutos|minutes|hora|hour depois|later .. la|there|efetivad*|posted|completed"]
+  retry_word:
+    phrases:
+      ["tentei|tentar .. de_novo|novamente|outra vez", "tentar novamente", "retry*", "retried",
+       "try* again", "resend*", "resent", "reenvi*", "de novo", "second attempt",
+       "segunda tentativa", "repeti"]
+  connection_lost:
+    phrases:
+      ["<service> .. caiu|fora|lost|down|dropped|lento|slow|instavel|unavailable|indisponivel|offline",
+       "offline", "sem internet|conexao|rede", "lost connection", "connection .. dropped|lost",
+       "caiu a conexao", "fora do ar", "outage", "indisponivel", "timeout", "timed out",
+       "tempo esgotado", "spinner", "never answered", "nao respondeu", "network error",
+       "erro de rede"]
+  day_filter:
+    phrases:
+      ["filtro|filtr*|filter* .. hoje|today|dia|day|ontem|yesterday|data|date",
+       "hoje|today .. <shows>|lista|includes|inclui|list", "relatorio do dia", "daily report",
+       "agenda d* hoje", "today's", "<filtered> .. by <month>", "<filtered> .. <month> <n>",
+       "filtr* .. por|pelo dia|data|<n>"]
+  zone_word:
+    phrases:
+      ["fuso*", "timezone*", "time zone*", "utc*", "gmt*", "horario local", "local time",
+       "brasilia", "another city|country", "outro pais|estado", "viaj*", "travel*"]
+  late_hour:
+    phrases:
+      ["23h*", "23:*", "22:*", "22h*", "21:*", "21h*", "11 pm", "10 pm", "11pm", "10pm",
+       "11:30 pm", "meia noite", "midnight", "00:*", "0h*", "tarde da noite", "late at night",
+       "late evening", "madrugada", "a noite", "evening", "8:* pm", "9:* pm", "10:* pm",
+       "11:* pm", "after 9 pm", "9 pm"]
+  wrong_day:
+    tension: true
+    phrases:
+      ["dia|data|day|date .. anterior|errad*|seguinte|previous|wrong|before|after|next|earlier|later",
+       "day off", "um dia antes|depois", "a|one day early|earlier|late|later|before|off",
+       "ontem", "yesterday", "tomorrow", "amanha"]
+  date_range:
+    phrases:
+      ["periodo de|entre", "de <n> a|ate <n>", "entre <n> e <n>",
+       "from <n> to|through|until <n>", "between <n> and <n>", "date range",
+       "intervalo de datas", "data final", "end date", "start date", "data inicial",
+       "de <n> de? * a|ate <n>", "from .. <n> to .. <n>", "ate o dia", "through .. <n>",
+       "up to .. <n>"]
+  last_day:
+    phrases:
+      ["ultimo dia", "last day", "dia final|<n>", "data final", "end date", "final day",
+       "dia <n> .. fora|nao|falt*", "<n>st|<n>th", "no dia <n>", "on .. <n>", "do dia <n>"]
+  crosses_midnight:
+    tension: true
+    phrases:
+      ["noturn*", "overnight", "night shift", "vira* a noite|dia", "atravessa* a meia noite",
+       "across midnight", "past midnight",
+       "ends|termina* .. amanha|tomorrow|next_day|dia seguinte",
+       "so|only .. dia|day .. comeca|starts"]
+  missing_rows:
+    tension: true
+    phrases:
+      ["nao lista*|aparece*|entra*|entrou|entraram|inclui*|vem|vieram|trouxe",
+       "faltam|faltou|falta|faltando", "ficou|ficaram de fora", "fora do", "missing", "left out",
+       "does not list|include|show", "do not appear|show", "did not include|show|list",
+       "excluded", "not listed|included|shown", "omit*", "sumiram",
+       "was|were not in .. list|results", "nao estava* n* lista|resultado*"]
+  dst_word:
+    phrases:
+      ["horario de verao", "daylight saving*", "dst", "clocks change*|went|go",
+       "mudanca de horario", "relogios", "adiant* o relogio", "atras* o relogio", "summer time"]
+  repeated_hour:
+    phrases:
+      ["hora repetida|dobrada", "repeated hour", "1:30", "01:30", "1h30", "duas vezes", "twice",
+       "ambigu*"]
+  recurring_word:
+    phrases:
+      ["<recurring>", "toda segunda|terca|quarta|quinta|sexta|semana", "todo dia|mes",
+       "toda* as", "every monday|tuesday|wednesday|thursday|friday|week|month|day",
+       "repeats|repete .. every|toda*"]
+  one_occurrence:
+    phrases:
+      ["<edited>|movi|movid*|moved|remarqu*|remarcad*|reschedul*|adiei .. <occurrence>|terceira|segunda|third|second|one",
+       "only .. third|second|one|this .. <occurrence>?",
+       "so|apenas|somente .. <occurrence>|terceira|segunda|quarta|quinta|uma", "this occurrence",
+       "esta ocorrencia", "uma ocorrencia", "one occurrence|instance|session",
+       "<occurrence> .. foi|was movid*|moved|remarcad*|rescheduled", "just the .. one"]
+  all_occurrences:
+    phrases:
+      ["toda* as|a <occurrence>|serie", "all occurrences|sessions|instances|events",
+       "serie inteira|toda", "whole|entire|full series", "edit* .. serie|series",
+       "the other weeks", "outras semanas|ocorrencias|aulas|sessoes", "rest of the series"]
+  invite_reply:
+    phrases:
+      ["aceit*", "accept*", "confirm* presenca", "rsvp", "convite*", "invit*",
+       "recusar o convite", "decline", "inscrev*", "enroll*", "attend*"]
+  all_day_word:
+    phrases:
+      ["dia inteiro|todo", "all day", "full day", "whole day", "feriado*", "holiday*",
+       "aniversario*", "birthday*"]
+  locale_switch:
+    phrases:
+      ["<edited>|coloquei|mudando .. idioma|ingles|portugues|espanhol|language|locale|english|spanish|turkish|german",
+       "idioma .. para", "language .. to", "troca de idioma", "switching .. language"]
+  lookup_word:
+    phrases:
+      ["busca*|busquei|pesquis*|search*|lookup|encontr*|find|found|look*", "codigo*|code*"]
+  decimal_input:
+    phrases:
+      ["digitei|informei|preenchi|coloquei|typed|entered|put|escrevi|enter .. <n>", "virgula",
+       "comma", "ponto decimal", "decimal*", "separador"]
+  policy_date:
+    phrases:
+      ["a partir de", "valid* a? partir", "vigen*", "effective", "from .. onwards|on", "cutoff",
+       "data de corte", "em vigor", "new policy|rate|rule|tariff",
+       "nova regra|politica|tarifa|aliquota", "by|pela|pelo day|date|dia|data", "on the day of",
+       "no dia d*", "went|passou|subiu|mudou .. from|de <n> to|para <n> on|em|from"]
+  processed_later:
+    phrases:
+      ["processad* .. depois|dia|apos", "processed .. later|after|on|next", "lancad* .. depois",
+       "posted .. later|after", "feito|feita|ocorr*|made|happened|dated .. antes|before",
+       "before .. cutoff|change|new", "antes da mudanca|nova|vigencia", "no dia seguinte",
+       "next day",
+       "only|so .. uploaded|processed|entered|registered|imported|arrived|lancad*|processad*|entrou|chegou|registrad*",
+       "uploaded|synced|processed on|em", "late upload"]
+  historic_zone:
+    phrases:
+      ["regra .. fuso .. mudou", "zone rule*", "historic* .. offset|zone", "offset .. changed",
+       "abolished", "extint* .. horario de verao", "aboliu",
+       "old|antigos events|eventos .. hora|hour|time", "still had .. summer_time|time",
+       "no longer has|have", "ainda tinha .. verao", "nao tem mais .. verao", "extint*"]
