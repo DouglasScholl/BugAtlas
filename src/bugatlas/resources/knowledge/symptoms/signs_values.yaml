@@ -71,7 +71,9 @@ signs:
        "<still> <shows>? .. <n>|igual .. depois|after|tambem|too",
        "manteve|mantiveram|kept .. <n>|data|date|value|valor|price|preco",
        "date|data .. unchanged", "was in the list",
-       "<still> .. like|as|como .. says|said|diz|dica|ajuda|help|manual|antes"]
+       "<still> .. like|as|como .. says|said|diz|dica|ajuda|help|manual|antes",
+       "novo|nova|new .. estava la|ali", "new .. was there|shown",
+       "mostrou|mostra o|a novo|nova"]
   matches_right:
     calm: true
     phrases:
@@ -164,11 +166,14 @@ signs:
        "somam", "sum to"]
   tier:
     phrases:
-      ["faixa*", "tier*", "bracket*", "escalonad*", "progressiv*", "a partir de <n>",
+      ["tier*", "bracket*", "escalonad*", "progressiv*", "a partir de <n>",
        "from <n> units|items", "acima de <n> unidades|itens|pecas|kg",
        "over|above <n> units|items|pieces", "<n> ou mais", "<n> or more", "volume discount",
-       "desconto por quantidade|volume", "first <n> units|kwh|items", "primeir* <n>",
-       "first <n> .. cost|each|custam", "only .. above"]
+       "desconto por quantidade|volume", "first <n> units|kwh|items",
+       "first <n> .. cost|each|custam", "only .. above",
+       "faixa* .. preco*|desconto*|quantidade|consumo|unidade*|kwh|valor*",
+       "preco*|desconto*|valor*|consumo .. faixa*", "faixa de <n>",
+       "primeir* <n> .. unidade*|itens|kwh|pecas|custa*"]
   money_word:
     phrases:
       ["<price>", "<discount>", "<money>", "reais", "dolares", "unit*", "cobr*", "charge*",

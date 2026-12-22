@@ -2037,9 +2037,11 @@ def _has_reason(
     """Whether a domain rule has something in the facts to start from.
 
     Its vocabulary alone ("list", "address") says where the tester is, not that
-    anything is worth a check. A rule that names its signs needs exactly those;
-    any other needs a surprise in a fact it cites. Neither survives a later fact
-    that says the thing was checked and is right.
+    anything is worth a check. A rule that names its signs needs exactly those. A
+    rule whose own evidence is compound (several word groups, or a stated
+    condition that was read) already describes its mechanism. Any other needs a
+    surprise in a fact it cites. None survives a later fact that says the thing
+    was checked and is right.
     """
     if candidate.source != "domain" or candidate.requirement_ids:
         return True
@@ -2054,6 +2056,17 @@ def _has_reason(
             because = set(rule.signs) if set(rule.signs) <= affirmed else set()
             if affirmed & set(rule.unless_signs):
                 because = set()
+        elif rule is not None and (
+            len(rule.signal_groups) > 1
+            # Any application has dates and totals: a universal rule's single
+            # condition is still no reason to check them.
+            or (
+                rule.requires
+                and candidate.state == "ready"
+                and not rule.id.startswith("UNIV-")
+            )
+        ):
+            because = {"own_evidence"}
         else:
             because = facts_read.surprising(lex, mine) - symptoms.ABSENCES
         if because:
@@ -2154,8 +2167,7 @@ def _symptom_candidates(
         standing, open_part = applicability_readings(
             pattern, facts_read.records, anchor.observation.target or "", frozenset()
         )
-        # Something surprising is worth comparing as it stands. A mere description
-        # with a precondition nobody has seen yet asks for that first.
+        # A precondition nobody has seen yet is asked for first.
         doubts = [
             *(
                 ["Confirm on screen the part of the fact still in doubt."]
@@ -2164,10 +2176,20 @@ def _symptom_candidates(
             ),
             *(
                 [f"Confirm on screen: {open_part}"]
-                if standing == "unknown" and open_part and not item.tense
+                if standing == "unknown" and open_part
                 else []
             ),
         ]
+        if not doubts and not any(
+            record.observation.provenance == "stated_requirement"
+            for record in facts_read.records
+        ):
+            # The catalog says so where only an explicit rule makes it a defect.
+            doubts = [
+                f"Confirm on screen or in the documentation: {sentence}"
+                for sentence in app.applies_when
+                if "explicitly" in sentence
+            ][:1]
         reason = None
         if pattern.status != "active":
             reason = "status"
