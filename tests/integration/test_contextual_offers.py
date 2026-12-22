@@ -200,3 +200,74 @@ def test_a_catalog_without_symptoms_still_answers(tmp_path):
     shutil.rmtree(root / "symptoms")
     answer = ask(tmp_path / "data", [CANCELLED], root=root)
     assert answer["saved"]["observations"] == 1
+
+
+def test_finished_work_is_not_repeated_but_another_screen_is_new(tmp_path):
+    async def run() -> list[list[str]]:
+        config = ServerConfig(
+            root=ROOT / "knowledge",
+            index=tmp_path / "k.db",
+            session_store=tmp_path / "s.db",
+            offer_store=tmp_path / "o.db",
+            telemetry_store=tmp_path / "t.db",
+            tool_profile="routine-3",
+        )
+        async with create_connected_server_and_client_session(
+            create_server(config)
+        ) as client:
+            start = await client.call_tool(
+                "start_exploration",
+                {
+                    "objective": "Explorar cadastros",
+                    "environment": "Lab",
+                    "plan": [
+                        {
+                            "target": target,
+                            "component": "form",
+                            "operations": ["read", "update", "create"],
+                        }
+                        for target in ("Cadastros", "Contratos")
+                    ],
+                },
+            )
+            sid = start.structuredContent["session_id"]
+            shown: list[list[str]] = []
+
+            async def look(item: dict[str, Any]) -> list[dict[str, Any]]:
+                answer = await client.call_tool(
+                    "explore_next",
+                    {"session_id": sid, "limit": 3, "observations": [item]},
+                )
+                assert not answer.isError, answer.content
+                shown.append(origins(answer.structuredContent))
+                return answer.structuredContent["candidates"]
+
+            first = await look({**CANCELLED, "entity": "Ana"})
+            done = await client.call_tool(
+                "record_outcomes",
+                {
+                    "session_id": sid,
+                    "outcomes": [
+                        {
+                            "candidate": first[0]["id"],
+                            "outcome": "passed",
+                            "summary": "Uma nova leitura mostra o nome antigo",
+                            "variations": ["releitura"],
+                        }
+                    ],
+                },
+            )
+            assert not done.isError, done.content
+            same = "Cancelei a alteração e o nome novo continuou gravado"
+            await look(fact(same, entity="Ana"))
+            other = "Cancelei a edição do contrato, mas o valor novo ficou salvo"
+            await look({**fact(other, entity="CT-1"), "target": "Contratos"})
+            twice = "Cliquei duas vezes em Enviar e apareceram dois cadastros iguais"
+            await look(fact(twice, "create", entity="Bia"))
+            return shown
+
+    first, same, other, twice = asyncio.run(run())
+    assert first == ["catalog STATE-004"]
+    assert same == []
+    assert other == ["catalog STATE-004"]
+    assert "catalog RACE-002" in twice

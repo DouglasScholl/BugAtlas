@@ -33,8 +33,6 @@ _OPEN_SIGNS = frozenset({"open_question", "which_wins"})
 ABSENCES = frozenset(
     {"absent_after", "no_action", "empty_page", "hidden_rows", "no_next", "no_warning"}
 )
-# A good ending that is the wrong one after this: what was cancelled "was saved".
-_WRONG_END = {"persists_right": {"cancel_edit", "cancel_kept"}}
 GAP = 6  # words a ".." may skip
 COMPUTED = COMPUTED_SIGNS
 # Computed signs that say the values are right.
@@ -883,10 +881,12 @@ class Facts:
         )
 
     def _wrong_end(self, record: str, hit: Hit) -> bool:
-        wrong = _WRONG_END.get(hit.sign)
-        return wrong is not None and wrong <= {
-            other.sign for other in self.hits[record] if not other.denied
-        }
+        """A value that "stayed" is no good end if it is the one that should have
+        gone: the new one after a cancel, the old one after anything else."""
+        if hit.sign != "persists_right":
+            return False
+        told = {other.sign for other in self.hits[record] if not other.denied}
+        return ("cancel_kept" if "cancel_edit" in told else "value_back") in told
 
     def surprising(self, lex: Lexicon, records: Iterable[str]) -> set[str]:
         """The surprises and open rules these facts tell."""

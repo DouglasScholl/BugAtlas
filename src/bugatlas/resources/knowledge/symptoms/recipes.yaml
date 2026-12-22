@@ -548,11 +548,13 @@ recipes:
       - [request_ok_failure, submit_word]
       - [announced_ok, change_undone]
       - [announced_ok, not_updated]
+      - [announced_ok, value_back]
     unless: [persists_right]
     compare: "Compare the success message with a fresh read of the same record. Did the change really happen?"
   RECOV-010:
     when:
       - [action_word, no_feedback]
+      - [no_feedback, server_error]
     compare: "Compare what the screen tells the user with the final state of the operation on a fresh read."
   RECOV-011:
     when:

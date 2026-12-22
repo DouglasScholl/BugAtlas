@@ -148,7 +148,9 @@ signs:
       ["erro 500", "500 error", "error 500", "http 500", "status 500", "erro interno",
        "internal server error", "server error", "internal error", "stack trace",
        "erro inesperado", "unexpected error", "something went wrong", "algo deu errado",
-       "pagina de erro", "error page", "502", "503"]
+       "pagina de erro", "error page", "502", "503",
+       "respondeu|respond*|retornou|returned|voltou|status|answered 500",
+       "respondeu|respond*|retornou|returned|voltou|status|answered .. 500"]
   reselected:
     phrases:
       ["desmarquei .. marquei .. de_novo|novamente", "unticked .. ticked|again",

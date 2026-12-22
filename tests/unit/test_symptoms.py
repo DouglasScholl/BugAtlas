@@ -212,3 +212,39 @@ def test_a_domain_rule_with_an_unknown_sign_is_refused(tmp_path):
     with pytest.raises(CatalogValidationError) as refused:
         load_catalog(root)
     assert "unknown_sign" in {issue.code for issue in refused.value.issues}
+
+
+@pytest.mark.parametrize(
+    ("texts", "expected"),
+    [
+        # Said saved, but a fresh read says otherwise.
+        (
+            (
+                "A tela mostrou 'Salvo' e a requisição respondeu 200",
+                "Reabri o pedido e o valor antigo continua lá",
+            ),
+            "DATA-001",
+        ),
+        # Failed without telling the user.
+        (
+            ("Cliquei em Salvar e nada apareceu na tela; a requisição respondeu 500",),
+            "RECOV-010",
+        ),
+        # Accepted and still pending is not a failure; nor is an empty success.
+        (("A exportação respondeu 202 e a tela mostra 'em processamento'",), None),
+        (("Excluí o rascunho e a requisição respondeu 204",), None),
+        # An expected refusal and unrelated noise.
+        (("Salvar sem o e-mail respondeu 422 e o campo mostrou 'obrigatório'",), None),
+        (("O console mostra um aviso de fonte não carregada",), None),
+    ],
+    ids=["false-success", "silent-failure", "202", "204", "422", "noise"],
+)
+def test_screen_response_and_fresh_read_are_told_apart(texts, expected):
+    found = patterns(*texts)
+    assert expected in found if expected else found == []
+
+
+def test_what_stayed_decides_whether_the_end_is_good():
+    assert patterns("Cancelei a edição e o valor antigo continua lá") == []
+    assert patterns("A edição foi salva e o valor novo continua lá") == []
+    assert patterns("Cancelei a edição e o valor novo continua lá") == ["STATE-004"]
