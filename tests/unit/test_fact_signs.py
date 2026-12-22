@@ -1,4 +1,4 @@
-"""Reading a tester's facts as symptoms, in Portuguese and English (TASK-083)."""
+"""Reading what a tester's facts say happened, in Portuguese and English (TASK-083)."""
 
 from __future__ import annotations
 
