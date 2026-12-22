@@ -2199,6 +2199,17 @@ def _symptom_candidates(
             reason = "presumption"
         elif standing in {"denied", "excluded"}:
             reason = "denied"
+        else:
+            # Only what is known to be missing here silences it; an unknown
+            # capability is what the comparison itself would show.
+            surface = anchor.observation.target or query.target_id or ""
+            gate, _, _ = assess_capabilities(
+                tuple(app.required_capabilities),
+                query.context.capability_evidence,
+                surface,
+            )
+            if gate in {"out_of_scope", "incompatible"}:
+                reason = gate
         _trace(
             "symptom",
             pattern=pattern_id,

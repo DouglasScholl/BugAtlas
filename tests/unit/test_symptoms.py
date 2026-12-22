@@ -4,12 +4,16 @@ from __future__ import annotations
 
 import shutil
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Any
 
 import pytest
 import yaml
 
 from bugatlas import symptoms
+from bugatlas.context import CapabilityEvidence, Query
+from bugatlas.hypothesis_models import HypothesisQuery
+from bugatlas.hypothesis_planner import _symptom_candidates
 from bugatlas.knowledge import load_catalog
 from bugatlas.knowledge.catalog import CatalogValidationError
 from bugatlas.retrieval_index import fingerprint, inspect_index, make_index
@@ -248,3 +252,40 @@ def test_what_stayed_decides_whether_the_end_is_good():
     assert patterns("Cancelei a edição e o valor antigo continua lá") == []
     assert patterns("A edição foi salva e o valor novo continua lá") == []
     assert patterns("Cancelei a edição e o valor novo continua lá") == ["STATE-004"]
+
+
+@pytest.mark.parametrize(
+    ("status", "target", "offered"),
+    [
+        ("absent", "Records", False),
+        ("out_of_scope", "Records", False),
+        ("observed", "Records", True),
+        ("absent", "Another screen", True),
+        (None, "", True),
+    ],
+)
+def test_a_capability_the_target_lacks_silences_the_symptom(status, target, offered):
+    retrieval = SimpleNamespace(
+        catalog=CATALOG,
+        get_pattern={pattern.id: pattern for pattern in CATALOG.patterns}.__getitem__,
+    )
+    evidence = (
+        (
+            CapabilityEvidence(
+                capability="non_persistent_draft", status=status, target=target
+            ),
+        )
+        if status
+        else ()
+    )
+    found = _symptom_candidates(
+        SimpleNamespace(retrieval=retrieval),
+        HypothesisQuery(
+            objective="Explore the record editor",
+            context=Query(capability_evidence=evidence),
+            target_id="Records",
+        ),
+        read("Cancelei a edição, mas ao reabrir o cadastro o nome novo ficou salvo"),
+        LEX,
+    )
+    assert ("STATE-004" in {item.pattern_ids[0] for item in found}) is offered

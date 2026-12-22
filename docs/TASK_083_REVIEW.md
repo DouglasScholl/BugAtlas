@@ -123,7 +123,9 @@ stays near one second; the first one also compiles the lexicon (≈1.1 s).
 - Agent controls (no server, broken server, "browser only", unrelated task,
   read-only target) were **not run**: the budget of 8 short runs was spent, 6 of
   them contaminated. Only the Skill and server contracts are tested.
-- The record change came after the runs, so no agent has tried it.
+- The record change came after the runs, so no agent has tried it. After the sealed
+  measurement a review fix also made symptom suggestions respect capabilities known
+  to be absent or out of scope; it can only remove offers.
 - Observability is what the tester writes down. BugAtlas reads no traffic: a 202, a
   204, an expected 422 and noise stay silent, while a false success and a silent
   failure are suggested, all from stated facts.
