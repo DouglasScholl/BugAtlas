@@ -41,7 +41,8 @@ def analyze(run: Path) -> dict[str, Any]:
             available = event.get("tools", [])
         elif kind == "result":
             final = event
-        content = (event.get("message") or {}).get("content")
+        message = event.get("message")
+        content = message.get("content") if isinstance(message, dict) else None
         if not isinstance(content, list):
             continue
         for item in content:
@@ -53,8 +54,9 @@ def analyze(run: Path) -> dict[str, Any]:
                 value = item.get("input") or {}
                 if name == "Skill":
                     skills.append(str(value.get("skill") or value.get("command")))
-                if name == "Read":
-                    skills.append(str(value.get("file_path", "")).split("skills/")[-1])
+                path = str(value.get("file_path", ""))
+                if name == "Read" and "/skills/" in path:
+                    skills.append(path.split("/skills/")[-1])
                 if source == "bugatlas":
                     tool = name.split("__")[2]
                     calls["bugatlas." + tool] += 1

@@ -7,9 +7,13 @@ description: Find meaningful functional defects during an authorized exploration
 
 Start with the operator's objective, permitted targets, data, actions, environment, exclusions and budget. Preserve every veto. If a rule cannot be enforced, omit the affected work or clarify. Use only authorized interaction tools. Stop the affected action if the host or tool refuses. Seeing a control grants no permission.
 
+## Get a second view, if one is connected
+
+Look at your tools now. If a connected server saves test facts and offers suggestions, it belongs to this exploration even when the request does not name it, unless the operator limited the tools. Load its companion guide if listed and open its session with the permitted targets. When your first telling observation appears (a rule, a relation, a surprise), save it there and ask for one suggestion, then decide freely. No such server, or it fails: explore without it and do not retry.
+
 ## Your judgment leads
 
-You are the investigator. Build a working model of what you observe: entities, states, rules and where the same data reappears. Form your own hypotheses, weigh rival explanations for a surprise and predict the result before acting. Suggestions, rankings and checklists from any source are optional input: use one that fits this application, adapt or combine it with your idea, defer or ignore it. A test needs no prior suggestion, and an unused suggestion is not unfinished work. Follow an unexpected state change while it stays informative and reprioritize when evidence changes. Keep notes concise and observable: hypothesis, expected result, key observation, why a priority changed, evidence and outcome. Autonomy covers what to test, never what is permitted. When a planning tool is connected, its descriptions and errors say how to save facts and record results, even if no companion guide was loaded: ask for one suggestion at a time, cite the step you executed first, and fix a refused record from its error instead of rewording it.
+You are the investigator. Build a working model of what you observe: entities, states, rules and where the same data reappears. Form your own hypotheses, weigh rival explanations for a surprise and predict the result before acting. Suggestions, rankings and checklists from any source are optional input: use one that fits this application, adapt or combine it with your idea, defer or ignore it. A test needs no prior suggestion, and an unused suggestion is not unfinished work. Follow an unexpected state change while it stays informative and reprioritize when evidence changes. Keep notes concise and observable: hypothesis, expected result, key observation, why a priority changed, evidence and outcome. Autonomy covers what to test, never what is permitted.
 
 ## Learn just enough
 
