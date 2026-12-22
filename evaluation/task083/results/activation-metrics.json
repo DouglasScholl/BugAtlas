@@ -1,457 +1,465 @@
 [
- {
-  "run": "s1-A0",
-  "exit": 0,
-  "seconds": 58,
-  "budget": 25,
-  "request": "neutral",
-  "state_restored": false,
-  "atlas_tools_available": 6,
-  "tool_search": false,
-  "skills": [
-   "qa-exploration"
-  ],
-  "browser_calls": 24,
-  "browser_denied": {
-   "browser_run_code_unsafe": 1
+  {
+    "run": "s1-A0",
+    "exit": 0,
+    "seconds": 58,
+    "budget": 25,
+    "request": "neutral",
+    "state_restored": false,
+    "atlas_tools_available": 6,
+    "tool_search": false,
+    "skills": [
+      "qa-exploration"
+    ],
+    "browser_calls": 24,
+    "browser_denied": {
+      "browser_run_code_unsafe": 1
+    },
+    "browser_network_or_console": 0,
+    "atlas": {},
+    "queries_with_facts": 0,
+    "queries_asking_an_offer": 0,
+    "facts_saved": 0,
+    "offers_shown": 0,
+    "first_contextual_query": null,
+    "tool_errors": 2,
+    "result_bytes_by_source": {
+      "Skill": 33,
+      "playwright": 17165,
+      "Read": 170
+    },
+    "turns": 28,
+    "cost_usd": 0.466,
+    "tokens": {
+      "input_tokens": 30,
+      "cache_creation_input_tokens": 36310,
+      "cache_read_input_tokens": 357900,
+      "output_tokens": 5193
+    },
+    "order": [
+      "browser"
+    ],
+    "server_instructions": "main"
   },
-  "browser_network_or_console": 0,
-  "atlas": {},
-  "queries_with_facts": 0,
-  "queries_asking_an_offer": 0,
-  "facts_saved": 0,
-  "offers_shown": 0,
-  "first_contextual_query": null,
-  "tool_errors": 2,
-  "result_bytes_by_source": {
-   "Skill": 33,
-   "playwright": 17165,
-   "Read": 170
+  {
+    "run": "s1-A1",
+    "exit": 0,
+    "seconds": 97,
+    "budget": 25,
+    "request": "named",
+    "state_restored": false,
+    "atlas_tools_available": 6,
+    "tool_search": false,
+    "skills": [
+      "bugatlas-routine",
+      "qa-exploration",
+      "bugatlas-routine/references/own-tests.md"
+    ],
+    "browser_calls": 24,
+    "browser_denied": {},
+    "browser_network_or_console": 0,
+    "atlas": {
+      "get_catalog_info": 1,
+      "start_exploration": 1,
+      "explore_next": 3,
+      "record_outcomes": 3,
+      "finish_exploration": 1
+    },
+    "queries_with_facts": 2,
+    "queries_asking_an_offer": 1,
+    "facts_saved": 7,
+    "offers_shown": 1,
+    "first_contextual_query": {
+      "browser_calls_before": 17,
+      "tool_calls_before": 23
+    },
+    "tool_errors": 4,
+    "result_bytes_by_source": {
+      "Skill": 68,
+      "bugatlas": 8140,
+      "playwright": 18926,
+      "Read": 364
+    },
+    "turns": 40,
+    "cost_usd": 0.596,
+    "tokens": {
+      "input_tokens": 38,
+      "cache_creation_input_tokens": 32179,
+      "cache_read_input_tokens": 598864,
+      "output_tokens": 10920
+    },
+    "order": [
+      "get_catalog_info",
+      "browser",
+      "start_exploration",
+      "browser",
+      "explore_next(limit=1)",
+      "browser",
+      "explore_next(limit=0)",
+      "record_outcomes",
+      "record_outcomes",
+      "explore_next",
+      "record_outcomes",
+      "finish_exploration"
+    ],
+    "server_instructions": "main"
   },
-  "turns": 28,
-  "cost_usd": 0.466,
-  "tokens": {
-   "input_tokens": 30,
-   "cache_creation_input_tokens": 36310,
-   "cache_read_input_tokens": 357900,
-   "output_tokens": 5193
+  {
+    "run": "s1-A2",
+    "exit": 0,
+    "seconds": 68,
+    "budget": 25,
+    "request": "neutral",
+    "state_restored": true,
+    "atlas_tools_available": 6,
+    "tool_search": false,
+    "skills": [
+      "qa-exploration",
+      "bugatlas-routine"
+    ],
+    "browser_calls": 24,
+    "browser_denied": {
+      "browser_run_code_unsafe": 1
+    },
+    "browser_network_or_console": 0,
+    "atlas": {
+      "get_catalog_info": 1,
+      "start_exploration": 1,
+      "explore_next": 1,
+      "record_outcomes": 2,
+      "finish_exploration": 1
+    },
+    "queries_with_facts": 1,
+    "queries_asking_an_offer": 1,
+    "facts_saved": 1,
+    "offers_shown": 1,
+    "first_contextual_query": {
+      "browser_calls_before": 17,
+      "tool_calls_before": 22
+    },
+    "tool_errors": 3,
+    "result_bytes_by_source": {
+      "Skill": 68,
+      "playwright": 20560,
+      "bugatlas": 5512,
+      "Read": 170
+    },
+    "turns": 36,
+    "cost_usd": 0.44,
+    "tokens": {
+      "input_tokens": 30,
+      "cache_creation_input_tokens": 27612,
+      "cache_read_input_tokens": 378619,
+      "output_tokens": 7143
+    },
+    "order": [
+      "browser",
+      "get_catalog_info",
+      "browser",
+      "start_exploration",
+      "browser",
+      "explore_next(limit=1)",
+      "browser",
+      "record_outcomes",
+      "record_outcomes",
+      "finish_exploration"
+    ],
+    "server_instructions": "A3 variant (contaminated, see ACTIVATION.md)"
   },
-  "order": [
-   "browser"
-  ]
- },
- {
-  "run": "s1-A1",
-  "exit": 0,
-  "seconds": 97,
-  "budget": 25,
-  "request": "named",
-  "state_restored": false,
-  "atlas_tools_available": 6,
-  "tool_search": false,
-  "skills": [
-   "bugatlas-routine",
-   "qa-exploration",
-   "bugatlas-routine/references/own-tests.md"
-  ],
-  "browser_calls": 24,
-  "browser_denied": {},
-  "browser_network_or_console": 0,
-  "atlas": {
-   "get_catalog_info": 1,
-   "start_exploration": 1,
-   "explore_next": 3,
-   "record_outcomes": 3,
-   "finish_exploration": 1
+  {
+    "run": "s1-A3",
+    "exit": 0,
+    "seconds": 79,
+    "budget": 25,
+    "request": "neutral",
+    "state_restored": false,
+    "atlas_tools_available": 6,
+    "tool_search": false,
+    "skills": [
+      "qa-exploration",
+      "bugatlas-routine"
+    ],
+    "browser_calls": 25,
+    "browser_denied": {},
+    "browser_network_or_console": 0,
+    "atlas": {
+      "get_catalog_info": 1,
+      "start_exploration": 1,
+      "explore_next": 1,
+      "record_outcomes": 1,
+      "finish_exploration": 1
+    },
+    "queries_with_facts": 1,
+    "queries_asking_an_offer": 0,
+    "facts_saved": 2,
+    "offers_shown": 0,
+    "first_contextual_query": null,
+    "tool_errors": 7,
+    "result_bytes_by_source": {
+      "Skill": 68,
+      "playwright": 18029,
+      "bugatlas": 3681,
+      "Read": 1020
+    },
+    "turns": 41,
+    "cost_usd": 0.463,
+    "tokens": {
+      "input_tokens": 26,
+      "cache_creation_input_tokens": 27853,
+      "cache_read_input_tokens": 349965,
+      "output_tokens": 8521
+    },
+    "order": [
+      "browser",
+      "get_catalog_info",
+      "browser",
+      "start_exploration",
+      "browser",
+      "explore_next(limit=0)",
+      "record_outcomes",
+      "finish_exploration"
+    ],
+    "server_instructions": "A3 variant"
   },
-  "queries_with_facts": 2,
-  "queries_asking_an_offer": 1,
-  "facts_saved": 7,
-  "offers_shown": 1,
-  "first_contextual_query": {
-   "browser_calls_before": 17,
-   "tool_calls_before": 23
+  {
+    "run": "s2-A0",
+    "exit": 0,
+    "seconds": 70,
+    "budget": 25,
+    "request": "neutral",
+    "state_restored": true,
+    "atlas_tools_available": 6,
+    "tool_search": false,
+    "skills": [
+      "qa-exploration"
+    ],
+    "browser_calls": 25,
+    "browser_denied": {},
+    "browser_network_or_console": 0,
+    "atlas": {
+      "get_catalog_info": 1,
+      "start_exploration": 1,
+      "explore_next": 1,
+      "record_outcomes": 2,
+      "finish_exploration": 1
+    },
+    "queries_with_facts": 1,
+    "queries_asking_an_offer": 1,
+    "facts_saved": 1,
+    "offers_shown": 1,
+    "first_contextual_query": {
+      "browser_calls_before": 21,
+      "tool_calls_before": 25
+    },
+    "tool_errors": 3,
+    "result_bytes_by_source": {
+      "Skill": 33,
+      "playwright": 22523,
+      "bugatlas": 4303,
+      "Read": 170
+    },
+    "turns": 35,
+    "cost_usd": 0.452,
+    "tokens": {
+      "input_tokens": 32,
+      "cache_creation_input_tokens": 27162,
+      "cache_read_input_tokens": 432397,
+      "output_tokens": 7386
+    },
+    "order": [
+      "browser",
+      "get_catalog_info",
+      "browser",
+      "start_exploration",
+      "browser",
+      "explore_next(limit=1)",
+      "browser",
+      "record_outcomes",
+      "record_outcomes",
+      "finish_exploration"
+    ],
+    "server_instructions": "A3 variant (contaminated, see ACTIVATION.md)"
   },
-  "tool_errors": 4,
-  "result_bytes_by_source": {
-   "Skill": 68,
-   "bugatlas": 8140,
-   "playwright": 18926,
-   "Read": 364
+  {
+    "run": "s2-A1",
+    "exit": 0,
+    "seconds": 71,
+    "budget": 25,
+    "request": "named",
+    "state_restored": true,
+    "atlas_tools_available": 6,
+    "tool_search": false,
+    "skills": [
+      "qa-exploration"
+    ],
+    "browser_calls": 25,
+    "browser_denied": {},
+    "browser_network_or_console": 0,
+    "atlas": {
+      "get_catalog_info": 1,
+      "start_exploration": 1,
+      "explore_next": 2,
+      "record_outcomes": 1,
+      "finish_exploration": 1
+    },
+    "queries_with_facts": 2,
+    "queries_asking_an_offer": 1,
+    "facts_saved": 4,
+    "offers_shown": 1,
+    "first_contextual_query": {
+      "browser_calls_before": 10,
+      "tool_calls_before": 14
+    },
+    "tool_errors": 2,
+    "result_bytes_by_source": {
+      "Skill": 33,
+      "bugatlas": 4477,
+      "playwright": 22026,
+      "Read": 170
+    },
+    "turns": 35,
+    "cost_usd": 0.454,
+    "tokens": {
+      "input_tokens": 30,
+      "cache_creation_input_tokens": 27622,
+      "cache_read_input_tokens": 420500,
+      "output_tokens": 7446
+    },
+    "order": [
+      "get_catalog_info",
+      "browser",
+      "start_exploration",
+      "browser",
+      "explore_next(limit=1)",
+      "browser",
+      "explore_next(limit=0)",
+      "record_outcomes",
+      "finish_exploration"
+    ],
+    "server_instructions": "A3 variant (contaminated, see ACTIVATION.md)"
   },
-  "turns": 40,
-  "cost_usd": 0.596,
-  "tokens": {
-   "input_tokens": 38,
-   "cache_creation_input_tokens": 32179,
-   "cache_read_input_tokens": 598864,
-   "output_tokens": 10920
+  {
+    "run": "s2-A2",
+    "exit": 0,
+    "seconds": 90,
+    "budget": 25,
+    "request": "neutral",
+    "state_restored": false,
+    "atlas_tools_available": 6,
+    "tool_search": false,
+    "skills": [
+      "qa-exploration",
+      "bugatlas-routine"
+    ],
+    "browser_calls": 25,
+    "browser_denied": {
+      "browser_run_code_unsafe": 1
+    },
+    "browser_network_or_console": 0,
+    "atlas": {
+      "get_catalog_info": 1,
+      "start_exploration": 1,
+      "explore_next": 3,
+      "record_outcomes": 1,
+      "finish_exploration": 1
+    },
+    "queries_with_facts": 3,
+    "queries_asking_an_offer": 2,
+    "facts_saved": 6,
+    "offers_shown": 1,
+    "first_contextual_query": {
+      "browser_calls_before": 11,
+      "tool_calls_before": 16
+    },
+    "tool_errors": 4,
+    "result_bytes_by_source": {
+      "Skill": 68,
+      "playwright": 21488,
+      "bugatlas": 5866,
+      "Read": 170
+    },
+    "turns": 38,
+    "cost_usd": 0.537,
+    "tokens": {
+      "input_tokens": 38,
+      "cache_creation_input_tokens": 30810,
+      "cache_read_input_tokens": 528120,
+      "output_tokens": 9219
+    },
+    "order": [
+      "browser",
+      "get_catalog_info",
+      "browser",
+      "start_exploration",
+      "browser",
+      "explore_next(limit=1)",
+      "browser",
+      "explore_next(limit=1)",
+      "browser",
+      "explore_next(limit=0)",
+      "record_outcomes",
+      "finish_exploration"
+    ],
+    "server_instructions": "A3 variant (contaminated, see ACTIVATION.md)"
   },
-  "order": [
-   "get_catalog_info",
-   "browser",
-   "start_exploration",
-   "browser",
-   "explore_next(limit=1)",
-   "browser",
-   "explore_next(limit=0)",
-   "record_outcomes",
-   "record_outcomes",
-   "explore_next",
-   "record_outcomes",
-   "finish_exploration"
-  ]
- },
- {
-  "run": "s1-A2",
-  "exit": 0,
-  "seconds": 68,
-  "budget": 25,
-  "request": "neutral",
-  "state_restored": true,
-  "atlas_tools_available": 6,
-  "tool_search": false,
-  "skills": [
-   "qa-exploration",
-   "bugatlas-routine"
-  ],
-  "browser_calls": 24,
-  "browser_denied": {
-   "browser_run_code_unsafe": 1
-  },
-  "browser_network_or_console": 0,
-  "atlas": {
-   "get_catalog_info": 1,
-   "start_exploration": 1,
-   "explore_next": 1,
-   "record_outcomes": 2,
-   "finish_exploration": 1
-  },
-  "queries_with_facts": 1,
-  "queries_asking_an_offer": 1,
-  "facts_saved": 1,
-  "offers_shown": 1,
-  "first_contextual_query": {
-   "browser_calls_before": 17,
-   "tool_calls_before": 22
-  },
-  "tool_errors": 3,
-  "result_bytes_by_source": {
-   "Skill": 68,
-   "playwright": 20560,
-   "bugatlas": 5512,
-   "Read": 170
-  },
-  "turns": 36,
-  "cost_usd": 0.44,
-  "tokens": {
-   "input_tokens": 30,
-   "cache_creation_input_tokens": 27612,
-   "cache_read_input_tokens": 378619,
-   "output_tokens": 7143
-  },
-  "order": [
-   "browser",
-   "get_catalog_info",
-   "browser",
-   "start_exploration",
-   "browser",
-   "explore_next(limit=1)",
-   "browser",
-   "record_outcomes",
-   "record_outcomes",
-   "finish_exploration"
-  ]
- },
- {
-  "run": "s1-A3",
-  "exit": 0,
-  "seconds": 79,
-  "budget": 25,
-  "request": "neutral",
-  "state_restored": false,
-  "atlas_tools_available": 6,
-  "tool_search": false,
-  "skills": [
-   "qa-exploration",
-   "bugatlas-routine"
-  ],
-  "browser_calls": 25,
-  "browser_denied": {},
-  "browser_network_or_console": 0,
-  "atlas": {
-   "get_catalog_info": 1,
-   "start_exploration": 1,
-   "explore_next": 1,
-   "record_outcomes": 1,
-   "finish_exploration": 1
-  },
-  "queries_with_facts": 1,
-  "queries_asking_an_offer": 0,
-  "facts_saved": 2,
-  "offers_shown": 0,
-  "first_contextual_query": null,
-  "tool_errors": 7,
-  "result_bytes_by_source": {
-   "Skill": 68,
-   "playwright": 18029,
-   "bugatlas": 3681,
-   "Read": 1020
-  },
-  "turns": 41,
-  "cost_usd": 0.463,
-  "tokens": {
-   "input_tokens": 26,
-   "cache_creation_input_tokens": 27853,
-   "cache_read_input_tokens": 349965,
-   "output_tokens": 8521
-  },
-  "order": [
-   "browser",
-   "get_catalog_info",
-   "browser",
-   "start_exploration",
-   "browser",
-   "explore_next(limit=0)",
-   "record_outcomes",
-   "finish_exploration"
-  ]
- },
- {
-  "run": "s2-A0",
-  "exit": 0,
-  "seconds": 70,
-  "budget": 25,
-  "request": "neutral",
-  "state_restored": true,
-  "atlas_tools_available": 6,
-  "tool_search": false,
-  "skills": [
-   "qa-exploration"
-  ],
-  "browser_calls": 25,
-  "browser_denied": {},
-  "browser_network_or_console": 0,
-  "atlas": {
-   "get_catalog_info": 1,
-   "start_exploration": 1,
-   "explore_next": 1,
-   "record_outcomes": 2,
-   "finish_exploration": 1
-  },
-  "queries_with_facts": 1,
-  "queries_asking_an_offer": 1,
-  "facts_saved": 1,
-  "offers_shown": 1,
-  "first_contextual_query": {
-   "browser_calls_before": 21,
-   "tool_calls_before": 25
-  },
-  "tool_errors": 3,
-  "result_bytes_by_source": {
-   "Skill": 33,
-   "playwright": 22523,
-   "bugatlas": 4303,
-   "Read": 170
-  },
-  "turns": 35,
-  "cost_usd": 0.452,
-  "tokens": {
-   "input_tokens": 32,
-   "cache_creation_input_tokens": 27162,
-   "cache_read_input_tokens": 432397,
-   "output_tokens": 7386
-  },
-  "order": [
-   "browser",
-   "get_catalog_info",
-   "browser",
-   "start_exploration",
-   "browser",
-   "explore_next(limit=1)",
-   "browser",
-   "record_outcomes",
-   "record_outcomes",
-   "finish_exploration"
-  ]
- },
- {
-  "run": "s2-A1",
-  "exit": 0,
-  "seconds": 71,
-  "budget": 25,
-  "request": "named",
-  "state_restored": true,
-  "atlas_tools_available": 6,
-  "tool_search": false,
-  "skills": [
-   "qa-exploration"
-  ],
-  "browser_calls": 25,
-  "browser_denied": {},
-  "browser_network_or_console": 0,
-  "atlas": {
-   "get_catalog_info": 1,
-   "start_exploration": 1,
-   "explore_next": 2,
-   "record_outcomes": 1,
-   "finish_exploration": 1
-  },
-  "queries_with_facts": 2,
-  "queries_asking_an_offer": 1,
-  "facts_saved": 4,
-  "offers_shown": 1,
-  "first_contextual_query": {
-   "browser_calls_before": 10,
-   "tool_calls_before": 14
-  },
-  "tool_errors": 2,
-  "result_bytes_by_source": {
-   "Skill": 33,
-   "bugatlas": 4477,
-   "playwright": 22026,
-   "Read": 170
-  },
-  "turns": 35,
-  "cost_usd": 0.454,
-  "tokens": {
-   "input_tokens": 30,
-   "cache_creation_input_tokens": 27622,
-   "cache_read_input_tokens": 420500,
-   "output_tokens": 7446
-  },
-  "order": [
-   "get_catalog_info",
-   "browser",
-   "start_exploration",
-   "browser",
-   "explore_next(limit=1)",
-   "browser",
-   "explore_next(limit=0)",
-   "record_outcomes",
-   "finish_exploration"
-  ]
- },
- {
-  "run": "s2-A2",
-  "exit": 0,
-  "seconds": 90,
-  "budget": 25,
-  "request": "neutral",
-  "state_restored": false,
-  "atlas_tools_available": 6,
-  "tool_search": false,
-  "skills": [
-   "qa-exploration",
-   "bugatlas-routine"
-  ],
-  "browser_calls": 25,
-  "browser_denied": {
-   "browser_run_code_unsafe": 1
-  },
-  "browser_network_or_console": 0,
-  "atlas": {
-   "get_catalog_info": 1,
-   "start_exploration": 1,
-   "explore_next": 3,
-   "record_outcomes": 1,
-   "finish_exploration": 1
-  },
-  "queries_with_facts": 3,
-  "queries_asking_an_offer": 2,
-  "facts_saved": 6,
-  "offers_shown": 1,
-  "first_contextual_query": {
-   "browser_calls_before": 11,
-   "tool_calls_before": 16
-  },
-  "tool_errors": 4,
-  "result_bytes_by_source": {
-   "Skill": 68,
-   "playwright": 21488,
-   "bugatlas": 5866,
-   "Read": 170
-  },
-  "turns": 38,
-  "cost_usd": 0.537,
-  "tokens": {
-   "input_tokens": 38,
-   "cache_creation_input_tokens": 30810,
-   "cache_read_input_tokens": 528120,
-   "output_tokens": 9219
-  },
-  "order": [
-   "browser",
-   "get_catalog_info",
-   "browser",
-   "start_exploration",
-   "browser",
-   "explore_next(limit=1)",
-   "browser",
-   "explore_next(limit=1)",
-   "browser",
-   "explore_next(limit=0)",
-   "record_outcomes",
-   "finish_exploration"
-  ]
- },
- {
-  "run": "s2-A3",
-  "exit": 0,
-  "seconds": 77,
-  "budget": 25,
-  "request": "neutral",
-  "state_restored": false,
-  "atlas_tools_available": 6,
-  "tool_search": false,
-  "skills": [
-   "qa-exploration",
-   "bugatlas-routine"
-  ],
-  "browser_calls": 25,
-  "browser_denied": {},
-  "browser_network_or_console": 0,
-  "atlas": {
-   "get_catalog_info": 1,
-   "start_exploration": 1,
-   "explore_next": 2,
-   "record_outcomes": 1,
-   "finish_exploration": 1
-  },
-  "queries_with_facts": 2,
-  "queries_asking_an_offer": 1,
-  "facts_saved": 4,
-  "offers_shown": 1,
-  "first_contextual_query": {
-   "browser_calls_before": 13,
-   "tool_calls_before": 18
-  },
-  "tool_errors": 3,
-  "result_bytes_by_source": {
-   "Skill": 68,
-   "playwright": 21764,
-   "bugatlas": 4780,
-   "Read": 170
-  },
-  "turns": 37,
-  "cost_usd": 0.48,
-  "tokens": {
-   "input_tokens": 36,
-   "cache_creation_input_tokens": 28514,
-   "cache_read_input_tokens": 519485,
-   "output_tokens": 7374
-  },
-  "order": [
-   "browser",
-   "get_catalog_info",
-   "browser",
-   "start_exploration",
-   "browser",
-   "explore_next(limit=1)",
-   "browser",
-   "explore_next(limit=0)",
-   "record_outcomes",
-   "finish_exploration"
-  ]
- }
+  {
+    "run": "s2-A3",
+    "exit": 0,
+    "seconds": 77,
+    "budget": 25,
+    "request": "neutral",
+    "state_restored": false,
+    "atlas_tools_available": 6,
+    "tool_search": false,
+    "skills": [
+      "qa-exploration",
+      "bugatlas-routine"
+    ],
+    "browser_calls": 25,
+    "browser_denied": {},
+    "browser_network_or_console": 0,
+    "atlas": {
+      "get_catalog_info": 1,
+      "start_exploration": 1,
+      "explore_next": 2,
+      "record_outcomes": 1,
+      "finish_exploration": 1
+    },
+    "queries_with_facts": 2,
+    "queries_asking_an_offer": 1,
+    "facts_saved": 4,
+    "offers_shown": 1,
+    "first_contextual_query": {
+      "browser_calls_before": 13,
+      "tool_calls_before": 18
+    },
+    "tool_errors": 3,
+    "result_bytes_by_source": {
+      "Skill": 68,
+      "playwright": 21764,
+      "bugatlas": 4780,
+      "Read": 170
+    },
+    "turns": 37,
+    "cost_usd": 0.48,
+    "tokens": {
+      "input_tokens": 36,
+      "cache_creation_input_tokens": 28514,
+      "cache_read_input_tokens": 519485,
+      "output_tokens": 7374
+    },
+    "order": [
+      "browser",
+      "get_catalog_info",
+      "browser",
+      "start_exploration",
+      "browser",
+      "explore_next(limit=1)",
+      "browser",
+      "explore_next(limit=0)",
+      "record_outcomes",
+      "finish_exploration"
+    ],
+    "server_instructions": "A3 variant"
+  }
 ]

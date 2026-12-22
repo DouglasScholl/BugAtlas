@@ -4,18 +4,33 @@ Pedido neutro em português, sem citar o BugAtlas (A1 é o controle que cita),
 25 chamadas de navegador por execução, laboratório `desk_app`, sem edição de
 instruções globais. Métricas por execução em `results/activation-metrics.json`.
 
-| Grupo | O que muda | Consultou pedindo sugestão | Chamadas de navegador antes da primeira |
-|---|---|---|---|
-| A0 | nada (main) | 1/2 | 21 (a outra não consultou) |
-| A1 | pedido cita o BugAtlas | 2/2 | 17 e 10 |
-| A2 | gatilho condicional na `qa-exploration` | 2/2 | 17 e 11 |
-| A3 | descrição da `bugatlas-routine` e instruções do servidor | 1/2 | 13 (a outra só registrou no fim, `limit: 0`) |
+## Correção: seis das oito execuções foram contaminadas
 
-Escolhida: **A2**, sozinha. A2 ficou igual ao controle A1. A3 não entrou.
+O ambiente da A3 tinha as instruções do servidor alteradas. O instalador usa
+hardlinks, então a alteração também entrou no ambiente "base", às 19:10:33. Os
+servidores de `s1-A0` e `s1-A1` já estavam no ar (19:10:23 e 19:10:24). Todas as
+outras execuções começaram depois. O que cada uma testou de fato:
 
-O que isso não prova: são duas execuções por grupo, e a base consultou uma vez
-por conta própria (tarde, na 21ª de 25 chamadas). O achado da TASK-082, zero
-em quatro, não se repetiu exatamente. As seis ferramentas e as duas Skills
-estavam visíveis em todas as execuções; o que faltava era o motivo para usar.
-Em todas as execuções que consultaram, a sugestão recebida ainda era a do motor
-antigo; o valor da sugestão é medido à parte.
+| Execução | Previsto | O que rodou | Consultou pedindo sugestão | Chamadas de navegador antes |
+|---|---|---|---|---|
+| s1-A0 | base | base | não | – |
+| s2-A0 | base | base + instruções da A3 | sim | 21 |
+| s1-A1 | base, pedido cita o BugAtlas | igual ao previsto | sim | 17 |
+| s2-A1 | base, pedido cita o BugAtlas | também com as instruções da A3 | sim | 10 |
+| s1-A2 | gatilho na `qa-exploration` | gatilho + instruções da A3 | sim | 17 |
+| s2-A2 | gatilho na `qa-exploration` | gatilho + instruções da A3 | sim | 11 |
+| s1-A3, s2-A3 | descrição da `bugatlas-routine` + instruções | igual ao previsto | 1 de 2 | 13 |
+
+O que ainda se pode dizer:
+
+- A única execução limpa da base não consultou, como as quatro da TASK-082.
+- Gatilho e instruções juntos: 2/2. Só com descrição e instruções: 1/2. Só com
+  instruções: 1/1, tarde.
+- **O gatilho sozinho, que é o que o produto entrega, não foi medido aqui.** O
+  orçamento de oito execuções curtas acabou e não foi ampliado. A medição limpa
+  é a das rodadas completas (grupos Ativação e Integrado), com os ambientes
+  recriados sem hardlinks e comparados com o código arquivo por arquivo.
+
+As seis ferramentas e as duas Skills estavam visíveis em todas as execuções. O
+que faltava era o motivo para usar. Em todas as que consultaram, a sugestão
+ainda era a do motor antigo.

@@ -58,7 +58,9 @@ def main() -> None:
     found["skills"] = {}
     for name in ("qa-exploration", "bugatlas-routine"):
         text = (a.skills / name / "SKILL.md").read_text(encoding="utf-8")
-        head = re.search(r"^description:(.*?)^(?:\w|---)", text, re.MULTILINE | re.DOTALL)
+        head = re.search(
+            r"^description:(.*?)^(?:\w|---)", text, re.MULTILINE | re.DOTALL
+        )
         found["skills"][name] = {
             "description": size(head.group(1).strip()) if head else None,
             "body": size(text),
