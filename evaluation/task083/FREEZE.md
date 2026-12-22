@@ -10,5 +10,12 @@ A configuração avaliada é a do commit que criou este arquivo. Depois dele:
 `contexts_train.json`, `contexts_check.json` e `contexts_check2.json` foram usados
 para construir ou escolher limiares. São desenvolvimento, não validação.
 
-A versão entregue é posterior: retirou as sugestões por sintomas a pedido do dono. Ela foi
-medida no conjunto já aberto (`results/unseen-without-symptoms.json`), sem ajuste.
+Depois da medição, os dois mecanismos experimentais saíram a pedido do dono:
+
+| Versão | Commit | Resultado no conjunto inédito |
+| --- | --- | --- |
+| `main` (também é a recuperação entregue) | `e320359` | `results/unseen-base-sealed.json` |
+| Sugestões por sintoma, configuração congelada | `aa95859` | `results/unseen-integrated.json` |
+| Filtro de silêncio, medido com o conjunto já aberto | `c998107` | `results/unseen-without-symptoms.json` |
+
+A igualdade entre a versão entregue e a `main` está em `results/equivalence.json`.

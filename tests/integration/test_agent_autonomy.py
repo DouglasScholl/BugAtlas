@@ -463,6 +463,52 @@ def test_c05_c06_c07_references_are_checked_and_errors_say_what_to_fix(tmp_path)
     assert fixed["recorded"][0]["outcome"] == "passed"
 
 
+def test_the_stated_record_fields_are_the_ones_the_server_requires(tmp_path):
+    """TASK-083: in four blind runs a missing one refused the whole batch."""
+
+    async def body(agent):
+        sid = await opened(agent)
+        _, refs = await steps(agent, sid)
+        good = own(refs)
+        finding = {
+            "title": "Name is cut in the list",
+            "steps": ["Rename the tag", "Read the list"],
+            "confidence_rationale": "Seen twice",
+            "severity": "low",
+        }
+
+        def suspected(**extra):
+            return own(
+                refs, "Name is cut", "suspected_defect", finding=finding, **extra
+            )
+
+        guide = OWN_TESTS.read_text(encoding="utf-8")
+        for field, item in (
+            ("variations", own(refs, "No variation", variations=())),
+            ("severity_rationale", suspected(confidence="medium")),
+            (
+                "confidence",
+                suspected() | {"finding": {**finding, "severity_rationale": "Minor"}},
+            ),
+        ):
+            assert f"needs `{field}`" in guide
+            refused = await agent(
+                "record_outcomes",
+                {"session_id": sid, "outcomes": [good, item]},
+                error=True,
+            )
+            assert field in json.dumps(refused), refused
+        # Nothing of a refused batch was kept, and the corrected one is accepted.
+        assert investigations(tmp_path, sid) == []
+        finding["severity_rationale"] = "Cosmetic; the full name is in the editor"
+        fixed = suspected(confidence="medium")
+        await agent("record_outcomes", {"session_id": sid, "outcomes": [good, fixed]})
+        return sid
+
+    sid = run(tmp_path, body)
+    assert len(investigations(tmp_path, sid)) == 2
+
+
 def test_c08_unkeyed_executed_steps_return_their_ids_notes_do_not(tmp_path):
     async def body(agent):
         sid = await opened(agent)

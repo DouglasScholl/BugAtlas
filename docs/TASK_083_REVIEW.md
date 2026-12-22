@@ -1,64 +1,127 @@
 # TASK-083 — reaching the agent, with suggestions worth the call
 
 Base: `main` `e320359` (includes PR #96). Branch: `claude/festive-brown-ymeldw`.
-Measured configuration: `aa95859` (`evaluation/task083/FREEZE.md`). Local
+Configuration of the sealed measurement and the blind runs: `aa95859`
+(`evaluation/task083/FREEZE.md`). Local
 synthetic data only. The author of the change also wrote the development sets and
 scored the runs; read the numbers with that bias in mind.
 
 ## Verdict
 
-Suggestions built from symptom phrases were implemented, measured and **removed**
-from this change at the owner's request, because they did not hold on unseen
-wording. The sections below keep their results as evidence.
+This change makes agents **consult** BugAtlas. It does not make BugAtlas suggest
+better: two attempts at that were measured and removed at the owner's request.
 
 | Question | Answer |
 |---|---|
 | Does the agent now use BugAtlas unasked? | Yes: 4/4 full runs with the new trigger, 0/2 on base. Only 2 of the 4 asked for a suggestion |
-| Does what is delivered suggest better than `main`? | **No.** It suggests far less: on the unseen set 12 offers against 71, useful in 1/20 rows against 6/20, undue 7 against 27 |
-| Did a suggestion add anything new to a run? | **No.** One named a planted fault first, but it was already the agent's next step |
+| Does it find more defects? | **Not shown.** The two runs of the configuration delivered here found 2 and 2 of 3 planted faults; base found 3 and 3 |
+| Are the suggestions better than on `main`? | **No.** The same files as `main`; the full comparison is still running (pending) |
 | Is the differential proven? | **No** |
 
-## What is delivered
+# Part 1: what is delivered
 
-1. **Activation**: one sentence in `qa-exploration` tells when to use a connected
-   planning tool (after the first telling observation, before going on). Server
-   instructions are the ones on `main`.
-2. **Silence** (`hypothesis_planner.py`, `fact_signs.py`, `knowledge/signs/`;
-   routine-3 only): a domain rule needs a reason in the facts, not only its
-   vocabulary. NET-001 needs overlapping networks that were accepted. A pattern found
-   by shared words needs rare ones, and facts that are still open.
-3. **Records**: the `record_outcomes` description and the Skill state that
-   `variations` and `severity_rationale` are required. In all four runs with
-   BugAtlas a missing one refused the whole batch.
+1. **Activation.** A short section in `qa-exploration` says to look for a connected
+   planning tool, save the first telling observation there and ask for one
+   suggestion.
+2. **Record fields.** The `record_outcomes` description, `bugatlas-routine` and
+   `own-tests.md` state the fields whose absence refuses a whole batch. This refused
+   every result in the four blind runs that recorded. The rules did not change.
+3. **Evaluation.** The lab `desk_app.py`, the bounded blind runner, the sealed-set
+   evaluator, `compare.py`, the context sets and every result, favourable or not.
 
-Removed: `recipes.yaml`, `examples.yaml`, the scoring, the symptom offers and the
-213 signs only they used. The code stays in the branch history (`fd17953`) for a later
-comparison. `legacy`, `routine` and `routine-2` keep the former planner. Tools,
-schemas, profiles, IDs, index format and byte ceilings are unchanged.
+Retrieval, eligibility, ranking and offers are those of `main`: the files that
+implement them, and the whole catalog, are byte-identical to `e320359`. In
+`src/bugatlas`, only `mcp_server.py` and `routine_contract.py` differ, in the text
+that describes `record_outcomes`.
 
-### Delivered version against `main`
+## Equivalence with `main`
 
-Measured after the unseen set was opened, without tuning on it. Limit 3; the unseen
-set over stdio, the others in process:
+`evaluation/task083/compare.py` ran both trees over 11 sets (TASK-080B, 081, 081C, 082
+and 083) at limits 0, 1, 3, 5 and omitted, and compared the whole answer, the detail of
+each offer and the retrieval trace. Session IDs and timings are left out.
 
-| Set | hit@3 `main` | hit@3 delivered | Silent `main` | Silent delivered |
+- 555 contexts, 2775 answers: **result pending**, the run has not finished.
+- Five answers are the same refusal: context I03 of TASK-081C reports an operation
+  outside its plan, at each limit.
+- The training sets name no target, so the server would refuse them. The script gives
+  them one; equal refusals would have proved nothing.
+- Control: `main` against itself, with and without the script's speed shortcut, is
+  also equal.
+
+Any residual difference will be listed here. What does differ is the text a
+client reads: the tool description and the Skills.
+
+## Not kept, and why
+
+- **Scope check that ignored the subject of a note without operation.** Added during
+  the task as a fix. Its test passes on restored `main`: the problem only appeared
+  together with the silence filter. It also touches an authorization check.
+- **Faster YAML parser.** It only paid for loading the sign files.
+- **Expectations changed in six existing test files.** All are again those of `main`.
+  `test_contextual_offers.py` and `test_fact_signs.py` tested only the filter and are
+  gone.
+
+## Validation of what is kept
+
+- Activation: the trigger measured in the blind runs is the one delivered, word for
+  word. The contract tests cover size, neutrality (no product name) and the case
+  without a server.
+- Records: `test_the_stated_record_fields_are_the_ones_the_server_requires` sends a
+  batch without `variations`, without `severity_rationale` and without `confidence`.
+  Each is refused naming the field, nothing is saved, and the corrected batch is
+  accepted. No agent has used the new text.
+
+# Part 2: experiments that were removed
+
+| Version | Commit | Idea | Unseen set, limit 3: useful / silent / undue |
+|---|---|---|---|
+| `main` (delivered) | `e320359` | – | 6/20, 5/15, 27/71 |
+| Symptoms | `aa95859`, fixed in `fd17953` | Phrases in PT and EN point to a pattern | 3/20, 8/15, 15/26 |
+| Silence | `c998107` | Offer only with a surprise in the facts | 1/20, 9/15, 7/12 |
+
+At limit 1, the setting the Skill recommends: `main` 1/20, symptoms 2/20, silence 0/20.
+The code of both stays in the history of PR #97.
+
+## Silence filter
+
+| Set | hit@3 `main` | hit@3 silence | Silent `main` | Silent silence |
 |---|---|---|---|---|
 | TASK-082 validation | 3/16 | 2/16 | 1/8 | 8/8 |
-| TASK-083 development | 2/13 | 2/13 (NET-001 also offered, as a domain rule) | 5/12 | 12/12 |
+| TASK-083 development | 2/13 | 2/13 | 5/12 | 12/12 |
 | TASK-081 development | 7/12 | 5/12 | 1/7 | 6/7 |
 | TASK-081 holdout | 8/10 | 6/10 | 1/6 | 6/6 |
 | TASK-081C independent | 1/6 | 0/6 | 1/5 | 4/5 |
-| **Unseen** | 4/20 | 1/20 | 5/15 | 9/15 |
+| **Unseen** (opened before this measurement) | 4/20 | 1/20 | 5/15 | 9/15 |
 
-On the unseen set the undue share is 7/12 (58%) against 27/71 (38%): fewer wrong
-offers, but not a better ratio. At limit 1: useful 0/20 against 1/20, undue 7/11 against
-12/33, rows with a forbidden pattern 3/42 in both. The filter buys silence and pays with
-most of the few useful suggestions `main` had. Whether that is a good trade is a product
-decision, not something these numbers settle.
+## Why more selective meant less useful
 
-# Evidence from the removed version
+On the unseen set the filter kept 1 of the 7 useful offers of `main` (14%), 5 of the 31
+other offers on the same kind of row (16%) and 4 of the 22 offers on rows that should be
+silent (18%). It removed about the same share of everything. That is a smaller volume,
+not a better choice. Four causes, each with its evidence:
 
-## Retrieval with symptoms (stdio, limit 3)
+1. **It recognized wording, not meaning.** All six useful offers it cut answered facts
+   that state a contradiction without a word of surprise: "chose 12/05, the receipt
+   came out as 13/05"; "12 students found" above an empty table. A person infers the
+   surprise. A phrase list does not.
+2. **The development sets shared their origin with the rules.** Cases were
+   written by the author of the rules, or to order for a given pattern, and the
+   phrases were then adjusted to them. Without the example sentences, TASK-082
+   fell from 15/16 to 7/16. The sets measured memory of a style. Situations written by
+   others gave 2/20.
+3. **The ranking has little signal to cut by.** `main` has no exact hit in first place
+   (0/20) and 4/20 in three. Its few hits come from offering several broad rules. All
+   six that were cut are domain rules, five of them universal (`UNIV-*`), the kind that
+   the filter was built to distrust. When the score does not separate good from bad,
+   a stricter threshold removes both.
+4. **The two measures were not weighed together.** Silence is easy to raise: offering
+   nothing scores 15/15. Development showed 8/8 and 12/12 silent rows while useful
+   rows were already falling (081: 7 to 5 and 8 to 6). The undue *share*, 38% to 58% on
+   the unseen set, shows the loss at once.
+
+With 20 useful rows these are indications, not precise rates.
+
+## Symptom suggestions (stdio, limit 3)
 
 Development sets. Their answers were read while building, so they show fit, not
 quality:
@@ -124,6 +187,8 @@ Three planted faults. Details in `evaluation/task083/results/full-runs.json`.
 - Mean cost with BugAtlas is 0.88 against 0.68: about 29% more, with no extra
   fault found. With n = 2 per group this shows no cause, only the absence of a
   visible gain.
+- "Integrated" used the removed symptom version; "Activation" is `main` plus the
+  trigger, which is what this change delivers.
 - Integrated 1 received DATA-018, "compare the total after the rule is gone",
   before seeing that fault. The agent wrote that this was already its next step.
   Correct and redundant.
@@ -134,32 +199,30 @@ Three planted faults. Details in `evaluation/task083/results/full-runs.json`.
 ## Cost
 
 Always-present text: 9004 → 9022 B. `qa-exploration` 5641 → 5895 B (ceiling 6000),
-`bugatlas-routine` 2987 B (3000), `record_outcomes` 2899 B (2900). The median query
-stays near one second; the first one also compiles the signs.
+`bugatlas-routine` 2987 B (3000), `record_outcomes` 2899 B (2900). Query time is that of
+`main`.
 
-## Limitations
+# Limitations
 
+- **No benefit in defects found is shown.** With n = 2 per group the runs cannot show
+  harm either. Using BugAtlas took browser budget and about 29% more money.
+- Known defects of `main` remain. It answers 10 of 15 unseen rows that ask for silence,
+  puts no exact pattern first in the unseen set, and offers NET-001 or universal
+  checks on an address or an ordinary save alone.
 - Agent controls (no server, broken server, "browser only", unrelated task,
   read-only target) were **not run**: the budget of 8 short runs was spent, 6 of
   them contaminated. Only the Skill and server contracts are tested.
-- The blind runs used `aa95859`, which still had the symptom suggestions. No agent has
-  used the delivered version.
-- The record change came after the runs, so no agent has tried it.
-- Observability is what the tester writes down. BugAtlas reads no traffic: a 202, a
-  204, an expected 422 and noise stay silent, and a false success
-  or a silent failure counts as open, but no longer brings a suggestion by itself.
+- The record text came after the runs, so no agent has tried it.
+- The unseen set is open. It can no longer serve as unseen evidence.
+- The author of the change wrote the development sets and scored the runs.
 - `contexts_train`, `contexts_check` and `contexts_check2` needed extra text calls
   (≈1.33 USD in total), beyond the two or three planned.
-- Some existing scenarios now carry facts that leave something open, because the old
-  ones had nothing worth a suggestion (`test_agent_autonomy.py`,
-  `test_contextual_contribution.py`, `test_routine_three*.py`). In
-  `test_retrieval_trace.py` two expectations changed: step 13 gives the agent's own
-  relation instead of the address overlap, and step 4 gives nothing.
 - Windows and hosted CI were not verified.
 
-## Recommendation
+# For the next investigation
 
-Do not grow phrase lists. Test retrieval by meaning in a separate, small experiment:
-the same 130 patterns, the known sets for tuning, and a **new** sealed set of
-situations, with `main`, this version and `fd17953` as comparisons. Until then,
-`routine-3` is mostly a record keeper that rarely suggests.
+- Baseline: this change, whose retrieval is `main`. `compare.py` shows any drift.
+- Start from a **new** sealed set written as situations by others, and look at useful
+  rows, silent rows and undue share together, at limit 1 and 3.
+- First question: can any score separate the useful offers from the others? If not,
+  filters only trade volume.
