@@ -206,7 +206,7 @@ def load_symptoms(
         if merged is None:
             merged = record
             continue
-        for name in ("terms", "signs", "recipes"):
+        for name in ("terms", "signs", "recipes", "examples"):
             known, added = getattr(merged, name), getattr(record, name)
             issues.extend(
                 CatalogIssue(path.as_posix(), f"{name}.{key}", "duplicate_id", key)
@@ -240,6 +240,10 @@ def load_symptoms(
             CatalogIssue(where, f"recipes.{pattern_id}", "unknown_sign", name)
             for name in sorted(used - signs)
         )
+    issues.extend(
+        CatalogIssue(where, "examples", "example_without_recipe", pattern_id)
+        for pattern_id in sorted(set(merged.examples) - set(merged.recipes))
+    )
     return merged
 
 

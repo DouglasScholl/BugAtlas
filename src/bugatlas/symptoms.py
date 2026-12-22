@@ -1,8 +1,9 @@
 """Recognize catalog patterns from what a tester wrote about the screen.
 
 The catalog names mechanisms in English; saved facts name symptoms, often in
-Portuguese. ``knowledge/symptoms.yaml`` lists bilingual *signs* (concepts) and,
-for each pattern, the combinations of signs worth a comparison. This module
+Portuguese. ``knowledge/symptoms`` lists bilingual *signs* (concepts) and, for
+each pattern, the combinations of signs worth a comparison plus one example of
+the notes a tester would save. This module
 matches those phrases against saved facts: word by word, inside one clause,
 with denial and doubt judged where they apply. A sign counts once per fact,
 whatever the language, and two signs never share the same words.
@@ -16,6 +17,7 @@ from __future__ import annotations
 import ipaddress
 import math
 import re
+from collections import Counter
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass, field, replace
 from functools import lru_cache
@@ -23,7 +25,7 @@ from typing import Any
 
 from . import reading_terms
 from .knowledge.catalog import COMPUTED_SIGNS
-from .knowledge.models import Symptoms
+from .knowledge.models import Recipe, Symptoms
 
 # Surprises a help text can carry: what it leaves unsaid.
 _OPEN_SIGNS = frozenset({"open_question", "which_wins"})
@@ -440,15 +442,49 @@ class Lexicon:
             for phrase in sign.phrases:
                 for items in _compile(phrase, symptoms.terms):
                     self._index(name, items)
-        uses: dict[str, int] = {}
-        for recipe in symptoms.recipes.values():
-            for name in {name for option in recipe.when for name in option}:
-                uses[name] = uses.get(name, 0) + 1
-        total = max(1, len(symptoms.recipes))
-        self.weight = {
-            name: math.log(1 + total / count) for name, count in uses.items()
-        }
         self.read = lru_cache(maxsize=4096)(self._read)
+        # The signs of each pattern's example, and how rare each sign is in them.
+        self.examples = {
+            key: self._example(texts) for key, texts in symptoms.examples.items()
+        }
+        counted = Counter(name for signs in self.examples.values() for name in signs)
+        size = len(self.examples) + 1
+        self._rarity = {
+            name: math.log(size / (count + 0.5)) for name, count in counted.items()
+        }
+        self._unseen = 0.8 * math.log(size) if size > 1 else 1.0
+
+    def _example(self, texts: Sequence[str]) -> frozenset[str]:
+        hits = {str(index): self.read(text) for index, text in enumerate(texts)}
+        return Facts((), {}, hits, computed_signs(texts)).affirmed(self)
+
+    def rarity(self, name: str) -> float:
+        return self._rarity.get(name, self._unseen)
+
+    def likeness(
+        self, pattern_id: str, recipe: Recipe, affirmed: frozenset[str]
+    ) -> float:
+        """How close the affirmed signs come to a pattern, complete or not.
+
+        Two views of the same signs: how much of the pattern's best combination is
+        there, and how alike the facts are to the pattern's example. The scale is
+        open; a combination that is fully there plus a similar example passes 1.5.
+        """
+        share = 0.0
+        for option in recipe.when:
+            whole = sum(map(self.rarity, option))
+            there = sum(self.rarity(name) for name in option if name in affirmed)
+            share = max(share, there / math.sqrt(whole))
+        alike = 0.0
+        example = self.examples.get(pattern_id, frozenset())
+        if example and affirmed:
+            common = sum(self.rarity(name) ** 2 for name in example & affirmed)
+            sizes = [
+                sum(self.rarity(name) ** 2 for name in signs)
+                for signs in (example, affirmed)
+            ]
+            alike = common / math.sqrt(sizes[0] * sizes[1])
+        return share / 3 + 2 * alike
 
     def _index(self, name: str, items: tuple[_Item, ...]) -> None:
         for first in dict.fromkeys(option[0] for option in items[0].options):
@@ -591,19 +627,6 @@ _QUOTED = re.compile(r"['\"\u201c\u2018]([^'\"\u201d\u2019\n]{2,60})['\"\u201d\u
 _ADDRESS = re.compile(r"(?<![\d.])(\d{1,3}(?:\.\d{1,3}){3})(/\d{1,2})?(?![\d.])")
 
 
-def _number(text: str) -> set[float]:
-    """The values a written number may have in either decimal format."""
-    text = text.strip(".,:/")
-    if not re.fullmatch(r"[\d.,]+", text):
-        return set()
-    readings = set()
-    for decimal, thousands in ((".", ","), (",", ".")):
-        plain = text.replace(thousands, "").replace(decimal, ".")
-        if plain.count(".") <= 1:
-            readings.add(float(plain))
-    return readings
-
-
 _MOJIBAKE = re.compile(
     "\ufffd|\u00c3[\u0080-\u00bf\u0192\u201a\u201e\u2020\u2021\u2030]|\u00c2[\u00a0-\u00bf]"
 )
@@ -624,11 +647,26 @@ _CHANGE = re.compile(
 )
 
 
+def _primary(text: str) -> tuple[float, int] | None:
+    """The usual reading of a written number, and how many digits matter in it."""
+    text = text.strip(".,:/")
+    if not re.fullmatch(r"\d+(?:[.,]\d+)*", text):
+        return None
+    whole, mark, part = text.rpartition(
+        "," if text.rfind(",") > text.rfind(".") else "."
+    )
+    if mark and len(part) != 3:
+        value = float(re.sub(r"\D", "", whole) + "." + part)
+    else:
+        value = float(re.sub(r"\D", "", text))
+    return value, len(re.sub(r"\D", "", text).strip("0"))
+
+
 def _counts(folded: str) -> list[int]:
     """How many things each mention counts, in the order told."""
     found: list[int] = []
     for value, label, noun in re.findall(
-        r"(?<![\w.,/:\-])(?:(\d{1,3}(?:[.,]\d{3})+|\d{1,6}|"
+        r"(?<![\w.,/:\-])(?:(\d{1,3}(?:[.,]\d{3})+|(?!0)\d{1,6}|"
         + "|".join(name for name in _NUMERALS if name not in {"um", "uma", "one"})
         + r")\s+([a-z]{3,})|\w['\"]?\s?\((\d{1,6})\))",
         folded,
@@ -637,7 +675,8 @@ def _counts(folded: str) -> list[int]:
             found.append(int(noun))
         elif label not in _UNITS and value:
             found.append(_NUMERALS.get(value) or int(re.sub(r"\D", "", value)))
-    return found
+    # An emptied selection ("0 selected") is not another way to count the same.
+    return [value for value in found if value]
 
 
 def _decimals(folded: str) -> list[float]:
@@ -672,25 +711,22 @@ def computed_signs(texts: Sequence[str]) -> frozenset[str]:
     if any(d.startswith("0") and d.lstrip("0") in digits for d in digits):
         found.add("lost_zeros")
 
-    measured: dict[str, set[float]] = {}
     amounts: list[float] = []
-    for value, unit in re.findall(rf"({_NUMBER})\s?([a-z]{{0,12}})", folded):
-        readings = _number(value)
-        if len(readings) == 1:
-            amounts.extend(readings)
-        elif readings:
-            amounts.append(min(readings))
-        if readings:
-            measured.setdefault(unit if unit in _UNITS else "", set()).update(readings)
-    for values in measured.values():
-        ordered = sorted(v for v in values if v > 0)
-        if any(
-            math.isclose(b / a, factor, rel_tol=1e-6)
-            for i, a in enumerate(ordered)
-            for b in ordered[i + 1 :]
-            for factor in (10, 100, 1000)
-        ):
-            found.add("magnitude_jump")
+    telling: list[float] = []
+    for value in re.findall(_NUMBER, folded):
+        reading = _primary(value)
+        if reading:
+            amounts.append(reading[0])
+            if reading[1] > 1:
+                telling.append(reading[0])
+    # Round values such as 20 and 200 are ten times apart by chance.
+    if any(
+        a and math.isclose(b / a, factor, rel_tol=1e-6)
+        for a in telling
+        for b in telling
+        for factor in (10, 100, 1000)
+    ):
+        found.add("magnitude_jump")
     plain = [value for value in amounts if 0 < value < 1e9]
     for share in plain:
         for parts in {int(v) for v in plain if v == int(v) and 2 <= v <= 60}:
@@ -907,8 +943,21 @@ def _assign(
     return place(0, {})
 
 
+# How much likeness a suggestion needs. A surprise needs the least; facts that only
+# describe a screen need more; facts that say "I checked, it is right" need so much
+# that only an unanswered combination usually gets there.
+ENOUGH_SURPRISE = 1.45
+ENOUGH_PLAIN = 1.7
+ENOUGH_CHECKED = 2.2
+# An affirmed, unanswered combination counts this much on top of the likeness.
+COMPLETE = 0.5
+# Weaker suggestions beside a clearly better one are noise.
+BESIDE_BEST = 0.75
+SHOWN = 3
+
+
 def recognize(lex: Lexicon, facts: Facts) -> list[Recognition]:
-    """Patterns whose signs these facts affirm, strongest first."""
+    """Patterns these facts make worth a comparison, strongest first."""
     calm = facts.calm(lex)
     affirmed = facts.affirmed(lex)
     options: dict[str, list[tuple[str, Hit]]] = {}
@@ -918,59 +967,99 @@ def recognize(lex: Lexicon, facts: Facts) -> list[Recognition]:
                 options.setdefault(hit.sign, []).append((record, hit))
     for listed in options.values():
         listed.sort(key=lambda entry: (entry[1].doubtful, len(entry[1].words)))
-    observed = {
+    observed = [
         record.id
         for record in facts.records
         if record.observation.provenance == "observed"
-    }
+    ]
+    if not observed:
+        return []
+    surprise = any(_surprising(lex, name) for name in affirmed)
+    enough = ENOUGH_CHECKED if calm else ENOUGH_SURPRISE if surprise else ENOUGH_PLAIN
     found: list[Recognition] = []
     for pattern_id, recipe in lex.symptoms.recipes.items():
         if affirmed & set(recipe.unless):
             continue
-        best: Recognition | None = None
-        for option in recipe.when:
-            if not set(option) <= affirmed:
-                continue
-            words = [name for name in option if name not in COMPUTED]
-            placed = _assign(words, options)
-            if placed is None:
-                continue
-            carriers = [record for record, _ in placed.values()]
-            tense = any(
-                name in lex.tension or name in COMPUTED - COMPUTED_PLAIN
-                for name in option
+        score = lex.likeness(pattern_id, recipe, affirmed)
+        if score + COMPLETE < enough:
+            continue
+        complete = _complete(lex, facts, recipe, affirmed, options, calm)
+        if complete:
+            score += COMPLETE
+        if score < enough:
+            continue
+        signs = complete or _nearest(lex, pattern_id, recipe, affirmed)
+        carried = [options[name][0] for name in signs if name in options]
+        carriers = [record for record, _ in carried]
+        if not carriers:
+            continue
+        records = tuple(
+            sorted(
+                dict.fromkeys(carriers),
+                key=lambda key: (key not in observed, -carriers.count(key)),
             )
-            surprises = {
-                record
-                for name, (record, _) in placed.items()
-                if name in lex.tension and name not in _OPEN_SIGNS
-            }
-            if any(facts.settles(record, surprises, carriers) for record in calm):
-                continue
-            records = tuple(
-                sorted(
-                    dict.fromkeys(carriers),
-                    key=lambda key: (key not in observed, -carriers.count(key)),
-                )
-            )
-            if not records or not observed & set(facts.texts):
-                continue
-            if records[0] not in observed:
-                newest = [r.id for r in facts.records if r.id in observed][-1]
-                records = (newest, *records)
-            score = sum(lex.weight.get(name, 1.0) for name in option)
-            recognition = Recognition(
+        )
+        if records[0] not in observed:
+            records = (observed[-1], *records)
+        found.append(
+            Recognition(
                 pattern_id,
-                tuple(option),
+                signs,
                 records,
-                any(hit.doubtful for _, hit in placed.values()),
-                tense,
-                round(score + (2.0 if tense else 0.0), 3),
+                any(hit.doubtful for _, hit in carried),
+                any(_surprising(lex, name) for name in signs),
+                round(score, 3),
                 recipe.compare,
             )
-            if best is None or recognition.score > best.score:
-                best = recognition
-        if best is not None:
-            found.append(best)
+        )
     found.sort(key=lambda item: (-item.score, item.pattern_id))
-    return found
+    return [item for item in found if item.score >= BESIDE_BEST * found[0].score][
+        :SHOWN
+    ]
+
+
+def _surprising(lex: Lexicon, name: str) -> bool:
+    return name in lex.tension or name in COMPUTED - COMPUTED_PLAIN
+
+
+def _complete(
+    lex: Lexicon,
+    facts: Facts,
+    recipe: Recipe,
+    affirmed: frozenset[str],
+    options: dict[str, list[tuple[str, Hit]]],
+    calm: frozenset[str],
+) -> tuple[str, ...]:
+    """The rarest combination that is fully there and that no later fact answers."""
+    best: tuple[float, tuple[str, ...]] = (0.0, ())
+    for option in recipe.when:
+        if not set(option) <= affirmed:
+            continue
+        placed = _assign([name for name in option if name not in COMPUTED], options)
+        if not placed:
+            continue
+        carriers = [record for record, _ in placed.values()]
+        surprises = {
+            record
+            for name, (record, _) in placed.items()
+            if name in lex.tension and name not in _OPEN_SIGNS
+        }
+        if any(facts.settles(record, surprises, carriers) for record in calm):
+            continue
+        best = max(best, (sum(map(lex.rarity, option)), tuple(option)))
+    return best[1]
+
+
+def _nearest(
+    lex: Lexicon, pattern_id: str, recipe: Recipe, affirmed: frozenset[str]
+) -> tuple[str, ...]:
+    """The signs that brought a pattern close without completing a combination."""
+    partial = max(
+        (tuple(name for name in option if name in affirmed) for option in recipe.when),
+        key=lambda names: sum(map(lex.rarity, names)),
+    )
+    shared = sorted(
+        lex.examples.get(pattern_id, frozenset()) & affirmed,
+        key=lambda name: (-lex.rarity(name), name),
+    )
+    return tuple(dict.fromkeys((*partial, *shared)))[:3]

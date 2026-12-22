@@ -13,9 +13,9 @@ signs:
     phrases:
       ["<field> .. <empty>", "<empty> .. <field>", "outro* campo* .. <empty>|perd*|mudou",
        "other field* .. <empty>|changed|lost", "ficou vazi*|em_branco",
-       "came_back|is|was|were|now empty|blank", "perdeu .. <field>",
-       "ficou|ficaram|veio|vieram|esta|estao|came_back|is|was|are|were|now <empty>",
-       "antes tinha", "used to have|say", "it had"]
+       "came_back|is|was|were|now empty|blank", "perdeu .. <field>", "antes tinha",
+       "used to have|say", "it had", "ficou|ficaram|veio|vieram|came_back|now|agora <empty>",
+       "are|estao now|agora? <empty>"]
   other_fields_keep:
     phrases:
       ["outros campos .. mesm*|como_estavam|iguais|preserv*",
@@ -52,8 +52,8 @@ signs:
     tension: true
     phrases:
       ["de outro|outra", "from another|the_other|a_different", "belong* to another|the_other",
-       "wrong .. tasks|children|items", "<n>|um|dois|duas|two|one|three .. eram|were|are|sao",
-       "nao eram|sao dela|dele"]
+       "wrong .. tasks|children|items", "nao eram|sao dela|dele",
+       "<n>|um|dois|duas|two|one|three .. eram|were|are|sao .. from|de|da|do|of .. other|outr*"]
   copied:
     phrases:
       ["dupliquei", "duplicar", "duplicou", "duplicated", "duplicate", "duplicating", "copiei",
@@ -128,8 +128,8 @@ signs:
       ["historico|comentario*|dados|history|comments|data|notes|anexos|attachments .. antig*|old|anterior*|previous|deleted",
        "antig*|old|previous|deleted .. historico|comentario*|dados|history|comments|data|notes|attachments",
        "ja veio com", "came with", "already had|has|shows", "ja tinha|mostra",
-       "ja <shows>|apareci*|vinha*|tinha*|estava*", "already there|showed|contained",
-       "<shows> .. antig*|old|previous|deleted", "that i never added", "sem eu ter"]
+       "already there|showed|contained", "<shows> .. antig*|old|previous|deleted",
+       "that i never added", "sem eu ter", "ja apareci*|vinha*|veio|vieram"]
   parent_ended:
     phrases:
       ["<deleted>", "<cancelled>", "desativei", "desativou", "desativad*", "deactivat*",
@@ -188,9 +188,9 @@ signs:
   shifted:
     tension: true
     phrases:
-      ["desloc*", "shift*", "valores .. outra|errad*|trocad*|vizinh*",
+      ["desloc*", "valores .. outra|errad*|trocad*|vizinh*",
        "values .. other|wrong|neighbo*|next", "took .. values", "ficou com .. dados|valor*",
-       "linha errada", "wrong row"]
+       "linha errada", "wrong row", "shifted"]
   language_word:
     phrases:
       ["idioma*", "traduc*", "traduz*", "em ingles|portugues|espanhol",
@@ -204,4 +204,5 @@ signs:
   only_one_left:
     tension: true
     phrases:
-      ["so uma|um|a", "ficou so", "only one .. left|remains|shows|listed", "just one .. left"]
+      ["ficou so", "only one .. left|remains|shows|listed", "just one .. left",
+       "ficou|aparece|existe|tem so uma|um|a"]

@@ -32,7 +32,8 @@ signs:
     phrases:
       ["anunci*|le|reads|announces|says .. mas|instead|outro|outra|different|generic*|button",
        "diferente do", "different from", "does not match", "only .. button|botao", "sem nome",
-       "no name", "unlabeled", "falou|disse|leu|said|spoke|announced"]
+       "no name", "unlabeled",
+       "leitor|reader .. falou|disse|leu|said|spoke|announced|says|reads"]
   not_announced:
     tension: true
     phrases:
@@ -124,7 +125,10 @@ signs:
     phrases:
       ["each one shows its own", "each shows its own",
        "cada um|uma mostra .. seu|sua|proprio|propria", "com os proprios dados", "with its own",
-       "own data"]
+       "own data", "each|cada .. its|their|seu|sua .. own|proprio|propria|separad*",
+       "cada um .. sua|seu", "only under its own",
+       "now|agora reads|shows|says|mostra|diz .. and|e opens|abre",
+       "changed|mudou to|para .. and|e .. appeared|apareceu|gone|sumiu"]
   list_moved:
     phrases:
       ["<sorted>", "refresh*|reload* .. itself|every|list|table|rows",

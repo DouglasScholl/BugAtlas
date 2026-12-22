@@ -72,9 +72,9 @@ signs:
     tension: true
     phrases:
       ["por|for .. instante|moment*|segundo*|second", "briefly", "piscou", "flicker*",
-       "depois voltou|sumiu", "then .. back|disappeared|reverted|returned",
-       "<back> .. antig*|old|previous|anterior*|para|to", "<back> sozinh*", "by itself",
-       "on its own", "sozinh*", "segundos|seconds depois|later"]
+       "depois voltou|sumiu", "then .. back|disappeared|reverted|returned", "<back> sozinh*",
+       "by itself", "on its own", "sozinh*", "segundos|seconds depois|later",
+       "<back> .. antig*|old|previous|anterior*"]
   job_word:
     phrases:
       ["<job>", "agendad*", "scheduled", "every <n> minutes", "a cada <n> minutos", "noturn*",
@@ -190,11 +190,11 @@ signs:
   missing_rows:
     tension: true
     phrases:
-      ["nao lista*|aparece*|entra*|entrou|entraram|inclui*|vem|vieram|trouxe",
-       "faltam|faltou|falta|faltando", "ficou|ficaram de fora", "fora do", "missing", "left out",
+      ["faltam|faltou|falta|faltando", "ficou|ficaram de fora", "fora do", "missing", "left out",
        "does not list|include|show", "do not appear|show", "did not include|show|list",
        "excluded", "not listed|included|shown", "omit*", "sumiram",
-       "was|were not in .. list|results", "nao estava* n* lista|resultado*"]
+       "was|were not in .. list|results", "nao estava* n* lista|resultado*",
+       "nao lista*|entra*|entrou|entraram|inclui*|vem|vieram|trouxe"]
   dst_word:
     phrases:
       ["horario de verao", "daylight saving*", "dst", "clocks change*|went|go",

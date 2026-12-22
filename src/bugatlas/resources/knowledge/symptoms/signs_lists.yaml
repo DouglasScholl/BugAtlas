@@ -119,8 +119,7 @@ signs:
       ["ja .. filtrad*|com|aplicad*", "already .. filtered|applied|set",
        "filtro .. <still>|continu*|manteve|veio|aplicado",
        "filter .. <still>|carried|applied|active|persist*", "<still> .. filtr*|filter*",
-       "nunca|never|not .. opened|aberto|aberta|visited|entrado", "both|todas|all",
-       "came .. filtered"]
+       "nunca|never|not .. opened|aberto|aberta|visited|entrado", "came .. filtered"]
   removed_item:
     phrases:
       ["<deleted> <n>?"]

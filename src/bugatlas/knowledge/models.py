@@ -334,3 +334,7 @@ class Symptoms(KnowledgeModel):
     terms: dict[Slug, Text] = Field(default_factory=dict)
     signs: dict[Slug, Sign] = Field(default_factory=dict)
     recipes: dict[PatternID, Recipe] = Field(default_factory=dict)
+    # Notes a tester would save when the pattern is worth a comparison.
+    examples: dict[
+        PatternID, Annotated[list[Text], Field(min_length=1, max_length=4)]
+    ] = Field(default_factory=dict)

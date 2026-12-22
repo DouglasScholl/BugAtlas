@@ -124,12 +124,13 @@ signs:
     tension: true
     phrases:
       ["<still> .. agendad*|scheduled|ativ*|active|marcad*|planned|pendente*|pending|reservad*|reserved|blocked|bloquead*|ocupad*|taken|aberta|open|<shows>|booked|queued|na_fila|listed",
-       "<still> <shows>",
        "agendad*|scheduled|queued|pendente|pending|booked|reservad* .. para|for|to",
-       "foi_cobrad*|enviad*", "was_charged|sent|billed", "chegou|recebi|received|got",
-       "nao foi cancelad*|liberad*|removid*", "was not cancel*|released|removed", "nao voltou",
-       "did not come back|return", "<still> has|have|tem|consta*|includes|inclui|shows|on",
-       "marked .. ready|pronto", "foi gerad*"]
+       "foi_cobrad*|enviad*", "was_charged|sent|billed", "nao foi cancelad*|liberad*|removid*",
+       "was not cancel*|released|removed", "nao voltou", "did not come back|return",
+       "marked .. ready|pronto", "foi gerad*",
+       "<still> <shows> .. on|in|em|na|no|nos|nas|for|para|marked",
+       "<still> .. queue|fila|list|lista|agenda|schedule|roster|picking|route|rota",
+       "<still> has|have|tem|consta*|includes|inclui .. <n>|tomorrow|amanha|marcad*|scheduled"]
   cancel_affordance:
     phrases:
       ["botao .. <cancelled>", "<cancelled> button", "button .. <cancelled>",

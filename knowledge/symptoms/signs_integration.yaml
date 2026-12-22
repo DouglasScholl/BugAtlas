@@ -9,12 +9,12 @@ signs:
   went_backwards:
     tension: true
     phrases:
-      ["<back> .. status|situacao|pendente|para|to|enviado|shipped|pending|open|aberto|em",
-       "status .. <back>", "went_back|backwards", "regred*", "regress*", "de entregue para",
+      ["status .. <back>", "went_back|backwards", "regred*", "regress*", "de entregue para",
        "from delivered to", "voltou a ser",
        "<back> .. pendente*|pending|abert*|open|to_do|em_aberto",
        "pendente|pending .. again|de_novo", "sem ninguem mexer", "nobody touched",
-       "without anyone", "minutos|minutes depois|later .. mostrar|showing|shows"]
+       "without anyone", "minutos|minutes depois|later .. mostrar|showing|shows",
+       "<back> .. status|situacao|pendente*|pending|enviad*|shipped|aberto|open|to_do|earlier"]
   late_event:
     phrases:
       ["atrasad*", "delayed", "late", "fora de ordem", "out of order", "antig*",
@@ -33,7 +33,8 @@ signs:
     tension: true
     phrases:
       ["como|as|foi|was|marcad*|marked|virou|became|ficou|considerad*|treated .. conclu*|fechad*|finaliz*|entregue|pago|done|closed|complete*|delivered|paid|resolved",
-       "conclu*|closed|encerrou_sozinh*|automatically"]
+       "encerrou_sozinh*|automatically",
+       "aparece|shows|virou|became|marked .. conclu*|closed|encerrad*|final*"]
   up_to_date:
     phrases:
       ["tudo sincronizado|atualizado", "up to date", "in sync", "all synced",

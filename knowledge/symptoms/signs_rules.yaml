@@ -128,9 +128,10 @@ signs:
   report_fails:
     tension: true
     phrases:
-      ["falh*", "fail*", "erro", "error", "vazio", "empty", "blank", "em branco",
+      ["falh*", "fail*", "erro", "error", "vazio", "empty", "em branco",
        "nao gera|gerou|carrega", "does not load|generate", "falta*", "missing", "omit*", "some",
-       "sumiu", "disappear*", "unable to", "nao foi possivel", "could not .. load|generate"]
+       "sumiu", "disappear*", "unable to", "nao foi possivel", "could not .. load|generate",
+       "report|relatorio|chart|grafico|page|pagina|tela .. blank|em_branco"]
   open_question:
     tension: true
     phrases:

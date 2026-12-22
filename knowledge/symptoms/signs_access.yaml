@@ -36,7 +36,7 @@ signs:
     tension: true
     phrases:
       ["nao conta*|contou|foi contad*|avancou|mudou", "does|did not count|advance|register",
-       "not .. counted", "<still> .. pendente*|pending|aguardando|waiting|<n>", "<n> de|of <n>"]
+       "not .. counted", "<n> de|of <n>", "<still> .. pendente*|pending|aguardando|waiting"]
   approval_count:
     phrases:
       ["<n> aprovac*|approval*", "quorum", "duas|dois|two|three|tres aprov*|approv*",
@@ -86,8 +86,8 @@ signs:
       ["em texto|visivel|visible|plain|completo|completa|inteir*|in_full|legivel|exposed|expost*|aberto",
        "<shows> .. senha|password|token|key|chave", "texto puro|claro", "plain text",
        "clear text", "complete .. key|token|password", "whole .. key|token", "unmasked",
-       "sem mascara", "inteir*", "olhinho", "eye icon", "na integra",
-       "<shows> .. full|whole|entire"]
+       "sem mascara", "olhinho", "eye icon", "na integra", "<shows> .. full|whole|entire",
+       "inteir*|completa .. na tela|visible|visivel", "apareceu|aparece|shows|mostra .. inteir*"]
   other_scope_record:
     phrases:
       ["<shows>|vejo|vi|ve|encontrei|achei|see|sees|found|find|returns|retorna|includes|inclui .. outro|outra|outros|outras|another|other .. setor|departamento|equipe|filial|cliente|empresa|unidade|regiao|usuario|loja|department|team|branch|client|company|region|unit|customer|tenant|user|workspace|store",

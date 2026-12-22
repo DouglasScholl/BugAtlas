@@ -64,11 +64,14 @@ signs:
        "<shows> <n> .. as expected", "como esperado", "conforme esperado", "as expected",
        "matches what i", "igual ao que_digitei|salvei", "tudo certo", "all correct",
        "valores anteriores", "its previous values", "como diz o? help|ajuda|manual",
-       "as the help says", "<still> <shows>? .. <n>|as|igual .. after|depois|too|tambem|both",
-       "stayed as|on|with|at", "ficou como|com o que", "continua la",
+       "as the help says", "stayed as|on|with|at", "ficou como|com o que", "continua la",
        "<back> to <n> straight|right|immediately", "voltou para <n> na hora", "straight away",
-       "right away", "<still> .. after|depois|too|tambem", "was kept", "were kept",
-       "was also kept", "nao mexeu", "only .. went_away", "untouched", "intact*"]
+       "right away", "was kept", "were kept", "was also kept", "nao mexeu", "only .. went_away",
+       "untouched", "intact*", "<still> .. <n>|same|igual|iguais after|depois|too|tambem",
+       "<still> <shows>? .. <n>|igual .. depois|after|tambem|too",
+       "manteve|mantiveram|kept .. <n>|data|date|value|valor|price|preco",
+       "date|data .. unchanged", "was in the list",
+       "<still> .. like|as|como .. says|said|diz|dica|ajuda|help|manual|antes"]
   matches_right:
     calm: true
     phrases:
@@ -99,12 +102,13 @@ signs:
   not_updated:
     tension: true
     phrases:
-      ["<still> <shows>?", "<still> .. <n>",
-       "nao atualizou|mudou|acompanhou|baixou|subiu|diminuiu|aumentou|recalculou",
+      ["nao atualizou|mudou|acompanhou|baixou|subiu|diminuiu|aumentou|recalculou",
        "did not change|update|move|drop|go|recalculate", "does not change|update|recalculate",
        "never updated|changed", "unchanged", "sem mudar", "parado em", "stuck at|on",
        "as before", "como antes", "o mesmo de antes", "desatualizad*", "outdated", "stale",
-       "<still> e|is|as|como"]
+       "<still> e|is|as|como",
+       "<still> <shows>? .. <n>|old|antig*|before|same|mesm*|igual|previous|anterior*",
+       "<still> <shows>", "nao|not .. mudou|mudaram|atualizou|change|updated|update"]
   changed_source:
     phrases:
       ["<edited>", "<created>", "<deleted>", "movi", "moveu", "moved", "move", "moving",
@@ -305,10 +309,25 @@ signs:
   works_right:
     calm: true
     phrases:
-      ["funcionou", "worked|works_fine|well|as",
-       "as the|its .. says|describes|promises|guide|page|help", "como a|o .. diz|promete",
-       "asked me|for .. to|review|confirm", "pediu para revisar|confirmar",
-       "only .. after|when i", "so .. depois que|quando eu", "same result|outcome",
-       "mesmo resultado", "the right", "correct*", "corret*", "em ordem",
-       "abriu|imprimiu|saiu certinho", "all .. right|correct|match*", "deu tudo certo",
-       "no duplicate*", "sem duplicar", "nothing missing|else changed", "as expected", "passed"]
+      ["funcionou", "as the|its .. says|describes|promises|guide|page|help",
+       "como a|o .. diz|promete", "asked me|for .. to|review|confirm",
+       "pediu para revisar|confirmar", "so .. depois que|quando eu", "same result|outcome",
+       "mesmo resultado", "correct*", "corret*", "em ordem", "abriu|imprimiu|saiu certinho",
+       "all .. right|correct|match*", "deu tudo certo", "no duplicate*", "sem duplicar",
+       "nothing missing|else changed", "as expected", "worked|works_fine|works_well",
+       "the right <n>|one|name|value|label|date|record|amount|item|total|price",
+       "only .. after i", "only when i",
+       "also|tambem tried|checked|tested|did|testei|conferi|fiz|tentei",
+       "checked|tried|did|tested .. too|also|both|same|other|twice|times",
+       "conferi|testei|fiz|repeti|tentei .. tambem|mesmo|outr*|vezes|igual", "all fine",
+       "tudo certo|bem|ok", "always right|landed|correct|matched", "sempre certo|correto|igual",
+       "nothing is different", "nada mudou", "sem diferenca", "no difference",
+       "so liberou depois", "only unlocked after", "deu igual", "ficou igual", "voltou igual",
+       "same numbers|values|totals|order", "mesmos numeros|valores|totais", "stayed open with",
+       "asks|asked .. confirm*", "add_up|adds_up|matches|match exactly",
+       "fecha|fecham|bate|batem exat*"]
+  nothing_to_do:
+    calm: true
+    phrases:
+      ["nothing to apply|save|do|update", "nada a|para aplicar|salvar|fazer|atualizar",
+       "no row was|were added", "nenhuma linha .. criada|adicionada"]
