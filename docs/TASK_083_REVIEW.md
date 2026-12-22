@@ -15,7 +15,7 @@ better: two attempts at that were measured and removed at the owner's request.
 |---|---|
 | Does the agent now use BugAtlas unasked? | Yes: 4/4 full runs with the new trigger, 0/2 on base. Only 2 of the 4 asked for a suggestion |
 | Does it find more defects? | **Not shown.** The two runs of the configuration delivered here found 2 and 2 of 3 planted faults; base found 3 and 3 |
-| Are the suggestions better than on `main`? | **No.** The same files as `main`; the full comparison is still running (pending) |
+| Are the suggestions better than on `main`? | **No, they are the same**: 2775 of 2775 answers equal |
 | Is the differential proven? | **No** |
 
 # Part 1: what is delivered
@@ -40,22 +40,27 @@ that describes `record_outcomes`.
 and 083) at limits 0, 1, 3, 5 and omitted, and compared the whole answer, the detail of
 each offer and the retrieval trace. Session IDs and timings are left out.
 
-- 555 contexts, 2775 answers: **result pending**, the run has not finished.
+- 555 contexts, 2775 answers: **all equal** (`results/equivalence.json`).
 - Five answers are the same refusal: context I03 of TASK-081C reports an operation
   outside its plan, at each limit.
 - The training sets name no target, so the server would refuse them. The script gives
   them one; equal refusals would have proved nothing.
 - Control: `main` against itself, with and without the script's speed shortcut, is
-  also equal.
+  also equal (36 answers). Against the silence version it reports 26 of 29 different,
+  so it does see changes.
+- The 45 search queries of TASK-080B give identical reports apart from elapsed time.
+- The run used `0f1680a`. Later commits change no Python file in `src` and nothing in
+  `knowledge`.
 
-Any residual difference will be listed here. What does differ is the text a
+There is no residual difference to explain in retrieval. What does differ is the text a
 client reads: the tool description and the Skills.
 
 ## Not kept, and why
 
 - **Scope check that ignored the subject of a note without operation.** Added during
   the task as a fix. Its test passes on restored `main`: the problem only appeared
-  together with the silence filter. It also touches an authorization check.
+  together with the silence filter. On `main` it changes none of 55 answers (TASK-082
+  and TASK-083 development, limit 3), and it touches an authorization check.
 - **Faster YAML parser.** It only paid for loading the sign files.
 - **Expectations changed in six existing test files.** All are again those of `main`.
   `test_contextual_offers.py` and `test_fact_signs.py` tested only the filter and are
