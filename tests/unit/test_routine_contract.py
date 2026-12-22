@@ -1341,3 +1341,11 @@ def test_addressed_prohibition_is_accepted():
         )
     )
     assert "delete" in result.excluded_operations
+
+
+def test_required_record_fields_are_stated_where_every_client_reads_them():
+    """In four blind runs a missing one of these refused every result."""
+    from bugatlas.mcp_server import FLAT_DESCRIPTIONS
+
+    text = FLAT_DESCRIPTIONS["record_outcomes"]
+    assert "variations" in text and "severity_rationale" in text

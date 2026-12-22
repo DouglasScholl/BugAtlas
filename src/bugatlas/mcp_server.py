@@ -1170,8 +1170,9 @@ FLAT_DESCRIPTIONS = {
         "scope_offset pages the scope."
     ),
     "record_outcomes": (
-        "Record executed work atomically: candidate, or own test as discovery "
-        "(variations; cite the executed step first, same surface and condition). "
+        "Save executed work atomically: candidate, or own test as discovery "
+        "(cite the executed step first, same surface, condition). Give variations "
+        "(case IDs or what ran). severity needs severity_rationale. "
         "Refused: fix, set corrects."
     ),
     "finish_exploration": (
