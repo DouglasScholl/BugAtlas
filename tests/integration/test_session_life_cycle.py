@@ -4,12 +4,14 @@ import asyncio
 import json
 import sqlite3
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Any
 
 import pytest
 from mcp.shared.memory import create_connected_server_and_client_session
 
 from bugatlas.mcp_server import ServerConfig, create_server
+from bugatlas.routine_workflow import open_suspicions
 from bugatlas.sessions.service import SessionService
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -339,6 +341,45 @@ def test_repeated_evidence_keeps_every_text(tmp_path):
     bundle = SessionService(tmp_path / "s.db", "a" * 64, routine3=True).snapshot(sid)
     (note,) = bundle.findings[0].report.evidence
     assert note.observation == "Old name; Old icon"
+
+
+def test_evidence_too_long_to_join_is_refused_not_cut(tmp_path):
+    async def body(call):
+        sid = await opened(call)
+        seen = await saved(call, sid, "Renamed tag Alpha to Beta")
+        item = own(seen, "confirmed_defect")
+        item["evidence"] = [{"ref": "a.png", "shows": c * 190} for c in "xyz"]
+        refused = await record(call, sid, item, error=True)
+        assert refused["error"] == "invalid_result"
+        assert refused["field"] == "outcomes.0.evidence"
+        assert refused["pending"]
+        item["evidence"][2]["ref"] = "b.png"
+        await one(call, sid, item)
+
+    run(tmp_path, body)
+
+
+def test_later_means_recorded_later_not_registered_later():
+    """A candidate started first may finish after a newer suspicion."""
+
+    def item(name: str, outcome: str, revision: int, follows: str | None = None) -> Any:
+        return SimpleNamespace(
+            id=name,
+            outcome=outcome,
+            outcome_revision=revision,
+            follows=follows,
+            candidate_ids=(),
+            spec=SimpleNamespace(parent_candidate_id=None),
+        )
+
+    started = item("INV-1", "passed", 9, "INV-2")
+    doubt = item("INV-2", "suspected_defect", 5)
+    bundle: Any = SimpleNamespace(investigations=(started, doubt), findings=())
+    assert open_suspicions(bundle) == ()
+    # Registered first and also recorded first: the suspicion is newer.
+    early = item("INV-1", "passed", 4, "INV-2")
+    bundle.investigations = (early, doubt)
+    assert open_suspicions(bundle) == (doubt,)
 
 
 @pytest.mark.parametrize(

@@ -342,7 +342,8 @@ A later passing retry of the same candidate does not resolve the suspicion.
   The scope and its digest do not change.
 - An explicit `request_id` of `explore_next` and `record_outcomes` is unique per session. Receipts
   saved under the earlier store-wide key still replay in their session.
-- One evidence `ref` repeated in a result is saved once, with its texts joined.
+- One evidence `ref` repeated in a result is saved once, with its texts joined; above 500
+  characters the result is refused, never cut.
 - `notes` says when the objective reads as a prohibition of an operation the plan allows. It is a
   note only: the plan and `exclude` decide.
 

@@ -347,7 +347,11 @@ def open_suspicions(bundle: SessionExport) -> tuple[Investigation, ...]:
     """Suspected defects that no later result confirmed or cleared."""
     items = bundle.investigations
     by_id = {item.id: item for item in items}
-    order = {item.id: index for index, item in enumerate(items)}
+    # By when the result was recorded: a started candidate may finish later than
+    # work registered after it.
+    order = {
+        item.id: (item.outcome_revision or 0, index) for index, item in enumerate(items)
+    }
 
     def root(item: Investigation) -> str:
         seen = {item.id}
@@ -2752,11 +2756,16 @@ def register_routine_tools(
                     for handle, note in zip(handles, item.evidence, strict=True):
                         if note.shows not in shown.setdefault(handle, []):
                             shown[handle].append(note.shows)
+                    for texts in shown.values():
+                        if (size := len("; ".join(texts))) > 500:
+                            raise SessionError(
+                                "invalid_result",
+                                f"The texts of one evidence ref add up to {size} characters; the limit is 500. Nothing was saved. Shorten shows, or use another ref.",
+                                field=f"{field}.evidence",
+                            )
                     handles = tuple(shown)
                     notes = tuple(
-                        Evidence(
-                            reference=handle, observation=shorten("; ".join(texts), 500)
-                        )
+                        Evidence(reference=handle, observation="; ".join(texts))
                         for handle, texts in shown.items()
                     )
                     spec: InvestigationSpec | None = None
