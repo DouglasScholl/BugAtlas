@@ -1,7 +1,12 @@
 # TASK-085 protocol: does the BugAtlas knowledge improve exploration?
 
-Status: **not run**. Nothing here has a result yet. The first run needs a cost ceiling
-approved by the operator.
+Status: **triage approved** by the operator on 2026-12-23 with a total of US$ 40, which also
+pays for the lab and the rehearsal. No scored result yet.
+
+Rehearsal (known lab, 12 browser calls, not scored evidence): every arm got the intended
+tools, K opened the notebook, both judges answered. A first attempt at I pointed at a missing
+install and ran without BugAtlas; `run.py` now refuses that before spending, and `decide.py`
+voids it.
 
 ## Arms
 

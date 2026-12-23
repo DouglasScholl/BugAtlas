@@ -241,9 +241,9 @@ def execute(a: argparse.Namespace) -> dict[str, Any]:
     work = a.work.resolve()
     if work.is_relative_to(REPO):
         raise Refused("Keep runs outside the repository: they hold transcripts.")
-    if a.arm == "I" and not a.venv:
+    if a.arm == "I" and not (a.venv and (a.venv / "bin/bugatlas").is_file()):
         raise Refused("Arm I needs --venv with BugAtlas installed.")
-    if a.arm == "K" and not a.notebook:
+    if a.arm == "K" and not (a.notebook and (a.notebook / "SKILL.md").is_file()):
         raise Refused("Arm K needs --notebook from build_notebook.py.")
     run = work / "runs" / f"{a.lab_id}-r{a.round}-{a.arm}{a.suffix}"
     if run.exists():
