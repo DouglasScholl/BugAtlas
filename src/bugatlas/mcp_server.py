@@ -257,6 +257,7 @@ class BugAtlasMCP(FastMCP):
     compact_text: bool = False
     compact_text_tools: frozenset[str] = frozenset()
     session_resolver: Callable[[str], bool] | None = None
+    tool_profile: str = "legacy"
 
     async def call_tool(
         self, name: str, arguments: dict[str, Any]
@@ -440,7 +441,68 @@ class BugAtlasMCP(FastMCP):
             )
         return details
 
+    def _other_contract(self, name: str, arguments: dict[str, object]) -> str | None:
+        """Say so when the arguments belong to the contract of another profile."""
+        if name not in ROUTINE_TOOLS:
+            return None
+        keys = arguments.keys()
+        runs = self.tool_profile
+        if "request" in keys:
+            inner = arguments["request"]
+            if isinstance(inner, dict) and "plan" in inner:
+                return None  # The right contract, wrapped by mistake.
+            meant = "legacy"
+        elif name == "start_exploration" and (
+            "plan" in keys
+            or ("scope" not in keys and keys & {"environment", "exclude"})
+        ):
+            meant = "routine-3"
+        elif name == "start_exploration" and "scope" in keys:
+            meant = "routine"
+        elif "session_id" in keys:
+            meant = "routine or routine-3"
+        else:
+            return None
+        accepted = {"full": "routine"}.get(runs, runs)
+        if accepted in meant.split(" or "):
+            return None
+        tool = self._tool_manager.get_tool(name)
+        fields = ", ".join((tool.parameters.get("properties") or {}) if tool else ())
+        return (
+            f"This looks like the {meant} contract; the server runs {runs}, which takes: "
+            f"{fields}. If a Skill taught these fields, it does not match the server's "
+            "--tool-profile: tell the operator to run bugatlas doctor."
+        )
+
     async def _call_tool_with_safe_errors(
+        self, name: str, arguments: dict[str, object]
+    ) -> Sequence[ContentBlock] | dict[str, object]:
+        try:
+            return await self._call_tool_checked(name, arguments)
+        except ToolError as error:
+            hint = self._other_contract(name, arguments)
+            try:
+                payload = json.loads(str(error)) if hint else None
+            except ValueError:
+                payload = None
+            if not isinstance(payload, dict) or payload.get("error") != (
+                "invalid_arguments"
+            ):
+                raise
+            # The other contract's field list would only invite guessing.
+            raise ToolError(
+                tool_error_message(
+                    {
+                        "error": "invalid_arguments",
+                        "tool": name,
+                        "detail": hint,
+                        "retryable": True,
+                        "state_changed": False,
+                    }
+                )
+            ) from None
+
+    async def _call_tool_checked(
         self, name: str, arguments: dict[str, object]
     ) -> Sequence[ContentBlock] | dict[str, object]:
         tool = self._tool_manager.get_tool(name)
@@ -745,6 +807,9 @@ def create_server(config: ServerConfig) -> FastMCP:
             "Telemetry is unavailable; MCP dispatch will continue uninstrumented"
         )
     release = version("bugatlas")
+    # Without this the SDK reports its own version as the server's.
+    app._mcp_server.version = release
+    app.tool_profile = config.tool_profile
     catalog_fingerprint = fingerprint(engine.catalog)
     session_service = SessionService(
         session_path,
