@@ -216,6 +216,20 @@ def test_only_agreement_counts_and_bad_answers_are_refused(tmp_path, monkeypatch
             judge.grade(tmp_path, "text", KEY, "a", 1, 0.5)
     assert run.spent(tmp_path) == 0.2
 
+    # Asking again after removing the verdict adds to the bill, and a call that never
+    # came back is charged in full.
+    def interrupted(*_):
+        raise KeyboardInterrupt
+
+    (stored,) = tmp_path.glob("judge/*.json")
+    stored.unlink()
+    monkeypatch.setattr(judge, "ask", interrupted)
+    with pytest.raises(KeyboardInterrupt):
+        judge.grade(tmp_path, "text", KEY, "a", 1, 0.5)
+    assert run.spent(tmp_path) == 0.7
+    with pytest.raises(run.Refused, match="ceiling"):
+        judge.grade(tmp_path, "text", KEY, "a", 1, 0.5)
+
 
 def test_a_contaminated_control_voids_the_comparison(kit):
     _, start, work, _ = kit
@@ -241,8 +255,18 @@ def test_the_decision_rule():
     assert "turn offers off" in decide.triage(worse)
     assert "no arm passes" in decide.triage(worse)
     assert decide.lab_problem([3, 5], 12) is None
-    for found in ([0, 0], [11, 11], [1, 1]):
-        assert decide.lab_problem(found, 12)
+    for found, discard in (([0, 0], True), ([11, 11], True), ([1, 1], False)):
+        assert decide.lab_problem(found, 12)[0] is discard
+
+
+def test_a_useless_lab_cannot_decide():
+    good = {"P": [3, 4], "I": [3, 4]}
+    labs = {"A": good, "B": {"P": [0, 0], "I": [2, 2]}, "C": good}
+    planted = dict.fromkeys(labs, 12)
+    assert set(decide.keep_labs(labs, planted, 2)) == {"A", "C"}
+    del labs["C"]
+    with pytest.raises(ValueError, match="needs 2"):
+        decide.keep_labs(labs, planted, 2)
 
 
 def test_the_order_and_the_notebook(tmp_path):

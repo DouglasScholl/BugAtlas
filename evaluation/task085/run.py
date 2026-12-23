@@ -85,7 +85,7 @@ def schedule(rounds: int, seed: int) -> list[tuple[int, str]]:
 
 def spent(work: Path) -> float:
     """Everything already paid in this folder, whatever became of it."""
-    records = [*work.glob("runs/*/meta.json"), *work.glob("judge/*.json")]
+    records = [*work.glob("runs/*/meta.json"), *work.glob("judge/charges/*.json")]
     total = sum(float(json.loads(path.read_text())["usd"]) for path in records)
     # A run without a record died half way: assume it cost its whole allowance.
     for ceiling in work.glob("runs/*/ceiling"):

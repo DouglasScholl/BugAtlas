@@ -42,7 +42,8 @@ with `--suffix`.
 
 ## Decision, fixed before opening any score
 
-- **Lab.** P must find 20% to 60% of the planted defects. Discard a lab above 80% or at zero.
+- **Lab.** P must find 20% to 60% of the planted defects. A lab above 80% or at zero is
+  discarded by `decide.py`, which stops unless one lab (triage) or two (confirmation) remain.
 - **Triage.** Four rounds of each arm in one lab (16 runs, about US$ 40). It only chooses which
   arm to confirm. If I is below P by one defect or more, turn offers off by default at once.
 - **Confirmation.** 20 runs per arm, half in each new lab (US$ 80 to 120). The arm must beat P by

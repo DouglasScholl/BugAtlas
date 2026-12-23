@@ -125,9 +125,15 @@ def grade(
     stored = work / "judge" / f"{name}.json"
     if not stored.exists():
         check_cap(work, cap, usd)
-        stored.parent.mkdir(exist_ok=True)
+        charges = stored.parent / "charges"
+        charges.mkdir(parents=True, exist_ok=True)
+        # Charged in full before the call and apart from the verdict, so neither an
+        # interruption nor asking again makes money already spent disappear.
+        charge = charges / f"{name}-{len(list(charges.glob(f'{name}-*')))}.json"
+        charge.write_text(json.dumps({"usd": usd}))
         answer, cost = ask(model, text, key, usd)
-        record: dict[str, Any] = {"model": model, "usd": cost}
+        charge.write_text(json.dumps({"usd": cost}))
+        record: dict[str, Any] = {"model": model}
         try:
             record["verdict"] = parse(answer, key)
         except ValueError as error:

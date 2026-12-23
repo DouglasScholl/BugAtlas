@@ -91,14 +91,32 @@ def usable(table: list[dict[str, Any]]) -> dict[str, dict[str, list[int]]]:
     return grouped
 
 
-def lab_problem(found: list[int], planted: int) -> str | None:
-    """A lab that P solves, or cannot touch, separates nothing."""
+def lab_problem(found: list[int], planted: int) -> tuple[bool, str] | None:
+    """Whether to discard a lab, and why. One that P solves, or cannot touch,
+    separates nothing."""
     share = fmean(found) / planted
     if share == 0 or share > 0.8:
-        return f"P found {share:.0%}: discard this lab."
+        return True, f"P found {share:.0%}: discarded."
     if not 0.2 <= share <= 0.6:
-        return f"P found {share:.0%}, outside 20-60%: little room to see a difference."
+        note = f"P found {share:.0%}, outside 20-60%: little room to see a difference."
+        return False, note
     return None
+
+
+def keep_labs(
+    grouped: dict[str, dict[str, list[int]]], planted: dict[str, int], needed: int
+) -> dict[str, dict[str, list[int]]]:
+    """Only labs that can decide something, or an error when too few are left."""
+    kept = {}
+    for lab, arms in grouped.items():
+        discard, note = lab_problem(arms["P"], planted[lab]) or (False, "")
+        if note:
+            print(f"lab {lab}: {note}")
+        if not discard:
+            kept[lab] = arms
+    if len(kept) < needed:
+        raise ValueError(f"{len(kept)} usable labs; this stage needs {needed}.")
+    return kept
 
 
 def permutation(
@@ -165,9 +183,7 @@ def main() -> None:
         print(json.dumps(row, ensure_ascii=False))
     grouped = usable(table)
     planted = {row["lab"]: row["planted"] for row in table if row["planted"]}
-    for lab, arms in grouped.items():
-        if problem := lab_problem(arms["P"], planted[lab]):
-            print(f"lab {lab}: {problem}")
+    grouped = keep_labs(grouped, planted, 1 if a.stage == "triage" else 2)
     print(triage(grouped) if a.stage == "triage" else confirm(grouped, a.arm))
 
 
