@@ -59,7 +59,15 @@ from .hypothesis_planner import (
 )
 from .knowledge.models import Taxonomy
 from .response_budget import surface_bytes, without_nulls
-from .restrictions import AllowedScope, Declaration, assess, detect, fold
+from .restrictions import (
+    COMMAND_CUES,
+    AllowedScope,
+    Declaration,
+    assess,
+    detect,
+    fold,
+    operation_terms,
+)
 from .routine_contract import (
     Allow,
     Authorization,
@@ -275,7 +283,9 @@ def check_corrections(
     """Validate each ``corrects`` before anything is written; return the refs.
 
     A correction names a result this session's earlier rejection kept pending,
-    on the same target and operation. Titles are never compared.
+    on the same target. The operation may be what was wrong; the new one is
+    checked against the saved scope like any other result. Titles are never
+    compared.
     """
     refs: list[str] = []
     for index, item in enumerate(outcomes):
@@ -300,23 +310,154 @@ def check_corrections(
             refs.append(ref)
             continue
         target, operation = saved
-        mine_target, mine_operation = surfaces[index]
-        if (
-            operation is None
-            or mine_operation != operation
-            or (
-                target is not None and mine_target is not None and target != mine_target
-            )
+        mine_target, _ = surfaces[index]
+        if operation is None or (
+            target is not None and mine_target is not None and target != mine_target
         ):
             raise SessionError(
                 "invalid_correction",
-                f"{ref} was a {operation or 'unknown'} result"
-                + (" on another target" if target != mine_target else "")
-                + f"; this item is {mine_operation}. A correction keeps the target and operation; otherwise omit corrects.",
+                f"{ref} was a{' result on another target' if operation else 'n unknown result'}. A correction keeps the target; otherwise omit corrects.",
                 field=field,
             )
         refs.append(ref)
     return tuple(refs)
+
+
+def check_follows(
+    bundle: SessionExport, item: Outcome, surface: Surface, field: str
+) -> None:
+    """``follows`` names an investigation of this session on the same target."""
+    if item.follows is None:
+        return
+    same_target = tuple(
+        other.id
+        for other in bundle.investigations
+        if other.surface.target == surface.target
+    )
+    if item.follows not in same_target:
+        raise SessionError(
+            "investigation_not_found",
+            "follows must name a saved investigation of this session on the same target; otherwise omit it.",
+            field=f"{field}.follows",
+            valid_references=same_target[-5:],
+        )
+
+
+def open_suspicions(bundle: SessionExport) -> tuple[Investigation, ...]:
+    """Suspected defects that no later result confirmed or cleared."""
+    items = bundle.investigations
+    by_id = {item.id: item for item in items}
+    order = {item.id: index for index, item in enumerate(items)}
+
+    def root(item: Investigation) -> str:
+        seen = {item.id}
+        while item.follows in by_id and item.follows not in seen:
+            item = by_id[item.follows]
+            seen.add(item.id)
+        return item.id
+
+    cases = {item.id: root(item) for item in items}
+    findings = {finding.investigation_id for finding in bundle.findings}
+    settled = {"confirmed_defect", "passed"}
+
+    def resolves(other: Investigation, item: Investigation) -> bool:
+        """A follow-up result, or a later confirmation of the same candidate."""
+        if other.id == item.id:
+            return False
+        if (
+            cases[other.id] == cases[item.id]
+            and order[other.id] > order[item.id]
+            and other.outcome in settled
+        ):
+            return True
+        if set(other.candidate_ids) & set(item.candidate_ids):
+            return other.outcome == "confirmed_defect"
+        return bool(
+            other.spec.parent_candidate_id in item.candidate_ids
+            and other.outcome in settled
+        )
+
+    def repeats(item: Investigation) -> bool:
+        """The same suspicion seen again, with no finding of its own."""
+        if item.id in findings:
+            return False
+        parent = item.spec.parent_candidate_id
+        return any(
+            other.id != item.id
+            and other.outcome == "suspected_defect"
+            and (
+                (parent is not None and parent in other.candidate_ids)
+                or (
+                    cases[other.id] == cases[item.id]
+                    and order[other.id] < order[item.id]
+                    # A suspicion already settled does not hide a new one.
+                    and not any(resolves(later, other) for later in items)
+                )
+            )
+            for other in items
+        )
+
+    return tuple(
+        item
+        for item in items
+        if item.outcome == "suspected_defect"
+        and not repeats(item)
+        and not any(resolves(other, item) for other in items)
+    )
+
+
+RESUME_BYTES = 1500
+
+
+def resume_view(bundle: SessionExport, store: OfferStore) -> dict[str, Any]:
+    """What a process that only holds the session ID needs to keep recording."""
+    session_id = bundle.session.id
+    labels = {target.id: target.label for target in bundle.session.scope.targets}
+    facts = []
+    for record in bundle.observations[-8:]:
+        item = SavedObservation.model_validate(record.document).observation
+        where = labels.get(item.target or "", item.target)
+        facts.append(
+            f"{record.id} {where + ': ' if where else ''}{shorten(item.detail or item.subject, 80)}"
+        )
+    still_open = (
+        *open_suspicions(bundle),
+        *(i for i in bundle.investigations if i.status in {"planned", "in_progress"}),
+    )
+    totals = {
+        "observations": len(bundle.observations),
+        "open": len(still_open),
+        "findings": len(bundle.findings),
+        "pending": store.pending_count(session_id),
+    }
+    lists: dict[str, list[str]] = {
+        "observations": facts,
+        "open": [f"{i.id} {shorten(i.spec.hypothesis, 60)}" for i in still_open[-5:]],
+        "findings": [
+            f"{f.id} {shorten(f.report.title, 60)}" for f in bundle.findings[-5:]
+        ],
+        "pending": [shorten(line, 90) for line in store.pending(session_id, refs=True)],
+    }
+
+    def view() -> dict[str, Any]:
+        omitted = {
+            name: totals[name] - len(lines)
+            for name, lines in lists.items()
+            if totals[name] > len(lines)
+        }
+        return {
+            "results": len(bundle.investigations),
+            **{name: lines for name, lines in lists.items() if lines},
+            **({"omitted": omitted} if omitted else {}),
+        }
+
+    # The oldest line of the longest list goes first; one line of each kind stays.
+    while surface_bytes(view()) > RESUME_BYTES:
+        longest = max(lists.values(), key=len)
+        if len(longest) <= 1:
+            break
+        longest.pop(0)
+    return view()
 
 
 def batch_states(
@@ -1561,6 +1702,19 @@ def register_routine_tools(
     def write_key(key: str) -> str:
         return "r3-" + _digest(key) if flat else key
 
+    def named_key(sessions: SessionService, session_id: str, request_id: str) -> str:
+        """Key of an agent-chosen request_id, which is unique per session.
+
+        A receipt this session saved under the older store-wide key still answers.
+        """
+        old = write_key(request_id)
+        if not flat:
+            return old
+        previous = sessions.lookup_request(old)
+        if previous is not None and previous.session_id == session_id:
+            return old
+        return write_key(f"{session_id}:{request_id}")
+
     service = cache(factory)
     offer_store = cache(offers_factory)
     hypothesis_planner = HypothesisPlanner(engine)
@@ -1887,7 +2041,11 @@ def register_routine_tools(
             "observations": [draft.model_dump(mode="json") for draft in drafts],
             "relations": [link.model_dump(mode="json") for link in links],
         }
-        key = write_key(request_id or request_key(tool, session_id, payload))
+        key = (
+            named_key(sessions, session_id, request_id)
+            if request_id
+            else write_key(request_key(tool, session_id, payload))
+        )
         counts: dict[str, int] = {}
 
         def apply(
@@ -2054,6 +2212,17 @@ def register_routine_tools(
                         notes.append(
                             f"Domains without catalog knowledge (kept; universal heuristics apply): {', '.join(unknown)}."
                         )
+                granted = {op for t in scope.targets for op in t.operations}
+                named = {
+                    op
+                    for phrase in detect(objective)
+                    if phrase.cue in COMMAND_CUES
+                    for op in operation_terms(phrase.text)
+                }
+                if clash := sorted(granted & named):
+                    notes.append(
+                        f"The objective reads as a prohibition of {', '.join(clash)}, but the plan allows it. If it is forbidden, start again without it and list it in exclude."
+                    )
                 known = domain_catalog()
                 if known:
                     # The description alone already says which capabilities to observe
@@ -2111,7 +2280,7 @@ def register_routine_tools(
                         "authorization_provenance_altered",
                         "The saved authorization digest differs; resolve it before resuming.",
                     )
-                return fit_start(
+                resumed = fit_start(
                     StartResult(
                         session_id=bundle.session.id,
                         revision=bundle.session.revision,
@@ -2128,6 +2297,12 @@ def register_routine_tools(
                         next="Continue within the saved scope with explore_next.",
                     ),
                     bundle.session.scope,
+                )
+                if not flat:
+                    return resumed
+                # Added after fitting: it never costs the authorization its room.
+                return resumed.model_copy(
+                    update={"resume": resume_view(bundle, offer_store())}
                 )
             if objective is None or scope is None:
                 raise SessionError(
@@ -2494,8 +2669,14 @@ def register_routine_tools(
             )
             missing_readings: set[int] = set()
             payload = [item.model_dump(mode="json") for item in outcomes]
-            key = write_key(
-                request_id or request_key("record_outcomes", session_id, payload)
+            for entry in payload:
+                # Unset, it stays out: retries of older requests keep their key.
+                if entry["follows"] is None:
+                    del entry["follows"]
+            key = (
+                named_key(sessions, session_id, request_id)
+                if request_id
+                else write_key(request_key("record_outcomes", session_id, payload))
             )
             # A lost response is retried unchanged: its stored receipt answers,
             # even though the correction it carried already consumed its ref.
@@ -2566,9 +2747,17 @@ def register_routine_tools(
                         canonical_evidence_handle(session_id, note.ref)
                         for note in item.evidence
                     )
+                    # One label cited twice is one piece of evidence showing both.
+                    shown: dict[str, list[str]] = {}
+                    for handle, note in zip(handles, item.evidence, strict=True):
+                        if note.shows not in shown.setdefault(handle, []):
+                            shown[handle].append(note.shows)
+                    handles = tuple(shown)
                     notes = tuple(
-                        Evidence(reference=handle, observation=note.shows)
-                        for handle, note in zip(handles, item.evidence, strict=True)
+                        Evidence(
+                            reference=handle, observation=shorten("; ".join(texts), 500)
+                        )
+                        for handle, texts in shown.items()
                     )
                     spec: InvestigationSpec | None = None
                     if index in offers:
@@ -2590,6 +2779,7 @@ def register_routine_tools(
                             offers[index]["candidate"]
                         )
                         surface = Surface.model_validate(offers[index]["surface"])
+                        check_follows(bundle, item, surface, field)
                         allowed = surface_set(
                             bundle, surface, candidate.observation_ids
                         )
@@ -2686,6 +2876,7 @@ def register_routine_tools(
                                 "This discovery surface is outside the saved authorization.",
                                 field=f"{field}.discovery",
                             )
+                        check_follows(bundle, item, surface, field)
                         # The cited observations must lie on the declared surface.
                         discovery_grounding(
                             bundle,
@@ -2766,14 +2957,35 @@ def register_routine_tools(
                                 **common,
                             )
                         )
-                activity, finding_ids = sessions.apply_outcomes_in(
-                    db,
-                    session_id,
-                    bundle.model_copy(update={"investigations": tuple(investigations)}),
-                    now,
-                    tuple(reports),
-                    next_revision + 2 * len(registered),
-                )
+                try:
+                    activity, finding_ids = sessions.apply_outcomes_in(
+                        db,
+                        session_id,
+                        bundle.model_copy(
+                            update={"investigations": tuple(investigations)}
+                        ),
+                        now,
+                        tuple(reports),
+                        next_revision + 2 * len(registered),
+                        tuple(item.follows for item in outcomes),
+                    )
+                except SessionError as error:
+                    known = {other.id for other in bundle.investigations}
+                    if error.code != "duplicate_investigation":
+                        raise
+                    if not error.valid_references or not known.issuperset(
+                        error.valid_references
+                    ):
+                        # Twice in this batch: the first one was not saved either.
+                        error.valid_references = ()
+                    else:
+                        raise SessionError(
+                            error.code,
+                            f"This test is already recorded as {error.valid_references[0]}. If you ran it again, resend with follows set to that ID.",
+                            field=error.field,
+                            valid_references=error.valid_references,
+                        ) from None
+                    raise
                 return RoutineChange(
                     note=f"Recorded {len(activity)} routine outcomes.",
                     outcomes=activity,
@@ -3169,42 +3381,7 @@ def finish_report(
     )
     blocked = tuple(item for item in bundle.investigations if item.status == "blocked")
 
-    def resolves(other: Investigation, item: Investigation) -> bool:
-        """A follow-up result, or a later confirmation of the same candidate."""
-        if other.id == item.id:
-            return False
-        shared = set(other.candidate_ids) & set(item.candidate_ids)
-        if shared:
-            return other.outcome == "confirmed_defect"
-        parent = other.spec.parent_candidate_id
-        return bool(
-            parent in item.candidate_ids
-            and other.outcome in {"confirmed_defect", "passed"}
-        )
-
-    own_findings = {finding.investigation_id for finding in bundle.findings}
-
-    def repeats(item: Investigation) -> bool:
-        """A follow-up that saw the same suspicion again, with no finding of its own."""
-        parent = item.spec.parent_candidate_id
-        return bool(
-            parent
-            and item.id not in own_findings
-            and any(
-                other.id != item.id
-                and parent in other.candidate_ids
-                and other.outcome == "suspected_defect"
-                for other in bundle.investigations
-            )
-        )
-
-    suspected = tuple(
-        item
-        for item in bundle.investigations
-        if item.outcome == "suspected_defect"
-        and not repeats(item)
-        and not any(resolves(other, item) for other in bundle.investigations)
-    )
+    suspected = open_suspicions(bundle)
     executed_ids = {cid for item in bundle.investigations for cid in item.candidate_ids}
     offered = set(store.offered_ids(header.id))
     owners = _bound_labels(bundle)

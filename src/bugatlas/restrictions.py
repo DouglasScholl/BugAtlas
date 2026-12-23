@@ -67,6 +67,31 @@ _PROHIBITIVE = (
     "nenhum",
     "nenhuma",
 )
+# Cues that give an order. "Without", "cannot" or "should not" often describe
+# what the product does ("deleted tags should not appear").
+COMMAND_CUES = frozenset(
+    (
+        "do not",
+        "don t",
+        "dont",
+        "must not",
+        "refrain",
+        "off limits",
+        "never",
+        "forbidden",
+        "prohibited",
+        "avoid",
+        "nao",
+        "nunca",
+        "jamais",
+        "proibido",
+        "proibida",
+        "vedado",
+        "vedada",
+        "evite",
+        "evitar",
+    )
+)
 _LIMITING = (
     "only",
     "solely",

@@ -242,8 +242,9 @@ def test_contract_shape_and_cost(tmp_path):
                 t.name: size(t.inputSchema) + len(t.description.encode()) for t in tools
             }
             assert cost["start_exploration"] <= 2000
-            assert sum(cost.values()) <= 8200
-            assert all(value <= 2900 for value in cost.values())
+            # TASK-084 PC-04: +100 B for ``follows``, so a suspicion can be settled.
+            assert sum(cost.values()) <= 8300
+            assert all(value <= 3000 for value in cost.values())
             assert sum(size(t.outputSchema) for t in tools) <= 6400
             assert len(app.instructions.encode()) <= 600
             schema = next(t.inputSchema for t in tools if t.name == "start_exploration")
@@ -614,8 +615,8 @@ def test_opt_in_area_survey_cost_and_default_unchanged(tmp_path):
             area_survey=True, coverage_memory=tmp_path / "memory.sqlite3"
         )
         assert set(cost) - set(default) == {"survey_areas"}
-        assert all(value <= 2900 for value in cost.values())
-        assert sum(cost.values()) <= 11600 and outputs <= 7000
+        assert all(value <= 3000 for value in cost.values())
+        assert sum(cost.values()) <= 11700 and outputs <= 7000
         assert len(app.instructions.encode()) <= 600
         for name in ("start_exploration", "explore_next", "record_outcomes"):
             assert cost[name] == default[name]

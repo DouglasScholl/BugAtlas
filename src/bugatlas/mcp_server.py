@@ -1203,7 +1203,8 @@ FLAT_DESCRIPTIONS = {
         "Save executed work atomically: candidate, or own test as discovery "
         "(executed step first, same surface; variations). Confirmed: "
         "evidence, confidence, finding.reproducibility. severity needs "
-        "severity_rationale. Refused: fix all, set corrects."
+        "severity_rationale. Refused: fix all, set corrects. "
+        "Settle or repeat a saved result: follows."
     ),
     "finish_exploration": (
         "Close and report gaps. Unexecuted offers are optional, not gaps. Planned or "

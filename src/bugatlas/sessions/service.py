@@ -1825,13 +1825,12 @@ class SessionService:
                 "Use the catalog fingerprint recorded in the session.",
             )
         identity = investigation_identity(spec, surface, header.context_revision)
-        if (
-            any(item.identity == identity for item in bundle.investigations)
-            and not spec.repeat_rationale
-        ):
+        same = [item.id for item in bundle.investigations if item.identity == identity]
+        if same and not spec.repeat_rationale:
             raise SessionError(
                 "duplicate_investigation",
                 "Supply a rationale for a deliberate reproduction or regression investigation.",
+                valid_references=(same[-1],),
             )
         budget = budget_for(bundle, now)
         # The 100-investigation cap is a mandatory storage limit; only the
@@ -2027,6 +2026,7 @@ class SessionService:
         *,
         advisory_budget: bool = False,
         outcome_revision: int | None = None,
+        follows: tuple[str | None, ...] = (),
     ) -> tuple[tuple[ActivityOutcome, ...], tuple[str, ...]]:
         """Apply outcome reports inside an open write transaction.
 
@@ -2034,6 +2034,7 @@ class SessionService:
         investigation budget while the hard investigation limit still applies.
         ``outcome_revision`` is the revision of the outcome activity when a
         routine write records registration events earlier in the transaction.
+        ``follows`` names, per report, the saved investigation it continues.
         """
         outcome_revision = outcome_revision or bundle.session.revision + 1
         investigations = {item.id: item for item in bundle.investigations}
@@ -2062,6 +2063,7 @@ class SessionService:
                 )
             )
             registered_in_batch = report.completed_discovery is not None
+            continued = follows[index] if index < len(follows) else None
             if report.completed_discovery is not None:
                 spec = self._completed_discovery_spec(
                     bundle,
@@ -2069,6 +2071,10 @@ class SessionService:
                     f"{field}.completed_discovery",
                     tuple(note.reference for note in report.evidence),
                 )
+                if continued:
+                    spec = spec.model_copy(
+                        update={"repeat_rationale": f"Continues {continued}."}
+                    )
                 try:
                     item = self._register_in_transaction(
                         db,
@@ -2152,6 +2158,8 @@ class SessionService:
                 _checked_result(updated)
                 activity_status = "finished"
                 activity_outcome = report.outcome
+            if continued:
+                updated = updated.model_copy(update={"follows": continued})
             db.execute(
                 "UPDATE investigations SET document=? WHERE session_id=? AND id=?",
                 (updated.model_dump_json(), session_id, item.id),
@@ -2428,6 +2436,7 @@ class SessionService:
         now: datetime,
         outcomes: tuple[InvestigationOutcome, ...],
         outcome_revision: int,
+        follows: tuple[str | None, ...] = (),
     ) -> tuple[tuple[ActivityOutcome, ...], tuple[str, ...]]:
         """Close investigations inside a routine write; budgets are advisory."""
         return self._apply_outcomes_in_transaction(
@@ -2438,6 +2447,7 @@ class SessionService:
             outcomes,
             advisory_budget=True,
             outcome_revision=outcome_revision,
+            follows=follows,
         )
 
     def register_executed_in(
@@ -3044,6 +3054,7 @@ def _validate_bundle(bundle: SessionExport) -> None:
                 )
             )
             or (item.status == "finished" and not item.observations)
+            or (item.follows is not None and item.follows not in investigations)
             or (
                 item.spec.source.catalog_fingerprint is not None
                 and item.spec.source.catalog_fingerprint != header.catalog_fingerprint

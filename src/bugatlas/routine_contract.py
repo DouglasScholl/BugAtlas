@@ -267,6 +267,8 @@ class Outcome(Contract):
     blocked_reason: Short | None = None
     finding: Finding | None = None
     corrects: PendingRef | None = None
+    # The saved investigation this result continues or repeats.
+    follows: InvestigationRef | None = None
 
 
 def outcome_problems(item: Outcome) -> tuple[list[str], list[str]]:
@@ -482,6 +484,7 @@ class StartResult(Contract):
     saved: Saved | None = None
     candidates: tuple[Brief, ...] = ()
     notes: tuple[str, ...] = ()
+    resume: dict[str, Any] | None = None
     next: str
 
 

@@ -169,7 +169,7 @@ def unlinked(ids: dict[str, str]) -> dict[str, Any]:
 
 @pytest.mark.parametrize(
     "case",
-    ["unknown", "other_operation", "twice", "other_session", "resolved"],
+    ["unknown", "twice", "other_session", "resolved"],
 )
 def test_corrects_is_checked_before_anything_is_written(tmp_path, case):
     async def run() -> dict[str, Any]:
@@ -187,22 +187,6 @@ def test_corrects_is_checked_before_anything_is_written(tmp_path, case):
             good = pilot07a.passed_limits([ids["a_create"]])
             if case == "unknown":
                 items = [dict(good, corrects="PND-000000000000")]
-            elif case == "other_operation":
-                edit = {
-                    "discovery": {
-                        "target": pilot07a.DNS,
-                        "component": "form",
-                        "operation": "update",
-                        "title": "Edit saves",
-                        "expected": "Edit saves",
-                        "expected_source": "Form",
-                        "observation_ids": [ids["a_edit"]],
-                    },
-                    "outcome": "passed",
-                    "summary": "Saved",
-                    "variations": ["value change"],
-                }
-                items = [dict(edit, corrects=ref)]
             elif case == "twice":
                 items = [dict(good, corrects=ref), dict(good, corrects=ref)]
             elif case == "other_session":
@@ -235,7 +219,7 @@ def test_corrects_is_checked_before_anything_is_written(tmp_path, case):
     assert result["body"]["state_changed"] is False
     assert "pending" not in result["body"]  # an input error, not a rejected result
     finish = result["finish"]
-    if case in {"unknown", "other_operation", "twice"}:
+    if case in {"unknown", "twice"}:
         # The original rejection is still pending in its session.
         assert finish["explored"]["unresolved_results"] == 1
         assert len(finish["gaps"]["unresolved_results"]) == 1

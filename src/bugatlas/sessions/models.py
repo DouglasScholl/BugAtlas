@@ -817,8 +817,21 @@ class Investigation(Record):
     partial_evidence: EvidenceNotes = ()
     partial_executed_variations: Annotated[tuple[Text, ...], Field(max_length=12)] = ()
     progress_rationale: Text | None = None
+    # The earlier investigation this one continues, named by the agent. Omitted
+    # from published schemas and from serialization when empty, so documents
+    # written before it existed are unchanged.
+    follows: SkipJsonSchema[InvestigationID | None] = None
     created_at: AwareDatetime
     updated_at: AwareDatetime
+
+    @model_serializer(mode="wrap")
+    def omit_empty_follows(
+        self, handler: SerializerFunctionWrapHandler, info: SerializationInfo
+    ) -> dict[str, object]:
+        data: dict[str, object] = handler(self)
+        if self.follows is None:
+            data.pop("follows", None)
+        return data
 
     @model_validator(mode="after")
     def distinct_candidate_aliases(self) -> Self:
