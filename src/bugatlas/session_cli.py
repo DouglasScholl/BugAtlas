@@ -157,7 +157,13 @@ def _incoming(path: Path) -> bytes:
         raise SessionError(
             "prohibited_credential_like_content",
             "Remove the credential at "
-            + ".".join(str(part) for part in found[0])
+            + ".".join(
+                # Keys come from the file, so they may carry the secret themselves.
+                part
+                if re.fullmatch(r"[a-z_]{1,40}|[0-9]{1,6}", part)
+                else "<invalid-key>"
+                for part in map(str, found[0])
+            )
             + " and describe the issue without secret values.",
         )
     return data

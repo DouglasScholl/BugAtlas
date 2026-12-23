@@ -247,3 +247,26 @@ def test_a_locked_telemetry_file_costs_one_short_wait(tmp_path):
     store._paused_until = 0.0
     store.record_call(**call)
     assert store.storage_status()["event_recording_failures"] == 20
+
+
+def test_a_credential_used_as_a_field_name_is_not_repeated(tmp_path, capsys):
+    secret = FAKE["github"]
+    source = tmp_path / "observations.json"
+    source.write_text(json.dumps({"context": {secret: secret}}), encoding="utf-8")
+    command = ["sessions", "--store", str(tmp_path / "cli.sqlite3"), "observe"]
+    assert main([*command, "SES-" + "0" * 32, "--file", str(source)]) == 1
+    printed = capsys.readouterr()
+    assert "context.<invalid-key>" in printed.err
+    assert secret not in printed.err + printed.out
+
+    async def body() -> None:
+        async with create_connected_server_and_client_session(
+            server(tmp_path)
+        ) as client:
+            sid = await saved(client, MARK)
+            answer = await client.call_tool(
+                "explore_next", {"session_id": sid, "observations": [{secret: secret}]}
+            )
+            assert answer.isError and secret not in answer.content[0].text
+
+    asyncio.run(body())
