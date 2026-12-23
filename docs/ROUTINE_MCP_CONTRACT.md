@@ -324,9 +324,28 @@ reported in `gaps.active`.
 A suspected defect stays in `gaps.suspected_unverified` until one of these happens:
 
 - a follow-up candidate passes or confirms it;
-- a later attempt of the same candidate confirms it.
+- a later attempt of the same candidate confirms it;
+- (routine contracts) a later result with `follows: "INV-…"` passes or confirms it. `follows` names a
+  saved investigation of the same session and target, directly or through a chain. A suspicion
+  recorded after that result is open again. `follows` never changes the earlier result.
+
+An own test identical to a saved one needs `follows`; otherwise `duplicate_investigation` returns the
+saved ID in `valid_references`.
 
 A later passing retry of the same candidate does not resolve the suspicion.
+
+### TASK-084 additions (routine-3)
+
+- Resuming with `session_id` adds `resume`, up to 1,500 B beyond the usual opening: `results`
+  (count), the last 8 `observations` (`OBS-… Target: text`), `open` (unsettled suspicions and
+  unfinished work, `INV-…`), `findings` (`FND-…`), `pending` (`PND-…`) and `omitted` counts.
+  The scope and its digest do not change.
+- An explicit `request_id` of `explore_next` and `record_outcomes` is unique per session. Receipts
+  saved under the earlier store-wide key still replay in their session.
+- One evidence `ref` repeated in a result is saved once, with its texts joined; above 500
+  characters the result is refused, never cut.
+- `notes` says when the objective reads as a prohibition of an operation the plan allows. It is a
+  note only: the plan and `exclude` decide.
 
 ### TASK-068 additions (routine-3)
 
@@ -447,9 +466,9 @@ Fixtures and flows: `evaluation/phase-contribution/` (synthetic; not evidence of
 - A refused `record_outcomes` returns `pending`: one line per item, `PND-<12 hex> #i invalid`
   for the item at fault, `#i valid, not saved` for earlier items of the atomic batch and
   `#i not checked` for later ones (`not saved` when the error names no item). `outcomes[i].corrects: "PND-…"` ties a corrected resend to that rejection: it must
-  belong to this session, still be pending, name the same target and operation, and appear
+  belong to this session, still be pending, name the same target, and appear
   once per batch; otherwise `invalid_correction` refuses the call before anything is
-  written. Title, text, variations and citations may change. Without `corrects`, only an
+  written. Operation, title, text, variations and citations may change; the new operation must be in scope. Without `corrects`, only an
   identical resend (or a lost-response replay) clears the rejection; title similarity never
   does. The ref is an opaque digest prefix; refs survive a restart.
 - `observations[i].cleanup: true` marks a step that only restores the agent's own change.

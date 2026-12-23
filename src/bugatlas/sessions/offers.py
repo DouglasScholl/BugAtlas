@@ -219,8 +219,12 @@ class OfferStore:
                 ).fetchone()[0]
             )
 
-    def pending(self, session_id: str, limit: int = 5) -> tuple[str, ...]:
+    def pending(
+        self, session_id: str, limit: int = 5, *, refs: bool = False
+    ) -> tuple[str, ...]:
         """Short labels of unresolved rejected results, oldest first.
+
+        ``refs`` puts the PND- ref before each label, for a resumed session.
 
         Stores written before labels existed name the item by a digest prefix.
         """
@@ -246,6 +250,11 @@ class OfferStore:
             ).fetchall()
         # Closing lines keep their historical shape; the PND- ref is returned by
         # the rejection itself (``pending``), where a correction needs it.
+        if refs:
+            return tuple(
+                f"{pending_ref(item)} {text}" if text else pending_ref(item)
+                for item, text in rows
+            )
         return tuple(text or f"result {item[:8]}" for item, text in rows)
 
     def pending_surface(
