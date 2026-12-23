@@ -10,7 +10,7 @@ capabilities:
   - id: records
     label: Records that are created, edited and read back
     value: What a user saves is what every later view shows.
-    signals: [save, saved, edit, edited, update, updated, create, created, record, form, salvar, editar, registro, cadastro, alterar]
+    signals: [save, saved, edit, edited, update, updated, create, created, rename, renamed, renomeei, renomeado, renomear, record, form, salvar, editar, registro, cadastro, alterar]
     discover:
       - Which other screens, exports or API responses show the same record?
       - Can two users or two tabs edit the same record?

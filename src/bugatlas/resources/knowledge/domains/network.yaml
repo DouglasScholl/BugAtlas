@@ -32,6 +32,7 @@ capabilities:
         short: Address overlap
         fact: address_validity
         entities: [interface, subnet]
+        unless: [conflict_refused]
         variations: [/31 and /32 prefixes, IPv6 compressed notation, network and broadcast addresses]
         safety: [Fictional fixtures or local simulated devices only; never change a real device.]
   - id: dependencies

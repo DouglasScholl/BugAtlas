@@ -199,6 +199,7 @@ Trait = Literal[
     "settled",  # no cited reading is still in flight (pending, processing, syncing)
 ]
 Blocker = Literal[
+    "conflict_refused",  # the reading shows a conflicting value being refused
     "empty_collection",  # the collection shows no record
     "unsettled_read",  # the only reading was taken while loading
 ]
