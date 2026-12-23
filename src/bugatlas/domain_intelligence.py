@@ -28,6 +28,7 @@ from typing import Any, Literal
 
 from .evidence_quality import Quality, assess, is_empty, number, stability
 from .knowledge.models import Domain, DomainCapability, DomainRule
+from .reading_terms import clause_affirms, clauses
 from .restrictions import lexicon, operation_terms, words
 
 DECLARED_PREFIX = "Declared domains:"
@@ -232,12 +233,22 @@ _TELLING_COMPONENTS = frozenset({"date_picker"})
 _DATE = re.compile(r"(?<![\d/.-])\d{1,4}([/.-])\d{1,2}(?:\1\d{1,4})?(?![\d/.-])")
 
 
+def reading_text(record: Any) -> str:
+    """The reading's own words once: a long text is stored whole in `detail`,
+    with its shortened beginning repeated in `subject`."""
+    subject, detail = record.observation.subject, record.observation.detail
+    if detail and " ".join(detail.split()).startswith(
+        " ".join(subject.split()).rstrip("….").rstrip()
+    ):
+        return str(detail)
+    return f"{subject} {detail or ''}".strip()
+
+
 def evidence_text(record: Any) -> str:
     """What a reading says, without the component and operation it was filed under."""
     item = record.observation
     parts = (
-        item.subject,
-        item.detail,
+        reading_text(record),
         item.value if isinstance(item.value, str) else None,
         item.state,
         item.entity_id,
@@ -250,9 +261,13 @@ def evidence_text(record: Any) -> str:
 
 def dates_agree(records: Iterable[Any]) -> bool:
     """The readings already compare dates (two or more) and all are the same."""
-    dates = [
-        found.group() for r in records for found in _DATE.finditer(evidence_text(r))
-    ]
+    dates: list[str] = []
+    for record in records:
+        own = [found.group() for found in _DATE.finditer(reading_text(record))]
+        # A value that restates a date of the same reading is not a second date.
+        value = str(record.observation.value or "")
+        restated = [found.group() for found in _DATE.finditer(value)]
+        dates += own + [date for date in restated if date not in own]
     return len(dates) > 1 and len(set(dates)) == 1
 
 
@@ -646,6 +661,23 @@ _CONFLICT = re.compile(
     r" (?:overlap\w*|duplicat\w+|conflict\w*|same (?:ip|address|subnet)|sobrep\w+|"
     r"duplicad\w+|conflit\w+|mesm[oa] (?:ip|endereco|sub rede|faixa)) "
 )
+_ACCEPTED = re.compile(
+    r" (?:accept\w*|allow\w*|saved?|aceit\w+|permit\w+|salv\w+|gravou) "
+)
+
+
+def conflict_refused(text: str) -> bool:
+    """One clause says the conflicting value itself was refused, and nothing was accepted.
+
+    When in doubt the answer is no: an extra suggestion costs less than hiding one."""
+    for clause in clauses(text):
+        folded = fold(clause)
+        if not _REFUSED.search(folded) or not _CONFLICT.search(folded):
+            continue
+        rest = _REFUSED.sub(" ", folded)
+        if clause_affirms(rest) and not _ACCEPTED.search(rest):
+            return True
+    return False
 
 
 def judge(
@@ -653,9 +685,7 @@ def judge(
 ) -> tuple[Literal["ready", "needs", "blocked"], tuple[str, ...], str]:
     """Whether a rule can run on this evidence now, needs one more observation, or does not apply."""
     found = blockers(cited, quality)
-    if any(
-        _REFUSED.search(texts[r.id]) and _CONFLICT.search(texts[r.id]) for r in cited
-    ):
+    if any(conflict_refused(evidence_text(r)) for r in cited):
         found |= {"conflict_refused"}
     stopped = [name for name in rule.unless if name in found]
     if stopped:

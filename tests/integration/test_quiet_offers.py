@@ -71,6 +71,21 @@ def test_nothing_to_say_is_silence(tmp_path, fact):
     assert offers(tmp_path, [fact]) == []
 
 
+@pytest.mark.parametrize(
+    "text",
+    [
+        "The deadline is 12/05",
+        (
+            "The deadline is 12/05 for this order, and the list already classifies it as overdue"
+            " although the working day has not ended for the team that owns the record"
+        ),
+    ],
+)
+def test_one_date_is_not_a_comparison(tmp_path, text):
+    found = offers(tmp_path, [(text, "form", "read")])
+    assert any("UNIV-008" in basis for basis in found)
+
+
 def test_a_different_date_is_still_asked_about(tmp_path):
     found = offers(tmp_path, [("Escolhi 12/05 e saiu 13/05", "date_picker", "create")])
     assert any("UNIV-008" in basis for basis in found)
@@ -83,6 +98,17 @@ def test_a_different_date_is_still_asked_about(tmp_path):
         ("The form refused subnet 10.0.0.0/24 because it overlaps eth1", False),
         # Refusing something else does not answer the question about overlaps.
         ("The form refused an empty mask on interface eth1", True),
+        (
+            "The form refused an empty mask but accepted a subnet that overlaps interface eth1",
+            True,
+        ),
+        (
+            "The form refused an empty mask and accepted a subnet that overlaps interface eth1",
+            True,
+        ),
+        ("The form did not refuse a subnet that overlaps interface eth1", True),
+        ("O formulário recusou a sub-rede porque sobrepõe a interface eth1", False),
+        ("The overlapping subnet on interface eth1 is not allowed by the form", False),
     ],
 )
 def test_a_refused_conflict_is_not_suggested_again(tmp_path, text, offered):
