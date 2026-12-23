@@ -2750,7 +2750,20 @@ class SessionService:
             store_session(db, bundle)
         return Receipt(session_id=bundle.session.id, revision=bundle.session.revision)
 
-    def delete(self, session_id: str, expected_revision: int, confirm: str) -> None:
+    def delete(
+        self,
+        session_id: str,
+        expected_revision: int,
+        confirm: str,
+        *,
+        forget: Callable[[str], object] | None = None,
+    ) -> None:
+        """Delete one session.
+
+        ``forget`` clears data kept outside this database. It runs after every check
+        and before the session goes, so a failure leaves a deletion that can be
+        repeated.
+        """
         if confirm != session_id:
             raise SessionError(
                 "confirmation_required",
@@ -2759,7 +2772,11 @@ class SessionService:
         with self.store.transaction(write=True) as db:
             header = get_header(db, session_id)
             _check_revision(header, expected_revision)
+            if forget is not None:
+                forget(session_id)
+            db.execute("PRAGMA secure_delete = ON")
             db.execute("DELETE FROM sessions WHERE id = ?", (session_id,))
+        self.store.compact()
 
 
 def _validate_bundle(bundle: SessionExport) -> None:

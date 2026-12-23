@@ -157,6 +157,11 @@ def default_store() -> Path:
     return destination
 
 
+def routine3_store() -> Path:
+    """Default session database of the routine-3 profile."""
+    return writable_dir("data") / "routine-3" / "sessions.sqlite3"
+
+
 def _migrate_legacy_macos_store(destination: Path) -> None:
     """Copy the prior nonstandard macOS store once, retaining the original as backup."""
     old_base = (
@@ -232,6 +237,20 @@ def _migrate_legacy_macos_store(destination: Path) -> None:
             temporary.unlink(missing_ok=True)
 
 
+def compact(path: Path) -> None:
+    try:
+        with closing(sqlite3.connect(path, timeout=5.0, isolation_level=None)) as db:
+            db.execute("PRAGMA secure_delete = ON")
+            db.execute("VACUUM")
+    except sqlite3.DatabaseError as error:
+        raise SessionError(
+            "compaction_failed",
+            f"The rows were deleted, but {path.name} could not be rewritten and may keep "
+            "traces of them until a later deletion rewrites it. Close BugAtlas and check "
+            "free disk space.",
+        ) from error
+
+
 class SessionStore:
     def __init__(self, path: Path, *, routine3: bool = False) -> None:
         self.application_id = ROUTINE3_ID if routine3 else APPLICATION_ID
@@ -273,6 +292,10 @@ class SessionStore:
                 for statement in migration:
                     db.execute(statement)
                 db.execute(f"PRAGMA user_version = {revision}")
+
+    def compact(self) -> None:
+        """Rewrite the file so that deleted or replaced text leaves no copy in it."""
+        compact(self.path)
 
     @contextmanager
     def transaction(

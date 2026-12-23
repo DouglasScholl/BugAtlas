@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import json
 import os
 import re
 import sys
@@ -30,10 +31,20 @@ from .sessions.models import (
     SessionReport,
     StatusChange,
     TestResult,
+    credential_paths,
 )
 from .sessions.observations import ObservationBatch
+from .sessions.offers import APPLICATION_ID as OFFERS_ID
+from .sessions.offers import ROUTINE3_ID as OFFERS3_ID
+from .sessions.offers import OfferStore
 from .sessions.service import MAX_EXPORT_BYTES, SessionService
-from .sessions.store import ROUTINE3_ID, SessionError, default_store, has_database_id
+from .sessions.store import (
+    ROUTINE3_ID,
+    SessionError,
+    default_store,
+    has_database_id,
+    routine3_store,
+)
 
 NO_CREATION_FINGERPRINT = "0" * 64
 
@@ -43,6 +54,16 @@ def add_session_commands(
 ) -> None:
     root = modules.add_parser("sessions", help="Manage local exploratory sessions")
     root.add_argument("--store", type=Path)
+    root.add_argument(
+        "--tool-profile",
+        choices=("routine-3",),
+        help="Use the default database of this profile (list, show, report, export, delete)",
+    )
+    root.add_argument(
+        "--offer-store",
+        type=Path,
+        help="Suggestion cache to clear on delete, when it is not beside the sessions",
+    )
     root.add_argument("--root", type=Path, default=knowledge_dir())
     root.add_argument("--index", type=Path)
     actions = root.add_subparsers(dest="action", required=True)
@@ -96,6 +117,11 @@ def add_session_commands(
             parser.add_argument("--reason", required=True)
         if action == "delete":
             parser.add_argument("--confirm", required=True)
+            parser.add_argument(
+                "--sessions-only",
+                action="store_true",
+                help="Delete even if the suggestion cache cannot be found; its text stays",
+            )
         if action in {"list", "recommendations", "report"}:
             parser.add_argument("--limit", type=int, default=5)
         if action in {"list", "report"}:
@@ -120,8 +146,66 @@ def _file(path: Path, limit: int) -> bytes:
     return data
 
 
+def _incoming(path: Path) -> bytes:
+    """A file of new session data: refused before parsing if it carries a credential."""
+    data = _file(path, 65_536)
+    try:
+        found = credential_paths(json.loads(data))
+    except ValueError:
+        return data  # The model reports malformed JSON.
+    if found:
+        raise SessionError(
+            "prohibited_credential_like_content",
+            "Remove the credential at "
+            + ".".join(
+                # Keys come from the file, so they may carry the secret themselves.
+                part
+                if re.fullmatch(r"[a-z_]{1,40}|[0-9]{1,6}", part)
+                else "<invalid-key>"
+                for part in map(str, found[0])
+            )
+            + " and describe the issue without secret values.",
+        )
+    return data
+
+
+def _store_path(args: argparse.Namespace) -> Path:
+    if args.store is not None:
+        return Path(args.store)
+    if args.tool_profile and not os.environ.get("BUGATLAS_SESSION_STORE"):
+        path = routine3_store()
+        if not path.exists():
+            raise SessionError("store_not_found", f"No routine-3 sessions at {path}.")
+        return path
+    return default_store()
+
+
+def _forget_offers(args: argparse.Namespace, sessions: Path) -> OfferStore | None:
+    """The suggestion cache that keeps facts of the session about to be deleted."""
+    routine3 = has_database_id(sessions, ROUTINE3_ID)
+    named = args.offer_store or os.environ.get("BUGATLAS_OFFER_STORE")
+    path = (
+        Path(named).expanduser()
+        if named
+        else sessions.with_name(
+            "offers-routine-3.sqlite3" if routine3 else "offers.sqlite3"
+        )
+    )
+    if has_database_id(path, OFFERS3_ID if routine3 else OFFERS_ID):
+        return OfferStore(path, routine3=routine3)
+    # Every routine-3 server keeps a cache; the other profiles may never have had one.
+    if (routine3 or named) and not args.sessions_only:
+        raise SessionError(
+            "offer_store_not_found",
+            f"No suggestion cache for this profile at {path}, and it keeps text of the "
+            "session. Nothing was deleted. Name it with --offer-store before the action, or "
+            "add --sessions-only to leave it.",
+        )
+    return None
+
+
 def _engine(args: argparse.Namespace) -> SessionService:
-    path = args.store or default_store()
+    path = _store_path(args)
     retrieval = None
     planner = None
     digest = NO_CREATION_FINGERPRINT
@@ -144,12 +228,14 @@ def _engine(args: argparse.Namespace) -> SessionService:
                 raise
             retrieval = None
             planner = None
-    # Only these two readers may follow an explicitly selected v3 database.
-    routine3 = (
-        args.action in {"report", "export"}
-        and args.store is not None
-        and has_database_id(path, ROUTINE3_ID)
-    )
+    # Reading and deleting may follow a v3 database. Its writes stay with the server.
+    routine3 = args.action in {
+        "list",
+        "show",
+        "report",
+        "export",
+        "delete",
+    } and has_database_id(path, ROUTINE3_ID)
     return SessionService(
         path, digest, retrieval=retrieval, planner=planner, routine3=routine3
     )
@@ -348,7 +434,7 @@ def _run(args: argparse.Namespace, service: SessionService) -> object:
         )
     if action == "create":
         return service.create(
-            CreateSession.model_validate_json(_file(args.file, 65_536)),
+            CreateSession.model_validate_json(_incoming(args.file)),
             TypeAdapter(RequestID).validate_python(args.request_id),
         )
     if action == "import":
@@ -365,6 +451,11 @@ def _run(args: argparse.Namespace, service: SessionService) -> object:
         "cancel": "cancelled",
     }
     if action in statuses:
+        if credential_paths(args.reason):
+            raise SessionError(
+                "prohibited_credential_like_content",
+                "Remove the credential from --reason.",
+            )
         change = StatusChange.model_validate(
             {
                 "status": statuses[action],
@@ -376,11 +467,11 @@ def _run(args: argparse.Namespace, service: SessionService) -> object:
         return service.change_status(key, change)
     if action == "context":
         return service.update_context(
-            key, ContextChange.model_validate_json(_file(args.file, 65_536))
+            key, ContextChange.model_validate_json(_incoming(args.file))
         )
     if action == "observe":
         return service.record_observations(
-            key, ObservationBatch.model_validate_json(_file(args.file, 65_536))
+            key, ObservationBatch.model_validate_json(_incoming(args.file))
         )
     if action == "observations":
         return service.observations(key)
@@ -391,15 +482,15 @@ def _run(args: argparse.Namespace, service: SessionService) -> object:
     if action == "investigation":
         return service.manage_investigation(
             key,
-            TypeAdapter(ManageInvestigation).validate_json(_file(args.file, 65_536)),
+            TypeAdapter(ManageInvestigation).validate_json(_incoming(args.file)),
         )
     if action == "result":
         return service.record_result(
-            key, TestResult.model_validate_json(_file(args.file, 65_536))
+            key, TestResult.model_validate_json(_incoming(args.file))
         )
     if action == "finding":
         return service.record_finding(
-            key, FindingWrite.model_validate_json(_file(args.file, 65_536))
+            key, FindingWrite.model_validate_json(_incoming(args.file))
         )
     if action == "coverage":
         return service.coverage(key)
@@ -426,10 +517,14 @@ def _run(args: argparse.Namespace, service: SessionService) -> object:
         except FileExistsError as error:
             raise SessionError("file_collision", "Choose a new export path.") from error
         return {"exported": key, "bytes": len(payload)}
+    offers = _forget_offers(args, service.store.path)
     service.delete(
-        key, TypeAdapter(Revision).validate_python(args.revision), args.confirm
+        key,
+        TypeAdapter(Revision).validate_python(args.revision),
+        args.confirm,
+        forget=offers.forget if offers else None,
     )
-    return {"deleted": key}
+    return {"deleted": key, "suggestion_cache": "cleared" if offers else "not_found"}
 
 
 def run_sessions(args: argparse.Namespace) -> int:
@@ -439,6 +534,17 @@ def run_sessions(args: argparse.Namespace) -> int:
                 "invalid_format", "Use Markdown with the report command."
             )
         _print(_run(args, _engine(args)), args.format)
+        if (
+            args.action == "list"
+            and args.store is None
+            and args.tool_profile is None
+            and not os.environ.get("BUGATLAS_SESSION_STORE")
+            and routine3_store().exists()
+        ):
+            print(
+                "note: routine-3 sessions are in another database: add --tool-profile routine-3 before list.",
+                file=sys.stderr,
+            )
         return 0
     except SessionError as error:
         print(f"{error.code}: {error}", file=sys.stderr)

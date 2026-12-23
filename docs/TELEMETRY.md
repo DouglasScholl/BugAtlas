@@ -114,6 +114,10 @@ the marker with the next successful event write. If the process exits before
 storage becomes writable, that unpersisted marker cannot survive the restart.
 Consumers must check status rather than treating absent data as zero.
 
+A tool call waits at most 0.2 s for each telemetry write. When another process holds
+the file, recording pauses for 60 s; the calls in that interval are counted as failed
+events, so summaries report themselves incomplete.
+
 ## Benchmark compatibility and limits
 
 The benchmark contracts continue to distinguish BugAtlas MCP calls, rejected

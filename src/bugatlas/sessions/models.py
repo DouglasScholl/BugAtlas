@@ -4,6 +4,7 @@ import hashlib
 import json
 import re
 import unicodedata
+from collections.abc import Iterable
 from typing import Annotated, Literal, Self
 
 from pydantic import (
@@ -31,6 +32,36 @@ SECRET_SHAPE = re.compile(
     r"|\bbearer\s+[\w.\-]{12,}|-----BEGIN .*PRIVATE KEY-----",
     re.IGNORECASE,
 )
+
+
+# Checked only on incoming calls and files, never on stored text: a session saved
+# before these shapes were known must stay readable, exportable and deletable.
+INCOMING_CREDENTIAL = re.compile(
+    r"\bgh[pousr]_[A-Za-z0-9]{20,}"
+    r"|\bgithub_pat_[A-Za-z0-9_]{20,}"
+    r"|\bsk-(?=[A-Za-z_-]*[0-9])[A-Za-z0-9_-]{16,}"
+    r"|\beyJ[\w-]{8,}\.[\w-]{8,}\."
+    r"|\bAKIA[0-9A-Z]{16}\b"
+    r"|\b(?i:senha|chave[-_ ](?:de[-_ ]|da[-_ ])?api|token[-_ ]de[-_ ]acesso)\s*[:=]\s*\S"
+)
+
+
+def credential_paths(
+    value: object, path: tuple[str | int, ...] = ()
+) -> list[tuple[str | int, ...]]:
+    """Where incoming data carries a credential. Never returns the text itself."""
+    if isinstance(value, str):
+        return [path] if INCOMING_CREDENTIAL.search(value) else []
+    items: Iterable[tuple[str | int, object]] = (
+        value.items()
+        if isinstance(value, dict)
+        else enumerate(value)
+        if isinstance(value, list | tuple)
+        else ()
+    )
+    return [
+        found for key, item in items for found in credential_paths(item, (*path, key))
+    ]
 
 
 class SanitizedTextError(ValueError):

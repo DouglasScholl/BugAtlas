@@ -41,7 +41,7 @@ from .hypothesis_models import (
 )
 from .knowledge import CatalogValidationError
 from .knowledge.models import CombinationRule, DefectPattern, Heuristic, RuleID
-from .paths import installed_source_revision, knowledge_dir, writable_dir
+from .paths import installed_source_revision, knowledge_dir
 from .provenance import package_source
 from .response_budget import text_view, without_nulls
 from .retrieval import EntryNotFoundError, Match, Relation, Retrieval
@@ -49,9 +49,10 @@ from .retrieval_index import IndexError, fingerprint
 from .routine_contract import CONTRACT_VERSION, compact_schema
 from .routine_workflow import register_routine_tools
 from .session_mcp import register_session_tools
+from .sessions.models import SanitizedTextError, credential_paths
 from .sessions.offers import OfferStore
 from .sessions.service import SessionService
-from .sessions.store import SessionError, default_store
+from .sessions.store import SessionError, default_store, routine3_store
 from .telemetry import (
     TelemetryStore,
     TelemetryUnavailable,
@@ -520,6 +521,37 @@ class BugAtlasMCP(FastMCP):
                     ),
                 )
             raise ToolError(tool_error_message(diagnostic)) from None
+        read_only = bool(tool and tool.annotations and tool.annotations.readOnlyHint)
+        secrets = [] if read_only else credential_paths(arguments)
+        if secrets:
+            raise ToolError(
+                tool_error_message(
+                    validation_diagnostic(
+                        ValidationError.from_exception_data(
+                            name,
+                            [
+                                {
+                                    "type": "value_error",
+                                    "loc": path,
+                                    "input": None,
+                                    "ctx": {"error": SanitizedTextError("credential")},
+                                }
+                                for path in secrets
+                            ],
+                        ),
+                        tool=name,
+                        input_schema=tool.parameters if tool else None,
+                        schema_lookup=lambda location: self._expected_input(
+                            name, location
+                        ),
+                        max_bytes=(
+                            ROUTINE_ERROR_BYTES
+                            if name in self.compact_text_tools
+                            else None
+                        ),
+                    )
+                )
+            )
         try:
             compacted = self._compact_text(
                 name, await super().call_tool(name, arguments)
@@ -660,9 +692,7 @@ def create_server(config: ServerConfig) -> FastMCP:
     if config.coverage_memory is not None and not config.area_survey:
         raise ValueError("coverage_memory requires area_survey.")
     session_path = config.session_store or (
-        writable_dir("data") / "routine-3" / "sessions.sqlite3"
-        if flat
-        else default_store()
+        routine3_store() if flat else default_store()
     )
     # Memory exists only when the operator names its file: no implicit default.
     memory_path = config.coverage_memory if config.area_survey else None

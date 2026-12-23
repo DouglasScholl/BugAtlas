@@ -109,6 +109,7 @@ class Retrieval:
     ) -> None:
         root = root or knowledge_dir()
         self.catalog = load_catalog(root)
+        self._tokens_by_entry: dict[str, set[str]] = {}
         self.index = (index if index is not None else default_index(root)).resolve()
         self.patterns = {entry.id: entry for entry in self.catalog.patterns}
         self.heuristics = {entry.id: entry for entry in self.catalog.heuristics}
@@ -384,7 +385,9 @@ class Retrieval:
                     ),
                     matched=matched if detailed else None,
                     lexical_signals=tuple(
-                        term for term in lexical_terms if term in _entry_tokens(entry)
+                        term
+                        for term in lexical_terms
+                        if term in self._entry_tokens(entry)
                     )
                     if detailed and key in lexical
                     else None,
@@ -539,6 +542,13 @@ class Retrieval:
             selected.append(best)
             ranked.remove(best)
         return selected
+
+    def _entry_tokens(self, entry: Entry) -> set[str]:
+        """Words of one catalog entry; the catalog is fixed for this instance."""
+        known = self._tokens_by_entry.get(entry.id)
+        if known is None:
+            known = self._tokens_by_entry[entry.id] = _entry_tokens(entry)
+        return known
 
 
 def _kind(entry: Entry) -> Kind:

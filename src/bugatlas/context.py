@@ -5,6 +5,7 @@ from __future__ import annotations
 import re
 import unicodedata
 from difflib import get_close_matches
+from functools import lru_cache
 from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
@@ -235,7 +236,16 @@ def slug(value: str) -> str:
 
 
 def tokens(value: str) -> tuple[str, ...]:
+    # Catalog words repeat on every ranking; longer texts are mostly user facts and
+    # are not worth keeping in memory.
+    return _short_tokens(value) if len(value) <= 200 else _tokens(value)
+
+
+def _tokens(value: str) -> tuple[str, ...]:
     return tuple(dict.fromkeys(re.findall(r"[^\W_]+", clean(value))))[:32]
+
+
+_short_tokens = lru_cache(maxsize=4096)(_tokens)
 
 
 def normalize(

@@ -19,6 +19,9 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
+# Telemetry is optional, so a tool call never waits long for its file.
+CALL_WAIT = 0.2
+PAUSE_SECONDS = 60.0
 MAX_EVENTS = 10_000
 MAX_REPORTS = 2_000
 MAX_TELEMETRY_BYTES = 16 * 1024 * 1024
@@ -110,6 +113,7 @@ class TelemetryStore:
         self.path = path.expanduser().resolve()
         self.session_resolver: Callable[[str], bool] | None = None
         self._pending_event_recording_failures = 0
+        self._paused_until = 0.0
         try:
             self.path.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
             with sqlite3.connect(self.path, timeout=2) as db:
@@ -194,8 +198,11 @@ class TelemetryStore:
             tool_name = "unknown"
         if session_id is not None and not SESSION_ID_PATTERN.fullmatch(session_id):
             session_id = None
+        if time.monotonic() < self._paused_until:
+            self._pending_event_recording_failures += 1
+            raise TelemetryUnavailable("Telemetry is paused after a locked write.")
         try:
-            with sqlite3.connect(self.path, timeout=2) as db:
+            with sqlite3.connect(self.path, timeout=CALL_WAIT) as db:
                 if self._pending_event_recording_failures:
                     cursor = db.execute(
                         "UPDATE store_state SET event_recording_failures=event_recording_failures+? WHERE id=1",
@@ -222,10 +229,18 @@ class TelemetryStore:
                 db.commit()
         except sqlite3.Error as error:
             self._pending_event_recording_failures += 1
-            self._persist_pending_event_recording_failures()
+            if getattr(error, "sqlite_errorcode", 0) in {
+                sqlite3.SQLITE_BUSY,
+                sqlite3.SQLITE_LOCKED,
+            }:
+                # Another process holds the file: waiting again on every call would
+                # slow the tools. The failure stays counted and is saved later.
+                self._paused_until = time.monotonic() + PAUSE_SECONDS
+            else:
+                self._persist_pending_event_recording_failures()
             raise TelemetryUnavailable("Telemetry write failed.") from error
         self._pending_event_recording_failures = 0
-        self.cleanup()
+        self.cleanup(CALL_WAIT)
 
     def report(self, measurement: ReportedMeasurement) -> None:
         if measurement.session_id is not None and not SESSION_ID_PATTERN.fullmatch(
@@ -378,9 +393,9 @@ class TelemetryStore:
             "retained_measurements": counts[1],
         }
 
-    def cleanup(self) -> None:
+    def cleanup(self, wait: float = 2.0) -> None:
         try:
-            with sqlite3.connect(self.path, timeout=2) as db:
+            with sqlite3.connect(self.path, timeout=wait) as db:
                 event_count = db.execute("SELECT COUNT(*) FROM events").fetchone()[0]
                 report_count = db.execute("SELECT COUNT(*) FROM reports").fetchone()[0]
                 if event_count > MAX_EVENTS:
@@ -397,7 +412,7 @@ class TelemetryStore:
                 )
                 db.commit()
             if self.path.stat().st_size > MAX_TELEMETRY_BYTES:
-                with sqlite3.connect(self.path, timeout=2) as db:
+                with sqlite3.connect(self.path, timeout=wait) as db:
                     db.execute("PRAGMA journal_mode=DELETE")
                     db.execute("VACUUM")
                 if self.path.stat().st_size > MAX_TELEMETRY_BYTES:
@@ -412,7 +427,7 @@ class TelemetryStore:
         if not pending:
             return
         try:
-            with sqlite3.connect(self.path, timeout=2) as db:
+            with sqlite3.connect(self.path, timeout=CALL_WAIT) as db:
                 cursor = db.execute(
                     "UPDATE store_state SET event_recording_failures=event_recording_failures+? WHERE id=1",
                     (pending,),

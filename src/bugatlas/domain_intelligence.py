@@ -23,6 +23,7 @@ import re
 import unicodedata
 from collections.abc import Iterable
 from dataclasses import dataclass
+from functools import lru_cache
 from typing import Any, Literal
 
 from .evidence_quality import Quality, assess, is_empty, number, stability
@@ -56,9 +57,18 @@ _USABLE = frozenset({"observed", "stated_requirement", "inferred"})
 
 def fold(text: object) -> str:
     """Lowercase, accent-free, punctuation-free text padded with spaces."""
-    value = unicodedata.normalize("NFKD", str(text or "")).encode("ascii", "ignore")
+    value = str(text or "")
+    # The same signals are folded for every fact; long texts are not kept in memory.
+    return _short_fold(value) if len(value) <= 200 else _fold(value)
+
+
+def _fold(text: str) -> str:
+    value = unicodedata.normalize("NFKD", text).encode("ascii", "ignore")
     words = re.sub(r"[^a-z0-9]+", " ", value.decode().casefold()).split()
     return " " + " ".join(words) + " "
+
+
+_short_fold = lru_cache(maxsize=4096)(_fold)
 
 
 def hits(folded: str, signals: Iterable[str]) -> tuple[str, ...]:

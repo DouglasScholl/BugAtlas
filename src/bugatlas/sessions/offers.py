@@ -20,7 +20,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
-from .store import SessionError
+from .store import SessionError, compact
 
 ROUTINE3_ID = 0x42533346
 APPLICATION_ID = 0x4253_4F46  # BSOF
@@ -375,6 +375,38 @@ class OfferStore:
                 ),
             )
             return Offer(session_id, candidate_id, version, digest, revision, document)
+
+    def forget(self, session_id: str) -> int:
+        """Delete every row of one session. Only an operator's deletion calls this.
+
+        ``offers`` is append-only, so its guard is lifted and restored inside the
+        same transaction.
+        """
+        removed = 0
+        with self._transaction(write=True) as db:
+            db.execute("PRAGMA secure_delete = ON")
+            guards = db.execute(
+                "SELECT name, sql FROM sqlite_master WHERE type='trigger' AND name='retained_offer'"
+            ).fetchall()
+            for name, _ in guards:
+                db.execute(f'DROP TRIGGER "{name}"')
+            tables = [
+                row[0]
+                for row in db.execute(
+                    "SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'"
+                )
+            ]
+            for table in tables:
+                quoted = '"' + table.replace('"', '""') + '"'
+                columns = {row[1] for row in db.execute(f"PRAGMA table_info({quoted})")}
+                if "session_id" in columns:
+                    removed += db.execute(
+                        f"DELETE FROM {quoted} WHERE session_id=?", (session_id,)
+                    ).rowcount
+            for _, statement in guards:
+                db.execute(statement)
+        compact(self.path)
+        return removed
 
     def latest(self, session_id: str, candidate_id: str) -> Offer | None:
         with self._transaction() as db:
