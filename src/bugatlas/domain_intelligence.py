@@ -226,6 +226,36 @@ def observation_text(record: Any) -> str:
     return " ".join(str(part) for part in parts if part)
 
 
+# A date control is itself about dates. Generic names (form, table, update) say
+# where a fact was read, not what it shows.
+_TELLING_COMPONENTS = frozenset({"date_picker"})
+_DATE = re.compile(r"(?<![\d/.-])\d{1,4}([/.-])\d{1,2}(?:\1\d{1,4})?(?![\d/.-])")
+
+
+def evidence_text(record: Any) -> str:
+    """What a reading says, without the component and operation it was filed under."""
+    item = record.observation
+    parts = (
+        item.subject,
+        item.detail,
+        item.value if isinstance(item.value, str) else None,
+        item.state,
+        item.entity_id,
+        item.attribute,
+        item.condition,
+        item.component if item.component in _TELLING_COMPONENTS else None,
+    )
+    return " ".join(str(part) for part in parts if part)
+
+
+def dates_agree(records: Iterable[Any]) -> bool:
+    """The readings already compare dates (two or more) and all are the same."""
+    dates = [
+        found.group() for r in records for found in _DATE.finditer(evidence_text(r))
+    ]
+    return len(dates) > 1 and len(set(dates)) == 1
+
+
 def _anchored(record: Any) -> bool:
     item = record.observation
     return bool(
@@ -434,6 +464,7 @@ NEEDS = {
     "settled": "A reading is still in flight (pending, processing or syncing): record the documented completion time or longest delay and read again after it before calling a difference a defect.",
 }
 BLOCKED = {
+    "conflict_refused": "the application already refuses the conflicting value",
     "empty_collection": "the collection shows no record, so there is nothing to compare",
     "unsettled_read": "the only reading was taken while the view was loading",
 }
@@ -607,11 +638,26 @@ def blockers(records: tuple[Any, ...], quality: Quality) -> frozenset[str]:
     return frozenset(found)
 
 
+_REFUSED = re.compile(
+    r" (?:refus\w+|reject\w+|recus\w+|rejeit\w+|not allowed|not accepted|"
+    r"nao (?:permit\w+|aceit\w+)|bloque\w+|impediu|impede) "
+)
+_CONFLICT = re.compile(
+    r" (?:overlap\w*|duplicat\w+|conflict\w*|same (?:ip|address|subnet)|sobrep\w+|"
+    r"duplicad\w+|conflit\w+|mesm[oa] (?:ip|endereco|sub rede|faixa)) "
+)
+
+
 def judge(
     rule: DomainRule, cited: tuple[Any, ...], texts: dict[str, str], quality: Quality
 ) -> tuple[Literal["ready", "needs", "blocked"], tuple[str, ...], str]:
     """Whether a rule can run on this evidence now, needs one more observation, or does not apply."""
-    stopped = [name for name in rule.unless if name in blockers(cited, quality)]
+    found = blockers(cited, quality)
+    if any(
+        _REFUSED.search(texts[r.id]) and _CONFLICT.search(texts[r.id]) for r in cited
+    ):
+        found |= {"conflict_refused"}
+    stopped = [name for name in rule.unless if name in found]
     if stopped:
         return "blocked", (), BLOCKED[stopped[0]]
     missing = tuple(
@@ -706,7 +752,7 @@ def groundings(
     quality = assess(records)
     records = quality.current(records)
     replaced = frozenset(older for older, _ in quality.changed)
-    texts = {record.id: fold(observation_text(record)) for record in records}
+    texts = {record.id: fold(evidence_text(record)) for record in records}
     intervals = {
         record.id: bounds for record in records if (bounds := count_interval(record))
     }
@@ -843,6 +889,8 @@ def groundings(
                     )
                     fact = rule.fact or rule.id
                     if fact in SATISFIABLE and all(r.id in satisfied for r in cited):
+                        continue
+                    if fact == "date_boundary" and dates_agree(cited):
                         continue
                     status, needs, reason = judge(rule, tuple(cited), texts, quality)
                     stated = any(

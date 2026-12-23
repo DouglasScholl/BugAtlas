@@ -1197,6 +1197,18 @@ _ORIGIN = {
 }
 
 
+# Between an offer's origin (with its source ID) and the fact it quotes.
+_QUOTE = "; from: "
+
+
+def shorter_basis(basis: str, keep: int) -> str:
+    """Cut the quoted fact, never the origin and its ID."""
+    origin, separator, _ = basis.partition(_QUOTE)
+    if keep < len(origin) + len(separator) + 16:
+        return origin
+    return shorten(basis, keep)
+
+
 def observation_texts(bundle: SessionExport) -> dict[str, str]:
     """Saved observation text by ID, for the offer's motivating fact."""
     texts = {}
@@ -1218,7 +1230,7 @@ def basis_of(candidate: InvestigationCandidate, facts: dict[str, str] | None) ->
         (facts[i] for i in candidate.observation_ids if facts and i in facts), None
     )
     if fact and "observed:" not in candidate.objective:
-        text += f'; from: "{shorten(fact, 70)}"'
+        text += f'{_QUOTE}"{shorten(fact, 70)}"'
     return text
 
 
@@ -1314,7 +1326,7 @@ def brief(
         ),
         follows=candidate.parent_candidate_id,
     )
-    for field, floor in (("basis", 16), ("check", 80), ("title", 60)):
+    for field, floor in (("basis", 0), ("check", 80), ("title", 60)):
         # ASCII-escaped compact JSON, the larger of the two encodings clients
         # count ("…" is 3 bytes raw, 6 escaped).
         shown = without_nulls(item.model_dump(mode="json"))
@@ -1323,7 +1335,8 @@ def brief(
             break
         text = getattr(item, field)
         keep = max(floor, len(text) - over - 2)
-        item = item.model_copy(update={field: shorten(text, keep)})
+        cut = shorter_basis if field == "basis" else shorten
+        item = item.model_copy(update={field: cut(text, keep)})
     return item
 
 
@@ -2379,14 +2392,13 @@ def register_routine_tools(
                 labels = {t.id: t.label for t in bundle.session.scope.targets}
                 facts = observation_texts(bundle)
 
-                basis_level = "full"
+                quote_facts = True
 
                 def trimmed(item: Brief) -> Brief:
-                    if basis_level == "full" or item.basis is None:
+                    if quote_facts or item.basis is None:
                         return item
-                    origin = item.basis.split(";", 1)[0]
                     return item.model_copy(
-                        update={"basis": origin if basis_level == "origin" else None}
+                        update={"basis": shorter_basis(item.basis, 0)}
                     )
 
                 def answer(
@@ -2431,11 +2443,10 @@ def register_routine_tools(
                             if key != question
                         }
                 before = [c.id for c, _ in picked]
-                # Then the offers' basis yields: first its fact, then its origin.
-                for level in ("origin", "none"):
-                    if detail or not over(picked):
-                        break
-                    basis_level = level
+                # Then the offers stop quoting their fact. The source ID always stays:
+                # an offer that cannot be traced is worth less than one fewer offer.
+                if not detail and over(picked):
+                    quote_facts = False
                 while not detail and len(picked) > 1 and over(picked):
                     picked = picked[:-1]
                 if retrieval_trace.enabled():

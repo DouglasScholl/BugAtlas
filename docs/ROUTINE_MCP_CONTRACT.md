@@ -463,8 +463,8 @@ Fixtures and flows: `evaluation/phase-contribution/` (synthetic; not evidence of
 - Offers (`candidates[]`) add `basis`: short origin (`catalog RACE-002`, `domain NET-001`,
   `your relation`) and, when the title does not already quote it, the saved fact the offer
   starts from (`; from: "…"`). `area` names the target label instead of its hashed ID. Under
-  the 2500 B shortlist ceiling the fact yields first, then the origin, before any offer is
-  cut; each offer stays within 450 B. Follow-ups omit `basis` (their parent's).
+  the 2500 B shortlist ceiling the fact yields first, then the lowest-ranked offers; the
+  origin and its ID are never cut. Each offer stays within 450 B. Follow-ups omit `basis` (their parent's).
 - `survey_areas`: words that name the area itself ("Anti-spam *policy*") are not a stated
   rule; a real stated rule stays in `basis` and `expected` points to it rather than quoting
   it. Basic-only deferrals say what their facts lack.
