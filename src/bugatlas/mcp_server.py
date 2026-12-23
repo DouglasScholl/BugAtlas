@@ -104,8 +104,8 @@ ROUTINE_TOOLS = (
 SURVEY_TOOLS = ("survey_areas",)
 PLANNING_INSTRUCTIONS = (
     "routine-3: interpret the operator's limits before planning. Each row lists one target, "
-    "component and exact operations. Use catalog keys. Repeat conditions and discovery "
-    "flags per target (default off). Exclusions are global. Narrow or clarify ambiguity. "
+    "component and exact operations. Use catalog keys. Conditions and discovery "
+    "flags (default off) hold for their own row. Exclusions are global. Narrow or clarify ambiguity. "
     "Only host and interaction tools permit execution. Ranks and offers are optional; "
     "own tests may lead (record as discovery). explore_next saves observations; limit 1 "
     "adds a suggestion you may lack; scope_offset pages partial scope. record_outcomes "
@@ -605,7 +605,15 @@ def _full_output_schema(
             out = {k: walk(v) for k, v in node.items()}
             props = out.get("properties")
             if isinstance(props, dict) and "discover_components" in props:
-                out["properties"] = {**props, "allowed_pairs": _PAIR_SCHEMA}
+                out["properties"] = {
+                    **props,
+                    "allowed_pairs": _PAIR_SCHEMA,
+                    "row_conditions": _PAIR_SCHEMA,
+                    "row_condition_discovery": {
+                        "type": "array",
+                        "items": {"type": "string"},
+                    },
+                }
             return out
         if isinstance(node, list):
             return [walk(item) for item in node]

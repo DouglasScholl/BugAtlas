@@ -2683,7 +2683,9 @@ def generate_session_hypotheses(
         condition = item.observation.condition
         if condition and (
             condition.casefold().strip() in excluded_conditions
-            or (condition not in target.conditions and not target.discover_conditions)
+            or not target.permits_condition(
+                slug(component) if component else None, condition
+            )
         ):
             continue
         scoped_observations.append(item)
@@ -2709,6 +2711,21 @@ def generate_session_hypotheses(
             f"Condition discovery enabled for target: {item.id}"
             for item in snapshot.scope.targets
             if item.discover_conditions
+        ),
+        *(
+            f"Conditions on {item.id}/{component} only: "
+            + (
+                ", ".join(c for owner, c in item.row_conditions if owner == component)
+                or "none"
+            )
+            + (
+                "; new ones may be observed"
+                if component in item.row_condition_discovery
+                else ""
+            )
+            for item in snapshot.scope.targets
+            if item.conditions_by_component
+            for component in item.components
         ),
         "The fixed session charter and exclusions govern every action; this plan cannot expand them.",
     )
@@ -2860,7 +2877,7 @@ def generate_session_hypotheses(
                 ),
                 "allowed_conditions": (
                     query.allowed_conditions
-                    if target.discover_conditions
+                    if target.discovers_conditions
                     else tuple(
                         sorted(
                             set(target.conditions).intersection(

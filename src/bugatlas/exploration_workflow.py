@@ -819,11 +819,7 @@ def _scope(value: AuthorizedScope) -> SessionScope:
                     "invalid_scope",
                     "Each opportunity must use a component and operation explicitly listed for that target.",
                 )
-            if (
-                condition is not None
-                and condition not in target.conditions
-                and not target.discover_conditions
-            ):
+            if not target.permits_condition(component, condition):
                 raise SessionError(
                     "invalid_scope",
                     "Each opportunity condition must be listed or covered by explicit condition discovery for that target.",
@@ -895,11 +891,7 @@ def _only_permitting_target(
         if target.id not in scope.excluded_targets
         and (component is None or target.permits_component(component))
         and (operation is None or target.permits_operation(component, operation))
-        and (
-            condition is None
-            or condition in target.conditions
-            or target.discover_conditions
-        )
+        and target.permits_condition(component, condition)
     ]
     return matches[0] if len(matches) == 1 else None
 
@@ -1113,16 +1105,19 @@ def _compact_explore_response(
                 snapshot.session.scope.permits(
                     Surface(
                         target=target.id,
-                        component=target.components[0]
-                        if target.components
-                        else "imp041_discovered_component",
+                        component=component,
                         operation=operation,
                         condition="imp041_discovered_condition",
                     )
                 )
                 for target in snapshot.session.scope.targets
-                if target.discover_conditions
+                if target.discovers_conditions
                 and (target.components or target.discover_components)
+                for component in (
+                    target.row_condition_discovery
+                    or target.components[:1]
+                    or ("imp041_discovered_component",)
+                )
                 for operation in target.operations
                 if "imp041_discovered_condition"
                 not in snapshot.session.scope.excluded_conditions
