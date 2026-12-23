@@ -228,7 +228,7 @@ def _manage_skills(args: argparse.Namespace) -> int:
                     continue
                 if recognized_legacy:
                     raise ValueError(
-                        f"No changes were applied. Legacy BugAtlas skill found at {target}. Review with `bugatlas skills install --client {args.client} --destination {destination} --migrate-legacy --dry-run`, then repeat without --dry-run to authorize a backed-up migration."
+                        f"No changes were applied. Legacy BugAtlas skill found at {target}. Review with `bugatlas skills install --client {args.client} --profile {args.profile} --destination {destination} --migrate-legacy --dry-run`, then repeat without --dry-run to authorize a backed-up migration."
                     )
                 raise ValueError(
                     f"No changes were applied. Refusing to overwrite unrelated or uncertain skill directory: {target}. Leave it in place or move it yourself, then retry."

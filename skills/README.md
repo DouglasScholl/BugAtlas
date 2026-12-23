@@ -13,12 +13,13 @@ The [catalog](../knowledge/README.md) holds patterns and heuristics. [Retrieval]
 
 ## Profiles
 
-The suite has two profiles, installed with `bugatlas skills install --profile legacy|routine` (default `legacy`):
+The suite has three profiles, installed with `bugatlas skills install --profile legacy|routine|routine-3` (default `legacy`). The server must run the matching profile:
 
 | Profile | Skills | Server contract |
 | --- | --- | --- |
 | `legacy` | the six skills above | 26 v1 tools (default profile) |
 | `routine` | [qa-exploration](qa-exploration/SKILL.md) (tool-free methodology) and [bugatlas-routine](bugatlas-routine/SKILL.md) (adapter for `routine-2`) | `--tool-profile routine` |
+| `routine-3` | the same two Skills | `--tool-profile routine-3` |
 
 Switching profiles backs up and retires the other profile's Skills only when BugAtlas ownership is verified and no file was edited; edited, extended, symlinked or unrelated directories stay. The default does not change until real-agent validation and coordinated rollback checks pass.
 
@@ -31,7 +32,7 @@ when durable tools are unavailable. [Session architecture](../docs/SESSIONS.md)
 ## Install from a private checkout
 
 1. Use the authenticated private checkout at a chosen revision. Choose the project or user skills directory in the table, then create the parent directory if needed. Use one location per client to avoid duplicate names.
-2. Copy each desired directory from the table above, including its `SKILL.md` and all `references/` and `assets/` files. Keep each original directory name and skip any destination with an unrelated skill of the same name. For example, copy the entire `skill-directory` from `skills/skill-directory` to the selected skills directory. Keep `LICENSE` from the repository with any suite redistributed privately.
+2. Prefer `uv run --locked bugatlas skills install --client <client> --profile <profile> --destination <skills dir>`, which installs one matching set and can update it later. To copy by hand instead, copy only the directories of one profile, including its `SKILL.md` and all `references/` and `assets/` files. Keep each original directory name and skip any destination with an unrelated skill of the same name. For example, copy the entire `skill-directory` from `skills/skill-directory` to the selected skills directory. Keep `LICENSE` from the repository with any suite redistributed privately.
 3. Start a new agent session in the target project for project-local discovery. Check the host's skill list if available and request a matching task. For a project change, you can copy the updated folder over its owned counterpart after reviewing the diff.
 4. To uninstall, remove the specific folders you copied and start a fresh session. Remove the optional MCP server entries only if you added them for this installation.
 

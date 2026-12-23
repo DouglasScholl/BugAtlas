@@ -2,6 +2,11 @@
 
 This walkthrough uses BugAtlas for knowledge and session records and Playwright MCP for browser interaction. It assumes you are authorized to test the named application and have a dedicated test account or synthetic data. Do not use production or real customer data. The agent can perform discovery and recordkeeping through its tools; a human must grant access, define permitted changes, verify the target, and approve side effects.
 
+> This walkthrough uses the `legacy` tools that the installers set up. If you followed the
+> [Claude Code](agents/claude-code.md), [Cursor](agents/cursor.md) or
+> [generic](agents/generic-mcp.md) guide, you have the `routine-3` pair: sections 3 and
+> "Who does what?" apply, and [the routine contract](ROUTINE_MCP_CONTRACT.md) has the tools.
+
 ## 1. Install BugAtlas
 
 Run `BugAtlas-Setup.exe` (Windows) or `sh bugatlas-install.sh` (Linux) from the private

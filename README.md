@@ -68,11 +68,11 @@ The Python package validates YAML and provides CLI, retrieval, hypothesis, and M
 The installers set up BugAtlas, its six Agent Skills and the Codex MCP entry; see the
 [installation guide](docs/INSTALLATION.md). No public package is published.
 
-Phase 02 provides 100 original defect patterns across 12 categories and 25 reusable testing heuristics. The catalog records applicability, expected behavior, observations, test oracles, uncertainty, evidence and false positives. Its versioned YAML is validated with Pydantic and checked for taxonomy and cross-reference consistency. All initial entries are marked for independent human QA review. [Catalog guide](knowledge/README.md)
+The catalog has 130 defect patterns across 12 categories, 26 reusable testing heuristics, 32 combination rules and 93 domain rules. The catalog records applicability, expected behavior, observations, test oracles, uncertainty, evidence and false positives. Its versioned YAML is validated with Pydantic and checked for taxonomy and cross-reference consistency. Entries are marked for independent human QA review. [Catalog guide](knowledge/README.md)
 
 ## Features
 
-- 100 defect patterns across 12 categories and 25 reusable testing heuristics.
+- 130 defect patterns across 12 categories, 26 reusable testing heuristics, 32 combination rules and 93 domain rules.
 - Contextual search over structured facets and free-text queries, with explainable results.
 - Bounded hypothesis generation from authored combinations and supplied application context.
 - Six portable Agent Skills for exploration, context analysis, discovery, edge cases, investigation, and reporting.
@@ -83,7 +83,7 @@ Phase 02 provides 100 original defect patterns across 12 categories and 25 reusa
 
 ## Agent Skills and MCP
 
-BugAtlas communicates over local MCP STDIO. Playwright MCP is a separate optional server that supplies browser controls. Copy the complete `skills/` folders for the host to discover BugAtlas's workflow guidance.
+BugAtlas communicates over local MCP STDIO. Playwright MCP is a separate optional server that supplies browser controls. Install the Skills with `bugatlas skills install`, using the profile that matches the server; each guide shows the pair.
 
 - [OpenAI Codex](docs/agents/codex.md) — recommended first setup.
 - [Claude Code](docs/agents/claude-code.md)

@@ -4,14 +4,18 @@ Cursor supports project MCP configuration in `.cursor/mcp.json` and project skil
 
 ## Install skills
 
-Copy complete directories from the BugAtlas checkout to the project:
+Run this from the BugAtlas checkout. It installs `qa-exploration` and `bugatlas-routine`, the two Skills that match the server entry below:
 
 ```sh
-mkdir -p /path/to/your-app/.cursor/skills
-cp -R skills/* /path/to/your-app/.cursor/skills/
+uv run --locked bugatlas skills install --client cursor --profile routine-3 --destination /path/to/your-app/.cursor/skills --dry-run
+uv run --locked bugatlas skills install --client cursor --profile routine-3 --destination /path/to/your-app/.cursor/skills
 ```
 
-The current documented user skill directory can also be `~/.agents/skills/` or `~/.cursor/skills/`. Keep the nested skill directory and its references/assets. Validate a destination that contains just the BugAtlas set with `uv run --locked bugatlas skills validate --root <skills-parent>`.
+The Skills and the server must be the same pair: `routine-3` Skills with a `--tool-profile routine-3` server. Without that option the server starts the older `legacy` contract and these Skills stop at the mismatch.
+
+If you copied the whole `skills/` folder before, as this guide used to say, the command stops without changing anything. Repeat it with `--migrate-legacy --dry-run`, review the plan, then run it without `--dry-run`: the old copies are backed up next to the destination.
+
+The user skill directory can also be `~/.agents/skills/` or `~/.cursor/skills/`. Use one location only.
 
 ## Update a Linux checkout used by Cursor
 
@@ -28,13 +32,13 @@ uv run --locked bugatlas skills validate --skill ~/.cursor/skills/qa-exploration
 uv run --locked bugatlas skills validate --skill ~/.cursor/skills/bugatlas-routine
 ```
 
-Keep the existing `~/.cursor/mcp.json` entries. To run the `routine-3` contract, change only the BugAtlas `args` of the entry shown in [Register MCP servers](#register-mcp-servers):
+Keep the existing `~/.cursor/mcp.json` entries. If the BugAtlas entry has no `--tool-profile`, change only its `args` to those shown in [Register MCP servers](#register-mcp-servers). To add the optional area survey, which lists `survey_areas` as a sixth tool, use:
 
 ```json
 "args": ["--directory", "/absolute/path/to/BugAtlas", "run", "--locked", "bugatlas", "mcp", "serve", "--transport", "stdio", "--tool-profile", "routine-3", "--area-survey"]
 ```
 
-Restart Cursor after the Skills and server files change. Confirm `get_catalog_info` reports the loaded catalog fingerprint and that `survey_areas` is listed.
+Restart Cursor after the Skills and server files change. Confirm `get_catalog_info` reports the loaded catalog fingerprint.
 
 To reverse the update, check out the previous revision, run `uv sync --locked`, reinstall the `routine-3` Skills with the same install command, and restart Cursor. Do not delete unrelated MCP servers or edited Skill files.
 
@@ -48,7 +52,7 @@ Create or merge `.cursor/mcp.json` in the project. Change the checkout path to t
     "bugatlas": {
       "type": "stdio",
       "command": "uv",
-      "args": ["--directory", "/absolute/path/to/BugAtlas", "run", "--locked", "bugatlas", "mcp", "serve", "--transport", "stdio"]
+      "args": ["--directory", "/absolute/path/to/BugAtlas", "run", "--locked", "bugatlas", "mcp", "serve", "--transport", "stdio", "--tool-profile", "routine-3"]
     },
     "playwright": {
       "type": "stdio",
@@ -63,7 +67,9 @@ Node.js 20+ is needed for Playwright MCP. Leave it out when browser access is no
 
 ## Verify and use
 
-Open Cursor MCP settings and confirm both servers are enabled and the tools appear. Start a new agent request to activate `exploratory-testing` for a specific in-scope module. Ask it to use the session checkpoint and report tools to resume. For a full tool sequence and user/agent responsibilities, see [Getting Started](../getting-started.md).
+Open Cursor MCP settings and confirm both servers are enabled. Check that the BugAtlas server lists five tools: `get_catalog_info`, `start_exploration`, `explore_next`, `record_outcomes` and `finish_exploration`. A list of about 26 tools means the `--tool-profile` option is missing.
+
+Start a new agent request to explore a specific in-scope module with `qa-exploration` and `bugatlas-routine`. To resume, provide the session ID. For the tool sequence, see [the routine contract](../ROUTINE_MCP_CONTRACT.md).
 
 ## Troubleshooting
 
