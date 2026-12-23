@@ -96,6 +96,8 @@ from .routine_contract import (
     Short,
     StartResult,
     Term,
+    group_problems,
+    outcome_problems,
 )
 from .scope_view import page as scope_page
 from .sessions.analysis import (
@@ -238,6 +240,32 @@ def result_surface(
     return target, canonical_term(discovery.operation, "operations")
 
 
+# Saved for a result refused before it named a candidate or a discovery. Unlike
+# (None, None), from stores older than surfaces, an explicit ``corrects`` may
+# supply the missing origin.
+NO_ORIGIN = ("", "")
+
+
+def incomplete_keys(
+    session_id: str,
+    outcomes: tuple[Outcome, ...],
+    surfaces: tuple[tuple[str | None, str | None], ...],
+) -> tuple[str, ...]:
+    """One key per item from title and surface only.
+
+    Fields the agent may add while correcting (variations, evidence, summary) stay
+    out. Items that share title and surface are told apart by their order.
+    """
+    seen: dict[tuple[str, str | None, str | None], int] = {}
+    keys: list[str] = []
+    for item, (target, operation) in zip(outcomes, surfaces, strict=True):
+        name = fold(item.discovery.title if item.discovery else item.candidate or "")
+        case = (name, target, operation)
+        seen[case] = seen.get(case, -1) + 1
+        keys.append(_digest((session_id, "incomplete", *case, seen[case])))
+    return tuple(keys)
+
+
 def check_corrections(
     store: OfferStore,
     session_id: str,
@@ -268,6 +296,9 @@ def check_corrections(
                 f"{ref} is not pending in this session (already resolved, or from another session). Omit corrects.",
                 field=field,
             )
+        if saved == NO_ORIGIN:
+            refs.append(ref)
+            continue
         target, operation = saved
         mine_target, mine_operation = surfaces[index]
         if (
@@ -864,7 +895,11 @@ def planning_scope(
                 if item.custom or operation not in taxonomy.operations
                 else frozenset()
             )
-            rest = vocabulary.words(item.key) - vocabulary.verbs(item.key)
+            rest = (
+                vocabulary.words(item.key)
+                - vocabulary.verbs(item.key)
+                - vocabulary.CONNECTIVES
+            )
             context = vocabulary.words(normalized_reference(label)) | vocabulary.words(
                 component
             )
@@ -2463,6 +2498,37 @@ def register_routine_tools(
             # An item that names its pending ref consumes that ref only; it never
             # also reconciles another pending item by matching content.
             matched = tuple(item.corrects is None for item in outcomes)
+            incomplete = incomplete_keys(session_id, outcomes, surfaces)
+            problems = [outcome_problems(item) for item in outcomes]
+            if any(missing or conflicts for missing, conflicts in problems):
+                offer_store().reconcile(
+                    session_id,
+                    tuple(
+                        (stable, *_result_keys(session_id, item))
+                        for stable, item in zip(incomplete, outcomes, strict=True)
+                    ),
+                    labels=tuple(
+                        f"{shorten(item.discovery.title if item.discovery else item.candidate or item.summary, 70)} (incomplete)"
+                        for item in outcomes
+                    ),
+                    surfaces=tuple(
+                        surface if item.candidate or item.discovery else NO_ORIGIN
+                        for item, surface in zip(outcomes, surfaces, strict=True)
+                    ),
+                    corrected=corrected,
+                    matched=matched,
+                )
+                count_use(session_id, "rejected_batch")
+                offer_store().count_use(session_id, "rejected", calls=len(outcomes))
+                raise SessionError(
+                    "incomplete_outcomes",
+                    "Resend the whole batch with the missing fields; nothing was saved.",
+                    field="outcomes",
+                    state_changed=False,
+                    pending=tuple(pending_ref(stable) for stable in incomplete),
+                    missing=group_problems([missing for missing, _ in problems]),
+                    conflicts=group_problems([conflicts for _, conflicts in problems]),
+                )
 
             def apply(
                 db: sqlite3.Connection,
@@ -2623,7 +2689,7 @@ def register_routine_tools(
                     finding = None
                     if item.finding is not None:
                         finding = FindingReport(
-                            title=item.finding.title,
+                            title=item.finding.title or "",
                             classification=item.outcome,  # type: ignore[arg-type]
                             environment=bundle.session.scope.environment,
                             steps=item.finding.steps,
@@ -2643,7 +2709,8 @@ def register_routine_tools(
                             severity=item.finding.severity,
                             severity_rationale=item.finding.severity_rationale,
                             confidence=item.confidence,  # type: ignore[arg-type]
-                            confidence_rationale=item.finding.confidence_rationale,
+                            confidence_rationale=item.finding.confidence_rationale
+                            or "",
                         )
                     common: dict[str, Any] = {
                         "outcome": item.outcome,
@@ -2713,15 +2780,19 @@ def register_routine_tools(
                 try:
                     field = failure.field if isinstance(failure, SessionError) else None
                     keys = tuple(
-                        _result_keys(
-                            session_id,
-                            item,
-                            invalid_reading=(
-                                index in missing_readings
-                                or (field or "").startswith(
-                                    f"outcomes.{index}.discovery.observation_ids"
-                                )
+                        (
+                            *_result_keys(
+                                session_id,
+                                item,
+                                invalid_reading=(
+                                    index in missing_readings
+                                    or (field or "").startswith(
+                                        f"outcomes.{index}.discovery.observation_ids"
+                                    )
+                                ),
                             ),
+                            # The same result may be pending as incomplete.
+                            incomplete[index],
                         )
                         for index, item in enumerate(outcomes)
                     )
@@ -2748,7 +2819,10 @@ def register_routine_tools(
             with after_commit(receipt.revision):
                 offer_store().reconcile(
                     session_id,
-                    tuple(_result_keys(session_id, item) for item in outcomes),
+                    tuple(
+                        (*_result_keys(session_id, item), stable)
+                        for stable, item in zip(incomplete, outcomes, strict=True)
+                    ),
                     committed_revision=receipt.revision,
                     corrected=corrected,
                     matched=matched,

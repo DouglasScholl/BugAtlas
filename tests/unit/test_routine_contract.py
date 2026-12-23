@@ -8,7 +8,13 @@ from pydantic import ValidationError
 
 from bugatlas.exploration_workflow import WorkflowObservation
 from bugatlas.restrictions import AllowedScope, Declaration, assess, detect
-from bugatlas.routine_contract import Observation, Outcome, Scope, compact_schema
+from bugatlas.routine_contract import (
+    Observation,
+    Outcome,
+    Scope,
+    compact_schema,
+    outcome_problems,
+)
 from bugatlas.routine_workflow import (
     build_scope,
     derive_drafts,
@@ -439,12 +445,19 @@ def test_shorten_marks_the_cut():
 
 
 def test_outcome_rules_stay_explicit():
-    with pytest.raises(ValidationError):
-        Outcome(outcome="passed", summary="x")
-    with pytest.raises(ValidationError):
-        Outcome(candidate="HYP-" + "0" * 24, outcome="blocked", summary="x")
-    with pytest.raises(ValidationError):
-        Outcome(candidate="HYP-" + "0" * 24, outcome="confirmed_defect", summary="x")
+    offer = "HYP-" + "0" * 24
+    assert outcome_problems(Outcome(outcome="passed", summary="x")) == (
+        [],
+        ["give exactly one of candidate or discovery"],
+    )
+    blocked = Outcome(candidate=offer, outcome="blocked", summary="x")
+    assert outcome_problems(blocked) == (["blocked_reason"], [])
+    confirmed = Outcome(candidate=offer, outcome="confirmed_defect", summary="x")
+    missing, conflicts = outcome_problems(confirmed)
+    assert {"evidence", "confidence", "finding.reproducibility"} <= set(missing)
+    assert conflicts == []
+    passed = Outcome(candidate=offer, outcome="passed", summary="x")
+    assert outcome_problems(passed) == ([], [])
 
 
 # ---------------------------------------------------------------- schemas

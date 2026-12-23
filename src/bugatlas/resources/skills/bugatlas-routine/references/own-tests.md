@@ -48,7 +48,7 @@ Cite the step that performed the result's operation first (an update for an upda
 
 A passing own test uses the same shape with `"outcome":"passed"`. A discovery cannot be `blocked`: if your own attempt was prevented, save that as an observation and name it in the closing summary. Never record an idea you did not run.
 
-One missing field refuses the whole batch and saves nothing: a `discovery` needs `variations`; a `finding` needs `confidence` beside it; a `severity` needs `severity_rationale`; a `confirmed_defect` needs `evidence`, `finding` and `finding.reproducibility`. Record as you go and keep one call to fix a refusal, not only the last one of the budget.
+One missing field refuses the whole batch and saves nothing: a `discovery` needs `variations`; a `finding` needs `confidence` beside it; a `severity` needs `severity_rationale`; a `confirmed_defect` needs `evidence`, `finding` and `finding.reproducibility`. `incomplete_outcomes` lists every `missing` field with the indexes of the items that lack it, and one `PND-…` per result: resend the whole batch once with those fields. Record as you go and keep one call to fix a refusal, not only the last one of the budget.
 
 ## Closing
 

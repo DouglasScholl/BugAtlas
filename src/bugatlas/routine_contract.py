@@ -223,20 +223,19 @@ class EvidenceNote(Contract):
 
 
 class Finding(Contract):
-    title: Line
-    steps: Annotated[tuple[Line, ...], Field(min_length=1, max_length=12)]
+    # Optional here so one check can list every gap; the published schema still
+    # says what a finding needs.
+    model_config = ConfigDict(
+        json_schema_extra={"required": ["title", "steps", "confidence_rationale"]}
+    )
+    title: Line | None = None
+    steps: Annotated[tuple[Line, ...], Field(max_length=12)] = ()
     expected: Text | None = None
     reproducibility: Line | None = None
     impact: Line | None = None
     severity: Literal["low", "medium", "high", "critical"] | None = None
     severity_rationale: Line | None = None
-    confidence_rationale: Line
-
-    @model_validator(mode="after")
-    def severity_reason(self) -> Self:
-        if self.severity and not self.severity_rationale:
-            raise ValueError("A severity requires severity_rationale.")
-        return self
+    confidence_rationale: Line | None = None
 
 
 class Discovery(Contract):
@@ -269,34 +268,57 @@ class Outcome(Contract):
     finding: Finding | None = None
     corrects: PendingRef | None = None
 
-    @model_validator(mode="after")
-    def one_origin(self) -> Self:
-        if (self.candidate is None) == (self.discovery is None):
-            raise ValueError("Give exactly one of candidate or discovery.")
-        if (self.outcome == "blocked") != (self.blocked_reason is not None):
-            raise ValueError("blocked needs blocked_reason; other outcomes omit it.")
-        if self.outcome == "confirmed_defect" and self.finding is None:
-            raise ValueError("confirmed_defect needs finding.")
-        if self.finding is not None and self.outcome not in {
-            "suspected_defect",
-            "confirmed_defect",
-        }:
-            raise ValueError("Only defect outcomes take a finding.")
-        if self.outcome == "confirmed_defect" and not self.evidence:
-            raise ValueError("confirmed_defect needs evidence.")
-        if self.finding is not None and self.confidence is None:
-            raise ValueError("A finding needs confidence.")
-        if (
-            self.outcome == "confirmed_defect"
-            and self.finding is not None
-            and not self.finding.reproducibility
-        ):
-            raise ValueError("confirmed_defect needs finding.reproducibility.")
-        if self.discovery is not None and (
-            self.outcome == "blocked" or not self.variations
-        ):
-            raise ValueError("discovery needs variations and a non-blocked outcome.")
-        return self
+
+def outcome_problems(item: Outcome) -> tuple[list[str], list[str]]:
+    """Every cross-field gap of one result, never only the first."""
+    missing: list[str] = []
+    conflicts: list[str] = []
+    if (item.candidate is None) == (item.discovery is None):
+        conflicts.append("give exactly one of candidate or discovery")
+    if item.outcome == "blocked" and not item.blocked_reason:
+        missing.append("blocked_reason")
+    if item.outcome != "blocked" and item.blocked_reason:
+        conflicts.append("blocked_reason only with blocked")
+    if item.discovery and item.outcome == "blocked":
+        conflicts.append("an own test cannot be blocked; use inconclusive")
+    if item.discovery and not item.variations:
+        missing.append("variations")
+    confirmed = item.outcome == "confirmed_defect"
+    if confirmed and not item.evidence:
+        missing.append("evidence")
+    if confirmed and item.finding is None:
+        missing += [
+            "finding.title",
+            "finding.steps",
+            "finding.confidence_rationale",
+            "finding.reproducibility",
+        ]
+    if item.finding:
+        if item.outcome not in {"suspected_defect", "confirmed_defect"}:
+            conflicts.append("finding only with a defect outcome")
+        for name in ("title", "steps", "confidence_rationale"):
+            if not getattr(item.finding, name):
+                missing.append(f"finding.{name}")
+        if confirmed and not item.finding.reproducibility:
+            missing.append("finding.reproducibility")
+        if item.finding.severity and not item.finding.severity_rationale:
+            missing.append("finding.severity_rationale")
+    if (confirmed or item.finding) and item.confidence is None:
+        missing.append("confidence")
+    return missing, conflicts
+
+
+def group_problems(found: list[list[str]]) -> tuple[tuple[str, tuple[int, ...]], ...]:
+    """Item indexes by problem: ``("evidence", (0, 2))``.
+
+    Keyed by problem because those are few and fixed, so ten items with ten
+    different combinations still have a bounded size.
+    """
+    groups: dict[str, list[int]] = {}
+    for index, problems in enumerate(found):
+        for problem in problems:
+            groups.setdefault(problem, []).append(index)
+    return tuple((problem, tuple(items)) for problem, items in groups.items())
 
 
 type Outcomes = Annotated[tuple[Outcome, ...], Field(min_length=1, max_length=10)]
