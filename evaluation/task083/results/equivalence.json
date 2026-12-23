@@ -1,0 +1,238 @@
+{
+ "base": "e320359293f00516f6702fd0a52c07f22a1aa00f",
+ "head": "0f1680ae0f5a51309f98622a9a34010015db7030",
+ "answers": 2775,
+ "equal": 2775,
+ "refused": [
+  "task081c/contexts_independent|I03|0",
+  "task081c/contexts_independent|I03|1",
+  "task081c/contexts_independent|I03|3",
+  "task081c/contexts_independent|I03|5",
+  "task081c/contexts_independent|I03|omitted"
+ ],
+ "base_sha256": "6d8c68d2fab2dde27224792e23960f53303c16a3d3cd8e91aa47426e6aa90f00",
+ "head_sha256": "6d8c68d2fab2dde27224792e23960f53303c16a3d3cd8e91aa47426e6aa90f00",
+ "cells": {
+  "task081b/contexts_c080b limit 0": {
+   "equal": "19/19",
+   "offers": 0
+  },
+  "task081b/contexts_c080b limit omitted": {
+   "equal": "19/19",
+   "offers": 28
+  },
+  "task081b/contexts_c080b limit 5": {
+   "equal": "19/19",
+   "offers": 29
+  },
+  "task081b/contexts_c080b limit 3": {
+   "equal": "19/19",
+   "offers": 28
+  },
+  "task081b/contexts_c080b limit 1": {
+   "equal": "19/19",
+   "offers": 13
+  },
+  "task081b/contexts_c080b_pairs limit 1": {
+   "equal": "6/6",
+   "offers": 4
+  },
+  "task081b/contexts_c080b_pairs limit 0": {
+   "equal": "6/6",
+   "offers": 0
+  },
+  "task081b/contexts_c080b_pairs limit omitted": {
+   "equal": "6/6",
+   "offers": 8
+  },
+  "task081b/contexts_c080b_pairs limit 5": {
+   "equal": "6/6",
+   "offers": 8
+  },
+  "task081b/contexts_c080b_pairs limit 3": {
+   "equal": "6/6",
+   "offers": 8
+  },
+  "task081b/contexts_dev limit 5": {
+   "equal": "22/22",
+   "offers": 52
+  },
+  "task081b/contexts_dev limit 3": {
+   "equal": "22/22",
+   "offers": 47
+  },
+  "task081b/contexts_dev limit 1": {
+   "equal": "22/22",
+   "offers": 20
+  },
+  "task081b/contexts_dev limit 0": {
+   "equal": "22/22",
+   "offers": 0
+  },
+  "task081b/contexts_dev limit omitted": {
+   "equal": "22/22",
+   "offers": 47
+  },
+  "task081b/contexts_holdout limit 1": {
+   "equal": "26/26",
+   "offers": 22
+  },
+  "task081b/contexts_holdout limit 0": {
+   "equal": "26/26",
+   "offers": 0
+  },
+  "task081b/contexts_holdout limit omitted": {
+   "equal": "26/26",
+   "offers": 53
+  },
+  "task081b/contexts_holdout limit 5": {
+   "equal": "26/26",
+   "offers": 61
+  },
+  "task081b/contexts_holdout limit 3": {
+   "equal": "26/26",
+   "offers": 53
+  },
+  "task081c/contexts_independent limit 5": {
+   "equal": "12/12",
+   "offers": 30
+  },
+  "task081c/contexts_independent limit 3": {
+   "equal": "12/12",
+   "offers": 25
+  },
+  "task081c/contexts_independent limit 1": {
+   "equal": "12/12",
+   "offers": 10
+  },
+  "task081c/contexts_independent limit 0": {
+   "equal": "12/12",
+   "offers": 0
+  },
+  "task081c/contexts_independent limit omitted": {
+   "equal": "12/12",
+   "offers": 25
+  },
+  "task082/contexts_validation limit 5": {
+   "equal": "29/29",
+   "offers": 58
+  },
+  "task082/contexts_validation limit 3": {
+   "equal": "29/29",
+   "offers": 52
+  },
+  "task082/contexts_validation limit 1": {
+   "equal": "29/29",
+   "offers": 26
+  },
+  "task082/contexts_validation limit 0": {
+   "equal": "29/29",
+   "offers": 0
+  },
+  "task082/contexts_validation limit omitted": {
+   "equal": "29/29",
+   "offers": 52
+  },
+  "task083/contexts_dev limit 3": {
+   "equal": "26/26",
+   "offers": 36
+  },
+  "task083/contexts_dev limit 1": {
+   "equal": "26/26",
+   "offers": 17
+  },
+  "task083/contexts_dev limit 0": {
+   "equal": "26/26",
+   "offers": 0
+  },
+  "task083/contexts_dev limit omitted": {
+   "equal": "26/26",
+   "offers": 36
+  },
+  "task083/contexts_dev limit 5": {
+   "equal": "26/26",
+   "offers": 40
+  },
+  "task083/contexts_unseen limit 0": {
+   "equal": "51/51",
+   "offers": 0
+  },
+  "task083/contexts_unseen limit omitted": {
+   "equal": "51/51",
+   "offers": 90
+  },
+  "task083/contexts_unseen limit 5": {
+   "equal": "51/51",
+   "offers": 94
+  },
+  "task083/contexts_unseen limit 3": {
+   "equal": "51/51",
+   "offers": 90
+  },
+  "task083/contexts_unseen limit 1": {
+   "equal": "51/51",
+   "offers": 42
+  },
+  "task083/contexts_train limit 1": {
+   "equal": "156/156",
+   "offers": 118
+  },
+  "task083/contexts_train limit 0": {
+   "equal": "156/156",
+   "offers": 0
+  },
+  "task083/contexts_train limit omitted": {
+   "equal": "156/156",
+   "offers": 249
+  },
+  "task083/contexts_train limit 5": {
+   "equal": "156/156",
+   "offers": 268
+  },
+  "task083/contexts_train limit 3": {
+   "equal": "156/156",
+   "offers": 249
+  },
+  "task083/contexts_check limit 1": {
+   "equal": "104/104",
+   "offers": 95
+  },
+  "task083/contexts_check limit 0": {
+   "equal": "104/104",
+   "offers": 0
+  },
+  "task083/contexts_check limit omitted": {
+   "equal": "104/104",
+   "offers": 217
+  },
+  "task083/contexts_check limit 5": {
+   "equal": "104/104",
+   "offers": 262
+  },
+  "task083/contexts_check limit 3": {
+   "equal": "104/104",
+   "offers": 217
+  },
+  "task083/contexts_check2 limit 1": {
+   "equal": "104/104",
+   "offers": 101
+  },
+  "task083/contexts_check2 limit 0": {
+   "equal": "104/104",
+   "offers": 0
+  },
+  "task083/contexts_check2 limit omitted": {
+   "equal": "104/104",
+   "offers": 258
+  },
+  "task083/contexts_check2 limit 5": {
+   "equal": "104/104",
+   "offers": 337
+  },
+  "task083/contexts_check2 limit 3": {
+   "equal": "104/104",
+   "offers": 258
+  }
+ },
+ "different": []
+}

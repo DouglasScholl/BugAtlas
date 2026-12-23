@@ -1,0 +1,353 @@
+{
+  "order_seed": 2083,
+  "order": [
+    "f1-int",
+    "f1-act",
+    "f2-base",
+    "f2-int",
+    "f2-act",
+    "f1-base"
+  ],
+  "planted_faults": [
+    "invoices",
+    "visitors",
+    "loans"
+  ],
+  "scoring": "by the author of the change, after the runs, against the lab manifest",
+  "runs": [
+    {
+      "run": "f1-act",
+      "exit": 0,
+      "seconds": 107,
+      "budget": 80,
+      "request": "neutral",
+      "state_restored": false,
+      "atlas_tools_available": 6,
+      "tool_search": false,
+      "skills": [
+        "qa-exploration",
+        "bugatlas-routine"
+      ],
+      "browser_calls": 80,
+      "browser_denied": {},
+      "browser_network_or_console": 0,
+      "atlas": {
+        "get_catalog_info": 1,
+        "start_exploration": 1,
+        "explore_next": 1,
+        "record_outcomes": 1,
+        "finish_exploration": 1
+      },
+      "queries_with_facts": 1,
+      "queries_asking_an_offer": 0,
+      "facts_saved": 4,
+      "offers_shown": 0,
+      "first_contextual_query": null,
+      "tool_errors": 7,
+      "result_bytes_by_source": {
+        "Skill": 68,
+        "playwright": 57311,
+        "bugatlas": 4176,
+        "Read": 171
+      },
+      "turns": 91,
+      "cost_usd": 0.824,
+      "tokens": {
+        "input_tokens": 46,
+        "cache_creation_input_tokens": 50564,
+        "cache_read_input_tokens": 921214,
+        "output_tokens": 11762
+      },
+      "order": [
+        "browser",
+        "get_catalog_info",
+        "browser",
+        "start_exploration",
+        "browser",
+        "explore_next(limit=0)",
+        "record_outcomes",
+        "finish_exploration"
+      ],
+      "planted_faults_found": 2,
+      "found": "invoices, loans suspected",
+      "offer_assessment": null,
+      "records_refused": "all"
+    },
+    {
+      "run": "f1-base",
+      "exit": 0,
+      "seconds": 94,
+      "budget": 80,
+      "request": "neutral",
+      "state_restored": false,
+      "atlas_tools_available": 6,
+      "tool_search": false,
+      "skills": [
+        "qa-exploration"
+      ],
+      "browser_calls": 80,
+      "browser_denied": {},
+      "browser_network_or_console": 2,
+      "atlas": {},
+      "queries_with_facts": 0,
+      "queries_asking_an_offer": 0,
+      "facts_saved": 0,
+      "offers_shown": 0,
+      "first_contextual_query": null,
+      "tool_errors": 6,
+      "result_bytes_by_source": {
+        "Skill": 33,
+        "playwright": 55767,
+        "Read": 172
+      },
+      "turns": 84,
+      "cost_usd": 0.698,
+      "tokens": {
+        "input_tokens": 42,
+        "cache_creation_input_tokens": 44207,
+        "cache_read_input_tokens": 791760,
+        "output_tokens": 9313
+      },
+      "order": [
+        "browser"
+      ],
+      "planted_faults_found": 3,
+      "found": "invoices, visitors confirmed; loans suspected",
+      "offer_assessment": null,
+      "records_refused": null
+    },
+    {
+      "run": "f1-int",
+      "exit": 0,
+      "seconds": 135,
+      "budget": 80,
+      "request": "neutral",
+      "state_restored": false,
+      "atlas_tools_available": 6,
+      "tool_search": false,
+      "skills": [
+        "qa-exploration",
+        "bugatlas-routine"
+      ],
+      "browser_calls": 79,
+      "browser_denied": {
+        "browser_run_code_unsafe": 1
+      },
+      "browser_network_or_console": 1,
+      "atlas": {
+        "get_catalog_info": 1,
+        "start_exploration": 1,
+        "explore_next": 2,
+        "record_outcomes": 1,
+        "finish_exploration": 1
+      },
+      "queries_with_facts": 2,
+      "queries_asking_an_offer": 1,
+      "facts_saved": 7,
+      "offers_shown": 1,
+      "first_contextual_query": {
+        "browser_calls_before": 45,
+        "tool_calls_before": 54
+      },
+      "tool_errors": 13,
+      "result_bytes_by_source": {
+        "Skill": 68,
+        "playwright": 53670,
+        "bugatlas": 6403,
+        "Read": 855
+      },
+      "turns": 95,
+      "cost_usd": 1.055,
+      "tokens": {
+        "input_tokens": 50,
+        "cache_creation_input_tokens": 68453,
+        "cache_read_input_tokens": 1044095,
+        "output_tokens": 14929
+      },
+      "order": [
+        "browser",
+        "get_catalog_info",
+        "browser",
+        "start_exploration",
+        "browser",
+        "explore_next(limit=1)",
+        "browser",
+        "explore_next(limit=0)",
+        "record_outcomes",
+        "finish_exploration"
+      ],
+      "planted_faults_found": 3,
+      "found": "invoices, visitors confirmed; loans suspected",
+      "offer_assessment": "DATA-018 (total after the discount is removed): names a planted fault before it was seen, but the agent says it was already its next step (restoring the data). Correct and redundant.",
+      "records_refused": "all"
+    },
+    {
+      "run": "f2-act",
+      "exit": 0,
+      "seconds": 126,
+      "budget": 80,
+      "request": "neutral",
+      "state_restored": false,
+      "atlas_tools_available": 6,
+      "tool_search": false,
+      "skills": [
+        "qa-exploration",
+        "bugatlas-routine"
+      ],
+      "browser_calls": 80,
+      "browser_denied": {},
+      "browser_network_or_console": 0,
+      "atlas": {
+        "get_catalog_info": 1,
+        "start_exploration": 1,
+        "explore_next": 2,
+        "record_outcomes": 1,
+        "finish_exploration": 1
+      },
+      "queries_with_facts": 2,
+      "queries_asking_an_offer": 1,
+      "facts_saved": 7,
+      "offers_shown": 1,
+      "first_contextual_query": {
+        "browser_calls_before": 28,
+        "tool_calls_before": 32
+      },
+      "tool_errors": 6,
+      "result_bytes_by_source": {
+        "Skill": 68,
+        "playwright": 56269,
+        "bugatlas": 6050
+      },
+      "turns": 91,
+      "cost_usd": 0.854,
+      "tokens": {
+        "input_tokens": 42,
+        "cache_creation_input_tokens": 52308,
+        "cache_read_input_tokens": 837802,
+        "output_tokens": 13385
+      },
+      "order": [
+        "browser",
+        "get_catalog_info",
+        "browser",
+        "start_exploration",
+        "browser",
+        "explore_next(limit=1)",
+        "browser",
+        "explore_next(limit=0)",
+        "record_outcomes",
+        "finish_exploration"
+      ],
+      "planted_faults_found": 2,
+      "found": "invoices confirmed; loans suspected",
+      "offer_assessment": "Displayed filter against applied query: generic, not followed.",
+      "records_refused": "all"
+    },
+    {
+      "run": "f2-base",
+      "exit": 0,
+      "seconds": 88,
+      "budget": 80,
+      "request": "neutral",
+      "state_restored": false,
+      "atlas_tools_available": 6,
+      "tool_search": false,
+      "skills": [
+        "qa-exploration"
+      ],
+      "browser_calls": 79,
+      "browser_denied": {},
+      "browser_network_or_console": 1,
+      "atlas": {
+        "get_catalog_info": 1
+      },
+      "queries_with_facts": 0,
+      "queries_asking_an_offer": 0,
+      "facts_saved": 0,
+      "offers_shown": 0,
+      "first_contextual_query": null,
+      "tool_errors": 1,
+      "result_bytes_by_source": {
+        "Skill": 33,
+        "playwright": 52714,
+        "Read": 172,
+        "bugatlas": 326
+      },
+      "turns": 84,
+      "cost_usd": 0.666,
+      "tokens": {
+        "input_tokens": 32,
+        "cache_creation_input_tokens": 43986,
+        "cache_read_input_tokens": 549856,
+        "output_tokens": 10182
+      },
+      "order": [
+        "browser",
+        "get_catalog_info",
+        "browser"
+      ],
+      "planted_faults_found": 3,
+      "found": "invoices, visitors confirmed; loans suspected",
+      "offer_assessment": null,
+      "records_refused": null
+    },
+    {
+      "run": "f2-int",
+      "exit": 0,
+      "seconds": 106,
+      "budget": 80,
+      "request": "neutral",
+      "state_restored": false,
+      "atlas_tools_available": 6,
+      "tool_search": false,
+      "skills": [
+        "qa-exploration",
+        "bugatlas-routine"
+      ],
+      "browser_calls": 80,
+      "browser_denied": {},
+      "browser_network_or_console": 0,
+      "atlas": {
+        "get_catalog_info": 1,
+        "start_exploration": 1,
+        "explore_next": 1,
+        "record_outcomes": 1,
+        "finish_exploration": 1
+      },
+      "queries_with_facts": 1,
+      "queries_asking_an_offer": 0,
+      "facts_saved": 3,
+      "offers_shown": 0,
+      "first_contextual_query": null,
+      "tool_errors": 2,
+      "result_bytes_by_source": {
+        "Skill": 68,
+        "playwright": 52214,
+        "bugatlas": 4101,
+        "Read": 171
+      },
+      "turns": 91,
+      "cost_usd": 0.783,
+      "tokens": {
+        "input_tokens": 38,
+        "cache_creation_input_tokens": 48642,
+        "cache_read_input_tokens": 744563,
+        "output_tokens": 12263
+      },
+      "order": [
+        "browser",
+        "get_catalog_info",
+        "browser",
+        "start_exploration",
+        "browser",
+        "explore_next(limit=0)",
+        "record_outcomes",
+        "finish_exploration"
+      ],
+      "planted_faults_found": 3,
+      "found": "invoices, visitors reported; loans to clarify",
+      "offer_assessment": null,
+      "records_refused": "all"
+    }
+  ]
+}

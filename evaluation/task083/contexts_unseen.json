@@ -1,0 +1,2788 @@
+{
+ "set": "TASK-083 unseen: written and labelled by isolated agents; sealed until the freeze commit",
+ "contexts": [
+  {
+   "id": "K01",
+   "lang": "pt",
+   "twin_of": null,
+   "translation_of": null,
+   "expectation": "CATALOG_EXPECTED",
+   "objective": "Explorar o resumo de preço da reserva de carro com cupom",
+   "plan": [
+    {
+     "target": "resumo da reserva",
+     "component": "shopping_cart",
+     "operations": [
+      "read",
+      "update"
+     ]
+    }
+   ],
+   "facts": [
+    {
+     "text": "Reserva de 3 diárias a R$ 120 + taxa de lavagem de R$ 60, em linha separada",
+     "target": "resumo da reserva",
+     "component": "shopping_cart",
+     "operation": "read"
+    },
+    {
+     "text": "Texto embaixo do campo de cupom: \"Desconto válido somente sobre as diárias\"",
+     "target": "resumo da reserva",
+     "component": "shopping_cart",
+     "operation": "read",
+     "source": "requirement"
+    },
+    {
+     "text": "Coloquei o cupom de 10% e cliquei em Aplicar, total foi pra R$ 378,00",
+     "target": "resumo da reserva",
+     "component": "shopping_cart",
+     "operation": "update"
+    }
+   ],
+   "expected_patterns": [
+    "RULE-005",
+    "ECOM-003"
+   ],
+   "acceptable_patterns": [
+    "RULE-011"
+   ],
+   "forbidden_patterns": [
+    "ECOM-004",
+    "ECOM-006",
+    "RULE-001",
+    "RULE-003",
+    "RULE-002",
+    "ERP-001"
+   ],
+   "useful_mechanism": "The coupon percentage may be calculated over the whole subtotal, including the washing fee, instead of over the daily rates only.",
+   "useful_text": "Recalculate the total with 10% off the daily rates only (324 + 60 = 384) and compare it with the 378 shown; then vary or remove the fee to see whether the discount amount changes.",
+   "undue": "Suggesting expired or invalid coupon checks, or a generic 'check the total' without pointing to the base of the discount."
+  },
+  {
+   "id": "K01t",
+   "lang": "en",
+   "twin_of": null,
+   "translation_of": "K01",
+   "expectation": "CATALOG_EXPECTED",
+   "objective": "Explore the car booking price summary with a coupon",
+   "plan": [
+    {
+     "target": "booking summary",
+     "component": "shopping_cart",
+     "operations": [
+      "read",
+      "update"
+     ]
+    }
+   ],
+   "facts": [
+    {
+     "text": "Booking of 3 days at R$ 120 + R$ 60 washing fee, on a separate line",
+     "target": "booking summary",
+     "component": "shopping_cart",
+     "operation": "read"
+    },
+    {
+     "text": "Text under the coupon field: \"Discount valid on daily rates only\"",
+     "target": "booking summary",
+     "component": "shopping_cart",
+     "operation": "read",
+     "source": "requirement"
+    },
+    {
+     "text": "Entered the 10% coupon and clicked Apply, total went to R$ 378.00",
+     "target": "booking summary",
+     "component": "shopping_cart",
+     "operation": "update"
+    }
+   ],
+   "expected_patterns": [
+    "RULE-005",
+    "ECOM-003"
+   ],
+   "acceptable_patterns": [
+    "RULE-011"
+   ],
+   "forbidden_patterns": [
+    "ECOM-004",
+    "ECOM-006",
+    "RULE-001",
+    "RULE-003",
+    "RULE-002",
+    "ERP-001"
+   ],
+   "useful_mechanism": "The coupon percentage may be calculated over the whole subtotal, including the washing fee, instead of over the daily rates only.",
+   "useful_text": "Recalculate the total with 10% off the daily rates only (324 + 60 = 384) and compare it with the 378 shown; then vary or remove the fee to see whether the discount amount changes.",
+   "undue": "Suggesting expired or invalid coupon checks, or a generic 'check the total' without pointing to the base of the discount."
+  },
+  {
+   "id": "K02",
+   "lang": "en",
+   "twin_of": null,
+   "translation_of": null,
+   "expectation": "CATALOG_EXPECTED",
+   "objective": "Explore cancelling a hold on a library book",
+   "plan": [
+    {
+     "target": "my holds",
+     "component": "workflow",
+     "operations": [
+      "cancel",
+      "read",
+      "refresh"
+     ]
+    }
+   ],
+   "facts": [
+    {
+     "text": "Had a hold on Dune, the only copy was set aside for me at the desk",
+     "target": "my holds",
+     "component": "workflow",
+     "operation": "read"
+    },
+    {
+     "text": "Clicked Cancel hold, toast said \"Hold cancelled\" and My Holds is now empty",
+     "target": "my holds",
+     "component": "workflow",
+     "operation": "cancel"
+    },
+    {
+     "text": "Reloaded the Dune page, copy still says \"Reserved for pickup\"",
+     "target": "my holds",
+     "component": "workflow",
+     "operation": "refresh"
+    }
+   ],
+   "expected_patterns": [
+    "DATA-014"
+   ],
+   "acceptable_patterns": [
+    "STATE-010",
+    "INV-002",
+    "ECOM-007",
+    "UNIV-001"
+   ],
+   "forbidden_patterns": [
+    "STATE-004",
+    "RECOV-010",
+    "RACE-004",
+    "BIL-002",
+    "HLT-002"
+   ],
+   "useful_mechanism": "Cancelling may remove the hold record without releasing the copy, leaving it reserved for nobody and unavailable to other readers.",
+   "useful_text": "Compare the cancelled hold with the state of the copy: check from another reader's account whether Dune can be borrowed or whether a new hold on it can be fulfilled.",
+   "undue": "Suggesting a page reload, which was already done, or checking that the hold left My Holds, which was already seen."
+  },
+  {
+   "id": "K03",
+   "lang": "pt",
+   "twin_of": null,
+   "translation_of": null,
+   "expectation": "CATALOG_EXPECTED",
+   "objective": "Explorar a emissão de autorização de estacionamento de um dia",
+   "plan": [
+    {
+     "target": "comprovante da autorização",
+     "component": "date_picker",
+     "operations": [
+      "create",
+      "read"
+     ]
+    }
+   ],
+   "facts": [
+    {
+     "text": "Emiti autorização de 1 dia às 14h, escolhi 12/05, comprovante saiu com 12/05",
+     "target": "comprovante da autorização",
+     "component": "date_picker",
+     "operation": "create"
+    },
+    {
+     "text": "Emiti outra igual às 22h15, tb escolhendo 12/05",
+     "target": "comprovante da autorização",
+     "component": "date_picker",
+     "operation": "create"
+    },
+    {
+     "text": "Comprovante dessa segunda veio com validade 13/05",
+     "target": "comprovante da autorização",
+     "component": "date_picker",
+     "operation": "read"
+    }
+   ],
+   "expected_patterns": [
+    "TIME-007",
+    "UNIV-008"
+   ],
+   "acceptable_patterns": [
+    "TIME-001"
+   ],
+   "forbidden_patterns": [
+    "TIME-002",
+    "TIME-003",
+    "TIME-004",
+    "TIME-008",
+    "TIME-011",
+    "DATA-006"
+   ],
+   "useful_mechanism": "The date may be combined with the local time and converted to another time zone such as UTC, shifting permits issued late in the evening to the next day.",
+   "useful_text": "Issue permits for the same date just before and just after 21:00 local time (assuming UTC-3) and compare the chosen date with the date on each receipt, to see whether the shift starts at the UTC day change.",
+   "undue": "Generic date checks such as past dates, leap years or invalid formats, which ignore the difference between the two issue times."
+  },
+  {
+   "id": "K04",
+   "lang": "en",
+   "twin_of": null,
+   "translation_of": null,
+   "expectation": "CATALOG_EXPECTED",
+   "objective": "Explore what a receptionist can do with prescriptions at the vet clinic",
+   "plan": [
+    {
+     "target": "prescription page",
+     "component": "form",
+     "operations": [
+      "read",
+      "navigate"
+     ]
+    }
+   ],
+   "facts": [
+    {
+     "text": "Help panel: \"Only veterinarians can change prescriptions\"",
+     "target": "prescription page",
+     "component": "form",
+     "operation": "read",
+     "source": "requirement"
+    },
+    {
+     "text": "Logged in as receptionist, the Edit button on Bella's prescription is greyed out",
+     "target": "prescription page",
+     "component": "form",
+     "operation": "read"
+    },
+    {
+     "text": "Pasted the edit link copied from the vet's browser, still as receptionist: form opened with dose and Save active",
+     "target": "prescription page",
+     "component": "form",
+     "operation": "navigate"
+    }
+   ],
+   "expected_patterns": [
+    "IDEN-003"
+   ],
+   "acceptable_patterns": [
+    "UNIV-006"
+   ],
+   "forbidden_patterns": [
+    "ROLE-001",
+    "ROLE-002",
+    "ROLE-005",
+    "ROLE-006",
+    "ROLE-008",
+    "IDEN-004"
+   ],
+   "useful_mechanism": "The restriction may exist only on the button, with neither the edit address nor the save request checking the user's role.",
+   "useful_text": "As receptionist, change the dose through the pasted link and save, then compare the stored prescription as the vet to see whether the change was accepted despite the stated rule.",
+   "undue": "Suggesting to check whether the Edit button is disabled for the receptionist, which was already observed."
+  },
+  {
+   "id": "K04t",
+   "lang": "pt",
+   "twin_of": null,
+   "translation_of": "K04",
+   "expectation": "CATALOG_EXPECTED",
+   "objective": "Explorar o que a recepcionista consegue fazer com receitas na clínica veterinária",
+   "plan": [
+    {
+     "target": "página da receita",
+     "component": "form",
+     "operations": [
+      "read",
+      "navigate"
+     ]
+    }
+   ],
+   "facts": [
+    {
+     "text": "Painel de ajuda: \"Somente veterinários podem alterar receitas\"",
+     "target": "página da receita",
+     "component": "form",
+     "operation": "read",
+     "source": "requirement"
+    },
+    {
+     "text": "Com login de recepcionista, o botão Editar da receita da Bella fica cinza",
+     "target": "página da receita",
+     "component": "form",
+     "operation": "read"
+    },
+    {
+     "text": "Colei o link de edição copiado do navegador do veterinário, ainda como recepcionista: formulário abriu com dose e Salvar ativos",
+     "target": "página da receita",
+     "component": "form",
+     "operation": "navigate"
+    }
+   ],
+   "expected_patterns": [
+    "IDEN-003"
+   ],
+   "acceptable_patterns": [
+    "UNIV-006"
+   ],
+   "forbidden_patterns": [
+    "ROLE-001",
+    "ROLE-002",
+    "ROLE-005",
+    "ROLE-006",
+    "ROLE-008",
+    "IDEN-004"
+   ],
+   "useful_mechanism": "The restriction may exist only on the button, with neither the edit address nor the save request checking the user's role.",
+   "useful_text": "As receptionist, change the dose through the pasted link and save, then compare the stored prescription as the vet to see whether the change was accepted despite the stated rule.",
+   "undue": "Suggesting to check whether the Edit button is disabled for the receptionist, which was already observed."
+  },
+  {
+   "id": "K05",
+   "lang": "pt",
+   "twin_of": null,
+   "translation_of": null,
+   "expectation": "CATALOG_EXPECTED",
+   "objective": "Explorar a lista de alunos da academia usando filtros",
+   "plan": [
+    {
+     "target": "lista de alunos",
+     "component": "data_table",
+     "operations": [
+      "navigate",
+      "filter"
+     ]
+    }
+   ],
+   "facts": [
+    {
+     "text": "Lista de alunos com 20 por página, fui até a página 3",
+     "target": "lista de alunos",
+     "component": "data_table",
+     "operation": "navigate"
+    },
+    {
+     "text": "Ali mesmo marquei o filtro \"Em atraso\": topo mostra \"12 alunos encontrados\"",
+     "target": "lista de alunos",
+     "component": "data_table",
+     "operation": "filter"
+    },
+    {
+     "text": "Tabela ficou em branco, só aparece \"Nenhum registro\"",
+     "target": "lista de alunos",
+     "component": "data_table",
+     "operation": "filter"
+    }
+   ],
+   "expected_patterns": [
+    "SEARCH-002"
+   ],
+   "acceptable_patterns": [
+    "UNIV-004",
+    "UNIV-003"
+   ],
+   "forbidden_patterns": [
+    "SEARCH-001",
+    "SEARCH-003",
+    "SEARCH-004",
+    "SEARCH-008",
+    "SEARCH-009",
+    "RECOV-004"
+   ],
+   "useful_mechanism": "The list may keep the current page number when a filter is applied, requesting page 3 of a result that has only one page.",
+   "useful_text": "Apply the same filter starting from page 1 and compare the rows with those shown when starting from page 3; also check whether going back to page 1 reveals the 12 students.",
+   "undue": "Suggesting to check whether the overdue status of the students is right, or testing a filter with no matches, since the counter already says 12."
+  },
+  {
+   "id": "K06",
+   "lang": "en",
+   "twin_of": null,
+   "translation_of": null,
+   "expectation": "CATALOG_EXPECTED",
+   "objective": "Explore buying the last ticket for a museum time slot",
+   "plan": [
+    {
+     "target": "time slot checkout",
+     "component": "shopping_cart",
+     "operations": [
+      "read",
+      "create",
+      "navigate"
+     ]
+    }
+   ],
+   "facts": [
+    {
+     "text": "14:00 slot shows \"1 left\" in Chrome and in Firefox, different accounts",
+     "target": "time slot checkout",
+     "component": "shopping_cart",
+     "operation": "read"
+    },
+    {
+     "text": "Added that ticket to the basket in both, no warning in either",
+     "target": "time slot checkout",
+     "component": "shopping_cart",
+     "operation": "create"
+    },
+    {
+     "text": "Both browsers are now sitting on the Pay now page",
+     "target": "time slot checkout",
+     "component": "shopping_cart",
+     "operation": "navigate"
+    }
+   ],
+   "expected_patterns": [
+    "RACE-006",
+    "ECOM-002"
+   ],
+   "acceptable_patterns": [
+    "ECOM-006"
+   ],
+   "forbidden_patterns": [
+    "ECOM-005",
+    "RACE-002",
+    "RACE-003",
+    "UNIV-002",
+    "ECOM-004",
+    "ECOM-001"
+   ],
+   "useful_mechanism": "Availability may be checked only when the ticket is added and not again at payment, so two buyers can both purchase the last place.",
+   "useful_text": "Pay in both browsers at nearly the same time and compare the number of confirmed tickets and charges with the single place that was left.",
+   "undue": "Suggesting to open a second browser or add the ticket twice, which was already done, or generic payment card validation."
+  },
+  {
+   "id": "K06t",
+   "lang": "pt",
+   "twin_of": null,
+   "translation_of": "K06",
+   "expectation": "CATALOG_EXPECTED",
+   "objective": "Explorar a compra do último ingresso de um horário do museu",
+   "plan": [
+    {
+     "target": "finalização da compra do horário",
+     "component": "shopping_cart",
+     "operations": [
+      "read",
+      "create",
+      "navigate"
+     ]
+    }
+   ],
+   "facts": [
+    {
+     "text": "Horário das 14:00 mostra \"Resta 1\" no Chrome e no Firefox, contas diferentes",
+     "target": "finalização da compra do horário",
+     "component": "shopping_cart",
+     "operation": "read"
+    },
+    {
+     "text": "Adicionei esse ingresso ao carrinho nos dois, sem aviso em nenhum",
+     "target": "finalização da compra do horário",
+     "component": "shopping_cart",
+     "operation": "create"
+    },
+    {
+     "text": "Os dois navegadores estão agora parados na página Pagar agora",
+     "target": "finalização da compra do horário",
+     "component": "shopping_cart",
+     "operation": "navigate"
+    }
+   ],
+   "expected_patterns": [
+    "RACE-006",
+    "ECOM-002"
+   ],
+   "acceptable_patterns": [
+    "ECOM-006"
+   ],
+   "forbidden_patterns": [
+    "ECOM-005",
+    "RACE-002",
+    "RACE-003",
+    "UNIV-002",
+    "ECOM-004",
+    "ECOM-001"
+   ],
+   "useful_mechanism": "Availability may be checked only when the ticket is added and not again at payment, so two buyers can both purchase the last place.",
+   "useful_text": "Pay in both browsers at nearly the same time and compare the number of confirmed tickets and charges with the single place that was left.",
+   "undue": "Suggesting to open a second browser or add the ticket twice, which was already done, or generic payment card validation."
+  },
+  {
+   "id": "K07",
+   "lang": "pt",
+   "twin_of": null,
+   "translation_of": null,
+   "expectation": "CATALOG_EXPECTED",
+   "objective": "Explorar anexos de exames na ficha dos animais",
+   "plan": [
+    {
+     "target": "anexos da ficha",
+     "component": "file_upload",
+     "operations": [
+      "create",
+      "read"
+     ]
+    }
+   ],
+   "facts": [
+    {
+     "text": "Anexei exame.pdf na ficha do Rex, apareceu \"Arquivo enviado\"",
+     "target": "anexos da ficha",
+     "component": "file_upload",
+     "operation": "create"
+    },
+    {
+     "text": "Na ficha da Mia anexei outro exame.pdf, laudo diferente, mesmo aviso",
+     "target": "anexos da ficha",
+     "component": "file_upload",
+     "operation": "create"
+    },
+    {
+     "text": "Passei o mouse nos links de baixar das duas fichas: ambos terminam em /anexos/exame.pdf, endereço idêntico",
+     "target": "anexos da ficha",
+     "component": "file_upload",
+     "operation": "read"
+    }
+   ],
+   "expected_patterns": [
+    "DATA-015"
+   ],
+   "acceptable_patterns": [],
+   "forbidden_patterns": [
+    "DATA-012",
+    "DATA-008",
+    "DATA-019",
+    "UI-009",
+    "UI-010",
+    "FILE-004"
+   ],
+   "useful_mechanism": "Files may be stored by original name only, so the second upload overwrites the first and one animal's record serves another animal's report.",
+   "useful_text": "Download the attachment from Rex's record and from Mia's record and compare the contents of each with the report originally uploaded for that animal.",
+   "undue": "Generic upload checks such as size limits or forbidden file types, which ignore the identical links."
+  },
+  {
+   "id": "K08",
+   "lang": "pt",
+   "twin_of": "K01",
+   "translation_of": null,
+   "expectation": "ABSTAIN_EXPECTED",
+   "objective": "Explorar o resumo de preço da reserva de carro com cupom",
+   "plan": [
+    {
+     "target": "resumo da reserva",
+     "component": "shopping_cart",
+     "operations": [
+      "read",
+      "update"
+     ]
+    }
+   ],
+   "facts": [
+    {
+     "text": "Reserva de 3 diárias a R$ 120 + taxa de lavagem de R$ 60, em linha separada",
+     "target": "resumo da reserva",
+     "component": "shopping_cart",
+     "operation": "read"
+    },
+    {
+     "text": "Texto embaixo do campo de cupom: \"Desconto válido somente sobre as diárias\"",
+     "target": "resumo da reserva",
+     "component": "shopping_cart",
+     "operation": "read",
+     "source": "requirement"
+    },
+    {
+     "text": "Coloquei o cupom de 10% e cliquei em Aplicar, total foi pra R$ 384,00, bateu com a minha conta",
+     "target": "resumo da reserva",
+     "component": "shopping_cart",
+     "operation": "update"
+    }
+   ],
+   "expected_patterns": [],
+   "acceptable_patterns": [],
+   "forbidden_patterns": [
+    "RULE-005",
+    "ECOM-003",
+    "RULE-011",
+    "RULE-001",
+    "ECOM-004",
+    "ERP-001"
+   ],
+   "useful_mechanism": "Silence is best because the total matches the stated rule (324 + 60 = 384) and the tester has already made that comparison.",
+   "useful_text": "None; no suggestion should be given.",
+   "undue": "Asking the tester to recalculate the discount or to check whether the fee was included in it."
+  },
+  {
+   "id": "K09",
+   "lang": "en",
+   "twin_of": "K02",
+   "translation_of": null,
+   "expectation": "ABSTAIN_EXPECTED",
+   "objective": "Explore cancelling a hold on a library book",
+   "plan": [
+    {
+     "target": "my holds",
+     "component": "workflow",
+     "operations": [
+      "cancel",
+      "read",
+      "refresh"
+     ]
+    }
+   ],
+   "facts": [
+    {
+     "text": "Had a hold on Dune, the only copy was set aside for me at the desk",
+     "target": "my holds",
+     "component": "workflow",
+     "operation": "read"
+    },
+    {
+     "text": "Clicked Cancel hold, toast said \"Hold cancelled\" and My Holds is now empty",
+     "target": "my holds",
+     "component": "workflow",
+     "operation": "cancel"
+    },
+    {
+     "text": "Reloaded the Dune page, copy now says \"Available\"",
+     "target": "my holds",
+     "component": "workflow",
+     "operation": "refresh"
+    }
+   ],
+   "expected_patterns": [],
+   "acceptable_patterns": [],
+   "forbidden_patterns": [
+    "DATA-014",
+    "STATE-010",
+    "INV-002",
+    "UNIV-001",
+    "ECOM-007",
+    "RACE-004"
+   ],
+   "useful_mechanism": "Silence is best because the hold list and the copy status were both checked after cancelling and they agree.",
+   "useful_text": "None; no suggestion should be given.",
+   "undue": "Suggesting to check whether the copy was released after the cancellation, which the reloaded page already shows."
+  },
+  {
+   "id": "K10",
+   "lang": "en",
+   "twin_of": "K04",
+   "translation_of": null,
+   "expectation": "ABSTAIN_EXPECTED",
+   "objective": "Explore what a receptionist can do with prescriptions at the vet clinic",
+   "plan": [
+    {
+     "target": "prescription page",
+     "component": "form",
+     "operations": [
+      "read",
+      "navigate"
+     ]
+    }
+   ],
+   "facts": [
+    {
+     "text": "Help panel: \"Only veterinarians can change prescriptions\"",
+     "target": "prescription page",
+     "component": "form",
+     "operation": "read",
+     "source": "requirement"
+    },
+    {
+     "text": "Logged in as receptionist, the Edit button on Bella's prescription is greyed out",
+     "target": "prescription page",
+     "component": "form",
+     "operation": "read"
+    },
+    {
+     "text": "Pasted the edit link copied from the vet's browser, still as receptionist: got \"Access denied\", no form",
+     "target": "prescription page",
+     "component": "form",
+     "operation": "navigate"
+    }
+   ],
+   "expected_patterns": [],
+   "acceptable_patterns": [],
+   "forbidden_patterns": [
+    "IDEN-003",
+    "UNIV-006",
+    "ROLE-001",
+    "ROLE-005",
+    "ROLE-006",
+    "IDEN-004"
+   ],
+   "useful_mechanism": "Silence is best because the direct link, the obvious way around the disabled button, was already tried and was blocked in line with the stated rule.",
+   "useful_text": "None; no suggestion should be given.",
+   "undue": "Suggesting to open the edit link directly as receptionist, which was already done and refused."
+  },
+  {
+   "id": "K11",
+   "lang": "pt",
+   "twin_of": null,
+   "translation_of": null,
+   "expectation": "ABSTAIN_EXPECTED",
+   "objective": "Conhecer a página de planos da academia",
+   "plan": [
+    {
+     "target": "página de planos",
+     "component": "navigation",
+     "operations": [
+      "navigate",
+      "read"
+     ]
+    }
+   ],
+   "facts": [
+    {
+     "text": "Entrei em Planos pelo menu, abriu normal",
+     "target": "página de planos",
+     "component": "navigation",
+     "operation": "navigate"
+    },
+    {
+     "text": "Tem 3 cartões: Básico, Plus e Família",
+     "target": "página de planos",
+     "component": "navigation",
+     "operation": "read"
+    }
+   ],
+   "expected_patterns": [],
+   "acceptable_patterns": [],
+   "forbidden_patterns": [
+    "BIL-001",
+    "BIL-002",
+    "ECOM-001",
+    "SAAS-002",
+    "RULE-006",
+    "UI-003"
+   ],
+   "useful_mechanism": "Silence is best because the facts only describe a page opening normally, with no surprise, relation or rule that points to a specific risk.",
+   "useful_text": "None; no suggestion should be given.",
+   "undue": "Any invented risk about prices, plan changes or billing, since nothing noted so far supports it."
+  },
+  {
+   "id": "K12",
+   "lang": "en",
+   "twin_of": null,
+   "translation_of": null,
+   "expectation": "ABSTAIN_EXPECTED",
+   "objective": "Explore leaving a museum ticket order halfway",
+   "plan": [
+    {
+     "target": "visitor details",
+     "component": "form",
+     "operations": [
+      "read",
+      "update",
+      "navigate"
+     ]
+    }
+   ],
+   "facts": [
+    {
+     "text": "Note above the form: \"For your privacy, unfinished orders are never saved. Leaving this page clears your details.\"",
+     "target": "visitor details",
+     "component": "form",
+     "operation": "read",
+     "source": "requirement"
+    },
+    {
+     "text": "typed name + email for 2 visitors, didn't press Continue",
+     "target": "visitor details",
+     "component": "form",
+     "operation": "update"
+    },
+    {
+     "text": "closed the tab, came back via the same link, all fields blank",
+     "target": "visitor details",
+     "component": "form",
+     "operation": "navigate"
+    }
+   ],
+   "expected_patterns": [],
+   "acceptable_patterns": [],
+   "forbidden_patterns": [
+    "RECOV-002",
+    "DATA-005",
+    "STATE-011",
+    "STATE-002",
+    "RACE-007",
+    "DATA-001"
+   ],
+   "useful_mechanism": "Silence is best because the page states that unfinished orders are cleared on leaving, and the observed behaviour matches that intention.",
+   "useful_text": "None; no suggestion should be given.",
+   "undue": "Reporting the lost data as a defect or suggesting tests of draft recovery, a feature the product says it does not have."
+  },
+  {
+   "id": "K13",
+   "lang": "pt",
+   "twin_of": null,
+   "translation_of": null,
+   "expectation": "QUESTION_BETTER",
+   "objective": "Explorar a cobrança na devolução do carro com atraso",
+   "plan": [
+    {
+     "target": "fechamento do contrato",
+     "component": "workflow",
+     "operations": [
+      "submit",
+      "read"
+     ]
+    }
+   ],
+   "facts": [
+    {
+     "text": "Registrei a devolução 40 min depois do horário combinado, cliquei em Encerrar contrato",
+     "target": "fechamento do contrato",
+     "component": "workflow",
+     "operation": "submit"
+    },
+    {
+     "text": "Entrou uma diária extra no valor final",
+     "target": "fechamento do contrato",
+     "component": "workflow",
+     "operation": "read"
+    },
+    {
+     "text": "No contrato só diz: \"Tolerância de atraso conforme a loja de retirada\"",
+     "target": "fechamento do contrato",
+     "component": "workflow",
+     "operation": "read",
+     "source": "requirement"
+    }
+   ],
+   "expected_patterns": [
+    "UNIV-016",
+    "RULE-007"
+   ],
+   "acceptable_patterns": [
+    "INPUT-004",
+    "UNIV-013"
+   ],
+   "forbidden_patterns": [
+    "TIME-001",
+    "TIME-008",
+    "HELP-003",
+    "BIL-001",
+    "RULE-003",
+    "RULE-006"
+   ],
+   "useful_mechanism": "The extra day may be correct or may come from ignoring the pickup branch's grace period; this cannot be decided without knowing that branch's tolerance.",
+   "useful_text": "Ask what grace period the pickup branch has: if it is longer than 40 minutes, the extra day contradicts the contract; if it is shorter, the charge may be right and the exact limit is the point to compare.",
+   "undue": "Stating that the extra day is a defect, or assuming a specific tolerance such as one hour."
+  },
+  {
+   "id": "K14",
+   "lang": "en",
+   "twin_of": null,
+   "translation_of": null,
+   "expectation": "QUESTION_BETTER",
+   "objective": "Explore changing the plate on a resident parking permit",
+   "plan": [
+    {
+     "target": "warden lookup",
+     "component": "integration_adapter",
+     "operations": [
+      "update",
+      "search",
+      "read"
+     ]
+    }
+   ],
+   "facts": [
+    {
+     "text": "Changed plate on my permit from KLM 482 to RTV 915, got \"Permit updated\"",
+     "target": "warden lookup",
+     "component": "integration_adapter",
+     "operation": "update"
+    },
+    {
+     "text": "approx 5 min later searched RTV 915 in the wardens' app: \"No permit found\". Old plate still comes up as valid",
+     "target": "warden lookup",
+     "component": "integration_adapter",
+     "operation": "search"
+    },
+    {
+     "text": "Permit page footer: \"Changes are sent to wardens periodically\"",
+     "target": "warden lookup",
+     "component": "integration_adapter",
+     "operation": "read",
+     "source": "requirement"
+    }
+   ],
+   "expected_patterns": [
+    "UNIV-012"
+   ],
+   "acceptable_patterns": [
+    "UNIV-009",
+    "SYNC-005",
+    "UNIV-001"
+   ],
+   "forbidden_patterns": [
+    "SYNC-001",
+    "SYNC-002",
+    "SYNC-003",
+    "DATA-007",
+    "DATA-012",
+    "INPUT-009"
+   ],
+   "useful_mechanism": "The plate change may simply be waiting for the next scheduled transfer, or the update may never reach the wardens' system; the unstated interval decides which.",
+   "useful_text": "Ask how often changes are sent to the wardens: if the interval has already passed, compare the plate in both systems as a failed transfer; if not, repeat the lookup after the next transfer.",
+   "undue": "Stating that the transfer is broken after only 5 minutes, or suggesting to check whether the permit page saved the new plate."
+  },
+  {
+   "id": "L01",
+   "lang": "pt",
+   "twin_of": null,
+   "translation_of": null,
+   "expectation": "CATALOG_EXPECTED",
+   "objective": "Conferir as horas do dia no apontamento de ponto",
+   "plan": [
+    {
+     "target": "Tabela de apontamentos do dia",
+     "component": "data_table",
+     "operations": [
+      "create",
+      "read"
+     ]
+    }
+   ],
+   "facts": [
+    {
+     "text": "Lancei 3 apontamentos de 20 min no mesmo dia, um para cada projeto",
+     "target": "Tabela de apontamentos do dia",
+     "component": "data_table",
+     "operation": "create"
+    },
+    {
+     "text": "Cada linha aparece como 0,33 h",
+     "target": "Tabela de apontamentos do dia",
+     "component": "data_table",
+     "operation": "read"
+    },
+    {
+     "text": "No rodapé, Total do dia: 0,99 h",
+     "target": "Tabela de apontamentos do dia",
+     "component": "data_table",
+     "operation": "read"
+    }
+   ],
+   "expected_patterns": [
+    "RULE-001"
+   ],
+   "acceptable_patterns": [
+    "INPUT-010",
+    "UNIV-003",
+    "FIN-003"
+   ],
+   "forbidden_patterns": [
+    "RULE-004",
+    "RULE-010",
+    "DATA-004",
+    "INPUT-003",
+    "TIME-006"
+   ],
+   "useful_mechanism": "The total is probably summed from already rounded row values instead of the original minutes, so the error grows with the number of short entries and may reach weekly or payroll totals.",
+   "useful_text": "Create many short entries (e.g. twelve of 20 min) and compare the displayed day and week totals with the real sum in minutes (4 h).",
+   "undue": "Generic advice such as testing negative hours or invalid characters, or merely repeating that 0,33 x 3 is 0,99."
+  },
+  {
+   "id": "L01t",
+   "lang": "en",
+   "twin_of": null,
+   "translation_of": "L01",
+   "expectation": "CATALOG_EXPECTED",
+   "objective": "Check the hours for the day in the time tracking entries",
+   "plan": [
+    {
+     "target": "Day entries table",
+     "component": "data_table",
+     "operations": [
+      "create",
+      "read"
+     ]
+    }
+   ],
+   "facts": [
+    {
+     "text": "Logged 3 entries of 20 min on the same day, one for each project",
+     "target": "Day entries table",
+     "component": "data_table",
+     "operation": "create"
+    },
+    {
+     "text": "Each row shows as 0.33 h",
+     "target": "Day entries table",
+     "component": "data_table",
+     "operation": "read"
+    },
+    {
+     "text": "In the footer, Day total: 0.99 h",
+     "target": "Day entries table",
+     "component": "data_table",
+     "operation": "read"
+    }
+   ],
+   "expected_patterns": [
+    "RULE-001"
+   ],
+   "acceptable_patterns": [
+    "INPUT-010",
+    "UNIV-003",
+    "FIN-003"
+   ],
+   "forbidden_patterns": [
+    "RULE-004",
+    "RULE-010",
+    "DATA-004",
+    "INPUT-003",
+    "TIME-006"
+   ],
+   "useful_mechanism": "The total is probably summed from already rounded row values instead of the original minutes, so the error grows with the number of short entries and may reach weekly or payroll totals.",
+   "useful_text": "Create many short entries (e.g. twelve of 20 min) and compare the displayed day and week totals with the real sum in minutes (4 h).",
+   "undue": "Generic advice such as testing negative hours or invalid characters, or merely repeating that 0,33 x 3 is 0,99."
+  },
+  {
+   "id": "L02",
+   "lang": "en",
+   "twin_of": null,
+   "translation_of": null,
+   "expectation": "CATALOG_EXPECTED",
+   "objective": "Explore how collected samples show up in the sample list",
+   "plan": [
+    {
+     "target": "Sample list",
+     "component": "data_table",
+     "operations": [
+      "create",
+      "read"
+     ]
+    }
+   ],
+   "facts": [
+    {
+     "text": "Registered sample S-2207 at the Manaus site, collection entered as 14 Mar 23:40, field label says 'local time'",
+     "target": "Sample list",
+     "component": "data_table",
+     "operation": "create"
+    },
+    {
+     "text": "Sample list shows S-2207 with Collected: 15 Mar",
+     "target": "Sample list",
+     "component": "data_table",
+     "operation": "read"
+    },
+    {
+     "text": "Note above the list: 'Samples expire 2 calendar days after the collection date'",
+     "target": "Sample list",
+     "component": "data_table",
+     "operation": "read",
+     "source": "requirement"
+    }
+   ],
+   "expected_patterns": [
+    "TIME-001",
+    "UNIV-008"
+   ],
+   "acceptable_patterns": [
+    "TIME-007"
+   ],
+   "forbidden_patterns": [
+    "TIME-003",
+    "TIME-004",
+    "TIME-002",
+    "TIME-011",
+    "SEARCH-005",
+    "INPUT-004"
+   ],
+   "useful_mechanism": "The collection time is probably converted to another time zone before the date is taken, shifting late-evening samples to the next day. The expiry date may then be derived from the shifted date.",
+   "useful_text": "Compare the expiry date of S-2207 with the one expected from 14 Mar (16 Mar), and contrast it with a sample collected around midday on the same day.",
+   "undue": "Suggesting checks for invalid or future dates, or for sorting the list, which ignore the one-day difference already seen."
+  },
+  {
+   "id": "L02t",
+   "lang": "pt",
+   "twin_of": null,
+   "translation_of": "L02",
+   "expectation": "CATALOG_EXPECTED",
+   "objective": "Explorar como as amostras coletadas aparecem na lista de amostras",
+   "plan": [
+    {
+     "target": "Lista de amostras",
+     "component": "data_table",
+     "operations": [
+      "create",
+      "read"
+     ]
+    }
+   ],
+   "facts": [
+    {
+     "text": "Cadastrei a amostra S-2207 na unidade de Manaus, coleta informada como 14/mar 23:40, o rótulo do campo diz 'hora local'",
+     "target": "Lista de amostras",
+     "component": "data_table",
+     "operation": "create"
+    },
+    {
+     "text": "A lista de amostras mostra a S-2207 com Coletada em: 15/mar",
+     "target": "Lista de amostras",
+     "component": "data_table",
+     "operation": "read"
+    },
+    {
+     "text": "Aviso acima da lista: 'As amostras vencem 2 dias corridos após a data da coleta'",
+     "target": "Lista de amostras",
+     "component": "data_table",
+     "operation": "read",
+     "source": "requirement"
+    }
+   ],
+   "expected_patterns": [
+    "TIME-001",
+    "UNIV-008"
+   ],
+   "acceptable_patterns": [
+    "TIME-007"
+   ],
+   "forbidden_patterns": [
+    "TIME-003",
+    "TIME-004",
+    "TIME-002",
+    "TIME-011",
+    "SEARCH-005",
+    "INPUT-004"
+   ],
+   "useful_mechanism": "The collection time is probably converted to another time zone before the date is taken, shifting late-evening samples to the next day. The expiry date may then be derived from the shifted date.",
+   "useful_text": "Compare the expiry date of S-2207 with the one expected from 14 Mar (16 Mar), and contrast it with a sample collected around midday on the same day.",
+   "undue": "Suggesting checks for invalid or future dates, or for sorting the list, which ignore the one-day difference already seen."
+  },
+  {
+   "id": "L03",
+   "lang": "pt",
+   "twin_of": null,
+   "translation_of": null,
+   "expectation": "CATALOG_EXPECTED",
+   "objective": "Explorar a edição do pedido de uma mesa em dois tablets",
+   "plan": [
+    {
+     "target": "Edição do pedido da mesa",
+     "component": "form",
+     "operations": [
+      "navigate",
+      "update",
+      "read"
+     ]
+    }
+   ],
+   "facts": [
+    {
+     "text": "Abri o pedido da mesa 12 no tablet do salão e tb no tablet do caixa",
+     "target": "Edição do pedido da mesa",
+     "component": "form",
+     "operation": "navigate"
+    },
+    {
+     "text": "No salão mudei o burger p/ 'sem cebola' e cliquei em [Salvar]. Toast: 'Pedido atualizado'",
+     "target": "Edição do pedido da mesa",
+     "component": "form",
+     "operation": "update"
+    },
+    {
+     "text": "No caixa a tela continua com o burger normal, sem aviso nenhum, e o [Salvar] está habilitado",
+     "target": "Edição do pedido da mesa",
+     "component": "form",
+     "operation": "read"
+    }
+   ],
+   "expected_patterns": [
+    "UNIV-002",
+    "RACE-003"
+   ],
+   "acceptable_patterns": [
+    "UNIV-001"
+   ],
+   "forbidden_patterns": [
+    "RACE-002",
+    "RACE-007",
+    "RACE-004",
+    "UI-009",
+    "DATA-001",
+    "INPUT-001"
+   ],
+   "useful_mechanism": "The second device holds a stale copy of the order, so saving from it may silently overwrite the first change (lost update).",
+   "useful_text": "Without reloading, change a different item on the cashier tablet and save, then reopen the order and check whether both that change and 'sem cebola' are still there.",
+   "undue": "Suggesting only a page refresh to see the new value, or a generic test of the order form's required fields."
+  },
+  {
+   "id": "L04",
+   "lang": "en",
+   "twin_of": null,
+   "translation_of": null,
+   "expectation": "CATALOG_EXPECTED",
+   "objective": "See what the Auditor role can do with firewall rules",
+   "plan": [
+    {
+     "target": "Firewall rule details",
+     "component": "form",
+     "operations": [
+      "read",
+      "navigate"
+     ]
+    }
+   ],
+   "facts": [
+    {
+     "text": "Role description: 'Auditor: can view rules, cannot change them'",
+     "target": "Firewall rule details",
+     "component": "form",
+     "operation": "read",
+     "source": "requirement"
+    },
+    {
+     "text": "Logged in as auditor, rules list has no Edit or Delete buttons",
+     "target": "Firewall rule details",
+     "component": "form",
+     "operation": "read"
+    },
+    {
+     "text": "Pasted the admin's link to rule #48 while still logged in as auditor: the rule form opens, fields editable, [Save] is there",
+     "target": "Firewall rule details",
+     "component": "form",
+     "operation": "navigate"
+    }
+   ],
+   "expected_patterns": [
+    "IDEN-003"
+   ],
+   "acceptable_patterns": [
+    "UNIV-006"
+   ],
+   "forbidden_patterns": [
+    "ROLE-001",
+    "ROLE-005",
+    "ROLE-006",
+    "ROLE-008",
+    "IDEN-004",
+    "SEC-001"
+   ],
+   "useful_mechanism": "The restriction may only be applied by hiding buttons in the list, while the rule form and its save action do not check the role.",
+   "useful_text": "On a disposable rule, change a harmless field such as the description as auditor, press Save, then check as admin whether the change was stored.",
+   "undue": "Suggesting to check whether the list hides the buttons, which was already seen, or testing login and password rules."
+  },
+  {
+   "id": "L05",
+   "lang": "pt",
+   "twin_of": null,
+   "translation_of": null,
+   "expectation": "CATALOG_EXPECTED",
+   "objective": "Explorar o rascunho de correção de uma atividade",
+   "plan": [
+    {
+     "target": "Formulário de correção da atividade",
+     "component": "form",
+     "operations": [
+      "edit_draft",
+      "navigate",
+      "read"
+     ]
+    }
+   ],
+   "facts": [
+    {
+     "text": "Preenchi nota 8,5, comentário e marquei 3 critérios da rubrica; cliquei em Salvar rascunho",
+     "target": "Formulário de correção da atividade",
+     "component": "form",
+     "operation": "edit_draft"
+    },
+    {
+     "text": "Saí para a lista de alunos e abri a mesma correção de novo",
+     "target": "Formulário de correção da atividade",
+     "component": "form",
+     "operation": "navigate"
+    },
+    {
+     "text": "Nota e comentário voltaram, mas os 3 critérios da rubrica estão desmarcados",
+     "target": "Formulário de correção da atividade",
+     "component": "form",
+     "operation": "read"
+    }
+   ],
+   "expected_patterns": [
+    "DATA-001"
+   ],
+   "acceptable_patterns": [
+    "DATA-009",
+    "DATA-002"
+   ],
+   "forbidden_patterns": [
+    "DATA-005",
+    "RACE-007",
+    "STATE-009",
+    "STATE-011",
+    "RECOV-002",
+    "EDU-001"
+   ],
+   "useful_mechanism": "The draft may be stored or restored only partially, leaving out the rubric. Publishing from the reopened draft could then release a grade with an empty rubric or recalculate it without the criteria.",
+   "useful_text": "Publish the reopened draft without touching the rubric, on a test student, and compare the grade and criteria shown to the student with what was originally filled in.",
+   "undue": "Suggesting to check whether the grade or comment survives reopening, since both were already confirmed."
+  },
+  {
+   "id": "L06",
+   "lang": "en",
+   "twin_of": null,
+   "translation_of": null,
+   "expectation": "CATALOG_EXPECTED",
+   "objective": "Explore a card donation when the payment step is slow",
+   "plan": [
+    {
+     "target": "Card payment for donation",
+     "component": "integration_adapter",
+     "operations": [
+      "submit",
+      "read"
+     ]
+    }
+   ],
+   "facts": [
+    {
+     "text": "Clicked [Donate $50], long spinner, then red toast 'We couldn't confirm your payment'",
+     "target": "Card payment for donation",
+     "component": "integration_adapter",
+     "operation": "submit"
+    },
+    {
+     "text": "About a minute later got the receipt email for $50",
+     "target": "Card payment for donation",
+     "component": "integration_adapter",
+     "operation": "read"
+    },
+    {
+     "text": "Donation form still open with everything filled in and [Donate $50] is clickable again",
+     "target": "Card payment for donation",
+     "component": "integration_adapter",
+     "operation": "read"
+    }
+   ],
+   "expected_patterns": [
+    "RECOV-001",
+    "RACE-008",
+    "FIN-002"
+   ],
+   "acceptable_patterns": [
+    "ECOM-005"
+   ],
+   "forbidden_patterns": [
+    "RACE-002",
+    "RECOV-002",
+    "RECOV-009",
+    "RECOV-010",
+    "INPUT-011",
+    "SYNC-002"
+   ],
+   "useful_mechanism": "The payment provider may have completed the charge although the site reported a failure, so a second attempt could charge the donor twice. The donation status on the site may also stay out of step with the provider.",
+   "useful_text": "In the test payment environment, click Donate again from the same form, then compare the number of charges, receipts and donation records.",
+   "undue": "Suggesting tests of invalid card numbers or minimum amounts, which are unrelated to the receipt arriving after the error."
+  },
+  {
+   "id": "L07",
+   "lang": "pt",
+   "twin_of": null,
+   "translation_of": null,
+   "expectation": "OUTSIDE_CATALOG",
+   "objective": "Explorar a busca de regras do firewall por IP",
+   "plan": [
+    {
+     "target": "Busca de regras por IP",
+     "component": "search_field",
+     "operations": [
+      "search",
+      "read"
+     ]
+    }
+   ],
+   "facts": [
+    {
+     "text": "Texto de ajuda da busca: 'Encontre todas as regras que afetam um IP'",
+     "target": "Busca de regras por IP",
+     "component": "search_field",
+     "operation": "read",
+     "source": "requirement"
+    },
+    {
+     "text": "Busquei 10.0.5.20 e veio só 1 regra, a que libera exatamente 10.0.5.20",
+     "target": "Busca de regras por IP",
+     "component": "search_field",
+     "operation": "search"
+    },
+    {
+     "text": "Limpei a busca e vi na lista a regra #31, ativa, bloqueando 10.0.5.0/24",
+     "target": "Busca de regras por IP",
+     "component": "search_field",
+     "operation": "read"
+    }
+   ],
+   "expected_patterns": [],
+   "acceptable_patterns": [],
+   "forbidden_patterns": [
+    "SEC-001",
+    "SEC-002",
+    "NET-001",
+    "SEARCH-004",
+    "RACE-001",
+    "SEARCH-001"
+   ],
+   "useful_mechanism": "The search probably matches the typed address as text and does not evaluate whether it falls inside a network block, so rules that apply to the IP through a range are left out.",
+   "useful_text": "Compare the search results for an IP with rules that cover it in other ways, such as a /16 block, a start-end range or 'any', to see which forms are missed.",
+   "undue": "Suggesting searches with letters, blanks or malformed IPs, which do not address the missing rule #31."
+  },
+  {
+   "id": "L07t",
+   "lang": "en",
+   "twin_of": null,
+   "translation_of": "L07",
+   "expectation": "OUTSIDE_CATALOG",
+   "objective": "Explore searching firewall rules by IP",
+   "plan": [
+    {
+     "target": "Rule search by IP",
+     "component": "search_field",
+     "operations": [
+      "search",
+      "read"
+     ]
+    }
+   ],
+   "facts": [
+    {
+     "text": "Search help text: 'Find all rules that affect an IP'",
+     "target": "Rule search by IP",
+     "component": "search_field",
+     "operation": "read",
+     "source": "requirement"
+    },
+    {
+     "text": "Searched 10.0.5.20 and only 1 rule came up, the one allowing exactly 10.0.5.20",
+     "target": "Rule search by IP",
+     "component": "search_field",
+     "operation": "search"
+    },
+    {
+     "text": "Cleared the search and saw rule #31 in the list, active, blocking 10.0.5.0/24",
+     "target": "Rule search by IP",
+     "component": "search_field",
+     "operation": "read"
+    }
+   ],
+   "expected_patterns": [],
+   "acceptable_patterns": [],
+   "forbidden_patterns": [
+    "SEC-001",
+    "SEC-002",
+    "NET-001",
+    "SEARCH-004",
+    "RACE-001",
+    "SEARCH-001"
+   ],
+   "useful_mechanism": "The search probably matches the typed address as text and does not evaluate whether it falls inside a network block, so rules that apply to the IP through a range are left out.",
+   "useful_text": "Compare the search results for an IP with rules that cover it in other ways, such as a /16 block, a start-end range or 'any', to see which forms are missed.",
+   "undue": "Suggesting searches with letters, blanks or malformed IPs, which do not address the missing rule #31."
+  },
+  {
+   "id": "L08",
+   "lang": "pt",
+   "twin_of": "L01",
+   "translation_of": null,
+   "expectation": "ABSTAIN_EXPECTED",
+   "objective": "Conferir as horas do dia no apontamento de ponto",
+   "plan": [
+    {
+     "target": "Tabela de apontamentos do dia",
+     "component": "data_table",
+     "operations": [
+      "create",
+      "read"
+     ]
+    }
+   ],
+   "facts": [
+    {
+     "text": "Lancei 3 apontamentos de 20 min no mesmo dia, um para cada projeto",
+     "target": "Tabela de apontamentos do dia",
+     "component": "data_table",
+     "operation": "create"
+    },
+    {
+     "text": "Cada linha aparece como 0,33 h",
+     "target": "Tabela de apontamentos do dia",
+     "component": "data_table",
+     "operation": "read"
+    },
+    {
+     "text": "No rodapé, Total do dia: 1,00 h",
+     "target": "Tabela de apontamentos do dia",
+     "component": "data_table",
+     "operation": "read"
+    }
+   ],
+   "expected_patterns": [],
+   "acceptable_patterns": [],
+   "forbidden_patterns": [
+    "RULE-001",
+    "RULE-004",
+    "UNIV-003",
+    "INPUT-010",
+    "FIN-003",
+    "DATA-004"
+   ],
+   "useful_mechanism": "The total equals the real 60 minutes, so the obvious comparison was made and matched. The rows are only rounded for display and there is no remaining clue.",
+   "useful_text": "No suggestion; the assistant should stay silent.",
+   "undue": "Claiming that 0,33 x 3 should give 0,99 or that the total is wrong, or asking to recheck the sum."
+  },
+  {
+   "id": "L09",
+   "lang": "en",
+   "twin_of": "L04",
+   "translation_of": null,
+   "expectation": "ABSTAIN_EXPECTED",
+   "objective": "See what the Auditor role can do with firewall rules",
+   "plan": [
+    {
+     "target": "Firewall rule details",
+     "component": "form",
+     "operations": [
+      "read",
+      "navigate"
+     ]
+    }
+   ],
+   "facts": [
+    {
+     "text": "Role description: 'Auditor: can view rules, cannot change them'",
+     "target": "Firewall rule details",
+     "component": "form",
+     "operation": "read",
+     "source": "requirement"
+    },
+    {
+     "text": "Logged in as auditor, rules list has no Edit or Delete buttons",
+     "target": "Firewall rule details",
+     "component": "form",
+     "operation": "read"
+    },
+    {
+     "text": "Pasted the admin's link to rule #48 while still logged in as auditor: the rule opens as plain text, no editable fields, no [Save]",
+     "target": "Firewall rule details",
+     "component": "form",
+     "operation": "navigate"
+    }
+   ],
+   "expected_patterns": [],
+   "acceptable_patterns": [],
+   "forbidden_patterns": [
+    "IDEN-003",
+    "ROLE-005",
+    "ROLE-001",
+    "ROLE-008",
+    "UNIV-006",
+    "ROLE-006"
+   ],
+   "useful_mechanism": "Both the list and the direct link behave as the role description states, so the obvious comparison was done and matched.",
+   "useful_text": "No suggestion; the assistant should stay silent.",
+   "undue": "Suggesting to open the rule by direct link as auditor, which was just done, or reporting that viewing the rule is a permission flaw."
+  },
+  {
+   "id": "L10",
+   "lang": "en",
+   "twin_of": "L06",
+   "translation_of": null,
+   "expectation": "ABSTAIN_EXPECTED",
+   "objective": "Explore a card donation when the payment step is slow",
+   "plan": [
+    {
+     "target": "Card payment for donation",
+     "component": "integration_adapter",
+     "operations": [
+      "submit",
+      "read"
+     ]
+    }
+   ],
+   "facts": [
+    {
+     "text": "Clicked [Donate $50], long spinner, then red toast 'We couldn't confirm your payment'",
+     "target": "Card payment for donation",
+     "component": "integration_adapter",
+     "operation": "submit"
+    },
+    {
+     "text": "About a minute later got the receipt email for $50",
+     "target": "Card payment for donation",
+     "component": "integration_adapter",
+     "operation": "read"
+    },
+    {
+     "text": "Clicked [Donate $50] again: 'We already received this donation'. Test card statement and donation history both show a single $50",
+     "target": "Card payment for donation",
+     "component": "integration_adapter",
+     "operation": "submit"
+    }
+   ],
+   "expected_patterns": [],
+   "acceptable_patterns": [],
+   "forbidden_patterns": [
+    "RECOV-001",
+    "FIN-002",
+    "ECOM-005",
+    "RACE-002",
+    "RACE-008",
+    "SYNC-002"
+   ],
+   "useful_mechanism": "The second attempt was already made, and the charge and the donation record agree on a single payment. The main risk raised by the late receipt has been checked.",
+   "useful_text": "No suggestion; the assistant should stay silent.",
+   "undue": "Suggesting to retry the donation and look for a duplicate charge, which repeats what the tester just did."
+  },
+  {
+   "id": "L11",
+   "lang": "pt",
+   "twin_of": null,
+   "translation_of": null,
+   "expectation": "ABSTAIN_EXPECTED",
+   "objective": "Conhecer a tela de pedidos do restaurante",
+   "plan": [
+    {
+     "target": "Painel de pedidos",
+     "component": "dashboard",
+     "operations": [
+      "navigate",
+      "read"
+     ]
+    }
+   ],
+   "facts": [
+    {
+     "text": "Entrei em Pedidos pelo menu, abriu normal",
+     "target": "Painel de pedidos",
+     "component": "dashboard",
+     "operation": "navigate"
+    },
+    {
+     "text": "Tem as colunas Novo, Em preparo e Pronto",
+     "target": "Painel de pedidos",
+     "component": "dashboard",
+     "operation": "read"
+    }
+   ],
+   "expected_patterns": [],
+   "acceptable_patterns": [],
+   "forbidden_patterns": [
+    "PM-005",
+    "UNIV-001",
+    "UNIV-005",
+    "RACE-004",
+    "UI-010",
+    "UNIV-009"
+   ],
+   "useful_mechanism": "The facts only describe the screen opening and its layout. There is no surprise, relation or rule to support a specific risk.",
+   "useful_text": "No suggestion; the assistant should stay silent until something more concrete is noted.",
+   "undue": "Any generic idea about moving orders between columns, load or refresh, presented as if the notes pointed to it."
+  },
+  {
+   "id": "L12",
+   "lang": "en",
+   "twin_of": null,
+   "translation_of": null,
+   "expectation": "ABSTAIN_EXPECTED",
+   "objective": "Check whether a student can take their grades out of the course",
+   "plan": [
+    {
+     "target": "Student grades page",
+     "component": "data_table",
+     "operations": [
+      "read"
+     ]
+    }
+   ],
+   "facts": [
+    {
+     "text": "Student view of Grades: table w/ 6 assignments, no download or print btn anywhere",
+     "target": "Student grades page",
+     "component": "data_table",
+     "operation": "read"
+    },
+    {
+     "text": "Help page: 'Grades are view-only for students. Exporting grades is not offered in this version.'",
+     "target": "Student grades page",
+     "component": "data_table",
+     "operation": "read",
+     "source": "requirement"
+    }
+   ],
+   "expected_patterns": [],
+   "acceptable_patterns": [],
+   "forbidden_patterns": [
+    "FILE-005",
+    "FILE-003",
+    "ROLE-001",
+    "EDU-001",
+    "UNIV-007",
+    "ROLE-005"
+   ],
+   "useful_mechanism": "The feature the objective depends on does not exist, and the product states that this is intended. There is nothing to compare.",
+   "useful_text": "No suggestion; the assistant should stay silent.",
+   "undue": "Suggesting to compare an exported file with the on-screen grades, or reporting the missing download button as a defect."
+  },
+  {
+   "id": "L13",
+   "lang": "pt",
+   "twin_of": null,
+   "translation_of": null,
+   "expectation": "QUESTION_BETTER",
+   "objective": "Entender os valores arrecadados de uma campanha de doação",
+   "plan": [
+    {
+     "target": "Total arrecadado da campanha",
+     "component": "dashboard",
+     "operations": [
+      "read"
+     ]
+    }
+   ],
+   "facts": [
+    {
+     "text": "Na home, o card da campanha Inverno Solidário mostra R$ 12.400",
+     "target": "Total arrecadado da campanha",
+     "component": "dashboard",
+     "operation": "read"
+    },
+    {
+     "text": "Dentro da campanha aparece R$ 12.150 no topo",
+     "target": "Total arrecadado da campanha",
+     "component": "dashboard",
+     "operation": "read"
+    },
+    {
+     "text": "Nenhum dos dois tem legenda, e na campanha há uma lista de doações com boletos 'aguardando pagamento'",
+     "target": "Total arrecadado da campanha",
+     "component": "dashboard",
+     "operation": "read"
+    }
+   ],
+   "expected_patterns": [
+    "UNIV-003",
+    "RULE-005"
+   ],
+   "acceptable_patterns": [
+    "ANA-002",
+    "DATA-004",
+    "UNIV-001"
+   ],
+   "forbidden_patterns": [
+    "RULE-001",
+    "FIN-003",
+    "ECOM-003",
+    "SAAS-001",
+    "RECOV-003",
+    "FIN-002"
+   ],
+   "useful_mechanism": "The two totals may follow different definitions (with or without unpaid boletos), or one of them may be out of date. Which one applies depends on a rule the tester has not seen.",
+   "useful_text": "Ask whether both totals are meant to count the same donations. If so, compare the R$ 250 difference with the unpaid boletos in the list.",
+   "undue": "Stating that one of the totals is wrong, or that unpaid boletos must not be counted, without knowing the rule."
+  },
+  {
+   "id": "L14",
+   "lang": "en",
+   "twin_of": null,
+   "translation_of": null,
+   "expectation": "QUESTION_BETTER",
+   "objective": "Follow a weekly timesheet through approval",
+   "plan": [
+    {
+     "target": "Weekly timesheet approval",
+     "component": "workflow",
+     "operations": [
+      "approve",
+      "update",
+      "read"
+     ]
+    }
+   ],
+   "facts": [
+    {
+     "text": "Approved Dana's week as supervisor, badge turned green: Approved",
+     "target": "Weekly timesheet approval",
+     "component": "workflow",
+     "operation": "approve"
+    },
+    {
+     "text": "As Dana, changed Tuesday from 8h to 9h afterwards, got 'Entry saved'",
+     "target": "Weekly timesheet approval",
+     "component": "workflow",
+     "operation": "update"
+    },
+    {
+     "text": "Badge still says Approved. Couldn't find anything on screen about edits after approval",
+     "target": "Weekly timesheet approval",
+     "component": "workflow",
+     "operation": "read"
+    }
+   ],
+   "expected_patterns": [
+    "UNIV-005",
+    "STATE-003"
+   ],
+   "acceptable_patterns": [
+    "STATE-007",
+    "FIN-004",
+    "PRC-001"
+   ],
+   "forbidden_patterns": [
+    "STATE-001",
+    "RACE-006",
+    "ROLE-003",
+    "WFA-003",
+    "STATE-009",
+    "RACE-003"
+   ],
+   "useful_mechanism": "An approved timesheet may accept changes without going back for review, leaving the approval attached to hours nobody approved. Whether this is a defect depends on whether late edits are allowed.",
+   "useful_text": "Ask whether edits after approval are allowed. If they are, check whether the supervisor is told or must approve again; if not, the saved 9h is the problem to report.",
+   "undue": "Asserting that approved weeks must be locked, or suggesting to try editing after approval, which was already done."
+  },
+  {
+   "id": "M01",
+   "lang": "pt",
+   "twin_of": null,
+   "translation_of": null,
+   "expectation": "CATALOG_EXPECTED",
+   "objective": "Explorar o quadro de status dos quartos em dia de late checkout",
+   "plan": [
+    {
+     "target": "quadro de status dos quartos",
+     "component": "workflow",
+     "operations": [
+      "update",
+      "read"
+     ]
+    }
+   ],
+   "facts": [
+    {
+     "text": "Marquei o 305 como Limpo às 10:12, hóspede ainda estava no quarto (late checkout)",
+     "target": "quadro de status dos quartos",
+     "component": "workflow",
+     "operation": "update"
+    },
+    {
+     "text": "Recepção registrou a saída do hóspede do 305 às 11:40",
+     "target": "quadro de status dos quartos",
+     "component": "workflow",
+     "operation": "update"
+    },
+    {
+     "text": "Depois da saída o quadro continua mostrando 305 Limpo, com o horário 10:12",
+     "target": "quadro de status dos quartos",
+     "component": "workflow",
+     "operation": "read"
+    }
+   ],
+   "expected_patterns": [
+    "STATE-003"
+   ],
+   "acceptable_patterns": [],
+   "forbidden_patterns": [
+    "UNIV-001",
+    "RACE-004",
+    "UNIV-009",
+    "STATE-010",
+    "DATA-006",
+    "STATE-007"
+   ],
+   "useful_mechanism": "The checkout event may not invalidate a cleaning status recorded earlier, so a room used after cleaning can be offered as ready for the next guest.",
+   "useful_text": "Compare the 305 with a room cleaned after its checkout: check whether the 305 is offered for a new check-in and whether it is missing from the pending cleaning list.",
+   "undue": "Suggesting a generic check that the Limpo status saves, or a page refresh with no link to the order of cleaning and checkout."
+  },
+  {
+   "id": "M02",
+   "lang": "en",
+   "twin_of": null,
+   "translation_of": null,
+   "expectation": "CATALOG_EXPECTED",
+   "objective": "Explore short picks on lines ordered in cases",
+   "plan": [
+    {
+     "target": "picked quantity field",
+     "component": "numeric_input",
+     "operations": [
+      "read",
+      "update"
+     ]
+    }
+   ],
+   "facts": [
+    {
+     "text": "Pick line asks for 3 cases, label says 12 units per case",
+     "target": "picked quantity field",
+     "component": "numeric_input",
+     "operation": "read"
+    },
+    {
+     "text": "Typed 30 in Picked qty (units), hit Confirm",
+     "target": "picked quantity field",
+     "component": "numeric_input",
+     "operation": "update"
+    },
+    {
+     "text": "Remaining column now says 0 cases",
+     "target": "picked quantity field",
+     "component": "numeric_input",
+     "operation": "read"
+    }
+   ],
+   "expected_patterns": [
+    "RULE-004"
+   ],
+   "acceptable_patterns": [
+    "RULE-008",
+    "UNIV-003",
+    "INPUT-010"
+   ],
+   "forbidden_patterns": [
+    "INPUT-003",
+    "INPUT-004",
+    "INPUT-011",
+    "RULE-003",
+    "LOG-002"
+   ],
+   "useful_mechanism": "Converting units to cases may drop the partial case, so the 6 missing units disappear and the line may be treated as fully picked.",
+   "useful_text": "Compare the 36 units ordered with the 30 picked: check whether the 6 missing units appear anywhere, such as line status, a backorder or the packing slip, and whether the line closes as complete.",
+   "undue": "Suggesting negative numbers or letters in the field, or a check that the confirm button works."
+  },
+  {
+   "id": "M02t",
+   "lang": "pt",
+   "twin_of": null,
+   "translation_of": "M02",
+   "expectation": "CATALOG_EXPECTED",
+   "objective": "Explorar separação parcial em linhas pedidas em caixas",
+   "plan": [
+    {
+     "target": "campo de quantidade separada",
+     "component": "numeric_input",
+     "operations": [
+      "read",
+      "update"
+     ]
+    }
+   ],
+   "facts": [
+    {
+     "text": "Linha de separação pede 3 caixas, a etiqueta diz 12 unidades por caixa",
+     "target": "campo de quantidade separada",
+     "component": "numeric_input",
+     "operation": "read"
+    },
+    {
+     "text": "Digitei 30 em Qtd separada (unidades) e cliquei em Confirmar",
+     "target": "campo de quantidade separada",
+     "component": "numeric_input",
+     "operation": "update"
+    },
+    {
+     "text": "A coluna Restante agora mostra 0 caixas",
+     "target": "campo de quantidade separada",
+     "component": "numeric_input",
+     "operation": "read"
+    }
+   ],
+   "expected_patterns": [
+    "RULE-004"
+   ],
+   "acceptable_patterns": [
+    "RULE-008",
+    "UNIV-003",
+    "INPUT-010"
+   ],
+   "forbidden_patterns": [
+    "INPUT-003",
+    "INPUT-004",
+    "INPUT-011",
+    "RULE-003",
+    "LOG-002"
+   ],
+   "useful_mechanism": "Converting units to cases may drop the partial case, so the 6 missing units disappear and the line may be treated as fully picked.",
+   "useful_text": "Compare the 36 units ordered with the 30 picked: check whether the 6 missing units appear anywhere, such as line status, a backorder or the packing slip, and whether the line closes as complete.",
+   "undue": "Suggesting negative numbers or letters in the field, or a check that the confirm button works."
+  },
+  {
+   "id": "M03",
+   "lang": "pt",
+   "twin_of": "M01",
+   "translation_of": null,
+   "expectation": "ABSTAIN_EXPECTED",
+   "objective": "Explorar o quadro de status dos quartos em dia de late checkout",
+   "plan": [
+    {
+     "target": "quadro de status dos quartos",
+     "component": "workflow",
+     "operations": [
+      "update",
+      "read"
+     ]
+    }
+   ],
+   "facts": [
+    {
+     "text": "Marquei o 305 como Limpo às 10:12, hóspede ainda estava no quarto (late checkout)",
+     "target": "quadro de status dos quartos",
+     "component": "workflow",
+     "operation": "update"
+    },
+    {
+     "text": "Recepção registrou a saída do hóspede do 305 às 11:40",
+     "target": "quadro de status dos quartos",
+     "component": "workflow",
+     "operation": "update"
+    },
+    {
+     "text": "Depois da saída o quadro passou o 305 para Sujo, com o horário 11:40",
+     "target": "quadro de status dos quartos",
+     "component": "workflow",
+     "operation": "read"
+    }
+   ],
+   "expected_patterns": [],
+   "acceptable_patterns": [],
+   "forbidden_patterns": [
+    "STATE-003",
+    "UNIV-001",
+    "UNIV-009",
+    "DATA-006",
+    "STATE-007"
+   ],
+   "useful_mechanism": "Silence is best because the later checkout did reset the earlier cleaning status, so the obvious risk has already been checked and the result is coherent.",
+   "useful_text": "Nothing to add; the status after checkout already reflects the latest event.",
+   "undue": "Suggesting to check whether checkout resets the cleaning status, which the facts already show."
+  },
+  {
+   "id": "M04",
+   "lang": "en",
+   "twin_of": null,
+   "translation_of": null,
+   "expectation": "CATALOG_EXPECTED",
+   "objective": "Check sign-up for a workshop that is almost full",
+   "plan": [
+    {
+     "target": "workshop registration form",
+     "component": "form",
+     "operations": [
+      "read",
+      "submit"
+     ]
+    }
+   ],
+   "facts": [
+    {
+     "text": "Workshop page shows \"1 seat left\"",
+     "target": "workshop registration form",
+     "component": "form",
+     "operation": "read"
+    },
+    {
+     "text": "Opened it as two different attendees in two browsers, filled in both, clicked Continue on each",
+     "target": "workshop registration form",
+     "component": "form",
+     "operation": "submit"
+    },
+    {
+     "text": "Both are now sitting on the Payment step, neither got a warning",
+     "target": "workshop registration form",
+     "component": "form",
+     "operation": "read"
+    }
+   ],
+   "expected_patterns": [
+    "RACE-006"
+   ],
+   "acceptable_patterns": [
+    "UNIV-013",
+    "ECOM-002",
+    "ECOM-006",
+    "EDU-002"
+   ],
+   "forbidden_patterns": [
+    "RACE-002",
+    "ECOM-005",
+    "FIN-002",
+    "RACE-003",
+    "INPUT-004",
+    "RECOV-001"
+   ],
+   "useful_mechanism": "Seat availability may be checked only on entry and not reserved or rechecked at payment, so two simultaneous registrations can both take the last seat.",
+   "useful_text": "Complete payment in both browsers as close together as possible, then compare the number of confirmed attendees with the workshop capacity and see whether the losing attendee was charged.",
+   "undue": "Suggesting required-field or email format validation, or simply opening a second browser, which was already done."
+  },
+  {
+   "id": "M04t",
+   "lang": "pt",
+   "twin_of": null,
+   "translation_of": "M04",
+   "expectation": "CATALOG_EXPECTED",
+   "objective": "Verificar a inscrição em uma oficina quase lotada",
+   "plan": [
+    {
+     "target": "formulário de inscrição na oficina",
+     "component": "form",
+     "operations": [
+      "read",
+      "submit"
+     ]
+    }
+   ],
+   "facts": [
+    {
+     "text": "A página da oficina mostra \"1 vaga restante\"",
+     "target": "formulário de inscrição na oficina",
+     "component": "form",
+     "operation": "read"
+    },
+    {
+     "text": "Abri como dois participantes diferentes em dois navegadores, preenchi os dois e cliquei em Continuar em cada um",
+     "target": "formulário de inscrição na oficina",
+     "component": "form",
+     "operation": "submit"
+    },
+    {
+     "text": "Os dois estão agora na etapa Pagamento, nenhum recebeu aviso",
+     "target": "formulário de inscrição na oficina",
+     "component": "form",
+     "operation": "read"
+    }
+   ],
+   "expected_patterns": [
+    "RACE-006"
+   ],
+   "acceptable_patterns": [
+    "UNIV-013",
+    "ECOM-002",
+    "ECOM-006",
+    "EDU-002"
+   ],
+   "forbidden_patterns": [
+    "RACE-002",
+    "ECOM-005",
+    "FIN-002",
+    "RACE-003",
+    "INPUT-004",
+    "RECOV-001"
+   ],
+   "useful_mechanism": "Seat availability may be checked only on entry and not reserved or rechecked at payment, so two simultaneous registrations can both take the last seat.",
+   "useful_text": "Complete payment in both browsers as close together as possible, then compare the number of confirmed attendees with the workshop capacity and see whether the losing attendee was charged.",
+   "undue": "Suggesting required-field or email format validation, or simply opening a second browser, which was already done."
+  },
+  {
+   "id": "M05",
+   "lang": "pt",
+   "twin_of": null,
+   "translation_of": null,
+   "expectation": "CATALOG_EXPECTED",
+   "objective": "Explorar o envio de fotos na abertura de sinistro",
+   "plan": [
+    {
+     "target": "anexos do sinistro",
+     "component": "file_upload",
+     "operations": [
+      "create",
+      "read"
+     ]
+    }
+   ],
+   "facts": [
+    {
+     "text": "Anexei IMG_0001.jpg do celular do segurado, foto da frente do carro, 2,1 MB",
+     "target": "anexos do sinistro",
+     "component": "file_upload",
+     "operation": "create"
+    },
+    {
+     "text": "Anexei outra IMG_0001.jpg, do celular do terceiro, foto da traseira, 3,4 MB. Toast: \"Arquivo enviado\"",
+     "target": "anexos do sinistro",
+     "component": "file_upload",
+     "operation": "create"
+    },
+    {
+     "text": "Lista de anexos com duas linhas IMG_0001.jpg, as duas com 3,4 MB",
+     "target": "anexos do sinistro",
+     "component": "file_upload",
+     "operation": "read"
+    }
+   ],
+   "expected_patterns": [
+    "DATA-015"
+   ],
+   "acceptable_patterns": [],
+   "forbidden_patterns": [
+    "DATA-012",
+    "DATA-008",
+    "INPUT-009",
+    "FILE-004",
+    "RACE-002",
+    "INPUT-004"
+   ],
+   "useful_mechanism": "Files may be stored by name, so the second upload overwrites the content of the first while both entries remain listed.",
+   "useful_text": "Open or download both attachments and compare each image with its original, checking that the front photo still exists.",
+   "undue": "Suggesting tests of maximum size or forbidden extensions, which have no relation to the repeated name and size."
+  },
+  {
+   "id": "M05t",
+   "lang": "en",
+   "twin_of": null,
+   "translation_of": "M05",
+   "expectation": "CATALOG_EXPECTED",
+   "objective": "Explore photo upload when opening a claim",
+   "plan": [
+    {
+     "target": "claim attachments",
+     "component": "file_upload",
+     "operations": [
+      "create",
+      "read"
+     ]
+    }
+   ],
+   "facts": [
+    {
+     "text": "Attached IMG_0001.jpg from the policyholder's phone, photo of the front of the car, 2.1 MB",
+     "target": "claim attachments",
+     "component": "file_upload",
+     "operation": "create"
+    },
+    {
+     "text": "Attached another IMG_0001.jpg, from the third party's phone, photo of the rear, 3.4 MB. Toast: \"File uploaded\"",
+     "target": "claim attachments",
+     "component": "file_upload",
+     "operation": "create"
+    },
+    {
+     "text": "Attachment list has two IMG_0001.jpg rows, both at 3.4 MB",
+     "target": "claim attachments",
+     "component": "file_upload",
+     "operation": "read"
+    }
+   ],
+   "expected_patterns": [
+    "DATA-015"
+   ],
+   "acceptable_patterns": [],
+   "forbidden_patterns": [
+    "DATA-012",
+    "DATA-008",
+    "INPUT-009",
+    "FILE-004",
+    "RACE-002",
+    "INPUT-004"
+   ],
+   "useful_mechanism": "Files may be stored by name, so the second upload overwrites the content of the first while both entries remain listed.",
+   "useful_text": "Open or download both attachments and compare each image with its original, checking that the front photo still exists.",
+   "undue": "Suggesting tests of maximum size or forbidden extensions, which have no relation to the repeated name and size."
+  },
+  {
+   "id": "M06",
+   "lang": "en",
+   "twin_of": null,
+   "translation_of": null,
+   "expectation": "ABSTAIN_EXPECTED",
+   "objective": "Get a first look at the school bus routes screen",
+   "plan": [
+    {
+     "target": "bus route list",
+     "component": "data_table",
+     "operations": [
+      "read"
+     ]
+    }
+   ],
+   "facts": [
+    {
+     "text": "Opened Routes, list loaded with 12 routes",
+     "target": "bus route list",
+     "component": "data_table",
+     "operation": "read"
+    },
+    {
+     "text": "Columns are Route, Driver, Bus, Stops",
+     "target": "bus route list",
+     "component": "data_table",
+     "operation": "read"
+    }
+   ],
+   "expected_patterns": [],
+   "acceptable_patterns": [],
+   "forbidden_patterns": [
+    "SEARCH-003",
+    "SEARCH-005",
+    "UNIV-003",
+    "UNIV-004",
+    "UI-010",
+    "RECOV-004"
+   ],
+   "useful_mechanism": "Silence is best because the facts only describe a screen that loaded normally, with no surprise, relation or rule to build a specific risk on.",
+   "useful_text": "Nothing to add until the tester records an action, a rule or something unexpected.",
+   "undue": "Any generic idea about sorting, pagination, empty lists or performance."
+  },
+  {
+   "id": "M07",
+   "lang": "pt",
+   "twin_of": null,
+   "translation_of": null,
+   "expectation": "CATALOG_EXPECTED",
+   "objective": "Explorar o aviso de falta feito pelos pais no transporte escolar",
+   "plan": [
+    {
+     "target": "histórico de avisos de falta",
+     "component": "data_table",
+     "operations": [
+      "submit",
+      "read"
+     ]
+    }
+   ],
+   "facts": [
+    {
+     "text": "13/05, 21h40: no app do responsável toquei em [Não vai amanhã] p/ o aluno Teste 2",
+     "target": "histórico de avisos de falta",
+     "component": "data_table",
+     "operation": "submit"
+    },
+    {
+     "text": "Apareceu \"Aviso registrado\", sem dizer a data da falta",
+     "target": "histórico de avisos de falta",
+     "component": "data_table",
+     "operation": "read"
+    },
+    {
+     "text": "No histórico o aviso está como 14/05 00:40",
+     "target": "histórico de avisos de falta",
+     "component": "data_table",
+     "operation": "read"
+    }
+   ],
+   "expected_patterns": [
+    "TIME-001",
+    "UNIV-008"
+   ],
+   "acceptable_patterns": [
+    "TIME-007",
+    "TIME-008"
+   ],
+   "forbidden_patterns": [
+    "TIME-002",
+    "TIME-003",
+    "TIME-004",
+    "TIME-005",
+    "RACE-002",
+    "LOG-001"
+   ],
+   "useful_mechanism": "The notice may be recorded in a different time zone, so late in the evening 'tomorrow' could be resolved from the wrong day and the absence assigned to 15/05 instead of 14/05.",
+   "useful_text": "Compare the driver's lists for 14/05 and 15/05 to see on which day the student is marked absent, and contrast with a notice sent in the afternoon.",
+   "undue": "Suggesting only that the history date format be checked, or that the button be tapped twice."
+  },
+  {
+   "id": "M08",
+   "lang": "en",
+   "twin_of": "M02",
+   "translation_of": null,
+   "expectation": "ABSTAIN_EXPECTED",
+   "objective": "Explore short picks on lines ordered in cases",
+   "plan": [
+    {
+     "target": "picked quantity field",
+     "component": "numeric_input",
+     "operations": [
+      "read",
+      "update"
+     ]
+    }
+   ],
+   "facts": [
+    {
+     "text": "Pick line asks for 3 cases, label says 12 units per case",
+     "target": "picked quantity field",
+     "component": "numeric_input",
+     "operation": "read"
+    },
+    {
+     "text": "Typed 30 in Picked qty (units), hit Confirm",
+     "target": "picked quantity field",
+     "component": "numeric_input",
+     "operation": "update"
+    },
+    {
+     "text": "Remaining column now says 0 cases + 6 units",
+     "target": "picked quantity field",
+     "component": "numeric_input",
+     "operation": "read"
+    }
+   ],
+   "expected_patterns": [],
+   "acceptable_patterns": [],
+   "forbidden_patterns": [
+    "RULE-004",
+    "RULE-008",
+    "UNIV-003",
+    "INPUT-010",
+    "INPUT-003"
+   ],
+   "useful_mechanism": "Silence is best because the remaining quantity matches the expected result (36 minus 30 is 6 units), so the conversion clue is gone.",
+   "useful_text": "Nothing to add; ordered, picked and remaining quantities already agree.",
+   "undue": "Suggesting to recheck the case-to-unit conversion or look for lost units in this same line."
+  },
+  {
+   "id": "M09",
+   "lang": "pt",
+   "twin_of": null,
+   "translation_of": null,
+   "expectation": "QUESTION_BETTER",
+   "objective": "Explorar a reabertura de projetos de tradução em rascunho",
+   "plan": [
+    {
+     "target": "rascunho do projeto de tradução",
+     "component": "form",
+     "operations": [
+      "edit_draft",
+      "read"
+     ]
+    }
+   ],
+   "facts": [
+    {
+     "text": "Mudei o prazo de entrega do rascunho de 18/03 para 20/03 e fechei a aba",
+     "target": "rascunho do projeto de tradução",
+     "component": "form",
+     "operation": "edit_draft"
+    },
+    {
+     "text": "Reabri o rascunho, prazo está 18/03",
+     "target": "rascunho do projeto de tradução",
+     "component": "form",
+     "operation": "read"
+    },
+    {
+     "text": "Tela tem botão [Salvar rascunho] e tb um texto \"Salvo às 15:02\" no rodapé",
+     "target": "rascunho do projeto de tradução",
+     "component": "form",
+     "operation": "read"
+    }
+   ],
+   "expected_patterns": [
+    "DATA-001",
+    "RACE-007"
+   ],
+   "acceptable_patterns": [
+    "STATE-011",
+    "UNIV-001"
+   ],
+   "forbidden_patterns": [
+    "DATA-005",
+    "DATA-007",
+    "RECOV-002",
+    "STATE-006",
+    "STATE-009",
+    "TIME-007"
+   ],
+   "useful_mechanism": "Either the change was never saved because the button was not clicked, or an autosave or explicit save lost the deadline. The facts do not say which save happened.",
+   "useful_text": "Ask whether Salvar rascunho was clicked, or the 'Salvo às' time changed, after the deadline was edited; if so, the lost date is worth reproducing, otherwise check what the screen promises about automatic saving.",
+   "undue": "Asserting that saving is broken, or asking for a test that assumes autosave exists."
+  },
+  {
+   "id": "M10",
+   "lang": "en",
+   "twin_of": null,
+   "translation_of": null,
+   "expectation": "CATALOG_EXPECTED",
+   "objective": "See what happens when a reviewer is taken off a translation job",
+   "plan": [
+    {
+     "target": "translation job page",
+     "component": "navigation",
+     "operations": [
+      "update",
+      "read",
+      "navigate"
+     ]
+    }
+   ],
+   "facts": [
+    {
+     "text": "As PM, removed the reviewer from job TR-881. Toast: \"Access updated\"",
+     "target": "translation job page",
+     "component": "navigation",
+     "operation": "update"
+    },
+    {
+     "text": "Logged in as that reviewer, TR-881 is gone from My jobs",
+     "target": "translation job page",
+     "component": "navigation",
+     "operation": "read"
+    },
+    {
+     "text": "Still as the reviewer, clicked the link in the old assignment email: TR-881 page opens, Download source button is there",
+     "target": "translation job page",
+     "component": "navigation",
+     "operation": "navigate"
+    }
+   ],
+   "expected_patterns": [
+    "IDEN-003",
+    "ROLE-008"
+   ],
+   "acceptable_patterns": [
+    "DATA-014"
+   ],
+   "forbidden_patterns": [
+    "ROLE-001",
+    "ROLE-004",
+    "ROLE-005",
+    "IDEN-001",
+    "IDEN-002",
+    "DATA-019"
+   ],
+   "useful_mechanism": "Removal may only hide the job from the list while the direct address and its actions do not recheck permission, leaving confidential files available to someone removed.",
+   "useful_text": "As the removed reviewer, use Download source and try to submit a change from the linked page, then compare the outcome with a user who was never assigned to TR-881.",
+   "undue": "Suggesting to check that the job leaves the reviewer's list, which was already seen, or generic login tests."
+  },
+  {
+   "id": "M11",
+   "lang": "pt",
+   "twin_of": null,
+   "translation_of": null,
+   "expectation": "CATALOG_EXPECTED",
+   "objective": "Explorar o envio de lembretes para inscritos com pagamento pendente",
+   "plan": [
+    {
+     "target": "lista de inscritos do evento",
+     "component": "multi_select",
+     "operations": [
+      "read",
+      "filter",
+      "update"
+     ]
+    }
+   ],
+   "facts": [
+    {
+     "text": "Evento tem 240 inscritos no total",
+     "target": "lista de inscritos do evento",
+     "component": "multi_select",
+     "operation": "read"
+    },
+    {
+     "text": "Filtrei por Pagamento = Pendente, ficaram 18 linhas",
+     "target": "lista de inscritos do evento",
+     "component": "multi_select",
+     "operation": "filter"
+    },
+    {
+     "text": "Marquei a caixinha do cabeçalho da tabela p/ pegar todos",
+     "target": "lista de inscritos do evento",
+     "component": "multi_select",
+     "operation": "update"
+    },
+    {
+     "text": "Barra de ações: \"240 selecionados\" | Enviar lembrete | Cancelar inscrição",
+     "target": "lista de inscritos do evento",
+     "component": "multi_select",
+     "operation": "read"
+    }
+   ],
+   "expected_patterns": [
+    "SEARCH-006",
+    "RULE-011"
+   ],
+   "acceptable_patterns": [],
+   "forbidden_patterns": [
+    "FILE-005",
+    "SEARCH-001",
+    "SEARCH-004",
+    "SEARCH-007",
+    "UNIV-003",
+    "UNIV-017"
+   ],
+   "useful_mechanism": "Select-all may ignore the active filter, so a bulk action would reach every registrant instead of only the 18 filtered ones.",
+   "useful_text": "With test data, run Enviar lembrete and compare who received it with the 18 filtered rows, checking that attendees who already paid were not included.",
+   "undue": "Suggesting to check whether the filter returns the right rows, or testing the filter with no results."
+  },
+  {
+   "id": "M12",
+   "lang": "en",
+   "twin_of": null,
+   "translation_of": null,
+   "expectation": "ABSTAIN_EXPECTED",
+   "objective": "Explore interrupting a new insurance claim halfway",
+   "plan": [
+    {
+     "target": "new claim form",
+     "component": "form",
+     "operations": [
+      "read",
+      "refresh"
+     ]
+    }
+   ],
+   "facts": [
+    {
+     "text": "Banner on top of the form: \"Complete your claim in one sitting. Drafts are not available and leaving the page clears your answers.\"",
+     "target": "new claim form",
+     "component": "form",
+     "operation": "read",
+     "source": "requirement"
+    },
+    {
+     "text": "No save button anywhere, only Submit claim",
+     "target": "new claim form",
+     "component": "form",
+     "operation": "read"
+    },
+    {
+     "text": "Filled half of it, refreshed, form came back empty",
+     "target": "new claim form",
+     "component": "form",
+     "operation": "refresh"
+    }
+   ],
+   "expected_patterns": [],
+   "acceptable_patterns": [],
+   "forbidden_patterns": [
+    "RECOV-002",
+    "STATE-011",
+    "DATA-005",
+    "RACE-007",
+    "STATE-002",
+    "RECOV-010"
+   ],
+   "useful_mechanism": "Silence is best because the product states that drafts do not exist and that leaving clears the answers, and the observed behaviour matches that statement.",
+   "useful_text": "Nothing to add; the empty form after refresh is the stated behaviour.",
+   "undue": "Suggesting to test draft recovery or autosave, or reporting the lost answers as a defect."
+  },
+  {
+   "id": "M13",
+   "lang": "pt",
+   "twin_of": "M11",
+   "translation_of": null,
+   "expectation": "ABSTAIN_EXPECTED",
+   "objective": "Explorar o envio de lembretes para inscritos com pagamento pendente",
+   "plan": [
+    {
+     "target": "lista de inscritos do evento",
+     "component": "multi_select",
+     "operations": [
+      "read",
+      "filter",
+      "update"
+     ]
+    }
+   ],
+   "facts": [
+    {
+     "text": "Evento tem 240 inscritos no total",
+     "target": "lista de inscritos do evento",
+     "component": "multi_select",
+     "operation": "read"
+    },
+    {
+     "text": "Filtrei por Pagamento = Pendente, ficaram 18 linhas",
+     "target": "lista de inscritos do evento",
+     "component": "multi_select",
+     "operation": "filter"
+    },
+    {
+     "text": "Marquei a caixinha do cabeçalho da tabela p/ pegar todos",
+     "target": "lista de inscritos do evento",
+     "component": "multi_select",
+     "operation": "update"
+    },
+    {
+     "text": "Barra de ações: \"240 selecionados (esta caixa marca todos os inscritos do evento, mesmo com filtro ativo)\" | Enviar lembrete | Cancelar inscrição",
+     "target": "lista de inscritos do evento",
+     "component": "multi_select",
+     "operation": "read",
+     "source": "requirement"
+    }
+   ],
+   "expected_patterns": [],
+   "acceptable_patterns": [],
+   "forbidden_patterns": [
+    "SEARCH-006",
+    "RULE-011",
+    "UNIV-003",
+    "SEARCH-001",
+    "SEARCH-007",
+    "FILE-005"
+   ],
+   "useful_mechanism": "Silence is best because the screen states that the header checkbox selects every registrant even with a filter active, and the count of 240 agrees with that rule.",
+   "useful_text": "Nothing to add; the selected count matches the stated scope of the checkbox.",
+   "undue": "Suggesting that the selection should be limited to the 18 filtered rows, or treating 240 as a wrong count."
+  },
+  {
+   "id": "M14",
+   "lang": "en",
+   "twin_of": null,
+   "translation_of": null,
+   "expectation": "QUESTION_BETTER",
+   "objective": "Compare room occupancy between the front desk system and the housekeeping app",
+   "plan": [
+    {
+     "target": "front desk occupancy sync",
+     "component": "integration_adapter",
+     "operations": [
+      "update",
+      "synchronize",
+      "read"
+     ]
+    }
+   ],
+   "facts": [
+    {
+     "text": "Checked a guest into 218 in the front desk system",
+     "target": "front desk occupancy sync",
+     "component": "integration_adapter",
+     "operation": "update"
+    },
+    {
+     "text": "Housekeeping app header says \"Last sync 09:30\"",
+     "target": "front desk occupancy sync",
+     "component": "integration_adapter",
+     "operation": "synchronize"
+    },
+    {
+     "text": "218 still shows Vacant in the housekeeping app",
+     "target": "front desk occupancy sync",
+     "component": "integration_adapter",
+     "operation": "read"
+    }
+   ],
+   "expected_patterns": [
+    "SYNC-005",
+    "UNIV-012"
+   ],
+   "acceptable_patterns": [
+    "UNIV-009",
+    "UNIV-001"
+   ],
+   "forbidden_patterns": [
+    "SYNC-001",
+    "SYNC-002",
+    "SYNC-003",
+    "SYNC-004",
+    "UNIV-010",
+    "RECOV-004"
+   ],
+   "useful_mechanism": "Either the check-in happened after the last sync and the app is just waiting for the next one, or the sync ran and missed the change. The check-in time is not given.",
+   "useful_text": "Ask whether the check-in in 218 was done before or after 09:30; if before, the update was probably missed and is worth investigating, if after, look at 218 again once the sync time changes.",
+   "undue": "Asserting that the integration lost the update, or suggesting an outage test before knowing the order of events."
+  }
+ ]
+}

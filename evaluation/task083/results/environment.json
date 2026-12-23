@@ -1,0 +1,12 @@
+{
+ "base": "e320359293f00516f6702fd0a52c07f22a1aa00f",
+ "python": "3.13.18",
+ "sqlite": "3.55.0",
+ "bugatlas": "0.1.0.dev0",
+ "mcp": "1.30.0",
+ "catalog_fingerprint": "bbe1ca4f29d0a0aa8036954e2774ad4c3b4bf70ebbc40dd37582c7aea466e1fe",
+ "profile": "routine-3",
+ "survey_in_retrieval_runs": false,
+ "claude_code": "2.1.355",
+ "playwright_mcp": "0.0.88"
+}

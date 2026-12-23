@@ -1,0 +1,2598 @@
+{
+ "contexts": [
+  {
+   "id": "UI-008",
+   "lang": "pt",
+   "forbidden_patterns": [],
+   "plan": [
+    {
+     "component": "data_table",
+     "operations": [
+      "navigate",
+      "update"
+     ]
+    }
+   ],
+   "expectation": "CATALOG_EXPECTED",
+   "expected_patterns": [
+    "UI-008"
+   ],
+   "facts": [
+    {
+     "text": "Acervo do museu, lista de peças: passei o mouse em cima da peça 'Ânfora 112' e apareceu o lápis de editar no canto direito."
+    },
+    {
+     "text": "Fui só de Tab pela lista inteira e o foco pulou de uma peça pra outra, o lápis não apareceu em nenhuma. No tablet também não achei onde editar."
+    }
+   ]
+  },
+  {
+   "id": "UI-008-calm",
+   "lang": "pt",
+   "forbidden_patterns": [],
+   "plan": [
+    {
+     "component": "data_table",
+     "operations": [
+      "navigate",
+      "update"
+     ]
+    }
+   ],
+   "expectation": "ABSTAIN_EXPECTED",
+   "expected_patterns": [],
+   "facts": [
+    {
+     "text": "Acervo do museu, lista de peças: o lápis de editar fica sempre visível em cada peça, com ou sem mouse."
+    },
+    {
+     "text": "Fui só de Tab, o foco parou no lápis da 'Ânfora 112', dei Enter e abriu a edição. No tablet toquei no lápis e abriu igual."
+    }
+   ]
+  },
+  {
+   "id": "UI-003",
+   "lang": "en",
+   "forbidden_patterns": [],
+   "plan": [
+    {
+     "component": "form",
+     "operations": [
+      "submit"
+     ]
+    }
+   ],
+   "expectation": "CATALOG_EXPECTED",
+   "expected_patterns": [
+    "UI-003"
+   ],
+   "facts": [
+    {
+     "text": "Port terminal gate booking: the green button at the bottom reads 'Confirm slot'. With the screen reader on, the same button was announced as 'Delete truck, button'."
+    },
+    {
+     "text": "Said 'click Confirm slot' with voice control and nothing happened."
+    }
+   ]
+  },
+  {
+   "id": "UI-003-calm",
+   "lang": "en",
+   "forbidden_patterns": [],
+   "plan": [
+    {
+     "component": "form",
+     "operations": [
+      "submit"
+     ]
+    }
+   ],
+   "expectation": "ABSTAIN_EXPECTED",
+   "expected_patterns": [],
+   "facts": [
+    {
+     "text": "Port terminal gate booking: the green button at the bottom reads 'Confirm slot'. The screen reader announced 'Confirm slot, gate 4, button'."
+    },
+    {
+     "text": "Said 'click Confirm slot' with voice control and the booking went through."
+    }
+   ]
+  },
+  {
+   "id": "TIME-009",
+   "lang": "pt",
+   "forbidden_patterns": [],
+   "plan": [
+    {
+     "component": "modal",
+     "operations": [
+      "update",
+      "navigate"
+     ]
+    }
+   ],
+   "expectation": "CATALOG_EXPECTED",
+   "expected_patterns": [
+    "TIME-009"
+   ],
+   "facts": [
+    {
+     "text": "Agenda do coral: ensaio toda terça às 19h. Tinha passado só o do dia 14 pra quarta 15 às 20h, por causa do feriado."
+    },
+    {
+     "text": "Depois abri o ensaio, escolhi 'todos os ensaios' e troquei pra 19h30. Voltei no calendário e o da quarta 15 sumiu, agora tem um na terça 14 às 19h30."
+    }
+   ]
+  },
+  {
+   "id": "TIME-009-calm",
+   "lang": "pt",
+   "forbidden_patterns": [],
+   "plan": [
+    {
+     "component": "modal",
+     "operations": [
+      "update",
+      "navigate"
+     ]
+    }
+   ],
+   "expectation": "ABSTAIN_EXPECTED",
+   "expected_patterns": [],
+   "facts": [
+    {
+     "text": "Agenda do coral: ensaio toda terça às 19h. Tinha passado só o do dia 14 pra quarta 15 às 20h, por causa do feriado."
+    },
+    {
+     "text": "Depois troquei 'todos os ensaios' pra 19h30. Conferi o calendário: as terças foram pra 19h30 e o da quarta 15 continuou às 20h, como a tela avisa."
+    }
+   ]
+  },
+  {
+   "id": "TIME-004",
+   "lang": "en",
+   "forbidden_patterns": [],
+   "plan": [
+    {
+     "component": "date_picker",
+     "operations": [
+      "create",
+      "navigate"
+     ]
+    }
+   ],
+   "expectation": "CATALOG_EXPECTED",
+   "expected_patterns": [
+    "TIME-004"
+   ],
+   "facts": [
+    {
+     "text": "Radio station programme planner, New York studio: set 'Morning Bulletin' to repeat every Monday at 07:00 local time, starting in February."
+    },
+    {
+     "text": "Paged forward through the calendar. February shows 07:00, but the Mondays from mid-March onwards show 08:00."
+    }
+   ]
+  },
+  {
+   "id": "TIME-004-calm",
+   "lang": "en",
+   "forbidden_patterns": [],
+   "plan": [
+    {
+     "component": "date_picker",
+     "operations": [
+      "create",
+      "navigate"
+     ]
+    }
+   ],
+   "expectation": "ABSTAIN_EXPECTED",
+   "expected_patterns": [],
+   "facts": [
+    {
+     "text": "Radio station programme planner, New York studio: set 'Morning Bulletin' to repeat every Monday at 07:00 local time, starting in February."
+    },
+    {
+     "text": "Paged forward through March, July and November. Every Monday shows 07:00, including the weeks right after the clocks change."
+    }
+   ]
+  },
+  {
+   "id": "SYNC-004",
+   "lang": "pt",
+   "forbidden_patterns": [],
+   "plan": [
+    {
+     "component": "data_table",
+     "operations": [
+      "refresh",
+      "read"
+     ]
+    }
+   ],
+   "expectation": "CATALOG_EXPECTED",
+   "expected_patterns": [
+    "SYNC-004"
+   ],
+   "facts": [
+    {
+     "text": "Transportadora de cargas, tela de entregas: no portal do parceiro a carga 8841 está como 'RETIDA_FISCAL', nunca tinha visto esse código."
+    },
+    {
+     "text": "Cliquei em atualizar aqui e a carga 8841 ficou como 'Entregue', com check verde, e saiu da lista de pendentes."
+    }
+   ]
+  },
+  {
+   "id": "SYNC-004-calm",
+   "lang": "pt",
+   "forbidden_patterns": [],
+   "plan": [
+    {
+     "component": "data_table",
+     "operations": [
+      "refresh",
+      "read"
+     ]
+    }
+   ],
+   "expectation": "ABSTAIN_EXPECTED",
+   "expected_patterns": [],
+   "facts": [
+    {
+     "text": "Transportadora de cargas, tela de entregas: no portal do parceiro a carga 8841 está como 'RETIDA_FISCAL', código que não está na nossa lista."
+    },
+    {
+     "text": "Cliquei em atualizar e a carga 8841 ficou como 'Em análise', com o código original do lado, e continuou nos pendentes, igual o manual de integração manda."
+    }
+   ]
+  },
+  {
+   "id": "STATE-014",
+   "lang": "en",
+   "forbidden_patterns": [],
+   "plan": [
+    {
+     "component": "workflow",
+     "operations": [
+      "update",
+      "restore"
+     ]
+    }
+   ],
+   "expectation": "CATALOG_EXPECTED",
+   "expected_patterns": [
+    "STATE-014"
+   ],
+   "facts": [
+    {
+     "text": "City hall road works: case RW-52 had three tasks. I finished 'Repaint crossing' on Monday, then closed the whole case on Thursday with the other two still pending."
+    },
+    {
+     "text": "Opened RW-52 up again on Friday. All three tasks are now pending, 'Repaint crossing' included."
+    }
+   ]
+  },
+  {
+   "id": "STATE-014-calm",
+   "lang": "en",
+   "forbidden_patterns": [],
+   "plan": [
+    {
+     "component": "workflow",
+     "operations": [
+      "update",
+      "restore"
+     ]
+    }
+   ],
+   "expectation": "ABSTAIN_EXPECTED",
+   "expected_patterns": [],
+   "facts": [
+    {
+     "text": "City hall road works: case RW-52 had three tasks. I finished 'Repaint crossing' on Monday, then closed the whole case on Thursday with the other two still pending."
+    },
+    {
+     "text": "Opened RW-52 up again on Friday. The other two tasks are pending and 'Repaint crossing' is still done with Monday's date."
+    }
+   ]
+  },
+  {
+   "id": "STATE-009",
+   "lang": "pt",
+   "forbidden_patterns": [],
+   "plan": [
+    {
+     "component": "form",
+     "operations": [
+      "create",
+      "update"
+     ]
+    }
+   ],
+   "expectation": "CATALOG_EXPECTED",
+   "expected_patterns": [
+    "STATE-009"
+   ],
+   "facts": [
+    {
+     "text": "Pedido de licença de pesca: preenchi metade e cliquei em 'Salvar rascunho' pra terminar amanhã."
+    },
+    {
+     "text": "Voltei na lista e o pedido tá como 'Em análise', com número de protocolo, e não deixa mais editar."
+    }
+   ]
+  },
+  {
+   "id": "STATE-009-calm",
+   "lang": "pt",
+   "forbidden_patterns": [],
+   "plan": [
+    {
+     "component": "form",
+     "operations": [
+      "create",
+      "update"
+     ]
+    }
+   ],
+   "expectation": "ABSTAIN_EXPECTED",
+   "expected_patterns": [],
+   "facts": [
+    {
+     "text": "Pedido de licença de pesca: preenchi metade e cliquei em 'Salvar rascunho' pra terminar amanhã."
+    },
+    {
+     "text": "Voltei na lista e o pedido tá como 'Rascunho', sem protocolo, e abriu normal pra editar. Só virou 'Em análise' quando cliquei em 'Enviar pedido'."
+    }
+   ]
+  },
+  {
+   "id": "STATE-004",
+   "lang": "en",
+   "forbidden_patterns": [],
+   "plan": [
+    {
+     "component": "modal",
+     "operations": [
+      "update",
+      "cancel"
+     ]
+    }
+   ],
+   "expectation": "CATALOG_EXPECTED",
+   "expected_patterns": [
+    "STATE-004"
+   ],
+   "facts": [
+    {
+     "text": "Botanical garden website, visitor notice editor: changed the closing time from 18:00 to 16:00, then clicked Cancel and chose 'Discard changes'."
+    },
+    {
+     "text": "Opened the public page in another browser and it says the garden closes at 16:00."
+    }
+   ]
+  },
+  {
+   "id": "STATE-004-calm",
+   "lang": "en",
+   "forbidden_patterns": [],
+   "plan": [
+    {
+     "component": "modal",
+     "operations": [
+      "update",
+      "cancel"
+     ]
+    }
+   ],
+   "expectation": "ABSTAIN_EXPECTED",
+   "expected_patterns": [],
+   "facts": [
+    {
+     "text": "Botanical garden website, visitor notice editor: changed the closing time from 18:00 to 16:00, then clicked Cancel and chose 'Discard changes'."
+    },
+    {
+     "text": "Opened the public page in another browser and it still says 18:00. The editor also shows 18:00 when opened again."
+    }
+   ]
+  },
+  {
+   "id": "SEARCH-008",
+   "lang": "pt",
+   "forbidden_patterns": [],
+   "plan": [
+    {
+     "component": "data_table",
+     "operations": [
+      "delete",
+      "navigate"
+     ]
+    }
+   ],
+   "expectation": "CATALOG_EXPECTED",
+   "expected_patterns": [
+    "SEARCH-008"
+   ],
+   "facts": [
+    {
+     "text": "Banco de sementes, lista de lotes de 20 em 20, com o aviso 'você pode excluir lotes sem perder o ponto da lista'. Na primeira tela excluí 3 lotes vencidos."
+    },
+    {
+     "text": "Cliquei em 'Próxima' e começou no lote 24. Os lotes 21, 22 e 23 não apareceram em nenhuma das duas telas."
+    }
+   ]
+  },
+  {
+   "id": "SEARCH-008-calm",
+   "lang": "pt",
+   "forbidden_patterns": [],
+   "plan": [
+    {
+     "component": "data_table",
+     "operations": [
+      "delete",
+      "navigate"
+     ]
+    }
+   ],
+   "expectation": "ABSTAIN_EXPECTED",
+   "expected_patterns": [],
+   "facts": [
+    {
+     "text": "Banco de sementes, lista de lotes de 20 em 20, com o aviso 'você pode excluir lotes sem perder o ponto da lista'. Na primeira tela excluí 3 lotes vencidos."
+    },
+    {
+     "text": "Cliquei em 'Próxima' e começou no lote 21. Conferi até o fim com a planilha: todos os lotes que sobraram apareceram uma vez só."
+    }
+   ]
+  },
+  {
+   "id": "SEARCH-003",
+   "lang": "en",
+   "forbidden_patterns": [],
+   "plan": [
+    {
+     "component": "data_table",
+     "operations": [
+      "sort",
+      "navigate"
+     ]
+    }
+   ],
+   "expectation": "CATALOG_EXPECTED",
+   "expected_patterns": [
+    "SEARCH-003"
+   ],
+   "facts": [
+    {
+     "text": "Blood bank donor list, ordered by last donation date, 25 per page. About 40 donors have the same date, 12 May."
+    },
+    {
+     "text": "Went through pages 1 to 3 ticking names off my printout. Donor D-307 never showed up and D-291 was on both page 1 and page 2. The header says 75 donors."
+    }
+   ]
+  },
+  {
+   "id": "SEARCH-003-calm",
+   "lang": "en",
+   "forbidden_patterns": [],
+   "plan": [
+    {
+     "component": "data_table",
+     "operations": [
+      "sort",
+      "navigate"
+     ]
+    }
+   ],
+   "expectation": "ABSTAIN_EXPECTED",
+   "expected_patterns": [],
+   "facts": [
+    {
+     "text": "Blood bank donor list, ordered by last donation date and then donor number, 25 per page. About 40 donors have the same date, 12 May."
+    },
+    {
+     "text": "Went through pages 1 to 3 ticking names off my printout, twice. All 75 donors appeared exactly once, in the same order both times."
+    }
+   ]
+  },
+  {
+   "id": "RULE-011",
+   "lang": "pt",
+   "forbidden_patterns": [],
+   "plan": [
+    {
+     "component": "data_table",
+     "operations": [
+      "filter",
+      "delete"
+     ]
+    }
+   ],
+   "expectation": "CATALOG_EXPECTED",
+   "expected_patterns": [
+    "RULE-011"
+   ],
+   "facts": [
+    {
+     "text": "Estúdio de gravação, tela de sessões: filtrei pela sala B, marquei 4 sessões de teste e cliquei em 'Excluir selecionadas'. A confirmação dizia '4 sessões'."
+    },
+    {
+     "text": "Tirei o filtro e 2 sessões da sala A, que eu nem marquei, também não estão mais lá."
+    }
+   ]
+  },
+  {
+   "id": "RULE-011-calm",
+   "lang": "pt",
+   "forbidden_patterns": [],
+   "plan": [
+    {
+     "component": "data_table",
+     "operations": [
+      "filter",
+      "delete"
+     ]
+    }
+   ],
+   "expectation": "ABSTAIN_EXPECTED",
+   "expected_patterns": [],
+   "facts": [
+    {
+     "text": "Estúdio de gravação, tela de sessões: filtrei pela sala B, marquei 4 sessões de teste e cliquei em 'Excluir selecionadas'. A confirmação dizia '4 sessões'."
+    },
+    {
+     "text": "Tirei o filtro e comparei com a lista de antes: só as 4 marcadas saíram, as da sala A e o resto da sala B continuam lá."
+    }
+   ]
+  },
+  {
+   "id": "RULE-006",
+   "lang": "en",
+   "forbidden_patterns": [],
+   "plan": [
+    {
+     "component": "settings_page",
+     "operations": [
+      "update",
+      "read"
+     ]
+    }
+   ],
+   "expectation": "CATALOG_EXPECTED",
+   "expected_patterns": [
+    "RULE-006"
+   ],
+   "facts": [
+    {
+     "text": "Marina berth billing: invoice 2207 from March was closed and paid at 340.00. Today I raised the nightly berth rate from 34 to 40 in the settings."
+    },
+    {
+     "text": "Opened invoice 2207 again and the total now reads 400.00, still marked Paid."
+    }
+   ]
+  },
+  {
+   "id": "RULE-006-calm",
+   "lang": "en",
+   "forbidden_patterns": [],
+   "plan": [
+    {
+     "component": "settings_page",
+     "operations": [
+      "update",
+      "read"
+     ]
+    }
+   ],
+   "expectation": "ABSTAIN_EXPECTED",
+   "expected_patterns": [],
+   "facts": [
+    {
+     "text": "Marina berth billing: invoice 2207 from March was closed and paid at 340.00. Today I raised the nightly berth rate from 34 to 40 in the settings."
+    },
+    {
+     "text": "Opened invoice 2207 again and it still reads 340.00 at 34 a night. A new invoice made after the change uses 40."
+    }
+   ]
+  },
+  {
+   "id": "RULE-001",
+   "lang": "pt",
+   "forbidden_patterns": [],
+   "plan": [
+    {
+     "component": "form",
+     "operations": [
+      "create",
+      "read"
+     ]
+    }
+   ],
+   "expectation": "CATALOG_EXPECTED",
+   "expected_patterns": [
+    "RULE-001"
+   ],
+   "facts": [
+    {
+     "text": "Cooperativa de leite, nota do produtor: lancei 3 coletas de 10,5 litros a R$ 2,33. O rodapé diz 'valor final com 2 casas, ajustado somente no total'."
+    },
+    {
+     "text": "Na calculadora deu 73,395, então esperava R$ 73,40. A tela mostra R$ 73,41."
+    }
+   ]
+  },
+  {
+   "id": "RULE-001-calm",
+   "lang": "pt",
+   "forbidden_patterns": [],
+   "plan": [
+    {
+     "component": "form",
+     "operations": [
+      "create",
+      "read"
+     ]
+    }
+   ],
+   "expectation": "ABSTAIN_EXPECTED",
+   "expected_patterns": [],
+   "facts": [
+    {
+     "text": "Cooperativa de leite, nota do produtor: lancei 3 coletas de 10,5 litros a R$ 2,33. O rodapé diz 'valor final com 2 casas, ajustado somente no total'."
+    },
+    {
+     "text": "Na calculadora deu 73,395 e a tela mostra R$ 73,40. Repeti com 7 e com 12 coletas e bateu com a conta na mão."
+    }
+   ]
+  },
+  {
+   "id": "ROLE-004",
+   "lang": "en",
+   "forbidden_patterns": [],
+   "plan": [
+    {
+     "component": "workflow",
+     "operations": [
+      "update",
+      "read"
+     ]
+    }
+   ],
+   "expectation": "CATALOG_EXPECTED",
+   "expected_patterns": [
+    "ROLE-004"
+   ],
+   "facts": [
+    {
+     "text": "University ethics board, application E-118: changed the person in charge from Marta to Oleg. The application page now shows Oleg."
+    },
+    {
+     "text": "Logged in as Oleg and opened 'Waiting for my review'. E-118 is not listed and the counter says 0."
+    }
+   ]
+  },
+  {
+   "id": "ROLE-004-calm",
+   "lang": "en",
+   "forbidden_patterns": [],
+   "plan": [
+    {
+     "component": "workflow",
+     "operations": [
+      "update",
+      "read"
+     ]
+    }
+   ],
+   "expectation": "ABSTAIN_EXPECTED",
+   "expected_patterns": [],
+   "facts": [
+    {
+     "text": "University ethics board, application E-118: changed the person in charge from Marta to Oleg. The application page now shows Oleg."
+    },
+    {
+     "text": "Logged in as Oleg and E-118 is under 'Waiting for my review', counter at 1. It is gone from Marta's list and Oleg could open and decide it."
+    }
+   ]
+  },
+  {
+   "id": "RECOV-012",
+   "lang": "pt",
+   "forbidden_patterns": [],
+   "plan": [
+    {
+     "component": "settings_page",
+     "operations": [
+      "submit",
+      "refresh"
+     ]
+    }
+   ],
+   "expectation": "CATALOG_EXPECTED",
+   "expected_patterns": [
+    "RECOV-012"
+   ],
+   "facts": [
+    {
+     "text": "Painel de irrigação da fazenda, ambiente de teste: abri as configurações do setor 3, não mexi em nada e cliquei em 'Aplicar'. A ajuda diz que sem alteração nada é reenviado."
+    },
+    {
+     "text": "Logo depois os setores 1, 2 e 4 ficaram como 'Reiniciando' e a rega que estava rodando no setor 1 parou no meio."
+    }
+   ]
+  },
+  {
+   "id": "RECOV-012-calm",
+   "lang": "pt",
+   "forbidden_patterns": [],
+   "plan": [
+    {
+     "component": "settings_page",
+     "operations": [
+      "submit",
+      "refresh"
+     ]
+    }
+   ],
+   "expectation": "ABSTAIN_EXPECTED",
+   "expected_patterns": [],
+   "facts": [
+    {
+     "text": "Painel de irrigação da fazenda, ambiente de teste: abri as configurações do setor 3, não mexi em nada e cliquei em 'Aplicar'. A ajuda diz que sem alteração nada é reenviado."
+    },
+    {
+     "text": "Apareceu 'Nenhuma alteração para aplicar'. Fiquei olhando 10 minutos: todos os setores seguiram 'Prontos' e a rega do setor 1 foi até o fim."
+    }
+   ]
+  },
+  {
+   "id": "RECOV-007",
+   "lang": "en",
+   "forbidden_patterns": [],
+   "plan": [
+    {
+     "component": "file_upload",
+     "operations": [
+      "import",
+      "restore"
+     ]
+    }
+   ],
+   "expectation": "CATALOG_EXPECTED",
+   "expected_patterns": [
+    "RECOV-007"
+   ],
+   "facts": [
+    {
+     "text": "Cemetery registry, bulk load of 500 burial records: I cut the connection while the screen said 'Processing 201'. The page promises to continue from the last saved record."
+    },
+    {
+     "text": "Clicked Continue and it finished with 'Complete'. Searching the registry, record 201 is not there, while 200 and 202 are."
+    }
+   ]
+  },
+  {
+   "id": "RECOV-007-calm",
+   "lang": "en",
+   "forbidden_patterns": [],
+   "plan": [
+    {
+     "component": "file_upload",
+     "operations": [
+      "import",
+      "restore"
+     ]
+    }
+   ],
+   "expectation": "ABSTAIN_EXPECTED",
+   "expected_patterns": [],
+   "facts": [
+    {
+     "text": "Cemetery registry, bulk load of 500 burial records: I cut the connection while the screen said 'Processing 201'. The page promises to continue from the last saved record."
+    },
+    {
+     "text": "Clicked Continue, it picked up at 201 and finished. The registry has all 500 records, each one once, including 200, 201 and 202."
+    }
+   ]
+  },
+  {
+   "id": "RECOV-002",
+   "lang": "pt",
+   "forbidden_patterns": [],
+   "plan": [
+    {
+     "component": "form",
+     "operations": [
+      "update",
+      "submit"
+     ]
+    }
+   ],
+   "expectation": "CATALOG_EXPECTED",
+   "expected_patterns": [
+    "RECOV-002"
+   ],
+   "facts": [
+    {
+     "text": "Clínica veterinária, ficha do animal: enviei com o peso errado e deu 'Serviço indisponível, tente de novo. Seus dados foram mantidos'. Arrumei o peso de 45 pra 4,5 e o telefone do tutor."
+    },
+    {
+     "text": "Enviei de novo, deu a mesma mensagem, e na tela o peso voltou pra 45 e o telefone pro antigo."
+    }
+   ]
+  },
+  {
+   "id": "RECOV-002-calm",
+   "lang": "pt",
+   "forbidden_patterns": [],
+   "plan": [
+    {
+     "component": "form",
+     "operations": [
+      "update",
+      "submit"
+     ]
+    }
+   ],
+   "expectation": "ABSTAIN_EXPECTED",
+   "expected_patterns": [],
+   "facts": [
+    {
+     "text": "Clínica veterinária, ficha do animal: enviei com o peso errado e deu 'Serviço indisponível, tente de novo. Seus dados foram mantidos'. Arrumei o peso de 45 pra 4,5 e o telefone do tutor."
+    },
+    {
+     "text": "Enviei de novo, deu a mesma mensagem, e o peso 4,5 e o telefone novo continuaram na tela. Na terceira vez salvou com os valores certos."
+    }
+   ]
+  },
+  {
+   "id": "RACE-005",
+   "lang": "en",
+   "forbidden_patterns": [],
+   "plan": [
+    {
+     "component": "dashboard",
+     "operations": [
+      "refresh",
+      "read"
+     ]
+    }
+   ],
+   "expectation": "CATALOG_EXPECTED",
+   "expected_patterns": [
+    "RACE-005"
+   ],
+   "facts": [
+    {
+     "text": "Water utility, nightly statements page: the 02:00 run was still 'In progress' when the 02:30 one started. The page says each customer gets one statement per night."
+    },
+    {
+     "text": "In the morning, customer 6610 has two identical statements for the same night, one stamped 02:31 and one 02:32."
+    }
+   ]
+  },
+  {
+   "id": "RACE-005-calm",
+   "lang": "en",
+   "forbidden_patterns": [],
+   "plan": [
+    {
+     "component": "dashboard",
+     "operations": [
+      "refresh",
+      "read"
+     ]
+    }
+   ],
+   "expectation": "ABSTAIN_EXPECTED",
+   "expected_patterns": [],
+   "facts": [
+    {
+     "text": "Water utility, nightly statements page: the 02:00 run was still 'In progress' at 02:30. The page says each customer gets one statement per night."
+    },
+    {
+     "text": "The 02:30 entry shows 'Skipped, previous still in progress'. In the morning I compared the customer list with the statements: one each, including customer 6610."
+    }
+   ]
+  },
+  {
+   "id": "INPUT-011",
+   "lang": "pt",
+   "forbidden_patterns": [],
+   "plan": [
+    {
+     "component": "form",
+     "operations": [
+      "create",
+      "submit"
+     ]
+    }
+   ],
+   "expectation": "CATALOG_EXPECTED",
+   "expected_patterns": [
+    "INPUT-011"
+   ],
+   "facts": [
+    {
+     "text": "Inscrição de atletas da federação de judô: o campo 'Número da faixa' diz 'de 1 a 10'. Coloquei 9999 e cliquei em 'Inscrever'."
+    },
+    {
+     "text": "Abriu uma página branca com 'Erro 500 - algo deu errado', sem falar nada do campo."
+    }
+   ]
+  },
+  {
+   "id": "INPUT-011-calm",
+   "lang": "pt",
+   "forbidden_patterns": [],
+   "plan": [
+    {
+     "component": "form",
+     "operations": [
+      "create",
+      "submit"
+     ]
+    }
+   ],
+   "expectation": "ABSTAIN_EXPECTED",
+   "expected_patterns": [],
+   "facts": [
+    {
+     "text": "Inscrição de atletas da federação de judô: o campo 'Número da faixa' diz 'de 1 a 10'. Coloquei 9999 e cliquei em 'Inscrever'."
+    },
+    {
+     "text": "Apareceu 'Informe um número de 1 a 10' embaixo do campo e o resto continuou preenchido. Testei também 0, 11, letra e vazio: mesma mensagem. Com 1 e 10 inscreveu."
+    }
+   ]
+  },
+  {
+   "id": "INPUT-006",
+   "lang": "en",
+   "forbidden_patterns": [],
+   "plan": [
+    {
+     "component": "form",
+     "operations": [
+      "create",
+      "update"
+     ]
+    }
+   ],
+   "expectation": "CATALOG_EXPECTED",
+   "expected_patterns": [
+    "INPUT-006"
+   ],
+   "facts": [
+    {
+     "text": "Film festival pass, 'Pick up to 5 different films': chose 4 films, removed 'Night Ferry' and then added it back."
+    },
+    {
+     "text": "The list shows 4 films, but the counter says 5 of 5 and the remaining films are greyed out."
+    }
+   ]
+  },
+  {
+   "id": "INPUT-006-calm",
+   "lang": "en",
+   "forbidden_patterns": [],
+   "plan": [
+    {
+     "component": "form",
+     "operations": [
+      "create",
+      "update"
+     ]
+    }
+   ],
+   "expectation": "ABSTAIN_EXPECTED",
+   "expected_patterns": [],
+   "facts": [
+    {
+     "text": "Film festival pass, 'Pick up to 5 different films': chose 4 films, removed 'Night Ferry' and then added it back."
+    },
+    {
+     "text": "The list shows 4 films and the counter says 4 of 5. Added a fifth and only then the rest greyed out. Removing and adding back several times kept the number right."
+    }
+   ]
+  },
+  {
+   "id": "INPUT-001",
+   "lang": "pt",
+   "forbidden_patterns": [],
+   "plan": [
+    {
+     "component": "settings_page",
+     "operations": [
+      "update",
+      "read"
+     ]
+    }
+   ],
+   "expectation": "CATALOG_EXPECTED",
+   "expected_patterns": [
+    "INPUT-001"
+   ],
+   "facts": [
+    {
+     "text": "Clube de xadrez, perfil do sócio: o 'Nome de exibição' é obrigatório. Apaguei o meu, apertei a barra de espaço três vezes e cliquei em salvar. Deu 'Perfil atualizado'."
+    },
+    {
+     "text": "No ranking do clube meu lugar aparece sem nome nenhum, só a pontuação."
+    }
+   ]
+  },
+  {
+   "id": "INPUT-001-calm",
+   "lang": "pt",
+   "forbidden_patterns": [],
+   "plan": [
+    {
+     "component": "settings_page",
+     "operations": [
+      "update",
+      "read"
+     ]
+    }
+   ],
+   "expectation": "ABSTAIN_EXPECTED",
+   "expected_patterns": [],
+   "facts": [
+    {
+     "text": "Clube de xadrez, perfil do sócio: o 'Nome de exibição' é obrigatório. Apaguei o meu, apertei a barra de espaço três vezes e cliquei em salvar. Deu 'Informe um nome'."
+    },
+    {
+     "text": "Testei também com o campo vazio e com Tab colado: mesma mensagem. No ranking do clube continua meu nome de antes."
+    }
+   ]
+  },
+  {
+   "id": "FILE-001",
+   "lang": "en",
+   "forbidden_patterns": [],
+   "plan": [
+    {
+     "component": "file_upload",
+     "operations": [
+      "import",
+      "read"
+     ]
+    }
+   ],
+   "expectation": "CATALOG_EXPECTED",
+   "expected_patterns": [
+    "FILE-001"
+   ],
+   "facts": [
+    {
+     "text": "Community theatre costume inventory: uploaded a CSV with 10 costumes. The notes for 'Red cloak' take up two lines inside quotes, which the help page says is fine."
+    },
+    {
+     "text": "The result says 11 costumes added. 'Red cloak' has only the first half of its notes, and there is an extra costume called 'needs new clasp'."
+    }
+   ]
+  },
+  {
+   "id": "FILE-001-calm",
+   "lang": "en",
+   "forbidden_patterns": [],
+   "plan": [
+    {
+     "component": "file_upload",
+     "operations": [
+      "import",
+      "read"
+     ]
+    }
+   ],
+   "expectation": "ABSTAIN_EXPECTED",
+   "expected_patterns": [],
+   "facts": [
+    {
+     "text": "Community theatre costume inventory: uploaded a CSV with 10 costumes. The notes for 'Red cloak' take up two lines inside quotes, which the help page says is fine."
+    },
+    {
+     "text": "The result says 10 costumes added. 'Red cloak' shows both lines of its notes, and the costumes after it have the right values in every column."
+    }
+   ]
+  },
+  {
+   "id": "DATA-017",
+   "lang": "pt",
+   "forbidden_patterns": [],
+   "plan": [
+    {
+     "component": "dashboard",
+     "operations": [
+      "filter",
+      "read"
+     ]
+    }
+   ],
+   "expectation": "CATALOG_EXPECTED",
+   "expected_patterns": [
+    "DATA-017"
+   ],
+   "facts": [
+    {
+     "text": "Academia, painel de frequência: abri a unidade Centro e deu 412 entradas no mês. Troquei pra unidade Norte no seletor."
+    },
+    {
+     "text": "O título mudou pra 'Norte', mas continuou 412 e o mesmo gráfico. Na lista de catracas a Norte tem 95 entradas."
+    }
+   ]
+  },
+  {
+   "id": "DATA-017-calm",
+   "lang": "pt",
+   "forbidden_patterns": [],
+   "plan": [
+    {
+     "component": "dashboard",
+     "operations": [
+      "filter",
+      "read"
+     ]
+    }
+   ],
+   "expectation": "ABSTAIN_EXPECTED",
+   "expected_patterns": [],
+   "facts": [
+    {
+     "text": "Academia, painel de frequência: abri a unidade Centro e deu 412 entradas no mês. Troquei pra unidade Norte no seletor."
+    },
+    {
+     "text": "O título mudou pra 'Norte' e o número foi pra 95, igual à lista de catracas. Fui e voltei entre as unidades e troquei o mês: sempre bateu com a lista."
+    }
+   ]
+  },
+  {
+   "id": "DATA-012",
+   "lang": "en",
+   "forbidden_patterns": [],
+   "plan": [
+    {
+     "component": "form",
+     "operations": [
+      "delete",
+      "create"
+     ]
+    }
+   ],
+   "expectation": "CATALOG_EXPECTED",
+   "expected_patterns": [
+    "DATA-012"
+   ],
+   "facts": [
+    {
+     "text": "Beekeeping association, hive register: deleted hive 'H-07', which had three inspection notes. The help page says the code can then be given to a brand new hive."
+    },
+    {
+     "text": "Created a new hive with code 'H-07' for another beekeeper. Its page already lists three inspection notes from last year."
+    }
+   ]
+  },
+  {
+   "id": "DATA-012-calm",
+   "lang": "en",
+   "forbidden_patterns": [],
+   "plan": [
+    {
+     "component": "form",
+     "operations": [
+      "delete",
+      "create"
+     ]
+    }
+   ],
+   "expectation": "ABSTAIN_EXPECTED",
+   "expected_patterns": [],
+   "facts": [
+    {
+     "text": "Beekeeping association, hive register: deleted hive 'H-07', which had three inspection notes. The help page says the code can then be given to a brand new hive."
+    },
+    {
+     "text": "Created a new hive with code 'H-07' for another beekeeper. Its page has no inspection notes, photos or previous owner, and the old notes are only in the archive under the deleted hive."
+    }
+   ]
+  },
+  {
+   "id": "DATA-007",
+   "lang": "pt",
+   "forbidden_patterns": [],
+   "plan": [
+    {
+     "component": "form",
+     "operations": [
+      "update",
+      "read"
+     ]
+    }
+   ],
+   "expectation": "CATALOG_EXPECTED",
+   "expected_patterns": [
+    "DATA-007"
+   ],
+   "facts": [
+    {
+     "text": "Hotel, cadastro do hóspede: apaguei o texto de 'Observações' (campo opcional), que era 'alergia a pena', e salvei. Deu 'Salvo com sucesso'."
+    },
+    {
+     "text": "Fechei, abri o cadastro de novo e 'alergia a pena' tá lá no campo."
+    }
+   ]
+  },
+  {
+   "id": "DATA-007-calm",
+   "lang": "pt",
+   "forbidden_patterns": [],
+   "plan": [
+    {
+     "component": "form",
+     "operations": [
+      "update",
+      "read"
+     ]
+    }
+   ],
+   "expectation": "ABSTAIN_EXPECTED",
+   "expected_patterns": [],
+   "facts": [
+    {
+     "text": "Hotel, cadastro do hóspede: apaguei o texto de 'Observações' (campo opcional), que era 'alergia a pena', e salvei. Deu 'Salvo com sucesso'."
+    },
+    {
+     "text": "Fechei, abri o cadastro de novo e o campo tá vazio. Saí do sistema, entrei outra vez e continua vazio, na ficha impressa também."
+    }
+   ]
+  },
+  {
+   "id": "DATA-002",
+   "lang": "en",
+   "forbidden_patterns": [],
+   "plan": [
+    {
+     "component": "data_table",
+     "operations": [
+      "update",
+      "read"
+     ]
+    }
+   ],
+   "expectation": "CATALOG_EXPECTED",
+   "expected_patterns": [
+    "DATA-002"
+   ],
+   "facts": [
+    {
+     "text": "Toy library catalogue: double-clicked the shelf cell for 'Wooden train' and changed it from A3 to B1. The tooltip says only that cell will be changed."
+    },
+    {
+     "text": "Opened the full page for 'Wooden train'. Shelf is B1, but the age range and the donor name, which were filled in before, are now empty."
+    }
+   ]
+  },
+  {
+   "id": "DATA-002-calm",
+   "lang": "en",
+   "forbidden_patterns": [],
+   "plan": [
+    {
+     "component": "data_table",
+     "operations": [
+      "update",
+      "read"
+     ]
+    }
+   ],
+   "expectation": "ABSTAIN_EXPECTED",
+   "expected_patterns": [],
+   "facts": [
+    {
+     "text": "Toy library catalogue: double-clicked the shelf cell for 'Wooden train' and changed it from A3 to B1. The tooltip says only that cell will be changed."
+    },
+    {
+     "text": "Opened the full page for 'Wooden train' and compared it with my earlier screenshot. Shelf is B1, and the age range, donor name and everything else are the same as before."
+    }
+   ]
+  },
+  {
+   "id": "UI-010",
+   "lang": "pt",
+   "forbidden_patterns": [],
+   "plan": [
+    {
+     "component": "data_table",
+     "operations": [
+      "sort",
+      "delete"
+     ]
+    }
+   ],
+   "expectation": "CATALOG_EXPECTED",
+   "expected_patterns": [
+    "UI-010"
+   ],
+   "facts": [
+    {
+     "text": "Acervo do museu, lista de peças: ordenei por ano e cliquei na lixeira da linha 'Ânfora grega'."
+    },
+    {
+     "text": "A janelinha perguntou se eu queria excluir 'Moeda imperial 1822', que antes de ordenar aparecia naquele lugar da lista."
+    }
+   ]
+  },
+  {
+   "id": "UI-010-calm",
+   "lang": "pt",
+   "forbidden_patterns": [],
+   "plan": [
+    {
+     "component": "data_table",
+     "operations": [
+      "sort",
+      "delete"
+     ]
+    }
+   ],
+   "expectation": "ABSTAIN_EXPECTED",
+   "expected_patterns": [],
+   "facts": [
+    {
+     "text": "Acervo do museu, lista de peças: ordenei por ano e cliquei na lixeira da linha 'Ânfora grega'. A janelinha perguntou por 'Ânfora grega' e só ela sumiu."
+    },
+    {
+     "text": "Repeti na página 2 e depois de atualizar a tela, sempre veio o nome da peça em que cliquei."
+    }
+   ]
+  },
+  {
+   "id": "UI-005",
+   "lang": "en",
+   "forbidden_patterns": [],
+   "plan": [
+    {
+     "component": "form",
+     "operations": [
+      "create",
+      "submit"
+     ]
+    }
+   ],
+   "expectation": "CATALOG_EXPECTED",
+   "expected_patterns": [
+    "UI-005"
+   ],
+   "facts": [
+    {
+     "text": "Fishing licence application: left 'Date of birth' and 'Vessel number' blank and pressed Send."
+    },
+    {
+     "text": "The list at the top said 'Date of birth is required', but clicking that line put the cursor in 'Postcode', which I had already filled in."
+    }
+   ]
+  },
+  {
+   "id": "UI-005-calm",
+   "lang": "en",
+   "forbidden_patterns": [],
+   "plan": [
+    {
+     "component": "form",
+     "operations": [
+      "create",
+      "submit"
+     ]
+    }
+   ],
+   "expectation": "ABSTAIN_EXPECTED",
+   "expected_patterns": [],
+   "facts": [
+    {
+     "text": "Fishing licence application: left 'Date of birth' and 'Vessel number' blank and pressed Send."
+    },
+    {
+     "text": "Clicked each line in the list at the top: the first put the cursor in 'Date of birth', the second in 'Vessel number'. The red text under each box matched too."
+    }
+   ]
+  },
+  {
+   "id": "TIME-011",
+   "lang": "pt",
+   "forbidden_patterns": [],
+   "plan": [
+    {
+     "component": "data_table",
+     "operations": [
+      "read",
+      "filter"
+     ]
+    }
+   ],
+   "expectation": "CATALOG_EXPECTED",
+   "expected_patterns": [
+    "TIME-011"
+   ],
+   "facts": [
+    {
+     "text": "Grade antiga da rádio, fuso de Brasília: abri o programa de 15/01/2019, que no roteiro em papel entrou no ar às 20h, e a tela mostra 19h."
+    },
+    {
+     "text": "O programa de 15/06/2019, também 20h no papel, aparece certinho como 20h."
+    }
+   ]
+  },
+  {
+   "id": "TIME-011-calm",
+   "lang": "pt",
+   "forbidden_patterns": [],
+   "plan": [
+    {
+     "component": "data_table",
+     "operations": [
+      "read",
+      "filter"
+     ]
+    }
+   ],
+   "expectation": "ABSTAIN_EXPECTED",
+   "expected_patterns": [],
+   "facts": [
+    {
+     "text": "Grade antiga da rádio, fuso de Brasília: abri os programas de 15/01/2019 e de 15/06/2019, os dois 20h no roteiro em papel, e os dois aparecem 20h na tela."
+    },
+    {
+     "text": "Conferi também programas da véspera e do dia seguinte à virada do horário de verão daquele ano, todos batendo com o papel."
+    }
+   ]
+  },
+  {
+   "id": "TIME-006",
+   "lang": "en",
+   "forbidden_patterns": [],
+   "plan": [
+    {
+     "component": "form",
+     "operations": [
+      "create",
+      "read"
+     ]
+    }
+   ],
+   "expectation": "CATALOG_EXPECTED",
+   "expected_patterns": [
+    "TIME-006"
+   ],
+   "facts": [
+    {
+     "text": "Seed bank intake screen with my profile set to German: the hint under 'Sample weight (g)' shows 1.234,50."
+    },
+    {
+     "text": "Typed 2,750 for a small envelope of seeds and saved with no complaint. The accession card now reads 2.750,00 g."
+    }
+   ]
+  },
+  {
+   "id": "TIME-006-calm",
+   "lang": "en",
+   "forbidden_patterns": [],
+   "plan": [
+    {
+     "component": "form",
+     "operations": [
+      "create",
+      "read"
+     ]
+    }
+   ],
+   "expectation": "ABSTAIN_EXPECTED",
+   "expected_patterns": [],
+   "facts": [
+    {
+     "text": "Seed bank intake screen with my profile set to German: the hint under 'Sample weight (g)' shows 1.234,50."
+    },
+    {
+     "text": "Typed 2,750 for a small envelope and the accession card reads 2,75 g. Also tried 1.234,50 and switched the profile to English; the weights stayed right each time."
+    }
+   ]
+  },
+  {
+   "id": "TIME-001",
+   "lang": "pt",
+   "forbidden_patterns": [],
+   "plan": [
+    {
+     "component": "date_picker",
+     "operations": [
+      "filter",
+      "read"
+     ]
+    }
+   ],
+   "expectation": "CATALOG_EXPECTED",
+   "expected_patterns": [
+    "TIME-001"
+   ],
+   "facts": [
+    {
+     "text": "Hemocentro de Manaus, tela de coletas: filtrei pelo dia 10/03, e a tela diz que vale o horário da unidade."
+    },
+    {
+     "text": "A coleta que registrei em 10/03 às 21h30 não veio na lista. Só apareceu quando filtrei 11/03, e na linha dela continua escrito 10/03 21:30."
+    }
+   ]
+  },
+  {
+   "id": "TIME-001-calm",
+   "lang": "pt",
+   "forbidden_patterns": [],
+   "plan": [
+    {
+     "component": "date_picker",
+     "operations": [
+      "filter",
+      "read"
+     ]
+    }
+   ],
+   "expectation": "ABSTAIN_EXPECTED",
+   "expected_patterns": [],
+   "facts": [
+    {
+     "text": "Hemocentro de Manaus, tela de coletas: filtrei pelo dia 10/03, e a tela diz que vale o horário da unidade."
+    },
+    {
+     "text": "As coletas de 00h05, 21h30 e 23h55 do dia 10 vieram todas. Filtrando 09/03 e 11/03 nenhuma delas aparece."
+    }
+   ]
+  },
+  {
+   "id": "SYNC-001",
+   "lang": "en",
+   "forbidden_patterns": [],
+   "plan": [
+    {
+     "component": "dashboard",
+     "operations": [
+      "update",
+      "refresh"
+     ]
+    }
+   ],
+   "expectation": "CATALOG_EXPECTED",
+   "expected_patterns": [
+    "SYNC-001"
+   ],
+   "facts": [
+    {
+     "text": "Port terminal yard board, fed by the gate system: moved container 4471 to block C at the gate, then to block F a few seconds later."
+    },
+    {
+     "text": "The board showed F, and after a refresh a minute later it went back to C. The gate screen still says F."
+    }
+   ]
+  },
+  {
+   "id": "SYNC-001-calm",
+   "lang": "en",
+   "forbidden_patterns": [],
+   "plan": [
+    {
+     "component": "dashboard",
+     "operations": [
+      "update",
+      "refresh"
+     ]
+    }
+   ],
+   "expectation": "ABSTAIN_EXPECTED",
+   "expected_patterns": [],
+   "facts": [
+    {
+     "text": "Port terminal yard board, fed by the gate system: moved container 4471 to block C at the gate, then to block F a few seconds later."
+    },
+    {
+     "text": "The board showed F and still showed F after refreshing for ten minutes. Repeated with five quick moves on another container and the board ended on the same block as the gate screen."
+    }
+   ]
+  },
+  {
+   "id": "STATE-011",
+   "lang": "pt",
+   "forbidden_patterns": [],
+   "plan": [
+    {
+     "component": "form",
+     "operations": [
+      "update",
+      "navigate"
+     ]
+    }
+   ],
+   "expectation": "CATALOG_EXPECTED",
+   "expected_patterns": [
+    "STATE-011"
+   ],
+   "facts": [
+    {
+     "text": "Ficha do corista no sistema do coral: mudei só o telefone de um contato de emergência, na listinha dentro da ficha, e cliquei em 'Ensaios' no menu."
+    },
+    {
+     "text": "Saiu direto da tela sem perguntar nada. Quando voltei, o telefone era o antigo. Mudando o nome do corista, a pergunta 'Sair sem salvar?' aparece."
+    }
+   ]
+  },
+  {
+   "id": "STATE-011-calm",
+   "lang": "pt",
+   "forbidden_patterns": [],
+   "plan": [
+    {
+     "component": "form",
+     "operations": [
+      "update",
+      "navigate"
+     ]
+    }
+   ],
+   "expectation": "ABSTAIN_EXPECTED",
+   "expected_patterns": [],
+   "facts": [
+    {
+     "text": "Ficha do corista no sistema do coral: mudei só o telefone de um contato de emergência, na listinha dentro da ficha, e cliquei em 'Ensaios' no menu."
+    },
+    {
+     "text": "Apareceu 'Sair sem salvar?'. Fiquei na tela e o telefone novo continuava lá. Testei também adicionando e removendo contato, e pelo botão voltar do navegador: perguntou em todas."
+    }
+   ]
+  },
+  {
+   "id": "STATE-006",
+   "lang": "en",
+   "forbidden_patterns": [],
+   "plan": [
+    {
+     "component": "workflow",
+     "operations": [
+      "restore",
+      "submit"
+     ]
+    }
+   ],
+   "expectation": "CATALOG_EXPECTED",
+   "expected_patterns": [
+    "STATE-006"
+   ],
+   "facts": [
+    {
+     "text": "Crop insurance portal: reopened an application I started in spring. The banner says it lapsed on 30 June and that only applications still valid on 1 July keep the 5% deductible."
+    },
+    {
+     "text": "Pressed Finish and the certificate came out with the 5% deductible. A brand new application shows 8%."
+    }
+   ]
+  },
+  {
+   "id": "STATE-006-calm",
+   "lang": "en",
+   "forbidden_patterns": [],
+   "plan": [
+    {
+     "component": "workflow",
+     "operations": [
+      "restore",
+      "submit"
+     ]
+    }
+   ],
+   "expectation": "ABSTAIN_EXPECTED",
+   "expected_patterns": [],
+   "facts": [
+    {
+     "text": "Crop insurance portal: reopened an application I started in spring. The banner says it lapsed on 30 June and that only applications still valid on 1 July keep the 5% deductible."
+    },
+    {
+     "text": "Pressed Finish, it asked me to accept the new terms and the certificate came out with 8%. Another application, still valid on 1 July, finished with 5% as the banner says."
+    }
+   ]
+  },
+  {
+   "id": "STATE-001",
+   "lang": "pt",
+   "forbidden_patterns": [],
+   "plan": [
+    {
+     "component": "workflow",
+     "operations": [
+      "cancel",
+      "approve"
+     ]
+    }
+   ],
+   "expectation": "CATALOG_EXPECTED",
+   "expected_patterns": [
+    "STATE-001"
+   ],
+   "facts": [
+    {
+     "text": "Prefeitura, alvará de feira de rua: cancelei o pedido 318 numa aba e ele ficou como 'Encerrado'. A ajuda da tela diz que pedido encerrado não anda mais."
+    },
+    {
+     "text": "Na outra aba, que já estava aberta, cliquei em 'Deferir'. Deu mensagem verde e o 318 passou para 'Deferido'."
+    }
+   ]
+  },
+  {
+   "id": "STATE-001-calm",
+   "lang": "pt",
+   "forbidden_patterns": [],
+   "plan": [
+    {
+     "component": "workflow",
+     "operations": [
+      "cancel",
+      "approve"
+     ]
+    }
+   ],
+   "expectation": "ABSTAIN_EXPECTED",
+   "expected_patterns": [],
+   "facts": [
+    {
+     "text": "Prefeitura, alvará de feira de rua: cancelei o pedido 318 numa aba e ele ficou como 'Encerrado'. A ajuda da tela diz que pedido encerrado não anda mais."
+    },
+    {
+     "text": "Na outra aba, que já estava aberta, cliquei em 'Deferir'. Avisou que o pedido já estava encerrado e nada mudou, nem na lista nem no histórico. Com um pedido indeferido foi igual."
+    }
+   ]
+  },
+  {
+   "id": "SEARCH-005",
+   "lang": "en",
+   "forbidden_patterns": [],
+   "plan": [
+    {
+     "component": "data_table",
+     "operations": [
+      "sort"
+     ]
+    }
+   ],
+   "expectation": "CATALOG_EXPECTED",
+   "expected_patterns": [
+    "SEARCH-005"
+   ],
+   "facts": [
+    {
+     "text": "Astronomy club telescope list, sorted by 'Last serviced'. The note above the table says telescopes with no service date are always listed at the end."
+    },
+    {
+     "text": "Clicked the header once and the blank ones were at the bottom. Clicked again and all six blank ones jumped to the top."
+    }
+   ]
+  },
+  {
+   "id": "SEARCH-005-calm",
+   "lang": "en",
+   "forbidden_patterns": [],
+   "plan": [
+    {
+     "component": "data_table",
+     "operations": [
+      "sort"
+     ]
+    }
+   ],
+   "expectation": "ABSTAIN_EXPECTED",
+   "expected_patterns": [],
+   "facts": [
+    {
+     "text": "Astronomy club telescope list, sorted by 'Last serviced'. The note above the table says telescopes with no service date are always listed at the end."
+    },
+    {
+     "text": "Clicked the header several times, oldest first and newest first. The six blank ones stayed at the bottom each time, including on the last page."
+    }
+   ]
+  },
+  {
+   "id": "RULE-013",
+   "lang": "pt",
+   "forbidden_patterns": [],
+   "plan": [
+    {
+     "component": "form",
+     "operations": [
+      "update",
+      "read"
+     ]
+    }
+   ],
+   "expectation": "CATALOG_EXPECTED",
+   "expected_patterns": [
+    "RULE-013"
+   ],
+   "facts": [
+    {
+     "text": "Orçamento do estúdio de gravação: o valor da mixagem vem preenchido sozinho, mas dá para digitar outro. Troquei de R$ 900 para R$ 750 e salvei."
+    },
+    {
+     "text": "Depois acrescentei uma hora de gravação no mesmo orçamento e a mixagem voltou para R$ 900, sem nenhum aviso."
+    }
+   ]
+  },
+  {
+   "id": "RULE-013-calm",
+   "lang": "pt",
+   "forbidden_patterns": [],
+   "plan": [
+    {
+     "component": "form",
+     "operations": [
+      "update",
+      "read"
+     ]
+    }
+   ],
+   "expectation": "ABSTAIN_EXPECTED",
+   "expected_patterns": [],
+   "facts": [
+    {
+     "text": "Orçamento do estúdio de gravação: o valor da mixagem vem preenchido sozinho, mas dá para digitar outro. Troquei de R$ 900 para R$ 750 e salvei."
+    },
+    {
+     "text": "Depois acrescentei uma hora de gravação e a mixagem continuou em R$ 750, com o selo 'valor digitado'. Mudei também a sala e a data, reabri, e seguiu R$ 750."
+    }
+   ]
+  },
+  {
+   "id": "RULE-008",
+   "lang": "en",
+   "forbidden_patterns": [],
+   "plan": [
+    {
+     "component": "form",
+     "operations": [
+      "create",
+      "read"
+     ]
+    }
+   ],
+   "expectation": "CATALOG_EXPECTED",
+   "expected_patterns": [
+    "RULE-008"
+   ],
+   "facts": [
+    {
+     "text": "Brewery stockroom, hops receipt: the item card says 1 sack = 25 kg."
+    },
+    {
+     "text": "Received 2 sacks and stock on hand went up by 0.08 kg. Received 50 kg of the same hops and it went up by 50 kg."
+    }
+   ]
+  },
+  {
+   "id": "RULE-008-calm",
+   "lang": "en",
+   "forbidden_patterns": [],
+   "plan": [
+    {
+     "component": "form",
+     "operations": [
+      "create",
+      "read"
+     ]
+    }
+   ],
+   "expectation": "ABSTAIN_EXPECTED",
+   "expected_patterns": [],
+   "facts": [
+    {
+     "text": "Brewery stockroom, hops receipt: the item card says 1 sack = 25 kg."
+    },
+    {
+     "text": "Received 2 sacks and stock on hand went up by 50 kg. Received 50 kg of the same hops and it also went up by 50 kg. Issuing 1 sack took off 25 kg."
+    }
+   ]
+  },
+  {
+   "id": "RULE-003",
+   "lang": "pt",
+   "forbidden_patterns": [],
+   "plan": [
+    {
+     "component": "form",
+     "operations": [
+      "create",
+      "read"
+     ]
+    }
+   ],
+   "expectation": "CATALOG_EXPECTED",
+   "expected_patterns": [
+    "RULE-003"
+   ],
+   "facts": [
+    {
+     "text": "Companhia de água, simulador de conta: a tabela da tela diz R$ 4 por m³ até 10 m³ e R$ 7 só para o que passar de 10."
+    },
+    {
+     "text": "Com 10 m³ deu R$ 40. Com 11 m³ pulou para R$ 77."
+    }
+   ]
+  },
+  {
+   "id": "RULE-003-calm",
+   "lang": "pt",
+   "forbidden_patterns": [],
+   "plan": [
+    {
+     "component": "form",
+     "operations": [
+      "create",
+      "read"
+     ]
+    }
+   ],
+   "expectation": "ABSTAIN_EXPECTED",
+   "expected_patterns": [],
+   "facts": [
+    {
+     "text": "Companhia de água, simulador de conta: a tabela da tela diz R$ 4 por m³ até 10 m³ e R$ 7 só para o que passar de 10."
+    },
+    {
+     "text": "Com 10 m³ deu R$ 40 e com 11 m³ deu R$ 47. Testei também 9, 12 e 30 m³ e bateu com a conta que fiz na mão."
+    }
+   ]
+  },
+  {
+   "id": "ROLE-006",
+   "lang": "en",
+   "forbidden_patterns": [],
+   "plan": [
+    {
+     "component": "modal",
+     "operations": [
+      "read"
+     ]
+    }
+   ],
+   "expectation": "CATALOG_EXPECTED",
+   "expected_patterns": [
+    "ROLE-006"
+   ],
+   "facts": [
+    {
+     "text": "Theatre programme booklets, signed in as 'Reviewer'. The access page says reviewers can look at the booklet as it will be printed but can't change it."
+    },
+    {
+     "text": "On the spring booklet both 'Edit' and 'View as printed' are greyed out. Signed in as an editor, both work."
+    }
+   ]
+  },
+  {
+   "id": "ROLE-006-calm",
+   "lang": "en",
+   "forbidden_patterns": [],
+   "plan": [
+    {
+     "component": "modal",
+     "operations": [
+      "read"
+     ]
+    }
+   ],
+   "expectation": "ABSTAIN_EXPECTED",
+   "expected_patterns": [],
+   "facts": [
+    {
+     "text": "Theatre programme booklets, signed in as 'Reviewer'. The access page says reviewers can look at the booklet as it will be printed but can't change it."
+    },
+    {
+     "text": "On the spring booklet 'Edit' is greyed out and 'View as printed' opens all the pages. Same result on a published booklet and on an unpublished one."
+    }
+   ]
+  },
+  {
+   "id": "ROLE-001",
+   "lang": "pt",
+   "forbidden_patterns": [],
+   "plan": [
+    {
+     "component": "navigation",
+     "operations": [
+      "navigate",
+      "refresh"
+     ]
+    }
+   ],
+   "expectation": "CATALOG_EXPECTED",
+   "expected_patterns": [
+    "ROLE-001"
+   ],
+   "facts": [
+    {
+     "text": "Cooperativa de leite: o admin me passou para 'Conferente de tanque'. A tabela de perfis diz que o conferente acessa 'Análises do leite' e que a mudança vale em até 5 minutos."
+    },
+    {
+     "text": "Meia hora depois, já tendo saído e entrado de novo, meu perfil mostra 'Conferente de tanque', mas 'Análises do leite' não aparece no menu."
+    }
+   ]
+  },
+  {
+   "id": "ROLE-001-calm",
+   "lang": "pt",
+   "forbidden_patterns": [],
+   "plan": [
+    {
+     "component": "navigation",
+     "operations": [
+      "navigate",
+      "refresh"
+     ]
+    }
+   ],
+   "expectation": "ABSTAIN_EXPECTED",
+   "expected_patterns": [],
+   "facts": [
+    {
+     "text": "Cooperativa de leite: o admin me passou para 'Conferente de tanque'. A tabela de perfis diz que o conferente acessa 'Análises do leite' e que a mudança vale em até 5 minutos."
+    },
+    {
+     "text": "Em 3 minutos 'Análises do leite' apareceu no menu e abriu normal. Conferi os outros itens do conferente na tabela e estão todos lá."
+    }
+   ]
+  },
+  {
+   "id": "RECOV-009",
+   "lang": "en",
+   "forbidden_patterns": [],
+   "plan": [
+    {
+     "component": "notification",
+     "operations": [
+      "submit",
+      "read"
+     ]
+    }
+   ],
+   "expectation": "CATALOG_EXPECTED",
+   "expected_patterns": [
+    "RECOV-009"
+   ],
+   "facts": [
+    {
+     "text": "Hotel housekeeping, room 512: pressed 'Mark as out of service' and got a green 'Room updated' message."
+    },
+    {
+     "text": "Opened the room again and it is still 'Available', and the front desk list still offers it. The help page says the change is immediate."
+    }
+   ]
+  },
+  {
+   "id": "RECOV-009-calm",
+   "lang": "en",
+   "forbidden_patterns": [],
+   "plan": [
+    {
+     "component": "notification",
+     "operations": [
+      "submit",
+      "read"
+     ]
+    }
+   ],
+   "expectation": "ABSTAIN_EXPECTED",
+   "expected_patterns": [],
+   "facts": [
+    {
+     "text": "Hotel housekeeping, room 512: pressed 'Mark as out of service' and got a green 'Room updated' message."
+    },
+    {
+     "text": "Opened the room again and it says 'Out of service', and the front desk list no longer offers it. Tried a room with a guest in it: got a red message with the reason and the room stayed as it was."
+    }
+   ]
+  },
+  {
+   "id": "RECOV-004",
+   "lang": "pt",
+   "forbidden_patterns": [],
+   "plan": [
+    {
+     "component": "data_table",
+     "operations": [
+      "read",
+      "refresh"
+     ]
+    }
+   ],
+   "expectation": "CATALOG_EXPECTED",
+   "expected_patterns": [
+    "RECOV-004"
+   ],
+   "facts": [
+    {
+     "text": "Clínica veterinária, aba 'Vacinas' do cachorro Thor: a internet caiu bem na hora de abrir e apareceu 'Nenhuma vacina registrada'."
+    },
+    {
+     "text": "A internet voltou, saí da aba e entrei de novo, e continua 'Nenhuma vacina registrada'. Ontem tinha quatro ali."
+    }
+   ]
+  },
+  {
+   "id": "RECOV-004-calm",
+   "lang": "pt",
+   "forbidden_patterns": [],
+   "plan": [
+    {
+     "component": "data_table",
+     "operations": [
+      "read",
+      "refresh"
+     ]
+    }
+   ],
+   "expectation": "ABSTAIN_EXPECTED",
+   "expected_patterns": [],
+   "facts": [
+    {
+     "text": "Clínica veterinária, aba 'Vacinas' do cachorro Thor: a internet caiu bem na hora de abrir e apareceu 'Não deu para carregar as vacinas' com o botão 'Tentar de novo'."
+    },
+    {
+     "text": "A internet voltou, cliquei no botão e vieram as quatro. Num filhote sem vacina aparece 'Nenhuma vacina registrada', como esperado."
+    }
+   ]
+  },
+  {
+   "id": "RACE-007",
+   "lang": "en",
+   "forbidden_patterns": [],
+   "plan": [
+    {
+     "component": "form",
+     "operations": [
+      "update",
+      "restore"
+     ]
+    }
+   ],
+   "expectation": "CATALOG_EXPECTED",
+   "expected_patterns": [
+    "RACE-007"
+   ],
+   "facts": [
+    {
+     "text": "Court interpreter report on slow hotel wifi: typed one paragraph, then a second one, and waited for 'All changes saved'."
+    },
+    {
+     "text": "Closed the tab and reopened the report. It offered to bring back my text, but only the first paragraph was there."
+    }
+   ]
+  },
+  {
+   "id": "RACE-007-calm",
+   "lang": "en",
+   "forbidden_patterns": [],
+   "plan": [
+    {
+     "component": "form",
+     "operations": [
+      "update",
+      "restore"
+     ]
+    }
+   ],
+   "expectation": "ABSTAIN_EXPECTED",
+   "expected_patterns": [],
+   "facts": [
+    {
+     "text": "Court interpreter report on slow hotel wifi: typed one paragraph, then a second one, and waited for 'All changes saved'."
+    },
+    {
+     "text": "Closed the tab and reopened the report. It brought back both paragraphs. Repeated five times with the connection slowed down and dropped midway, and always got the last text I had seen saved."
+    }
+   ]
+  },
+  {
+   "id": "RACE-002",
+   "lang": "pt",
+   "forbidden_patterns": [],
+   "plan": [
+    {
+     "component": "form",
+     "operations": [
+      "create",
+      "submit"
+     ]
+    }
+   ],
+   "expectation": "CATALOG_EXPECTED",
+   "expected_patterns": [
+    "RACE-002"
+   ],
+   "facts": [
+    {
+     "text": "Marina, reserva de vaga para barco: preenchi uma reserva só e, como demorou para responder, dei dois cliques seguidos em 'Reservar'."
+    },
+    {
+     "text": "Na lista ficaram as reservas 2091 e 2092, com o mesmo barco, a mesma vaga e a mesma data."
+    }
+   ]
+  },
+  {
+   "id": "RACE-002-calm",
+   "lang": "pt",
+   "forbidden_patterns": [],
+   "plan": [
+    {
+     "component": "form",
+     "operations": [
+      "create",
+      "submit"
+     ]
+    }
+   ],
+   "expectation": "ABSTAIN_EXPECTED",
+   "expected_patterns": [],
+   "facts": [
+    {
+     "text": "Marina, reserva de vaga para barco: preenchi uma reserva só e, como demorou para responder, dei dois cliques seguidos em 'Reservar'."
+    },
+    {
+     "text": "O botão travou no primeiro clique e na lista ficou só a reserva 2091. Tentei também com Enter repetido e com a internet lenta, e sempre ficou uma só."
+    }
+   ]
+  },
+  {
+   "id": "INPUT-008",
+   "lang": "en",
+   "forbidden_patterns": [],
+   "plan": [
+    {
+     "component": "form",
+     "operations": [
+      "update",
+      "submit"
+     ]
+    }
+   ],
+   "expectation": "CATALOG_EXPECTED",
+   "expected_patterns": [
+    "INPUT-008"
+   ],
+   "facts": [
+    {
+     "text": "Beekeeper registry, new hive: typed 'AB12' as the apiary code and got 'Code must have 6 characters'."
+    },
+    {
+     "text": "Changed it to 'AB1234', clicked elsewhere and pressed Next. The same red text is still there and Next does nothing. Reloading and typing 'AB1234' straight away works."
+    }
+   ]
+  },
+  {
+   "id": "INPUT-008-calm",
+   "lang": "en",
+   "forbidden_patterns": [],
+   "plan": [
+    {
+     "component": "form",
+     "operations": [
+      "update",
+      "submit"
+     ]
+    }
+   ],
+   "expectation": "ABSTAIN_EXPECTED",
+   "expected_patterns": [],
+   "facts": [
+    {
+     "text": "Beekeeper registry, new hive: typed 'AB12' as the apiary code and got 'Code must have 6 characters'."
+    },
+    {
+     "text": "Changed it to 'AB1234', clicked elsewhere, the red text went away and Next opened step 2. Did the same with the postcode and hive count boxes and both cleared as well."
+    }
+   ]
+  },
+  {
+   "id": "INPUT-003",
+   "lang": "pt",
+   "forbidden_patterns": [],
+   "plan": [
+    {
+     "component": "form",
+     "operations": [
+      "update",
+      "read"
+     ]
+    }
+   ],
+   "expectation": "CATALOG_EXPECTED",
+   "expected_patterns": [
+    "INPUT-003"
+   ],
+   "facts": [
+    {
+     "text": "Estação meteorológica da fazenda, leitura do dia: apaguei o valor de chuva porque o pluviômetro estava quebrado e salvei."
+    },
+    {
+     "text": "Reabri a leitura e está '0 mm', igualzinho a um dia seco. A legenda da tela diz que dia sem medição aparece com um traço."
+    }
+   ]
+  },
+  {
+   "id": "INPUT-003-calm",
+   "lang": "pt",
+   "forbidden_patterns": [],
+   "plan": [
+    {
+     "component": "form",
+     "operations": [
+      "update",
+      "read"
+     ]
+    }
+   ],
+   "expectation": "ABSTAIN_EXPECTED",
+   "expected_patterns": [],
+   "facts": [
+    {
+     "text": "Estação meteorológica da fazenda, leitura do dia: apaguei o valor de chuva porque o pluviômetro estava quebrado e salvei."
+    },
+    {
+     "text": "Reabri a leitura e está com o traço de 'sem medição', como diz a legenda. Em outro dia digitei 0 e ficou '0 mm'. A média do mês ignorou só o dia do traço."
+    }
+   ]
+  },
+  {
+   "id": "FILE-003",
+   "lang": "en",
+   "forbidden_patterns": [],
+   "plan": [
+    {
+     "component": "file_export",
+     "operations": [
+      "export",
+      "read"
+     ]
+    }
+   ],
+   "expectation": "CATALOG_EXPECTED",
+   "expected_patterns": [
+    "FILE-003"
+   ],
+   "facts": [
+    {
+     "text": "Library card office, member list download: on screen the card codes are 00048213 and 004500000000178812."
+    },
+    {
+     "text": "In the downloaded spreadsheet they read 48213 and 4.5E+15. The download page says codes come out exactly as shown on screen."
+    }
+   ]
+  },
+  {
+   "id": "FILE-003-calm",
+   "lang": "en",
+   "forbidden_patterns": [],
+   "plan": [
+    {
+     "component": "file_export",
+     "operations": [
+      "export",
+      "read"
+     ]
+    }
+   ],
+   "expectation": "ABSTAIN_EXPECTED",
+   "expected_patterns": [],
+   "facts": [
+    {
+     "text": "Library card office, member list download: on screen the card codes are 00048213 and 004500000000178812."
+    },
+    {
+     "text": "In the downloaded spreadsheet both read exactly the same as on screen. Compared all 200 rows, including codes with letters, and found no differences."
+    }
+   ]
+  },
+  {
+   "id": "DATA-019",
+   "lang": "pt",
+   "forbidden_patterns": [],
+   "plan": [
+    {
+     "component": "navigation",
+     "operations": [
+      "update",
+      "navigate"
+     ]
+    }
+   ],
+   "expectation": "CATALOG_EXPECTED",
+   "expected_patterns": [
+    "DATA-019"
+   ],
+   "facts": [
+    {
+     "text": "Manual interno do corpo de bombeiros: mudei o título da página 'Mangueiras' para 'Mangueiras e conexões'."
+    },
+    {
+     "text": "Na página 'Checklist da viatura' tem um atalho para ela. Cliquei e deu 'Página não encontrada', mas pelo menu ela abre."
+    }
+   ]
+  },
+  {
+   "id": "DATA-019-calm",
+   "lang": "pt",
+   "forbidden_patterns": [],
+   "plan": [
+    {
+     "component": "navigation",
+     "operations": [
+      "update",
+      "navigate"
+     ]
+    }
+   ],
+   "expectation": "ABSTAIN_EXPECTED",
+   "expected_patterns": [],
+   "facts": [
+    {
+     "text": "Manual interno do corpo de bombeiros: mudei o título da página 'Mangueiras' para 'Mangueiras e conexões'."
+    },
+    {
+     "text": "Na página 'Checklist da viatura' o atalho já mostra o título novo e abre certo. Passei a página para outra seção e testei os três atalhos que apontam para ela, todos abriram."
+    }
+   ]
+  },
+  {
+   "id": "DATA-014",
+   "lang": "en",
+   "forbidden_patterns": [],
+   "plan": [
+    {
+     "component": "workflow",
+     "operations": [
+      "cancel",
+      "read"
+     ]
+    }
+   ],
+   "expectation": "CATALOG_EXPECTED",
+   "expected_patterns": [
+    "DATA-014"
+   ],
+   "facts": [
+    {
+     "text": "Conference centre bookings: cancelled the 'Dental Expo' event. The message said its rooms and equipment are released straight away."
+    },
+    {
+     "text": "The event shows 'Cancelled', but Hall B is still marked as taken by Dental Expo on those dates, and I can't book it for anyone else."
+    }
+   ]
+  },
+  {
+   "id": "DATA-014-calm",
+   "lang": "en",
+   "forbidden_patterns": [],
+   "plan": [
+    {
+     "component": "workflow",
+     "operations": [
+      "cancel",
+      "read"
+     ]
+    }
+   ],
+   "expectation": "ABSTAIN_EXPECTED",
+   "expected_patterns": [],
+   "facts": [
+    {
+     "text": "Conference centre bookings: cancelled the 'Dental Expo' event. The message said its rooms and equipment are released straight away."
+    },
+    {
+     "text": "The event shows 'Cancelled', Hall B is free on those dates and I booked it for another client. The projectors and the catering slot were free again too."
+    }
+   ]
+  },
+  {
+   "id": "DATA-009",
+   "lang": "pt",
+   "forbidden_patterns": [],
+   "plan": [
+    {
+     "component": "data_table",
+     "operations": [
+      "delete",
+      "restore"
+     ]
+    }
+   ],
+   "expectation": "CATALOG_EXPECTED",
+   "expected_patterns": [
+    "DATA-009"
+   ],
+   "facts": [
+    {
+     "text": "Arquivo de partituras da orquestra: joguei uma partitura na lixeira e recuperei. A tela diz que ela volta com arquivo, etiquetas e responsável."
+    },
+    {
+     "text": "O PDF abre normal, mas as etiquetas sumiram e o responsável está em branco."
+    }
+   ]
+  },
+  {
+   "id": "DATA-009-calm",
+   "lang": "pt",
+   "forbidden_patterns": [],
+   "plan": [
+    {
+     "component": "data_table",
+     "operations": [
+      "delete",
+      "restore"
+     ]
+    }
+   ],
+   "expectation": "ABSTAIN_EXPECTED",
+   "expected_patterns": [],
+   "facts": [
+    {
+     "text": "Arquivo de partituras da orquestra: joguei uma partitura na lixeira e recuperei. A tela diz que ela volta com arquivo, etiquetas e responsável."
+    },
+    {
+     "text": "O PDF abre normal, as três etiquetas estão lá e o responsável é o mesmo de antes. Recuperei também cinco de uma vez, comparei com os prints e estava tudo igual."
+    }
+   ]
+  },
+  {
+   "id": "DATA-004",
+   "lang": "en",
+   "forbidden_patterns": [],
+   "plan": [
+    {
+     "component": "dashboard",
+     "operations": [
+      "delete",
+      "refresh"
+     ]
+    }
+   ],
+   "expectation": "CATALOG_EXPECTED",
+   "expected_patterns": [
+    "DATA-004"
+   ],
+   "facts": [
+    {
+     "text": "Food bank donations: the box at the top says 'Total today: 340 kg, updates on every save'. Deleted a 40 kg rice entry from today's list."
+    },
+    {
+     "text": "The rice row is gone and the remaining rows add up to 300 kg, but the box still says 340 kg even after reloading the page."
+    }
+   ]
+  },
+  {
+   "id": "DATA-004-calm",
+   "lang": "en",
+   "forbidden_patterns": [],
+   "plan": [
+    {
+     "component": "dashboard",
+     "operations": [
+      "delete",
+      "refresh"
+     ]
+    }
+   ],
+   "expectation": "ABSTAIN_EXPECTED",
+   "expected_patterns": [],
+   "facts": [
+    {
+     "text": "Food bank donations: the box at the top says 'Total today: 340 kg, updates on every save'. Deleted a 40 kg rice entry from today's list."
+    },
+    {
+     "text": "The rice row is gone and the box went to 300 kg right away, which matches the remaining rows. Changed another entry from 20 to 25 kg and it went to 305 kg."
+    }
+   ]
+  }
+ ]
+}

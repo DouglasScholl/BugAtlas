@@ -1,0 +1,900 @@
+{
+ "set": "TASK-083 development, written by the implementer",
+ "contexts": [
+  {
+   "id": "D01",
+   "lang": "pt",
+   "twin_of": null,
+   "expectation": "CATALOG_EXPECTED",
+   "objective": "Explorar a lista de boletos",
+   "plan": [
+    {
+     "target": "Boletos",
+     "component": "data_table",
+     "operations": [
+      "filter",
+      "read"
+     ]
+    }
+   ],
+   "facts": [
+    {
+     "text": "Marquei 5 boletos e depois filtrei por Pago; duas linhas marcadas sumiram da tela",
+     "target": "Boletos",
+     "component": "data_table",
+     "operation": "filter"
+    },
+    {
+     "text": "O rodapé continua dizendo 5 selecionados",
+     "target": "Boletos",
+     "component": "data_table",
+     "operation": "read"
+    }
+   ],
+   "expected_patterns": [
+    "SEARCH-006"
+   ],
+   "acceptable_patterns": [
+    "UI-010"
+   ],
+   "forbidden_patterns": [],
+   "rationale": "Selection survives a filter that hid rows."
+  },
+  {
+   "id": "D02",
+   "lang": "pt",
+   "twin_of": "D01",
+   "expectation": "ABSTAIN_EXPECTED",
+   "objective": "Explorar a lista de boletos",
+   "plan": [
+    {
+     "target": "Boletos",
+     "component": "data_table",
+     "operations": [
+      "filter",
+      "read"
+     ]
+    }
+   ],
+   "facts": [
+    {
+     "text": "A tela mostra uma tabela de boletos com cabeçalho e linhas",
+     "target": "Boletos",
+     "component": "data_table",
+     "operation": "read"
+    }
+   ],
+   "expected_patterns": [],
+   "acceptable_patterns": [],
+   "forbidden_patterns": [],
+   "rationale": "Only a grid."
+  },
+  {
+   "id": "D03",
+   "lang": "pt",
+   "twin_of": "D01",
+   "expectation": "ABSTAIN_EXPECTED",
+   "objective": "Explorar a lista de boletos",
+   "plan": [
+    {
+     "target": "Boletos",
+     "component": "data_table",
+     "operations": [
+      "filter",
+      "read"
+     ]
+    }
+   ],
+   "facts": [
+    {
+     "text": "Marquei 5 boletos e filtrei por Pago; a seleção foi limpa e o rodapé diz 0 selecionados",
+     "target": "Boletos",
+     "component": "data_table",
+     "operation": "filter"
+    },
+    {
+     "text": "Um aviso explica que filtrar limpa a seleção",
+     "target": "Boletos",
+     "component": "data_table",
+     "operation": "read"
+    }
+   ],
+   "expected_patterns": [],
+   "acceptable_patterns": [],
+   "forbidden_patterns": [],
+   "rationale": "Selection is cleared and disclosed."
+  },
+  {
+   "id": "D04",
+   "lang": "en",
+   "twin_of": null,
+   "expectation": "CATALOG_EXPECTED",
+   "objective": "Explore the medication refill screen",
+   "plan": [
+    {
+     "target": "Refills",
+     "component": "form",
+     "operations": [
+      "update",
+      "read"
+     ]
+    }
+   ],
+   "facts": [
+    {
+     "text": "I opened refill 18, typed a dosage note, closed it, then opened refill 22 and the note was already there",
+     "target": "Refills",
+     "component": "form",
+     "operation": "read"
+    },
+    {
+     "text": "Refill 22 never had a note before",
+     "target": "Refills",
+     "component": "form",
+     "operation": "read"
+    }
+   ],
+   "expected_patterns": [
+    "UI-009"
+   ],
+   "acceptable_patterns": [
+    "DATA-005"
+   ],
+   "forbidden_patterns": [],
+   "rationale": "Residue from the previous record."
+  },
+  {
+   "id": "D05",
+   "lang": "en",
+   "twin_of": "D04",
+   "expectation": "ABSTAIN_EXPECTED",
+   "objective": "Explore the medication refill screen",
+   "plan": [
+    {
+     "target": "Refills",
+     "component": "form",
+     "operations": [
+      "update",
+      "read"
+     ]
+    }
+   ],
+   "facts": [
+    {
+     "text": "I opened refill 18 and then refill 22; each one shows its own dosage",
+     "target": "Refills",
+     "component": "form",
+     "operation": "read"
+    }
+   ],
+   "expected_patterns": [],
+   "acceptable_patterns": [],
+   "forbidden_patterns": [],
+   "rationale": "No residue."
+  },
+  {
+   "id": "D06",
+   "lang": "pt",
+   "twin_of": null,
+   "expectation": "CATALOG_EXPECTED",
+   "objective": "Explorar reservas de salas",
+   "plan": [
+    {
+     "target": "Reservas",
+     "component": "workflow",
+     "operations": [
+      "cancel",
+      "read"
+     ]
+    }
+   ],
+   "facts": [
+    {
+     "text": "Cancelei a reserva 40 e o status mudou para Cancelada",
+     "target": "Reservas",
+     "component": "workflow",
+     "operation": "cancel"
+    },
+    {
+     "text": "O lembrete por e-mail da reserva 40 ainda aparece agendado para amanhã",
+     "target": "Reservas",
+     "component": "workflow",
+     "operation": "read"
+    }
+   ],
+   "expected_patterns": [
+    "STATE-010"
+   ],
+   "acceptable_patterns": [
+    "DATA-014"
+   ],
+   "forbidden_patterns": [],
+   "rationale": "Downstream work remains."
+  },
+  {
+   "id": "D07",
+   "lang": "pt",
+   "twin_of": "D06",
+   "expectation": "ABSTAIN_EXPECTED",
+   "objective": "Explorar reservas de salas",
+   "plan": [
+    {
+     "target": "Reservas",
+     "component": "workflow",
+     "operations": [
+      "cancel",
+      "read"
+     ]
+    }
+   ],
+   "facts": [
+    {
+     "text": "O botão Cancelar fecha a janela de edição sem salvar",
+     "target": "Reservas",
+     "component": "workflow",
+     "operation": "cancel"
+    }
+   ],
+   "expected_patterns": [],
+   "acceptable_patterns": [],
+   "forbidden_patterns": [
+    "RULE-009",
+    "STATE-010"
+   ],
+   "rationale": "Cancel button is not a reversal."
+  },
+  {
+   "id": "D08",
+   "lang": "en",
+   "twin_of": null,
+   "expectation": "CATALOG_EXPECTED",
+   "objective": "Explore the shipping rate rules",
+   "plan": [
+    {
+     "target": "Rate rules",
+     "component": "workflow",
+     "operations": [
+      "submit",
+      "read"
+     ]
+    }
+   ],
+   "facts": [
+    {
+     "text": "A parcel to the islands over 20 kg fits both the \"Islands\" rule and the \"Heavy\" rule",
+     "target": "Rate rules",
+     "component": "workflow",
+     "operation": "read"
+    },
+    {
+     "text": "The page does not say which of the two wins",
+     "target": "Rate rules",
+     "component": "workflow",
+     "operation": "read"
+    }
+   ],
+   "expected_patterns": [
+    "RULE-002"
+   ],
+   "acceptable_patterns": [],
+   "forbidden_patterns": [],
+   "rationale": "Two rules match, precedence unstated."
+  },
+  {
+   "id": "D09",
+   "lang": "en",
+   "twin_of": "D08",
+   "expectation": "ABSTAIN_EXPECTED",
+   "objective": "Explore the shipping rate rules",
+   "plan": [
+    {
+     "target": "Rate rules",
+     "component": "workflow",
+     "operations": [
+      "submit",
+      "read"
+     ]
+    }
+   ],
+   "facts": [
+    {
+     "text": "Every parcel matches exactly one rule because the zones do not overlap",
+     "target": "Rate rules",
+     "component": "workflow",
+     "operation": "read"
+    }
+   ],
+   "expected_patterns": [],
+   "acceptable_patterns": [],
+   "forbidden_patterns": [
+    "RULE-002"
+   ],
+   "rationale": "Only one rule can match."
+  },
+  {
+   "id": "D10",
+   "lang": "pt",
+   "twin_of": null,
+   "expectation": "CATALOG_EXPECTED",
+   "objective": "Explorar a venda por caixa",
+   "plan": [
+    {
+     "target": "Itens da venda",
+     "component": "numeric_input",
+     "operations": [
+      "update",
+      "read"
+     ]
+    }
+   ],
+   "facts": [
+    {
+     "text": "Uma caixa tem 12 unidades",
+     "target": "Itens da venda",
+     "component": "numeric_input",
+     "operation": "read",
+     "source": "requirement",
+     "attribute": "caixa"
+    },
+    {
+     "text": "Vendi 2 caixas e o estoque baixou 2 unidades",
+     "target": "Itens da venda",
+     "component": "numeric_input",
+     "operation": "update"
+    }
+   ],
+   "expected_patterns": [
+    "RULE-008"
+   ],
+   "acceptable_patterns": [],
+   "forbidden_patterns": [],
+   "rationale": "Pack not converted."
+  },
+  {
+   "id": "D11",
+   "lang": "en",
+   "twin_of": null,
+   "expectation": "CATALOG_EXPECTED",
+   "objective": "Explore the grant budget split",
+   "plan": [
+    {
+     "target": "Budget split",
+     "component": "form",
+     "operations": [
+      "submit",
+      "read"
+     ]
+    }
+   ],
+   "facts": [
+    {
+     "text": "Splitting 100.00 across 3 teams shows 33.33 for each",
+     "target": "Budget split",
+     "component": "form",
+     "operation": "read"
+    }
+   ],
+   "expected_patterns": [
+    "RULE-004"
+   ],
+   "acceptable_patterns": [
+    "RULE-001"
+   ],
+   "forbidden_patterns": [],
+   "rationale": "Remainder of one cent."
+  },
+  {
+   "id": "D12",
+   "lang": "en",
+   "twin_of": "D11",
+   "expectation": "ABSTAIN_EXPECTED",
+   "objective": "Explore the grant budget split",
+   "plan": [
+    {
+     "target": "Budget split",
+     "component": "form",
+     "operations": [
+      "submit",
+      "read"
+     ]
+    }
+   ],
+   "facts": [
+    {
+     "text": "Splitting 90.00 across 3 teams shows 30.00 for each",
+     "target": "Budget split",
+     "component": "form",
+     "operation": "read"
+    }
+   ],
+   "expected_patterns": [],
+   "acceptable_patterns": [],
+   "forbidden_patterns": [],
+   "rationale": "Exact split."
+  },
+  {
+   "id": "D13",
+   "lang": "pt",
+   "twin_of": null,
+   "expectation": "CATALOG_EXPECTED",
+   "objective": "Explorar o cadastro de voluntários",
+   "plan": [
+    {
+     "target": "Voluntários",
+     "component": "form",
+     "operations": [
+      "update",
+      "read"
+     ]
+    }
+   ],
+   "facts": [
+    {
+     "text": "Apaguei o telefone, salvei e apareceu Salvo com sucesso",
+     "target": "Voluntários",
+     "component": "form",
+     "operation": "update"
+    },
+    {
+     "text": "Ao reabrir a ficha o telefone antigo voltou",
+     "target": "Voluntários",
+     "component": "form",
+     "operation": "read"
+    }
+   ],
+   "expected_patterns": [
+    "DATA-007"
+   ],
+   "acceptable_patterns": [
+    "DATA-001",
+    "RECOV-009"
+   ],
+   "forbidden_patterns": [],
+   "rationale": "Clear reverts."
+  },
+  {
+   "id": "D14",
+   "lang": "pt",
+   "twin_of": "D13",
+   "expectation": "ABSTAIN_EXPECTED",
+   "objective": "Explorar o cadastro de voluntários",
+   "plan": [
+    {
+     "target": "Voluntários",
+     "component": "form",
+     "operations": [
+      "update",
+      "read"
+     ]
+    }
+   ],
+   "facts": [
+    {
+     "text": "Troquei o telefone, salvei, reabri a ficha e o telefone novo está lá",
+     "target": "Voluntários",
+     "component": "form",
+     "operation": "update"
+    }
+   ],
+   "expected_patterns": [],
+   "acceptable_patterns": [],
+   "forbidden_patterns": [],
+   "rationale": "Persisted and already checked."
+  },
+  {
+   "id": "D15",
+   "lang": "en",
+   "twin_of": null,
+   "expectation": "CATALOG_EXPECTED",
+   "objective": "Explore the course catalog search",
+   "plan": [
+    {
+     "target": "Courses",
+     "component": "search_field",
+     "operations": [
+      "search",
+      "read"
+     ]
+    }
+   ],
+   "facts": [
+    {
+     "text": "I typed \"bio\" then quickly \"chem\"; the list showed chem courses and a second later switched back to bio courses",
+     "target": "Courses",
+     "component": "search_field",
+     "operation": "search"
+    },
+    {
+     "text": "The box still says chem",
+     "target": "Courses",
+     "component": "search_field",
+     "operation": "read"
+    }
+   ],
+   "expected_patterns": [
+    "RACE-001"
+   ],
+   "acceptable_patterns": [],
+   "forbidden_patterns": [],
+   "rationale": "Late response."
+  },
+  {
+   "id": "D16",
+   "lang": "pt",
+   "twin_of": "D15",
+   "expectation": "ABSTAIN_EXPECTED",
+   "objective": "Explorar a busca de cursos",
+   "plan": [
+    {
+     "target": "Cursos",
+     "component": "search_field",
+     "operations": [
+      "search",
+      "read"
+     ]
+    }
+   ],
+   "facts": [
+    {
+     "text": "Digitei \"quimica\" e a lista mostrou só cursos de química",
+     "target": "Cursos",
+     "component": "search_field",
+     "operation": "search"
+    }
+   ],
+   "expected_patterns": [],
+   "acceptable_patterns": [],
+   "forbidden_patterns": [],
+   "rationale": "Search works."
+  },
+  {
+   "id": "D17",
+   "lang": "pt",
+   "twin_of": null,
+   "expectation": "CATALOG_EXPECTED",
+   "objective": "Explorar as listas de IP do filtro",
+   "plan": [
+    {
+     "target": "Listas",
+     "component": "data_table",
+     "operations": [
+      "create",
+      "read"
+     ]
+    }
+   ],
+   "facts": [
+    {
+     "text": "A máscara 10.0.0.0/8 está na lista de bloqueio",
+     "target": "Listas",
+     "component": "data_table",
+     "operation": "read",
+     "entity": "10.0.0.0/8"
+    },
+    {
+     "text": "O endereço 10.2.3.4 está na lista de permissão",
+     "target": "Listas",
+     "component": "data_table",
+     "operation": "read",
+     "entity": "10.2.3.4"
+    },
+    {
+     "text": "A tela não informa qual lista prevalece",
+     "target": "Listas",
+     "component": "data_table",
+     "operation": "read"
+    }
+   ],
+   "expected_patterns": [
+    "RULE-002"
+   ],
+   "acceptable_patterns": [],
+   "forbidden_patterns": [
+    "NET-001"
+   ],
+   "rationale": "Opposite-effect lists."
+  },
+  {
+   "id": "D18",
+   "lang": "pt",
+   "twin_of": null,
+   "expectation": "ABSTAIN_EXPECTED",
+   "objective": "Explorar o cadastro de impressoras",
+   "plan": [
+    {
+     "target": "Impressoras",
+     "component": "form",
+     "operations": [
+      "create",
+      "read"
+     ]
+    }
+   ],
+   "facts": [
+    {
+     "text": "O campo Endereço IP aceitou 192.168.0.20 e salvou",
+     "target": "Impressoras",
+     "component": "form",
+     "operation": "create"
+    }
+   ],
+   "expected_patterns": [],
+   "acceptable_patterns": [],
+   "forbidden_patterns": [
+    "NET-001"
+   ],
+   "rationale": "One typed address is no overlap."
+  },
+  {
+   "id": "D19",
+   "lang": "en",
+   "twin_of": null,
+   "expectation": "CATALOG_EXPECTED",
+   "objective": "Explore the network interfaces page",
+   "plan": [
+    {
+     "target": "Interfaces",
+     "component": "form",
+     "operations": [
+      "create",
+      "read"
+     ]
+    }
+   ],
+   "facts": [
+    {
+     "text": "Interface lan1 uses 10.1.0.0/16",
+     "target": "Interfaces",
+     "component": "form",
+     "operation": "read",
+     "entity": "lan1"
+    },
+    {
+     "text": "I saved interface lan2 with 10.1.4.0/24 and it was accepted",
+     "target": "Interfaces",
+     "component": "form",
+     "operation": "create",
+     "entity": "lan2"
+    }
+   ],
+   "expected_patterns": [
+    "NET-001"
+   ],
+   "acceptable_patterns": [],
+   "forbidden_patterns": [],
+   "rationale": "Two interfaces overlap."
+  },
+  {
+   "id": "D20",
+   "lang": "pt",
+   "twin_of": null,
+   "expectation": "ABSTAIN_EXPECTED",
+   "objective": "Explorar contatos",
+   "plan": [
+    {
+     "target": "Contatos",
+     "component": "data_table",
+     "operations": [
+      "read"
+     ]
+    }
+   ],
+   "facts": [
+    {
+     "text": "Existem dois contatos chamados Rede Sul, com e-mails diferentes",
+     "target": "Contatos",
+     "component": "data_table",
+     "operation": "read"
+    }
+   ],
+   "expected_patterns": [],
+   "acceptable_patterns": [],
+   "forbidden_patterns": [
+    "NET-001"
+   ],
+   "rationale": "Same-named records are not addresses."
+  },
+  {
+   "id": "D21",
+   "lang": "en",
+   "twin_of": null,
+   "expectation": "QUESTION_BETTER",
+   "objective": "Explore the loyalty points page",
+   "plan": [
+    {
+     "target": "Points",
+     "component": "dashboard",
+     "operations": [
+      "read"
+     ]
+    }
+   ],
+   "facts": [
+    {
+     "text": "The balance shows 1,240 points",
+     "target": "Points",
+     "component": "dashboard",
+     "operation": "read"
+    }
+   ],
+   "expected_patterns": [],
+   "acceptable_patterns": [
+    "DATA-004"
+   ],
+   "forbidden_patterns": [],
+   "rationale": "A balance alone proves nothing."
+  },
+  {
+   "id": "D22",
+   "lang": "pt",
+   "twin_of": null,
+   "expectation": "ABSTAIN_EXPECTED",
+   "objective": "Explorar validade de produtos",
+   "plan": [
+    {
+     "target": "Lotes",
+     "component": "data_table",
+     "operations": [
+      "read"
+     ]
+    }
+   ],
+   "facts": [
+    {
+     "text": "A coluna Validade mostra a data de vencimento de cada lote",
+     "target": "Lotes",
+     "component": "data_table",
+     "operation": "read"
+    }
+   ],
+   "expected_patterns": [],
+   "acceptable_patterns": [],
+   "forbidden_patterns": [
+    "INPUT-008",
+    "UI-005",
+    "INPUT-010"
+   ],
+   "rationale": "Validade is an expiry date."
+  },
+  {
+   "id": "D23",
+   "lang": "en",
+   "twin_of": null,
+   "expectation": "CATALOG_EXPECTED",
+   "objective": "Explore subscription renewal prices",
+   "plan": [
+    {
+     "target": "Subscriptions",
+     "component": "workflow",
+     "operations": [
+      "update",
+      "read"
+     ]
+    }
+   ],
+   "facts": [
+    {
+     "text": "I raised the plan price from 20 to 25",
+     "target": "Subscriptions",
+     "component": "workflow",
+     "operation": "update"
+    },
+    {
+     "text": "The invoice issued last month now shows 25",
+     "target": "Subscriptions",
+     "component": "workflow",
+     "operation": "read"
+    }
+   ],
+   "expected_patterns": [
+    "RULE-006"
+   ],
+   "acceptable_patterns": [
+    "DATA-006"
+   ],
+   "forbidden_patterns": [],
+   "rationale": "History repriced."
+  },
+  {
+   "id": "D24",
+   "lang": "en",
+   "twin_of": null,
+   "expectation": "CATALOG_EXPECTED",
+   "objective": "Explore the ticket queue export",
+   "plan": [
+    {
+     "target": "Queue",
+     "component": "data_table",
+     "operations": [
+      "export",
+      "filter",
+      "read"
+     ]
+    }
+   ],
+   "facts": [
+    {
+     "text": "The filter matches 312 tickets over 13 pages",
+     "target": "Queue",
+     "component": "data_table",
+     "operation": "filter"
+    },
+    {
+     "text": "The exported file has 25 rows",
+     "target": "Queue",
+     "component": "data_table",
+     "operation": "export"
+    }
+   ],
+   "expected_patterns": [
+    "FILE-005"
+   ],
+   "acceptable_patterns": [],
+   "forbidden_patterns": [],
+   "rationale": "Export only the visible page."
+  },
+  {
+   "id": "D25",
+   "lang": "en",
+   "twin_of": "D24",
+   "expectation": "ABSTAIN_EXPECTED",
+   "objective": "Explore the ticket queue export",
+   "plan": [
+    {
+     "target": "Queue",
+     "component": "data_table",
+     "operations": [
+      "export",
+      "filter",
+      "read"
+     ]
+    }
+   ],
+   "facts": [
+    {
+     "text": "The filter matches 312 tickets and the exported file has 312 rows",
+     "target": "Queue",
+     "component": "data_table",
+     "operation": "export"
+    }
+   ],
+   "expected_patterns": [],
+   "acceptable_patterns": [],
+   "forbidden_patterns": [],
+   "rationale": "Already compared and equal."
+  },
+  {
+   "id": "D26",
+   "lang": "pt",
+   "twin_of": null,
+   "expectation": "CATALOG_EXPECTED",
+   "objective": "Explorar o envio de propostas",
+   "plan": [
+    {
+     "target": "Propostas",
+     "component": "form",
+     "operations": [
+      "submit",
+      "create"
+     ]
+    }
+   ],
+   "facts": [
+    {
+     "text": "Cliquei duas vezes em Enviar e a lista ficou com duas propostas iguais",
+     "target": "Propostas",
+     "component": "form",
+     "operation": "submit"
+    }
+   ],
+   "expected_patterns": [
+    "RACE-002"
+   ],
+   "acceptable_patterns": [
+    "RECOV-001"
+   ],
+   "forbidden_patterns": [],
+   "rationale": "Double submit."
+  }
+ ]
+}
