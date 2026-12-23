@@ -422,6 +422,10 @@ Fixtures and flows: `evaluation/phase-contribution/` (synthetic; not evidence of
 - `invalid_discovery_evidence` names what differs between citation 0 and the result
   (operation, target, entity or **condition**, e.g. `condition differs (citation boundary,
   result none)`), keeps the legacy wording, and is `retryable: true` (nothing was saved).
+- Missing or conflicting fields refuse the batch as `incomplete_outcomes`: `missing` and `conflicts` map item
+  indexes (`"0,2"`) to fields, all at once, and `pending` has one bare `PND-<12 hex>` per result, up to 1,800 B.
+  A corrected resend with the same title and surface clears it even without `corrects`. Wrong types and unknown
+  fields stay `invalid_arguments` and leave nothing pending.
 - A refused `record_outcomes` returns `pending`: one line per item, `PND-<12 hex> #i invalid`
   for the item at fault, `#i valid, not saved` for earlier items of the atomic batch and
   `#i not checked` for later ones (`not saved` when the error names no item). `outcomes[i].corrects: "PND-…"` ties a corrected resend to that rejection: it must

@@ -38,7 +38,7 @@ def test_historical_invalid_inputs_stay_refused(tmp_path):
     # a citation on another condition, an unlinked citation, an invalid outcome.
     assert refused == {"5", "7", "8", "10", "15"}
     assert log["5"]["error"] == "invalid_arguments"
-    assert log["7"]["error"] == "invalid_arguments"
+    assert log["7"]["error"] == "incomplete_outcomes"
     assert log["15"]["error"] == "invalid_arguments"
     assert log["8"]["error"] == log["10"]["error"] == "invalid_discovery_evidence"
     finish = log["19"]["body"]
@@ -96,7 +96,7 @@ def test_corrected_resends_keep_evidence_and_leave_no_false_pending(tmp_path):
         "inconclusive": 1,
     }
     # Invalid attempts stay counted as history, apart from current pending work.
-    assert finish["explored"]["rejected_calls"] == 2
+    assert finish["explored"]["rejected_calls"] == 3
     assert finish["status"] == "completed_with_gaps"  # the real suspicion
 
 

@@ -984,13 +984,13 @@ def _json_bytes(value: object) -> int:
     return len(json.dumps(value, separators=(",", ":"), ensure_ascii=True).encode())
 
 
-def _fits_error(result: dict[str, Any], limit: int) -> bool:
+def _fits_error(result: dict[str, Any], limit: int, block_limit: int = 1200) -> bool:
     """Account for the second layer of escaping in the MCP content array."""
     text = tool_error_message(result)
     if len(text.encode()) > limit:
         return False
     block = TextContent(type="text", text=text)
-    return _json_bytes([block.model_dump(mode="json")]) <= 1200
+    return _json_bytes([block.model_dump(mode="json")]) <= block_limit
 
 
 def mechanical_diagnostic(
@@ -1266,6 +1266,14 @@ def rejection_class(code: str) -> str:
 
 
 ROUTINE_ERROR_BYTES = 950
+# A refused batch names the gaps of up to 10 items; no item may be dropped.
+RECORD_ERROR_BYTES = 1800
+RECORD_BLOCK_BYTES = 2600
+_RECORD_EXAMPLE: dict[str, Any] = {
+    "evidence": [{"ref": "shot1", "shows": "page 2 lists 74 rows"}],
+    "confidence": "high",
+    "variations": ["page 2, filter Overdue"],
+}
 _SES = "SES-" + "0" * 32
 # A short synthetic corrected request per tool. They hold no caller input and are
 # checked against the published input schemas by the test suite.
@@ -1341,24 +1349,27 @@ def fragment_example(
     return None
 
 
-def fit_error(result: dict[str, Any], limit: int) -> dict[str, Any]:
+def fit_error(
+    result: dict[str, Any], limit: int, block_limit: int = 1200
+) -> dict[str, Any]:
     """Shrink free text, then references, until the error fits ``limit`` bytes."""
     for key, cap in (("detail", 240), ("fix", 240), ("detail", 120), ("fix", 120)):
-        if _fits_error(result, limit):
+        if _fits_error(result, limit, block_limit):
             break
         value = result.get(key)
         if isinstance(value, str) and len(value) > cap:
             result[key] = value[: cap - 1] + "…"
     while (
-        not _fits_error(result, limit) and len(result.get("valid_references", ())) > 3
+        not _fits_error(result, limit, block_limit)
+        and len(result.get("valid_references", ())) > 3
     ):
         result["valid_references"] = result["valid_references"][:-1]
     for key in ("example", "valid_references", "detail", "field", "fix"):
-        if _fits_error(result, limit):
+        if _fits_error(result, limit, block_limit):
             return result
         result.pop(key, None)
         result["details_truncated"] = True
-    if not _fits_error(result, limit):
+    if not _fits_error(result, limit, block_limit):
         raise ValueError("Diagnostic limit smaller than mandatory envelope")
     return result
 
@@ -1416,6 +1427,22 @@ def routine_diagnostic(
         result["valid_references"] = list(error.valid_references)[:12]
     if getattr(error, "pending", ()):
         result["pending"] = list(error.pending)[:10]
+    if error.code == "incomplete_outcomes":
+        gaps: dict[str, Any] = {
+            "error": error.code,
+            "class": result["class"],
+            "tool": tool,
+            "missing": {items: list(fields) for items, fields in error.missing},
+            "conflicts": {items: list(fields) for items, fields in error.conflicts},
+            "pending": list(error.pending),
+            "fix": "Nothing was saved. Resend the whole batch with these fields.",
+            "state_changed": False,
+        }
+        named = {field for _, fields in error.missing for field in fields}
+        example = {k: v for k, v in _RECORD_EXAMPLE.items() if k in named}
+        if example:
+            gaps["example"] = example
+        return fit_error(gaps, RECORD_ERROR_BYTES, RECORD_BLOCK_BYTES)
     if operator or (
         result["class"] == "authorization" and error.code not in _DOMAIN_GUIDANCE
     ):
