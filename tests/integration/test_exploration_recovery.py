@@ -46,7 +46,7 @@ def test_all_catalog_relations_round_trip_including_old_offers():
             key = f"relation:{domain.id}:{link.pattern}:{link.a}:{link.b}"
             assert source.knowledge_ids == (key,)
             tested.add(key)
-    assert len(tested) == sum(len(d.relations) for d in DOMAINS) >= 68
+    assert len(tested) == sum(len(d.relations) for d in DOMAINS) >= 65
 
 
 def test_observed_link_supports_discovery_across_two_targets(tmp_path):

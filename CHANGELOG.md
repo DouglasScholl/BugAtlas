@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Evaluation kit (TASK-084, PC-08): `evaluation/task085` compares the product with no BugAtlas, a catalog notebook and a bare question, with an enforced cost ceiling, two blind judges and a decision rule fixed in advance. It has not been run.
 - Catalog (TASK-084, PC-07A): six entries retired after a second reading (`HEUR-021`, `HEUR-024`, `UNIV-021` and three domain relations), listed with reasons in `knowledge/README.md`. Retired heuristics stay readable by ID and leave search results. Wording corrected in `UNIV-009`, `ROLE-008`, `TIME-004`, `DATA-011` and `SEARCH-002`.
 - Setup diagnosis (TASK-084, PC-06B): `bugatlas doctor` reports a client whose server profile and Skills do not match, and says `package ok, client not configured` when nothing is set up; a call written for another profile's contract is answered with the name of both contracts; the MCP server reports the BugAtlas version instead of the SDK's. The default profile does not change.
 - Conditions per plan row (TASK-084, PC-01B): rows of one target may name different `conditions` and `discover_conditions`; each grant holds only for its own component. Plans accepted before keep the same authorization digest. A session with differing rows cannot be opened by earlier versions.

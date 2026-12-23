@@ -45,6 +45,10 @@ def own_terms(request):
             return ["data_table"]  # condition grants are listed by the scope page
     if request.get("exclude") == {"conditions": ["unknown"]}:
         return ["unknown"]
+    if len(plan) == 2 and plan[1]["target"] == plan[0]["target"]:
+        # TASK-084, BUG-084-008: rows of one target may differ in conditions.
+        if {"conditions", "discover_conditions", "discover_components"} & set(plan[1]):
+            return ["form"]  # conditions are listed by the scope page
     return []
 
 

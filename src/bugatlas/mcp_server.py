@@ -104,8 +104,8 @@ ROUTINE_TOOLS = (
 SURVEY_TOOLS = ("survey_areas",)
 PLANNING_INSTRUCTIONS = (
     "routine-3: interpret the operator's limits before planning. Each row lists one target, "
-    "component and exact operations. Use catalog keys. Conditions and discovery "
-    "flags (default off) hold for their own row. Exclusions are global. Narrow or clarify ambiguity. "
+    "component and exact operations. Use catalog keys. Conditions hold per "
+    "row; discovery is off by default. Exclusions are global. Narrow or clarify ambiguity. "
     "Only host and interaction tools permit execution. Ranks and offers are optional; "
     "own tests may lead (record as discovery). explore_next saves observations; limit 1 "
     "adds a suggestion you may lack; scope_offset pages partial scope. record_outcomes "

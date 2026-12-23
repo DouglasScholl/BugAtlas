@@ -1,12 +1,12 @@
 # Routine quick reference
 
-Use returned IDs in place of examples. Check the profile and contract before writes. Keep labels short; omit URLs, secrets, paths and control characters.
+Use returned IDs, not the examples. Check the profile and contract before writes. Keep labels short, without URLs, secrets, paths or control codes.
 
 ## Start on routine-3 only
 
-Use the example in [the adapter](../SKILL.md). Prefer catalog keys or aliases; other words are kept as exact grants or vetoes and listed in `notes` (a veto is never dropped; a grant matching a veto is `authorization_conflict`: remove the grant). Give each target one row per component with its exact operations; omit forbidden pairs. Keep global vetoes in `exclude.targets`, `exclude.operations` and `exclude.conditions`. Conditions and `discover_conditions` hold for their own row's component only; when rows differ, name the component with the condition. `discover_components` applies to the whole target. Discovery defaults off and adds no operations. A listed condition cannot enforce a prerequisite.
+Use the example in [the adapter](../SKILL.md). Prefer catalog keys or aliases; other words are kept as exact grants or vetoes and listed in `notes` (a veto is never dropped; a grant matching a veto is `authorization_conflict`: remove the grant). Give each target one row per component and its operations; omit forbidden pairs. Global vetoes go in `exclude.targets`, `exclude.operations` and `exclude.conditions`. `conditions` and `discover_conditions` hold for their own row only; if rows differ, observations name the component. Discovery defaults off, adds no operations. A listed condition cannot enforce a prerequisite.
 
-`also_targets` is optional (schema presence is only a capability check): omit it unless copying the one named target's **every** row to up to seven more targets; never send `[]`. If only a subset is safe, narrow and report gaps; if none is, clarify. Resume with `session_id` and `authorization_digest`. A custom operation (`apply_network`) neither grants nor vetoes `apply`; a textual condition does not prove isolation.
+`also_targets` is optional (its schema only shows capability): omit it unless copying the one named target's **every** row to up to seven more targets; never send `[]`. If only a subset is safe, narrow and report gaps; if none is, clarify. Resume with `session_id` and `authorization_digest`. A custom operation (`apply_network`) neither grants nor vetoes `apply`; a textual condition does not prove isolation.
 
 With `area_survey`, `survey_areas` ranks described areas (facts, `allowed`, vetoes, links, `focus`, `intent`) and grants nothing. Its `memory` key, also on `finish_exploration`, recalls or stores sanitized coverage.
 
