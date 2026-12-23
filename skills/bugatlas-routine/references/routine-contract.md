@@ -4,7 +4,7 @@ Use returned IDs, not the examples. Check the profile and contract before writes
 
 ## Start on routine-3 only
 
-Use the example in [the adapter](../SKILL.md). Prefer catalog keys or aliases; other words are kept as exact grants or vetoes and listed in `notes` (a veto is never dropped; a grant matching a veto is `authorization_conflict`: remove the grant). Give each target one row per component and its operations; omit forbidden pairs. Global vetoes go in `exclude.targets`, `exclude.operations` and `exclude.conditions`. `conditions` and `discover_conditions` hold for their own row only; if rows differ, observations name the component. Discovery defaults off, adds no operations. A listed condition cannot enforce a prerequisite.
+Use the example in [the adapter](../SKILL.md). Prefer catalog keys or aliases; other words are kept as exact grants or vetoes and listed in `notes` (a veto is never dropped; a grant matching a veto is `authorization_conflict`: remove the grant). Give each target one row per component with its exact operations; omit forbidden pairs. Global vetoes go in `exclude.targets`, `.operations` and `.conditions`. `conditions` and `discover_conditions` hold for their own row only; if rows differ, observations name the component. Discovery defaults off, adds no operations. A listed condition cannot enforce a prerequisite.
 
 `also_targets` is optional (its schema only shows capability): omit it unless copying the one named target's **every** row to up to seven more targets; never send `[]`. If only a subset is safe, narrow and report gaps; if none is, clarify. Resume with `session_id` and `authorization_digest`. A custom operation (`apply_network`) neither grants nor vetoes `apply`; a textual condition does not prove isolation.
 
