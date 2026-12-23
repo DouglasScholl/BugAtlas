@@ -77,3 +77,33 @@ def test_alias_veto_and_no_target_condition_union(taxonomy):
     ):
         with pytest.raises(SessionError):
             planning_scope("Lab", ROWS.validate_python(rows), deny, taxonomy)
+
+
+@pytest.mark.parametrize(
+    ("target", "operation", "veto", "allowed"),
+    [
+        # A shared preposition is not a shared subject.
+        ("Ordem de serviço", "editar ordem", "alterar a tabela de preços", True),
+        ("Status of order", "update order", "change the list of prices", True),
+        # Near misses that must stay refused.
+        ("Tabela de preços", "editar preço", "alterar a tabela de preços", False),
+        ("Order status", "update order", "change the order status", False),
+        ("Ordem de serviço", "excluir ordem", "delete", False),
+        # Only a verb and a connective: a veto on the whole family.
+        ("Ordem de serviço", "editar ordem", "editar para", False),
+    ],
+)
+def test_a_veto_blocks_what_it_names_not_a_shared_preposition(
+    taxonomy, target, operation, veto, allowed
+):
+    rows = ROWS.validate_python(
+        [{"target": target, "component": "form", "operations": [operation]}]
+    )
+    deny = Exclusions(operations=(veto,))
+    if allowed:
+        scope = planning_scope("Lab", rows, deny, taxonomy)
+        assert scope.excluded_operations
+        return
+    with pytest.raises(SessionError) as refused:
+        planning_scope("Lab", rows, deny, taxonomy)
+    assert refused.value.code == "authorization_conflict"

@@ -91,6 +91,55 @@ def suggestions(raw: str, dimension: str, vocabulary: dict[str, str]) -> list[st
     ][:3]
 
 
+CONNECTIVES = frozenset(
+    {
+        "a",
+        "ao",
+        "aos",
+        "as",
+        "com",
+        "da",
+        "das",
+        "de",
+        "do",
+        "dos",
+        "e",
+        "em",
+        "entre",
+        "na",
+        "nas",
+        "no",
+        "nos",
+        "o",
+        "os",
+        "ou",
+        "para",
+        "pela",
+        "pelas",
+        "pelo",
+        "pelos",
+        "por",
+        "sobre",
+        "um",
+        "uma",
+        "an",
+        "and",
+        "at",
+        "by",
+        "for",
+        "from",
+        "in",
+        "into",
+        "of",
+        "on",
+        "or",
+        "the",
+        "to",
+        "with",
+    }
+)
+
+
 def words(key: str) -> frozenset[str]:
     return frozenset(part for part in key.split("_") if part)
 

@@ -864,7 +864,11 @@ def planning_scope(
                 if item.custom or operation not in taxonomy.operations
                 else frozenset()
             )
-            rest = vocabulary.words(item.key) - vocabulary.verbs(item.key)
+            rest = (
+                vocabulary.words(item.key)
+                - vocabulary.verbs(item.key)
+                - vocabulary.CONNECTIVES
+            )
             context = vocabulary.words(normalized_reference(label)) | vocabulary.words(
                 component
             )
