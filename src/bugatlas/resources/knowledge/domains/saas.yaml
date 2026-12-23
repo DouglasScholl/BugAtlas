@@ -1,7 +1,7 @@
 id: saas
 label: Multi-tenant software as a service
 schema_version: "1.0"
-knowledge_version: 1.0.0
+knowledge_version: 1.1.0
 status: active
 review_status: needs_human_review
 purpose: Serve many customer accounts (tenants) from one product, keeping their data apart and their plans, quotas and seats consistent.
@@ -72,5 +72,4 @@ entities:
   - {id: api_key, label: API key, aliases: [token, chave de api, credential]}
 relations:
   - {pattern: consumption_vs_links, a: plan, b: seat, via: [seats, assentos, used, usados]}
-  - {pattern: dangling_reference, a: seat, b: tenant, via: [tenant, inquilino, workspace]}
   - {pattern: cascade_on_change, a: plan, b: usage_record, via: [downgrade, upgrade, changed]}

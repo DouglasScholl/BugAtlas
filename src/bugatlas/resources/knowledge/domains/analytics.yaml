@@ -1,7 +1,7 @@
 id: analytics
 label: Analytics and reporting
 schema_version: "1.0"
-knowledge_version: 1.0.0
+knowledge_version: 1.1.0
 status: active
 review_status: needs_human_review
 purpose: Turn data sources into metrics, dashboards and scheduled reports whose figures can be traced to their definition and freshness.
@@ -69,6 +69,5 @@ entities:
   - {id: export_file, label: Export, aliases: [exportacao, download, csv, xlsx, pdf]}
 relations:
   - {pattern: dangling_reference, a: widget, b: data_source, via: [source, fonte, dataset]}
-  - {pattern: state_across_views, a: metric, b: metric, via: [dashboard, report, relatorio, total]}
   - {pattern: cascade_on_change, a: data_source, b: widget, via: [changed, alterada, removed, removida]}
   - {pattern: quantity_reconciliation, a: widget, b: export_file, via: [total, count, contagem, rows]}

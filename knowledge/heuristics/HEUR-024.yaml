@@ -1,8 +1,8 @@
 id: HEUR-024
 name: Time-box an investigation
 schema_version: '1.0'
-knowledge_version: 1.0.0
-status: active
+knowledge_version: 1.0.1
+status: deprecated
 review_status: needs_human_review
 description: State a mission, evidence goal and stop condition before an exploratory session.
 reasoning_principle: A charter keeps an adaptive investigation tied to scope and produces a debrief record.

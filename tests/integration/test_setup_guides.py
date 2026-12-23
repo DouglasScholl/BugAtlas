@@ -111,7 +111,7 @@ def test_readme_counts_match_the_catalog():
     counts = [
         len(catalog.patterns),
         len({pattern.category for pattern in catalog.patterns}),
-        len(catalog.heuristics),
+        sum(item.status == "active" for item in catalog.heuristics),
         len(list((ROOT / "knowledge/rules").glob("*.yaml"))),
         sum(
             len(capability.rules)

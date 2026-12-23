@@ -1,7 +1,7 @@
 id: SEARCH-002
 name: Page Cursor Survives Result Set Change
 schema_version: '1.0'
-knowledge_version: 1.0.0
+knowledge_version: 1.1.0
 status: active
 review_status: needs_human_review
 category: search_filtering
@@ -22,6 +22,7 @@ applicability:
   - pagination
   - search_field
   operations:
+  - navigate
   - filter
   - search
   conditions:

@@ -1,7 +1,7 @@
 id: universal
 label: Universal application behavior
 schema_version: "1.0"
-knowledge_version: 1.1.0
+knowledge_version: 1.2.0
 status: active
 review_status: needs_human_review
 purpose: Behaviors most record-keeping applications promise, whatever their business.
@@ -195,7 +195,7 @@ capabilities:
     rules:
       - id: UNIV-009
         kind: state
-        title: A transitional state (pending, processing, maintenance) may outlast the work that caused it, or be a defect only because the delay has not ended.
+        title: A transitional state (pending, processing, maintenance) may still show after the work that caused it has finished.
         mechanism: The result is written by a worker or a later refresh, so one view shows the final state while another still shows the transitional one.
         procedure:
           - Record the state of this item and of the job, update or run that acts on it, each in its own view, with the time of each reading.
@@ -471,24 +471,6 @@ capabilities:
         affinity: any
         variations: [fresh draft versus switched mode, return to initial mode]
         refs: [INPUT-002, STATE-003]
-      - id: UNIV-021
-        kind: invariant
-        short: Explanation attribution
-        fact: explanation_attribution
-        title: Identical explanations may hide which input triggered each part of a derived assessment.
-        mechanism: Reasons are keyed by message text instead of the input and condition that produced them.
-        signal_groups:
-          - [risk, score, assessment, risco, pontuacao]
-          - [message, reason, explanation, mensagem, motivo, explicacao]
-          - [repeated, duplicate, identical, repetida, duplicada, igual, mesma]
-        procedure:
-          - Identify the inputs present in each cited reading and which reason belongs to which field.
-          - Compare explanations for single-field and combined cases if separately available. Check field labels before concluding a reason is duplicated.
-        oracle: Each reason must be attributable under the documented explanation policy. Two inputs can legitimately have the same reason.
-        unknown: Are reasons per field or aggregated for the whole record?
-        risk: medium
-        affinity: read
-        variations: [one matching input, two independent matching inputs]
       - id: UNIV-022
         kind: business_rule
         short: Explicit value versus suggested default
