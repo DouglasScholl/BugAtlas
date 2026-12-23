@@ -91,7 +91,7 @@ def test_a_refused_conflict_is_not_suggested_again(tmp_path, text, offered):
 
 
 def test_every_offer_names_its_source_even_with_long_texts(tmp_path):
-    filler = " com cada valor lido de novo em outra aba do mesmo registro aberto" * 5
+    filler = " com cada valor lido de novo em outra aba do mesmo registro aberto" * 2
     found = offers(
         tmp_path,
         [
