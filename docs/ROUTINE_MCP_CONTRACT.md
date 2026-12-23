@@ -400,7 +400,8 @@ the saved plan, exclusions and vetoes bind every outcome, suggested or not.
   under its position in the batch (`"0"`, `"1"`, …), after the keys. Plain notes stay unlisted.
   A replay returns the same IDs.
 - An own test is recorded as a `discovery` citing saved observed IDs (no candidate ID). It
-  needs `variations` and an evidence label (on the outcome or on the cited steps) and cannot be
+  needs an evidence label (on the outcome or on the cited steps), should list `variations`
+  (without them it is saved as `Variations not reported`, with a note) and cannot be
   `blocked`; supporting steps on another surface need the same `entity` or an observed
   relation. A skipped offer is never recorded.
 - `finish_exploration` keeps `gaps.offered_not_executed` and `explored.offered` /

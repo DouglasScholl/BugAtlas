@@ -34,13 +34,13 @@ def by_step(log: list[dict[str, Any]]) -> dict[str, dict[str, Any]]:
 def test_historical_invalid_inputs_stay_refused(tmp_path):
     log = by_step(play(tmp_path, "historical"))
     refused = {n for n, row in log.items() if not row["ok"]}
-    # The pilot's five refusals: missing relation confidence, missing variations,
-    # a citation on another condition, an unlinked citation, an invalid outcome.
+    # The pilot's five refusals: missing relation confidence, a citation on another
+    # condition (7 also lacked variations, which alone no longer refuses), the same
+    # citation again, an unlinked citation, an invalid outcome.
     assert refused == {"5", "7", "8", "10", "15"}
     assert log["5"]["error"] == "invalid_arguments"
-    assert log["7"]["error"] == "incomplete_outcomes"
     assert log["15"]["error"] == "invalid_arguments"
-    assert log["8"]["error"] == log["10"]["error"] == "invalid_discovery_evidence"
+    assert {log[n]["error"] for n in ("7", "8", "10")} == {"invalid_discovery_evidence"}
     finish = log["19"]["body"]
     # The real suspicion stays open: no green closing is bought by hiding it.
     assert finish["status"] == "completed_with_gaps"

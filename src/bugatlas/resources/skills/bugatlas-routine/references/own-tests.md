@@ -38,7 +38,7 @@ Save the executed steps without asking for offers. Give each step the same `enti
 {"session_id":"SES-00000000000000000000000000000000","limit":0,"observations":[{"text":"Renamed tag Alpha to Beta and saved","target":"Projects","component":"form","operation":"update","entity":"tag-1","evidence":["tag-edit.png"],"key":"rename"},{"text":"List reloaded still shows Alpha","target":"Projects","component":"data_table","operation":"read","entity":"tag-1","evidence":["tag-list.png"],"key":"list"}]}
 ```
 
-Record the result as a `discovery`: cite the primary executed step first, give the variations you ran and an evidence label. No candidate ID is needed or allowed; `target` may be omitted when the first citation names it.
+Record the result as a `discovery`: cite the primary executed step first, give the variations you ran (without them it is saved as not reported) and an evidence label. No candidate ID is needed or allowed; `target` may be omitted when the first citation names it.
 
 ```json record_outcomes
 {"session_id":"SES-00000000000000000000000000000000","outcomes":[{"discovery":{"component":"form","operation":"update","title":"Renamed tag keeps old name in list","expected":"The list shows the saved name","expected_source":"Same record in editor and list","observation_ids":["OBS-000000000000000000000000","OBS-000000000000000000000001"]},"outcome":"suspected_defect","summary":"Editor shows Beta; list shows Alpha after reload","variations":["rename then reload list"],"confidence":"medium","evidence":[{"ref":"tag-list.png","shows":"Old name after reload"}]}]}
@@ -50,7 +50,7 @@ A saved suspicion is settled by a later result that names it: run the check agai
 
 A passing own test uses the same shape with `"outcome":"passed"`. A discovery cannot be `blocked`: if your own attempt was prevented, save that as an observation and name it in the closing summary. Never record an idea you did not run.
 
-One missing field refuses the whole batch and saves nothing: a `discovery` needs `variations`; a `finding` needs `confidence` beside it; a `severity` needs `severity_rationale`; a `confirmed_defect` needs `evidence`, `finding` and `finding.reproducibility`. `incomplete_outcomes` lists every `missing` field with the indexes of the items that lack it, and one `PND-…` per result: resend the whole batch once with those fields. Record as you go and keep one call to fix a refusal, not only the last one of the budget.
+One missing field refuses the whole batch and saves nothing: a `finding` needs `confidence` beside it; a `severity` needs `severity_rationale`; a `confirmed_defect` needs `evidence`, `finding` and `finding.reproducibility`. `incomplete_outcomes` lists every `missing` field with the indexes of the items that lack it, and one `PND-…` per result: resend the whole batch once with those fields. Record as you go and keep one call to fix a refusal, not only the last one of the budget.
 
 ## Closing
 

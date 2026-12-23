@@ -69,6 +69,7 @@ from .restrictions import (
     operation_terms,
 )
 from .routine_contract import (
+    NOT_REPORTED,
     Allow,
     Authorization,
     Brief,
@@ -2974,13 +2975,16 @@ def register_routine_tools(
                             confidence_rationale=item.finding.confidence_rationale
                             or "",
                         )
+                    variations = item.variations or (
+                        (NOT_REPORTED,) if item.discovery else ()
+                    )
                     common: dict[str, Any] = {
                         "outcome": item.outcome,
                         "observations": (item.summary,),
                         "evidence": notes,
                         "confidence": item.confidence,
                         "executed_variations": executed_cases(
-                            item.variations,
+                            variations,
                             InvestigationCandidate.model_validate(
                                 offers[index]["candidate"]
                             ).variations.cases
@@ -3012,7 +3016,7 @@ def register_routine_tools(
                                     # Conservative default, reported back.
                                     confidence=item.confidence or "low",
                                     uncertainty="Agent-reported discovery; see summary.",
-                                    reproduction="; ".join(item.variations)[:500],
+                                    reproduction="; ".join(variations)[:500],
                                 ),
                                 **common,
                             )
@@ -3078,6 +3082,14 @@ def register_routine_tools(
                             incomplete[index],
                         )
                         for index, item in enumerate(outcomes)
+                    )
+                    # Without variations the content keys change once the agent adds
+                    # them, so the title and surface name the pending result.
+                    keys = tuple(
+                        (found[-1], *found[:-1])
+                        if item.discovery and not item.variations
+                        else found
+                        for found, item in zip(keys, outcomes, strict=True)
                     )
                     code = getattr(failure, "code", "invalid_value")
                     offer_store().reconcile(
@@ -3219,7 +3231,12 @@ def register_routine_tools(
                     over_budget=bool(
                         declared and budget.investigations.used > declared
                     ),
-                    note=EVIDENCE_NOTE,
+                    note=EVIDENCE_NOTE
+                    + (
+                        " Saved without variations: say what varied next time."
+                        if any(o.discovery and not o.variations for o in outcomes)
+                        else ""
+                    ),
                 )
 
     def finish_exploration(

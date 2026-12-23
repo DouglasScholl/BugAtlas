@@ -271,6 +271,11 @@ class Outcome(Contract):
     follows: InvestigationRef | None = None
 
 
+# Stored when an own test does not say what varied: it was run, so it is saved, and the
+# gap stays visible instead of costing the whole batch (TASK-085 triage).
+NOT_REPORTED = "Variations not reported"
+
+
 def outcome_problems(item: Outcome) -> tuple[list[str], list[str]]:
     """Every cross-field gap of one result, never only the first."""
     missing: list[str] = []
@@ -283,8 +288,6 @@ def outcome_problems(item: Outcome) -> tuple[list[str], list[str]]:
         conflicts.append("blocked_reason only with blocked")
     if item.discovery and item.outcome == "blocked":
         conflicts.append("an own test cannot be blocked; use inconclusive")
-    if item.discovery and not item.variations:
-        missing.append("variations")
     confirmed = item.outcome == "confirmed_defect"
     if confirmed and not item.evidence:
         missing.append("evidence")
