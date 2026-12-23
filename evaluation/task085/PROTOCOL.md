@@ -61,6 +61,21 @@ with `--suffix`.
 | K beats P, not X | Move the question into the Skill and freeze the catalog |
 | None passes, or no money to confirm | The product is record, memory and authorization |
 
+## Triage, frozen before the first scored run
+
+- Lab A: a fictional veterinary clinic, 12 planted defects and 6 controls, written by an isolated
+  agent that was told not to read this repository. Its check script passed. The person running the
+  comparison has not read the key.
+- SHA-256 of the lab: `d88d025aa43255aaef193f558b6a58e543dc46399ad715923cab7bdf060c2cfa`; key:
+  `fffe5be8cf625acfb1bfe7d41e05a2d7749dd027d170e97ce5682def36f49a65`; notebook text:
+  `c51e395aad87eb303f60842f5139b6626cb646ca2a15501353dc5129d886340e`.
+- BugAtlas `53e0081`. Agents: `claude-opus-5-6`. Judges: `claude-opus-5-6` and `claude-sonnet-5-6`.
+- Order: `schedule(4, 85)`, two runs at a time. 80 browser calls, at most US$ 3 per run.
+- Already charged: US$ 3.77 of rehearsal and US$ 5 for the lab author. The second is an estimate:
+  the session agent reports no cost.
+- Money: runs stop at US$ 38.20, which leaves room for the judges. Round 4 starts only if four more
+  runs at the average cost so far fit. Only complete rounds count for the decision.
+
 ## Commands
 
 ```bash
