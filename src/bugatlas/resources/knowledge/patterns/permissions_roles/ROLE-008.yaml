@@ -1,7 +1,7 @@
 id: ROLE-008
 name: Read View Includes Records Outside Authorized Scope
 schema_version: '1.0'
-knowledge_version: 1.1.0
+knowledge_version: 1.1.1
 status: active
 review_status: needs_human_review
 category: permissions_roles
@@ -23,7 +23,6 @@ applicability:
   does_not_apply_when:
   - The actor has a documented global or administrative view.
   - The records are explicitly shared or public to the actor.
-  - The actor has a documented global view or the records are public to that actor.
   components:
   - data_table
   - search_field

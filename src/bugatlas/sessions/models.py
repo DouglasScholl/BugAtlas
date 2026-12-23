@@ -248,6 +248,33 @@ class Target(Record):
     allowed_pairs: SkipJsonSchema[
         Annotated[tuple[tuple[Key, Key], ...], Field(max_length=256)]
     ] = ()
+    # Conditions that hold on some components only: exact component/condition
+    # pairs, and the components where new conditions may be observed. When either
+    # is present, ``conditions`` is their union for display and vetoes, and grants
+    # nothing by itself. Hidden and omitted when empty, like ``allowed_pairs``.
+    row_conditions: SkipJsonSchema[
+        Annotated[tuple[tuple[Key, Key], ...], Field(max_length=256)]
+    ] = ()
+    row_condition_discovery: SkipJsonSchema[Keys] = ()
+
+    @model_validator(mode="after")
+    def rows_within_lists(self) -> Self:
+        if not (self.row_conditions or self.row_condition_discovery):
+            return self
+        if self.discover_conditions:
+            raise ValueError("Per-component conditions replace discover_conditions.")
+        if len(set(self.row_conditions)) != len(self.row_conditions) or len(
+            set(self.row_condition_discovery)
+        ) != len(self.row_condition_discovery):
+            raise ValueError("Per-component conditions must be distinct.")
+        if {condition for _, condition in self.row_conditions} != set(self.conditions):
+            raise ValueError("Conditions must be the union of the per-component ones.")
+        if not {
+            *(component for component, _ in self.row_conditions),
+            *self.row_condition_discovery,
+        } <= set(self.components):
+            raise ValueError("Per-component conditions must use listed components.")
+        return self
 
     @model_validator(mode="after")
     def pairs_within_lists(self) -> Self:
@@ -267,8 +294,9 @@ class Target(Record):
         self, handler: SerializerFunctionWrapHandler, info: SerializationInfo
     ) -> dict[str, object]:
         data: dict[str, object] = handler(self)
-        if not self.allowed_pairs:
-            data.pop("allowed_pairs", None)
+        for name in ("allowed_pairs", "row_conditions", "row_condition_discovery"):
+            if not getattr(self, name):
+                data.pop(name, None)
         return data
 
     def permits_operation(self, component: str | None, operation: str) -> bool:
@@ -284,6 +312,27 @@ class Target(Record):
         if component is None:
             return any(item == operation for _, item in self.allowed_pairs)
         return (component, operation) in self.allowed_pairs
+
+    @property
+    def conditions_by_component(self) -> bool:
+        return bool(self.row_conditions or self.row_condition_discovery)
+
+    @property
+    def discovers_conditions(self) -> bool:
+        """New conditions may be observed on at least one component."""
+        return self.discover_conditions or bool(self.row_condition_discovery)
+
+    def permits_condition(self, component: str | None, condition: str | None) -> bool:
+        """Check one condition; without a component it must hold on all of them."""
+        if condition is None:
+            return True
+        if not self.conditions_by_component:
+            return condition in self.conditions or self.discover_conditions
+        return all(
+            (item, condition) in self.row_conditions
+            or item in self.row_condition_discovery
+            for item in (self.components if component is None else (component,))
+        )
 
     def permits_component(self, component: str) -> bool:
         return component in self.components or self.discover_components
@@ -365,11 +414,7 @@ class SessionScope(Record):
         return any(
             target.id == surface.target
             and target.permits_operation(surface.component, surface.operation)
-            and (
-                surface.condition is None
-                or surface.condition in target.conditions
-                or target.discover_conditions
-            )
+            and target.permits_condition(surface.component, surface.condition)
             for target in self.targets
         )
 
@@ -1138,11 +1183,11 @@ def authorization_diagnostic(
         return "component_not_authorized"
     if not target.permits_operation(surface.component, surface.operation):
         return "operation_not_authorized"
-    if surface.condition is not None and surface.condition not in target.conditions:
+    if not target.permits_condition(surface.component, surface.condition):
         return (
-            "discovery_policy_disabled"
-            if not target.discover_conditions
-            else "condition_not_authorized"
+            "condition_not_authorized"
+            if target.conditions_by_component
+            else "discovery_policy_disabled"
         )
     return None
 

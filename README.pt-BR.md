@@ -12,7 +12,7 @@ Agentes que automatizam navegadores podem seguir o caminho feliz e deixar passar
 
 ## Recursos
 
-- 130 padrões de defeitos em 12 categorias, 26 heurísticas de teste reutilizáveis, 32 regras de combinação e 93 regras de domínio.
+- 130 padrões de defeitos em 12 categorias, 24 heurísticas de teste reutilizáveis, 32 regras de combinação e 92 regras de domínio.
 - Busca contextual explicável e geração de hipóteses delimitadas.
 - Seis Agent Skills para exploração, análise de contexto, descoberta, investigação e relatórios.
 - Servidor MCP local para conhecimento, hipóteses e sessões persistentes.

@@ -413,3 +413,71 @@ def test_results_without_follows_are_stored_as_before(tmp_path):
     with sqlite3.connect(tmp_path / "s.db") as db:
         (document,) = db.execute("SELECT document FROM investigations").fetchone()
     assert "follows" not in json.loads(document)
+
+
+def test_row_conditions_hold_after_a_restart(tmp_path):
+    plan = [
+        {
+            "target": "Pedido",
+            "component": "form",
+            "operations": ["create"],
+            "conditions": ["empty_data"],
+            "discover_conditions": True,
+        },
+        {"target": "Pedido", "component": "data_table", "operations": ["create"]},
+    ]
+
+    def seen(component: str | None, condition: str) -> dict[str, Any]:
+        item = {**fact("Order saved", "Pedido", "create"), "condition": condition}
+        item.pop("component")
+        return item | ({"component": component} if component else {})
+
+    async def start(call):
+        started = await call(
+            "start_exploration", objective="Orders", environment="Lab", plan=plan
+        )
+        assert any(
+            "conditions on form" in line
+            for line in started["authorization"]["discovery"]
+        )
+        return started["session_id"]
+
+    sid = run(tmp_path, start)
+
+    async def later(call):
+        await call("start_exploration", session_id=sid)
+        for component in ("data_table", None):
+            refused = await call(
+                "explore_next",
+                error=True,
+                session_id=sid,
+                observations=[seen(component, "empty_data")],
+            )
+            assert refused["error"].startswith("authorization_"), refused
+            assert any("conditions: none" in r for r in refused["valid_references"])
+        assert "name it" in refused["detail"]
+        ids = {}
+        for condition in ("empty_data", "offline"):
+            done = await call(
+                "explore_next",
+                session_id=sid,
+                limit=5,
+                observations=[seen("form", condition)],
+            )
+            ids[condition] = done["saved"]["ids"]["k"]
+            assert "data_table" not in json.dumps(done.get("candidates", []))
+        item = own(ids["offline"], "passed", operation="create")
+        item["discovery"]["condition"] = "offline"
+        wrong = json.loads(json.dumps(item))
+        wrong["discovery"]["component"] = "data_table"
+        refused = await record(call, sid, wrong, error=True)
+        assert refused["error"] == "out_of_scope"
+        await one(call, sid, item)
+        pages, offset = "", 0
+        while offset is not None:
+            page = await call("explore_next", session_id=sid, scope_offset=offset)
+            pages += json.dumps(page)
+            offset = page["scope_view"].get("next")
+        assert "row_conditions" in pages and "row_condition_discovery" in pages
+
+    run(tmp_path, later)

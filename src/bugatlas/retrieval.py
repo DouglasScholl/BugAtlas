@@ -196,7 +196,7 @@ class Retrieval:
                 target,
             )
             for target, entry in self.entries.items()
-            if target not in seen
+            if target not in seen and entry.status == "active"
             for dimensions in (facets(entry),)
         )
         for overlap, target in similar:
@@ -302,6 +302,11 @@ class Retrieval:
         skipped: list[str] = []
         for key in sorted(relevant | lexical.keys()):
             entry = self.entries[key]
+            if entry.status == "deprecated":
+                # Still readable by ID, for reports and links written earlier.
+                if len(skipped) < 10:
+                    skipped.append(f"{key}: retired")
+                continue
             available = facets(entry)
             conflicts = [
                 f"{dimension}={value}"

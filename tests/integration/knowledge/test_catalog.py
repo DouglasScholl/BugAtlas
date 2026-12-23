@@ -1,5 +1,6 @@
 """Exercise the catalog with disposable, independently editable fixtures."""
 
+import re
 from collections import Counter
 from collections.abc import Callable
 from pathlib import Path
@@ -8,7 +9,9 @@ from shutil import copyfile
 import pytest
 import yaml
 
+from bugatlas.context import Query
 from bugatlas.knowledge import CatalogValidationError, load_catalog
+from bugatlas.retrieval import Retrieval
 
 SOURCE = Path(__file__).resolve().parents[3] / "knowledge"
 PATTERN = Path("patterns/data_integrity/DATA-001.yaml")
@@ -302,3 +305,25 @@ def test_repository_catalog_is_complete_and_deterministic() -> None:
     }
     actual = Counter(pattern.category for pattern in catalog.patterns)
     assert all(actual[category] >= count for category, count in minimums.items())
+
+
+def test_retired_ids_are_recorded_readable_and_never_offered(tmp_path):
+    root = Path(__file__).resolve().parents[3] / "knowledge"
+    lifecycle = (root / "README.md").read_text(encoding="utf-8").split("### Retired")[1]
+    recorded = set(re.findall(r"^\| `([A-Z]+-\d+)` \|", lifecycle, re.MULTILINE))
+    assert recorded == {"HEUR-021", "HEUR-024", "UNIV-021"}
+    engine = Retrieval(root, tmp_path / "k.db")
+    engine.build_index()
+    kept = {key for key, item in engine.entries.items() if item.status == "deprecated"}
+    in_use = {
+        key for key, item in engine.entries.items() if item.status == "active"
+    } | {
+        rule.id
+        for domain in engine.catalog.domains
+        for capability in domain.capabilities
+        for rule in capability.rules
+    }
+    assert kept <= recorded and not recorded & in_use
+    for key in kept:
+        found = engine.search_heuristics(Query(text=engine.entries[key].name, limit=50))
+        assert key not in {item.id for item in found.results}

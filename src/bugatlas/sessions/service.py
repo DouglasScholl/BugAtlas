@@ -69,6 +69,7 @@ from .models import (
     StatusChange,
     Surface,
     SurfaceScopeNote,
+    Target,
     TestResult,
     Write,
     authorization_diagnostic,
@@ -231,6 +232,15 @@ def _merge_evidence(
     return merged
 
 
+def _row_conditions(target: Target | None, component: str) -> str:
+    """What a refusal says about conditions that differ by component."""
+    assert target is not None
+    own = [item for owner, item in target.row_conditions if owner == component]
+    if component in target.row_condition_discovery:
+        own.append("any observed")
+    return f" (conditions: {', '.join(own[:8]) or 'none'})"
+
+
 def _observation_in_scope(scope: SessionScope, draft: ObservationDraft) -> bool:
     """Check supplied target, component, operation and condition against the charter."""
     targets = {target.id: target for target in scope.targets}
@@ -246,21 +256,13 @@ def _observation_in_scope(scope: SessionScope, draft: ObservationDraft) -> bool:
             target is not None
             and (component is None or target.permits_component(component))
             and (operation is None or target.permits_operation(component, operation))
-            and (
-                condition is None
-                or condition in target.conditions
-                or target.discover_conditions
-            )
+            and target.permits_condition(component, condition)
         )
         if draft.target
         else any(
             (component is None or candidate.permits_component(component))
             and (operation is None or candidate.permits_operation(component, operation))
-            and (
-                condition is None
-                or condition in candidate.conditions
-                or candidate.discover_conditions
-            )
+            and candidate.permits_condition(component, condition)
             for candidate in scope.targets
         )
     )
@@ -1219,13 +1221,21 @@ class SessionService:
                     for o in target.operations  # type: ignore[union-attr]
                 ):
                     grants.setdefault(component, []).append(operation)
+                by_row = target is not None and target.conditions_by_component
+                unnamed = by_row and draft.condition and not draft.component
                 raise SessionError(
                     code,
-                    f"Observation(s) {', '.join(map(str, outside[:12]))} of this batch are outside the "
+                    (
+                        "Conditions differ by component here: name it. "
+                        if unnamed
+                        else ""
+                    )
+                    + f"Observation(s) {', '.join(map(str, outside[:12]))} of this batch are outside the "
                     "recorded authorization; nothing was saved. Drop or correct them and resend the rest. "
                     "Exclusions prevail, and discovery cannot add targets or operations.",
                     valid_references=tuple(
                         f"{component}: {', '.join(operations)}"
+                        + (_row_conditions(target, component) if by_row else "")
                         for component, operations in list(grants.items())[:8]
                     ),
                     field=f"{prefix}."

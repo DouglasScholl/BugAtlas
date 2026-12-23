@@ -1,7 +1,7 @@
 id: TIME-004
 name: Weekly Recurrence Drifts After Offset Change
 schema_version: '1.0'
-knowledge_version: 1.1.0
+knowledge_version: 1.1.1
 status: active
 review_status: needs_human_review
 category: date_localization
@@ -17,7 +17,6 @@ risk:
 applicability:
   applies_when:
   - The schedule specifies the same local time in a zone with an offset transition.
-  - A monthly series can fall on a day that does not exist in every month.
   does_not_apply_when:
   - The repeat rule intentionally uses a fixed interval of elapsed time.
   components:
@@ -38,7 +37,7 @@ hypotheses:
 exploration:
 - Generate a small synthetic weekly series crossing a known offset transition.
 - Compare expected local times and corresponding offsets.
-- Create a monthly series on day 31 and list February and a 30-day month against the declared
+- If the product also has monthly series, create one on day 31 and list February and a 30-day month against the declared
   missing-day rule.
 oracles:
 - basis: independent_calculation

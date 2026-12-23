@@ -829,7 +829,10 @@ def evidence_status(
 
 
 def compile_targets(
-    rows: tuple[RoutineTarget, ...], *, field: str
+    rows: tuple[RoutineTarget, ...],
+    *,
+    field: str,
+    by_component: dict[str, dict[str, tuple[tuple[str, ...], bool]]] | None = None,
 ) -> tuple[tuple[Target, ...], tuple[Surface, ...]]:
     targets: list[Target] = []
     seeds: list[Surface] = []
@@ -847,6 +850,7 @@ def compile_targets(
         components = tuple(dict.fromkeys(pair[0] for pair in pairs))
         operations = tuple(dict.fromkeys(pair[1] for pair in pairs))
         cartesian = len(pairs) == len(components) * len(operations)
+        own = (by_component or {}).get(item.label, {})
         target = Target(
             id=canonical_target_id(item.label),
             label=item.label,
@@ -861,6 +865,14 @@ def compile_targets(
             discover_conditions=item.discover_conditions,
             # Discovered components gain no operation, so keep exact pairs.
             allowed_pairs=() if cartesian and not item.discover_components else pairs,
+            row_conditions=tuple(
+                (component, condition)
+                for component, (conditions, _) in own.items()
+                for condition in conditions
+            ),
+            row_condition_discovery=tuple(
+                component for component, (_, discovery) in own.items() if discovery
+            ),
         )
         targets.append(target)
         if len(pairs) == 1:
@@ -918,7 +930,9 @@ def planning_scope(
 
     check_label(environment, "environment")
     groups: dict[str, list[Allow]] = {}
-    options: dict[str, tuple[tuple[str, ...], bool, bool]] = {}
+    options: dict[str, dict[str, tuple[tuple[str, ...], bool]]] = {}
+    open_components: set[str] = set()
+    partly_open: list[str] = []
     for index, row in enumerate(plan):
         check_label(row.target, f"plan.{index}.target")
         component = term(row.component, taxonomy.components, "components")
@@ -932,7 +946,6 @@ def planning_scope(
                 term(c, taxonomy.conditions, "conditions") for c in row.conditions
             )
         )
-        current = (conditions, row.discover_components, row.discover_conditions)
         group = groups.setdefault(row.target, [])
         if len(groups) > 8 or len(group) >= 16:
             raise SessionError(
@@ -947,15 +960,20 @@ def planning_scope(
                 "merge its operations into one row.",
                 field=f"plan.{index}.component",
             )
-        previous = options.setdefault(row.target, current)
-        if set(previous[0]) != set(conditions) or previous[1:] != current[1:]:
-            raise SessionError(
-                "invalid_scope",
-                f"Rows of '{shorten(row.target, 40)}' differ in conditions or discovery "
-                "flags; repeat the same values on every row of a target.",
-                field=f"plan.{index}",
-            )
+        options.setdefault(row.target, {})[component] = (
+            conditions,
+            row.discover_conditions,
+        )
+        if group and row.discover_components != (row.target in open_components):
+            partly_open.append(row.target)
+        if row.discover_components:
+            open_components.add(row.target)
         group.append(Allow(component=component, operations=operations))
+    for label in dict.fromkeys(partly_open):
+        report.append(
+            f"discover_components applies to the whole target '{shorten(label, 40)}'; "
+            "it adds no operations."
+        )
 
     if also_targets:
         if len(groups) != 1:
@@ -976,19 +994,44 @@ def planning_scope(
                 )
             groups[label] = groups[original]
             options[label] = options[original]
+            if original in open_components:
+                open_components.add(label)
 
+    # Rows that agree keep the target-wide form, so their digests do not change.
+    differing = {
+        label: rows
+        for label, rows in options.items()
+        if len({(frozenset(terms), found) for terms, found in rows.values()}) > 1
+    }
+    unions: dict[str, tuple[str, ...]] = {}
+    for label, rows in options.items():
+        first = next(iter(rows.values()))[0]
+        unions[label] = (
+            tuple(dict.fromkeys(term for terms, _ in rows.values() for term in terms))
+            if label in differing
+            else first
+        )
+        if len(unions[label]) > 16:
+            raise SessionError(
+                "invalid_scope",
+                f"The rows of '{shorten(label, 40)}' name {len(unions[label])} different "
+                "conditions; the limit is 16 per target.",
+                field="plan",
+            )
     targets, seeds = compile_targets(
         tuple(
             RoutineTarget(
                 label=label,
                 allow=tuple(group),
-                conditions=options[label][0],
-                discover_components=options[label][1],
-                discover_conditions=options[label][2],
+                conditions=unions[label],
+                discover_components=label in open_components,
+                discover_conditions=label not in differing
+                and next(iter(options[label].values()))[1],
             )
             for label, group in groups.items()
         ),
         field="plan",
+        by_component=differing,
     )
     names = {normalized_reference(ref) for t in targets for ref in (t.label, t.id)}
     for label in exclude.targets:
@@ -1236,12 +1279,20 @@ def authorization_view(
                 name
                 for name, enabled in (
                     ("components", target.discover_components),
-                    ("conditions", target.discover_conditions),
+                    (
+                        "conditions"
+                        + (
+                            f" on {', '.join(target.row_condition_discovery)}"
+                            if target.row_condition_discovery
+                            else ""
+                        ),
+                        target.discovers_conditions,
+                    ),
                 )
                 if enabled
             )
             for target in scope.targets
-            if target.discover_components or target.discover_conditions
+            if target.discover_components or target.discovers_conditions
         ),
         restrictions=Restrictions(declared=declared, detected=detected)
         if declared is not None

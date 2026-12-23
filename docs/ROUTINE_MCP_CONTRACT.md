@@ -68,10 +68,12 @@ from the plan. Keep v2 where the original statement or lexical checks are requir
   a one-target create. This repeats **every** pair, condition and discovery
   flag on each named target. Global vetoes apply everywhere. Supply explicit
   rows instead when any limit differs. Never infer common grants.
-- Repeat the same optional `conditions`, `discover_components` and
-  `discover_conditions` for every row of a target. Discovery defaults off.
-  Newly observed components gain no operations. A condition veto still applies
-  during discovery. Operations and conditions each allow up to sixteen entries.
+- Optional `conditions` and `discover_conditions` hold for the component of their
+  own row and for no other. When a target's rows differ, an observation that names
+  a condition must also name its component. `discover_components` on any row applies
+  to the whole target (`notes` says so). Discovery defaults off. Newly observed components gain no operations. A condition veto still applies
+  during discovery. Operations and conditions each allow up to sixteen entries
+  per row, and a target up to sixteen different conditions.
 - Preserve global vetoes in `exclude`, for example
   `{"targets":["Archive"],"operations":["delete"],"conditions":["stale_state"]}`.
   Resolve conflicts by narrowing the plan. Never drop a veto to retry.

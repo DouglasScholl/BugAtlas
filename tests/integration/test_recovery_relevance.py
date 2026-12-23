@@ -238,7 +238,6 @@ def test_compound_signals_preserve_specific_mechanisms_and_reject_single_terms()
         ("UNIV-018", "Período tem três faixas", "Período cadastrado"),
         ("UNIV-019", "Risco no formulário vazio", "Risco médio"),
         ("UNIV-020", "Modo anterior mantém o campo", "Modo básico"),
-        ("UNIV-021", "Mesma mensagem para risco em dois campos", "Mensagens do painel"),
         ("UNIV-022", "Máscara sugerida ao sair", "Máscara mostrada"),
         ("UNIV-023", "Cadastro pelo seletor em modal", "Cadastro por nome"),
     ]

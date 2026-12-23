@@ -58,6 +58,107 @@ def installation_checks(record: Record) -> None:
         )
         _skills_check(record, Path(state["skills_dir"]), state.get("tool_profile"))
     _codex_check(record, state, root)
+    _client_checks(record, state)
+
+
+def _client_checks(record: Record, state: dict[str, object] | None) -> None:
+    """Does each configured client pair the server with Skills that speak its contract?"""
+    recorded = state or {}
+    here, home = Path.cwd(), Path.home()
+    clients = (
+        (
+            "codex",
+            Path(str(recorded.get("codex_config") or system.codex_config_path())),
+            Path(str(recorded.get("skills_dir") or system.default_skills_dir())),
+        ),
+        ("claude-code", here / ".mcp.json", here / ".claude" / "skills"),
+        ("cursor", here / ".cursor" / "mcp.json", here / ".cursor" / "skills"),
+        ("cursor-user", home / ".cursor" / "mcp.json", home / ".cursor" / "skills"),
+    )
+    found = False
+    seen: set[Path] = set()
+    for client, config, skills in clients:
+        if config in seen:
+            continue
+        seen.add(config)
+        name = f"client:{client}"
+        try:
+            server = _server_profile(config)
+        except (OSError, ValueError, codex_config.AmbiguousConfig):
+            # Codex problems are already explained by ``codex_config``.
+            if client != "codex":
+                record(name, "error", f"{config} could not be read as configuration")
+            found = True
+            continue
+        installed = {
+            skill
+            for members in PROFILES.values()
+            for skill in members
+            if (skills / skill / "SKILL.md").is_file()
+        }
+        if server is None and not installed:
+            continue
+        found = True
+        if server is None:
+            record(name, "optional", f"Skills in {skills}, but no server in {config}")
+        elif not installed:
+            record(
+                name,
+                "optional",
+                f"server runs {server}, but no BugAtlas Skills in {skills}",
+            )
+        elif server != "full" and server not in PROFILES:
+            record(name, "error", f"unknown --tool-profile {server!r} in {config}")
+        elif server != "full" and not installed.intersection(PROFILES[server]):
+            other = " or ".join(
+                sorted(
+                    key
+                    for key, members in PROFILES.items()
+                    if installed.intersection(members)
+                )
+            )
+            record(
+                name,
+                "error",
+                f"the server runs {server}, but the Skills in {skills} are for {other}; "
+                "calls will be refused. Install the Skills with `bugatlas skills install "
+                f"--profile {server}` or change --tool-profile in {config}",
+            )
+        else:
+            record(name, "ok", f"server runs {server} and its Skills are in {skills}")
+    if not found:
+        record(
+            "client_setup",
+            "optional",
+            "package ok, client not configured: no BugAtlas server entry or Skills for "
+            "Codex, or for Claude Code and Cursor in this directory; see docs/agents",
+        )
+
+
+def _server_profile(config: Path) -> str | None:
+    """The tool profile the client starts, or ``None`` without a BugAtlas entry."""
+    if not config.is_file():
+        return None
+    text = config.read_text(encoding="utf-8")
+    if config.suffix == ".toml":
+        servers = {codex_config.SERVER: codex_config.assess(text).entry}
+    else:
+        parsed = json.loads(text)
+        servers = parsed.get("mcpServers", {}) if isinstance(parsed, dict) else {}
+        if not isinstance(servers, dict):
+            raise ValueError("mcpServers is not an object")
+    for entry in servers.values():
+        launch = codex_config.recognize(entry)
+        if launch is None:
+            continue
+        env = entry.get("env") if isinstance(entry, dict) else None
+        inherited = env.get("BUGATLAS_TOOL_PROFILE") if isinstance(env, dict) else None
+        return (
+            codex_config.tool_profile_of(launch.server_args)
+            or (str(inherited) if inherited else None)
+            or DEFAULT_PROFILE
+        )
+    return None
 
 
 def _skills_check(record: Record, destination: Path, profile: object = None) -> None:

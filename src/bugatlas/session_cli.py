@@ -271,6 +271,14 @@ def markdown_report(report: SessionReport) -> str:
         )
         if target.conditions:
             lines.append(f"  Conditions {_markdown(', '.join(target.conditions))}.")
+        if target.conditions_by_component:
+            for component in target.components:
+                own = [c for owner, c in target.row_conditions if owner == component]
+                if component in target.row_condition_discovery:
+                    own.append("newly observed ones")
+                lines.append(
+                    f"  On {_markdown(component)} only {_markdown(', '.join(own) or 'none')}."
+                )
     for dimension, items in (
         ("targets", checkpoint.scope.excluded_targets),
         ("operations", checkpoint.scope.excluded_operations),

@@ -1,7 +1,7 @@
 id: cybersecurity
 label: Defensive security management
 schema_version: "1.0"
-knowledge_version: 1.1.0
+knowledge_version: 1.2.0
 status: active
 review_status: needs_human_review
 purpose: Define and enforce protective policies, record what happened and surface threats to defenders (firewall and policy managers, SIEM, vulnerability and alert consoles).
@@ -235,6 +235,5 @@ entities:
   - {id: finding, label: Finding, aliases: [vulnerability, vulnerabilidade, scan result]}
   - {id: asset, label: Monitored asset, aliases: [host, endpoint, device, dispositivo, ativo]}
 relations:
-  - {pattern: cascade_on_change, a: security_policy, b: audit_entry, via: [changed, alterado, audit, auditoria]}
   - {pattern: state_across_views, a: alert, b: alert, via: [status, severity, severidade]}
   - {pattern: dangling_reference, a: finding, b: asset, via: [asset, host, ativo]}

@@ -68,11 +68,11 @@ The Python package validates YAML and provides CLI, retrieval, hypothesis, and M
 The installers set up BugAtlas, its six Agent Skills and the Codex MCP entry; see the
 [installation guide](docs/INSTALLATION.md). No public package is published.
 
-The catalog has 130 defect patterns across 12 categories, 26 reusable testing heuristics, 32 combination rules and 93 domain rules. The catalog records applicability, expected behavior, observations, test oracles, uncertainty, evidence and false positives. Its versioned YAML is validated with Pydantic and checked for taxonomy and cross-reference consistency. Entries are marked for independent human QA review. [Catalog guide](knowledge/README.md)
+The catalog has 130 defect patterns across 12 categories, 24 reusable testing heuristics, 32 combination rules and 92 domain rules. The catalog records applicability, expected behavior, observations, test oracles, uncertainty, evidence and false positives. Its versioned YAML is validated with Pydantic and checked for taxonomy and cross-reference consistency. Entries are marked for independent human QA review. [Catalog guide](knowledge/README.md)
 
 ## Features
 
-- 130 defect patterns across 12 categories, 26 reusable testing heuristics, 32 combination rules and 93 domain rules.
+- 130 defect patterns across 12 categories, 24 reusable testing heuristics, 32 combination rules and 92 domain rules.
 - Contextual search over structured facets and free-text queries, with explainable results.
 - Bounded hypothesis generation from authored combinations and supplied application context.
 - Six portable Agent Skills for exploration, context analysis, discovery, edge cases, investigation, and reporting.
