@@ -108,16 +108,33 @@ cross-profile reuse. To roll back, stop the server and restore the previous
 profile, client and original paths. Keep v3 data for resumption under v3.
 There is no automatic conversion or retry against another profile.
 
-Use the matching CLI for detailed reports or export. Replace `V3_DB` with
-the v3 session database path and `SESSION_ID` with the returned ID. Use
-`--offset` to continue a paginated report. The explicit store selection
-enables these two readers only. Writes remain isolated. The full MCP profile
-cannot open a v3 store.
+Use the matching CLI to list, show, report, export or delete. `--tool-profile
+routine-3` selects the default v3 database; use `--store V3_DB` for another path.
+Replace `SESSION_ID` with the returned ID. Use `--offset` to continue a paginated
+report. Every other CLI action refuses a v3 store, and the full MCP profile cannot
+open one.
 
 ```bash
-bugatlas sessions --store V3_DB report SESSION_ID --detail detailed
+bugatlas sessions --tool-profile routine-3 list
+bugatlas sessions --tool-profile routine-3 report SESSION_ID --detail detailed
 bugatlas sessions --store V3_DB export SESSION_ID --file lab-export.json
 ```
+
+#### Deleting a session
+
+`show` gives the current revision. The ID is repeated to confirm.
+
+```bash
+bugatlas sessions --tool-profile routine-3 delete SESSION_ID --revision REVISION --confirm SESSION_ID
+```
+
+This removes the session and its rows in the suggestion cache, which keeps facts of
+the session, and rewrites both files so that no deleted text stays in them. If the
+cache is not beside the session database, nothing is deleted: name it with
+`--offer-store PATH` before `delete`, or add `--sessions-only` to leave it. Not
+removed: exports you made, telemetry rows (counts, sizes and the session ID, no text)
+and coverage memory saved on request (area labels and results, see
+`coverage_memory.py`). Backups and disk snapshots are outside BugAtlas.
 
 ### Start with routine-2 (routine and full)
 

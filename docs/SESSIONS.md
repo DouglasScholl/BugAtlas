@@ -288,8 +288,10 @@ use the import workflow above.
 
 Deletion requires an explicit local command with the exact session ID repeated and its
 current revision. For example, use `delete SESSION_ID --revision REVISION --confirm SESSION_ID`
-after selecting the store. SQLite removes linked rows and receipts. Backups and allocated
-filesystem remnants have separate retention rules.
+after selecting the store. SQLite removes linked rows and receipts, the
+suggestion cache beside the database loses the session's rows, and both files are rewritten.
+Backups and filesystem remnants have separate retention rules. See
+[deleting a routine-3 session](ROUTINE_MCP_CONTRACT.md#deleting-a-session).
 
 [Executed recovery demonstration and deterministic evaluation](../evaluation/sessions/README.md)
 
