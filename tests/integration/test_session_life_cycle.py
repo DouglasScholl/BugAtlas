@@ -221,8 +221,7 @@ def test_a_session_resumes_with_only_its_id(tmp_path):
         seen = await saved(call, sid, "Renamed tag Alpha to Beta")
         doubt = await one(call, sid, own(seen, "suspected_defect"))
         await one(call, sid, own(seen, "confirmed_defect", "Icon is lost"))
-        gap = own(seen, "passed", "Third check")
-        del gap["variations"]
+        gap = own(seen, "blocked", "Third check")  # an own test cannot be blocked
         refused = await record(call, sid, gap, error=True)
         return sid, seen, doubt, refused["pending"][0]
 

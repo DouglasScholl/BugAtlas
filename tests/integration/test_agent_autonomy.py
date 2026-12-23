@@ -484,7 +484,6 @@ def test_the_stated_record_fields_are_the_ones_the_server_requires(tmp_path):
 
         guide = OWN_TESTS.read_text(encoding="utf-8")
         for field, item in (
-            ("variations", own(refs, "No variation", variations=())),
             ("severity_rationale", suspected(confidence="medium")),
             (
                 "confidence",

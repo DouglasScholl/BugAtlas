@@ -92,7 +92,7 @@ every planted defect; no control was reported as a defect.
 - P found 46%, inside the 20% to 60% window, so the lab counts.
 - By the rule fixed above, no arm goes to confirmation: the product is record, memory and
   authorization.
-- BugAtlas made one suggestion per run. None was executed. It cost 40% more than the browser alone.
+- BugAtlas made one suggestion per run. None was recorded as executed. It cost 40% more than the browser alone.
 - Four runs per arm in one lab with one strong model cannot rule out a difference of about one
   defect. This says there is no sign of a gain worth paying to confirm, not that a gain is impossible.
 - Charged: US$ 35.40 of 40, including the US$ 5 estimate for the lab author.
