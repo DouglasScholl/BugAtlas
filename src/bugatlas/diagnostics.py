@@ -1432,13 +1432,13 @@ def routine_diagnostic(
             "error": error.code,
             "class": result["class"],
             "tool": tool,
-            "missing": {items: list(fields) for items, fields in error.missing},
-            "conflicts": {items: list(fields) for items, fields in error.conflicts},
+            "missing": {field: list(items) for field, items in error.missing},
+            "conflicts": {text: list(items) for text, items in error.conflicts},
             "pending": list(error.pending),
             "fix": "Nothing was saved. Resend the whole batch with these fields.",
             "state_changed": False,
         }
-        named = {field for _, fields in error.missing for field in fields}
+        named = {field for field, _ in error.missing}
         example = {k: v for k, v in _RECORD_EXAMPLE.items() if k in named}
         if example:
             gaps["example"] = example

@@ -240,6 +240,12 @@ def result_surface(
     return target, canonical_term(discovery.operation, "operations")
 
 
+# Saved for a result refused before it named a candidate or a discovery. Unlike
+# (None, None), from stores older than surfaces, an explicit ``corrects`` may
+# supply the missing origin.
+NO_ORIGIN = ("", "")
+
+
 def incomplete_keys(
     session_id: str,
     outcomes: tuple[Outcome, ...],
@@ -290,6 +296,9 @@ def check_corrections(
                 f"{ref} is not pending in this session (already resolved, or from another session). Omit corrects.",
                 field=field,
             )
+        if saved == NO_ORIGIN:
+            refs.append(ref)
+            continue
         target, operation = saved
         mine_target, mine_operation = surfaces[index]
         if (
@@ -2502,7 +2511,10 @@ def register_routine_tools(
                         f"{shorten(item.discovery.title if item.discovery else item.candidate or item.summary, 70)} (incomplete)"
                         for item in outcomes
                     ),
-                    surfaces=surfaces,
+                    surfaces=tuple(
+                        surface if item.candidate or item.discovery else NO_ORIGIN
+                        for item, surface in zip(outcomes, surfaces, strict=True)
+                    ),
                     corrected=corrected,
                     matched=matched,
                 )

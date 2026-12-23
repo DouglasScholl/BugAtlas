@@ -308,13 +308,17 @@ def outcome_problems(item: Outcome) -> tuple[list[str], list[str]]:
     return missing, conflicts
 
 
-def group_problems(found: list[list[str]]) -> tuple[tuple[str, tuple[str, ...]], ...]:
-    """Items with the same gaps share one line: ``("0,2", ("evidence",))``."""
-    groups: dict[tuple[str, ...], list[str]] = {}
+def group_problems(found: list[list[str]]) -> tuple[tuple[str, tuple[int, ...]], ...]:
+    """Item indexes by problem: ``("evidence", (0, 2))``.
+
+    Keyed by problem because those are few and fixed, so ten items with ten
+    different combinations still have a bounded size.
+    """
+    groups: dict[str, list[int]] = {}
     for index, problems in enumerate(found):
-        if problems:
-            groups.setdefault(tuple(problems), []).append(str(index))
-    return tuple((",".join(items), problems) for problems, items in groups.items())
+        for problem in problems:
+            groups.setdefault(problem, []).append(index)
+    return tuple((problem, tuple(items)) for problem, items in groups.items())
 
 
 type Outcomes = Annotated[tuple[Outcome, ...], Field(min_length=1, max_length=10)]

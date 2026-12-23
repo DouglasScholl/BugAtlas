@@ -112,10 +112,10 @@ class SessionError(ValueError):
         field: str | None = None,
         valid_references: tuple[str, ...] = (),
         pending: tuple[str, ...] = (),
-        missing: tuple[tuple[str, tuple[str, ...]], ...] = (),
-        conflicts: tuple[tuple[str, tuple[str, ...]], ...] = (),
+        missing: tuple[tuple[str, tuple[int, ...]], ...] = (),
+        conflicts: tuple[tuple[str, tuple[int, ...]], ...] = (),
     ) -> None:
-        # Field gaps of a refused batch, grouped by item index.
+        # Gaps of a refused batch: field or conflict, then item indexes.
         self.missing = missing
         self.conflicts = conflicts
         self.field = field

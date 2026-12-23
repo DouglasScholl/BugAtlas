@@ -9,7 +9,9 @@ from typing import Any
 import pytest
 from mcp.shared.memory import create_connected_server_and_client_session
 
+from bugatlas.diagnostics import routine_diagnostic
 from bugatlas.mcp_server import ServerConfig, create_server
+from bugatlas.sessions.store import SessionError
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -117,8 +119,7 @@ def test_a_corrected_batch_clears_every_pending_result(tmp_path, named):
     async def scenario(obs, saved, record, pending):
         refused = await record(*(result(obs, t) for t in "ABC"))
         assert refused["error"] == "incomplete_outcomes"
-        assert set(refused["missing"]) == {"0,1,2"}
-        assert "evidence" in refused["missing"]["0,1,2"]
+        assert refused["missing"]["evidence"] == [0, 1, 2]
         assert len(set(refused["pending"])) == 3
         extra = [{"corrects": ref} if named else {} for ref in refused["pending"]]
         accepted = await record(
@@ -161,7 +162,7 @@ def test_an_offered_candidate_can_be_corrected(tmp_path):
         assert saved["candidates"], "scenario needs one offer"
         base = {"candidate": saved["candidates"][0]["id"], "summary": "Total 2"}
         refused = await record(base | {"outcome": "blocked"})
-        assert refused["missing"] == {"0": ["blocked_reason"]}
+        assert refused["missing"] == {"blocked_reason": [0]}
         accepted = await record(
             base
             | {
@@ -193,7 +194,7 @@ def test_ten_results_with_different_gaps_are_all_named(tmp_path):
             items.append(item)
         refused = await record(*items)
         assert refused["error"] == "incomplete_outcomes"
-        named = {int(i) for group in refused["missing"] for i in group.split(",")}
+        named = {i for items in refused["missing"].values() for i in items}
         assert named == set(range(10))
         assert len(refused["pending"]) == 10
 
@@ -215,3 +216,55 @@ def test_a_secret_in_a_title_is_refused_and_never_kept(tmp_path):
         assert b"hunter2" not in (tmp_path / "o.db").read_bytes()
 
     run(tmp_path, scenario)
+
+
+def test_a_result_refused_without_origin_can_be_corrected(tmp_path):
+    async def scenario(obs, saved, record, pending):
+        item = result(obs, "Found", full=True)
+        origin = item.pop("discovery")
+        refused = await record(item)
+        assert refused["conflicts"] == {
+            "give exactly one of candidate or discovery": [0]
+        }
+        fixed = item | {"discovery": origin, "corrects": refused["pending"][0]}
+        accepted = await record(fixed)
+        assert "error" not in accepted, accepted
+        assert await pending() == []
+
+    run(tmp_path, scenario)
+
+
+def test_the_largest_possible_refusal_still_fits():
+    """Every field and conflict, on all ten items: a bound, not a sample."""
+    fields = (
+        "blocked_reason",
+        "variations",
+        "evidence",
+        "finding.title",
+        "finding.steps",
+        "finding.confidence_rationale",
+        "finding.reproducibility",
+        "finding.severity_rationale",
+        "confidence",
+    )
+    conflicts = (
+        "give exactly one of candidate or discovery",
+        "blocked_reason only with blocked",
+        "an own test cannot be blocked; use inconclusive",
+        "finding only with a defect outcome",
+    )
+    everything = tuple(range(10))
+    diagnostic = routine_diagnostic(
+        SessionError(
+            "incomplete_outcomes",
+            "x",
+            pending=tuple(f"PND-{n:012x}" for n in everything),
+            missing=tuple((name, everything) for name in fields),
+            conflicts=tuple((name, everything) for name in conflicts),
+        ),
+        tool="record_outcomes",
+    )
+    assert set(diagnostic["missing"]) == set(fields)
+    assert set(diagnostic["conflicts"]) == set(conflicts)
+    assert len(diagnostic["pending"]) == 10
+    assert "fix" in diagnostic
