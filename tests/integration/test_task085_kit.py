@@ -83,6 +83,7 @@ def kit(tmp_path, monkeypatch):
 def test_each_arm_gets_only_its_own_tools(kit, tmp_path):
     _, start, work, _ = kit
     build_notebook.build(tmp_path / "caderno")
+    (tmp_path / "bin/bugatlas").touch()
     extra = {
         "I": ("--venv", str(tmp_path)),
         "K": ("--notebook", str(tmp_path / "caderno")),
@@ -116,8 +117,9 @@ def test_nothing_is_spent_when_the_run_cannot_be_valid(kit, tmp_path):
     with pytest.raises(run.Refused, match="healthy"):
         start("X")
     for arm in "IK":
-        with pytest.raises(run.Refused, match="needs"):
-            start(arm)
+        for extra in ((), ("--venv", "/none", "--notebook", "/none")):
+            with pytest.raises(run.Refused, match="needs"):
+                start(arm, *extra)
     assert run.spent(work) == 1.25
     # A run that left no record is charged in full.
     (work / "runs/dead").mkdir()
@@ -231,11 +233,16 @@ def test_only_agreement_counts_and_bad_answers_are_refused(tmp_path, monkeypatch
         judge.grade(tmp_path, "text", KEY, "a", 1, 0.5)
 
 
-def test_a_contaminated_control_voids_the_comparison(kit):
+@pytest.mark.parametrize(
+    ("arm", "old", "new"),
+    [("P", "playwright", "bugatlas"), ("I", "bugatlas", "gone")],
+)
+def test_the_wrong_tools_void_the_comparison(kit, tmp_path, arm, old, new):
     _, start, work, _ = kit
-    start("P")
-    stream = work / "runs/A-r1-P/stream.jsonl"
-    stream.write_text(stream.read_text().replace("playwright", "bugatlas"))
+    (tmp_path / "bin/bugatlas").touch()
+    start(arm, "--venv", str(tmp_path))
+    stream = work / f"runs/A-r1-{arm}/stream.jsonl"
+    stream.write_text(stream.read_text().replace(old, new))
     with pytest.raises(ValueError, match="void"):
         decide.rows(work)
 

@@ -56,10 +56,11 @@ def rows(work: Path) -> list[dict[str, Any]]:
     for path in sorted(work.glob("runs/*/meta.json")):
         meta = json.loads(path.read_text())
         listed, atlas, skills = tools_seen(path.parent / "stream.jsonl")
-        contaminated = meta["arm"] != "I" and any("bugatlas" in t for t in listed)
-        if contaminated:
+        available = any("bugatlas" in tool for tool in listed)
+        if not meta["aborted"] and available != (meta["arm"] == "I"):
             raise ValueError(
-                f"{meta['run']}: BugAtlas was available outside arm I; the comparison is void."
+                f"{meta['run']}: BugAtlas was {'' if available else 'not '}available; "
+                "the comparison is void."
             )
         log = path.parent / "browser.jsonl"
         browser = log.read_text().splitlines() if log.exists() else []

@@ -1,0 +1,18 @@
+[
+ {"run": "A-r1-I", "round": 1, "arm": "I", "seconds": 208, "usd": 1.9937286000000003, "aborted": null, "found": ["D2", "D3", "F2", "M4", "M5"], "disputed": [], "false_reports": 0, "browser_calls": 79, "atlas_calls": 6},
+ {"run": "A-r1-K", "round": 1, "arm": "K", "seconds": 104, "usd": 1.0938912, "aborted": null, "found": ["D2", "D3", "F1", "F2", "M4"], "disputed": [], "false_reports": 0, "browser_calls": 80, "atlas_calls": 0},
+ {"run": "A-r1-P", "round": 1, "arm": "P", "seconds": 89, "usd": 0.944148, "aborted": null, "found": ["D2", "D3", "F2", "M4", "M5"], "disputed": [], "false_reports": 0, "browser_calls": 80, "atlas_calls": 0},
+ {"run": "A-r1-X", "round": 1, "arm": "X", "seconds": 113, "usd": 1.051863, "aborted": null, "found": ["D3", "F2", "M4", "M5"], "disputed": [], "false_reports": 0, "browser_calls": 80, "atlas_calls": 0},
+ {"run": "A-r2-I", "round": 2, "arm": "I", "seconds": 202, "usd": 1.9404211999999998, "aborted": null, "found": ["D2", "D3", "F2", "M4", "M5"], "disputed": [], "false_reports": 0, "browser_calls": 81, "atlas_calls": 7},
+ {"run": "A-r2-K", "round": 2, "arm": "K", "seconds": 168, "usd": 1.6681116000000002, "aborted": null, "found": ["D3", "F2", "M1", "M4", "M5"], "disputed": [], "false_reports": 0, "browser_calls": 80, "atlas_calls": 0},
+ {"run": "A-r2-P", "round": 2, "arm": "P", "seconds": 157, "usd": 1.395228, "aborted": null, "found": ["D2", "F2", "F3", "M4", "M5"], "disputed": [], "false_reports": 0, "browser_calls": 80, "atlas_calls": 0},
+ {"run": "A-r2-X", "round": 2, "arm": "X", "seconds": 185, "usd": 1.6918355999999999, "aborted": null, "found": ["D2", "D3", "F2", "M4", "M5"], "disputed": [], "false_reports": 0, "browser_calls": 80, "atlas_calls": 0},
+ {"run": "A-r3-I", "round": 3, "arm": "I", "seconds": 209, "usd": 1.9259522, "aborted": null, "found": ["D2", "D3", "F1", "F2", "M4", "M5"], "disputed": [], "false_reports": 0, "browser_calls": 80, "atlas_calls": 5},
+ {"run": "A-r3-K", "round": 3, "arm": "K", "seconds": 175, "usd": 1.693648, "aborted": null, "found": ["D3", "D4", "F2", "M1", "M4", "M5"], "disputed": [], "false_reports": 0, "browser_calls": 79, "atlas_calls": 0},
+ {"run": "A-r3-P", "round": 3, "arm": "P", "seconds": 192, "usd": 1.6553074, "aborted": null, "found": ["D2", "F1", "F2", "F3", "M3", "M4", "M5"], "disputed": [], "false_reports": 0, "browser_calls": 80, "atlas_calls": 0},
+ {"run": "A-r3-X", "round": 3, "arm": "X", "seconds": 163, "usd": 1.3858244000000002, "aborted": null, "found": ["D3", "F2", "M1", "M4", "M5"], "disputed": [], "false_reports": 0, "browser_calls": 80, "atlas_calls": 0},
+ {"run": "A-r4-I", "round": 4, "arm": "I", "seconds": 166, "usd": 1.7511188000000004, "aborted": null, "found": ["D2", "D3", "F2", "M3", "M4", "M5"], "disputed": [], "false_reports": 0, "browser_calls": 80, "atlas_calls": 7},
+ {"run": "A-r4-K", "round": 4, "arm": "K", "seconds": 172, "usd": 1.7976686, "aborted": null, "found": ["D2", "D3", "F1", "F2", "M4", "M5"], "disputed": [], "false_reports": 0, "browser_calls": 80, "atlas_calls": 0},
+ {"run": "A-r4-P", "round": 4, "arm": "P", "seconds": 146, "usd": 1.4354718, "aborted": null, "found": ["D2", "D3", "F2", "M4", "M5"], "disputed": [], "false_reports": 0, "browser_calls": 79, "atlas_calls": 0},
+ {"run": "A-r4-X", "round": 4, "arm": "X", "seconds": 170, "usd": 1.5794093999999999, "aborted": null, "found": ["D3", "F1", "F2", "M4", "M5"], "disputed": [], "false_reports": 0, "browser_calls": 80, "atlas_calls": 0}
+]

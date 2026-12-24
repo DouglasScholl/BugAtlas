@@ -184,7 +184,9 @@ def test_ten_results_with_different_gaps_are_all_named(tmp_path):
         for index in range(10):
             item = result(obs, f"T{index}", full=True)
             item["finding"] = dict(full["finding"])
-            for bit, name in enumerate(("variations", "evidence", "confidence")):
+            if index + 1 & 1:
+                del item["finding"]["steps"]
+            for bit, name in enumerate(("evidence", "confidence"), 1):
                 if (index + 1) >> bit & 1:
                     del item[name]
             if index + 1 >= 8:
@@ -205,6 +207,26 @@ def test_a_complete_batch_leaves_nothing_pending(tmp_path):
     async def scenario(obs, saved, record, pending):
         assert "error" not in await record(result(obs, "Fine", full=True))
         assert await pending() == []
+
+    run(tmp_path, scenario)
+
+
+def test_own_tests_without_variations_are_saved(tmp_path):
+    """In the TASK-085 triage this gap alone lost 14 of the 18 results sent."""
+
+    async def scenario(obs, saved, record, pending):
+        confirmed = result(obs, "Confirmed", full=True)
+        suspected = result(obs, "Suspected", outcome="suspected_defect", full=True)
+        passed = result(obs, "Passed", outcome="passed", full=True)
+        del passed["finding"]
+        batch = [confirmed, suspected, passed]
+        for item in batch:
+            del item["variations"]
+        accepted = await record(*batch)
+        assert len(accepted["recorded"]) == 3, accepted
+        assert "without variations" in accepted["note"]
+        assert await pending() == []
+        assert b"Variations not reported" in (tmp_path / "s.db").read_bytes()
 
     run(tmp_path, scenario)
 
@@ -238,7 +260,6 @@ def test_the_largest_possible_refusal_still_fits():
     """Every field and conflict, on all ten items: a bound, not a sample."""
     fields = (
         "blocked_reason",
-        "variations",
         "evidence",
         "finding.title",
         "finding.steps",
